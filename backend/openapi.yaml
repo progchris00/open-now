@@ -400,9 +400,110 @@ paths:
               schema:
                 $ref: '#/components/schemas/Hours'
           description: ''
+  /api/merchant/orders:
+    get:
+      operationId: listShopOrders
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MerchantOrder'
+          description: ''
+  /api/merchant/orders/{id}:
+    get:
+      operationId: getShopOrder
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantOrder'
+          description: ''
+        '403':
+          description: Not this shop's order
   /api/merchant/orders/{id}/accept:
     post:
       operationId: merchant_orders_accept_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantDecision'
+          description: ''
+        '403':
+          description: Not signed in, or the order is not this shop's (or does not
+            exist)
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DecisionError'
+          description: Already decided the other way, or the accept time has passed
+  /api/merchant/orders/{id}/preparing:
+    post:
+      operationId: markOrderPreparing
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantDecision'
+          description: ''
+        '403':
+          description: Not signed in, or the order is not this shop's (or does not
+            exist)
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DecisionError'
+          description: Already decided the other way, or the accept time has passed
+  /api/merchant/orders/{id}/ready:
+    post:
+      operationId: markOrderReady
+      description: 'Ready: the order is packed; rider offers start (S3-09).'
       parameters:
       - in: path
         name: id
@@ -1349,6 +1450,85 @@ components:
       - id
       - reject_reason
       - status
+    MerchantOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        items_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        service_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        senior_pwd:
+          type: boolean
+        needs_shop_call:
+          type: boolean
+        customer_name:
+          type: string
+          maxLength: 120
+        customer_mobile:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        barangay:
+          type: string
+          maxLength: 120
+        street:
+          type: string
+          maxLength: 200
+        landmark:
+          type: string
+          maxLength: 200
+        delivery_note:
+          type: string
+          maxLength: 300
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        accept_deadline:
+          type: string
+          format: date-time
+          readOnly: true
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/History'
+      required:
+      - accept_deadline
+      - created_at
+      - customer_mobile
+      - delivery_fee
+      - history
+      - id
+      - items
+      - items_total
+      - service_fee
+      - total
     MerchantShop:
       type: object
       description: The merchant's own shop. The ID photo itself is never returned.
