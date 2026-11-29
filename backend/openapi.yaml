@@ -962,6 +962,7 @@ components:
         * `closed` - Closed today
     Area:
       type: object
+      description: A pilot area. Its center places a new shop until a map pin is set.
       properties:
         id:
           type: integer
@@ -977,8 +978,18 @@ components:
         pause_reason:
           type: string
           maxLength: 300
+        lat:
+          type: number
+          format: double
+          readOnly: true
+        lng:
+          type: number
+          format: double
+          readOnly: true
       required:
       - id
+      - lat
+      - lng
       - name
       - province
     AreaShops:

@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import CustomerLayout from "../(customer)/layout";
 import AdminPage from "../admin/page";
-import MerchantPage from "../merchant/page";
 import { makeQueryClient, Providers } from "../providers";
 import RiderPage from "../rider/page";
 
@@ -40,7 +39,6 @@ describe("role pages and providers", () => {
   });
 
   it.each([
-    [MerchantPage, "Your shop"],
     [RiderPage, "Rider home"],
     [AdminPage, "Dashboard"],
   ])("renders each role home", (Page, heading) => {

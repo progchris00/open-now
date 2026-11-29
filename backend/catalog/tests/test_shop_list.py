@@ -215,3 +215,10 @@ def test_categories_endpoint(api, set_settings) -> None:
     assert response.status_code == 200
     services = next(c for c in response.json() if c["slug"] == "services")
     assert services["kind"] == "service"
+
+
+def test_areas_give_their_center(api, area) -> None:
+    listed = next(a for a in api().get("/api/areas").json() if a["id"] == area.pk)
+
+    assert listed["lat"] == pytest.approx(area.center.y)
+    assert listed["lng"] == pytest.approx(area.center.x)
