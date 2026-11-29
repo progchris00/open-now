@@ -205,6 +205,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAreas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listCategories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAreaShops"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -330,6 +378,44 @@ export interface components {
          * @enum {string}
          */
         AccountStatusEnum: "active" | "paused" | "disabled";
+        Area: {
+            readonly id: number;
+            name: string;
+            province: string;
+            paused?: boolean;
+            pause_reason?: string;
+        };
+        AreaShops: {
+            area: components["schemas"]["Area"];
+            shops: components["schemas"]["ListedShop"][];
+        };
+        Category: {
+            readonly id: number;
+            slug: string;
+            name: string;
+            kind?: components["schemas"]["KindEnum"];
+        };
+        /** @description A shop card on the home page. Public: never the owner or ID photo. */
+        ListedShop: {
+            id: number;
+            name: string;
+            readonly category: string;
+            barangay: string;
+            landmark: string;
+            description: string;
+            is_open: boolean;
+            can_order: boolean;
+            opens: string | null;
+            closes: string | null;
+            /** Format: decimal */
+            delivery_fee_estimate: string;
+        };
+        /**
+         * @description * `delivery` - Delivery
+         *     * `service` - Service (inquiries only)
+         * @enum {string}
+         */
+        KindEnum: "delivery" | "service";
     };
     responses: never;
     parameters: never;
@@ -772,6 +858,80 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SignInError"];
                 };
+            };
+        };
+    };
+    listAreas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Area"][];
+                };
+            };
+        };
+    };
+    listCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"][];
+                };
+            };
+        };
+    };
+    listAreaShops: {
+        parameters: {
+            query: {
+                /** @description Area id */
+                area: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AreaShops"];
+                };
+            };
+            /** @description No area given */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "sms.apps.SmsConfig",
     "cash.apps.CashConfig",
     "accounts.apps.AccountsConfig",
+    "catalog.apps.CatalogConfig",
 ]
 
 MIDDLEWARE = [
