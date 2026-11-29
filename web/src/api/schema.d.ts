@@ -1190,6 +1190,9 @@ export interface components {
             readonly created_at: string;
             /** Format: date-time */
             readonly accept_deadline: string;
+            /** @description The rider paid the shop at pickup (S3-11.1); the shop confirms it. */
+            readonly rider_paid: boolean;
+            cash_issue?: string;
             history: components["schemas"]["History"][];
         };
         /** @description The merchant's own shop. The ID photo itself is never returned. */
