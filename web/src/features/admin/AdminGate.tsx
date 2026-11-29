@@ -1,6 +1,9 @@
 "use client";
 
-/** Only admins reach the admin pages; the API checks again on every call. */
+/**
+ * Only admins who signed in with a password and an authenticator code
+ * (S2-01) reach the admin pages; the API checks again on every call.
+ */
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -26,6 +29,15 @@ export function AdminGate({ children }: { children: (me: Account) => ReactNode }
   }
   if (me.data.role !== "admin") {
     return <EmptyState title="Only Openow admins can open this page." />;
+  }
+  if (me.data.mfa_verified === false) {
+    return (
+      <EmptyState title="Admins sign in with a password and an authenticator code.">
+        <Link href="/admin/login" className={buttonVariants({ className: "mt-2" })}>
+          Admin sign-in
+        </Link>
+      </EmptyState>
+    );
   }
   return children(me.data);
 }

@@ -22,6 +22,7 @@ import AdminComplaintsPage from "../admin/complaints/page";
 import AdminOrdersPage from "../admin/orders/page";
 import MerchantInquiriesPage from "../merchant/inquiries/page";
 import NotMinePage from "../(customer)/not-my-order/page";
+import AdminLoginPage from "../admin/login/page";
 import AdminReportsPage from "../admin/reports/page";
 import AdminSettingsPage from "../admin/settings/page";
 import AdminPage from "../admin/page";
@@ -85,6 +86,11 @@ describe("every route renders its loading state", () => {
     render(withQuery(<Page />));
 
     expect(screen.getAllByRole("status").length + screen.queryAllByText(/empty/i).length).toBeGreaterThan(0);
+  });
+
+  it("the admin sign-in page shows its form", () => {
+    render(withQuery(<AdminLoginPage />));
+    expect(screen.getByRole("heading", { name: "Admin sign-in" })).toBeTruthy();
   });
 
   it("the not-my-order page shows its form", () => {

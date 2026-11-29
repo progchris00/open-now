@@ -187,3 +187,17 @@ def test_admin_login_is_in_the_contract(set_settings) -> None:
     )
     assert schema["/api/admin/login"]["POST"] is not None
     assert schema["/api/admin/mfa/verify"]["POST"] is not None
+
+
+@override_settings(ADMIN_MFA_REQUIRED=True)
+def test_me_says_whether_the_admin_session_is_verified(browser, admin) -> None:
+    phone_only = APIClient()
+    phone_only.force_login(admin)
+    assert phone_only.get("/api/auth/me").json()["mfa_verified"] is False
+
+    body = login(browser, admin).json()
+    verified = browser.post(
+        "/api/admin/mfa/verify", {"code": code_for(body["secret"])}, format="json"
+    )
+    assert verified.json()["mfa_verified"] is True
+    assert browser.get("/api/auth/me").json()["mfa_verified"] is True

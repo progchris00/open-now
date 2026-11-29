@@ -2423,7 +2423,11 @@ components:
           maxLength: 120
         status:
           $ref: '#/components/schemas/AccountStatusEnum'
+        mfa_verified:
+          type: boolean
+          readOnly: true
       required:
+      - mfa_verified
       - mobile
     AccountStatusEnum:
       enum:

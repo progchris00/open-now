@@ -48,3 +48,22 @@ export function useSignOut() {
     },
   });
 }
+
+export type AdminLoginStep = components["schemas"]["AdminLoginStep"];
+
+/** S2-01: an admin's number and password; next comes the code. */
+export function useAdminLogin() {
+  return useMutation({
+    mutationFn: (body: { mobile: string; password: string }) =>
+      unwrap(api.POST("/api/admin/login", { body })),
+  });
+}
+
+/** S2-01: the authenticator code signs the admin in. */
+export function useAdminVerify() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) => unwrap(api.POST("/api/admin/mfa/verify", { body: { code } })),
+    onSuccess: (account) => client.setQueryData(["me"], account),
+  });
+}
