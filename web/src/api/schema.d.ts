@@ -440,6 +440,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/merchant/orders/{id}/cash-issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["shopCashIssue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/merchant/orders/{id}/preparing": {
         parameters: {
             query?: never;
@@ -467,6 +483,22 @@ export interface paths {
         put?: never;
         /** @description Ready: the order is packed; rider offers start (S3-09). */
         post: operations["markOrderReady"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/orders/{id}/received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["shopReceivedCash"];
         delete?: never;
         options?: never;
         head?: never;
@@ -697,6 +729,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rider/orders/{id}/collect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["riderCollect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/orders/{id}/delivered": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["riderDelivered"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/orders/{id}/pickup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["riderPayShop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rider/orientation": {
         parameters: {
             query?: never;
@@ -892,6 +972,9 @@ export interface components {
             from: components["schemas"]["FromEnum"];
             to: components["schemas"]["ToEnum"];
         };
+        CashIssue: {
+            reason: string;
+        };
         /** @description Expose Python-safe model names as the contract's `from` and `to`. */
         CashRecord: {
             readonly id: number;
@@ -951,6 +1034,21 @@ export interface components {
         CodeSent: {
             expires_in_seconds: number;
             resend_in_seconds: number;
+        };
+        Collect: {
+            id: number;
+            status: string;
+            /** Format: decimal */
+            pickup_amount: string;
+            /** Format: decimal */
+            total: string;
+            cash_issue: string;
+            /** Format: decimal */
+            change: string;
+        };
+        CollectRequest: {
+            /** Format: decimal */
+            amount_received: string;
         };
         CurrentOffer: {
             offer: components["schemas"]["Offer"] | null;
@@ -1407,6 +1505,15 @@ export interface components {
          * @enum {string}
          */
         Status9e6Enum: "approved" | "paused" | "disabled";
+        Step: {
+            id: number;
+            status: string;
+            /** Format: decimal */
+            pickup_amount: string;
+            /** Format: decimal */
+            total: string;
+            cash_issue: string;
+        };
         Task: {
             readonly id: number;
             status?: components["schemas"]["OrderStatusEnum"];
@@ -2276,6 +2383,33 @@ export interface operations {
             };
         };
     };
+    shopCashIssue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashIssue"];
+                "application/x-www-form-urlencoded": components["schemas"]["CashIssue"];
+                "multipart/form-data": components["schemas"]["CashIssue"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Step"];
+                };
+            };
+        };
+    };
     markOrderPreparing: {
         parameters: {
             query?: never;
@@ -2347,6 +2481,34 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DecisionError"];
                 };
+            };
+        };
+    };
+    shopReceivedCash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Step"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2871,6 +3033,96 @@ export interface operations {
                 };
             };
             /** @description Not approved */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    riderCollect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CollectRequest"];
+                "multipart/form-data": components["schemas"]["CollectRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Collect"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    riderDelivered: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Step"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    riderPayShop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Step"];
+                };
+            };
+            /** @description Refused: {code, detail} */
             409: {
                 headers: {
                     [name: string]: unknown;

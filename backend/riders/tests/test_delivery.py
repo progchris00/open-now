@@ -149,7 +149,9 @@ def test_shop_reports_a_cash_problem(flow) -> None:
     order = flow["order"]
     order.refresh_from_db()
     assert order.status == "ready" and order.cash_issue == "Rider paid 500 only"
-    assert AuditLog.objects.filter(what="order.cash_issue", target_id=str(order.pk)).exists()
+    assert AuditLog.objects.filter(
+        what="order.cash_issue", target_id=str(order.pk)
+    ).exists()
 
 
 def test_short_on_cash_is_never_marked_paid(flow) -> None:
@@ -198,7 +200,9 @@ def test_another_rider_gets_404(flow, area) -> None:
     other = Rider.objects.create(
         user=make_user("rider"), area=area, status="approved", online=True
     )
-    response = flow["api"](other.user).post(f"/api/rider/orders/{flow['order'].pk}/pickup")
+    response = flow["api"](other.user).post(
+        f"/api/rider/orders/{flow['order'].pk}/pickup"
+    )
 
     assert response.status_code == 404
 
@@ -215,7 +219,9 @@ def test_task_shows_the_customer_only_while_active(flow) -> None:
     rider_post(flow, "collect", {"amount_received": "1000.00"})
     rider_post(flow, "delivered")
 
-    assert flow["api"](flow["rider"].user).get("/api/rider/task").json() == {"order": None}
+    assert flow["api"](flow["rider"].user).get("/api/rider/task").json() == {
+        "order": None
+    }
 
 
 def test_delivery_endpoints_are_in_the_contract(set_settings) -> None:
