@@ -28,7 +28,7 @@ function order(status: string, extra = {}) {
   };
 }
 
-function serve(body: unknown) {
+function serve(body: ReturnType<typeof order>) {
   server.use(http.get(`${API}/api/orders/42`, () => HttpResponse.json(body)));
 }
 
