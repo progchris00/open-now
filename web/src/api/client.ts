@@ -6,7 +6,7 @@
  * Components never call fetch directly; they use the per-domain hooks in
  * this folder, which call `api` and `unwrap`.
  */
-import createClient from "openapi-fetch";
+import createClient, { type Middleware } from "openapi-fetch";
 
 import type { paths } from "./schema";
 
@@ -27,6 +27,24 @@ function sameOrigin(): string {
     : window.location.origin;
 }
 
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
+/** Django's CSRF token from the csrftoken cookie (set by GET /api/auth/me). */
+export function csrfToken(): string {
+  if (typeof document === "undefined") return "";
+  const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]*)/);
+  return match ? decodeURIComponent(match[1]) : "";
+}
+
+const csrf: Middleware = {
+  onRequest({ request }) {
+    if (!SAFE_METHODS.has(request.method)) {
+      request.headers.set("X-CSRFToken", csrfToken());
+    }
+    return request;
+  },
+};
+
 /** Caddy serves the web app and /api/* from one origin, so the session cookie rides along. */
 export const api = createClient<paths>({
   baseUrl: sameOrigin(),
@@ -34,6 +52,7 @@ export const api = createClient<paths>({
   // Look fetch up on every call so tests and polyfills can replace it.
   fetch: (request) => globalThis.fetch(request),
 });
+api.use(csrf);
 
 type Result<T> = { data?: T; error?: unknown; response: Response };
 
