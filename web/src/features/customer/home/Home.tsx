@@ -6,17 +6,22 @@
  * Phone: area, category chips, then one column of shop rows.
  * Tablet: shop cards in two columns. Desktop: categories and area on the
  * left, shop grid of three or four columns. Open shops first.
+ * Search (S1-12.2): two letters or more search shops and items in the area,
+ * within the chosen category; close spellings match.
  */
 import { useEffect, useState } from "react";
 
-import { type ListedShop, useAreaShops, useCategories } from "@/api/catalog";
+import { type ListedShop, useAreaShops, useCategories, useSearch } from "@/api/catalog";
 import { ApiError } from "@/api/client";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { useAreaReady, useAreaStore } from "@/features/customer/area/store";
 import { cn } from "@/lib/cn";
+import { useDebounced } from "@/lib/use-debounced";
 
 import { AreaPicker } from "./AreaPicker";
+import { SearchResults } from "./SearchResults";
 import { ShopCard } from "./ShopCard";
 
 const ALL = "all";
@@ -84,6 +89,10 @@ export function Home() {
   const shops = useAreaShops(ready ? areaId : null);
   const categories = useCategories();
   const [category, setCategory] = useState(ALL);
+  const [typed, setTyped] = useState("");
+  const q = useDebounced(typed.trim());
+  const searching = q.length >= 2;
+  const found = useSearch(ready ? areaId : null, q, category === ALL ? "" : category);
 
   const missingArea = shops.error instanceof ApiError && shops.error.status === 404;
   useEffect(() => {
@@ -130,6 +139,14 @@ export function Home() {
           </button>
         </div>
 
+        <Input
+          type="search"
+          aria-label="Search shops and items"
+          placeholder="Search shops and items, like pancit"
+          value={typed}
+          onChange={(event) => setTyped(event.target.value)}
+        />
+
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 xl:hidden">
           <CategoryButtons
             categories={categories.data ?? []}
@@ -145,26 +162,38 @@ export function Home() {
           </p>
         )}
 
-        {shops.isPending && <LoadingState label="Loading shops…" />}
+        {searching && found.isPending && <LoadingState label="Searching…" />}
+        {searching && found.isError && (
+          <ErrorState message="Search did not work." onRetry={() => void found.refetch()} />
+        )}
+        {searching && found.data && (
+          <SearchResults q={q} results={found.data} names={names} />
+        )}
+
+        {!searching && shops.isPending && <LoadingState label="Loading shops…" />}
         {shops.isError && !missingArea && (
           <ErrorState
             message="Shops could not be loaded."
             onRetry={() => void shops.refetch()}
           />
         )}
-        {shops.data && visible.length === 0 && (
-          <EmptyState title="No shops in this area yet." />
+        {!searching && (
+          <>
+            {shops.data && visible.length === 0 && (
+              <EmptyState title="No shops in this area yet." />
+            )}
+            <ShopSection
+              title="Open now, delivers to you"
+              shops={visible.filter((shop) => shop.is_open)}
+              names={names}
+            />
+            <ShopSection
+              title="Closed today"
+              shops={visible.filter((shop) => !shop.is_open)}
+              names={names}
+            />
+          </>
         )}
-        <ShopSection
-          title="Open now, delivers to you"
-          shops={visible.filter((shop) => shop.is_open)}
-          names={names}
-        />
-        <ShopSection
-          title="Closed today"
-          shops={visible.filter((shop) => !shop.is_open)}
-          names={names}
-        />
       </div>
     </div>
   );
