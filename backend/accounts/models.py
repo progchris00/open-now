@@ -64,3 +64,24 @@ class PhoneCodeAttempt(models.Model):
 
     class Meta:
         ordering = ["-created_at", "-pk"]
+
+
+class AdminAuthenticator(models.Model):
+    """An admin's authenticator app secret (S2-01.1).
+
+    confirmed_at is set by the first good code; last_step is the 30-second
+    step of the last code used, so no code works twice.
+    """
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="admin_authenticator",
+    )
+    secret = models.CharField(max_length=64)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    last_step = models.BigIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return f"Authenticator of user {self.user_id}"

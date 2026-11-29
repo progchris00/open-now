@@ -7,6 +7,7 @@ which also admits Django staff (people managing the pilot in /admin).
 
 from __future__ import annotations
 
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import BasePermission
 
 from .models import Account
@@ -51,9 +52,24 @@ class IsRider(_HasRole):
 
 
 class IsAdmin(_HasRole):
+    """An admin who signed in with a password and an authenticator code
+    (S2-01.1); a phone-code session gets 403 mfa_required."""
+
     role = Account.Role.ADMIN
 
     def has_permission(self, request, view) -> bool:
-        if getattr(request.user, "is_staff", False):
-            return True
-        return super().has_permission(request, view)
+        is_admin = getattr(request.user, "is_staff", False) or super().has_permission(
+            request, view
+        )
+        if not is_admin:
+            return False
+        from .admin_auth import is_verified
+
+        if not is_verified(request):
+            raise PermissionDenied(
+                {
+                    "code": "mfa_required",
+                    "detail": "Sign in with your password and authenticator code.",
+                }
+            )
+        return True
