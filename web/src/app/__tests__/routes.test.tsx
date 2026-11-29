@@ -19,6 +19,8 @@ import AdminBillsPage from "../admin/bills/page";
 import AdminLayout from "../admin/layout";
 import AdminMoneyPage from "../admin/money/page";
 import AdminOrdersPage from "../admin/orders/page";
+import AdminReportsPage from "../admin/reports/page";
+import AdminSettingsPage from "../admin/settings/page";
 import AdminPage from "../admin/page";
 import AdminShopsTodayPage from "../admin/shops-today/page";
 import MerchantBillPage from "../merchant/bill/page";
@@ -71,6 +73,8 @@ describe("every route renders its loading state", () => {
     ["admin shops today", AdminShopsTodayPage],
     ["admin bills", AdminBillsPage],
     ["admin money", AdminMoneyPage],
+    ["admin reports", AdminReportsPage],
+    ["admin settings", AdminSettingsPage],
     ["merchant bill", MerchantBillPage],
   ])("%s", (_name, Page) => {
     render(withQuery(<Page />));

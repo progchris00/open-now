@@ -194,3 +194,47 @@ export function useDecideCashCase() {
     onSettled: () => client.invalidateQueries({ queryKey: ["admin-cash-cases"] }),
   });
 }
+
+export type Setting = components["schemas"]["Setting"];
+export type AuditEntry = components["schemas"]["AuditLog"];
+export type Report = components["schemas"]["Report"];
+
+export function useSettings() {
+  return useQuery({
+    queryKey: ["admin-settings"],
+    queryFn: () => unwrap(api.GET("/api/admin/settings")),
+  });
+}
+
+export function useUpdateSetting() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ key, value }: { key: string; value: unknown }) =>
+      unwrap(
+        api.PATCH("/api/admin/settings/{key}", {
+          params: { path: { key } },
+          body: { value } as never,
+        }),
+      ),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["admin-settings"] }),
+  });
+}
+
+export function useAudit(targetId: string) {
+  return useQuery({
+    queryKey: ["admin-audit", targetId],
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/admin/audit", {
+          params: { query: targetId ? { target_id: targetId } : {} },
+        }),
+      ),
+  });
+}
+
+export function useReport(query: { start: string; end: string; area?: number }) {
+  return useQuery({
+    queryKey: ["admin-report", query],
+    queryFn: () => unwrap(api.GET("/api/admin/reports", { params: { query } })),
+  });
+}
