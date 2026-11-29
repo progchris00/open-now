@@ -68,8 +68,12 @@ export async function unwrap<T>(call: Promise<Result<T>>): Promise<T> {
 /** The API's own message for a failed call ({detail}), or the fallback. */
 export function errorMessage(error: unknown, fallback: string): string {
   if (error instanceof ApiError && error.body && typeof error.body === "object") {
-    const detail = (error.body as { detail?: unknown }).detail;
-    if (typeof detail === "string" && detail) return detail;
+    const body = error.body as Record<string, unknown>;
+    if (typeof body.detail === "string" && body.detail) return body.detail;
+    // DRF field errors: {"field": ["message", ...]}.
+    for (const value of Object.values(body)) {
+      if (Array.isArray(value) && typeof value[0] === "string") return value[0];
+    }
   }
   return fallback;
 }
