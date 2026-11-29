@@ -170,6 +170,11 @@ function OrderCard({ order }: { order: ShopOrder }) {
         {formatPeso(order.items_total ?? "0")} items · {order.customer_name || "Customer"},{" "}
         {order.barangay}
       </p>
+      {order.unusual && !order.confirmed_at && status === "new" && (
+        <p className="rounded-control bg-warning-soft p-2 text-sm text-warning">
+          Unusual order: waiting for the customer to confirm before you can accept.
+        </p>
+      )}
       {order.needs_shop_call && status === "new" && (
         <p className="rounded-control bg-warning-soft p-2 text-sm text-warning">
           Large order. Call the customer first:{" "}

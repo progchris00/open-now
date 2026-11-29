@@ -74,3 +74,34 @@ describe("QuickCheck (S3-02.2)", () => {
     expect(await screen.findByRole("alert")).toBeTruthy();
   });
 });
+
+describe("Order status with an unusual order", () => {
+  it("opens the quick check and cancels on 'No'", async () => {
+    const { OrderStatus } = await import("@/features/customer/orders/OrderStatus");
+    let cancelled: unknown = null;
+    const base = {
+      id: 42, status: "new", shop: { id: 1, name: "Lola's" }, items: [], items_total: "535.00",
+      delivery_fee: "59.00", service_fee: "5.00", discount: "0.00", total: "599.00",
+      bill: "1000.00", change: "401.00", senior_pwd: false, needs_shop_call: false,
+      unusual: true, confirmed_at: null,
+      confirm_by: new Date(Date.now() + 5 * 60_000).toISOString(),
+      customer_name: "Juan", barangay: "Poblacion", street: "", landmark: "", delivery_note: "",
+      created_at: new Date().toISOString(), can_cancel: true, history: [],
+    };
+    server.use(
+      http.get(`${API}/api/orders/42`, () => HttpResponse.json(base)),
+      http.post(`${API}/api/orders/42/cancel`, async ({ request }) => {
+        cancelled = await request.json();
+        return HttpResponse.json({ ...base, status: "cancelled" });
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<OrderStatus orderId={42} />);
+
+    expect(await screen.findByRole("dialog", { name: "Is this your order?" })).toBeTruthy();
+    expect(screen.getByText(/Waiting for you to confirm/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "No, cancel it" }));
+
+    await vi.waitFor(() => expect(cancelled).toEqual({ reason: "Not my order (quick check)." }));
+  });
+});
