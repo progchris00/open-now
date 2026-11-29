@@ -80,6 +80,8 @@ class Order(models.Model):
     )
     # No rider accepted after offer_max_tries: an admin assigns one (S3-10).
     needs_dispatch = models.BooleanField(default=False)
+    # A cash problem the shop reported at pickup, for the admins (S3-12.1).
+    cash_issue = models.CharField(max_length=300, blank=True, default="")
     # Over the customer's limit: the shop calls before accepting (S2-14).
     needs_shop_call = models.BooleanField(default=False)
 

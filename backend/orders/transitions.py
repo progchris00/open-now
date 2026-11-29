@@ -8,6 +8,8 @@ then reads its status: exactly one of them wins and the others are told why.
     New -> Accepted      (merchant, before the accept deadline)
     New -> Rejected      (merchant, before the accept deadline, with a reason)
     Accepted -> Preparing -> Ready   (merchant, S2-17.1)
+    Ready -> With rider              (merchant confirms the cash, S3-12.1)
+    With rider -> Delivered          (rider, after collecting, S3-14.1)
 
 S2-16.1 adds New -> Cancelled to ALLOWED and calls accept_deadline() from its
 timer, so the timer and this API can never disagree about "too late".
@@ -31,6 +33,9 @@ ALLOWED: dict[str, frozenset[str]] = {
     # S2-17.1: the shop prepares the order and marks it Ready.
     Order.Status.ACCEPTED: frozenset({Order.Status.PREPARING}),
     Order.Status.PREPARING: frozenset({Order.Status.READY}),
+    # S3-12.1: the shop confirms the rider paid; S3-14.1: the rider delivers.
+    Order.Status.READY: frozenset({Order.Status.WITH_RIDER}),
+    Order.Status.WITH_RIDER: frozenset({Order.Status.DELIVERED}),
 }
 
 # Every status a transition can lead to; repeating one is answered, not refused.
