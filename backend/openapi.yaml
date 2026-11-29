@@ -348,6 +348,96 @@ paths:
                 items:
                   $ref: '#/components/schemas/DispatchRow'
           description: ''
+  /api/admin/login:
+    post:
+      operationId: adminLogin
+      description: 'S2-01.1 step 1: the admin''s number and password.'
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminLogin'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminLogin'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminLogin'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminLoginStep'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+  /api/admin/mfa/verify:
+    post:
+      operationId: adminVerifyCode
+      description: 'S2-01.1 step 2: the authenticator code signs the admin in.'
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
   /api/admin/orders:
     get:
       operationId: adminFindOrders
@@ -2345,6 +2435,37 @@ components:
         * `active` - Active
         * `paused` - Paused
         * `disabled` - Disabled
+    AdminCode:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 10
+      required:
+      - code
+    AdminLogin:
+      type: object
+      properties:
+        mobile:
+          type: string
+          maxLength: 32
+        password:
+          type: string
+          maxLength: 200
+      required:
+      - mobile
+      - password
+    AdminLoginStep:
+      type: object
+      properties:
+        next:
+          $ref: '#/components/schemas/NextEnum'
+        secret:
+          type: string
+        otpauth_url:
+          type: string
+      required:
+      - next
     AdminRider:
       type: object
       description: The rider's own record. The photos themselves are never returned.
@@ -3642,6 +3763,14 @@ components:
       - has_id_photo
       - id
       - name
+    NextEnum:
+      enum:
+      - code
+      - enrol
+      type: string
+      description: |-
+        * `code` - code
+        * `enrol` - enrol
     NotMine:
       type: object
       properties:

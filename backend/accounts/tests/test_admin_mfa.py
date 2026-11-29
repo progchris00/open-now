@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import pytest
 from django.test import override_settings
-from rest_framework.test import APIClient
+from django.utils import timezone
 
 from .conftest import make_user
 
@@ -31,6 +31,12 @@ def admin(set_settings):
     user.set_password(PASSWORD)
     user.save(update_fields=["password"])
     return user
+
+
+def APIClient():  # noqa: N802 - reads like the class it builds
+    from rest_framework.test import APIClient as Client
+
+    return Client()
 
 
 @pytest.fixture
@@ -80,7 +86,9 @@ def test_admin_requires_totp(browser, admin) -> None:
     from accounts.totp import new_secret
 
     secret = new_secret()
-    AdminAuthenticator.objects.create(user=admin, secret=secret, confirmed=True)
+    AdminAuthenticator.objects.create(
+        user=admin, secret=secret, confirmed_at=timezone.now()
+    )
 
     started = login(browser, admin)
     assert started.json() == {"next": "code"}
@@ -90,13 +98,19 @@ def test_admin_requires_totp(browser, admin) -> None:
     assert wrong.status_code == 400
 
     good = code_for(secret)
-    assert browser.post("/api/admin/mfa/verify", {"code": good}, format="json").status_code == 200
+    assert (
+        browser.post("/api/admin/mfa/verify", {"code": good}, format="json").status_code
+        == 200
+    )
     assert browser.get("/api/admin/dashboard").status_code == 200
 
     # The same code can't sign in again.
     again = APIClient()
     login(again, admin)
-    assert again.post("/api/admin/mfa/verify", {"code": good}, format="json").status_code == 400
+    assert (
+        again.post("/api/admin/mfa/verify", {"code": good}, format="json").status_code
+        == 400
+    )
 
 
 @override_settings(ADMIN_MFA_REQUIRED=True)
@@ -105,7 +119,9 @@ def test_clock_drift_of_one_step_is_accepted(browser, admin) -> None:
     from accounts.totp import new_secret
 
     secret = new_secret()
-    AdminAuthenticator.objects.create(user=admin, secret=secret, confirmed=True)
+    AdminAuthenticator.objects.create(
+        user=admin, secret=secret, confirmed_at=timezone.now()
+    )
     login(browser, admin)
 
     response = browser.post(
