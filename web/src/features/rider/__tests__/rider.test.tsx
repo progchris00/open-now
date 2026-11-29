@@ -1,0 +1,224 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { API, server } from "@/test/msw";
+import { renderWithQuery } from "@/test/render";
+
+import { RiderGate } from "../RiderGate";
+import { RiderHome } from "../RiderHome";
+import { RiderTask } from "../RiderTask";
+
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/rider" }));
+
+const AREAS = [
+  { id: 1, name: "Kalibo", province: "Aklan", paused: false, pause_reason: "", lat: 11.7, lng: 122.36 },
+];
+
+function rider(overrides = {}) {
+  return {
+    id: 3,
+    area: 1,
+    area_name: "Kalibo",
+    status: "approved",
+    online: false,
+    cash_on_hand: "0.00",
+    has_license: true,
+    has_selfie: true,
+    orientation_done: true,
+    orientation_url: "https://example.org/video",
+    ...overrides,
+  };
+}
+
+function task(status: string, overrides = {}) {
+  return {
+    id: 42,
+    status,
+    shop_name: "Lola's Kitchen",
+    shop_street: "Rizal St.",
+    shop_barangay: "Poblacion",
+    shop_landmark: "Near the plaza",
+    shop_lat: 11.7,
+    shop_lng: 122.36,
+    items: [],
+    pickup_amount: "540.00",
+    delivery_fee: "59.00",
+    total: "599.00",
+    bill: "1000.00",
+    change: "401.00",
+    senior_pwd: false,
+    customer_name: "Juan",
+    customer_mobile: "+639171234567",
+    barangay: "Mabini",
+    street: "12 Rizal St.",
+    landmark: "Blue gate",
+    delivery_note: "",
+    ...overrides,
+  };
+}
+
+let posts: { url: string; body: unknown }[] = [];
+
+beforeEach(() => {
+  posts = [];
+  server.use(
+    http.get(`${API}/api/areas`, () => HttpResponse.json(AREAS)),
+    http.post(`${API}/api/rider/*`, async ({ request }) => {
+      const text = await request.text();
+      posts.push({ url: new URL(request.url).pathname, body: text ? JSON.parse(text) : null });
+      return HttpResponse.json(rider({ online: true, cash_on_hand: "1000.00" }));
+    }),
+  );
+});
+
+describe("RiderGate (R1)", () => {
+  it("lets a signed-in customer sign up for an area", async () => {
+    server.use(
+      http.get(`${API}/api/rider/me`, () => HttpResponse.json({}, { status: 403 })),
+      http.get(`${API}/api/auth/me`, () =>
+        HttpResponse.json({ role: "customer", mobile: "+639171234567", name: "", status: "active" }),
+      ),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<RiderGate>{() => <p>Home</p>}</RiderGate>);
+
+    await user.selectOptions(await screen.findByLabelText("Town you will deliver in"), "1");
+    await user.click(screen.getByRole("button", { name: "Sign up as a rider" }));
+
+    await vi.waitFor(() =>
+      expect(posts).toContainEqual({ url: "/api/rider/signup", body: { area: 1 } }),
+    );
+  });
+
+  it("R1b/R1c: a waiting rider sees the checklist", async () => {
+    server.use(
+      http.get(`${API}/api/rider/me`, () =>
+        HttpResponse.json(
+          rider({ status: "pending", has_selfie: false, orientation_done: false }),
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<RiderGate>{() => <p>Home</p>}</RiderGate>);
+
+    expect(await screen.findByText(/Waiting for approval/)).toBeTruthy();
+    expect(screen.getByText("Driver's license received.")).toBeTruthy();
+    expect(screen.getByLabelText("Selfie")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Watch the orientation video" }).getAttribute("href")).toBe(
+      "https://example.org/video",
+    );
+    await user.click(screen.getByRole("button", { name: "I watched the video" }));
+    await vi.waitFor(() =>
+      expect(posts.map((p) => p.url)).toContain("/api/rider/orientation"),
+    );
+    expect(screen.queryByText("Home")).toBeNull();
+  });
+});
+
+describe("RiderHome (R2, R3)", () => {
+  it("R2: goes online with the cash on hand", async () => {
+    server.use(
+      http.get(`${API}/api/rider/me`, () => HttpResponse.json(rider())),
+      http.get(`${API}/api/rider/offer`, () => HttpResponse.json({ offer: null })),
+      http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: null })),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<RiderHome />);
+
+    await user.type(await screen.findByLabelText("Cash you have now"), "1000");
+    await user.click(screen.getByRole("button", { name: "Go online" }));
+
+    await vi.waitFor(() =>
+      expect(posts).toContainEqual({
+        url: "/api/rider/online",
+        body: { cash_on_hand: "1000.00" },
+      }),
+    );
+  });
+
+  it("R3: shows an offer with the cash needed and the fee, and accepts it", async () => {
+    server.use(
+      http.get(`${API}/api/rider/me`, () =>
+        HttpResponse.json(rider({ online: true, cash_on_hand: "1000.00" })),
+      ),
+      http.get(`${API}/api/rider/offer`, () =>
+        HttpResponse.json({
+          offer: {
+            id: 9,
+            order_id: 42,
+            shop_name: "Lola's Kitchen",
+            pickup_barangay: "Poblacion",
+            pickup_landmark: "Near the plaza",
+            dropoff_barangay: "Mabini",
+            cash_needed: "540.00",
+            fee: "59.00",
+            expires_at: new Date(Date.now() + 120_000).toISOString(),
+          },
+        }),
+      ),
+      http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: null })),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<RiderHome />);
+
+    const card = (await screen.findByText("New delivery")).closest("section")!;
+    expect(within(card).getByText("₱540.00")).toBeTruthy();
+    expect(within(card).getByText("₱59.00")).toBeTruthy();
+    expect(within(card).getByText(/left to accept/)).toBeTruthy();
+    await user.click(within(card).getByRole("button", { name: "Accept" }));
+
+    await vi.waitFor(() =>
+      expect(posts.map((p) => p.url)).toContain("/api/rider/offers/9/accept"),
+    );
+  });
+});
+
+describe("RiderTask (R4-R6)", () => {
+  it("R4: pays the shop the amount shown", async () => {
+    server.use(http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: task("ready") })));
+    const user = userEvent.setup();
+    renderWithQuery(<RiderTask />);
+
+    expect(await screen.findByText(/Pay the shop ₱540.00/)).toBeTruthy();
+    expect(screen.getByText(/Order #42/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "I paid the shop" }));
+
+    await vi.waitFor(() =>
+      expect(posts.map((p) => p.url)).toContain("/api/rider/orders/42/pickup"),
+    );
+  });
+
+  it("R5: collects the cash with the change to give, then marks Delivered", async () => {
+    server.use(
+      http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: task("with_rider") })),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<RiderTask />);
+
+    expect(await screen.findByText(/Collect ₱599.00/)).toBeTruthy();
+    expect(screen.getByText(/Give ₱401.00 change/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Call Juan" }).getAttribute("href")).toBe(
+      "tel:+639171234567",
+    );
+    await user.click(screen.getByRole("button", { name: "I collected ₱1,000.00" }));
+    await user.click(await screen.findByRole("button", { name: "Mark Delivered" }));
+
+    await vi.waitFor(() =>
+      expect(posts.map((p) => p.url)).toEqual([
+        "/api/rider/orders/42/collect",
+        "/api/rider/orders/42/delivered",
+      ]),
+    );
+    expect(posts[0].body).toEqual({ amount_received: "1000.00" });
+  });
+
+  it("shows when there is no task", async () => {
+    server.use(http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: null })));
+    renderWithQuery(<RiderTask />);
+
+    expect(await screen.findByText("No delivery right now.")).toBeTruthy();
+  });
+});
