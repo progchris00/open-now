@@ -34,3 +34,15 @@ export function useAreaShops(areaId: number | null) {
     refetchInterval: 60_000,
   });
 }
+
+export type ShopDetail = components["schemas"]["ShopDetail"];
+export type Product = components["schemas"]["Product"];
+
+export function useShop(shopId: number) {
+  return useQuery({
+    queryKey: ["shop", shopId],
+    queryFn: () =>
+      unwrap(api.GET("/api/shops/{id}", { params: { path: { id: shopId } } })),
+    refetchInterval: 60_000,
+  });
+}
