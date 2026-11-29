@@ -2312,6 +2312,14 @@ components:
           type: string
           format: date-time
           readOnly: true
+        rider_paid:
+          type: boolean
+          description: The rider paid the shop at pickup (S3-11.1); the shop confirms
+            it.
+          readOnly: true
+        cash_issue:
+          type: string
+          maxLength: 300
         history:
           type: array
           items:
@@ -2325,6 +2333,7 @@ components:
       - id
       - items
       - items_total
+      - rider_paid
       - service_fee
       - total
     MerchantShop:

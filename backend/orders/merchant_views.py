@@ -14,6 +14,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.permissions import IsMerchant
+from cash.models import CashRecord
 from catalog.hours import local_now
 
 from .customer_serializers import HistorySerializer, OrderItemSerializer
@@ -35,6 +36,7 @@ class MerchantOrderSerializer(serializers.ModelSerializer):
     history = HistorySerializer(source="status_history", many=True)
     accept_deadline = serializers.SerializerMethodField()
     customer_mobile = serializers.SerializerMethodField()
+    rider_paid = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -57,11 +59,19 @@ class MerchantOrderSerializer(serializers.ModelSerializer):
             "delivery_note",
             "created_at",
             "accept_deadline",
+            "rider_paid",
+            "cash_issue",
             "history",
         ]
 
     def get_accept_deadline(self, order) -> datetime:
         return accept_deadline(order)
+
+    def get_rider_paid(self, order) -> bool:
+        """The rider paid the shop at pickup (S3-11.1); the shop confirms it."""
+        return CashRecord.objects.filter(
+            order=order, type=CashRecord.Type.SHOP_PAYOUT
+        ).exists()
 
     def get_customer_mobile(self, order) -> str | None:
         return order.customer_mobile if order.status in AT_SHOP else None

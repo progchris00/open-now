@@ -1,4 +1,4 @@
-/** Admin calls: shop approvals (S3-19). */
+/** Admin calls: shop and rider approvals (S3-19), dispatch (S3-10). */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, unwrap } from "./client";
@@ -37,5 +37,51 @@ export function useSetShopStatus() {
         api.POST("/api/admin/shops/{id}/status", { params: { path: { id } }, body }),
       ),
     onSettled: () => client.invalidateQueries({ queryKey: ["admin-shops"] }),
+  });
+}
+
+export type AdminRider = components["schemas"]["AdminRider"];
+export type DispatchRow = components["schemas"]["DispatchRow"];
+
+export function useAdminRiders() {
+  return useQuery({
+    queryKey: ["admin-riders"],
+    queryFn: () => unwrap(api.GET("/api/admin/riders")),
+    refetchInterval: 30_000,
+  });
+}
+
+export function riderPhotoUrl(riderId: number, kind: "license" | "selfie"): string {
+  return `/api/admin/riders/${riderId}/photos/${kind}`;
+}
+
+export function useApproveRider() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) =>
+      unwrap(api.POST("/api/admin/riders/{id}/approve", { params: { path: { id } } })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-riders"] }),
+  });
+}
+
+export function useDispatchList() {
+  return useQuery({
+    queryKey: ["admin-dispatch"],
+    queryFn: () => unwrap(api.GET("/api/admin/dispatch")),
+    refetchInterval: 15_000,
+  });
+}
+
+export function useAssignRider() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ order, rider }: { order: number; rider: number }) =>
+      unwrap(
+        api.POST("/api/admin/orders/{id}/assign", {
+          params: { path: { id: order } },
+          body: { rider },
+        }),
+      ),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-dispatch"] }),
   });
 }
