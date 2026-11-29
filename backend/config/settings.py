@@ -154,6 +154,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "shops.tasks.checkin_reminders",
         "schedule": crontab(minute="*/5"),
     },
+    "prune-idempotency-keys": {
+        "task": "core.prune_idempotency_keys",
+        "schedule": crontab(minute=15, hour=3),
+    },
     "pause-unpaid-stores": {
         "task": "billing.tasks.pause_unpaid_stores",
         "schedule": crontab(minute=0, hour=6),

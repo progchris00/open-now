@@ -4502,7 +4502,10 @@ export interface operations {
     riderCollect: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Any unique string (up to 64 characters) for this tap. Sending the same key again returns the first answer and changes nothing. */
+                "Idempotency-Key"?: string;
+            };
             path: {
                 id: number;
             };
@@ -4536,7 +4539,10 @@ export interface operations {
     riderDelivered: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Any unique string (up to 64 characters) for this tap. Sending the same key again returns the first answer and changes nothing. */
+                "Idempotency-Key"?: string;
+            };
             path: {
                 id: number;
             };
@@ -4564,7 +4570,10 @@ export interface operations {
     riderFailDelivery: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Any unique string (up to 64 characters) for this tap. Sending the same key again returns the first answer and changes nothing. */
+                "Idempotency-Key"?: string;
+            };
             path: {
                 id: number;
             };
@@ -4605,7 +4614,10 @@ export interface operations {
     riderPayShop: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Any unique string (up to 64 characters) for this tap. Sending the same key again returns the first answer and changes nothing. */
+                "Idempotency-Key"?: string;
+            };
             path: {
                 id: number;
             };

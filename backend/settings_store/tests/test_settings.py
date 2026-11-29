@@ -99,6 +99,7 @@ def test_seeded_defaults_match_example_values(admin_client) -> None:
         "rider_orientation_url",
         "unusual_item_quantity",
         "unusual_orders_per_hour",
+        "idempotency_key_days",
     }
     assert settings["service_fee_per_order"]["value"] == 5
     assert settings["payment_method"]["value"] == "cod"
