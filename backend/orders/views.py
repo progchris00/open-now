@@ -1,4 +1,4 @@
-"""The merchant's accept and reject endpoints (S2-15.1).
+"""The merchant's accept and reject (S2-15.1), Preparing and Ready (S2-17.1).
 
 The views only parse the request and check who is calling; the rules live in
 orders.transitions.
@@ -87,3 +87,37 @@ class RejectOrderView(_DecisionView):
         serializer = RejectSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return self.decide(request, id, serializer.validated_data["reason"])
+
+
+class PreparingOrderView(_DecisionView):
+    target = "preparing"
+
+    @extend_schema(
+        operation_id="markOrderPreparing",
+        request=None,
+        responses={
+            status.HTTP_200_OK: MerchantDecisionSerializer,
+            status.HTTP_403_FORBIDDEN: FORBIDDEN,
+            status.HTTP_409_CONFLICT: CONFLICT,
+        },
+    )
+    def post(self, request, id: int) -> Response:
+        return self.decide(request, id)
+
+
+class ReadyOrderView(_DecisionView):
+    """Ready: the order is packed; rider offers start (S3-09)."""
+
+    target = "ready"
+
+    @extend_schema(
+        operation_id="markOrderReady",
+        request=None,
+        responses={
+            status.HTTP_200_OK: MerchantDecisionSerializer,
+            status.HTTP_403_FORBIDDEN: FORBIDDEN,
+            status.HTTP_409_CONFLICT: CONFLICT,
+        },
+    )
+    def post(self, request, id: int) -> Response:
+        return self.decide(request, id)
