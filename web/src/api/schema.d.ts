@@ -1918,6 +1918,7 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
             readonly can_cancel: boolean;
+            readonly rider: components["schemas"]["OrderRider"] | null;
             changes: components["schemas"]["OrderChange"][];
             history: components["schemas"]["History"][];
         };
@@ -1951,6 +1952,9 @@ export interface components {
             quantity: number;
             /** Format: decimal */
             line_total: string;
+        };
+        OrderRider: {
+            mobile: string;
         };
         OrderRow: {
             readonly id: number;
