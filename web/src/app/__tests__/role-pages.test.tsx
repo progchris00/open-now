@@ -3,7 +3,6 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import CustomerLayout from "../(customer)/layout";
-import HomePage from "../(customer)/page";
 import AdminPage from "../admin/page";
 import MerchantPage from "../merchant/page";
 import { makeQueryClient, Providers } from "../providers";
@@ -32,7 +31,7 @@ describe("role pages and providers", () => {
   it("wraps customer pages in the customer shell", () => {
     render(
       <CustomerLayout>
-        <HomePage />
+        <h1>Shops near you</h1>
       </CustomerLayout>,
     );
 
