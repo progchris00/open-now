@@ -29,3 +29,21 @@ const WHOLE_PESO = new Intl.NumberFormat("en-PH", {
 export function formatBill(amount: number): string {
   return WHOLE_PESO.format(amount);
 }
+
+/** "November 2026" from an API date ("2026-11-01"). */
+export function formatMonth(isoDate: string): string {
+  const [year, month] = isoDate.split("-").map(Number);
+  return new Date(year, month - 1, 1).toLocaleString("en-PH", {
+    month: "long",
+    year: "numeric",
+  });
+}
+
+/** "Dec 8" from an API date. */
+export function formatDay(isoDate: string): string {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleString("en-PH", {
+    month: "short",
+    day: "numeric",
+  });
+}
