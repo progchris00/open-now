@@ -1,112 +1,44 @@
-:root {
-  color-scheme: light;
-  --ink: #17211b;
-  --muted: #68746d;
-  --surface: #ffffff;
-  --canvas: #edf3ee;
-  --border: #d5dfd7;
-  --accent: #176b46;
-  --danger: #9e332a;
+@import "tailwindcss";
+
+/*
+ * Design tokens (S1-06). These are the only place colours, radii and fonts
+ * are defined. The final design replaces these values; components use the
+ * token utilities (bg-brand, text-muted, rounded-card...) and never raw values.
+ */
+@theme {
+  --color-ink: #17211b;
+  --color-muted: #5c6a62;
+  --color-surface: #ffffff;
+  --color-canvas: #edf3ee;
+  --color-line: #d5dfd7;
+  --color-field: #aebbb1;
+  --color-brand: #176b46;
+  --color-brand-strong: #0f4d32;
+  --color-brand-soft: #dcefe4;
+  --color-focus: #74bd9b;
+  --color-danger: #9e332a;
+  --color-danger-soft: #f7e1de;
+  --color-warning: #8a5a00;
+  --color-warning-soft: #fbefd5;
+  --color-placeholder: #d9dfdb;
+
+  --radius-control: 0.6rem;
+  --radius-card: 1.25rem;
+
+  --font-sans: Arial, Helvetica, sans-serif;
 }
 
-* {
-  box-sizing: border-box;
-}
+@layer base {
+  html,
+  body {
+    min-height: 100%;
+  }
 
-html,
-body {
-  min-height: 100%;
-}
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
 
-body {
-  margin: 0;
-  background: var(--canvas);
-  color: var(--ink);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-button {
-  border: 0;
-  border-radius: 0.6rem;
-  padding: 0.7rem 1rem;
-  background: var(--ink);
-  color: white;
-  cursor: pointer;
-  font: inherit;
-  font-weight: 700;
-}
-
-.page-shell {
-  display: grid;
-  min-height: 100vh;
-  place-items: center;
-  padding: 1.25rem;
-}
-
-.health-card {
-  width: min(100%, 38rem);
-  border: 1px solid var(--border);
-  border-radius: 1.25rem;
-  padding: clamp(1.5rem, 5vw, 3rem);
-  background: var(--surface);
-  box-shadow: 0 1.5rem 4rem rgb(23 33 27 / 8%);
-}
-
-.eyebrow {
-  margin: 0 0 0.75rem;
-  color: var(--accent);
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-}
-
-h1 {
-  margin: 0;
-  font-size: clamp(2rem, 8vw, 3.5rem);
-  line-height: 1;
-  letter-spacing: -0.045em;
-}
-
-.intro {
-  margin: 1rem 0 2rem;
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-.service-list {
-  margin: 0;
-}
-
-.service-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-top: 1px solid var(--border);
-  padding: 1rem 0;
-}
-
-.service-row dt {
-  font-weight: 700;
-}
-
-.service-row dd {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-  color: var(--accent);
-  font-weight: 700;
-  text-transform: capitalize;
-}
-
-.status-dot {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.error-state {
-  color: var(--danger);
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-focus;
+  }
 }
