@@ -64,7 +64,7 @@ export function DeliveryDetailsScreen({ tilesUrl }: DeliveryDetailsScreenProps) 
             will be available in the next delivery-details update.
           </p>
         </form>
-        <div className="order-1 h-44 w-full md:sticky md:top-6 md:order-2 md:h-[clamp(28rem,66vh,38rem)] xl:h-[min(68vh,44rem)]">
+        <div className="order-1 h-45 w-full md:sticky md:top-6 md:order-2 md:h-[clamp(28rem,66vh,38rem)] xl:h-[min(68vh,44rem)]">
           <MapPin
             initialPoint={MANILA}
             onPointChange={setPoint}
