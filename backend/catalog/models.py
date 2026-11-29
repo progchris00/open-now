@@ -171,3 +171,54 @@ class ProductOption(models.Model):
 
     def __str__(self) -> str:
         return f"{self.product}: {self.name}"
+
+
+class DailyCheckIn(models.Model):
+    """The shop's answer to "Are you open today?" for one date (S2-06.1).
+
+    The private reason is for Openow only; customers see the message.
+    """
+
+    class Answer(models.TextChoices):
+        USUAL = "usual", "Yes, usual hours"
+        DIFFERENT = "different", "Open, different hours"
+        CLOSED = "closed", "Closed today"
+
+    class Reason(models.TextChoices):
+        HOLIDAY = "holiday", "Holiday"
+        PERSONAL = "personal", "Personal"
+        SICK = "sick", "Sick"
+        NO_STOCK = "no_stock", "No stock"
+        REPAIRS = "repairs", "Repairs"
+        OTHER = "other", "Other"
+
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name="checkins")
+    date = models.DateField()
+    answer = models.CharField(max_length=10, choices=Answer.choices)
+    opens = models.TimeField(null=True, blank=True)
+    closes = models.TimeField(null=True, blank=True)
+    private_reason = models.CharField(
+        max_length=10, choices=Reason.choices, blank=True, default=""
+    )
+    customer_message = models.CharField(max_length=200, blank=True, default="")
+    answered_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-date"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["shop", "date"], name="catalog_checkin_one_per_day"
+            ),
+            models.CheckConstraint(
+                condition=~Q(answer="different")
+                | (Q(opens__isnull=False) & Q(closes__isnull=False)),
+                name="catalog_checkin_different_has_times",
+            ),
+            models.CheckConstraint(
+                condition=~Q(answer="closed") | ~Q(private_reason=""),
+                name="catalog_checkin_closed_has_reason",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.shop} {self.date}: {self.answer}"

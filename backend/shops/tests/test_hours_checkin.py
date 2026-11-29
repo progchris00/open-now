@@ -93,9 +93,13 @@ def test_all_seven_days_required(api, merchant, shop) -> None:
 def test_hours_change_is_audited(api, merchant, shop) -> None:
     from audit.models import AuditLog
 
-    api(merchant).put(HOURS_URL, {"days": week(), "uses_own_rider": False}, format="json")
+    api(merchant).put(
+        HOURS_URL, {"days": week(), "uses_own_rider": False}, format="json"
+    )
 
-    assert AuditLog.objects.filter(what="shop.hours_changed", target_id=str(shop.pk)).exists()
+    assert AuditLog.objects.filter(
+        what="shop.hours_changed", target_id=str(shop.pk)
+    ).exists()
 
 
 @pytest.mark.parametrize("role", ["customer", "rider"])
@@ -178,7 +182,9 @@ def test_answering_again_replaces_todays_answer(api, merchant, shop) -> None:
     from catalog.hours import local_now
     from catalog.models import DailyCheckIn
 
-    api(merchant).post(CHECKIN_URL, {"answer": "closed", "reason": "repairs"}, format="json")
+    api(merchant).post(
+        CHECKIN_URL, {"answer": "closed", "reason": "repairs"}, format="json"
+    )
     api(merchant).post(CHECKIN_URL, {"answer": "usual"}, format="json")
 
     today = DailyCheckIn.objects.get(shop=shop, date=local_now().date())
@@ -190,7 +196,9 @@ def test_checkin_is_audited(api, merchant, shop) -> None:
 
     api(merchant).post(CHECKIN_URL, {"answer": "usual"}, format="json")
 
-    assert AuditLog.objects.filter(what="shop.checked_in", target_id=str(shop.pk)).exists()
+    assert AuditLog.objects.filter(
+        what="shop.checked_in", target_id=str(shop.pk)
+    ).exists()
 
 
 def test_check_in_wins_over_usual_hours_for_that_day_only() -> None:
@@ -217,4 +225,3 @@ def test_hours_endpoints_are_in_the_contract(set_settings) -> None:
     )
     assert schema[HOURS_URL]["PUT"] is not None
     assert schema[CHECKIN_URL]["POST"] is not None
-
