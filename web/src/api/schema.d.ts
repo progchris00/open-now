@@ -253,6 +253,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/merchant/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listMerchantProducts"];
+        put?: never;
+        post: operations["createMerchantProduct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/products/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteMerchantProduct"];
+        options?: never;
+        head?: never;
+        patch: operations["updateMerchantProduct"];
+        trace?: never;
+    };
+    "/api/merchant/shop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMerchantShop"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shops/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getShop"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -416,6 +480,78 @@ export interface components {
          * @enum {string}
          */
         KindEnum: "delivery" | "service";
+        /** @description The public shop page. */
+        ShopDetail: {
+            id: number;
+            name: string;
+            category: string;
+            category_kind: string;
+            area: number;
+            barangay: string;
+            street: string;
+            landmark: string;
+            description: string;
+            is_open: boolean;
+            can_order: boolean;
+            opens: string | null;
+            closes: string | null;
+            /** Format: decimal */
+            delivery_fee_estimate: string;
+            products: components["schemas"]["Product"][];
+        };
+        /** @description A product with its options, for the shop page and the merchant. */
+        PatchedProduct: {
+            readonly id?: number;
+            name?: string;
+            /** Format: decimal */
+            price?: string;
+            section?: string;
+            description?: string;
+            /** Format: uri */
+            photo_url?: string;
+            available?: boolean;
+            options?: components["schemas"]["ProductOption"][];
+        };
+        ProductOption: {
+            readonly id: number;
+            name: string;
+            /** Format: decimal */
+            price_change: string;
+        };
+        /** @description A product with its options, for the shop page and the merchant. */
+        Product: {
+            readonly id: number;
+            name: string;
+            /** Format: decimal */
+            price: string;
+            section?: string;
+            description?: string;
+            /** Format: uri */
+            photo_url?: string;
+            available?: boolean;
+            options?: components["schemas"]["ProductOption"][];
+        };
+        /** @description The merchant's own shop. */
+        MerchantShop: {
+            readonly id: number;
+            name: string;
+            category: string;
+            area: number;
+            barangay: string;
+            street?: string;
+            landmark?: string;
+            description?: string;
+            status?: components["schemas"]["MerchantShopStatusEnum"];
+            uses_own_rider?: boolean;
+        };
+        /**
+         * @description * `pending` - Waiting for approval
+         *     * `approved` - Approved
+         *     * `paused` - Paused
+         *     * `disabled` - Disabled
+         * @enum {string}
+         */
+        MerchantShopStatusEnum: "pending" | "approved" | "paused" | "disabled";
     };
     responses: never;
     parameters: never;
@@ -927,6 +1063,165 @@ export interface operations {
                 content?: never;
             };
             /** @description No such area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listMerchantProducts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"][];
+                };
+            };
+        };
+    };
+    createMerchantProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Product"];
+                "application/x-www-form-urlencoded": components["schemas"]["Product"];
+                "multipart/form-data": components["schemas"]["Product"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+        };
+    };
+    deleteMerchantProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such product in your shop */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateMerchantProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedProduct"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedProduct"];
+                "multipart/form-data": components["schemas"]["PatchedProduct"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+            /** @description No such product in your shop */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMerchantShop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantShop"];
+                };
+            };
+            /** @description No shop yet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getShop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopDetail"];
+                };
+            };
+            /** @description No such shop */
             404: {
                 headers: {
                     [name: string]: unknown;

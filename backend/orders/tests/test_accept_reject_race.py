@@ -22,7 +22,6 @@ from uuid import uuid4
 
 import pytest
 
-
 HOLD_SECONDS = 0.3
 
 

@@ -26,6 +26,8 @@ from decimal import Decimal
 from django.db import IntegrityError, transaction
 
 from audit.log import record
+from catalog.models import Product
+from catalog.services import orderable_shop
 from pricing.delivery_fee import delivery_fee_for_km
 from settings_store.cache import get_setting
 
@@ -37,7 +39,6 @@ from .models import (
     Order,
     OrderItem,
     OrderStatusHistory,
-    Product,
 )
 
 
@@ -173,7 +174,12 @@ def _load_products(lines: Sequence[CartLine]) -> list[Product]:
             f"Quantities can't be more than {MAX_QUANTITY:,}.", field="items"
         )
 
-    products = Product.objects.in_bulk(ids)
+    products = (
+        Product.objects.filter(archived=False)
+        .select_related("shop__area")
+        .prefetch_related("shop__hours")
+        .in_bulk(ids)
+    )
     missing = [product_id for product_id in ids if product_id not in products]
     if missing:
         raise PlacementError(f"Unknown products: {missing}.", field="items")
@@ -181,6 +187,11 @@ def _load_products(lines: Sequence[CartLine]) -> list[Product]:
     shops = {product.shop_id for product in products.values()}
     if len(shops) != 1:
         raise PlacementError("All items must come from one shop.", field="items")
+    sold_out = [p.name for p in products.values() if not p.available]
+    if sold_out:
+        raise PlacementError(f"Sold out: {', '.join(sold_out)}.", field="items")
+    if not orderable_shop(products[ids[0]].shop):
+        raise PlacementError("This shop can't take orders right now.", field="shop")
 
     return [products[product_id] for product_id in ids]
 
@@ -275,7 +286,7 @@ def _create(
 ) -> Order:
     order = Order.objects.create(
         customer=customer,
-        shop_id=products[0].shop_id,
+        shop=products[0].shop,
         status=Order.Status.NEW,
         items_total=totals.items_total,
         delivery_fee=totals.delivery_fee,

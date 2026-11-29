@@ -71,8 +71,11 @@ def test_shop_page_lists_products_and_options(api, shop) -> None:
     products = {p["name"]: p for p in body["products"]}
     assert set(products) == {"Adobo", "Halo-halo"}
     assert products["Adobo"]["options"] == [
-        {"id": products["Adobo"]["options"][0]["id"], "name": "Extra rice",
-         "price_change": "20.00"}
+        {
+            "id": products["Adobo"]["options"][0]["id"],
+            "name": "Extra rice",
+            "price_change": "20.00",
+        }
     ]
     assert products["Halo-halo"]["available"] is False
     assert "owner" not in response.content.decode()
@@ -173,7 +176,12 @@ def test_other_shops_product_is_404(api, merchant, shop, area, food) -> None:
     theirs = make_product(make_shop(area, food))
 
     client = api(merchant)
-    assert client.patch(product_url(theirs.pk), {"price": "1.00"}, format="json").status_code == 404
+    assert (
+        client.patch(
+            product_url(theirs.pk), {"price": "1.00"}, format="json"
+        ).status_code
+        == 404
+    )
     assert client.delete(product_url(theirs.pk)).status_code == 404
 
 
@@ -210,8 +218,8 @@ def test_delete_never_ordered_product(api, merchant, shop) -> None:
 
 
 def test_delete_ordered_product_archives_it(api, merchant, shop) -> None:
-    from catalog.services import delete_product
     from catalog.models import Product
+    from catalog.services import delete_product
 
     product = make_product(shop)
     Product.objects.filter(pk=product.pk).update()  # unchanged
@@ -225,9 +233,7 @@ def test_delete_ordered_product_archives_it(api, merchant, shop) -> None:
 
     product.refresh_from_db()
     assert monkey_ordered["called"] and product.archived is True
-    assert product.pk not in [
-        p["id"] for p in api(merchant).get(PRODUCTS_URL).json()
-    ]
+    assert product.pk not in [p["id"] for p in api(merchant).get(PRODUCTS_URL).json()]
 
 
 def test_product_endpoints_are_in_the_contract(set_settings) -> None:

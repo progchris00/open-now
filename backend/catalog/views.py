@@ -1,19 +1,39 @@
-"""Public browse endpoints (S1-09.1). No account is needed to browse."""
+"""Catalog endpoints.
 
+Public browsing (S1-09.1, and the shop page from S2-04.1) needs no account.
+The merchant routes (S2-04.1) only ever reach the signed-in merchant's own
+shop; another shop's product answers 404, the same as a missing one.
+"""
+
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
+from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Area, Category
+from accounts.permissions import IsMerchant
+
+from .models import Area, Category, Product, Shop
 from .serializers import (
     AreaQuerySerializer,
     AreaSerializer,
     AreaShopsSerializer,
     CategorySerializer,
+    MerchantShopSerializer,
+    ProductSerializer,
+    ShopDetailSerializer,
 )
-from .services import list_area_shops
+from .services import (
+    delete_product,
+    list_area_shops,
+    merchant_shop,
+    save_product,
+    shop_page,
+)
+
+NOT_YOURS = OpenApiResponse(description="No such product in your shop")
 
 
 class AreaListView(APIView):
@@ -55,3 +75,101 @@ class ShopListView(APIView):
         area = get_object_or_404(Area, pk=query.validated_data["area"], active=True)
         body = {"area": area, "shops": list_area_shops(area)}
         return Response(AreaShopsSerializer(body).data)
+
+
+class ShopDetailView(APIView):
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        operation_id="getShop",
+        responses={
+            200: ShopDetailSerializer,
+            404: OpenApiResponse(description="No such shop"),
+        },
+    )
+    def get(self, request, id: int):
+        shop = get_object_or_404(
+            Shop.objects.select_related("area", "category").prefetch_related("hours"),
+            pk=id,
+            status=Shop.Status.APPROVED,
+            area__active=True,
+        )
+        return Response(ShopDetailSerializer(shop_page(shop)).data)
+
+
+def own_shop_or_404(user) -> Shop:
+    shop = merchant_shop(user)
+    if shop is None:
+        raise Http404("You do not have a shop yet.")
+    return shop
+
+
+class MerchantShopView(APIView):
+    permission_classes = [IsMerchant]
+
+    @extend_schema(
+        operation_id="getMerchantShop",
+        responses={
+            200: MerchantShopSerializer,
+            404: OpenApiResponse(description="No shop yet"),
+        },
+    )
+    def get(self, request):
+        return Response(MerchantShopSerializer(own_shop_or_404(request.user)).data)
+
+
+class MerchantProductListView(APIView):
+    permission_classes = [IsMerchant]
+
+    @extend_schema(
+        operation_id="listMerchantProducts",
+        responses={200: ProductSerializer(many=True)},
+    )
+    def get(self, request):
+        shop = own_shop_or_404(request.user)
+        products = shop.products.filter(archived=False).prefetch_related("options")
+        return Response(ProductSerializer(products, many=True).data)
+
+    @extend_schema(
+        operation_id="createMerchantProduct",
+        request=ProductSerializer,
+        responses={201: ProductSerializer},
+    )
+    def post(self, request):
+        shop = own_shop_or_404(request.user)
+        body = ProductSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        values = dict(body.validated_data)
+        options = values.pop("options", [])
+        product = save_product(shop, values, options)
+        return Response(ProductSerializer(product).data, status=status.HTTP_201_CREATED)
+
+
+class MerchantProductDetailView(APIView):
+    permission_classes = [IsMerchant]
+
+    def product(self, request, id: int) -> Product:
+        shop = own_shop_or_404(request.user)
+        return get_object_or_404(shop.products.filter(archived=False), pk=id)
+
+    @extend_schema(
+        operation_id="updateMerchantProduct",
+        request=ProductSerializer,
+        responses={200: ProductSerializer, 404: NOT_YOURS},
+    )
+    def patch(self, request, id: int):
+        product = self.product(request, id)
+        body = ProductSerializer(product, data=request.data, partial=True)
+        body.is_valid(raise_exception=True)
+        values = dict(body.validated_data)
+        options = values.pop("options", None)
+        product = save_product(product.shop, values, options, product=product)
+        return Response(ProductSerializer(product).data)
+
+    @extend_schema(
+        operation_id="deleteMerchantProduct",
+        responses={204: None, 404: NOT_YOURS},
+    )
+    def delete(self, request, id: int):
+        delete_product(self.product(request, id))
+        return Response(status=status.HTTP_204_NO_CONTENT)

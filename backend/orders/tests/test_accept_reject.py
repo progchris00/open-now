@@ -18,7 +18,6 @@ from datetime import timedelta
 import pytest
 
 
-
 def accept_url(order_id: int) -> str:
     return f"/api/merchant/orders/{order_id}/accept"
 

@@ -32,52 +32,6 @@ IDEMPOTENCY_KEY_MAX_LENGTH = 100
 REJECT_REASON_MAX_LENGTH = 500
 
 
-class ShopMember(models.Model):
-    """TEMPORARY link from a user to the shop they work at (S2-15.1).
-
-    There is no Shop model or merchant role yet, so shop_id is the same plain
-    number Order.shop_id uses. The merchant sign-up story should replace this
-    with its own Shop and staff model and point the permission check at it.
-    """
-
-    user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="shops"
-    )
-    shop_id = models.PositiveBigIntegerField()
-
-    class Meta:
-        constraints = [
-            models.UniqueConstraint(
-                fields=["user", "shop_id"], name="orders_shopmember_once_per_shop"
-            ),
-        ]
-
-    def __str__(self) -> str:
-        return f"{self.user} @ shop {self.shop_id}"
-
-
-class Product(models.Model):
-    """TEMPORARY minimal product until the menu story (S2-08) adds the real one.
-
-    shop_id is a plain number until the Shop model exists; S2-08 should
-    replace this model and point OrderItem.product at its own Product.
-    """
-
-    shop_id = models.PositiveBigIntegerField()
-    name = models.CharField(max_length=200)
-    price = models.DecimalField(**MONEY)
-
-    class Meta:
-        constraints = [
-            models.CheckConstraint(
-                condition=Q(price__gte=0), name="orders_product_price_not_negative"
-            ),
-        ]
-
-    def __str__(self) -> str:
-        return self.name
-
-
 class Order(models.Model):
     class Status(models.TextChoices):
         NEW = "new", "New"
@@ -90,7 +44,9 @@ class Order(models.Model):
     customer = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="orders"
     )
-    shop_id = models.PositiveBigIntegerField()
+    shop = models.ForeignKey(
+        "catalog.Shop", on_delete=models.PROTECT, related_name="orders"
+    )
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.NEW)
     payment_method = models.CharField(
         max_length=10,
@@ -157,7 +113,7 @@ class Order(models.Model):
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name="items")
     product = models.ForeignKey(
-        Product, on_delete=models.PROTECT, related_name="order_items"
+        "catalog.Product", on_delete=models.PROTECT, related_name="order_items"
     )
     name = models.CharField(max_length=200)
     unit_price = models.DecimalField(**MONEY)
