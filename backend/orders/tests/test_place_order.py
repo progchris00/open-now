@@ -1,7 +1,6 @@
 """place_order: a customer's cash-on-delivery order is placed (S2-12.1).
 
-The HTTP endpoint, POST /api/orders, comes with S2-11, once the delivery
-distance can come from checked delivery details instead of the request.
+The HTTP endpoint, POST /api/orders, is tested in test_order_api.py.
 """
 
 from __future__ import annotations
@@ -170,14 +169,6 @@ def test_money_columns_are_decimal_pesos() -> None:
             assert isinstance(field, models.DecimalField), name
             assert field.decimal_places == 2, name
 
-
-def test_there_is_no_order_endpoint_yet(migrated_database) -> None:
-    """POST /api/orders waits for S2-11, so the distance can't be sent by the
-    customer (review on #20)."""
-    from django.urls import Resolver404, resolve
-
-    with pytest.raises(Resolver404):
-        resolve("/api/orders")
 
 
 # --- Bad carts --------------------------------------------------------------------

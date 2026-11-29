@@ -147,11 +147,15 @@ def test_quote_applies_the_senior_pwd_discount(api, menu, set_settings) -> None:
     Product.objects.filter(pk=menu["adobo"].pk).update(discount_eligible=True)
     set_settings(senior_pwd_discount_percent=20)
 
-    body = api().post(
-        QUOTE_URL,
-        {"lines": lines(menu), "pin": at_shop(menu), "senior_pwd": True},
-        format="json",
-    ).json()
+    body = (
+        api()
+        .post(
+            QUOTE_URL,
+            {"lines": lines(menu), "pin": at_shop(menu), "senior_pwd": True},
+            format="json",
+        )
+        .json()
+    )
 
     # 20% of the eligible 250 only.
     assert body["discount"] == "50.00"

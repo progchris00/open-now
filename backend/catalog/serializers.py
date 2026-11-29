@@ -60,6 +60,7 @@ class ProductSerializer(serializers.Serializer):
     )
     photo_url = serializers.URLField(max_length=500, required=False, allow_blank=True)
     available = serializers.BooleanField(required=False)
+    discount_eligible = serializers.BooleanField(required=False)
     options = ProductOptionSerializer(many=True, required=False)
 
     def validate(self, data):

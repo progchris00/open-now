@@ -1,0 +1,160 @@
+"""Request and response shapes of the customer order API (S2-08.1, S2-12)."""
+
+from rest_framework import serializers
+
+from .models import IDEMPOTENCY_KEY_MAX_LENGTH, MAX_QUANTITY, Order, OrderItem
+from .services import CartLine, Delivery
+
+MONEY = {"max_digits": 10, "decimal_places": 2}
+
+
+class LineSerializer(serializers.Serializer):
+    product_id = serializers.IntegerField(min_value=1)
+    quantity = serializers.IntegerField(min_value=1, max_value=MAX_QUANTITY)
+    option_ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1), required=False, default=list
+    )
+    note = serializers.CharField(
+        max_length=200, required=False, allow_blank=True, default=""
+    )
+
+
+class PinSerializer(serializers.Serializer):
+    lat = serializers.FloatField(min_value=-90, max_value=90)
+    lng = serializers.FloatField(min_value=-180, max_value=180)
+
+
+def cart_lines(data) -> list[CartLine]:
+    return [
+        CartLine(
+            product_id=line["product_id"],
+            quantity=line["quantity"],
+            option_ids=tuple(line["option_ids"]),
+            note=line["note"],
+        )
+        for line in data["lines"]
+    ]
+
+
+def pin_of(data) -> tuple[float, float] | None:
+    pin = data.get("pin")
+    return (pin["lat"], pin["lng"]) if pin else None
+
+
+class QuoteRequestSerializer(serializers.Serializer):
+    lines = LineSerializer(many=True, allow_empty=False)
+    pin = PinSerializer(required=False)
+    senior_pwd = serializers.BooleanField(required=False, default=False)
+
+
+class QuotedLineSerializer(serializers.Serializer):
+    product_id = serializers.IntegerField(source="product.pk")
+    name = serializers.CharField(source="product.name")
+    options = serializers.SerializerMethodField()
+    quantity = serializers.IntegerField(source="line.quantity")
+    unit_price = serializers.DecimalField(**MONEY)
+
+    def get_options(self, priced) -> list[str]:
+        return [option.name for option in priced.options]
+
+
+class QuoteSerializer(serializers.Serializer):
+    shop_id = serializers.IntegerField(source="shop.pk")
+    lines = QuotedLineSerializer(many=True)
+    items_total = serializers.DecimalField(source="totals.items_total", **MONEY)
+    delivery_fee = serializers.DecimalField(source="totals.delivery_fee", **MONEY)
+    service_fee = serializers.DecimalField(source="totals.service_fee", **MONEY)
+    discount = serializers.DecimalField(source="totals.discount", **MONEY)
+    total = serializers.DecimalField(source="totals.total", **MONEY)
+
+
+class PlaceOrderSerializer(QuoteRequestSerializer):
+    name = serializers.CharField(max_length=120)
+    barangay = serializers.CharField(max_length=120)
+    street = serializers.CharField(max_length=200)
+    landmark = serializers.CharField(max_length=200)
+    note = serializers.CharField(
+        max_length=300, required=False, allow_blank=True, default=""
+    )
+    bill = serializers.DecimalField(**MONEY, min_value=0)
+
+    def delivery(self, mobile: str) -> Delivery:
+        data = self.validated_data
+        return Delivery(
+            name=data["name"],
+            mobile=mobile,
+            barangay=data["barangay"],
+            street=data["street"],
+            landmark=data["landmark"],
+            note=data["note"],
+            pin=pin_of(data),
+        )
+
+
+class PlacementErrorSerializer(serializers.Serializer):
+    field = serializers.CharField()
+    detail = serializers.CharField()
+
+
+class OrderItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OrderItem
+        fields = ["name", "options", "note", "unit_price", "quantity", "line_total"]
+
+
+class OrderShopSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+
+
+class HistorySerializer(serializers.Serializer):
+    status = serializers.CharField()
+    changed_at = serializers.DateTimeField()
+    reason = serializers.CharField()
+
+
+class OrderSummarySerializer(serializers.ModelSerializer):
+    shop = OrderShopSerializer()
+
+    class Meta:
+        model = Order
+        fields = ["id", "status", "shop", "total", "created_at"]
+
+
+class OrderSerializer(serializers.ModelSerializer):
+    """The customer's view of an order."""
+
+    shop = OrderShopSerializer()
+    items = OrderItemSerializer(many=True)
+    history = HistorySerializer(source="status_history", many=True)
+
+    class Meta:
+        model = Order
+        fields = [
+            "id",
+            "status",
+            "shop",
+            "items",
+            "items_total",
+            "delivery_fee",
+            "service_fee",
+            "discount",
+            "total",
+            "bill",
+            "change",
+            "senior_pwd",
+            "needs_shop_call",
+            "customer_name",
+            "barangay",
+            "street",
+            "landmark",
+            "delivery_note",
+            "created_at",
+            "history",
+        ]
+
+
+IDEMPOTENCY_HEADER_HELP = (
+    f"1 to {IDEMPOTENCY_KEY_MAX_LENGTH} characters; resending the same order "
+    "with the same key returns the first one."
+)
