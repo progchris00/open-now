@@ -18,7 +18,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 
 COPY --chown=app:app . .
-RUN chown app:app /app
+RUN mkdir -p /app/private_media && chown app:app /app /app/private_media
 
 USER app
 CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000"]

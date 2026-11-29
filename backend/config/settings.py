@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "cash.apps.CashConfig",
     "accounts.apps.AccountsConfig",
     "catalog.apps.CatalogConfig",
+    "shops.apps.ShopsConfig",
 ]
 
 MIDDLEWARE = [
@@ -96,6 +97,23 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+
+# ID photos, licenses and selfies (plan 15): private files, never served by
+# a URL. Admins open them through an authenticated endpoint. Moving them to
+# the private R2 bucket is a storage swap here (S1-03).
+PRIVATE_MEDIA_ROOT = Path(
+    os.getenv("PRIVATE_MEDIA_ROOT", str(BASE_DIR / "private_media"))
+)
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+    },
+    "private": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "OPTIONS": {"location": str(PRIVATE_MEDIA_ROOT), "base_url": None},
+    },
+}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {

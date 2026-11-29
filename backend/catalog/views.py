@@ -21,7 +21,6 @@ from .serializers import (
     AreaSerializer,
     AreaShopsSerializer,
     CategorySerializer,
-    MerchantShopSerializer,
     ProductSerializer,
     ShopDetailSerializer,
 )
@@ -102,20 +101,6 @@ def own_shop_or_404(user) -> Shop:
     if shop is None:
         raise Http404("You do not have a shop yet.")
     return shop
-
-
-class MerchantShopView(APIView):
-    permission_classes = [IsMerchant]
-
-    @extend_schema(
-        operation_id="getMerchantShop",
-        responses={
-            200: MerchantShopSerializer,
-            404: OpenApiResponse(description="No shop yet"),
-        },
-    )
-    def get(self, request):
-        return Response(MerchantShopSerializer(own_shop_or_404(request.user)).data)
 
 
 class MerchantProductListView(APIView):
