@@ -3,6 +3,39 @@ info:
   title: OpenNow API
   version: 0.1.0
 paths:
+  /api/admin/areas/{id}/pause:
+    post:
+      operationId: adminPauseArea
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pause'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Pause'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Pause'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Area'
+          description: ''
   /api/admin/audit:
     get:
       operationId: getAdminAudit
@@ -119,6 +152,21 @@ paths:
           description: Invalid correction
         '403':
           description: User is not an administrator
+  /api/admin/dashboard:
+    get:
+      operationId: adminDashboard
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+          description: ''
   /api/admin/dispatch:
     get:
       operationId: adminDispatchList
@@ -135,6 +183,49 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DispatchRow'
+          description: ''
+  /api/admin/orders:
+    get:
+      operationId: adminFindOrders
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderRow'
+          description: ''
+  /api/admin/orders/{id}:
+    get:
+      operationId: adminOrderTimeline
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderTimeline'
           description: ''
   /api/admin/orders/{id}/assign:
     post:
@@ -376,6 +467,28 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/AdminShop'
+          description: ''
+  /api/admin/shops-today:
+    get:
+      operationId: adminShopsToday
+      parameters:
+      - in: query
+        name: area
+        schema:
+          type: integer
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ShopToday'
           description: ''
   /api/admin/shops/{id}/approve:
     post:
@@ -1961,6 +2074,31 @@ components:
           maxLength: 300
       required:
       - reason
+    CashLine:
+      type: object
+      properties:
+        type:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        from_party:
+          type: string
+        to_party:
+          type: string
+        reason:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - amount
+      - created_at
+      - from_party
+      - reason
+      - to_party
+      - type
     CashRecord:
       type: object
       description: Expose Python-safe model names as the contract's `from` and `to`.
@@ -2181,6 +2319,18 @@ components:
           - type: 'null'
       required:
       - order
+    Dashboard:
+      type: object
+      properties:
+        tiles:
+          $ref: '#/components/schemas/Tiles'
+        inbox:
+          type: array
+          items:
+            $ref: '#/components/schemas/InboxItem'
+      required:
+      - inbox
+      - tiles
     DayHours:
       type: object
       properties:
@@ -2335,6 +2485,26 @@ components:
           format: uri
       required:
       - photo
+    InboxItem:
+      type: object
+      properties:
+        kind:
+          type: string
+        id:
+          type: integer
+        title:
+          type: string
+        detail:
+          type: string
+        since:
+          type: string
+          format: date-time
+      required:
+      - detail
+      - id
+      - kind
+      - since
+      - title
     KindEnum:
       enum:
       - delivery
@@ -2610,6 +2780,26 @@ components:
       - pickup_barangay
       - pickup_landmark
       - shop_name
+    OfferLine:
+      type: object
+      properties:
+        rider:
+          type: integer
+        result:
+          type: string
+        sent_at:
+          type: string
+          format: date-time
+        answered_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - answered_at
+      - result
+      - rider
+      - sent_at
     Online:
       type: object
       properties:
@@ -2756,6 +2946,32 @@ components:
       - options
       - quantity
       - unit_price
+    OrderRow:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        shop_name:
+          type: string
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        customer_mobile:
+          type: string
+          maxLength: 13
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - shop_name
+      - total
     OrderShop:
       type: object
       properties:
@@ -2813,6 +3029,112 @@ components:
       - id
       - shop
       - total
+    OrderTimeline:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        shop:
+          type: integer
+        shop_name:
+          type: string
+        rider:
+          type:
+          - integer
+          - 'null'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        items_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        service_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        bill:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        change:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        customer_name:
+          type: string
+          maxLength: 120
+        customer_mobile:
+          type: string
+          maxLength: 13
+        barangay:
+          type: string
+          maxLength: 120
+        street:
+          type: string
+          maxLength: 200
+        landmark:
+          type: string
+          maxLength: 200
+        needs_dispatch:
+          type: boolean
+        cash_issue:
+          type: string
+          maxLength: 300
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/History'
+        cash:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashLine'
+        offers:
+          type: array
+          items:
+            $ref: '#/components/schemas/OfferLine'
+        audit:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+      required:
+      - audit
+      - bill
+      - cash
+      - change
+      - created_at
+      - delivery_fee
+      - history
+      - id
+      - items
+      - items_total
+      - offers
+      - service_fee
+      - shop
+      - shop_name
+      - total
     PatchedProduct:
       type: object
       description: A product with its options, for the shop page and the merchant.
@@ -2849,6 +3171,17 @@ components:
       type: object
       properties:
         value: {}
+    Pause:
+      type: object
+      properties:
+        paused:
+          type: boolean
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - paused
+      - reason
     Payment:
       type: object
       properties:
@@ -3313,6 +3646,33 @@ components:
         * `approved` - Approved
         * `paused` - Paused
         * `disabled` - Disabled
+    ShopToday:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        status:
+          type: string
+        answer:
+          type:
+          - string
+          - 'null'
+        reason:
+          type: string
+        message:
+          type: string
+        is_open:
+          type: boolean
+      required:
+      - answer
+      - id
+      - is_open
+      - message
+      - name
+      - reason
+      - status
     SignInError:
       type: object
       properties:
@@ -3463,6 +3823,25 @@ components:
       - fees
       - month
       - subscription
+    Tiles:
+      type: object
+      properties:
+        orders_today:
+          type: integer
+        delivered_today:
+          type: integer
+        open_orders:
+          type: integer
+        riders_online:
+          type: integer
+        paused_areas:
+          type: integer
+      required:
+      - delivered_today
+      - open_orders
+      - orders_today
+      - paused_areas
+      - riders_online
     ToEnum:
       enum:
       - customer

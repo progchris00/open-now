@@ -93,6 +93,10 @@ jobs:
         run: >-
           uv run --project backend pytest backend/billing/tests
           --cov=backend/billing --cov-branch --cov-fail-under=80
+      - name: Run ops tests with coverage
+        run: >-
+          uv run --project backend pytest backend/ops/tests
+          --cov=backend/ops --cov-branch --cov-fail-under=80
       - name: Enforce audit package coverage
         run: >-
           uv run --project backend pytest backend/audit/tests
