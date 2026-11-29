@@ -1,6 +1,8 @@
 /** Sign-in calls (S1-10): request a code, verify it, who am I, sign out. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { turnstileToken, withTurnstile } from "@/lib/turnstile";
+
 import { api, ApiError, unwrap } from "./client";
 import type { components } from "./schema";
 
@@ -22,11 +24,19 @@ export function useMe() {
   });
 }
 
+/** Text a sign-in code, with the invisible bot check (S2-02). */
+export async function requestCode(mobile: string) {
+  const token = await turnstileToken("sign_in");
+  return unwrap(
+    api.POST("/api/auth/code", {
+      body: { mobile },
+      params: { header: withTurnstile(token, {}) },
+    }),
+  );
+}
+
 export function useRequestCode() {
-  return useMutation({
-    mutationFn: (mobile: string) =>
-      unwrap(api.POST("/api/auth/code", { body: { mobile } })),
-  });
+  return useMutation({ mutationFn: requestCode });
 }
 
 export function useVerifyCode() {

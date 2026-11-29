@@ -6,6 +6,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { turnstileToken, withTurnstile } from "@/lib/turnstile";
+
 import { api, unwrap } from "./client";
 import type { components } from "./schema";
 
@@ -27,13 +29,15 @@ export function useQuote(request: QuoteRequest | null) {
 
 export function usePlaceOrder() {
   return useMutation({
-    mutationFn: ({ body, key }: { body: PlaceOrder; key: string }) =>
-      unwrap(
+    mutationFn: async ({ body, key }: { body: PlaceOrder; key: string }) => {
+      const token = await turnstileToken("checkout");
+      return unwrap(
         api.POST("/api/orders", {
           body,
-          params: { header: { "Idempotency-Key": key } },
+          params: { header: withTurnstile(token, { "Idempotency-Key": key }) },
         }),
-      ),
+      );
+    },
   });
 }
 
