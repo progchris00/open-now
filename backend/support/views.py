@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 from accounts.permissions import IsAdmin, IsCustomer, IsMerchant
 from accounts.phone import InvalidMobile, normalize_mobile
 from catalog.models import Shop
+from core.turnstile import TURNSTILE_PARAMETER, requires_turnstile
 from orders.models import Order
 from shops.views import own_shop_or_404
 
@@ -201,9 +202,11 @@ class InquiryView(APIView):
 
     @extend_schema(
         operation_id="sendInquiry",
+        parameters=[TURNSTILE_PARAMETER],
         request=InquirySerializer,
         responses={201: InquirySerializer},
     )
+    @requires_turnstile()
     def post(self, request):
         body = InquirySerializer(data=request.data)
         body.is_valid(raise_exception=True)

@@ -176,6 +176,8 @@ SEMAPHORE_SENDER_NAME = os.getenv("SEMAPHORE_SENDER_NAME", "")
 SMS_CONSOLE = os.getenv("SMS_CONSOLE", "false").lower() == "true"
 
 SESSION_COOKIE_HTTPONLY = True
+# Cloudflare Turnstile (S2-02.1). Empty: the bot check is skipped.
+TURNSTILE_SECRET_KEY = os.getenv("TURNSTILE_SECRET_KEY", "")
 # Admin APIs need a password + authenticator sign-in (S2-01.1).
 ADMIN_MFA_REQUIRED = os.getenv("ADMIN_MFA_REQUIRED", "true").lower() == "true"
 SESSION_COOKIE_SAMESITE = "Lax"
