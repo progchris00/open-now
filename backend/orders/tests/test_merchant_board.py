@@ -154,3 +154,21 @@ def test_board_says_whether_the_rider_paid(api, merchant, accepted) -> None:
         to_party="shop",
     )
     assert api(merchant).get(url(accepted.pk)).json()["rider_paid"] is True
+
+
+def test_board_keeps_failed_orders_until_returned(api, merchant, new_order) -> None:
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from orders.models import Order
+
+    Order.objects.filter(pk=new_order.pk).update(
+        status="failed", created_at=timezone.now() - timedelta(days=2)
+    )
+    ids = [row["id"] for row in api(merchant).get("/api/merchant/orders").json()]
+    assert new_order.pk in ids
+
+    Order.objects.filter(pk=new_order.pk).update(returned_at=timezone.now())
+    ids = [row["id"] for row in api(merchant).get("/api/merchant/orders").json()]
+    assert new_order.pk not in ids
