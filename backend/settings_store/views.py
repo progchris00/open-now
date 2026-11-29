@@ -5,9 +5,9 @@ from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 
+from accounts.permissions import IsAdmin
 from audit.log import record
 
 from .cache import get_cached_settings, invalidate_settings_cache
@@ -50,6 +50,9 @@ RULES = {
     "sms_retry_backoff_seconds": {"type": int, "min": 0},
     "sms_retry_backoff_multiplier": {"type": int, "min": 1},
     "sms_request_timeout_seconds": {"type": int, "min": 1},
+    "otp_max_attempts": {"type": int, "min": 1},
+    "otp_block_minutes": {"type": int, "min": 1},
+    "otp_resend_seconds": {"type": int, "min": 0},
 }
 
 
@@ -64,7 +67,7 @@ RULES = {
     },
 )
 @api_view(["GET"])
-@permission_classes([IsAdminUser])
+@permission_classes([IsAdmin])
 def admin_settings(request) -> Response:
     del request
     return Response(get_cached_settings())
@@ -88,7 +91,7 @@ def admin_settings(request) -> Response:
     },
 )
 @api_view(["PATCH"])
-@permission_classes([IsAdminUser])
+@permission_classes([IsAdmin])
 def admin_setting(request, key: str) -> Response:
     setting = get_object_or_404(Setting, pk=key)
     serializer = SettingUpdateSerializer(data=request.data)
