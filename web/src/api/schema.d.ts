@@ -1942,6 +1942,7 @@ export interface components {
             created_at: string;
         };
         OrderItem: {
+            readonly id: number;
             name: string;
             readonly options: string[];
             note?: string;
