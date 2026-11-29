@@ -115,3 +115,48 @@ export function useAnswerCheckIn() {
     onSuccess: () => client.invalidateQueries({ queryKey: ["merchant-checkin"] }),
   });
 }
+
+export type ShopOrder = components["schemas"]["MerchantOrder"];
+type OrderAction = "accept" | "reject" | "preparing" | "ready";
+
+export function useShopOrders() {
+  return useQuery({
+    queryKey: ["shop-orders"],
+    queryFn: () => unwrap(api.GET("/api/merchant/orders")),
+    // New orders must show fast; the board polls on weak signal too.
+    refetchInterval: 10_000,
+  });
+}
+
+export function useOrderAction() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      action,
+      reason,
+    }: {
+      id: number;
+      action: OrderAction;
+      reason?: string;
+    }) => {
+      const path = { params: { path: { id } } };
+      switch (action) {
+        case "accept":
+          return unwrap(api.POST("/api/merchant/orders/{id}/accept", path));
+        case "reject":
+          return unwrap(
+            api.POST("/api/merchant/orders/{id}/reject", {
+              ...path,
+              body: { reason: reason ?? "" },
+            }),
+          );
+        case "preparing":
+          return unwrap(api.POST("/api/merchant/orders/{id}/preparing", path));
+        case "ready":
+          return unwrap(api.POST("/api/merchant/orders/{id}/ready", path));
+      }
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: ["shop-orders"] }),
+  });
+}
