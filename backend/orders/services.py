@@ -510,3 +510,6 @@ def _start_accept_timer(order_id: int) -> None:
         args=[order_id], countdown=int(get_setting("accept_minutes")) * 60
     )
     new_order_alert.delay(order_id)
+    from shops.services import schedule_first_order_check
+
+    schedule_first_order_check(order_id)
