@@ -108,3 +108,58 @@ export function useRecordPayment() {
     onSettled: () => client.invalidateQueries({ queryKey: ["admin-bills"] }),
   });
 }
+
+export type Dashboard = components["schemas"]["Dashboard"];
+export type OrderTimeline = components["schemas"]["OrderTimeline"];
+export type ShopToday = components["schemas"]["ShopToday"];
+
+export function useDashboard() {
+  return useQuery({
+    queryKey: ["admin-dashboard"],
+    queryFn: () => unwrap(api.GET("/api/admin/dashboard")),
+    refetchInterval: 30_000,
+  });
+}
+
+export function useFindOrders(q: string) {
+  return useQuery({
+    queryKey: ["admin-orders", q],
+    queryFn: () => unwrap(api.GET("/api/admin/orders", { params: { query: { q } } })),
+  });
+}
+
+export function useOrderTimeline(id: number | null) {
+  return useQuery({
+    queryKey: ["admin-order", id],
+    queryFn: () =>
+      unwrap(api.GET("/api/admin/orders/{id}", { params: { path: { id: id ?? 0 } } })),
+    enabled: id !== null,
+  });
+}
+
+export function useShopsToday(area: number | null) {
+  return useQuery({
+    queryKey: ["admin-shops-today", area],
+    queryFn: () =>
+      unwrap(api.GET("/api/admin/shops-today", { params: { query: { area: area ?? 0 } } })),
+    enabled: area !== null,
+    refetchInterval: 60_000,
+  });
+}
+
+export function usePauseArea() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, paused, reason }: { id: number; paused: boolean; reason: string }) =>
+      unwrap(
+        api.POST("/api/admin/areas/{id}/pause", {
+          params: { path: { id } },
+          body: { paused, reason },
+        }),
+      ),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: ["areas"] });
+      void client.invalidateQueries({ queryKey: ["admin-dashboard"] });
+    },
+  });
+}
