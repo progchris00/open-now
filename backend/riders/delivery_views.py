@@ -13,11 +13,14 @@ from orders.models import Order
 from orders.permissions import IsOrderShopMember
 
 from .delivery import (
+    FAIL_REASONS,
     DeliveryError,
     cash_issue,
     collect,
     deliver,
+    fail_delivery,
     pay_shop,
+    return_received,
     shop_received,
 )
 from .dispatch import pickup_amount
@@ -59,11 +62,10 @@ def step(order: Order, **extra) -> dict:
 
 
 def refused(error: DeliveryError) -> Response:
-    code = (
-        status.HTTP_404_NOT_FOUND
-        if error.code == "not_yours"
-        else status.HTTP_409_CONFLICT
-    )
+    code = {
+        "not_yours": status.HTTP_404_NOT_FOUND,
+        "not_yet": status.HTTP_400_BAD_REQUEST,
+    }.get(error.code, status.HTTP_409_CONFLICT)
     return Response({"code": error.code, "detail": str(error)}, status=code)
 
 
@@ -150,6 +152,50 @@ class CashIssueView(APIView):
         body = CashIssueSerializer(data=request.data)
         body.is_valid(raise_exception=True)
         order = cash_issue(id, body.validated_data["reason"], by=request.user)
+        return Response(StepSerializer(step(order)).data)
+
+
+class FailSerializer(serializers.Serializer):
+    reason = serializers.ChoiceField(choices=[(r, r) for r in FAIL_REASONS])
+    calls = serializers.IntegerField(min_value=0, max_value=50)
+    waited_minutes = serializers.IntegerField(min_value=0, max_value=600)
+
+
+class FailView(APIView):
+    """S4-02.1: the customer is unreachable, refused or short on cash."""
+
+    permission_classes = [IsRider]
+
+    @extend_schema(
+        operation_id="riderFailDelivery",
+        request=FailSerializer,
+        responses={200: StepSerializer, 400: ERROR, 409: ERROR},
+    )
+    def post(self, request, id: int):
+        body = FailSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            order = fail_delivery(id, own_rider(request.user), **body.validated_data)
+        except (DeliveryError, Order.DoesNotExist) as error:
+            return refused(error if isinstance(error, DeliveryError) else _missing())
+        return Response(StepSerializer(step(order)).data)
+
+
+class ReturnReceivedView(APIView):
+    """S4-04.1: the shop takes the items back and refunds the rider."""
+
+    permission_classes = [IsOrderShopMember]
+
+    @extend_schema(
+        operation_id="shopReturnReceived",
+        request=None,
+        responses={200: StepSerializer, 409: ERROR},
+    )
+    def post(self, request, id: int):
+        try:
+            order = return_received(id, by=request.user)
+        except DeliveryError as error:
+            return refused(error)
         return Response(StepSerializer(step(order)).data)
 
 
