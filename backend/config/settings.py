@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "riders.apps.RidersConfig",
     "billing.apps.BillingConfig",
     "ops.apps.OpsConfig",
+    "support.apps.SupportConfig",
 ]
 
 MIDDLEWARE = [
