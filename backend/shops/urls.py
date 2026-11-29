@@ -1,5 +1,11 @@
 from django.urls import path
 
+from .admin_views import (
+    AdminApproveShopView,
+    AdminShopIdPhotoView,
+    AdminShopListView,
+    AdminShopStatusView,
+)
 from .hours_views import CheckInView, HoursView
 from .views import IdPhotoView, MerchantShopView
 
@@ -10,4 +16,20 @@ urlpatterns = [
     ),
     path("merchant/hours", HoursView.as_view(), name="merchant-hours"),
     path("merchant/checkin", CheckInView.as_view(), name="merchant-checkin"),
+    path("admin/shops", AdminShopListView.as_view(), name="admin-shops"),
+    path(
+        "admin/shops/<int:id>/id-photo",
+        AdminShopIdPhotoView.as_view(),
+        name="admin-shop-id-photo",
+    ),
+    path(
+        "admin/shops/<int:id>/approve",
+        AdminApproveShopView.as_view(),
+        name="admin-shop-approve",
+    ),
+    path(
+        "admin/shops/<int:id>/status",
+        AdminShopStatusView.as_view(),
+        name="admin-shop-status",
+    ),
 ]
