@@ -1,0 +1,50 @@
+/** Sign-in calls (S1-10): request a code, verify it, who am I, sign out. */
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { api, ApiError, unwrap } from "./client";
+import type { components } from "./schema";
+
+export type Account = components["schemas"]["Account"];
+
+/** The signed-in account, or null when nobody is signed in. */
+export function useMe() {
+  return useQuery({
+    queryKey: ["me"],
+    queryFn: async (): Promise<Account | null> => {
+      try {
+        return await unwrap(api.GET("/api/auth/me"));
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 403) return null;
+        throw error;
+      }
+    },
+    staleTime: 60_000,
+  });
+}
+
+export function useRequestCode() {
+  return useMutation({
+    mutationFn: (mobile: string) =>
+      unwrap(api.POST("/api/auth/code", { body: { mobile } })),
+  });
+}
+
+export function useVerifyCode() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { mobile: string; code: string }) =>
+      unwrap(api.POST("/api/auth/verify", { body })),
+    onSuccess: (account) => client.setQueryData(["me"], account),
+  });
+}
+
+export function useSignOut() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(api.POST("/api/auth/logout")),
+    onSuccess: () => {
+      client.setQueryData(["me"], null);
+      void client.invalidateQueries();
+    },
+  });
+}
