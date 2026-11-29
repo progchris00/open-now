@@ -54,7 +54,7 @@ def refused(error: PlacementError, code=status.HTTP_400_BAD_REQUEST) -> Response
 def customer_orders(user):
     return (
         Order.objects.filter(customer=user)
-        .select_related("shop")
+        .select_related("shop", "rider__user__account")
         .prefetch_related("items", "status_history", "changes__replacement")
     )
 

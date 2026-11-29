@@ -153,12 +153,21 @@ class OrderChangeSerializer(serializers.Serializer):
         return str(change.replacement.price) if change.replacement else None
 
 
+class OrderRiderSerializer(serializers.Serializer):
+    mobile = serializers.CharField()
+
+
+# The rider is the customer's contact only while they have the order.
+RIDER_VISIBLE = (Order.Status.READY, Order.Status.WITH_RIDER)
+
+
 class OrderSerializer(serializers.ModelSerializer):
     """The customer's view of an order."""
 
     shop = OrderShopSerializer()
     can_cancel = serializers.SerializerMethodField()
     confirm_by = serializers.SerializerMethodField()
+    rider = serializers.SerializerMethodField()
     changes = OrderChangeSerializer(many=True)
     items = OrderItemSerializer(many=True)
     history = HistorySerializer(source="status_history", many=True)
@@ -189,9 +198,16 @@ class OrderSerializer(serializers.ModelSerializer):
             "delivery_note",
             "created_at",
             "can_cancel",
+            "rider",
             "changes",
             "history",
         ]
+
+    @extend_schema_field(OrderRiderSerializer(allow_null=True))
+    def get_rider(self, order) -> dict | None:
+        if order.rider_id is None or order.status not in RIDER_VISIBLE:
+            return None
+        return {"mobile": order.rider.user.account.mobile}
 
     def get_confirm_by(self, order) -> datetime | None:
         from .services import confirm_by

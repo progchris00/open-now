@@ -25,7 +25,10 @@ def rider(shop):
     from riders.models import Rider
 
     return Rider.objects.create(
-        user=make_user("rider"), area=shop.area, status="approved", online=True,
+        user=make_user("rider"),
+        area=shop.area,
+        status="approved",
+        online=True,
         location=shop.location,
     )
 
@@ -41,7 +44,11 @@ def test_status_payload_for_customer(api, place, buyer, merchant) -> None:
     assert body["status"] == "accepted"
     assert [row["status"] for row in body["history"]] == ["new", "accepted"]
     assert all(row["changed_at"] for row in body["history"])
-    assert (body["total"], body["bill"], body["change"]) == ("599.00", "1000.00", "401.00")
+    assert (body["total"], body["bill"], body["change"]) == (
+        "599.00",
+        "1000.00",
+        "401.00",
+    )
     assert body["rider"] is None
 
 
