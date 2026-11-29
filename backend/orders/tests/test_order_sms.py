@@ -54,7 +54,9 @@ def test_rejected_gives_the_reason(new_order, texts) -> None:
     from orders.transitions import transition
 
     order = with_mobile(new_order)
-    transition(order_id=order.pk, to="rejected", by=order.shop.owner, reason="Out of chicken")
+    transition(
+        order_id=order.pk, to="rejected", by=order.shop.owner, reason="Out of chicken"
+    )
     status_text(order.pk, "rejected")
 
     assert "Out of chicken" in texts[0]["message"]
@@ -71,9 +73,20 @@ def test_with_rider_says_the_cash_and_change(new_order, texts) -> None:
 
 
 def test_cancelled_when_not_accepted(new_order, texts) -> None:
-    from orders.messages import status_text
+    from datetime import timedelta
 
-    status_text(with_mobile(new_order).pk, "cancelled")
+    from django.utils import timezone
+
+    from orders.cancel import cancel_unaccepted
+    from orders.messages import status_text
+    from orders.models import Order
+
+    order = with_mobile(new_order)
+    Order.objects.filter(pk=order.pk).update(
+        created_at=timezone.now() - timedelta(hours=1)
+    )
+    cancel_unaccepted(order.pk)
+    status_text(order.pk, "cancelled")
 
     assert "did not accept" in texts[0]["message"]
 
