@@ -102,11 +102,15 @@ def test_admin_resolves_and_blocks(api, customer, order) -> None:
     from audit.models import AuditLog
 
     admin = make_user("admin")
-    complaint = api(customer).post(
-        "/api/complaints",
-        {"order": order.pk, "type": "other", "details": "Prank"},
-        format="json",
-    ).json()
+    complaint = (
+        api(customer)
+        .post(
+            "/api/complaints",
+            {"order": order.pk, "type": "other", "details": "Prank"},
+            format="json",
+        )
+        .json()
+    )
 
     listed = api(admin).get("/api/admin/complaints").json()
     assert complaint["id"] in [row["id"] for row in listed]
@@ -129,9 +133,9 @@ def test_admin_resolves_and_blocks(api, customer, order) -> None:
 
 
 def test_blocked_number_cannot_order(customer, area, food, set_settings) -> None:
+    from catalog.tests.factories import make_product
     from orders.services import CartLine, PlacementError, place_order
     from support.models import BlockedNumber
-    from catalog.tests.factories import make_product
 
     shop = make_shop(area, food)
     product = make_product(shop, "Adobo", "100.00")

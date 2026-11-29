@@ -26,6 +26,7 @@ testpaths = [
     "audit/tests",
     "cash/tests",
     "accounts/tests",
+    "support/tests",
     "ops/tests",
     "billing/tests",
     "riders/tests",
