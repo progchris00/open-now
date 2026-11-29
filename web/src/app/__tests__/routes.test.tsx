@@ -18,7 +18,10 @@ import AdminApprovalsPage from "../admin/approvals/page";
 import AdminBillsPage from "../admin/bills/page";
 import AdminLayout from "../admin/layout";
 import AdminMoneyPage from "../admin/money/page";
+import AdminComplaintsPage from "../admin/complaints/page";
 import AdminOrdersPage from "../admin/orders/page";
+import MerchantInquiriesPage from "../merchant/inquiries/page";
+import NotMinePage from "../(customer)/not-my-order/page";
 import AdminReportsPage from "../admin/reports/page";
 import AdminSettingsPage from "../admin/settings/page";
 import AdminPage from "../admin/page";
@@ -75,11 +78,18 @@ describe("every route renders its loading state", () => {
     ["admin money", AdminMoneyPage],
     ["admin reports", AdminReportsPage],
     ["admin settings", AdminSettingsPage],
+    ["admin complaints", AdminComplaintsPage],
+    ["merchant inquiries", MerchantInquiriesPage],
     ["merchant bill", MerchantBillPage],
   ])("%s", (_name, Page) => {
     render(withQuery(<Page />));
 
     expect(screen.getAllByRole("status").length + screen.queryAllByText(/empty/i).length).toBeGreaterThan(0);
+  });
+
+  it("the not-my-order page shows its form", () => {
+    render(withQuery(<NotMinePage />));
+    expect(screen.getByRole("heading", { name: "I didn't place this order" })).toBeTruthy();
   });
 
   it("server pages read their params", async () => {
