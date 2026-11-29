@@ -17,8 +17,10 @@ from rest_framework.views import APIView
 from accounts.permissions import IsCustomer, account_of
 from settings_store.cache import get_setting
 
+from .cancel import CancelError, cancel_by_customer
 from .customer_serializers import (
     IDEMPOTENCY_HEADER_HELP,
+    CancelSerializer,
     OrderSerializer,
     OrderSummarySerializer,
     PlacementErrorSerializer,
@@ -153,4 +155,28 @@ class OrderDetailView(APIView):
     )
     def get(self, request, id: int):
         order = get_object_or_404(customer_orders(request.user), pk=id)
+        return Response(OrderSerializer(order).data)
+
+
+class CancelOrderView(APIView):
+    permission_classes = [IsCustomer]
+
+    @extend_schema(
+        operation_id="cancelMyOrder",
+        request=CancelSerializer,
+        responses={200: OrderSerializer, 404: OpenApiResponse(), 409: REFUSED},
+    )
+    def post(self, request, id: int):
+        body = CancelSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            cancel_by_customer(id, request.user, body.validated_data.get("reason", ""))
+        except Order.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        except CancelError as error:
+            return Response(
+                {"code": error.code, "detail": str(error)},
+                status=status.HTTP_409_CONFLICT,
+            )
+        order = customer_orders(request.user).get(pk=id)
         return Response(OrderSerializer(order).data)

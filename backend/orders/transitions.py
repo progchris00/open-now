@@ -29,12 +29,15 @@ from . import notify
 from .models import Order, OrderStatusHistory
 
 ALLOWED: dict[str, frozenset[str]] = {
-    Order.Status.NEW: frozenset({Order.Status.ACCEPTED, Order.Status.REJECTED}),
+    Order.Status.NEW: frozenset(
+        {Order.Status.ACCEPTED, Order.Status.REJECTED, Order.Status.CANCELLED}
+    ),
     # S2-17.1: the shop prepares the order and marks it Ready.
-    Order.Status.ACCEPTED: frozenset({Order.Status.PREPARING}),
+    Order.Status.ACCEPTED: frozenset({Order.Status.PREPARING, Order.Status.CANCELLED}),
     Order.Status.PREPARING: frozenset({Order.Status.READY}),
     # S3-12.1: the shop confirms the rider paid; S3-14.1: the rider delivers.
-    Order.Status.READY: frozenset({Order.Status.WITH_RIDER}),
+    # A Ready order no rider took can be cancelled (S3-05.1, orders.cancel).
+    Order.Status.READY: frozenset({Order.Status.WITH_RIDER, Order.Status.CANCELLED}),
     Order.Status.WITH_RIDER: frozenset({Order.Status.DELIVERED}),
 }
 

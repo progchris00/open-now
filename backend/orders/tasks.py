@@ -5,12 +5,11 @@ from .models import Order
 
 @shared_task
 def accept_timer_expired(order_id: int) -> str | None:
-    """Fires accept_minutes after an order is placed.
+    """Fires accept_minutes after an order is placed (S2-16.1): an order the
+    shop still hasn't accepted is cancelled. Returns its status."""
+    from .cancel import cancel_unaccepted
 
-    S2-16.1 cancels the order here if the shop still hasn't accepted it.
-    Until then it only reports the order's status (None if it's gone).
-    """
-    return Order.objects.filter(pk=order_id).values_list("status", flat=True).first()
+    return cancel_unaccepted(order_id)
 
 
 @shared_task

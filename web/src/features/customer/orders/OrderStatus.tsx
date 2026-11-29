@@ -6,8 +6,13 @@
  * refreshes on its own. Desktop: progress and cash on the left, details on
  * the right.
  */
-import { ApiError } from "@/api/client";
-import { useMyOrder } from "@/api/orders";
+import { useState } from "react";
+
+import { ApiError, errorMessage } from "@/api/client";
+import { useCancelOrder, useMyOrder } from "@/api/orders";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Field, Input } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { CashBox } from "@/features/customer/checkout/CashBox";
@@ -15,6 +20,43 @@ import { cn } from "@/lib/cn";
 import { formatPeso } from "@/lib/money";
 
 import { isStopped, STEPS, statusLabel } from "./status";
+
+function CancelOrder({ orderId }: { orderId: number }) {
+  const cancel = useCancelOrder(orderId);
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  return (
+    <>
+      <Button variant="secondary" onClick={() => setOpen(true)}>
+        Cancel order
+      </Button>
+      {open && (
+        <Dialog title="Cancel this order?" onClose={() => setOpen(false)}>
+          <form
+            className="grid gap-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              cancel.mutate(reason.trim(), { onSuccess: () => setOpen(false) });
+            }}
+          >
+            <p className="text-muted">Cancelling is free until the shop starts preparing.</p>
+            <Field label="Why are you cancelling? (optional)">
+              <Input maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
+            </Field>
+            {cancel.isError && (
+              <p role="alert" className="text-danger">
+                {errorMessage(cancel.error, "The order could not be cancelled.")}
+              </p>
+            )}
+            <Button type="submit" variant="danger" disabled={cancel.isPending}>
+              Yes, cancel it
+            </Button>
+          </form>
+        </Dialog>
+      )}
+    </>
+  );
+}
 
 export function OrderStatus({ orderId }: { orderId: number }) {
   const order = useMyOrder(orderId);
@@ -68,6 +110,10 @@ export function OrderStatus({ orderId }: { orderId: number }) {
               ))}
             </ol>
           )}
+          {status === "ready" && (
+            <p className="text-muted">Finding a rider for your order…</p>
+          )}
+          {data.can_cancel && <CancelOrder orderId={data.id} />}
           {data.needs_shop_call && status === "new" && (
             <p className="rounded-control bg-warning-soft p-3 text-warning">
               The shop will call you to confirm this order before accepting it.
