@@ -17,7 +17,11 @@ def accept_timer_expired(order_id: int) -> str | None:
 def order_status_changed(order_id: int, status: str) -> str | None:
     """Queued after an order's status change commits (see orders.notify).
 
-    S3-16 sends the customer's SMS from here. Until then it only reports the
-    order's current status (None if it's gone).
+    Ready starts the rider offers (S3-09). S3-16 sends the customer's SMS
+    from here. Returns the order's current status (None if it's gone).
     """
+    if status == Order.Status.READY:
+        from riders import dispatch
+
+        dispatch.offer_next(order_id)
     return Order.objects.filter(pk=order_id).values_list("status", flat=True).first()
