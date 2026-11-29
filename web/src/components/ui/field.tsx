@@ -39,20 +39,20 @@ type FieldProps = {
   className?: string;
 };
 
-/** A label wrapping its control, with an optional hint and error message. */
+/** A label wrapping its control; the hint or error sits below it. */
 export function Field({ label, error, hint, children, className }: FieldProps) {
   return (
-    <label className={cn("grid gap-1.5 font-bold", className)}>
-      {label}
-      {children}
-      {hint && !error && (
-        <span className="text-sm font-normal text-muted">{hint}</span>
-      )}
+    <div className={cn("grid gap-1.5", className)}>
+      <label className="grid gap-1.5 font-bold">
+        {label}
+        {children}
+      </label>
+      {hint && !error && <span className="text-sm text-muted">{hint}</span>}
       {error && (
-        <span className="text-sm font-normal text-danger" role="alert">
+        <span className="text-sm text-danger" role="alert">
           {error}
         </span>
       )}
-    </label>
+    </div>
   );
 }

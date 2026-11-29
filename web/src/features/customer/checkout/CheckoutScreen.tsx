@@ -1,0 +1,243 @@
+"use client";
+
+/**
+ * C3a Delivery details and C4a Review and place (S2-11.2, S2-12.2,
+ * S2-13.2, S2-14.2). Phone: one column, details then review. Desktop: the
+ * details on the left and the order summary with the cash box on the right.
+ */
+import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+
+import { useMe } from "@/api/auth";
+import { errorMessage } from "@/api/client";
+import { usePlaceOrder, useQuote } from "@/api/orders";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Field, Input, Textarea } from "@/components/ui/field";
+import { EmptyState, LoadingState } from "@/components/ui/states";
+import { useCartStore } from "@/features/customer/cart/store";
+import { formatBill, formatPeso, fromCentavos, toCentavos } from "@/lib/money";
+
+import { CashBox } from "./CashBox";
+import { apiLines } from "./lines";
+
+const COMMON_BILLS = [100, 200, 500, 1000];
+
+const detailsSchema = z.object({
+  name: z.string().trim().min(1, "Enter your name."),
+  barangay: z.string().trim().min(1, "Enter your barangay."),
+  street: z.string().trim().min(1, "Enter your street and house number."),
+  landmark: z.string().trim().min(1, "Add a landmark the rider can see."),
+  note: z.string().trim().max(300).optional(),
+});
+
+type Details = z.infer<typeof detailsSchema>;
+
+function billChoices(totalCentavos: number): number[] {
+  return COMMON_BILLS.filter((bill) => bill * 100 > totalCentavos);
+}
+
+export function CheckoutScreen() {
+  const router = useRouter();
+  const me = useMe();
+  const items = useCartStore((state) => state.items);
+  const shop = useCartStore((state) => state.shop);
+  const clear = useCartStore((state) => state.clear);
+  const [seniorPwd, setSeniorPwd] = useState(false);
+  const [bill, setBill] = useState<string>("exact");
+  const [otherBill, setOtherBill] = useState("");
+  const [key] = useState(() => crypto.randomUUID());
+  const place = usePlaceOrder();
+  const quote = useQuote(
+    items.length ? { lines: apiLines(items), senior_pwd: seniorPwd } : null,
+  );
+  const form = useForm<Details>({ resolver: zodResolver(detailsSchema) });
+
+  if (me.isPending) return <LoadingState />;
+  if (!me.data) {
+    return (
+      <EmptyState title="Sign in with your mobile number to order.">
+        <Link
+          href="/sign-in?next=/checkout"
+          className={buttonVariants({ className: "mt-2" })}
+        >
+          Sign in to order
+        </Link>
+      </EmptyState>
+    );
+  }
+  if (items.length === 0 || !shop) {
+    return <EmptyState title="Your cart is empty." />;
+  }
+
+  const total = quote.data ? toCentavos(quote.data.total) : 0;
+  const billCentavos =
+    bill === "exact"
+      ? total
+      : bill === "other"
+        ? toCentavos(otherBill || "0")
+        : Number(bill) * 100;
+  const billTooSmall = quote.data !== undefined && billCentavos < total;
+
+  const submit = form.handleSubmit((details) => {
+    if (billTooSmall) return;
+    place.mutate(
+      {
+        key,
+        body: {
+          ...details,
+          note: details.note ?? "",
+          lines: apiLines(items),
+          senior_pwd: seniorPwd,
+          bill: fromCentavos(billCentavos),
+        },
+      },
+      {
+        onSuccess: (order) => {
+          clear();
+          router.push(`/orders/${order.id}`);
+        },
+      },
+    );
+  });
+
+  const errors = form.formState.errors;
+  return (
+    <form
+      noValidate
+      onSubmit={submit}
+      className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_26rem] xl:items-start"
+    >
+      <Card className="grid gap-4">
+        <h1 className="text-2xl font-bold">Delivery details</h1>
+        <p className="text-muted">Texts go to {me.data.mobile}.</p>
+        <Field label="Full name" error={errors.name?.message}>
+          <Input autoComplete="name" aria-invalid={Boolean(errors.name)} {...form.register("name")} />
+        </Field>
+        <Field label="Barangay" error={errors.barangay?.message}>
+          <Input aria-invalid={Boolean(errors.barangay)} {...form.register("barangay")} />
+        </Field>
+        <Field label="Street and house number" error={errors.street?.message}>
+          <Input
+            autoComplete="street-address"
+            aria-invalid={Boolean(errors.street)}
+            {...form.register("street")}
+          />
+        </Field>
+        <Field
+          label="Landmark"
+          hint="Something the rider can see, like a blue gate or a sari-sari store."
+          error={errors.landmark?.message}
+        >
+          <Input aria-invalid={Boolean(errors.landmark)} {...form.register("landmark")} />
+        </Field>
+        <Field label="Note for the rider (optional)">
+          <Textarea rows={2} {...form.register("note")} />
+        </Field>
+      </Card>
+
+      <Card className="grid gap-4 xl:sticky xl:top-24">
+        <h2 className="text-xl font-bold">Review and place</h2>
+        <div>
+          <p className="font-bold">{shop.name}</p>
+          <ul className="text-sm text-muted">
+            {items.map((item) => (
+              <li key={item.key}>
+                {item.quantity} × {item.name}
+                {item.optionNames.length > 0 && ` (${item.optionNames.join(", ")})`}
+              </li>
+            ))}
+          </ul>
+          <Link href="/cart" className="text-sm font-bold text-brand underline">
+            Edit
+          </Link>
+        </div>
+
+        {quote.isPending && <LoadingState label="Working out the total…" />}
+        {quote.isError && (
+          <p role="alert" className="text-danger">
+            {errorMessage(quote.error, "The total could not be worked out.")}
+          </p>
+        )}
+        {quote.data && <CashBox quote={quote.data} />}
+
+        <label className="flex items-start gap-2">
+          <input
+            type="checkbox"
+            checked={seniorPwd}
+            onChange={(event) => setSeniorPwd(event.target.checked)}
+            className="mt-1 size-4 accent-brand"
+          />
+          <span>
+            Senior or PWD discount
+            {seniorPwd && (
+              <span className="block text-sm text-muted">
+                Show your ID to the rider at the door.
+              </span>
+            )}
+          </span>
+        </label>
+
+        <fieldset className="grid gap-2">
+          <legend className="mb-1 font-bold">Your bill</legend>
+          <div className="flex flex-wrap gap-2">
+            {[
+              ["exact", "Exact amount"],
+              ...billChoices(total).map((value) => [String(value), formatBill(value)]),
+              ["other", "Other"],
+            ].map(([value, label]) => (
+              <label
+                key={value}
+                className="flex items-center gap-2 rounded-control border border-line px-3 py-2"
+              >
+                <input
+                  type="radio"
+                  name="bill"
+                  value={value}
+                  checked={bill === value}
+                  onChange={() => setBill(value)}
+                  className="accent-brand"
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+          {bill === "other" && (
+            <Field label="Bill amount" error={billTooSmall ? "The bill must cover the total." : undefined}>
+              <Input
+                inputMode="decimal"
+                value={otherBill}
+                onChange={(event) => setOtherBill(event.target.value)}
+              />
+            </Field>
+          )}
+          {quote.data && !billTooSmall && (
+            <p className="font-bold">
+              Your change: {formatPeso(fromCentavos(billCentavos - total))}
+            </p>
+          )}
+        </fieldset>
+
+        {place.isError && (
+          <p role="alert" className="text-danger">
+            {errorMessage(place.error, "The order could not be placed. Try again.")}
+          </p>
+        )}
+        <Button
+          type="submit"
+          size="lg"
+          disabled={place.isPending || !quote.data || quote.isError}
+        >
+          {place.isPending
+            ? "Placing…"
+            : `Place order${quote.data ? ` · ${formatPeso(quote.data.total)}` : ""}`}
+        </Button>
+        <p className="text-sm text-muted">Cash on delivery only. Pay the rider at the door.</p>
+      </Card>
+    </form>
+  );
+}
