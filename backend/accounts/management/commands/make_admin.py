@@ -2,7 +2,10 @@
 
     python manage.py make_admin 09171234567
 
-The person then signs in with that number. Every change is audited.
+Admins sign in with a password and an authenticator app (S2-01.1): set
+the password with `python manage.py changepassword <number>`; the first
+sign-in at /admin/login then sets up the authenticator. Every change is
+audited.
 """
 
 from django.contrib.auth import get_user_model
@@ -42,3 +45,7 @@ class Command(BaseCommand):
             after={"role": account.role},
         )
         self.stdout.write(self.style.SUCCESS(f"{number} is now an admin."))
+        self.stdout.write(
+            f"Set their password with: python manage.py changepassword "
+            f"{account.user.get_username()}"
+        )
