@@ -1,0 +1,156 @@
+"""Customer order endpoints (S2-08.1 quote, S2-12 place, read).
+
+The views parse the request and map refusals to HTTP codes; pricing,
+limits and placing live in orders.services. The delivery distance is worked
+out here from the shop and the customer's pin, never taken from the client.
+"""
+
+from decimal import Decimal
+
+from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
+from rest_framework import status
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from accounts.permissions import IsCustomer, account_of
+from settings_store.cache import get_setting
+
+from .customer_serializers import (
+    IDEMPOTENCY_HEADER_HELP,
+    OrderSerializer,
+    OrderSummarySerializer,
+    PlacementErrorSerializer,
+    PlaceOrderSerializer,
+    QuoteRequestSerializer,
+    QuoteSerializer,
+    cart_lines,
+    pin_of,
+)
+from .models import Order
+from .services import (
+    KeyReused,
+    LimitRefused,
+    PlacementError,
+    delivery_km,
+    place_order,
+    quote,
+)
+
+REFUSED = OpenApiResponse(response=PlacementErrorSerializer)
+
+
+def refused(error: PlacementError, code=status.HTTP_400_BAD_REQUEST) -> Response:
+    return Response({"field": error.field, "detail": str(error)}, status=code)
+
+
+def customer_orders(user):
+    return (
+        Order.objects.filter(customer=user)
+        .select_related("shop")
+        .prefetch_related("items", "status_history")
+    )
+
+
+class QuoteView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+
+    @extend_schema(
+        operation_id="quoteOrder",
+        request=QuoteRequestSerializer,
+        responses={200: QuoteSerializer, 400: REFUSED},
+    )
+    def post(self, request):
+        body = QuoteRequestSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            result = quote(
+                cart_lines(body.validated_data),
+                pin=pin_of(body.validated_data),
+                senior_pwd=body.validated_data["senior_pwd"],
+            )
+        except PlacementError as error:
+            return refused(error)
+        return Response(QuoteSerializer(result).data)
+
+
+class OrderListView(APIView):
+    permission_classes = [IsCustomer]
+
+    @extend_schema(
+        operation_id="listMyOrders", responses={200: OrderSummarySerializer(many=True)}
+    )
+    def get(self, request):
+        orders = customer_orders(request.user)[:50]
+        return Response(OrderSummarySerializer(orders, many=True).data)
+
+    @extend_schema(
+        operation_id="placeOrder",
+        request=PlaceOrderSerializer,
+        parameters=[
+            OpenApiParameter(
+                "Idempotency-Key",
+                str,
+                location=OpenApiParameter.HEADER,
+                required=True,
+                description=IDEMPOTENCY_HEADER_HELP,
+            )
+        ],
+        responses={
+            201: OrderSerializer,
+            200: OrderSerializer,
+            400: REFUSED,
+            409: REFUSED,
+        },
+    )
+    def post(self, request):
+        key = request.headers.get("Idempotency-Key", "")
+        if not key:
+            return refused(
+                PlacementError(
+                    "Send an Idempotency-Key header.", field="idempotency_key"
+                )
+            )
+        body = PlaceOrderSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        lines = cart_lines(body.validated_data)
+        try:
+            shop = quote(lines).shop
+            order, created = place_order(
+                customer=request.user,
+                lines=lines,
+                distance_km=delivery_km(shop, pin_of(body.validated_data)),
+                bill=Decimal(body.validated_data["bill"]),
+                payment_method=get_setting("payment_method"),
+                idempotency_key=key,
+                senior_pwd=body.validated_data["senior_pwd"],
+                delivery=body.delivery(account_of(request.user).mobile),
+            )
+        except LimitRefused as error:
+            return refused(error, status.HTTP_409_CONFLICT)
+        except PlacementError as error:
+            return refused(error)
+        except KeyReused as error:
+            return Response(
+                {"field": "idempotency_key", "detail": str(error)},
+                status=status.HTTP_409_CONFLICT,
+            )
+        order = customer_orders(request.user).get(pk=order.pk)
+        return Response(
+            OrderSerializer(order).data,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
+
+
+class OrderDetailView(APIView):
+    permission_classes = [IsCustomer]
+
+    @extend_schema(
+        operation_id="getMyOrder",
+        responses={200: OrderSerializer, 404: OpenApiResponse(description="Not yours")},
+    )
+    def get(self, request, id: int):
+        order = get_object_or_404(customer_orders(request.user), pk=id)
+        return Response(OrderSerializer(order).data)

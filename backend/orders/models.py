@@ -36,7 +36,14 @@ class Order(models.Model):
     class Status(models.TextChoices):
         NEW = "new", "New"
         ACCEPTED = "accepted", "Accepted"
+        PREPARING = "preparing", "Preparing"
+        READY = "ready", "Ready"
+        WITH_RIDER = "with_rider", "With rider"
+        DELIVERED = "delivered", "Delivered"
         REJECTED = "rejected", "Rejected"
+        CANCELLED = "cancelled", "Cancelled"
+        FAILED = "failed", "Failed delivery"
+        NOT_COLLECTED = "not_collected", "Payment not collected"
 
     class PaymentMethod(models.TextChoices):
         CASH_ON_DELIVERY = "cod", "Cash on delivery"
@@ -62,6 +69,17 @@ class Order(models.Model):
     bill = models.DecimalField(**MONEY)
     change = models.DecimalField(**MONEY)
     pin = PointField(srid=4326, geography=True, null=True, blank=True)
+    senior_pwd = models.BooleanField(default=False)
+    # Over the customer's limit: the shop calls before accepting (S2-14).
+    needs_shop_call = models.BooleanField(default=False)
+
+    # Delivery details (S2-11). The number is the account's verified one.
+    customer_name = models.CharField(max_length=120, blank=True, default="")
+    customer_mobile = models.CharField(max_length=13, blank=True, default="")
+    barangay = models.CharField(max_length=120, blank=True, default="")
+    street = models.CharField(max_length=200, blank=True, default="")
+    landmark = models.CharField(max_length=200, blank=True, default="")
+    delivery_note = models.CharField(max_length=300, blank=True, default="")
 
     idempotency_key = models.CharField(max_length=IDEMPOTENCY_KEY_MAX_LENGTH)
     request_fingerprint = models.CharField(max_length=64)
@@ -116,6 +134,9 @@ class OrderItem(models.Model):
         "catalog.Product", on_delete=models.PROTECT, related_name="order_items"
     )
     name = models.CharField(max_length=200)
+    # The chosen option names, copied like the name and price.
+    options = models.JSONField(default=list, blank=True)
+    note = models.CharField(max_length=200, blank=True, default="")
     unit_price = models.DecimalField(**MONEY)
     quantity = models.PositiveIntegerField()
     line_total = models.DecimalField(**MONEY)
@@ -123,9 +144,6 @@ class OrderItem(models.Model):
     class Meta:
         ordering = ["pk"]
         constraints = [
-            models.UniqueConstraint(
-                fields=["order", "product"], name="orders_item_one_line_per_product"
-            ),
             models.CheckConstraint(
                 condition=Q(quantity__gt=0), name="orders_item_quantity_positive"
             ),
@@ -173,3 +191,13 @@ class OrderStatusHistory(models.Model):
 
     def __str__(self) -> str:
         return f"Order {self.order_id} -> {self.status}"
+
+
+# Orders the customer is still waiting on; they count against the limits.
+OPEN_STATUSES = (
+    Order.Status.NEW,
+    Order.Status.ACCEPTED,
+    Order.Status.PREPARING,
+    Order.Status.READY,
+    Order.Status.WITH_RIDER,
+)

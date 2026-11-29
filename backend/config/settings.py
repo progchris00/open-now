@@ -110,6 +110,12 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     # Match backend/openapi.yaml, the committed contract (S1-07).
     "OAS_VERSION": "3.1.0",
+    # Stable names for choice sets that share a field name across models.
+    "ENUM_NAME_OVERRIDES": {
+        "OrderStatusEnum": "orders.models.Order.Status",
+        "AccountStatusEnum": "accounts.models.Account.Status",
+        "ShopStatusEnum": "catalog.models.Shop.Status",
+    },
 }
 
 # Beat schedules run on Manila time (#6).
