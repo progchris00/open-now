@@ -21,6 +21,9 @@ class CashRecord(models.Model):
         CHANGE = "change", "Change"
         SHOP_PAYOUT = "shop_payout", "Shop payout"
         DELIVERY_PAYMENT = "delivery_payment", "Delivery payment"
+        # A failed delivery: the shop pays the rider back and the return fee.
+        REFUND = "refund", "Refund"
+        RETURN_FEE = "return_fee", "Return fee"
         CORRECTION = "correction", "Correction"
 
     class Party(models.TextChoices):

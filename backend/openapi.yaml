@@ -121,6 +121,56 @@ paths:
               schema:
                 $ref: '#/components/schemas/Bill'
           description: ''
+  /api/admin/cash-cases:
+    get:
+      operationId: adminCashCases
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CashCase'
+          description: ''
+  /api/admin/cash-cases/{id}:
+    post:
+      operationId: adminDecideCashCase
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Decision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Decision'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashCase'
+          description: ''
   /api/admin/cash/corrections:
     post:
       operationId: admin_cash_corrections_create
@@ -1064,6 +1114,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/DecisionError'
           description: Already decided the other way, or the accept time has passed
+  /api/merchant/orders/{id}/return-received:
+    post:
+      operationId: shopReturnReceived
+      description: 'S4-04.1: the shop takes the items back and refunds the rider.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
+        '409':
+          description: 'Refused: {code, detail}'
   /api/merchant/products:
     get:
       operationId: listMerchantProducts
@@ -1579,6 +1653,44 @@ paths:
           description: ''
         '409':
           description: 'Refused: {code, detail}'
+  /api/rider/orders/{id}/fail:
+    post:
+      operationId: riderFailDelivery
+      description: 'S4-02.1: the customer is unreachable, refused or short on cash.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - rider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Fail'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Fail'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Fail'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
+        '400':
+          description: 'Refused: {code, detail}'
+        '409':
+          description: 'Refused: {code, detail}'
   /api/rider/orders/{id}/pickup:
     post:
       operationId: riderPayShop
@@ -2043,6 +2155,37 @@ components:
         reason:
           type: string
           maxLength: 300
+    CashCase:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        shop_name:
+          type: string
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        cash_issue:
+          type: string
+          maxLength: 300
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        cash:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashLine'
+      required:
+      - cash
+      - created_at
+      - id
+      - shop_name
+      - total
     CashCorrection:
       type: object
       description: Expose Python-safe model names as the contract's `from` and `to`.
@@ -2227,7 +2370,7 @@ components:
           format: time
         reason:
           oneOf:
-          - $ref: '#/components/schemas/ReasonEnum'
+          - $ref: '#/components/schemas/CheckInRequestReasonEnum'
           - $ref: '#/components/schemas/BlankEnum'
         message:
           type: string
@@ -2238,6 +2381,22 @@ components:
           minimum: 1
       required:
       - answer
+    CheckInRequestReasonEnum:
+      enum:
+      - holiday
+      - personal
+      - sick
+      - no_stock
+      - repairs
+      - other
+      type: string
+      description: |-
+        * `holiday` - Holiday
+        * `personal` - Personal
+        * `sick` - Sick
+        * `no_stock` - No stock
+        * `repairs` - Repairs
+        * `other` - Other
     CodeEnum:
       enum:
       - not_allowed
@@ -2301,6 +2460,21 @@ components:
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
       required:
       - amount_received
+    Correction:
+      type: object
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        from_party:
+          $ref: '#/components/schemas/FromPartyEnum'
+        to_party:
+          $ref: '#/components/schemas/ToPartyEnum'
+      required:
+      - amount
+      - from_party
+      - to_party
     CurrentOffer:
       type: object
       properties:
@@ -2355,6 +2529,16 @@ components:
       - closes
       - day
       - opens
+    Decision:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 500
+        correction:
+          $ref: '#/components/schemas/Correction'
+      required:
+      - note
     DecisionError:
       type: object
       properties:
@@ -2396,7 +2580,48 @@ components:
       - id
       - shop_name
       - total
+    Fail:
+      type: object
+      properties:
+        reason:
+          $ref: '#/components/schemas/FailReasonEnum'
+        calls:
+          type: integer
+          maximum: 50
+          minimum: 0
+        waited_minutes:
+          type: integer
+          maximum: 600
+          minimum: 0
+      required:
+      - calls
+      - reason
+      - waited_minutes
+    FailReasonEnum:
+      enum:
+      - unreachable
+      - refused
+      - short
+      type: string
+      description: |-
+        * `unreachable` - unreachable
+        * `refused` - refused
+        * `short` - short
     FromEnum:
+      enum:
+      - customer
+      - rider
+      - shop
+      - platform
+      - coordinator
+      type: string
+      description: |-
+        * `customer` - Customer
+        * `rider` - Rider
+        * `shop` - Shop
+        * `platform` - Platform
+        * `coordinator` - Area coordinator
+    FromPartyEnum:
       enum:
       - customer
       - rider
@@ -3405,22 +3630,6 @@ components:
       - product_id
       - quantity
       - unit_price
-    ReasonEnum:
-      enum:
-      - holiday
-      - personal
-      - sick
-      - no_stock
-      - repairs
-      - other
-      type: string
-      description: |-
-        * `holiday` - Holiday
-        * `personal` - Personal
-        * `sick` - Sick
-        * `no_stock` - No stock
-        * `repairs` - Repairs
-        * `other` - Other
     Reject:
       type: object
       properties:
@@ -3856,12 +4065,28 @@ components:
         * `shop` - Shop
         * `platform` - Platform
         * `coordinator` - Area coordinator
+    ToPartyEnum:
+      enum:
+      - customer
+      - rider
+      - shop
+      - platform
+      - coordinator
+      type: string
+      description: |-
+        * `customer` - Customer
+        * `rider` - Rider
+        * `shop` - Shop
+        * `platform` - Platform
+        * `coordinator` - Area coordinator
     TypeEnum:
       enum:
       - customer_payment
       - change
       - shop_payout
       - delivery_payment
+      - refund
+      - return_fee
       - correction
       type: string
       description: |-
@@ -3869,6 +4094,8 @@ components:
         * `change` - Change
         * `shop_payout` - Shop payout
         * `delivery_payment` - Delivery payment
+        * `refund` - Refund
+        * `return_fee` - Return fee
         * `correction` - Correction
     Verify:
       type: object

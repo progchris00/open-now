@@ -116,7 +116,11 @@ def test_admin_decides_a_cash_problem_with_a_correction(flow) -> None:
         f"/api/admin/cash-cases/{flow['order'].pk}",
         {
             "note": "Rider paid 40 more on the spot",
-            "correction": {"amount": "40.00", "from_party": "rider", "to_party": "shop"},
+            "correction": {
+                "amount": "40.00",
+                "from_party": "rider",
+                "to_party": "shop",
+            },
         },
         format="json",
     )
@@ -126,7 +130,9 @@ def test_admin_decides_a_cash_problem_with_a_correction(flow) -> None:
     order.refresh_from_db()
     assert order.cash_issue == ""
     assert cash_lines(order)[-1] == ("correction", "rider", "shop", Decimal("40.00"))
-    assert AuditLog.objects.filter(what="order.cash_case_decided", target_id=str(order.pk)).exists()
+    assert AuditLog.objects.filter(
+        what="order.cash_case_decided", target_id=str(order.pk)
+    ).exists()
 
 
 def test_cash_case_needs_a_note(flow) -> None:

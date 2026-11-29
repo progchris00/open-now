@@ -14,4 +14,10 @@ urlpatterns = [
         views.AreaPauseView.as_view(),
         name="admin-area-pause",
     ),
+    path("admin/cash-cases", views.CashCasesView.as_view(), name="admin-cash-cases"),
+    path(
+        "admin/cash-cases/<int:id>",
+        views.CashCaseDecisionView.as_view(),
+        name="admin-cash-case",
+    ),
 ]

@@ -82,6 +82,8 @@ class Order(models.Model):
     needs_dispatch = models.BooleanField(default=False)
     # A cash problem the shop reported at pickup, for the admins (S3-12.1).
     cash_issue = models.CharField(max_length=300, blank=True, default="")
+    # A failed delivery is over once the shop takes the items back (S4-04).
+    returned_at = models.DateTimeField(null=True, blank=True)
     # Over the customer's limit: the shop calls before accepting (S2-14).
     needs_shop_call = models.BooleanField(default=False)
 

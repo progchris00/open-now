@@ -16,7 +16,7 @@ from orders.customer_serializers import OrderItemSerializer
 from orders.models import Order
 
 from .dispatch import (
-    ACTIVE_FOR_RIDER,
+    RIDER_BUSY,
     OfferError,
     accept_offer,
     assign_rider,
@@ -183,7 +183,7 @@ class CurrentTaskView(APIView):
     def get(self, request):
         rider = own_rider(request.user)
         order = (
-            Order.objects.filter(rider=rider, status__in=ACTIVE_FOR_RIDER)
+            Order.objects.filter(RIDER_BUSY, rider=rider)
             .select_related("shop")
             .prefetch_related("items")
             .first()

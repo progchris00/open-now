@@ -21,7 +21,7 @@ from decimal import Decimal
 
 from django.contrib.gis.db.models.functions import Distance
 from django.db import transaction
-from django.db.models import F
+from django.db.models import F, Q
 from django.utils import timezone
 
 from audit.log import record
@@ -31,8 +31,12 @@ from settings_store.cache import get_setting
 from .models import Offer, Rider
 
 OFFER_TEMPLATE = "rider_offer"
-# The statuses in which a rider is busy with an order.
+# The statuses in which a rider is busy with an order; a failed delivery
+# stays theirs until the shop takes the items back (S4-04).
 ACTIVE_FOR_RIDER = (Order.Status.READY, Order.Status.WITH_RIDER)
+RIDER_BUSY = Q(status__in=ACTIVE_FOR_RIDER) | Q(
+    status=Order.Status.FAILED, returned_at__isnull=True
+)
 
 
 class OfferError(Exception):
@@ -51,9 +55,7 @@ def pickup_amount(order: Order) -> Decimal:
 
 
 def busy_rider_ids():
-    return Order.objects.filter(
-        status__in=ACTIVE_FOR_RIDER, rider__isnull=False
-    ).values("rider_id")
+    return Order.objects.filter(RIDER_BUSY, rider__isnull=False).values("rider_id")
 
 
 def candidates(order: Order):
