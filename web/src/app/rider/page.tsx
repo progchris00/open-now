@@ -1,10 +1,8 @@
-import { EmptyState } from "@/components/ui/states";
+"use client";
+
+import { RiderGate } from "@/features/rider/RiderGate";
+import { RiderHome } from "@/features/rider/RiderHome";
 
 export default function Page() {
-  return (
-    <section className="grid gap-4">
-      <h1 className="text-2xl font-bold">Rider home</h1>
-      <EmptyState title="Sign in to continue." />
-    </section>
-  );
+  return <RiderGate>{() => <RiderHome />}</RiderGate>;
 }
