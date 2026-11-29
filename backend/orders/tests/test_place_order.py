@@ -230,15 +230,15 @@ def test_bill_too_large_for_the_money_columns_is_refused(new_orders, place) -> N
     assert new_orders() == 0
 
 
-def test_quantity_above_the_column_range_is_refused(place) -> None:
+def test_quantity_above_the_column_range_is_refused(place, menu) -> None:
     """A ₱0.01 item keeps the money small, so only the quantity overflows."""
     from django.db import connection
 
-    from orders.models import Product
+    from catalog.tests.factories import make_product
     from orders.services import CartLine
 
     _, largest = connection.ops.integer_field_range("PositiveIntegerField")
-    cheap = Product.objects.create(shop_id=1, name="Candy", price=Decimal("0.01"))
+    cheap = make_product(menu["adobo"].shop, "Candy", "0.01")
 
     refused(
         place,
@@ -267,11 +267,11 @@ def test_same_product_twice_rejected(place, menu) -> None:
     refused(place, "items", lines=[line, line])
 
 
-def test_items_from_two_shops_rejected(place, sample_order) -> None:
-    from orders.models import Product
+def test_items_from_two_shops_rejected(place, sample_order, other_shop) -> None:
+    from catalog.tests.factories import make_product
     from orders.services import CartLine
 
-    other = Product.objects.create(shop_id=2, name="Halo-halo", price=Decimal("80.00"))
+    other = make_product(other_shop, "Halo-halo", "80.00")
 
     refused(place, "items", lines=[*sample_order["lines"], CartLine(other.pk, 1)])
 
@@ -327,3 +327,46 @@ def test_idempotency_key_must_fit(new_orders, place, key) -> None:
     refused(place, "idempotency_key", idempotency_key=key)
 
     assert new_orders() == 0
+
+
+# --- What the shop can take (S2-04.1) ------------------------------------------------
+
+
+def test_closed_shop_cannot_take_orders(place, menu) -> None:
+    from catalog.models import StoreHours
+
+    StoreHours.objects.filter(shop=menu["adobo"].shop).update(closed=True)
+
+    refused(place, "shop")
+
+
+def test_paused_area_cannot_take_orders(place, menu) -> None:
+    from catalog.models import Area
+
+    Area.objects.filter(pk=menu["adobo"].shop.area_id).update(paused=True)
+
+    refused(place, "shop")
+
+
+def test_unapproved_shop_cannot_take_orders(place, menu) -> None:
+    from catalog.models import Shop
+
+    Shop.objects.filter(pk=menu["adobo"].shop_id).update(status="paused")
+
+    refused(place, "shop")
+
+
+def test_sold_out_product_cannot_be_ordered(place, menu) -> None:
+    from catalog.models import Product
+
+    Product.objects.filter(pk=menu["rice"].pk).update(available=False)
+
+    refused(place, "items")
+
+
+def test_archived_product_cannot_be_ordered(place, menu) -> None:
+    from catalog.models import Product
+
+    Product.objects.filter(pk=menu["rice"].pk).update(archived=True)
+
+    refused(place, "items")

@@ -72,10 +72,12 @@ def admin_and_clients(rollback):
 def order(admin_and_clients):
     from orders.models import Order
 
+    from catalog.tests.factories import make_shop
+
     admin, _, _ = admin_and_clients
     return Order.objects.create(
         customer=admin,
-        shop_id=7,
+        shop=make_shop(),
         items_total=Decimal("535.00"),
         delivery_fee=Decimal("59.00"),
         service_fee=Decimal("5.00"),
