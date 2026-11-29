@@ -17,6 +17,7 @@ import { Field, Input } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { CashBox } from "@/features/customer/checkout/CashBox";
+import { QuickCheck } from "@/features/customer/checkout/QuickCheck";
 import { cn } from "@/lib/cn";
 import { formatPeso } from "@/lib/money";
 
@@ -61,6 +62,7 @@ function CancelOrder({ orderId }: { orderId: number }) {
 
 export function OrderStatus({ orderId }: { orderId: number }) {
   const order = useMyOrder(orderId);
+  const cancel = useCancelOrder(orderId);
 
   if (order.isPending) return <LoadingState label="Loading your order…" />;
   if (order.isError) {
@@ -79,6 +81,7 @@ export function OrderStatus({ orderId }: { orderId: number }) {
   const reached = STEPS.findIndex(([key]) => key === status);
   const stopped = isStopped(status);
   const reason = [...data.history].reverse().find((row) => row.reason)?.reason;
+  const awaitingConfirm = Boolean(data.unusual && !data.confirmed_at && status === "new");
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem] xl:items-start">
@@ -113,6 +116,17 @@ export function OrderStatus({ orderId }: { orderId: number }) {
           )}
           {status === "ready" && (
             <p className="text-muted">Finding a rider for your order…</p>
+          )}
+          {awaitingConfirm && (
+            <>
+              <p className="rounded-control bg-warning-soft p-3 text-warning">
+                Waiting for you to confirm this order. The shop can accept it once you do.
+              </p>
+              <QuickCheck
+                order={data}
+                onCancel={() => cancel.mutate("Not my order (quick check).")}
+              />
+            </>
           )}
           {data.can_cancel && <CancelOrder orderId={data.id} />}
           {(status === "delivered" || status === "failed") && (
