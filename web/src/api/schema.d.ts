@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/admin/areas/{id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminPauseArea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/audit": {
         parameters: {
             query?: never;
@@ -69,6 +85,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/dispatch": {
         parameters: {
             query?: never;
@@ -77,6 +109,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["adminDispatchList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminFindOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminOrderTimeline"];
         put?: never;
         post?: never;
         delete?: never;
@@ -223,6 +287,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["adminListShops"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/shops-today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminShopsToday"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1072,6 +1152,16 @@ export interface components {
         CashIssue: {
             reason: string;
         };
+        CashLine: {
+            type: string;
+            /** Format: decimal */
+            amount: string;
+            from_party: string;
+            to_party: string;
+            reason: string;
+            /** Format: date-time */
+            created_at: string;
+        };
         /** @description Expose Python-safe model names as the contract's `from` and `to`. */
         CashRecord: {
             readonly id: number;
@@ -1153,6 +1243,10 @@ export interface components {
         CurrentTask: {
             order: components["schemas"]["Task"] | null;
         };
+        Dashboard: {
+            tiles: components["schemas"]["Tiles"];
+            inbox: components["schemas"]["InboxItem"][];
+        };
         DayHours: {
             day: number;
             /** Format: time */
@@ -1224,6 +1318,14 @@ export interface components {
         IdPhoto: {
             /** Format: uri */
             photo: string;
+        };
+        InboxItem: {
+            kind: string;
+            id: number;
+            title: string;
+            detail: string;
+            /** Format: date-time */
+            since: string;
         };
         /**
          * @description * `delivery` - Delivery
@@ -1324,6 +1426,14 @@ export interface components {
             /** Format: date-time */
             expires_at: string;
         };
+        OfferLine: {
+            rider: number;
+            result: string;
+            /** Format: date-time */
+            sent_at: string;
+            /** Format: date-time */
+            answered_at: string | null;
+        };
         Online: {
             /** Format: decimal */
             cash_on_hand: string;
@@ -1377,6 +1487,16 @@ export interface components {
             /** Format: decimal */
             line_total: string;
         };
+        OrderRow: {
+            readonly id: number;
+            status?: components["schemas"]["OrderStatusEnum"];
+            shop_name: string;
+            /** Format: decimal */
+            total: string;
+            customer_mobile?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         OrderShop: {
             id: number;
             name: string;
@@ -1404,6 +1524,43 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        OrderTimeline: {
+            readonly id: number;
+            status?: components["schemas"]["OrderStatusEnum"];
+            shop: number;
+            shop_name: string;
+            rider?: number | null;
+            items: components["schemas"]["OrderItem"][];
+            /** Format: decimal */
+            items_total: string;
+            /** Format: decimal */
+            delivery_fee: string;
+            /** Format: decimal */
+            service_fee: string;
+            /** Format: decimal */
+            discount?: string;
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
+            bill: string;
+            /** Format: decimal */
+            change: string;
+            customer_name?: string;
+            customer_mobile?: string;
+            barangay?: string;
+            street?: string;
+            landmark?: string;
+            needs_dispatch?: boolean;
+            cash_issue?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            history: components["schemas"]["History"][];
+            cash: components["schemas"]["CashLine"][];
+            offers: components["schemas"]["OfferLine"][];
+            readonly audit: {
+                [key: string]: unknown;
+            }[];
+        };
         /** @description A product with its options, for the shop page and the merchant. */
         PatchedProduct: {
             readonly id?: number;
@@ -1420,6 +1577,10 @@ export interface components {
         };
         PatchedSettingUpdate: {
             value?: unknown;
+        };
+        Pause: {
+            paused: boolean;
+            reason: string;
         };
         Payment: {
             /** Format: decimal */
@@ -1602,6 +1763,15 @@ export interface components {
          * @enum {string}
          */
         ShopStatusEnum: "pending" | "approved" | "paused" | "disabled";
+        ShopToday: {
+            id: number;
+            name: string;
+            status: string;
+            answer: string | null;
+            reason: string;
+            message: string;
+            is_open: boolean;
+        };
         SignInError: {
             code: string;
             detail: string;
@@ -1663,6 +1833,13 @@ export interface components {
             /** Format: decimal */
             fees: string;
         };
+        Tiles: {
+            orders_today: number;
+            delivered_today: number;
+            open_orders: number;
+            riders_online: number;
+            paused_areas: number;
+        };
         /**
          * @description * `customer` - Customer
          *     * `rider` - Rider
@@ -1694,6 +1871,33 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    adminPauseArea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Pause"];
+                "application/x-www-form-urlencoded": components["schemas"]["Pause"];
+                "multipart/form-data": components["schemas"]["Pause"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Area"];
+                };
+            };
+        };
+    };
     getAdminAudit: {
         parameters: {
             query?: {
@@ -1810,6 +2014,25 @@ export interface operations {
             };
         };
     };
+    adminDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+        };
+    };
     adminDispatchList: {
         parameters: {
             query?: never;
@@ -1825,6 +2048,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DispatchRow"][];
+                };
+            };
+        };
+    };
+    adminFindOrders: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderRow"][];
+                };
+            };
+        };
+    };
+    adminOrderTimeline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderTimeline"];
                 };
             };
         };
@@ -2086,6 +2351,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminShop"][];
+                };
+            };
+        };
+    };
+    adminShopsToday: {
+        parameters: {
+            query?: {
+                area?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopToday"][];
                 };
             };
         };
