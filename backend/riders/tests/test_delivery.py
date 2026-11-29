@@ -203,6 +203,8 @@ def test_task_has_the_drop_off_point(flow) -> None:
     task = flow["api"](flow["rider"].user).get(url).json()["order"]
     assert task["drop_lat"] is None and task["drop_lng"] is None
 
-    Order.objects.filter(pk=flow["order"].pk).update(pin=Point(122.36, 11.71, srid=4326))
+    Order.objects.filter(pk=flow["order"].pk).update(
+        pin=Point(122.36, 11.71, srid=4326)
+    )
     task = flow["api"](flow["rider"].user).get(url).json()["order"]
     assert (task["drop_lat"], task["drop_lng"]) == (11.71, 122.36)
