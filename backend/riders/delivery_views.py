@@ -9,6 +9,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.permissions import IsRider
+from core.idempotency import IDEMPOTENCY_PARAMETER, idempotent
 from orders.models import Order
 from orders.permissions import IsOrderShopMember
 
@@ -74,9 +75,11 @@ class PickupView(APIView):
 
     @extend_schema(
         operation_id="riderPayShop",
+        parameters=[IDEMPOTENCY_PARAMETER],
         request=None,
         responses={200: StepSerializer, 409: ERROR},
     )
+    @idempotent
     def post(self, request, id: int):
         try:
             order = pay_shop(id, own_rider(request.user))
@@ -90,9 +93,11 @@ class CollectView(APIView):
 
     @extend_schema(
         operation_id="riderCollect",
+        parameters=[IDEMPOTENCY_PARAMETER],
         request=CollectRequestSerializer,
         responses={200: CollectSerializer, 409: ERROR},
     )
+    @idempotent
     def post(self, request, id: int):
         body = CollectRequestSerializer(data=request.data)
         body.is_valid(raise_exception=True)
@@ -113,9 +118,11 @@ class DeliveredView(APIView):
 
     @extend_schema(
         operation_id="riderDelivered",
+        parameters=[IDEMPOTENCY_PARAMETER],
         request=None,
         responses={200: StepSerializer, 409: ERROR},
     )
+    @idempotent
     def post(self, request, id: int):
         try:
             order = deliver(id, own_rider(request.user))
@@ -168,9 +175,11 @@ class FailView(APIView):
 
     @extend_schema(
         operation_id="riderFailDelivery",
+        parameters=[IDEMPOTENCY_PARAMETER],
         request=FailSerializer,
         responses={200: StepSerializer, 400: ERROR, 409: ERROR},
     )
+    @idempotent
     def post(self, request, id: int):
         body = FailSerializer(data=request.data)
         body.is_valid(raise_exception=True)

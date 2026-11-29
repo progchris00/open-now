@@ -34,9 +34,7 @@ def health(request) -> Response:
     try:
         with connection.cursor() as cursor:
             cursor.execute(
-                "SELECT EXISTS("
-                "SELECT 1 FROM pg_extension WHERE extname = 'postgis'"
-                ")"
+                "SELECT EXISTS(SELECT 1 FROM pg_extension WHERE extname = 'postgis')"
             )
             has_postgis = cursor.fetchone()[0]
     except DatabaseError:

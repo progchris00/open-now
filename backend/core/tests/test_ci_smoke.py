@@ -10,11 +10,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 BACKEND_ROOT = REPOSITORY_ROOT / "backend"
 CI_WORKFLOW = REPOSITORY_ROOT / ".github" / "workflows" / "ci.yml"
 TEST_FIRST_CHECK = (
-    REPOSITORY_ROOT
-    / ".github"
-    / "workflows"
-    / "scripts"
-    / "check_test_first.py"
+    REPOSITORY_ROOT / ".github" / "workflows" / "scripts" / "check_test_first.py"
 )
 
 
