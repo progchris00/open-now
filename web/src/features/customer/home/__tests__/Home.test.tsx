@@ -61,7 +61,7 @@ describe("Home (C1)", () => {
     expect(
       await screen.findByRole("heading", { name: "Where are you?" }),
     ).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Kalibo/ })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /Kalibo/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Pakil/ })).toBeTruthy();
   });
 
