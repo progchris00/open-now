@@ -294,7 +294,7 @@ export interface paths {
         };
         get: operations["getMerchantShop"];
         put?: never;
-        post?: never;
+        post: operations["signUpShop"];
         delete?: never;
         options?: never;
         head?: never;
@@ -359,6 +359,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["quoteOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/shop/id-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["uploadShopIdPhoto"];
         delete?: never;
         options?: never;
         head?: never;
@@ -732,6 +748,26 @@ export interface components {
             quantity: number;
             /** Format: decimal */
             line_total: string;
+        };
+        ShopSignUp: {
+            name: string;
+            category: string;
+            area: number;
+            barangay: string;
+            street: string;
+            landmark: string;
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lng: number;
+        };
+        ShopError: {
+            code: string;
+            detail: string;
+        };
+        IdPhoto: {
+            /** Format: uri */
+            photo: string;
         };
     };
     responses: never;
@@ -1383,6 +1419,39 @@ export interface operations {
             };
         };
     };
+    signUpShop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShopSignUp"];
+                "application/x-www-form-urlencoded": components["schemas"]["ShopSignUp"];
+                "multipart/form-data": components["schemas"]["ShopSignUp"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantShop"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopError"];
+                };
+            };
+        };
+    };
     getShop: {
         parameters: {
             query?: never;
@@ -1540,6 +1609,44 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PlacementError"];
                 };
+            };
+        };
+    };
+    uploadShopIdPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["IdPhoto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantShop"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopError"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

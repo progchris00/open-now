@@ -504,6 +504,38 @@ paths:
           description: ''
         '404':
           description: No shop yet
+    post:
+      operationId: signUpShop
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShopSignUp'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ShopSignUp'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ShopSignUp'
+        required: true
+      security:
+      - sessionAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantShop'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopError'
+          description: ''
   /api/shops/{id}:
     get:
       operationId: getShop
@@ -652,6 +684,35 @@ paths:
               schema:
                 $ref: '#/components/schemas/PlacementError'
           description: ''
+  /api/merchant/shop/id-photo:
+    post:
+      operationId: uploadShopIdPhoto
+      tags:
+      - merchant
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IdPhoto'
+        required: true
+      security:
+      - sessionAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantShop'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopError'
+          description: ''
+        '404':
+          description: No response body
 components:
   securitySchemes:
     sessionAuth:
@@ -1589,3 +1650,59 @@ components:
       - name
       - quantity
       - unit_price
+    ShopSignUp:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        category:
+          type: string
+        area:
+          type: integer
+        barangay:
+          type: string
+          maxLength: 120
+        street:
+          type: string
+          maxLength: 200
+        landmark:
+          type: string
+          maxLength: 200
+        lat:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        lng:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+      required:
+      - area
+      - barangay
+      - category
+      - landmark
+      - lat
+      - lng
+      - name
+      - street
+    ShopError:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+      required:
+      - code
+      - detail
+    IdPhoto:
+      type: object
+      properties:
+        photo:
+          type: string
+          format: uri
+      required:
+      - photo

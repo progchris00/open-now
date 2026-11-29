@@ -53,6 +53,7 @@ RULES = {
     "otp_max_attempts": {"type": int, "min": 1},
     "otp_block_minutes": {"type": int, "min": 1},
     "otp_resend_seconds": {"type": int, "min": 0},
+    "id_photo_max_mb": {"type": int, "min": 1},
 }
 
 
