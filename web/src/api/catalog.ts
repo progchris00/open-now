@@ -46,3 +46,17 @@ export function useShop(shopId: number) {
     refetchInterval: 60_000,
   });
 }
+
+export type SearchResults = components["schemas"]["SearchResults"];
+export type FoundProduct = components["schemas"]["FoundProduct"];
+
+/** S1-12: shops and items in the area; close spellings match. */
+export function useSearch(areaId: number | null, q: string, category: string) {
+  const query = { area: areaId ?? 0, q, ...(category ? { category } : {}) };
+  return useQuery({
+    queryKey: ["search", query],
+    queryFn: () => unwrap(api.GET("/api/search", { params: { query } })),
+    enabled: areaId !== null && q.length >= 2,
+    staleTime: 30_000,
+  });
+}
