@@ -1,6 +1,8 @@
 /** Complaints, blocks and inquiries (S4-11, S4-12, S2-18). */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { turnstileToken, withTurnstile } from "@/lib/turnstile";
+
 import { api, unwrap } from "./client";
 import type { components } from "./schema";
 
@@ -24,8 +26,15 @@ export function useReportNotMine() {
 
 export function useSendInquiry() {
   return useMutation({
-    mutationFn: (body: { shop: number; name: string; mobile: string; message: string }) =>
-      unwrap(api.POST("/api/inquiries", { body: body as Inquiry })),
+    mutationFn: async (body: { shop: number; name: string; mobile: string; message: string }) => {
+      const token = await turnstileToken("inquiry");
+      return unwrap(
+        api.POST("/api/inquiries", {
+          body: body as Inquiry,
+          params: { header: withTurnstile(token, {}) },
+        }),
+      );
+    },
   });
 }
 
