@@ -1,10 +1,24 @@
-import { EmptyState } from "@/components/ui/states";
+"use client";
 
+import Link from "next/link";
+
+import { buttonVariants } from "@/components/ui/button";
+import { CheckInCard } from "@/features/merchant/CheckInCard";
+import { MerchantGate } from "@/features/merchant/MerchantGate";
+
+/** The merchant's home: today's check-in, then the orders board. */
 export default function Page() {
   return (
-    <section className="grid gap-4">
-      <h1 className="text-2xl font-bold">Your shop</h1>
-      <EmptyState title="Sign in to continue." />
-    </section>
+    <MerchantGate>
+      {(shop) => (
+        <div className="grid gap-4">
+          <h1 className="text-2xl font-bold">{shop.name}</h1>
+          <CheckInCard />
+          <Link href="/merchant/orders" className={buttonVariants({ size: "lg" })}>
+            Open the orders board
+          </Link>
+        </div>
+      )}
+    </MerchantGate>
   );
 }
