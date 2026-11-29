@@ -1,5 +1,10 @@
 /** Customer order calls (S2-08 quote, S2-12 place, S3-04 track). */
-import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { api, unwrap } from "./client";
 import type { components } from "./schema";
@@ -44,5 +49,14 @@ export function useMyOrder(id: number) {
     queryKey: ["my-order", id],
     queryFn: () => unwrap(api.GET("/api/orders/{id}", { params: { path: { id } } })),
     refetchInterval: 15_000,
+  });
+}
+
+export function useCancelOrder(id: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (reason: string) =>
+      unwrap(api.POST("/api/orders/{id}/cancel", { params: { path: { id } }, body: { reason } })),
+    onSuccess: (order) => client.setQueryData(["my-order", id], order),
   });
 }

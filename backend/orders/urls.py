@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .customer_views import OrderDetailView, OrderListView, QuoteView
+from .customer_views import CancelOrderView, OrderDetailView, OrderListView, QuoteView
 from .merchant_views import MerchantOrderDetailView, MerchantOrderListView
 from .views import AcceptOrderView, PreparingOrderView, ReadyOrderView, RejectOrderView
 
@@ -8,6 +8,7 @@ urlpatterns = [
     path("orders/quote", QuoteView.as_view(), name="order-quote"),
     path("orders", OrderListView.as_view(), name="orders"),
     path("orders/<int:id>", OrderDetailView.as_view(), name="order"),
+    path("orders/<int:id>/cancel", CancelOrderView.as_view(), name="order-cancel"),
     path("merchant/orders", MerchantOrderListView.as_view(), name="merchant-orders"),
     path(
         "merchant/orders/<int:id>",

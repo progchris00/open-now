@@ -16,8 +16,6 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-import pytest
-
 
 def cancel_url(order_id: int) -> str:
     return f"/api/orders/{order_id}/cancel"
@@ -91,14 +89,18 @@ def test_customer_cancels_a_new_order(api, new_order) -> None:
 def test_customer_cancels_an_accepted_order(api, new_order) -> None:
     move(new_order, "accepted")
 
-    response = customer_client(api, new_order).post(cancel_url(new_order.pk), {}, format="json")
+    response = customer_client(api, new_order).post(
+        cancel_url(new_order.pk), {}, format="json"
+    )
     assert response.status_code == 200
 
 
 def test_too_late_once_preparing(api, new_order) -> None:
     move(new_order, "accepted", "preparing")
 
-    response = customer_client(api, new_order).post(cancel_url(new_order.pk), {}, format="json")
+    response = customer_client(api, new_order).post(
+        cancel_url(new_order.pk), {}, format="json"
+    )
 
     assert response.status_code == 409
     assert response.json()["code"] == "too_late"
@@ -138,14 +140,18 @@ def test_never_once_a_rider_has_it(api, new_order, set_settings) -> None:
         changed_at=timezone.now() - timedelta(minutes=5)
     )
 
-    response = customer_client(api, new_order).post(cancel_url(new_order.pk), {}, format="json")
+    response = customer_client(api, new_order).post(
+        cancel_url(new_order.pk), {}, format="json"
+    )
     assert response.status_code == 409
 
 
 def test_someone_elses_order_is_404(api, new_order) -> None:
     from catalog.tests.factories import make_user
 
-    response = api(make_user("customer")).post(cancel_url(new_order.pk), {}, format="json")
+    response = api(make_user("customer")).post(
+        cancel_url(new_order.pk), {}, format="json"
+    )
     assert response.status_code == 404
 
 
