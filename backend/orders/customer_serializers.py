@@ -97,6 +97,8 @@ class PlacementErrorSerializer(serializers.Serializer):
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
+    options = serializers.ListField(child=serializers.CharField(), read_only=True)
+
     class Meta:
         model = OrderItem
         fields = ["name", "options", "note", "unit_price", "quantity", "line_total"]
