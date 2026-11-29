@@ -122,8 +122,15 @@ def test_riders_of_other_areas_or_busy_are_skipped(ready_order, area, shop) -> N
         **{
             f: getattr(ready_order, f)
             for f in (
-                "customer_id", "shop_id", "items_total", "delivery_fee",
-                "service_fee", "discount", "total", "bill", "change",
+                "customer_id",
+                "shop_id",
+                "items_total",
+                "delivery_fee",
+                "service_fee",
+                "discount",
+                "total",
+                "bill",
+                "change",
             )
         },
         status="with_rider",
@@ -169,7 +176,9 @@ def test_expired_offer_moves_on(ready_order, area) -> None:
     make_rider(area)
     next_one = make_rider(area, km_east=2)
     first = offer(ready_order)
-    Offer.objects.filter(pk=first.pk).update(expires_at=timezone.now() - timedelta(seconds=1))
+    Offer.objects.filter(pk=first.pk).update(
+        expires_at=timezone.now() - timedelta(seconds=1)
+    )
 
     second = expire_offer(first.pk)
 
@@ -218,7 +227,9 @@ def test_accept_assigns_the_rider_and_is_audited(ready_order, area) -> None:
 
     ready_order.refresh_from_db()
     assert ready_order.rider == rider
-    assert AuditLog.objects.filter(what="order.rider_assigned", target_id=str(ready_order.pk)).exists()
+    assert AuditLog.objects.filter(
+        what="order.rider_assigned", target_id=str(ready_order.pk)
+    ).exists()
 
 
 def test_only_the_offered_rider_can_accept(ready_order, area) -> None:
@@ -240,7 +251,9 @@ def test_expired_offer_cannot_be_accepted(ready_order, area) -> None:
 
     rider = make_rider(area)
     first = offer(ready_order)
-    Offer.objects.filter(pk=first.pk).update(expires_at=timezone.now() - timedelta(seconds=1))
+    Offer.objects.filter(pk=first.pk).update(
+        expires_at=timezone.now() - timedelta(seconds=1)
+    )
     first.refresh_from_db()
 
     with pytest.raises(OfferError):
@@ -252,7 +265,9 @@ def test_ready_starts_dispatch(ready_order, area, monkeypatch) -> None:
     from riders import dispatch
 
     started = []
-    monkeypatch.setattr(dispatch, "offer_next", lambda order_id: started.append(order_id))
+    monkeypatch.setattr(
+        dispatch, "offer_next", lambda order_id: started.append(order_id)
+    )
 
     order_status_changed(ready_order.pk, "ready")
 
@@ -272,7 +287,9 @@ def test_rider_sees_and_accepts_the_offer(api, ready_order, area) -> None:
     assert current["offer"]["fee"] == str(ready_order.delivery_fee)
     assert "customer_mobile" not in str(current)
 
-    accepted = api(rider.user).post(f"/api/rider/offers/{current['offer']['id']}/accept")
+    accepted = api(rider.user).post(
+        f"/api/rider/offers/{current['offer']['id']}/accept"
+    )
     assert accepted.status_code == 200, accepted.content
     task = api(rider.user).get("/api/rider/task").json()
     assert task["order"]["id"] == ready_order.pk
@@ -293,7 +310,9 @@ def test_another_riders_offer_is_404(api, ready_order, area) -> None:
     other = make_rider(area, km_east=5)
     first = offer(ready_order)
 
-    assert api(other.user).post(f"/api/rider/offers/{first.pk}/accept").status_code == 404
+    assert (
+        api(other.user).post(f"/api/rider/offers/{first.pk}/accept").status_code == 404
+    )
 
 
 def test_no_task_without_an_order(api, area, offer_settings) -> None:

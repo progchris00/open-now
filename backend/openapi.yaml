@@ -63,6 +63,58 @@ paths:
           description: Invalid correction
         '403':
           description: User is not an administrator
+  /api/admin/dispatch:
+    get:
+      operationId: adminDispatchList
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DispatchRow'
+          description: ''
+  /api/admin/orders/{id}/assign:
+    post:
+      operationId: adminAssignRider
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Assign'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Assign'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Assign'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DispatchRow'
+          description: ''
+        '409':
+          description: 'Refused: {code, detail}'
   /api/admin/orders/{id}/cash:
     get:
       operationId: admin_orders_cash_retrieve
@@ -1084,6 +1136,67 @@ paths:
               schema:
                 $ref: '#/components/schemas/Rider'
           description: ''
+  /api/rider/offer:
+    get:
+      operationId: getRiderOffer
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentOffer'
+          description: ''
+  /api/rider/offers/{id}/accept:
+    post:
+      operationId: acceptRiderOffer
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentTask'
+          description: ''
+        '409':
+          description: 'Refused: {code, detail}'
+  /api/rider/offers/{id}/decline:
+    post:
+      operationId: declineRiderOffer
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentOffer'
+          description: ''
+        '409':
+          description: 'Refused: {code, detail}'
   /api/rider/offline:
     post:
       operationId: riderGoOffline
@@ -1196,6 +1309,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Rider'
+          description: ''
+  /api/rider/task:
+    get:
+      operationId: getRiderTask
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentTask'
           description: ''
   /api/shops:
     get:
@@ -1425,6 +1553,13 @@ components:
       required:
       - area
       - shops
+    Assign:
+      type: object
+      properties:
+        rider:
+          type: integer
+      required:
+      - rider
     AuditLog:
       type: object
       properties:
@@ -1663,6 +1798,24 @@ components:
       required:
       - expires_in_seconds
       - resend_in_seconds
+    CurrentOffer:
+      type: object
+      properties:
+        offer:
+          oneOf:
+          - $ref: '#/components/schemas/Offer'
+          - type: 'null'
+      required:
+      - offer
+    CurrentTask:
+      type: object
+      properties:
+        order:
+          oneOf:
+          - $ref: '#/components/schemas/Task'
+          - type: 'null'
+      required:
+      - order
     DayHours:
       type: object
       properties:
@@ -1697,6 +1850,37 @@ components:
       required:
       - code
       - detail
+    DispatchRow:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        shop_name:
+          type: string
+        area:
+          type: integer
+        barangay:
+          type: string
+          maxLength: 120
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        needs_dispatch:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - area
+      - created_at
+      - id
+      - shop_name
+      - total
     FromEnum:
       enum:
       - customer
@@ -2005,6 +2189,41 @@ components:
       - has_id_photo
       - id
       - name
+    Offer:
+      type: object
+      properties:
+        id:
+          type: integer
+        order_id:
+          type: integer
+        shop_name:
+          type: string
+        pickup_barangay:
+          type: string
+        pickup_landmark:
+          type: string
+        dropoff_barangay:
+          type: string
+        cash_needed:
+          type: string
+          readOnly: true
+        fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - cash_needed
+      - dropoff_barangay
+      - expires_at
+      - fee
+      - id
+      - order_id
+      - pickup_barangay
+      - pickup_landmark
+      - shop_name
     Online:
       type: object
       properties:
@@ -2714,6 +2933,85 @@ components:
         * `approved` - approved
         * `paused` - paused
         * `disabled` - disabled
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        shop_name:
+          type: string
+        shop_street:
+          type: string
+        shop_barangay:
+          type: string
+        shop_landmark:
+          type: string
+        shop_lat:
+          type: number
+          format: double
+        shop_lng:
+          type: number
+          format: double
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        pickup_amount:
+          type: string
+          readOnly: true
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        bill:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        change:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        senior_pwd:
+          type: boolean
+        customer_name:
+          type: string
+          maxLength: 120
+        customer_mobile:
+          type: string
+          maxLength: 13
+        barangay:
+          type: string
+          maxLength: 120
+        street:
+          type: string
+          maxLength: 200
+        landmark:
+          type: string
+          maxLength: 200
+        delivery_note:
+          type: string
+          maxLength: 300
+      required:
+      - bill
+      - change
+      - delivery_fee
+      - id
+      - items
+      - pickup_amount
+      - shop_barangay
+      - shop_landmark
+      - shop_lat
+      - shop_lng
+      - shop_name
+      - shop_street
+      - total
     ToEnum:
       enum:
       - customer
