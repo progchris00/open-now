@@ -10,7 +10,7 @@
 import { useState } from "react";
 
 import { errorMessage } from "@/api/client";
-import { type Task, useRiderTask, useTaskStep } from "@/api/rider";
+import { type Step, type Task, useRiderQueue, useRiderTask, useTaskStep } from "@/api/rider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/field";
@@ -21,9 +21,28 @@ function directions(lat: number, lng: number): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
 }
 
-function AtShop({ order }: { order: Task }) {
+type Queued = ReadonlySet<Step["step"]>;
+
+const STEP_LABELS: Record<Step["step"], string> = {
+  pickup: "Paid the shop",
+  collect: "Collected the cash",
+  delivered: "Delivered",
+  fail: "Something went wrong",
+};
+
+/** Taps saved without signal (S4-03.1): shown until they are sent. */
+function SavedTaps({ steps }: { steps: Step["step"][] }) {
+  if (steps.length === 0) return null;
+  return (
+    <p role="status" className="rounded-control bg-warning-soft p-3 text-warning xl:col-span-2">
+      Saved, will send when you have signal: {steps.map((name) => STEP_LABELS[name]).join(", ")}.
+    </p>
+  );
+}
+
+function AtShop({ order, queued }: { order: Task; queued: Queued }) {
   const step = useTaskStep();
-  const paid = step.isSuccess;
+  const paid = step.isSuccess || queued.has("pickup");
   return (
     <Card className="grid gap-3">
       <h1 className="text-2xl font-bold">Go to the shop</h1>
@@ -146,10 +165,12 @@ function ReturnCard({ order }: { order: Task }) {
   );
 }
 
-function AtDoor({ order }: { order: Task }) {
+function AtDoor({ order, queued }: { order: Task; queued: Queued }) {
   const step = useTaskStep();
   const [other, setOther] = useState<string | null>(null);
-  const [collected, setCollected] = useState(false);
+  const [collectedNow, setCollected] = useState(false);
+  const collected = collectedNow || queued.has("collect");
+  const delivered = queued.has("delivered");
   const collect = (amount: string) =>
     step.mutate({ id: order.id, step: "collect", amount }, { onSuccess: () => setCollected(true) });
 
@@ -177,7 +198,7 @@ function AtDoor({ order }: { order: Task }) {
       {collected ? (
         <Button
           size="lg"
-          disabled={step.isPending}
+          disabled={step.isPending || delivered}
           onClick={() => step.mutate({ id: order.id, step: "delivered" })}
         >
           Mark Delivered
@@ -221,21 +242,34 @@ function AtDoor({ order }: { order: Task }) {
 
 export function RiderTask() {
   const task = useRiderTask();
+  const saved = useRiderQueue();
   if (task.isPending) return <LoadingState />;
   if (task.isError) {
     return <ErrorState message="Your task could not be loaded." onRetry={() => void task.refetch()} />;
   }
   const order = task.data.order;
-  if (!order) return <EmptyState title="No delivery right now." />;
+  const steps = saved
+    .filter((entry) => order && entry.item.id === order.id)
+    .map((entry) => entry.item.step);
+  if (!order) {
+    return (
+      <div className="grid gap-4">
+        <SavedTaps steps={saved.map((entry) => entry.item.step)} />
+        <EmptyState title="No delivery right now." />
+      </div>
+    );
+  }
+  const queued: Queued = new Set(steps);
 
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
+      <SavedTaps steps={steps} />
       {order.status === "ready" ? (
-        <AtShop order={order} />
+        <AtShop order={order} queued={queued} />
       ) : order.status === "failed" ? (
         <ReturnCard order={order} />
       ) : (
-        <AtDoor order={order} />
+        <AtDoor order={order} queued={queued} />
       )}
       <Card className="grid gap-2">
         <h2 className="font-bold">Checklist</h2>
