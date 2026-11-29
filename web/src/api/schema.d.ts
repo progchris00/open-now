@@ -2308,6 +2308,13 @@ export interface components {
             street?: string;
             landmark?: string;
             delivery_note?: string;
+            /**
+             * Format: double
+             * @description The customer's map pin (S4-06.1), when they set one.
+             */
+            readonly drop_lat: number | null;
+            /** Format: double */
+            readonly drop_lng: number | null;
         };
         ThisMonth: {
             /** Format: date */
