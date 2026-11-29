@@ -17,7 +17,13 @@ from accounts.permissions import IsMerchant
 from cash.models import CashRecord
 from catalog.hours import local_now
 
-from .customer_serializers import HistorySerializer, OrderItemSerializer
+from .changes import ChangeError, propose_change
+from .customer_serializers import (
+    HistorySerializer,
+    OrderChangeSerializer,
+    OrderItemSerializer,
+    ProposeChangeSerializer,
+)
 from .models import Order
 from .permissions import IsOrderShopMember
 from .transitions import accept_deadline
@@ -34,6 +40,7 @@ AT_SHOP = (
 class MerchantOrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True)
     history = HistorySerializer(source="status_history", many=True)
+    changes = OrderChangeSerializer(many=True)
     accept_deadline = serializers.SerializerMethodField()
     customer_mobile = serializers.SerializerMethodField()
     rider_paid = serializers.SerializerMethodField()
@@ -64,6 +71,7 @@ class MerchantOrderSerializer(serializers.ModelSerializer):
             "rider_paid",
             "cash_issue",
             "history",
+            "changes",
         ]
 
     def get_accept_deadline(self, order) -> datetime:
@@ -82,7 +90,7 @@ class MerchantOrderSerializer(serializers.ModelSerializer):
 def shop_orders(user):
     return (
         Order.objects.filter(shop__owner=user)
-        .prefetch_related("items", "status_history")
+        .prefetch_related("items", "status_history", "changes__replacement")
         .order_by("-created_at")
     )
 
@@ -117,3 +125,37 @@ class MerchantOrderDetailView(APIView):
     def get(self, request, id: int):
         order = get_object_or_404(shop_orders(request.user), pk=id)
         return Response(MerchantOrderSerializer(order).data)
+
+
+class ProposeChangeView(APIView):
+    """S3-03.1: the shop marks an item unavailable, maybe with a replacement."""
+
+    permission_classes = [IsOrderShopMember]
+
+    @extend_schema(
+        operation_id="proposeOrderChange",
+        request=ProposeChangeSerializer,
+        responses={
+            201: OrderChangeSerializer,
+            400: OpenApiResponse(description="Not an item or replacement for it"),
+            403: OpenApiResponse(description="Not this shop's order"),
+            409: OpenApiResponse(description="Not Accepted, or a change is waiting"),
+        },
+    )
+    def post(self, request, id: int):
+        order = get_object_or_404(shop_orders(request.user), pk=id)
+        body = ProposeChangeSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        data = body.validated_data
+        try:
+            change = propose_change(
+                order,
+                item_id=data["item"],
+                replacement_id=data.get("replacement"),
+                note=data.get("note", ""),
+                by=request.user,
+            )
+        except ChangeError as error:
+            code = 400 if error.code == "bad_replacement" else 409
+            return Response({"code": error.code, "detail": str(error)}, status=code)
+        return Response(OrderChangeSerializer(change).data, status=201)

@@ -218,3 +218,38 @@ OPEN_STATUSES = (
     Order.Status.READY,
     Order.Status.WITH_RIDER,
 )
+
+
+class OrderChange(models.Model):
+    """An item that ran out, with an optional replacement (S3-03.1)."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Waiting for the customer"
+        APPROVED = "approved", "Approved"
+        DECLINED = "declined", "Declined"
+
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="changes")
+    # Null once the item is removed; item_name keeps what it was.
+    item = models.ForeignKey(
+        OrderItem, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    item_name = models.CharField(max_length=200)
+    replacement = models.ForeignKey(
+        "catalog.Product",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    note = models.CharField(max_length=300, blank=True, default="")
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.PENDING
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at", "pk"]
+
+    def __str__(self) -> str:
+        return f"Change {self.pk} on order {self.order_id}: {self.status}"

@@ -7,6 +7,7 @@ out here from the shop and the customer's pin, never taken from the client.
 
 from decimal import Decimal
 
+from django.core.exceptions import ObjectDoesNotExist
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import status
@@ -18,9 +19,11 @@ from accounts.permissions import IsCustomer, account_of
 from settings_store.cache import get_setting
 
 from .cancel import CancelError, cancel_by_customer
+from .changes import ChangeError, approve_change, decline_change
 from .customer_serializers import (
     IDEMPOTENCY_HEADER_HELP,
     CancelSerializer,
+    DeclineChangeSerializer,
     OrderSerializer,
     OrderSummarySerializer,
     PlacementErrorSerializer,
@@ -52,7 +55,7 @@ def customer_orders(user):
     return (
         Order.objects.filter(customer=user)
         .select_related("shop")
-        .prefetch_related("items", "status_history")
+        .prefetch_related("items", "status_history", "changes__replacement")
     )
 
 
@@ -200,3 +203,52 @@ class ConfirmOrderView(APIView):
             return Response(status=status.HTTP_404_NOT_FOUND)
         order = customer_orders(request.user).get(pk=id)
         return Response(OrderSerializer(order).data)
+
+
+def change_refused(error: ChangeError) -> Response:
+    return Response(
+        {"code": error.code, "detail": str(error)}, status=status.HTTP_409_CONFLICT
+    )
+
+
+class ApproveChangeView(APIView):
+    """S3-03.1: the customer takes the shop's change."""
+
+    permission_classes = [IsCustomer]
+
+    @extend_schema(
+        operation_id="approveOrderChange",
+        request=None,
+        responses={200: OrderSerializer, 404: OpenApiResponse(), 409: REFUSED},
+    )
+    def post(self, request, id: int, cid: int):
+        try:
+            approve_change(id, cid, request.user)
+        except ObjectDoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        except ChangeError as error:
+            return change_refused(error)
+        return Response(OrderSerializer(customer_orders(request.user).get(pk=id)).data)
+
+
+class DeclineChangeView(APIView):
+    """S3-03.1: the customer refuses the change (the item is removed, or the
+    order cancelled for free)."""
+
+    permission_classes = [IsCustomer]
+
+    @extend_schema(
+        operation_id="declineOrderChange",
+        request=DeclineChangeSerializer,
+        responses={200: OrderSerializer, 404: OpenApiResponse(), 409: REFUSED},
+    )
+    def post(self, request, id: int, cid: int):
+        body = DeclineChangeSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            decline_change(id, cid, request.user, cancel=body.validated_data["cancel"])
+        except ObjectDoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        except ChangeError as error:
+            return change_refused(error)
+        return Response(OrderSerializer(customer_orders(request.user).get(pk=id)).data)
