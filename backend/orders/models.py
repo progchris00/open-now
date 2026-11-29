@@ -86,6 +86,9 @@ class Order(models.Model):
     returned_at = models.DateTimeField(null=True, blank=True)
     # Over the customer's limit: the shop calls before accepting (S2-14).
     needs_shop_call = models.BooleanField(default=False)
+    # Unusual orders wait for the customer to confirm (S3-02).
+    unusual = models.BooleanField(default=False)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
 
     # Delivery details (S2-11). The number is the account's verified one.
     customer_name = models.CharField(max_length=120, blank=True, default="")

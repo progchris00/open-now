@@ -23,6 +23,7 @@ from .models import Order
 from .transitions import TransitionError, accept_deadline, transition
 
 NOT_ACCEPTED_REASON = "The shop did not accept in time."
+NOT_CONFIRMED_REASON = "Not confirmed by the customer in time."
 FREE = (Order.Status.NEW, Order.Status.ACCEPTED)
 
 
@@ -92,6 +93,34 @@ def cancel_unaccepted(order_id: int, now: datetime | None = None) -> str | None:
             to=Order.Status.CANCELLED,
             by=None,
             reason=NOT_ACCEPTED_REASON,
+        )
+    except TransitionError:
+        order.refresh_from_db()
+    return order.status
+
+
+def cancel_unconfirmed(order_id: int, now: datetime | None = None) -> str | None:
+    """Run by the unusual confirm timer (S3-02.1): an unusual order the
+    customer never confirmed is cancelled, with nothing owed."""
+    from .services import confirm_by
+
+    order = Order.objects.filter(pk=order_id).first()
+    if order is None:
+        return None
+    deadline = confirm_by(order)
+    if (
+        deadline is None
+        or order.confirmed_at is not None
+        or order.status != Order.Status.NEW
+        or (now or timezone.now()) < deadline
+    ):
+        return order.status
+    try:
+        order, _ = transition(
+            order_id=order.pk,
+            to=Order.Status.CANCELLED,
+            by=None,
+            reason=NOT_CONFIRMED_REASON,
         )
     except TransitionError:
         order.refresh_from_db()

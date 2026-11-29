@@ -51,6 +51,8 @@ class MerchantOrderSerializer(serializers.ModelSerializer):
             "total",
             "senior_pwd",
             "needs_shop_call",
+            "unusual",
+            "confirmed_at",
             "customer_name",
             "customer_mobile",
             "barangay",

@@ -954,6 +954,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/orders/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description S3-02.1: the customer confirms an unusual order. */
+        post: operations["confirmMyOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/orders/quote": {
         parameters: {
             query?: never;
@@ -1744,6 +1761,9 @@ export interface components {
             total: string;
             senior_pwd?: boolean;
             needs_shop_call?: boolean;
+            unusual?: boolean;
+            /** Format: date-time */
+            confirmed_at?: string | null;
             customer_name?: string;
             readonly customer_mobile: string | null;
             barangay?: string;
@@ -1826,6 +1846,11 @@ export interface components {
             change: string;
             senior_pwd?: boolean;
             needs_shop_call?: boolean;
+            unusual?: boolean;
+            /** Format: date-time */
+            confirmed_at?: string | null;
+            /** Format: date-time */
+            readonly confirm_by: string | null;
             customer_name?: string;
             barangay?: string;
             street?: string;
@@ -4054,6 +4079,34 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PlacementError"];
                 };
+            };
+        };
+    };
+    confirmMyOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

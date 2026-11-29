@@ -40,6 +40,8 @@ RULES = {
     "first_order_autopause_minutes": {"type": int, "min": 0},
     "accept_minutes": {"type": int, "min": 0},
     "unusual_confirm_minutes": {"type": int, "min": 0},
+    "unusual_item_quantity": {"type": int, "min": 2},
+    "unusual_orders_per_hour": {"type": int, "min": 2},
     "offer_minutes": {"type": int, "min": 0},
     "offer_max_tries": {"type": int, "min": 1},
     "no_rider_cancel_minutes": {"type": int, "min": 0},
