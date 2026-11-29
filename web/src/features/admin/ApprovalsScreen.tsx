@@ -1,0 +1,152 @@
+"use client";
+
+/**
+ * A2 Approvals (S3-19.2): shops waiting for approval with their valid ID,
+ * approve; pause, disable or restore any shop with a reason. Desktop: the
+ * waiting shops beside the other shops.
+ */
+import { useState } from "react";
+
+import {
+  type AdminShop,
+  idPhotoUrl,
+  type ShopStatusChange,
+  useAdminShops,
+  useApproveShop,
+  useSetShopStatus,
+} from "@/api/admin";
+import { errorMessage } from "@/api/client";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Field, Input, Select } from "@/components/ui/field";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+
+function StatusDialog({ shop, onClose }: { shop: AdminShop; onClose: () => void }) {
+  const setStatus = useSetShopStatus();
+  const [status, setValue] = useState<ShopStatusChange["status"]>("paused");
+  const [reason, setReason] = useState("");
+  return (
+    <Dialog title={`Change ${shop.name}`} onClose={onClose}>
+      <form
+        className="grid gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setStatus.mutate({ id: shop.id, body: { status, reason } }, { onSuccess: onClose });
+        }}
+      >
+        <Field label="New status">
+          <Select
+            value={status}
+            onChange={(event) => setValue(event.target.value as ShopStatusChange["status"])}
+          >
+            <option value="paused">Paused (can come back)</option>
+            <option value="disabled">Disabled</option>
+            <option value="approved">Approved (restore)</option>
+          </Select>
+        </Field>
+        <Field label="Reason">
+          <Input required maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
+        </Field>
+        {setStatus.isError && (
+          <p role="alert" className="text-danger">
+            {errorMessage(setStatus.error, "The change could not be saved.")}
+          </p>
+        )}
+        <Button type="submit" disabled={setStatus.isPending}>
+          Save
+        </Button>
+      </form>
+    </Dialog>
+  );
+}
+
+function ShopCard({ shop }: { shop: AdminShop }) {
+  const approve = useApproveShop();
+  const [changing, setChanging] = useState(false);
+  const waiting = shop.status === "pending";
+  return (
+    <article className="grid gap-3 rounded-card border border-line bg-surface p-4 md:grid-cols-[10rem_minmax(0,1fr)]">
+      {shop.has_id_photo ? (
+        // A private image streamed by the API; next/image cannot optimise it.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={idPhotoUrl(shop.id)}
+          alt={`Valid ID of ${shop.name}`}
+          className="h-28 w-full rounded-control bg-placeholder object-cover"
+        />
+      ) : (
+        <p className="grid h-28 place-items-center rounded-control bg-placeholder text-sm text-muted">
+          No ID photo yet.
+        </p>
+      )}
+      <div className="grid gap-1">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="font-bold">{shop.name}</h3>
+          <Badge tone={waiting ? "warning" : shop.status === "approved" ? "good" : "danger"}>
+            {shop.status}
+          </Badge>
+        </div>
+        <p className="text-sm text-muted">
+          {shop.category} · {shop.area_name}, {shop.barangay} · {shop.landmark}
+        </p>
+        <p className="text-sm">
+          <a className="underline" href={`tel:${shop.owner_mobile}`}>
+            {shop.owner_mobile}
+          </a>
+        </p>
+        {approve.isError && (
+          <p role="alert" className="text-sm text-danger">
+            {errorMessage(approve.error, "The shop could not be approved.")}
+          </p>
+        )}
+        <div className="mt-1 flex gap-2">
+          {waiting && (
+            <Button
+              size="sm"
+              disabled={!shop.has_id_photo || approve.isPending}
+              onClick={() => approve.mutate(shop.id)}
+            >
+              Approve
+            </Button>
+          )}
+          <Button size="sm" variant="secondary" onClick={() => setChanging(true)}>
+            Pause or disable
+          </Button>
+        </div>
+      </div>
+      {changing && <StatusDialog shop={shop} onClose={() => setChanging(false)} />}
+    </article>
+  );
+}
+
+export function ApprovalsScreen() {
+  const shops = useAdminShops();
+  if (shops.isPending) return <LoadingState />;
+  if (shops.isError) {
+    return <ErrorState message="Shops could not be loaded." onRetry={() => void shops.refetch()} />;
+  }
+  const waiting = shops.data.filter((shop) => shop.status === "pending");
+  const others = shops.data.filter((shop) => shop.status !== "pending");
+
+  return (
+    <div className="grid gap-6">
+      <h1 className="text-2xl font-bold">Approvals</h1>
+      <div className="grid gap-6 xl:grid-cols-2 xl:items-start">
+        <section aria-label={`Waiting for approval (${waiting.length})`} className="grid gap-3">
+          <h2 className="font-bold">Waiting for approval ({waiting.length})</h2>
+          {waiting.length === 0 && <EmptyState title="Nothing waiting." />}
+          {waiting.map((shop) => (
+            <ShopCard key={shop.id} shop={shop} />
+          ))}
+        </section>
+        <section aria-label={`All other shops (${others.length})`} className="grid gap-3">
+          <h2 className="font-bold">All other shops ({others.length})</h2>
+          {others.map((shop) => (
+            <ShopCard key={shop.id} shop={shop} />
+          ))}
+        </section>
+      </div>
+    </div>
+  );
+}
