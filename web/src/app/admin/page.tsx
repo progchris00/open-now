@@ -1,10 +1,8 @@
-import { EmptyState } from "@/components/ui/states";
+"use client";
+
+import { AdminGate } from "@/features/admin/AdminGate";
+import { DashboardScreen } from "@/features/admin/DashboardScreen";
 
 export default function Page() {
-  return (
-    <section className="grid gap-4">
-      <h1 className="text-2xl font-bold">Dashboard</h1>
-      <EmptyState title="Sign in to continue." />
-    </section>
-  );
+  return <AdminGate>{() => <DashboardScreen />}</AdminGate>;
 }
