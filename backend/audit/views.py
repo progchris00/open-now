@@ -1,7 +1,8 @@
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.generics import ListAPIView
-from rest_framework.permissions import IsAdminUser
+
+from accounts.permissions import IsAdmin
 
 from .models import AuditLog
 from .serializers import AuditLogSerializer
@@ -10,7 +11,7 @@ from .serializers import AuditLogSerializer
 class AdminAuditView(ListAPIView):
     queryset = AuditLog.objects.select_related("who").all()
     serializer_class = AuditLogSerializer
-    permission_classes = [IsAdminUser]
+    permission_classes = [IsAdmin]
 
     def get_queryset(self):
         queryset = super().get_queryset()

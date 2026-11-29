@@ -1,9 +1,9 @@
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status
-from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts.permissions import IsAdmin
 from orders.models import Order
 
 from .math import summarize_balances
@@ -16,7 +16,7 @@ from .services import correct_cash
 
 
 class OrderCashView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [IsAdmin]
 
     @extend_schema(
         responses={
@@ -46,7 +46,7 @@ class OrderCashView(APIView):
 
 
 class CashCorrectionView(APIView):
-    permission_classes = [IsAdminUser]
+    permission_classes = [IsAdmin]
 
     @extend_schema(
         request=CashCorrectionSerializer,

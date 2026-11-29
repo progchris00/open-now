@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "orders.apps.OrdersConfig",
     "sms.apps.SmsConfig",
     "cash.apps.CashConfig",
+    "accounts.apps.AccountsConfig",
 ]
 
 MIDDLEWARE = [
@@ -121,3 +122,10 @@ CELERY_RESULT_BACKEND = os.getenv(
 
 SEMAPHORE_API_KEY = os.getenv("SEMAPHORE_API_KEY", "")
 SEMAPHORE_SENDER_NAME = os.getenv("SEMAPHORE_SENDER_NAME", "")
+# Local development stand-in: print texts to the worker log instead of
+# sending them through Semaphore. Never set this in staging or production.
+SMS_CONSOLE = os.getenv("SMS_CONSOLE", "false").lower() == "true"
+
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"

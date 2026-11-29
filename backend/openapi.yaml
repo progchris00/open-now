@@ -212,6 +212,123 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DecisionError"
+  /api/auth/code:
+    post:
+      operationId: requestSignInCode
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeSent'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+  /api/auth/logout:
+    post:
+      operationId: signOut
+      tags:
+      - auth
+      security:
+      - sessionAuth: []
+      - basicAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/auth/me:
+    get:
+      operationId: getMe
+      description: Who is signed in. Also sets the CSRF cookie the web app sends back.
+      tags:
+      - auth
+      security:
+      - sessionAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          description: ''
+        '403':
+          description: Not signed in
+  /api/auth/verify:
+    post:
+      operationId: verifySignInCode
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Verify'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Verify'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Verify'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
 components:
   securitySchemes:
     sessionAuth:
@@ -421,3 +538,83 @@ components:
           enum: [not_allowed, deadline_passed]
         detail:
           type: string
+    Account:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        mobile:
+          type: string
+          maxLength: 13
+        name:
+          type: string
+          maxLength: 120
+        status:
+          $ref: '#/components/schemas/AccountStatusEnum'
+      required:
+      - mobile
+    CodeRequest:
+      type: object
+      properties:
+        mobile:
+          type: string
+          maxLength: 32
+      required:
+      - mobile
+    SignInError:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+      required:
+      - code
+      - detail
+    RoleEnum:
+      enum:
+      - customer
+      - merchant
+      - rider
+      - admin
+      type: string
+      description: '* `customer` - Customer
+    
+        * `merchant` - Merchant
+    
+        * `rider` - Rider
+    
+        * `admin` - Admin'
+    CodeSent:
+      type: object
+      properties:
+        expires_in_seconds:
+          type: integer
+        resend_in_seconds:
+          type: integer
+      required:
+      - expires_in_seconds
+      - resend_in_seconds
+    Verify:
+      type: object
+      properties:
+        mobile:
+          type: string
+          maxLength: 32
+        code:
+          type: string
+          pattern: ^\d{6}$
+      required:
+      - code
+      - mobile
+    AccountStatusEnum:
+      enum:
+      - active
+      - paused
+      - disabled
+      type: string
+      description: '* `active` - Active
+    
+        * `paused` - Paused
+    
+        * `disabled` - Disabled'

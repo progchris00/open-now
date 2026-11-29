@@ -1,0 +1,66 @@
+"""Accounts: who someone is on Openow and how they sign in (S1-10.1).
+
+Every person signs in with a PH mobile number and a 6-digit text code. The
+Django User holds the session; Account adds the Openow role, the verified
+number and whether the account may be used.
+"""
+
+from __future__ import annotations
+
+from django.conf import settings
+from django.db import models
+
+
+class Account(models.Model):
+    class Role(models.TextChoices):
+        CUSTOMER = "customer", "Customer"
+        MERCHANT = "merchant", "Merchant"
+        RIDER = "rider", "Rider"
+        ADMIN = "admin", "Admin"
+
+    class Status(models.TextChoices):
+        ACTIVE = "active", "Active"
+        PAUSED = "paused", "Paused"
+        DISABLED = "disabled", "Disabled"
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="account"
+    )
+    role = models.CharField(max_length=10, choices=Role.choices, default=Role.CUSTOMER)
+    # Stored as +639XXXXXXXXX (accounts.phone.normalize_mobile).
+    mobile = models.CharField(max_length=13, unique=True)
+    name = models.CharField(max_length=120, blank=True, default="")
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.ACTIVE
+    )
+    verified_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["pk"]
+
+    def __str__(self) -> str:
+        return f"{self.role} {self.mobile}"
+
+
+class PhoneCode(models.Model):
+    """One 6-digit code sent to a number. Only its hash is stored."""
+
+    mobile = models.CharField(max_length=13, db_index=True)
+    code_hash = models.CharField(max_length=64)
+    created_at = models.DateTimeField()
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+
+class PhoneCodeAttempt(models.Model):
+    """One wrong code entered for a number; enough of them block the number."""
+
+    mobile = models.CharField(max_length=13, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
