@@ -27,6 +27,7 @@ services:
       context: ./web
     environment:
       MAP_TILES_URL: ${MAP_TILES_URL:-}
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:8000}
 
   api:
     <<: *backend

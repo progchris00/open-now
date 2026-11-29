@@ -106,6 +106,8 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "OpenNow API",
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    # Match backend/openapi.yaml, the committed contract (S1-07).
+    "OAS_VERSION": "3.1.0",
 }
 
 # Beat schedules run on Manila time (#6).

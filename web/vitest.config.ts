@@ -1,14 +1,23 @@
+import { fileURLToPath } from "node:url";
+
 import { defineConfig } from "vitest/config";
 
 
 export default defineConfig({
+  resolve: {
+    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+  },
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
     coverage: {
       provider: "v8",
-      include: ["src/app/**/*.{ts,tsx}", "src/components/map/**/*.{ts,tsx}"],
-      exclude: ["src/app/layout.tsx"],
+      include: [
+        "src/app/**/*.{ts,tsx}",
+        "src/components/**/*.{ts,tsx}",
+        "src/api/**/*.ts",
+      ],
+      exclude: ["src/app/layout.tsx", "src/api/schema.d.ts"],
       thresholds: {
         lines: 80,
         branches: 80,
