@@ -70,3 +70,22 @@ export function useConfirmOrder(id: number) {
     onSuccess: (order) => client.setQueryData(["my-order", id], order),
   });
 }
+
+/** S3-03: the customer answers the shop's change. */
+export function useAnswerChange(orderId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ changeId, answer }: { changeId: number; answer: "approve" | "decline" | "cancel" }) => {
+      const params = { path: { id: orderId, cid: changeId } };
+      return answer === "approve"
+        ? unwrap(api.POST("/api/orders/{id}/changes/{cid}/approve", { params }))
+        : unwrap(
+            api.POST("/api/orders/{id}/changes/{cid}/decline", {
+              params,
+              body: { cancel: answer === "cancel" },
+            }),
+          );
+    },
+    onSuccess: (order) => client.setQueryData(["my-order", orderId], order),
+  });
+}

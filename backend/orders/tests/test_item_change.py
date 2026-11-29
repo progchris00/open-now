@@ -231,3 +231,11 @@ def test_changes_are_in_the_contract(set_settings) -> None:
     assert schema["/api/merchant/orders/{id}/changes"]["POST"] is not None
     assert schema["/api/orders/{id}/changes/{cid}/approve"]["POST"] is not None
     assert schema["/api/orders/{id}/changes/{cid}/decline"]["POST"] is not None
+
+
+def test_items_carry_their_id_for_the_change_form(api, merchant, accepted) -> None:
+    board = api(merchant).get(f"/api/merchant/orders/{accepted.pk}").json()
+
+    assert {item["id"] for item in board["items"]} == set(
+        accepted.items.values_list("pk", flat=True)
+    )

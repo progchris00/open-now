@@ -19,6 +19,8 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { cn } from "@/lib/cn";
 import { formatPeso } from "@/lib/money";
 
+import { ItemRanOut, PendingChanges, pendingChanges } from "./ItemChange";
+
 const REJECT_REASONS = [
   "Too busy right now",
   "An item ran out",
@@ -170,6 +172,7 @@ function OrderCard({ order }: { order: ShopOrder }) {
         {formatPeso(order.items_total ?? "0")} items · {order.customer_name || "Customer"},{" "}
         {order.barangay}
       </p>
+      {status === "accepted" && <PendingChanges order={order} />}
       {order.unusual && !order.confirmed_at && status === "new" && (
         <p className="rounded-control bg-warning-soft p-2 text-sm text-warning">
           Unusual order: waiting for the customer to confirm before you can accept.
@@ -202,9 +205,16 @@ function OrderCard({ order }: { order: ShopOrder }) {
           </>
         )}
         {status === "accepted" && (
-          <Button className="flex-1" disabled={action.isPending} onClick={() => run("preparing")}>
-            Start preparing
-          </Button>
+          <>
+            <Button
+              className="flex-1"
+              disabled={action.isPending || pendingChanges(order).length > 0}
+              onClick={() => run("preparing")}
+            >
+              Start preparing
+            </Button>
+            <ItemRanOut order={order} />
+          </>
         )}
         {status === "preparing" && (
           <Button className="flex-1" disabled={action.isPending} onClick={() => run("ready")}>
