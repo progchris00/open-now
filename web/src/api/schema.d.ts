@@ -21,6 +21,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/bills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminListBills"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/bills/{id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminRecordBillPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/cash/corrections": {
         parameters: {
             query?: never;
@@ -352,6 +384,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/bills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMerchantBills"];
         put?: never;
         post?: never;
         delete?: never;
@@ -977,6 +1025,36 @@ export interface components {
             /** Format: date-time */
             readonly when: string;
         };
+        Bill: {
+            readonly id: number;
+            shop: number;
+            readonly shop_name: string;
+            /**
+             * Format: date
+             * @description The first day of the billed month.
+             */
+            month: string;
+            /** Format: decimal */
+            subscription: string;
+            delivered_orders: number;
+            /** Format: decimal */
+            fees: string;
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
+            readonly paid: string;
+            /** Format: decimal */
+            readonly balance: string;
+            /** Format: date */
+            due_date: string;
+            status?: components["schemas"]["BillStatusEnum"];
+        };
+        /**
+         * @description * `open` - Open
+         *     * `paid` - Paid
+         * @enum {string}
+         */
+        BillStatusEnum: "open" | "paid";
         /** @enum {unknown} */
         BlankEnum: "";
         Cancel: {
@@ -1176,6 +1254,10 @@ export interface components {
             /** Format: decimal */
             delivery_fee_estimate: string;
         };
+        MerchantBills: {
+            bills: components["schemas"]["Bill"][];
+            this_month: components["schemas"]["ThisMonth"];
+        };
         MerchantDecision: {
             id: number;
             status: components["schemas"]["OrderStatusEnum"];
@@ -1338,6 +1420,12 @@ export interface components {
         };
         PatchedSettingUpdate: {
             value?: unknown;
+        };
+        Payment: {
+            /** Format: decimal */
+            amount: string;
+            receipt_number: string;
+            coordinator: string;
         };
         Photo: {
             /** Format: uri */
@@ -1566,6 +1654,15 @@ export interface components {
             landmark?: string;
             delivery_note?: string;
         };
+        ThisMonth: {
+            /** Format: date */
+            month: string;
+            /** Format: decimal */
+            subscription: string;
+            delivered_orders: number;
+            /** Format: decimal */
+            fees: string;
+        };
         /**
          * @description * `customer` - Customer
          *     * `rider` - Rider
@@ -1623,6 +1720,54 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    adminListBills: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bill"][];
+                };
+            };
+        };
+    };
+    adminRecordBillPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Payment"];
+                "application/x-www-form-urlencoded": components["schemas"]["Payment"];
+                "multipart/form-data": components["schemas"]["Payment"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bill"];
+                };
             };
         };
     };
@@ -2230,6 +2375,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthError"];
+                };
+            };
+        };
+    };
+    getMerchantBills: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantBills"];
                 };
             };
         };
