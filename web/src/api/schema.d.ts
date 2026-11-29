@@ -317,6 +317,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listMyOrders"];
+        put?: never;
+        post: operations["placeOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMyOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["quoteOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -541,7 +589,7 @@ export interface components {
             street?: string;
             landmark?: string;
             description?: string;
-            status?: components["schemas"]["MerchantShopStatusEnum"];
+            status?: components["schemas"]["ShopStatusEnum"];
             uses_own_rider?: boolean;
         };
         /**
@@ -551,7 +599,140 @@ export interface components {
          *     * `disabled` - Disabled
          * @enum {string}
          */
-        MerchantShopStatusEnum: "pending" | "approved" | "paused" | "disabled";
+        ShopStatusEnum: "pending" | "approved" | "paused" | "disabled";
+        PlacementError: {
+            field: string;
+            detail: string;
+        };
+        QuoteRequest: {
+            lines: components["schemas"]["Line"][];
+            pin?: components["schemas"]["Pin"];
+            /** @default false */
+            senior_pwd: boolean;
+        };
+        Quote: {
+            shop_id: number;
+            lines: components["schemas"]["QuotedLine"][];
+            /** Format: decimal */
+            items_total: string;
+            /** Format: decimal */
+            delivery_fee: string;
+            /** Format: decimal */
+            service_fee: string;
+            /** Format: decimal */
+            discount: string;
+            /** Format: decimal */
+            total: string;
+        };
+        QuotedLine: {
+            product_id: number;
+            name: string;
+            readonly options: string[];
+            quantity: number;
+            /** Format: decimal */
+            unit_price: string;
+        };
+        PlaceOrder: {
+            lines: components["schemas"]["Line"][];
+            pin?: components["schemas"]["Pin"];
+            /** @default false */
+            senior_pwd: boolean;
+            name: string;
+            barangay: string;
+            street: string;
+            landmark: string;
+            /** @default  */
+            note: string;
+            /** Format: decimal */
+            bill: string;
+        };
+        Pin: {
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lng: number;
+        };
+        OrderSummary: {
+            readonly id: number;
+            status?: components["schemas"]["OrderStatusEnum"];
+            shop: components["schemas"]["OrderShop"];
+            /** Format: decimal */
+            total: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        Line: {
+            product_id: number;
+            quantity: number;
+            option_ids?: number[];
+            /** @default  */
+            note: string;
+        };
+        OrderShop: {
+            id: number;
+            name: string;
+        };
+        /** @description The customer's view of an order. */
+        Order: {
+            readonly id: number;
+            status?: components["schemas"]["OrderStatusEnum"];
+            shop: components["schemas"]["OrderShop"];
+            items: components["schemas"]["OrderItem"][];
+            /** Format: decimal */
+            items_total: string;
+            /** Format: decimal */
+            delivery_fee: string;
+            /** Format: decimal */
+            service_fee: string;
+            /** Format: decimal */
+            discount?: string;
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
+            bill: string;
+            /** Format: decimal */
+            change: string;
+            senior_pwd?: boolean;
+            needs_shop_call?: boolean;
+            customer_name?: string;
+            barangay?: string;
+            street?: string;
+            landmark?: string;
+            delivery_note?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            history: components["schemas"]["History"][];
+        };
+        History: {
+            status: string;
+            /** Format: date-time */
+            changed_at: string;
+            reason: string;
+        };
+        /**
+         * @description * `new` - New
+         *     * `accepted` - Accepted
+         *     * `preparing` - Preparing
+         *     * `ready` - Ready
+         *     * `with_rider` - With rider
+         *     * `delivered` - Delivered
+         *     * `rejected` - Rejected
+         *     * `cancelled` - Cancelled
+         *     * `failed` - Failed delivery
+         *     * `not_collected` - Payment not collected
+         * @enum {string}
+         */
+        OrderStatusEnum: "new" | "accepted" | "preparing" | "ready" | "with_rider" | "delivered" | "rejected" | "cancelled" | "failed" | "not_collected";
+        OrderItem: {
+            name: string;
+            options?: unknown;
+            note?: string;
+            /** Format: decimal */
+            unit_price: string;
+            quantity: number;
+            /** Format: decimal */
+            line_total: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -1227,6 +1408,138 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listMyOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderSummary"][];
+                };
+            };
+        };
+    };
+    placeOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 1 to 100 characters; resending the same order with the same key returns the first one. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceOrder"];
+                "application/x-www-form-urlencoded": components["schemas"]["PlaceOrder"];
+                "multipart/form-data": components["schemas"]["PlaceOrder"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementError"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementError"];
+                };
+            };
+        };
+    };
+    getMyOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            /** @description Not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    quoteOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuoteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["QuoteRequest"];
+                "multipart/form-data": components["schemas"]["QuoteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Quote"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementError"];
+                };
             };
         };
     };
