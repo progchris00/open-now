@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from urllib import error, parse, request
 
 from django.conf import settings
@@ -13,12 +14,19 @@ REGULAR_URL = "https://api.semaphore.co/api/v4/messages"
 PRIORITY_URL = "https://api.semaphore.co/api/v4/priority"
 FAILED_PROVIDER_STATUSES = {"failed", "refunded"}
 
+logger = logging.getLogger(__name__)
+
 
 class SemaphoreError(RuntimeError):
     pass
 
 
 def send_message(*, to: str, message: str, priority: bool) -> dict[str, object]:
+    if settings.SMS_CONSOLE:
+        # Local development stand-in: the text appears in the worker log.
+        logger.warning("SMS to %s: %s", to, message)
+        return {"message_id": "console", "status": "sent"}
+
     api_key = settings.SEMAPHORE_API_KEY
     if not api_key:
         raise SemaphoreError("The Semaphore API key is not configured.")
