@@ -63,6 +63,20 @@ def test_generated_schema_is_openapi_3_1() -> None:
     assert generated_schema()["openapi"].startswith("3.1")
 
 
+def test_contract_is_the_generated_schema() -> None:
+    """openapi.yaml is regenerated, never edited by hand:
+
+    uv run --project backend python backend/manage.py spectacular \
+        --file backend/openapi.yaml
+    """
+    import json
+
+    generated = json.loads(json.dumps(generated_schema(), default=str))
+    assert committed_contract() == generated, (
+        "openapi.yaml is out of date; regenerate it with manage.py spectacular"
+    )
+
+
 def test_contract_lists_every_served_operation() -> None:
     served = operations(generated_schema())
     written = operations(committed_contract())

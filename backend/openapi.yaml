@@ -3,215 +3,168 @@ info:
   title: OpenNow API
   version: 0.1.0
 paths:
-  /api/health:
+  /api/admin/audit:
     get:
-      operationId: getHealth
-      summary: Check API and database health
-      security: []
-      responses:
-        "200":
-          description: API, database, and PostGIS are healthy
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HealthResponse"
-        "503":
-          description: The database or PostGIS is unavailable
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/HealthError"
-  /api/admin/settings:
-    get:
-      operationId: getAdminSettings
-      summary: List admin settings
+      operationId: getAdminAudit
+      summary: List audit entries
+      parameters:
+      - in: query
+        name: target_id
+        schema:
+          type: string
+      - in: query
+        name: target_type
+        schema:
+          type: string
+      tags:
+      - admin
       security:
-        - sessionAuth: []
-        - basicAuth: []
+      - cookieAuth: []
+      - basicAuth: []
       responses:
-        "200":
-          description: Current settings
+        '200':
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Setting"
-        "403":
+                  $ref: '#/components/schemas/AuditLog'
+          description: ''
+        '403':
+          description: User is not an administrator
+  /api/admin/cash/corrections:
+    post:
+      operationId: admin_cash_corrections_create
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CashCorrection'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CashCorrection'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CashCorrection'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashRecord'
+          description: ''
+        '400':
+          description: Invalid correction
+        '403':
+          description: User is not an administrator
+  /api/admin/orders/{id}/cash:
+    get:
+      operationId: admin_orders_cash_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCash'
+          description: ''
+        '403':
+          description: User is not an administrator
+        '404':
+          description: Order does not exist
+  /api/admin/settings:
+    get:
+      operationId: getAdminSettings
+      summary: List admin settings
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Setting'
+          description: ''
+        '403':
           description: User is not an administrator
   /api/admin/settings/{key}:
     patch:
       operationId: patchAdminSetting
       summary: Update an admin setting
-      security:
-        - sessionAuth: []
-        - basicAuth: []
       parameters:
-        - name: key
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
+      - in: path
+        name: key
+        schema:
+          type: string
         required: true
+      tags:
+      - admin
+      requestBody:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SettingUpdate"
+              $ref: '#/components/schemas/PatchedSettingUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSettingUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSettingUpdate'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
       responses:
-        "200":
-          description: Updated setting
+        '200':
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Setting"
-        "400":
+                $ref: '#/components/schemas/Setting'
+          description: ''
+        '400':
           description: Invalid value or locked setting
-        "403":
+        '403':
           description: User is not an administrator
-        "404":
+        '404':
           description: Setting does not exist
-  /api/admin/audit:
+  /api/areas:
     get:
-      operationId: getAdminAudit
-      summary: List audit entries
+      operationId: listAreas
+      tags:
+      - areas
       security:
-        - sessionAuth: []
-        - basicAuth: []
-      parameters:
-        - name: target_type
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: target_id
-          in: query
-          required: false
-          schema:
-            type: string
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
       responses:
-        "200":
-          description: Audit entries
+        '200':
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/AuditLog"
-        "403":
-          description: User is not an administrator
-  /api/admin/orders/{id}/cash:
-    get:
-      operationId: getAdminOrderCash
-      summary: List the append-only cash ledger for an order
-      security:
-        - sessionAuth: []
-        - basicAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: Cash records and balances for the order
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/OrderCash"
-        "403":
-          description: User is not an administrator
-        "404":
-          description: Order does not exist
-  /api/admin/cash/corrections:
-    post:
-      operationId: createAdminCashCorrection
-      summary: Add a correcting cash line without editing an existing line
-      security:
-        - sessionAuth: []
-        - basicAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CashCorrectionRequest"
-      responses:
-        "201":
-          description: Correcting cash line created
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/CashRecord"
-        "400":
-          description: Invalid correction
-        "403":
-          description: User is not an administrator
-  /api/merchant/orders/{id}/accept:
-    post:
-      operationId: acceptMerchantOrder
-      summary: Accept a New order for the caller's shop (safe to repeat)
-      security:
-        - sessionAuth: []
-        - basicAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: The order is Accepted
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/MerchantDecision"
-        "403":
-          description: Not signed in, or the order is not this shop's (or does not exist)
-        "409":
-          description: Already decided the other way, or the accept time has passed
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/DecisionError"
-  /api/merchant/orders/{id}/reject:
-    post:
-      operationId: rejectMerchantOrder
-      summary: Reject a New order for the caller's shop with a reason (safe to repeat)
-      security:
-        - sessionAuth: []
-        - basicAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/RejectRequest"
-      responses:
-        "200":
-          description: The order is Rejected
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/MerchantDecision"
-        "400":
-          description: Missing, blank or too long reason
-        "403":
-          description: Not signed in, or the order is not this shop's (or does not exist)
-        "409":
-          description: Already decided the other way, or the accept time has passed
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/DecisionError"
+                  $ref: '#/components/schemas/Area'
+          description: ''
   /api/auth/code:
     post:
       operationId: requestSignInCode
@@ -262,7 +215,7 @@ paths:
       tags:
       - auth
       security:
-      - sessionAuth: []
+      - cookieAuth: []
       - basicAuth: []
       responses:
         '204':
@@ -274,7 +227,7 @@ paths:
       tags:
       - auth
       security:
-      - sessionAuth: []
+      - cookieAuth: []
       - basicAuth: []
       responses:
         '200':
@@ -329,31 +282,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/SignInError'
           description: ''
-  /api/areas:
-    get:
-      operationId: listAreas
-      tags:
-      - areas
-      security:
-      - sessionAuth: []
-      - basicAuth: []
-      - {}
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Area'
-          description: ''
   /api/categories:
     get:
       operationId: listCategories
       tags:
       - categories
       security:
-      - sessionAuth: []
+      - cookieAuth: []
       - basicAuth: []
       - {}
       responses:
@@ -365,40 +300,187 @@ paths:
                 items:
                   $ref: '#/components/schemas/Category'
           description: ''
-  /api/shops:
+  /api/health:
     get:
-      operationId: listAreaShops
-      parameters:
-      - in: query
-        name: area
-        schema:
-          type: integer
-        description: Area id
-        required: true
+      operationId: getHealth
       tags:
-      - shops
-      security:
-      - sessionAuth: []
-      - basicAuth: []
-      - {}
+      - health
       responses:
         '200':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AreaShops'
+                $ref: '#/components/schemas/HealthResponse'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthError'
+          description: ''
+  /api/merchant/checkin:
+    get:
+      operationId: getCheckIn
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckIn'
+          description: ''
+    post:
+      operationId: answerCheckIn
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CheckInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CheckInRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckIn'
+          description: ''
+  /api/merchant/hours:
+    get:
+      operationId: getShopHours
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hours'
+          description: ''
+    put:
+      operationId: setShopHours
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Hours'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Hours'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Hours'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hours'
+          description: ''
+  /api/merchant/orders/{id}/accept:
+    post:
+      operationId: merchant_orders_accept_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantDecision'
+          description: ''
+        '403':
+          description: Not signed in, or the order is not this shop's (or does not
+            exist)
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DecisionError'
+          description: Already decided the other way, or the accept time has passed
+  /api/merchant/orders/{id}/reject:
+    post:
+      operationId: merchant_orders_reject_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reject'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Reject'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Reject'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantDecision'
           description: ''
         '400':
-          description: No area given
-        '404':
-          description: No such area
+          description: Missing, blank or too long reason
+        '403':
+          description: Not signed in, or the order is not this shop's (or does not
+            exist)
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DecisionError'
+          description: Already decided the other way, or the accept time has passed
   /api/merchant/products:
     get:
       operationId: listMerchantProducts
       tags:
       - merchant
       security:
-      - sessionAuth: []
+      - cookieAuth: []
       - basicAuth: []
       responses:
         '200':
@@ -426,7 +508,7 @@ paths:
               $ref: '#/components/schemas/Product'
         required: true
       security:
-      - sessionAuth: []
+      - cookieAuth: []
       - basicAuth: []
       responses:
         '201':
@@ -458,7 +540,7 @@ paths:
             schema:
               $ref: '#/components/schemas/PatchedProduct'
       security:
-      - sessionAuth: []
+      - cookieAuth: []
       - basicAuth: []
       responses:
         '200':
@@ -480,7 +562,7 @@ paths:
       tags:
       - merchant
       security:
-      - sessionAuth: []
+      - cookieAuth: []
       - basicAuth: []
       responses:
         '204':
@@ -493,7 +575,7 @@ paths:
       tags:
       - merchant
       security:
-      - sessionAuth: []
+      - cookieAuth: []
       - basicAuth: []
       responses:
         '200':
@@ -521,7 +603,7 @@ paths:
               $ref: '#/components/schemas/ShopSignUp'
         required: true
       security:
-      - sessionAuth: []
+      - cookieAuth: []
       - basicAuth: []
       responses:
         '201':
@@ -536,37 +618,42 @@ paths:
               schema:
                 $ref: '#/components/schemas/ShopError'
           description: ''
-  /api/shops/{id}:
-    get:
-      operationId: getShop
-      parameters:
-      - in: path
-        name: id
-        schema:
-          type: integer
-        required: true
+  /api/merchant/shop/id-photo:
+    post:
+      operationId: uploadShopIdPhoto
       tags:
-      - shops
+      - merchant
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IdPhoto'
+        required: true
       security:
-      - sessionAuth: []
+      - cookieAuth: []
       - basicAuth: []
-      - {}
       responses:
         '200':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ShopDetail'
+                $ref: '#/components/schemas/MerchantShop'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopError'
           description: ''
         '404':
-          description: No such shop
+          description: No response body
   /api/orders:
     get:
       operationId: listMyOrders
       tags:
       - orders
       security:
-      - sessionAuth: []
+      - cookieAuth: []
       - basicAuth: []
       responses:
         '200':
@@ -584,8 +671,8 @@ paths:
         name: Idempotency-Key
         schema:
           type: string
-        description: 1 to 100 characters; resending the same order with the same key returns
-          the first one.
+        description: 1 to 100 characters; resending the same order with the same key
+          returns the first one.
         required: true
       tags:
       - orders
@@ -602,7 +689,7 @@ paths:
               $ref: '#/components/schemas/PlaceOrder'
         required: true
       security:
-      - sessionAuth: []
+      - cookieAuth: []
       - basicAuth: []
       responses:
         '201':
@@ -641,7 +728,7 @@ paths:
       tags:
       - orders
       security:
-      - sessionAuth: []
+      - cookieAuth: []
       - basicAuth: []
       responses:
         '200':
@@ -684,244 +771,59 @@ paths:
               schema:
                 $ref: '#/components/schemas/PlacementError'
           description: ''
-  /api/merchant/shop/id-photo:
-    post:
-      operationId: uploadShopIdPhoto
-      tags:
-      - merchant
-      requestBody:
-        content:
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/IdPhoto'
+  /api/shops:
+    get:
+      operationId: listAreaShops
+      parameters:
+      - in: query
+        name: area
+        schema:
+          type: integer
+        description: Area id
         required: true
+      tags:
+      - shops
       security:
-      - sessionAuth: []
+      - cookieAuth: []
       - basicAuth: []
+      - {}
       responses:
         '200':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MerchantShop'
+                $ref: '#/components/schemas/AreaShops'
           description: ''
         '400':
+          description: No area given
+        '404':
+          description: No such area
+  /api/shops/{id}:
+    get:
+      operationId: getShop
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - shops
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ShopError'
+                $ref: '#/components/schemas/ShopDetail'
           description: ''
         '404':
-          description: No response body
+          description: No such shop
 components:
-  securitySchemes:
-    sessionAuth:
-      type: apiKey
-      in: cookie
-      name: sessionid
-    basicAuth:
-      type: http
-      scheme: basic
   schemas:
-    HealthResponse:
-      type: object
-      additionalProperties: false
-      required:
-        - status
-        - database
-        - postgis
-      properties:
-        status:
-          type: string
-          enum: [ok]
-        database:
-          type: string
-          enum: [ok]
-        postgis:
-          type: string
-          enum: [ok]
-    HealthError:
-      type: object
-      additionalProperties: false
-      required:
-        - status
-        - database
-        - postgis
-      properties:
-        status:
-          type: string
-          enum: [error]
-        database:
-          type: string
-          enum: [unavailable]
-        postgis:
-          type: string
-          enum: [unknown]
-    Setting:
-      type: object
-      additionalProperties: false
-      required:
-        - key
-        - value
-        - updated_by
-        - updated_at
-      properties:
-        key:
-          type: string
-        value: {}
-        updated_by:
-          type: integer
-          nullable: true
-        updated_at:
-          type: string
-          format: date-time
-    SettingUpdate:
-      type: object
-      additionalProperties: false
-      required:
-        - value
-      properties:
-        value: {}
-    AuditLog:
-      type: object
-      additionalProperties: false
-      required:
-        - id
-        - who
-        - who_label
-        - what
-        - target_type
-        - target_id
-        - before
-        - after
-        - when
-      properties:
-        id:
-          type: integer
-        who:
-          type: [integer, "null"]
-        who_label:
-          type: string
-        what:
-          type: string
-        target_type:
-          type: string
-        target_id:
-          type: string
-        before: {}
-        after: {}
-        when:
-          type: string
-          format: date-time
-    CashParty:
-      type: string
-      enum: [customer, rider, shop, platform, coordinator]
-    CashRecordType:
-      type: string
-      enum: [customer_payment, change, shop_payout, delivery_payment, correction]
-    CashRecord:
-      type: object
-      additionalProperties: false
-      required:
-        - id
-        - order
-        - type
-        - amount
-        - from
-        - to
-        - created_by
-        - reason
-        - created_at
-      properties:
-        id:
-          type: integer
-        order:
-          type: integer
-        type:
-          $ref: "#/components/schemas/CashRecordType"
-        amount:
-          type: string
-          pattern: "^[0-9]+\\.[0-9]{2}$"
-        from:
-          $ref: "#/components/schemas/CashParty"
-        to:
-          $ref: "#/components/schemas/CashParty"
-        created_by:
-          type: [integer, "null"]
-        reason:
-          type: string
-        created_at:
-          type: string
-          format: date-time
-    OrderCash:
-      type: object
-      additionalProperties: false
-      required: [order, records, balances]
-      properties:
-        order:
-          type: integer
-        records:
-          type: array
-          items:
-            $ref: "#/components/schemas/CashRecord"
-        balances:
-          type: object
-          additionalProperties:
-            type: string
-            pattern: "^-?[0-9]+\\.[0-9]{2}$"
-    CashCorrectionRequest:
-      type: object
-      additionalProperties: false
-      required: [order, amount, from, to, reason]
-      properties:
-        order:
-          type: integer
-        amount:
-          type: string
-          pattern: "^[0-9]+\\.[0-9]{2}$"
-        from:
-          $ref: "#/components/schemas/CashParty"
-        to:
-          $ref: "#/components/schemas/CashParty"
-        reason:
-          type: string
-          minLength: 1
-    OrderStatus:
-      type: string
-      enum: [new, accepted, rejected]
-    MerchantDecision:
-      type: object
-      additionalProperties: false
-      required: [id, status, accept_deadline, reject_reason]
-      properties:
-        id:
-          type: integer
-        status:
-          $ref: "#/components/schemas/OrderStatus"
-        accept_deadline:
-          type: string
-          format: date-time
-        reject_reason:
-          type: [string, "null"]
-    RejectRequest:
-      type: object
-      additionalProperties: false
-      required: [reason]
-      properties:
-        reason:
-          type: string
-          minLength: 1
-          maxLength: 500
-    DecisionError:
-      type: object
-      additionalProperties: false
-      required: [code, detail]
-      properties:
-        code:
-          type: string
-          enum: [not_allowed, deadline_passed]
-        detail:
-          type: string
     Account:
       type: object
       properties:
@@ -937,71 +839,26 @@ components:
           $ref: '#/components/schemas/AccountStatusEnum'
       required:
       - mobile
-    CodeRequest:
-      type: object
-      properties:
-        mobile:
-          type: string
-          maxLength: 32
-      required:
-      - mobile
-    SignInError:
-      type: object
-      properties:
-        code:
-          type: string
-        detail:
-          type: string
-      required:
-      - code
-      - detail
-    RoleEnum:
-      enum:
-      - customer
-      - merchant
-      - rider
-      - admin
-      type: string
-      description: '* `customer` - Customer
-    
-        * `merchant` - Merchant
-    
-        * `rider` - Rider
-    
-        * `admin` - Admin'
-    CodeSent:
-      type: object
-      properties:
-        expires_in_seconds:
-          type: integer
-        resend_in_seconds:
-          type: integer
-      required:
-      - expires_in_seconds
-      - resend_in_seconds
-    Verify:
-      type: object
-      properties:
-        mobile:
-          type: string
-          maxLength: 32
-        code:
-          type: string
-          pattern: ^\d{6}$
-      required:
-      - code
-      - mobile
     AccountStatusEnum:
       enum:
       - active
       - paused
       - disabled
       type: string
-      description: '* `active` - Active
-    
+      description: |-
+        * `active` - Active
         * `paused` - Paused
-    
-        * `disabled` - Disabled'
+        * `disabled` - Disabled
+    AnswerEnum:
+      enum:
+      - usual
+      - different
+      - closed
+      type: string
+      description: |-
+        * `usual` - Yes, usual hours
+        * `different` - Open, different hours
+        * `closed` - Closed today
     Area:
       type: object
       properties:
@@ -1035,6 +892,124 @@ components:
       required:
       - area
       - shops
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        who:
+          type:
+          - integer
+          - 'null'
+          readOnly: true
+        who_label:
+          type: string
+          readOnly: true
+        what:
+          type: string
+          readOnly: true
+        target_type:
+          type: string
+          readOnly: true
+        target_id:
+          type: string
+          readOnly: true
+        before:
+          oneOf:
+          - {}
+          - type: 'null'
+          readOnly: true
+        after:
+          oneOf:
+          - {}
+          - type: 'null'
+          readOnly: true
+        when:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - after
+      - before
+      - id
+      - target_id
+      - target_type
+      - what
+      - when
+      - who
+      - who_label
+    BlankEnum:
+      enum:
+      - ''
+    CashCorrection:
+      type: object
+      description: Expose Python-safe model names as the contract's `from` and `to`.
+      properties:
+        order:
+          type: integer
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        reason:
+          type: string
+          minLength: 1
+        from:
+          $ref: '#/components/schemas/FromEnum'
+        to:
+          $ref: '#/components/schemas/ToEnum'
+      required:
+      - amount
+      - from
+      - order
+      - reason
+      - to
+    CashRecord:
+      type: object
+      description: Expose Python-safe model names as the contract's `from` and `to`.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order:
+          type: integer
+          readOnly: true
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeEnum'
+          readOnly: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        created_by:
+          type:
+          - integer
+          - 'null'
+          readOnly: true
+        reason:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        from:
+          $ref: '#/components/schemas/FromEnum'
+        to:
+          $ref: '#/components/schemas/ToEnum'
+      required:
+      - amount
+      - created_at
+      - created_by
+      - from
+      - id
+      - order
+      - reason
+      - to
+      - type
     Category:
       type: object
       properties:
@@ -1054,6 +1029,260 @@ components:
       - id
       - name
       - slug
+    CheckIn:
+      type: object
+      description: Today's answer (null until answered) and today's usual hours.
+      properties:
+        date:
+          type: string
+          format: date
+        answer:
+          type:
+          - string
+          - 'null'
+        opens:
+          type:
+          - string
+          - 'null'
+          format: time
+        closes:
+          type:
+          - string
+          - 'null'
+          format: time
+        reason:
+          type: string
+        message:
+          type: string
+        usual_opens:
+          type:
+          - string
+          - 'null'
+          format: time
+        usual_closes:
+          type:
+          - string
+          - 'null'
+          format: time
+        usual_closed:
+          type: boolean
+      required:
+      - answer
+      - closes
+      - date
+      - message
+      - opens
+      - reason
+      - usual_closed
+      - usual_closes
+      - usual_opens
+    CheckInRequest:
+      type: object
+      properties:
+        answer:
+          $ref: '#/components/schemas/AnswerEnum'
+        opens:
+          type:
+          - string
+          - 'null'
+          format: time
+        closes:
+          type:
+          - string
+          - 'null'
+          format: time
+        reason:
+          oneOf:
+          - $ref: '#/components/schemas/ReasonEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        message:
+          type: string
+          maxLength: 200
+        days:
+          type: integer
+          maximum: 30
+          minimum: 1
+      required:
+      - answer
+    CodeEnum:
+      enum:
+      - not_allowed
+      - deadline_passed
+      type: string
+      description: |-
+        * `not_allowed` - not_allowed
+        * `deadline_passed` - deadline_passed
+    CodeRequest:
+      type: object
+      properties:
+        mobile:
+          type: string
+          maxLength: 32
+      required:
+      - mobile
+    CodeSent:
+      type: object
+      properties:
+        expires_in_seconds:
+          type: integer
+        resend_in_seconds:
+          type: integer
+      required:
+      - expires_in_seconds
+      - resend_in_seconds
+    DayHours:
+      type: object
+      properties:
+        day:
+          type: integer
+          maximum: 6
+          minimum: 0
+        opens:
+          type:
+          - string
+          - 'null'
+          format: time
+        closes:
+          type:
+          - string
+          - 'null'
+          format: time
+        closed:
+          type: boolean
+      required:
+      - closed
+      - closes
+      - day
+      - opens
+    DecisionError:
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/CodeEnum'
+        detail:
+          type: string
+      required:
+      - code
+      - detail
+    FromEnum:
+      enum:
+      - customer
+      - rider
+      - shop
+      - platform
+      - coordinator
+      type: string
+      description: |-
+        * `customer` - Customer
+        * `rider` - Rider
+        * `shop` - Shop
+        * `platform` - Platform
+        * `coordinator` - Area coordinator
+    HealthError:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/HealthErrorStatusEnum'
+        database:
+          $ref: '#/components/schemas/HealthErrorDatabaseEnum'
+        postgis:
+          $ref: '#/components/schemas/HealthErrorPostgisEnum'
+      required:
+      - database
+      - postgis
+      - status
+    HealthErrorDatabaseEnum:
+      enum:
+      - unavailable
+      type: string
+      description: '* `unavailable` - unavailable'
+    HealthErrorPostgisEnum:
+      enum:
+      - unknown
+      type: string
+      description: '* `unknown` - unknown'
+    HealthErrorStatusEnum:
+      enum:
+      - error
+      type: string
+      description: '* `error` - error'
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/Postgis1a8Enum'
+        database:
+          $ref: '#/components/schemas/Postgis1a8Enum'
+        postgis:
+          $ref: '#/components/schemas/Postgis1a8Enum'
+      required:
+      - database
+      - postgis
+      - status
+    History:
+      type: object
+      properties:
+        status:
+          type: string
+        changed_at:
+          type: string
+          format: date-time
+        reason:
+          type: string
+      required:
+      - changed_at
+      - reason
+      - status
+    Hours:
+      type: object
+      properties:
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayHours'
+        uses_own_rider:
+          type: boolean
+      required:
+      - days
+      - uses_own_rider
+    IdPhoto:
+      type: object
+      properties:
+        photo:
+          type: string
+          format: uri
+      required:
+      - photo
+    KindEnum:
+      enum:
+      - delivery
+      - service
+      type: string
+      description: |-
+        * `delivery` - Delivery
+        * `service` - Service (inquiries only)
+    Line:
+      type: object
+      properties:
+        product_id:
+          type: integer
+          minimum: 1
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+        option_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+        note:
+          type: string
+          default: ''
+          maxLength: 200
+      required:
+      - product_id
+      - quantity
     ListedShop:
       type: object
       description: 'A shop card on the home page. Public: never the owner or ID photo.'
@@ -1064,7 +1293,6 @@ components:
           type: string
         category:
           type: string
-          readOnly: true
         barangay:
           type: string
         landmark:
@@ -1083,6 +1311,8 @@ components:
           type:
           - string
           - 'null'
+        notice:
+          type: string
         delivery_fee_estimate:
           type: string
           format: decimal
@@ -1098,157 +1328,30 @@ components:
       - is_open
       - landmark
       - name
+      - notice
       - opens
-    KindEnum:
-      enum:
-      - delivery
-      - service
-      type: string
-      description: '* `delivery` - Delivery
-    
-        * `service` - Service (inquiries only)'
-    ShopDetail:
+    MerchantDecision:
       type: object
-      description: The public shop page.
       properties:
         id:
           type: integer
-        name:
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        accept_deadline:
           type: string
-        category:
-          type: string
-        category_kind:
-          type: string
-        area:
-          type: integer
-        barangay:
-          type: string
-        street:
-          type: string
-        landmark:
-          type: string
-        description:
-          type: string
-        is_open:
-          type: boolean
-        can_order:
-          type: boolean
-        opens:
+          format: date-time
+        reject_reason:
           type:
           - string
           - 'null'
-        closes:
-          type:
-          - string
-          - 'null'
-        delivery_fee_estimate:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
-        products:
-          type: array
-          items:
-            $ref: '#/components/schemas/Product'
       required:
-      - area
-      - barangay
-      - can_order
-      - category
-      - category_kind
-      - closes
-      - delivery_fee_estimate
-      - description
+      - accept_deadline
       - id
-      - is_open
-      - landmark
-      - name
-      - opens
-      - products
-      - street
-    PatchedProduct:
-      type: object
-      description: A product with its options, for the shop page and the merchant.
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        name:
-          type: string
-          maxLength: 200
-        price:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
-        section:
-          type: string
-          maxLength: 80
-        description:
-          type: string
-          maxLength: 500
-        photo_url:
-          type: string
-          format: uri
-          maxLength: 500
-        available:
-          type: boolean
-        options:
-          type: array
-          items:
-            $ref: '#/components/schemas/ProductOption'
-    ProductOption:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        name:
-          type: string
-          maxLength: 120
-        price_change:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
-      required:
-      - id
-      - name
-      - price_change
-    Product:
-      type: object
-      description: A product with its options, for the shop page and the merchant.
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        name:
-          type: string
-          maxLength: 200
-        price:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
-        section:
-          type: string
-          maxLength: 80
-        description:
-          type: string
-          maxLength: 500
-        photo_url:
-          type: string
-          format: uri
-          maxLength: 500
-        available:
-          type: boolean
-        options:
-          type: array
-          items:
-            $ref: '#/components/schemas/ProductOption'
-      required:
-      - id
-      - name
-      - price
+      - reject_reason
+      - status
     MerchantShop:
       type: object
-      description: The merchant's own shop.
+      description: The merchant's own shop. The ID photo itself is never returned.
       properties:
         id:
           type: integer
@@ -1276,219 +1379,18 @@ components:
           $ref: '#/components/schemas/ShopStatusEnum'
         uses_own_rider:
           type: boolean
+        has_id_photo:
+          type: boolean
+          readOnly: true
+        approval_target_days:
+          type: integer
+          readOnly: true
       required:
+      - approval_target_days
       - area
       - barangay
       - category
-      - id
-      - name
-    ShopStatusEnum:
-      enum:
-      - pending
-      - approved
-      - paused
-      - disabled
-      type: string
-      description: '* `pending` - Waiting for approval
-    
-        * `approved` - Approved
-    
-        * `paused` - Paused
-    
-        * `disabled` - Disabled'
-    PlacementError:
-      type: object
-      properties:
-        field:
-          type: string
-        detail:
-          type: string
-      required:
-      - detail
-      - field
-    QuoteRequest:
-      type: object
-      properties:
-        lines:
-          type: array
-          items:
-            $ref: '#/components/schemas/Line'
-        pin:
-          $ref: '#/components/schemas/Pin'
-        senior_pwd:
-          type: boolean
-          default: false
-      required:
-      - lines
-    Quote:
-      type: object
-      properties:
-        shop_id:
-          type: integer
-        lines:
-          type: array
-          items:
-            $ref: '#/components/schemas/QuotedLine'
-        items_total:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
-        delivery_fee:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
-        service_fee:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
-        discount:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
-        total:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
-      required:
-      - delivery_fee
-      - discount
-      - items_total
-      - lines
-      - service_fee
-      - shop_id
-      - total
-    QuotedLine:
-      type: object
-      properties:
-        product_id:
-          type: integer
-        name:
-          type: string
-        options:
-          type: array
-          items:
-            type: string
-          readOnly: true
-        quantity:
-          type: integer
-        unit_price:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
-      required:
-      - name
-      - options
-      - product_id
-      - quantity
-      - unit_price
-    PlaceOrder:
-      type: object
-      properties:
-        lines:
-          type: array
-          items:
-            $ref: '#/components/schemas/Line'
-        pin:
-          $ref: '#/components/schemas/Pin'
-        senior_pwd:
-          type: boolean
-          default: false
-        name:
-          type: string
-          maxLength: 120
-        barangay:
-          type: string
-          maxLength: 120
-        street:
-          type: string
-          maxLength: 200
-        landmark:
-          type: string
-          maxLength: 200
-        note:
-          type: string
-          default: ''
-          maxLength: 300
-        bill:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
-      required:
-      - barangay
-      - bill
-      - landmark
-      - lines
-      - name
-      - street
-    Pin:
-      type: object
-      properties:
-        lat:
-          type: number
-          format: double
-          maximum: 90
-          minimum: -90
-        lng:
-          type: number
-          format: double
-          maximum: 180
-          minimum: -180
-      required:
-      - lat
-      - lng
-    OrderSummary:
-      type: object
-      properties:
-        id:
-          type: integer
-          readOnly: true
-        status:
-          $ref: '#/components/schemas/OrderStatusEnum'
-        shop:
-          $ref: '#/components/schemas/OrderShop'
-        total:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
-        created_at:
-          type: string
-          format: date-time
-          readOnly: true
-      required:
-      - created_at
-      - id
-      - shop
-      - total
-    Line:
-      type: object
-      properties:
-        product_id:
-          type: integer
-          minimum: 1
-        quantity:
-          type: integer
-          maximum: 2147483647
-          minimum: 1
-        option_ids:
-          type: array
-          items:
-            type: integer
-            minimum: 1
-        note:
-          type: string
-          default: ''
-          maxLength: 200
-      required:
-      - product_id
-      - quantity
-    OrderShop:
-      type: object
-      properties:
-        id:
-          type: integer
-        name:
-          type: string
-      required:
+      - has_id_photo
       - id
       - name
     Order:
@@ -1573,52 +1475,25 @@ components:
       - service_fee
       - shop
       - total
-    History:
+    OrderCash:
       type: object
       properties:
-        status:
-          type: string
-        changed_at:
-          type: string
-          format: date-time
-        reason:
-          type: string
+        order:
+          type: integer
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashRecord'
+        balances:
+          type: object
+          additionalProperties:
+            type: string
+            format: decimal
+            pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
       required:
-      - changed_at
-      - reason
-      - status
-    OrderStatusEnum:
-      enum:
-      - new
-      - accepted
-      - preparing
-      - ready
-      - with_rider
-      - delivered
-      - rejected
-      - cancelled
-      - failed
-      - not_collected
-      type: string
-      description: '* `new` - New
-    
-        * `accepted` - Accepted
-    
-        * `preparing` - Preparing
-    
-        * `ready` - Ready
-    
-        * `with_rider` - With rider
-    
-        * `delivered` - Delivered
-    
-        * `rejected` - Rejected
-    
-        * `cancelled` - Cancelled
-    
-        * `failed` - Failed delivery
-    
-        * `not_collected` - Payment not collected'
+      - balances
+      - order
+      - records
     OrderItem:
       type: object
       properties:
@@ -1648,8 +1523,429 @@ components:
       required:
       - line_total
       - name
+      - options
       - quantity
       - unit_price
+    OrderShop:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+      required:
+      - id
+      - name
+    OrderStatusEnum:
+      enum:
+      - new
+      - accepted
+      - preparing
+      - ready
+      - with_rider
+      - delivered
+      - rejected
+      - cancelled
+      - failed
+      - not_collected
+      type: string
+      description: |-
+        * `new` - New
+        * `accepted` - Accepted
+        * `preparing` - Preparing
+        * `ready` - Ready
+        * `with_rider` - With rider
+        * `delivered` - Delivered
+        * `rejected` - Rejected
+        * `cancelled` - Cancelled
+        * `failed` - Failed delivery
+        * `not_collected` - Payment not collected
+    OrderSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        shop:
+          $ref: '#/components/schemas/OrderShop'
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - shop
+      - total
+    PatchedProduct:
+      type: object
+      description: A product with its options, for the shop page and the merchant.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        section:
+          type: string
+          maxLength: 80
+        description:
+          type: string
+          maxLength: 500
+        photo_url:
+          type: string
+          format: uri
+          maxLength: 500
+        available:
+          type: boolean
+        discount_eligible:
+          type: boolean
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductOption'
+    PatchedSettingUpdate:
+      type: object
+      properties:
+        value: {}
+    Pin:
+      type: object
+      properties:
+        lat:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        lng:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+      required:
+      - lat
+      - lng
+    PlaceOrder:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/Line'
+        pin:
+          $ref: '#/components/schemas/Pin'
+        senior_pwd:
+          type: boolean
+          default: false
+        name:
+          type: string
+          maxLength: 120
+        barangay:
+          type: string
+          maxLength: 120
+        street:
+          type: string
+          maxLength: 200
+        landmark:
+          type: string
+          maxLength: 200
+        note:
+          type: string
+          default: ''
+          maxLength: 300
+        bill:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - barangay
+      - bill
+      - landmark
+      - lines
+      - name
+      - street
+    PlacementError:
+      type: object
+      properties:
+        field:
+          type: string
+        detail:
+          type: string
+      required:
+      - detail
+      - field
+    Postgis1a8Enum:
+      enum:
+      - ok
+      type: string
+      description: '* `ok` - ok'
+    Product:
+      type: object
+      description: A product with its options, for the shop page and the merchant.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        section:
+          type: string
+          maxLength: 80
+        description:
+          type: string
+          maxLength: 500
+        photo_url:
+          type: string
+          format: uri
+          maxLength: 500
+        available:
+          type: boolean
+        discount_eligible:
+          type: boolean
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductOption'
+      required:
+      - id
+      - name
+      - price
+    ProductOption:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        price_change:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - id
+      - name
+      - price_change
+    Quote:
+      type: object
+      properties:
+        shop_id:
+          type: integer
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuotedLine'
+        items_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        service_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - delivery_fee
+      - discount
+      - items_total
+      - lines
+      - service_fee
+      - shop_id
+      - total
+    QuoteRequest:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/Line'
+        pin:
+          $ref: '#/components/schemas/Pin'
+        senior_pwd:
+          type: boolean
+          default: false
+      required:
+      - lines
+    QuotedLine:
+      type: object
+      properties:
+        product_id:
+          type: integer
+        name:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        quantity:
+          type: integer
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - name
+      - options
+      - product_id
+      - quantity
+      - unit_price
+    ReasonEnum:
+      enum:
+      - holiday
+      - personal
+      - sick
+      - no_stock
+      - repairs
+      - other
+      type: string
+      description: |-
+        * `holiday` - Holiday
+        * `personal` - Personal
+        * `sick` - Sick
+        * `no_stock` - No stock
+        * `repairs` - Repairs
+        * `other` - Other
+    Reject:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - reason
+    RoleEnum:
+      enum:
+      - customer
+      - merchant
+      - rider
+      - admin
+      type: string
+      description: |-
+        * `customer` - Customer
+        * `merchant` - Merchant
+        * `rider` - Rider
+        * `admin` - Admin
+    Setting:
+      type: object
+      properties:
+        key:
+          type: string
+          readOnly: true
+        value:
+          readOnly: true
+        updated_by:
+          type:
+          - integer
+          - 'null'
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - key
+      - updated_at
+      - updated_by
+      - value
+    ShopDetail:
+      type: object
+      description: The public shop page.
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        category_kind:
+          type: string
+        area:
+          type: integer
+        barangay:
+          type: string
+        street:
+          type: string
+        landmark:
+          type: string
+        description:
+          type: string
+        is_open:
+          type: boolean
+        can_order:
+          type: boolean
+        opens:
+          type:
+          - string
+          - 'null'
+        closes:
+          type:
+          - string
+          - 'null'
+        notice:
+          type: string
+        delivery_fee_estimate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+      required:
+      - area
+      - barangay
+      - can_order
+      - category
+      - category_kind
+      - closes
+      - delivery_fee_estimate
+      - description
+      - id
+      - is_open
+      - landmark
+      - name
+      - notice
+      - opens
+      - products
+      - street
+    ShopError:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+      required:
+      - code
+      - detail
     ShopSignUp:
       type: object
       properties:
@@ -1688,7 +1984,19 @@ components:
       - lng
       - name
       - street
-    ShopError:
+    ShopStatusEnum:
+      enum:
+      - pending
+      - approved
+      - paused
+      - disabled
+      type: string
+      description: |-
+        * `pending` - Waiting for approval
+        * `approved` - Approved
+        * `paused` - Paused
+        * `disabled` - Disabled
+    SignInError:
       type: object
       properties:
         code:
@@ -1698,11 +2006,51 @@ components:
       required:
       - code
       - detail
-    IdPhoto:
+    ToEnum:
+      enum:
+      - customer
+      - rider
+      - shop
+      - platform
+      - coordinator
+      type: string
+      description: |-
+        * `customer` - Customer
+        * `rider` - Rider
+        * `shop` - Shop
+        * `platform` - Platform
+        * `coordinator` - Area coordinator
+    TypeEnum:
+      enum:
+      - customer_payment
+      - change
+      - shop_payout
+      - delivery_payment
+      - correction
+      type: string
+      description: |-
+        * `customer_payment` - Customer payment
+        * `change` - Change
+        * `shop_payout` - Shop payout
+        * `delivery_payment` - Delivery payment
+        * `correction` - Correction
+    Verify:
       type: object
       properties:
-        photo:
+        mobile:
           type: string
-          format: uri
+          maxLength: 32
+        code:
+          type: string
+          pattern: ^\d{6}$
       required:
-      - photo
+      - code
+      - mobile
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
