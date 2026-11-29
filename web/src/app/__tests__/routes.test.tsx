@@ -1,0 +1,101 @@
+import { render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { http } from "msw";
+import type { ReactElement, ReactNode } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { API, server } from "@/test/msw";
+
+import AccountPage from "../(customer)/account/page";
+import CartPage from "../(customer)/cart/page";
+import CheckoutPage from "../(customer)/checkout/page";
+import OrderPage from "../(customer)/orders/[id]/page";
+import OrdersPage from "../(customer)/orders/page";
+import HomePage from "../(customer)/page";
+import ShopPage from "../(customer)/shops/[id]/page";
+import SignInPage from "../(customer)/sign-in/page";
+import AdminApprovalsPage from "../admin/approvals/page";
+import AdminLayout from "../admin/layout";
+import MerchantCheckInPage from "../merchant/check-in/page";
+import MerchantHoursPage from "../merchant/hours/page";
+import MerchantLayout from "../merchant/layout";
+import MerchantOrdersPage from "../merchant/orders/page";
+import MerchantPage from "../merchant/page";
+import MerchantProductsPage from "../merchant/products/page";
+import RiderLayout from "../rider/layout";
+import RiderPage from "../rider/page";
+import RiderTasksPage from "../rider/tasks/page";
+
+
+const notFound = vi.fn(() => {
+  throw new Error("NEXT_NOT_FOUND");
+});
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  notFound: () => notFound(),
+}));
+
+function withQuery(ui: ReactNode) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return <QueryClientProvider client={client}>{ui}</QueryClientProvider>;
+}
+
+beforeEach(() => {
+  // Keep every API call pending: each page shows its loading state.
+  server.use(http.all(`${API}/api/*`, () => new Promise<never>(() => {})));
+});
+
+describe("every route renders its loading state", () => {
+  it.each([
+    ["home", HomePage],
+    ["cart", CartPage],
+    ["checkout", CheckoutPage],
+    ["orders", OrdersPage],
+    ["account", AccountPage],
+    ["merchant", MerchantPage],
+    ["merchant orders", MerchantOrdersPage],
+    ["merchant products", MerchantProductsPage],
+    ["merchant hours", MerchantHoursPage],
+    ["merchant check-in", MerchantCheckInPage],
+    ["rider", RiderPage],
+    ["rider tasks", RiderTasksPage],
+    ["admin approvals", AdminApprovalsPage],
+  ])("%s", (_name, Page) => {
+    render(withQuery(<Page />));
+
+    expect(screen.getAllByRole("status").length + screen.queryAllByText(/empty/i).length).toBeGreaterThan(0);
+  });
+
+  it("server pages read their params", async () => {
+    const shop = (await ShopPage({ params: Promise.resolve({ id: "7" }) })) as ReactElement;
+    const order = (await OrderPage({ params: Promise.resolve({ id: "42" }) })) as ReactElement;
+    const signIn = (await SignInPage({
+      searchParams: Promise.resolve({ next: "/cart" }),
+    })) as ReactElement;
+
+    render(withQuery(<>{shop}{order}{signIn}</>));
+    expect(screen.getAllByRole("status").length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { name: "Sign in" })).toBeTruthy();
+  });
+
+  it("server pages refuse ids that are not numbers", async () => {
+    await expect(ShopPage({ params: Promise.resolve({ id: "abc" }) })).rejects.toThrow(
+      "NEXT_NOT_FOUND",
+    );
+    await expect(OrderPage({ params: Promise.resolve({ id: "-1" }) })).rejects.toThrow(
+      "NEXT_NOT_FOUND",
+    );
+  });
+
+  it.each([
+    ["merchant", MerchantLayout],
+    ["rider", RiderLayout],
+    ["admin", AdminLayout],
+  ])("%s layout wraps the page in the role shell", (_name, Layout) => {
+    render(withQuery(<Layout><p>Inside</p></Layout>));
+
+    expect(screen.getByText("Inside")).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "Main" })).toBeTruthy();
+  });
+});
