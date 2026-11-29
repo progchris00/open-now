@@ -30,6 +30,18 @@ uv run --project backend pytest --cov=backend/core --cov-branch --cov-fail-under
 uv run --project backend pytest backend/pricing/tests --cov=backend/pricing --cov-branch --cov-fail-under=80
 ```
 
+## Update the API contract
+
+`backend/openapi.yaml` is generated from the API and never edited by hand. After
+changing an endpoint, regenerate it and the web client:
+
+```bash
+uv run --project backend python backend/manage.py spectacular --file backend/openapi.yaml
+pnpm --dir web run generate:api
+```
+
+`core/tests/test_schema.py` fails while the committed contract is out of date.
+
 ## Run web checks
 
 ```bash

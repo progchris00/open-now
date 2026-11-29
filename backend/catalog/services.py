@@ -12,11 +12,12 @@ from datetime import datetime
 from decimal import Decimal
 
 from django.db import transaction
+from django.db.models import Prefetch
 
 from pricing.delivery_fee import quote_delivery_fee
 
-from .hours import is_open, todays_hours
-from .models import Area, Product, ProductOption, Shop
+from .hours import closed_notice, effective_hours, is_open, local_now
+from .models import Area, DailyCheckIn, Product, ProductOption, Shop
 
 
 @dataclass(frozen=True)
@@ -27,6 +28,7 @@ class ListedShop:
     delivery_fee_estimate: Decimal
     opens: str | None
     closes: str | None
+    notice: str
 
 
 def lat_lng(point) -> tuple[float, float]:
@@ -44,7 +46,7 @@ def orderable_shop(shop: Shop, now: datetime | None = None) -> bool:
 
 def listed(shop: Shop, area: Area, now: datetime | None = None) -> ListedShop:
     open_now = is_open(shop, now)
-    hours = todays_hours(shop, now)
+    opens, closes, _closed = effective_hours(shop, now)
     return ListedShop(
         shop=shop,
         is_open=open_now,
@@ -52,8 +54,9 @@ def listed(shop: Shop, area: Area, now: datetime | None = None) -> ListedShop:
         delivery_fee_estimate=quote_delivery_fee(
             lat_lng(shop.location), pin=lat_lng(area.center)
         ),
-        opens=hours.opens.strftime("%H:%M") if hours and hours.opens else None,
-        closes=hours.closes.strftime("%H:%M") if hours and hours.closes else None,
+        opens=opens.strftime("%H:%M") if opens else None,
+        closes=closes.strftime("%H:%M") if closes else None,
+        notice=closed_notice(shop, now),
     )
 
 
@@ -61,10 +64,19 @@ def list_area_shops(area: Area, now: datetime | None = None) -> list[ListedShop]
     shops = (
         Shop.objects.filter(area=area, status=Shop.Status.APPROVED)
         .select_related("category")
-        .prefetch_related("hours")
+        .prefetch_related("hours", todays_checkins(now))
     )
     rows = [listed(shop, area, now) for shop in shops]
     return sorted(rows, key=lambda row: (not row.is_open, row.shop.name.lower()))
+
+
+def todays_checkins(now: datetime | None = None) -> Prefetch:
+    """Prefetch each shop's check-in for today, for catalog.hours."""
+    return Prefetch(
+        "checkins",
+        queryset=DailyCheckIn.objects.filter(date=local_now(now).date()),
+        to_attr="todays_checkins",
+    )
 
 
 def shop_page(shop: Shop, now: datetime | None = None) -> dict:
