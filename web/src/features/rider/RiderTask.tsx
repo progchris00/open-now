@@ -12,14 +12,11 @@ import { useState } from "react";
 import { errorMessage } from "@/api/client";
 import { type Step, type Task, useRiderQueue, useRiderTask, useTaskStep } from "@/api/rider";
 import { Button } from "@/components/ui/button";
+import { OpenInMapApp } from "@/components/map/OpenInMapApp";
 import { Card } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { formatPeso } from "@/lib/money";
-
-function directions(lat: number, lng: number): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
-}
 
 type Queued = ReadonlySet<Step["step"]>;
 
@@ -46,18 +43,15 @@ function AtShop({ order, queued }: { order: Task; queued: Queued }) {
   return (
     <Card className="grid gap-3">
       <h1 className="text-2xl font-bold">Go to the shop</h1>
-      <p className="font-bold">
-        {order.shop_name} · {order.shop_street}, {order.shop_barangay}
-      </p>
-      <p className="text-muted">Landmark: {order.shop_landmark}</p>
-      <a
-        className="font-bold text-brand underline"
-        href={directions(order.shop_lat, order.shop_lng)}
-        target="_blank"
-        rel="noreferrer"
-      >
-        Directions in your map app
-      </a>
+      <div className="grid gap-2 md:flex md:items-start md:justify-between md:gap-4">
+        <div>
+          <p className="font-bold">
+            {order.shop_name} · {order.shop_street}, {order.shop_barangay}
+          </p>
+          <p className="text-muted">Landmark: {order.shop_landmark}</p>
+        </div>
+        <OpenInMapApp lat={order.shop_lat} lng={order.shop_lng} label={order.shop_name} />
+      </div>
       <p className="rounded-control bg-canvas p-3 text-lg">
         Show <span className="font-bold">Order #{order.id}</span>. Pay the shop{" "}
         {formatPeso(order.pickup_amount)}.
@@ -177,13 +171,22 @@ function AtDoor({ order, queued }: { order: Task; queued: Queued }) {
   return (
     <Card className="grid gap-3">
       <h1 className="text-2xl font-bold">Deliver and collect</h1>
-      <p className="font-bold">
-        {order.customer_name} · {order.street}, {order.barangay}
-      </p>
-      <p className="text-muted">
-        Landmark: {order.landmark}
-        {order.delivery_note ? ` · ${order.delivery_note}` : ""}
-      </p>
+      <div className="grid gap-2 md:flex md:items-start md:justify-between md:gap-4">
+        <div>
+          <p className="font-bold">
+            {order.customer_name} · {order.street}, {order.barangay}
+          </p>
+          <p className="text-muted">
+            Landmark: {order.landmark}
+            {order.delivery_note ? ` · ${order.delivery_note}` : ""}
+          </p>
+        </div>
+        <OpenInMapApp
+          lat={order.drop_lat}
+          lng={order.drop_lng}
+          label={order.customer_name || "Drop-off"}
+        />
+      </div>
       {order.customer_mobile && (
         <a className="font-bold text-brand underline" href={`tel:${order.customer_mobile}`}>
           Call {order.customer_name || "the customer"}

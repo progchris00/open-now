@@ -4834,10 +4834,25 @@ components:
         delivery_note:
           type: string
           maxLength: 300
+        drop_lat:
+          type:
+          - number
+          - 'null'
+          format: double
+          description: The customer's map pin (S4-06.1), when they set one.
+          readOnly: true
+        drop_lng:
+          type:
+          - number
+          - 'null'
+          format: double
+          readOnly: true
       required:
       - bill
       - change
       - delivery_fee
+      - drop_lat
+      - drop_lng
       - id
       - items
       - pickup_amount

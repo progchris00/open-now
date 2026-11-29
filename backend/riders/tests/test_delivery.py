@@ -192,3 +192,19 @@ def test_delivery_endpoints_are_in_the_contract(set_settings) -> None:
     )
     assert schema["/api/rider/orders/{id}/collect"]["POST"] is not None
     assert schema["/api/merchant/orders/{id}/received"]["POST"] is not None
+
+
+def test_task_has_the_drop_off_point(flow) -> None:
+    from django.contrib.gis.geos import Point
+
+    from orders.models import Order
+
+    url = "/api/rider/task"
+    task = flow["api"](flow["rider"].user).get(url).json()["order"]
+    assert task["drop_lat"] is None and task["drop_lng"] is None
+
+    Order.objects.filter(pk=flow["order"].pk).update(
+        pin=Point(122.36, 11.71, srid=4326)
+    )
+    task = flow["api"](flow["rider"].user).get(url).json()["order"]
+    assert (task["drop_lat"], task["drop_lng"]) == (11.71, 122.36)
