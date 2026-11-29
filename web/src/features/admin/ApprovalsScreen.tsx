@@ -8,8 +8,12 @@
 import { useState } from "react";
 
 import {
+  type AdminRider,
   type AdminShop,
   idPhotoUrl,
+  riderPhotoUrl,
+  useAdminRiders,
+  useApproveRider,
   type ShopStatusChange,
   useAdminShops,
   useApproveShop,
@@ -120,6 +124,72 @@ function ShopCard({ shop }: { shop: AdminShop }) {
   );
 }
 
+function RiderCard({ rider }: { rider: AdminRider }) {
+  const approve = useApproveRider();
+  const ready = rider.has_license && rider.has_selfie && rider.orientation_done;
+  return (
+    <article className="grid gap-3 rounded-card border border-line bg-surface p-4 md:grid-cols-[10rem_10rem_minmax(0,1fr)]">
+      {(["selfie", "license"] as const).map((kind) =>
+        (kind === "selfie" ? rider.has_selfie : rider.has_license) ? (
+          // Private images streamed by the API; next/image cannot optimise them.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={kind}
+            src={riderPhotoUrl(rider.id, kind)}
+            alt={`${kind === "selfie" ? "Selfie" : "License"} of ${rider.mobile}`}
+            className="h-28 w-full rounded-control bg-placeholder object-cover"
+          />
+        ) : (
+          <p
+            key={kind}
+            className="grid h-28 place-items-center rounded-control bg-placeholder text-sm text-muted"
+          >
+            No {kind} yet.
+          </p>
+        ),
+      )}
+      <div className="grid gap-1">
+        <h3 className="font-bold">
+          <a className="underline" href={`tel:${rider.mobile}`}>
+            {rider.mobile}
+          </a>
+        </h3>
+        <p className="text-sm text-muted">
+          {rider.area_name} · orientation {rider.orientation_done ? "done" : "not done"}
+        </p>
+        {approve.isError && (
+          <p role="alert" className="text-sm text-danger">
+            {errorMessage(approve.error, "The rider could not be approved.")}
+          </p>
+        )}
+        <Button
+          size="sm"
+          className="justify-self-start"
+          disabled={!ready || approve.isPending}
+          onClick={() => approve.mutate(rider.id)}
+        >
+          Approve rider
+        </Button>
+      </div>
+    </article>
+  );
+}
+
+function WaitingRiders() {
+  const riders = useAdminRiders();
+  const waiting = (riders.data ?? []).filter((rider) => rider.status === "pending");
+  return (
+    <section aria-label={`Riders waiting (${waiting.length})`} className="grid gap-3">
+      <h2 className="font-bold">Riders waiting ({waiting.length})</h2>
+      {riders.isError && <ErrorState message="Riders could not be loaded." />}
+      {riders.data && waiting.length === 0 && <EmptyState title="No riders waiting." />}
+      {waiting.map((rider) => (
+        <RiderCard key={rider.id} rider={rider} />
+      ))}
+    </section>
+  );
+}
+
 export function ApprovalsScreen() {
   const shops = useAdminShops();
   if (shops.isPending) return <LoadingState />;
@@ -140,6 +210,7 @@ export function ApprovalsScreen() {
             <ShopCard key={shop.id} shop={shop} />
           ))}
         </section>
+        <WaitingRiders />
         <section aria-label={`All other shops (${others.length})`} className="grid gap-3">
           <h2 className="font-bold">All other shops ({others.length})</h2>
           {others.map((shop) => (
