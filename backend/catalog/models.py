@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from django.conf import settings
 from django.contrib.gis.db.models import PointField
+from django.contrib.postgres.indexes import GinIndex
 from django.core.files.storage import storages
 from django.db import models
 from django.db.models import Q
@@ -91,6 +92,11 @@ class Shop(models.Model):
 
     class Meta:
         ordering = ["name", "pk"]
+        indexes = [
+            GinIndex(
+                name="shop_name_trgm", fields=["name"], opclasses=["gin_trgm_ops"]
+            ),
+        ]
 
     def __str__(self) -> str:
         return self.name
@@ -147,6 +153,11 @@ class Product(models.Model):
 
     class Meta:
         ordering = ["position", "section", "name", "pk"]
+        indexes = [
+            GinIndex(
+                name="product_name_trgm", fields=["name"], opclasses=["gin_trgm_ops"]
+            ),
+        ]
         constraints = [
             models.CheckConstraint(
                 condition=Q(price__gte=0), name="catalog_product_price_not_negative"
