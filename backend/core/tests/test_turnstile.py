@@ -53,12 +53,19 @@ def post(view, token=None):
     from rest_framework.test import APIRequestFactory
 
     headers = {"HTTP_X_TURNSTILE_TOKEN": token} if token else {}
-    request = APIRequestFactory().post("/x", {}, format="json", REMOTE_ADDR="203.0.113.9", **headers)
+    request = APIRequestFactory().post(
+        "/x", {}, format="json", REMOTE_ADDR="203.0.113.9", **headers
+    )
     return view(request)
 
 
 def cloudflare(success: bool):
-    body = json.dumps({"success": success, "error-codes": [] if success else ["invalid-input-response"]})
+    body = json.dumps(
+        {
+            "success": success,
+            "error-codes": [] if success else ["invalid-input-response"],
+        }
+    )
     return io.BytesIO(body.encode())
 
 
@@ -66,9 +73,10 @@ def test_valid_token_passes() -> None:
     view = guarded_view()
     from django.test import override_settings
 
-    with override_settings(TURNSTILE_SECRET_KEY=SECRET), patch(
-        "core.turnstile.urlopen", return_value=cloudflare(True)
-    ) as call:
+    with (
+        override_settings(TURNSTILE_SECRET_KEY=SECRET),
+        patch("core.turnstile.urlopen", return_value=cloudflare(True)) as call,
+    ):
         response = post(view, "good-token")
 
     assert response.status_code == 200
@@ -82,7 +90,10 @@ def test_missing_token_rejected() -> None:
     view = guarded_view()
     from django.test import override_settings
 
-    with override_settings(TURNSTILE_SECRET_KEY=SECRET), patch("core.turnstile.urlopen") as call:
+    with (
+        override_settings(TURNSTILE_SECRET_KEY=SECRET),
+        patch("core.turnstile.urlopen") as call,
+    ):
         response = post(view)
 
     assert response.status_code == 400
@@ -94,8 +105,9 @@ def test_bad_token_rejected() -> None:
     view = guarded_view()
     from django.test import override_settings
 
-    with override_settings(TURNSTILE_SECRET_KEY=SECRET), patch(
-        "core.turnstile.urlopen", return_value=cloudflare(False)
+    with (
+        override_settings(TURNSTILE_SECRET_KEY=SECRET),
+        patch("core.turnstile.urlopen", return_value=cloudflare(False)),
     ):
         assert post(view, "bad").status_code == 400
 
@@ -104,7 +116,10 @@ def test_no_key_skips_the_check() -> None:
     view = guarded_view()
     from django.test import override_settings
 
-    with override_settings(TURNSTILE_SECRET_KEY=""), patch("core.turnstile.urlopen") as call:
+    with (
+        override_settings(TURNSTILE_SECRET_KEY=""),
+        patch("core.turnstile.urlopen") as call,
+    ):
         assert post(view).status_code == 200
     call.assert_not_called()
 
@@ -115,8 +130,9 @@ def test_an_unreachable_cloudflare_lets_the_request_through(caplog) -> None:
     view = guarded_view()
     from django.test import override_settings
 
-    with override_settings(TURNSTILE_SECRET_KEY=SECRET), patch(
-        "core.turnstile.urlopen", side_effect=URLError("down")
+    with (
+        override_settings(TURNSTILE_SECRET_KEY=SECRET),
+        patch("core.turnstile.urlopen", side_effect=URLError("down")),
     ):
         assert post(view, "token").status_code == 200
     assert "Turnstile" in caplog.text

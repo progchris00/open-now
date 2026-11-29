@@ -3303,7 +3303,10 @@ export interface operations {
     requestSignInCode: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description The Turnstile widget's token (required once the keys are set). */
+                "X-Turnstile-Token"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -3541,7 +3544,10 @@ export interface operations {
     sendInquiry: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description The Turnstile widget's token (required once the keys are set). */
+                "X-Turnstile-Token"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -4255,6 +4261,8 @@ export interface operations {
             header: {
                 /** @description 1 to 100 characters; resending the same order with the same key returns the first one. */
                 "Idempotency-Key": string;
+                /** @description The Turnstile widget's token (required once the keys are set). */
+                "X-Turnstile-Token"?: string;
             };
             path?: never;
             cookie?: never;

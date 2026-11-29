@@ -24,7 +24,15 @@ def place(api, buyer, menu, key, token=None):
         headers["HTTP_X_TURNSTILE_TOKEN"] = token
     return api(buyer).post(
         "/api/orders",
-        {"items": [{"product_id": menu["adobo"].pk, "quantity": 1}], "bill": "1000.00"},
+        {
+            "lines": [{"product_id": menu["adobo"].pk, "quantity": 1}],
+            "bill": "1000.00",
+            "payment_method": "cod",
+            "name": "Juan dela Cruz",
+            "barangay": "Poblacion",
+            "street": "12 Rizal St.",
+            "landmark": "Blue gate",
+        },
         format="json",
         **headers,
     )
