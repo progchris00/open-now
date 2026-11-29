@@ -1,13 +1,19 @@
 from django.urls import path
 
 from .customer_views import (
+    ApproveChangeView,
     CancelOrderView,
     ConfirmOrderView,
+    DeclineChangeView,
     OrderDetailView,
     OrderListView,
     QuoteView,
 )
-from .merchant_views import MerchantOrderDetailView, MerchantOrderListView
+from .merchant_views import (
+    MerchantOrderDetailView,
+    MerchantOrderListView,
+    ProposeChangeView,
+)
 from .views import AcceptOrderView, PreparingOrderView, ReadyOrderView, RejectOrderView
 
 urlpatterns = [
@@ -16,7 +22,22 @@ urlpatterns = [
     path("orders/<int:id>", OrderDetailView.as_view(), name="order"),
     path("orders/<int:id>/cancel", CancelOrderView.as_view(), name="order-cancel"),
     path("orders/<int:id>/confirm", ConfirmOrderView.as_view(), name="order-confirm"),
+    path(
+        "orders/<int:id>/changes/<int:cid>/approve",
+        ApproveChangeView.as_view(),
+        name="order-change-approve",
+    ),
+    path(
+        "orders/<int:id>/changes/<int:cid>/decline",
+        DeclineChangeView.as_view(),
+        name="order-change-decline",
+    ),
     path("merchant/orders", MerchantOrderListView.as_view(), name="merchant-orders"),
+    path(
+        "merchant/orders/<int:id>/changes",
+        ProposeChangeView.as_view(),
+        name="merchant-order-changes",
+    ),
     path(
         "merchant/orders/<int:id>",
         MerchantOrderDetailView.as_view(),

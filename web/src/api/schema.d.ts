@@ -760,6 +760,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/merchant/orders/{id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description S3-03.1: the shop marks an item unavailable, maybe with a replacement. */
+        post: operations["proposeOrderChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/merchant/orders/{id}/preparing": {
         parameters: {
             query?: never;
@@ -948,6 +965,43 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["cancelMyOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{id}/changes/{cid}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description S3-03.1: the customer takes the shop's change. */
+        post: operations["approveOrderChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{id}/changes/{cid}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description S3-03.1: the customer refuses the change (the item is removed, or the
+         *     order cancelled for free).
+         */
+        post: operations["declineOrderChange"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1592,6 +1646,10 @@ export interface components {
             code: components["schemas"]["CodeEnum"];
             detail: string;
         };
+        DeclineChange: {
+            /** @default false */
+            cancel: boolean;
+        };
         Delivery: {
             /** Format: double */
             average_minutes: number | null;
@@ -1778,6 +1836,7 @@ export interface components {
             readonly rider_paid: boolean;
             cash_issue?: string;
             history: components["schemas"]["History"][];
+            changes: components["schemas"]["OrderChange"][];
         };
         /** @description The merchant's own shop. The ID photo itself is never returned. */
         MerchantShop: {
@@ -1859,6 +1918,7 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
             readonly can_cancel: boolean;
+            changes: components["schemas"]["OrderChange"][];
             history: components["schemas"]["History"][];
         };
         OrderCash: {
@@ -1867,6 +1927,19 @@ export interface components {
             balances: {
                 [key: string]: string;
             };
+        };
+        OrderChange: {
+            id: number;
+            item: number | null;
+            item_name: string;
+            replacement: number | null;
+            readonly replacement_name: string | null;
+            /** Format: decimal */
+            readonly replacement_price: string | null;
+            note: string;
+            status: string;
+            /** Format: date-time */
+            created_at: string;
         };
         OrderItem: {
             name: string;
@@ -2031,6 +2104,11 @@ export interface components {
             name: string;
             /** Format: decimal */
             price_change: string;
+        };
+        ProposeChange: {
+            item: number;
+            replacement?: number | null;
+            note?: string;
         };
         Quote: {
             shop_id: number;
@@ -3559,6 +3637,54 @@ export interface operations {
             };
         };
     };
+    proposeOrderChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposeChange"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProposeChange"];
+                "multipart/form-data": components["schemas"]["ProposeChange"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderChange"];
+                };
+            };
+            /** @description Not an item or replacement for it */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not this shop's order */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Accepted, or a change is waiting */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     markOrderPreparing: {
         parameters: {
             query?: never;
@@ -4054,6 +4180,86 @@ export interface operations {
                 "application/json": components["schemas"]["Cancel"];
                 "application/x-www-form-urlencoded": components["schemas"]["Cancel"];
                 "multipart/form-data": components["schemas"]["Cancel"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementError"];
+                };
+            };
+        };
+    };
+    approveOrderChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cid: number;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementError"];
+                };
+            };
+        };
+    };
+    declineOrderChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cid: number;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeclineChange"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeclineChange"];
+                "multipart/form-data": components["schemas"]["DeclineChange"];
             };
         };
         responses: {

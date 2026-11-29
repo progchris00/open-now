@@ -56,11 +56,17 @@ def send_change(api, merchant, order, **body):
     )
 
 
-def test_change_requires_customer_approval(api, merchant, buyer, accepted, java_rice) -> None:
+def test_change_requires_customer_approval(
+    api, merchant, buyer, accepted, java_rice
+) -> None:
     from orders.transitions import TransitionError, transition
 
     response = send_change(
-        api, merchant, accepted, item=rice(accepted).pk, replacement=java_rice.pk,
+        api,
+        merchant,
+        accepted,
+        item=rice(accepted).pk,
+        replacement=java_rice.pk,
         note="Out of garlic rice",
     )
 
@@ -85,7 +91,9 @@ def test_totals_recalculated(api, merchant, buyer, accepted, java_rice) -> None:
         api, merchant, accepted, item=rice(accepted).pk, replacement=java_rice.pk
     ).json()
 
-    response = api(buyer).post(f"/api/orders/{accepted.pk}/changes/{change['id']}/approve")
+    response = api(buyer).post(
+        f"/api/orders/{accepted.pk}/changes/{change['id']}/approve"
+    )
 
     assert response.status_code == 200, response.content
     body = response.json()
@@ -103,9 +111,15 @@ def test_decline_removes_item(api, merchant, buyer, accepted, java_rice) -> None
         api, merchant, accepted, item=rice(accepted).pk, replacement=java_rice.pk
     ).json()
 
-    body = api(buyer).post(
-        f"/api/orders/{accepted.pk}/changes/{change['id']}/decline", {}, format="json"
-    ).json()
+    body = (
+        api(buyer)
+        .post(
+            f"/api/orders/{accepted.pk}/changes/{change['id']}/decline",
+            {},
+            format="json",
+        )
+        .json()
+    )
 
     assert [item["name"] for item in body["items"]] == ["Chicken adobo"]
     assert body["items_total"] == "250.00"
@@ -118,11 +132,15 @@ def test_decline_can_cancel_for_free(api, merchant, buyer, accepted) -> None:
 
     change = send_change(api, merchant, accepted, item=rice(accepted).pk).json()
 
-    body = api(buyer).post(
-        f"/api/orders/{accepted.pk}/changes/{change['id']}/decline",
-        {"cancel": True},
-        format="json",
-    ).json()
+    body = (
+        api(buyer)
+        .post(
+            f"/api/orders/{accepted.pk}/changes/{change['id']}/decline",
+            {"cancel": True},
+            format="json",
+        )
+        .json()
+    )
 
     assert body["status"] == "cancelled"
     assert accepted.status_history.last().reason == "Cancelled after an item ran out."
@@ -132,9 +150,11 @@ def test_decline_can_cancel_for_free(api, merchant, buyer, accepted) -> None:
 def test_removing_the_last_item_cancels(api, merchant, buyer, accepted) -> None:
     for item in accepted.items.all():
         change = send_change(api, merchant, accepted, item=item.pk).json()
-        body = api(buyer).post(
-            f"/api/orders/{accepted.pk}/changes/{change['id']}/approve"
-        ).json()
+        body = (
+            api(buyer)
+            .post(f"/api/orders/{accepted.pk}/changes/{change['id']}/approve")
+            .json()
+        )
 
     assert body["status"] == "cancelled"
 
@@ -144,9 +164,11 @@ def test_unavailable_without_replacement_removes_on_approve(
 ) -> None:
     change = send_change(api, merchant, accepted, item=rice(accepted).pk).json()
 
-    body = api(buyer).post(
-        f"/api/orders/{accepted.pk}/changes/{change['id']}/approve"
-    ).json()
+    body = (
+        api(buyer)
+        .post(f"/api/orders/{accepted.pk}/changes/{change['id']}/approve")
+        .json()
+    )
 
     assert [item["name"] for item in body["items"]] == ["Chicken adobo"]
 
@@ -185,7 +207,9 @@ def test_one_pending_change_per_item(api, merchant, accepted) -> None:
 def test_who_may_call(api, merchant, other_merchant, buyer, accepted) -> None:
     from catalog.tests.factories import make_user
 
-    assert send_change(api, other_merchant, accepted, item=rice(accepted).pk).status_code in (
+    assert send_change(
+        api, other_merchant, accepted, item=rice(accepted).pk
+    ).status_code in (
         403,
         404,
     )
