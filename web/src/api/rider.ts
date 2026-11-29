@@ -100,7 +100,14 @@ export function useRiderTask() {
 type Step =
   | { id: number; step: "pickup" }
   | { id: number; step: "delivered" }
-  | { id: number; step: "collect"; amount: string };
+  | { id: number; step: "collect"; amount: string }
+  | {
+      id: number;
+      step: "fail";
+      reason: "unreachable" | "refused" | "short";
+      calls: number;
+      waited: number;
+    };
 
 export function useTaskStep() {
   return useRiderMutation((input: Step) => {
@@ -110,6 +117,13 @@ export function useTaskStep() {
         return unwrap(api.POST("/api/rider/orders/{id}/pickup", path));
       case "delivered":
         return unwrap(api.POST("/api/rider/orders/{id}/delivered", path));
+      case "fail":
+        return unwrap(
+          api.POST("/api/rider/orders/{id}/fail", {
+            ...path,
+            body: { reason: input.reason, calls: input.calls, waited_minutes: input.waited },
+          }),
+        );
       case "collect":
         return unwrap(
           api.POST("/api/rider/orders/{id}/collect", {

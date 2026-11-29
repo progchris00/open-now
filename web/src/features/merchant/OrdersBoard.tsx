@@ -29,7 +29,7 @@ const REJECT_REASONS = [
 const COLUMNS = [
   { key: "new", title: "New", statuses: ["new"] },
   { key: "preparing", title: "Preparing", statuses: ["accepted", "preparing"] },
-  { key: "ready", title: "Ready", statuses: ["ready"] },
+  { key: "ready", title: "Ready", statuses: ["ready", "failed"] },
 ] as const;
 
 function useMinutesLeft(deadline: string): number {
@@ -205,6 +205,20 @@ function OrderCard({ order }: { order: ShopOrder }) {
           <Button className="flex-1" disabled={action.isPending} onClick={() => run("ready")}>
             Mark Ready
           </Button>
+        )}
+        {status === "failed" && (
+          <div className="grid flex-1 gap-2">
+            <p className="text-sm text-danger">
+              Delivery failed. Take the items back and refund the rider what they paid
+              plus the return fee.
+            </p>
+            <Button
+              disabled={action.isPending}
+              onClick={() => action.mutate({ id: order.id, action: "return-received" })}
+            >
+              Items received back
+            </Button>
+          </div>
         )}
         {status === "ready" && !order.rider_paid && (
           <p className="text-sm text-muted">Waiting for the rider.</p>

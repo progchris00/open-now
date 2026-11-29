@@ -163,3 +163,34 @@ export function usePauseArea() {
     },
   });
 }
+
+export type CashCase = components["schemas"]["CashCase"];
+
+export function useCashCases() {
+  return useQuery({
+    queryKey: ["admin-cash-cases"],
+    queryFn: () => unwrap(api.GET("/api/admin/cash-cases")),
+  });
+}
+
+export function useDecideCashCase() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      note,
+      correction,
+    }: {
+      id: number;
+      note: string;
+      correction?: { amount: string; from_party: string; to_party: string };
+    }) =>
+      unwrap(
+        api.POST("/api/admin/cash-cases/{id}", {
+          params: { path: { id } },
+          body: { note, correction } as never,
+        }),
+      ),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-cash-cases"] }),
+  });
+}

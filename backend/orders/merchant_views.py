@@ -95,7 +95,9 @@ class MerchantOrderListView(APIView):
     def get(self, request):
         today = local_now().replace(hour=0, minute=0, second=0, microsecond=0)
         orders = shop_orders(request.user).filter(
-            Q(status__in=AT_SHOP) | Q(created_at__gte=today)
+            Q(status__in=AT_SHOP)
+            | Q(status=Order.Status.FAILED, returned_at__isnull=True)
+            | Q(created_at__gte=today)
         )[:100]
         return Response(MerchantOrderSerializer(orders, many=True).data)
 

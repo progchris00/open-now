@@ -223,3 +223,38 @@ describe("RiderTask (R4-R6)", () => {
     expect(await screen.findByText("No delivery right now.")).toBeTruthy();
   });
 });
+
+describe("Something went wrong (R7)", () => {
+  it("R7a: fails the delivery with the calls and the wait", async () => {
+    server.use(
+      http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: task("with_rider") })),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<RiderTask />);
+
+    await user.click(await screen.findByRole("button", { name: "Something went wrong" }));
+    await user.selectOptions(screen.getByLabelText("What happened"), "unreachable");
+    await user.clear(screen.getByLabelText("Calls made"));
+    await user.type(screen.getByLabelText("Calls made"), "2");
+    await user.clear(screen.getByLabelText("Minutes waited"));
+    await user.type(screen.getByLabelText("Minutes waited"), "10");
+    await user.click(screen.getByRole("button", { name: "Bring the order back" }));
+
+    await vi.waitFor(() =>
+      expect(posts).toContainEqual({
+        url: "/api/rider/orders/42/fail",
+        body: { reason: "unreachable", calls: 2, waited_minutes: 10 },
+      }),
+    );
+  });
+
+  it("R7b: a failed order goes back to the shop", async () => {
+    server.use(
+      http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: task("failed") })),
+    );
+    renderWithQuery(<RiderTask />);
+
+    expect(await screen.findByText(/Return to the shop/)).toBeTruthy();
+    expect(screen.getByText(/refunds you ₱540.00 plus the return fee/)).toBeTruthy();
+  });
+});

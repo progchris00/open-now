@@ -117,7 +117,7 @@ export function useAnswerCheckIn() {
 }
 
 export type ShopOrder = components["schemas"]["MerchantOrder"];
-type OrderAction = "accept" | "reject" | "preparing" | "ready" | "received" | "cash-issue";
+type OrderAction = "accept" | "reject" | "preparing" | "ready" | "received" | "cash-issue" | "return-received";
 
 export function useShopOrders() {
   return useQuery({
@@ -155,6 +155,8 @@ export function useOrderAction() {
           return unwrap(api.POST("/api/merchant/orders/{id}/preparing", path));
         case "ready":
           return unwrap(api.POST("/api/merchant/orders/{id}/ready", path));
+        case "return-received":
+          return unwrap(api.POST("/api/merchant/orders/{id}/return-received", path));
         case "received":
           return unwrap(api.POST("/api/merchant/orders/{id}/received", path));
         case "cash-issue":
