@@ -1229,6 +1229,46 @@ paths:
               schema:
                 $ref: '#/components/schemas/Step'
           description: ''
+  /api/merchant/orders/{id}/changes:
+    post:
+      operationId: proposeOrderChange
+      description: 'S3-03.1: the shop marks an item unavailable, maybe with a replacement.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProposeChange'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProposeChange'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProposeChange'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderChange'
+          description: ''
+        '400':
+          description: Not an item or replacement for it
+        '403':
+          description: Not this shop's order
+        '409':
+          description: Not Accepted, or a change is waiting
   /api/merchant/orders/{id}/preparing:
     post:
       operationId: markOrderPreparing
@@ -1668,6 +1708,89 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/Cancel'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '404':
+          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlacementError'
+          description: ''
+  /api/orders/{id}/changes/{cid}/approve:
+    post:
+      operationId: approveOrderChange
+      description: 'S3-03.1: the customer takes the shop''s change.'
+      parameters:
+      - in: path
+        name: cid
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orders
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '404':
+          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlacementError'
+          description: ''
+  /api/orders/{id}/changes/{cid}/decline:
+    post:
+      operationId: declineOrderChange
+      description: |-
+        S3-03.1: the customer refuses the change (the item is removed, or the
+        order cancelled for free).
+      parameters:
+      - in: path
+        name: cid
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeclineChange'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeclineChange'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeclineChange'
       security:
       - cookieAuth: []
       - basicAuth: []
@@ -2990,6 +3113,12 @@ components:
       required:
       - code
       - detail
+    DeclineChange:
+      type: object
+      properties:
+        cancel:
+          type: boolean
+          default: false
     Delivery:
       type: object
       properties:
@@ -3428,8 +3557,13 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/History'
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderChange'
       required:
       - accept_deadline
+      - changes
       - created_at
       - customer_mobile
       - delivery_fee
@@ -3645,6 +3779,10 @@ components:
         can_cancel:
           type: boolean
           readOnly: true
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderChange'
         history:
           type: array
           items:
@@ -3653,6 +3791,7 @@ components:
       - bill
       - can_cancel
       - change
+      - changes
       - confirm_by
       - created_at
       - delivery_fee
@@ -3682,6 +3821,50 @@ components:
       - balances
       - order
       - records
+    OrderChange:
+      type: object
+      properties:
+        id:
+          type: integer
+        item:
+          type:
+          - integer
+          - 'null'
+        item_name:
+          type: string
+        replacement:
+          type:
+          - integer
+          - 'null'
+        replacement_name:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        replacement_price:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        note:
+          type: string
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - id
+      - item
+      - item_name
+      - note
+      - replacement
+      - replacement_name
+      - replacement_price
+      - status
     OrderItem:
       type: object
       properties:
@@ -4098,6 +4281,22 @@ components:
       - id
       - name
       - price_change
+    ProposeChange:
+      type: object
+      properties:
+        item:
+          type: integer
+          minimum: 1
+        replacement:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+        note:
+          type: string
+          maxLength: 300
+      required:
+      - item
     Quote:
       type: object
       properties:

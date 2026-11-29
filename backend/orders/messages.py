@@ -16,6 +16,7 @@ from .models import Order
 CUSTOMER_TEMPLATE = "order_status"
 MERCHANT_TEMPLATE = "shop_new_order"
 NO_RIDER_TEMPLATE = "order_no_rider"
+CHANGE_TEMPLATE = "order_change"
 
 
 def queue_sms(*, to: str, message: str, event_key: str, template: str) -> None:
@@ -107,4 +108,22 @@ def no_rider_text(order_id: int) -> None:
         ),
         event_key=f"order:{order.pk}:no_rider",
         template=NO_RIDER_TEMPLATE,
+    )
+
+
+def change_text(order: Order, change) -> None:
+    """An item ran out: ask the customer to answer in the app (S3-03.1)."""
+    if not order.customer_mobile:
+        return
+    offer = (
+        f"; they offer {change.replacement.name} instead" if change.replacement else ""
+    )
+    queue_sms(
+        to=order.customer_mobile,
+        message=(
+            f"Openow: {order.shop.name} is out of {change.item_name} for your order "
+            f"…{short_number(order)}{offer}. Open the app to approve or decline."
+        ),
+        event_key=f"order:{order.pk}:change:{change.pk}",
+        template=CHANGE_TEMPLATE,
     )

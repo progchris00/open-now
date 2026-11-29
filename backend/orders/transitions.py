@@ -118,6 +118,14 @@ def transition(
                 "needs_confirmation",
                 "Wait for the customer to confirm this order before accepting it.",
             )
+        if (
+            to == Order.Status.PREPARING
+            and order.changes.filter(status="pending").exists()
+        ):
+            raise TransitionError(
+                "change_pending",
+                "Wait for the customer to answer the change before preparing.",
+            )
         if to in DECISIONS and (now or timezone.now()) > accept_deadline(order):
             raise TransitionError(
                 "deadline_passed", "The time to accept this order has passed."
