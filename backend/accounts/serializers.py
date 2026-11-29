@@ -18,9 +18,22 @@ class VerifySerializer(serializers.Serializer):
 
 
 class AccountSerializer(serializers.ModelSerializer):
+    # S2-01.2: whether this session passed the admin password + code step.
+    mfa_verified = serializers.SerializerMethodField()
+
     class Meta:
         model = Account
-        fields = ["role", "mobile", "name", "status"]
+        fields = ["role", "mobile", "name", "status", "mfa_verified"]
+
+    def get_mfa_verified(self, account) -> bool:
+        from .admin_auth import is_verified
+
+        request = self.context.get("request")
+        return (
+            account.role == Account.Role.ADMIN
+            and request is not None
+            and is_verified(request)
+        )
 
 
 class SignInErrorSerializer(serializers.Serializer):

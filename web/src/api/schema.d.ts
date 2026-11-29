@@ -1363,6 +1363,7 @@ export interface components {
             mobile: string;
             name?: string;
             status?: components["schemas"]["AccountStatusEnum"];
+            readonly mfa_verified: boolean;
         };
         /**
          * @description * `active` - Active

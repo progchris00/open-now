@@ -24,7 +24,7 @@ beforeEach(() => {
   replace.mockReset();
 });
 
-function serveLogin(step: unknown) {
+function serveLogin(step: Record<string, string>) {
   server.use(
     http.post(`${API}/api/admin/login`, async ({ request }) => {
       posts.push({ url: "login", body: await request.json() });

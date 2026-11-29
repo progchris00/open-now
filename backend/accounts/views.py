@@ -99,7 +99,7 @@ class VerifyCodeView(APIView):
             request, account.user, backend="django.contrib.auth.backends.ModelBackend"
         )
         request.session.set_expiry(int(get_setting("session_days")) * 24 * 60 * 60)
-        return Response(AccountSerializer(account).data)
+        return Response(AccountSerializer(account, context={"request": request}).data)
 
 
 class LogoutView(APIView):
@@ -128,7 +128,7 @@ class MeView(APIView):
         account = account_of(request.user)
         if account is None:
             return Response(status=status.HTTP_403_FORBIDDEN)
-        return Response(AccountSerializer(account).data)
+        return Response(AccountSerializer(account, context={"request": request}).data)
 
 
 class AdminLoginSerializer(serializers.Serializer):
@@ -204,4 +204,4 @@ class AdminVerifyView(APIView):
         except AdminSignInError as error:
             return admin_refused(error)
         request.session.set_expiry(int(get_setting("session_days")) * 24 * 60 * 60)
-        return Response(AccountSerializer(account).data)
+        return Response(AccountSerializer(account, context={"request": request}).data)
