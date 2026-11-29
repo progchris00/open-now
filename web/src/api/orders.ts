@@ -1,0 +1,48 @@
+/** Customer order calls (S2-08 quote, S2-12 place, S3-04 track). */
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
+
+import { api, unwrap } from "./client";
+import type { components } from "./schema";
+
+export type QuoteRequest = components["schemas"]["QuoteRequest"];
+export type Quote = components["schemas"]["Quote"];
+export type PlaceOrder = components["schemas"]["PlaceOrder"];
+export type Order = components["schemas"]["Order"];
+export type OrderSummary = components["schemas"]["OrderSummary"];
+
+export function useQuote(request: QuoteRequest | null) {
+  return useQuery({
+    queryKey: ["quote", request],
+    queryFn: () => unwrap(api.POST("/api/orders/quote", { body: request! })),
+    enabled: request !== null && request.lines.length > 0,
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
+}
+
+export function usePlaceOrder() {
+  return useMutation({
+    mutationFn: ({ body, key }: { body: PlaceOrder; key: string }) =>
+      unwrap(
+        api.POST("/api/orders", {
+          body,
+          params: { header: { "Idempotency-Key": key } },
+        }),
+      ),
+  });
+}
+
+export function useMyOrders() {
+  return useQuery({
+    queryKey: ["my-orders"],
+    queryFn: () => unwrap(api.GET("/api/orders")),
+  });
+}
+
+export function useMyOrder(id: number) {
+  return useQuery({
+    queryKey: ["my-order", id],
+    queryFn: () => unwrap(api.GET("/api/orders/{id}", { params: { path: { id } } })),
+    refetchInterval: 15_000,
+  });
+}
