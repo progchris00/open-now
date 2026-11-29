@@ -101,12 +101,16 @@ def test_only_shops_delivering_to_area(api, area, food, set_settings) -> None:
 def test_delivery_fee_estimate_from_settings(api, area, food, set_settings) -> None:
     make_shop(area, food)
 
-    fee = Decimal(api().get(shops_url(area)).json()["shops"][0]["delivery_fee_estimate"])
+    fee = Decimal(
+        api().get(shops_url(area)).json()["shops"][0]["delivery_fee_estimate"]
+    )
     # About 1 km from the center: 39 + 10 x ~1.
     assert Decimal("48") <= fee <= Decimal("50")
 
     set_settings(delivery_base_fee=20)
-    fee = Decimal(api().get(shops_url(area)).json()["shops"][0]["delivery_fee_estimate"])
+    fee = Decimal(
+        api().get(shops_url(area)).json()["shops"][0]["delivery_fee_estimate"]
+    )
     assert Decimal("29") <= fee <= Decimal("31")
 
 
@@ -196,7 +200,9 @@ def test_catalog_endpoints_are_in_the_contract(set_settings) -> None:
     assert schema["/api/shops"]["GET"] is not None
 
 
-@pytest.mark.parametrize("slug", ["food", "groceries", "retail", "local-goods", "services"])
+@pytest.mark.parametrize(
+    "slug", ["food", "groceries", "retail", "local-goods", "services"]
+)
 def test_categories_are_seeded(set_settings, slug) -> None:
     from catalog.models import Category
 

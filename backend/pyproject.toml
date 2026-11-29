@@ -26,6 +26,7 @@ testpaths = [
     "audit/tests",
     "cash/tests",
     "accounts/tests",
+    "catalog/tests",
 ]
 pythonpath = ["."]
 

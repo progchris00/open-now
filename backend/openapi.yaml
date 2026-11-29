@@ -329,6 +329,69 @@ paths:
               schema:
                 $ref: '#/components/schemas/SignInError'
           description: ''
+  /api/areas:
+    get:
+      operationId: listAreas
+      tags:
+      - areas
+      security:
+      - sessionAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Area'
+          description: ''
+  /api/categories:
+    get:
+      operationId: listCategories
+      tags:
+      - categories
+      security:
+      - sessionAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: ''
+  /api/shops:
+    get:
+      operationId: listAreaShops
+      parameters:
+      - in: query
+        name: area
+        schema:
+          type: integer
+        description: Area id
+        required: true
+      tags:
+      - shops
+      security:
+      - sessionAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AreaShops'
+          description: ''
+        '400':
+          description: No area given
+        '404':
+          description: No such area
 components:
   securitySchemes:
     sessionAuth:
@@ -618,3 +681,108 @@ components:
         * `paused` - Paused
     
         * `disabled` - Disabled'
+    Area:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        province:
+          type: string
+          maxLength: 120
+        paused:
+          type: boolean
+        pause_reason:
+          type: string
+          maxLength: 300
+      required:
+      - id
+      - name
+      - province
+    AreaShops:
+      type: object
+      properties:
+        area:
+          $ref: '#/components/schemas/Area'
+        shops:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListedShop'
+      required:
+      - area
+      - shops
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 60
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+      required:
+      - id
+      - name
+      - slug
+    ListedShop:
+      type: object
+      description: 'A shop card on the home page. Public: never the owner or ID photo.'
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+          readOnly: true
+        barangay:
+          type: string
+        landmark:
+          type: string
+        description:
+          type: string
+        is_open:
+          type: boolean
+        can_order:
+          type: boolean
+        opens:
+          type:
+          - string
+          - 'null'
+        closes:
+          type:
+          - string
+          - 'null'
+        delivery_fee_estimate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - barangay
+      - can_order
+      - category
+      - closes
+      - delivery_fee_estimate
+      - description
+      - id
+      - is_open
+      - landmark
+      - name
+      - opens
+    KindEnum:
+      enum:
+      - delivery
+      - service
+      type: string
+      description: '* `delivery` - Delivery
+    
+        * `service` - Service (inquiries only)'
