@@ -719,6 +719,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/DecisionError'
           description: Already decided the other way, or the accept time has passed
+  /api/merchant/orders/{id}/cash-issue:
+    post:
+      operationId: shopCashIssue
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CashIssue'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CashIssue'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CashIssue'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
   /api/merchant/orders/{id}/preparing:
     post:
       operationId: markOrderPreparing
@@ -780,6 +813,29 @@ paths:
               schema:
                 $ref: '#/components/schemas/DecisionError'
           description: Already decided the other way, or the accept time has passed
+  /api/merchant/orders/{id}/received:
+    post:
+      operationId: shopReceivedCash
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
+        '409':
+          description: 'Refused: {code, detail}'
   /api/merchant/orders/{id}/reject:
     post:
       operationId: merchant_orders_reject_create
@@ -1241,6 +1297,87 @@ paths:
           description: ''
         '409':
           description: Not approved
+  /api/rider/orders/{id}/collect:
+    post:
+      operationId: riderCollect
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - rider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CollectRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CollectRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CollectRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Collect'
+          description: ''
+        '409':
+          description: 'Refused: {code, detail}'
+  /api/rider/orders/{id}/delivered:
+    post:
+      operationId: riderDelivered
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
+        '409':
+          description: 'Refused: {code, detail}'
+  /api/rider/orders/{id}/pickup:
+    post:
+      operationId: riderPayShop
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
+        '409':
+          description: 'Refused: {code, detail}'
   /api/rider/orientation:
     post:
       operationId: finishRiderOrientation
@@ -1633,6 +1770,14 @@ components:
       - order
       - reason
       - to
+    CashIssue:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
     CashRecord:
       type: object
       description: Expose Python-safe model names as the contract's `from` and `to`.
@@ -1798,6 +1943,43 @@ components:
       required:
       - expires_in_seconds
       - resend_in_seconds
+    Collect:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+        pickup_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        cash_issue:
+          type: string
+        change:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - cash_issue
+      - change
+      - id
+      - pickup_amount
+      - status
+      - total
+    CollectRequest:
+      type: object
+      properties:
+        amount_received:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - amount_received
     CurrentOffer:
       type: object
       properties:
@@ -2933,6 +3115,29 @@ components:
         * `approved` - approved
         * `paused` - paused
         * `disabled` - disabled
+    Step:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+        pickup_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        cash_issue:
+          type: string
+      required:
+      - cash_issue
+      - id
+      - pickup_amount
+      - status
+      - total
     Task:
       type: object
       properties:
