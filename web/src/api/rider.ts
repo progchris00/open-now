@@ -1,5 +1,8 @@
 /** Rider calls: sign-up, online, offers and the current task (S3-07 to S3-14). */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useSyncExternalStore } from "react";
+
+import { createOfflineQueue } from "@/lib/offline-queue";
 
 import { api, ApiError, unwrap } from "./client";
 import type { components } from "./schema";
@@ -97,7 +100,7 @@ export function useRiderTask() {
   });
 }
 
-type Step =
+export type Step =
   | { id: number; step: "pickup" }
   | { id: number; step: "delivered" }
   | { id: number; step: "collect"; amount: string }
@@ -109,28 +112,67 @@ type Step =
       waited: number;
     };
 
+/** Send one task step with its Idempotency-Key (S4-03.2). */
+export function sendStep(input: Step, key: string): Promise<unknown> {
+  const params = { path: { id: input.id }, header: { "Idempotency-Key": key } };
+  switch (input.step) {
+    case "pickup":
+      return unwrap(api.POST("/api/rider/orders/{id}/pickup", { params }));
+    case "delivered":
+      return unwrap(api.POST("/api/rider/orders/{id}/delivered", { params }));
+    case "fail":
+      return unwrap(
+        api.POST("/api/rider/orders/{id}/fail", {
+          params,
+          body: { reason: input.reason, calls: input.calls, waited_minutes: input.waited },
+        }),
+      );
+    case "collect":
+      return unwrap(
+        api.POST("/api/rider/orders/{id}/collect", {
+          params,
+          body: { amount_received: input.amount },
+        }),
+      );
+  }
+}
+
+/** Taps saved on the phone while there is no signal (S4-03.1). */
+export const riderQueue = createOfflineQueue<Step>({ name: "rider-steps", send: sendStep });
+
 export function useTaskStep() {
-  return useRiderMutation((input: Step) => {
-    const path = { params: { path: { id: input.id } } };
-    switch (input.step) {
-      case "pickup":
-        return unwrap(api.POST("/api/rider/orders/{id}/pickup", path));
-      case "delivered":
-        return unwrap(api.POST("/api/rider/orders/{id}/delivered", path));
-      case "fail":
-        return unwrap(
-          api.POST("/api/rider/orders/{id}/fail", {
-            ...path,
-            body: { reason: input.reason, calls: input.calls, waited_minutes: input.waited },
-          }),
-        );
-      case "collect":
-        return unwrap(
-          api.POST("/api/rider/orders/{id}/collect", {
-            ...path,
-            body: { amount_received: input.amount },
-          }),
-        );
-    }
-  });
+  return useRiderMutation((input: Step) => riderQueue.run(input));
+}
+
+/** The saved taps; sends them when the signal comes back. */
+export function useRiderQueue() {
+  const client = useQueryClient();
+  const pending = useSyncExternalStore(riderQueue.subscribe, snapshot, () => EMPTY);
+  useEffect(() => {
+    const send = () =>
+      void riderQueue.flush().then(() => client.invalidateQueries({ queryKey: ["rider-task"] }));
+    send();
+    window.addEventListener("online", send);
+    const timer = setInterval(send, 30_000);
+    return () => {
+      window.removeEventListener("online", send);
+      clearInterval(timer);
+    };
+  }, [client]);
+  return pending;
+}
+
+const EMPTY: never[] = [];
+let lastRaw = "";
+let lastList: ReturnType<typeof riderQueue.pending> = EMPTY;
+
+/** A stable snapshot for useSyncExternalStore: same list until it changes. */
+function snapshot() {
+  const list = riderQueue.pending();
+  const raw = JSON.stringify(list);
+  if (raw !== lastRaw) {
+    lastRaw = raw;
+    lastList = list.length ? list : EMPTY;
+  }
+  return lastList;
 }
