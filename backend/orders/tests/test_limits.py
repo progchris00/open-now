@@ -177,9 +177,7 @@ def test_negative_counts_or_total_are_rejected(limits) -> None:
     from orders.limits import check_order_limits
 
     with pytest.raises(ValueError):
-        check_order_limits(
-            order_total=Decimal("-1"), completed_orders=0, open_orders=0
-        )
+        check_order_limits(order_total=Decimal("-1"), completed_orders=0, open_orders=0)
     with pytest.raises(ValueError):
         check_order_limits(
             order_total=Decimal("10"), completed_orders=0, open_orders=-1

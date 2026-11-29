@@ -392,6 +392,142 @@ paths:
           description: No area given
         '404':
           description: No such area
+  /api/merchant/products:
+    get:
+      operationId: listMerchantProducts
+      tags:
+      - merchant
+      security:
+      - sessionAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+          description: ''
+    post:
+      operationId: createMerchantProduct
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Product'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Product'
+        required: true
+      security:
+      - sessionAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /api/merchant/products/{id}:
+    patch:
+      operationId: updateMerchantProduct
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProduct'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProduct'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProduct'
+      security:
+      - sessionAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+        '404':
+          description: No such product in your shop
+    delete:
+      operationId: deleteMerchantProduct
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - sessionAuth: []
+      - basicAuth: []
+      responses:
+        '204':
+          description: No response body
+        '404':
+          description: No such product in your shop
+  /api/merchant/shop:
+    get:
+      operationId: getMerchantShop
+      tags:
+      - merchant
+      security:
+      - sessionAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantShop'
+          description: ''
+        '404':
+          description: No shop yet
+  /api/shops/{id}:
+    get:
+      operationId: getShop
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - shops
+      security:
+      - sessionAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopDetail'
+          description: ''
+        '404':
+          description: No such shop
 components:
   securitySchemes:
     sessionAuth:
@@ -786,3 +922,192 @@ components:
       description: '* `delivery` - Delivery
     
         * `service` - Service (inquiries only)'
+    ShopDetail:
+      type: object
+      description: The public shop page.
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        category_kind:
+          type: string
+        area:
+          type: integer
+        barangay:
+          type: string
+        street:
+          type: string
+        landmark:
+          type: string
+        description:
+          type: string
+        is_open:
+          type: boolean
+        can_order:
+          type: boolean
+        opens:
+          type:
+          - string
+          - 'null'
+        closes:
+          type:
+          - string
+          - 'null'
+        delivery_fee_estimate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+      required:
+      - area
+      - barangay
+      - can_order
+      - category
+      - category_kind
+      - closes
+      - delivery_fee_estimate
+      - description
+      - id
+      - is_open
+      - landmark
+      - name
+      - opens
+      - products
+      - street
+    PatchedProduct:
+      type: object
+      description: A product with its options, for the shop page and the merchant.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        section:
+          type: string
+          maxLength: 80
+        description:
+          type: string
+          maxLength: 500
+        photo_url:
+          type: string
+          format: uri
+          maxLength: 500
+        available:
+          type: boolean
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductOption'
+    ProductOption:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        price_change:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - id
+      - name
+      - price_change
+    Product:
+      type: object
+      description: A product with its options, for the shop page and the merchant.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        section:
+          type: string
+          maxLength: 80
+        description:
+          type: string
+          maxLength: 500
+        photo_url:
+          type: string
+          format: uri
+          maxLength: 500
+        available:
+          type: boolean
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductOption'
+      required:
+      - id
+      - name
+      - price
+    MerchantShop:
+      type: object
+      description: The merchant's own shop.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        category:
+          type: string
+        area:
+          type: integer
+        barangay:
+          type: string
+          maxLength: 120
+        street:
+          type: string
+          maxLength: 200
+        landmark:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 500
+        status:
+          $ref: '#/components/schemas/MerchantShopStatusEnum'
+        uses_own_rider:
+          type: boolean
+      required:
+      - area
+      - barangay
+      - category
+      - id
+      - name
+    MerchantShopStatusEnum:
+      enum:
+      - pending
+      - approved
+      - paused
+      - disabled
+      type: string
+      description: '* `pending` - Waiting for approval
+    
+        * `approved` - Approved
+    
+        * `paused` - Paused
+    
+        * `disabled` - Disabled'

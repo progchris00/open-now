@@ -163,6 +163,7 @@ def place(sample_order):
 
 # --- Merchant side (S2-15.1) --------------------------------------------------
 
+
 @pytest.fixture
 def merchant(shop):
     """The owner of the sample shop."""
