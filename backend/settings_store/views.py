@@ -42,6 +42,7 @@ RULES = {
     "unusual_confirm_minutes": {"type": int, "min": 0},
     "unusual_item_quantity": {"type": int, "min": 2},
     "unusual_orders_per_hour": {"type": int, "min": 2},
+    "idempotency_key_days": {"type": int, "min": 1},
     "offer_minutes": {"type": int, "min": 0},
     "offer_max_tries": {"type": int, "min": 1},
     "no_rider_cancel_minutes": {"type": int, "min": 0},
