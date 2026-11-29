@@ -10,6 +10,7 @@ import { useState } from "react";
 
 import { ApiError, errorMessage } from "@/api/client";
 import { useCancelOrder, useMyOrder } from "@/api/orders";
+import { ReportProblem } from "@/features/support/ReportProblem";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input } from "@/components/ui/field";
@@ -114,6 +115,9 @@ export function OrderStatus({ orderId }: { orderId: number }) {
             <p className="text-muted">Finding a rider for your order…</p>
           )}
           {data.can_cancel && <CancelOrder orderId={data.id} />}
+          {(status === "delivered" || status === "failed") && (
+            <ReportProblem orderId={data.id} />
+          )}
           {data.needs_shop_call && status === "new" && (
             <p className="rounded-control bg-warning-soft p-3 text-warning">
               The shop will call you to confirm this order before accepting it.
