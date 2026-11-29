@@ -2,6 +2,7 @@
 
 from datetime import datetime
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from .models import IDEMPOTENCY_KEY_MAX_LENGTH, MAX_QUANTITY, Order, OrderItem
@@ -125,12 +126,32 @@ class OrderSummarySerializer(serializers.ModelSerializer):
         fields = ["id", "status", "shop", "total", "created_at"]
 
 
+class OrderChangeSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    item = serializers.IntegerField(source="item_id", allow_null=True)
+    item_name = serializers.CharField()
+    replacement = serializers.IntegerField(source="replacement_id", allow_null=True)
+    replacement_name = serializers.SerializerMethodField()
+    replacement_price = serializers.SerializerMethodField()
+    note = serializers.CharField()
+    status = serializers.CharField()
+    created_at = serializers.DateTimeField()
+
+    def get_replacement_name(self, change) -> str | None:
+        return change.replacement.name if change.replacement else None
+
+    @extend_schema_field(serializers.DecimalField(**MONEY, allow_null=True))
+    def get_replacement_price(self, change):
+        return str(change.replacement.price) if change.replacement else None
+
+
 class OrderSerializer(serializers.ModelSerializer):
     """The customer's view of an order."""
 
     shop = OrderShopSerializer()
     can_cancel = serializers.SerializerMethodField()
     confirm_by = serializers.SerializerMethodField()
+    changes = OrderChangeSerializer(many=True)
     items = OrderItemSerializer(many=True)
     history = HistorySerializer(source="status_history", many=True)
 
@@ -160,6 +181,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "delivery_note",
             "created_at",
             "can_cancel",
+            "changes",
             "history",
         ]
 
@@ -182,3 +204,13 @@ IDEMPOTENCY_HEADER_HELP = (
     f"1 to {IDEMPOTENCY_KEY_MAX_LENGTH} characters; resending the same order "
     "with the same key returns the first one."
 )
+
+
+class ProposeChangeSerializer(serializers.Serializer):
+    item = serializers.IntegerField(min_value=1)
+    replacement = serializers.IntegerField(min_value=1, required=False, allow_null=True)
+    note = serializers.CharField(max_length=300, required=False, allow_blank=True)
+
+
+class DeclineChangeSerializer(serializers.Serializer):
+    cancel = serializers.BooleanField(required=False, default=False)
