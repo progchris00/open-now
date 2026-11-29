@@ -1,5 +1,7 @@
 """Request and response shapes of the customer order API (S2-08.1, S2-12)."""
 
+from datetime import datetime
+
 from rest_framework import serializers
 
 from .models import IDEMPOTENCY_KEY_MAX_LENGTH, MAX_QUANTITY, Order, OrderItem
@@ -128,6 +130,7 @@ class OrderSerializer(serializers.ModelSerializer):
 
     shop = OrderShopSerializer()
     can_cancel = serializers.SerializerMethodField()
+    confirm_by = serializers.SerializerMethodField()
     items = OrderItemSerializer(many=True)
     history = HistorySerializer(source="status_history", many=True)
 
@@ -147,6 +150,9 @@ class OrderSerializer(serializers.ModelSerializer):
             "change",
             "senior_pwd",
             "needs_shop_call",
+            "unusual",
+            "confirmed_at",
+            "confirm_by",
             "customer_name",
             "barangay",
             "street",
@@ -156,6 +162,11 @@ class OrderSerializer(serializers.ModelSerializer):
             "can_cancel",
             "history",
         ]
+
+    def get_confirm_by(self, order) -> datetime | None:
+        from .services import confirm_by
+
+        return None if order.confirmed_at else confirm_by(order)
 
     def get_can_cancel(self, order) -> bool:
         from .cancel import can_customer_cancel

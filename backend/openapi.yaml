@@ -1686,6 +1686,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/PlacementError'
           description: ''
+  /api/orders/{id}/confirm:
+    post:
+      operationId: confirmMyOrder
+      description: 'S3-02.1: the customer confirms an unusual order.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orders
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '404':
+          description: No response body
   /api/orders/quote:
     post:
       operationId: quoteOrder
@@ -3357,6 +3381,13 @@ components:
           type: boolean
         needs_shop_call:
           type: boolean
+        unusual:
+          type: boolean
+        confirmed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
         customer_name:
           type: string
           maxLength: 120
@@ -3579,6 +3610,19 @@ components:
           type: boolean
         needs_shop_call:
           type: boolean
+        unusual:
+          type: boolean
+        confirmed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        confirm_by:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
         customer_name:
           type: string
           maxLength: 120
@@ -3609,6 +3653,7 @@ components:
       - bill
       - can_cancel
       - change
+      - confirm_by
       - created_at
       - delivery_fee
       - history
