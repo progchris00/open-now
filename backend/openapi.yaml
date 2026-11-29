@@ -32,6 +32,62 @@ paths:
           description: ''
         '403':
           description: User is not an administrator
+  /api/admin/bills:
+    get:
+      operationId: adminListBills
+      parameters:
+      - in: query
+        name: month
+        schema:
+          type: string
+          format: date
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Bill'
+          description: ''
+  /api/admin/bills/{id}/payments:
+    post:
+      operationId: adminRecordBillPayment
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Payment'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Payment'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Payment'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bill'
+          description: ''
   /api/admin/cash/corrections:
     post:
       operationId: admin_cash_corrections_create
@@ -566,6 +622,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HealthError'
+          description: ''
+  /api/merchant/bills:
+    get:
+      operationId: getMerchantBills
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantBills'
           description: ''
   /api/merchant/checkin:
     get:
@@ -1784,6 +1855,72 @@ components:
       - when
       - who
       - who_label
+    Bill:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        shop:
+          type: integer
+        shop_name:
+          type: string
+          readOnly: true
+        month:
+          type: string
+          format: date
+          description: The first day of the billed month.
+        subscription:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        delivered_orders:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        fees:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        paid:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        due_date:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/BillStatusEnum'
+      required:
+      - balance
+      - delivered_orders
+      - due_date
+      - fees
+      - id
+      - month
+      - paid
+      - shop
+      - shop_name
+      - subscription
+      - total
+    BillStatusEnum:
+      enum:
+      - open
+      - paid
+      type: string
+      description: |-
+        * `open` - Open
+        * `paid` - Paid
     BlankEnum:
       enum:
       - ''
@@ -2275,6 +2412,18 @@ components:
       - name
       - notice
       - opens
+    MerchantBills:
+      type: object
+      properties:
+        bills:
+          type: array
+          items:
+            $ref: '#/components/schemas/Bill'
+        this_month:
+          $ref: '#/components/schemas/ThisMonth'
+      required:
+      - bills
+      - this_month
     MerchantDecision:
       type: object
       properties:
@@ -2700,6 +2849,23 @@ components:
       type: object
       properties:
         value: {}
+    Payment:
+      type: object
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        receipt_number:
+          type: string
+          maxLength: 60
+        coordinator:
+          type: string
+          maxLength: 120
+      required:
+      - amount
+      - coordinator
+      - receipt_number
     Photo:
       type: object
       properties:
@@ -3276,6 +3442,27 @@ components:
       - shop_name
       - shop_street
       - total
+    ThisMonth:
+      type: object
+      properties:
+        month:
+          type: string
+          format: date
+        subscription:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        delivered_orders:
+          type: integer
+        fees:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - delivered_orders
+      - fees
+      - month
+      - subscription
     ToEnum:
       enum:
       - customer

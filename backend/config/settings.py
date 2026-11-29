@@ -3,6 +3,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from celery.schedules import crontab
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "development-only-secret-key")
@@ -37,6 +39,7 @@ INSTALLED_APPS = [
     "catalog.apps.CatalogConfig",
     "shops.apps.ShopsConfig",
     "riders.apps.RidersConfig",
+    "billing.apps.BillingConfig",
 ]
 
 MIDDLEWARE = [
@@ -107,9 +110,7 @@ PRIVATE_MEDIA_ROOT = Path(
 )
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {
-        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
-    },
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
     "private": {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
         "OPTIONS": {"location": str(PRIVATE_MEDIA_ROOT), "base_url": None},
@@ -140,6 +141,17 @@ SPECTACULAR_SETTINGS = {
 # Beat schedules run on Manila time (#6).
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_ENABLE_UTC = True
+# Timed jobs (Manila time). Monthly bills on the 1st; the unpaid pause daily.
+CELERY_BEAT_SCHEDULE = {
+    "monthly-bills": {
+        "task": "billing.tasks.make_monthly_bills",
+        "schedule": crontab(minute=30, hour=0, day_of_month=1),
+    },
+    "pause-unpaid-stores": {
+        "task": "billing.tasks.pause_unpaid_stores",
+        "schedule": crontab(minute=0, hour=6),
+    },
+}
 CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://127.0.0.1:6379/0")
 CELERY_RESULT_BACKEND = os.getenv(
     "CELERY_RESULT_BACKEND",
