@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import type { components } from "@/api/schema";
+import { Button } from "@/components/ui/button";
 
 
 type HealthResponse = components["schemas"]["HealthResponse"];
@@ -71,17 +72,17 @@ export function HealthDashboard() {
 
   if (state.kind === "error") {
     return (
-      <div role="alert" className="error-state">
+      <div role="alert" className="grid justify-items-start gap-3 text-danger">
         <p>OpenNow services could not be reached.</p>
-        <button
-          type="button"
+        <Button
+          variant="dark"
           onClick={() => {
             setState({ kind: "loading" });
             void fetchHealthState().then(setState);
           }}
         >
           Try again
-        </button>
+        </Button>
       </div>
     );
   }
@@ -93,12 +94,15 @@ export function HealthDashboard() {
   ];
 
   return (
-    <dl className="service-list">
+    <dl>
       {services.map(([name, serviceStatus]) => (
-        <div className="service-row" key={name}>
-          <dt>{name}</dt>
-          <dd>
-            <span aria-hidden="true" className="status-dot" />
+        <div
+          className="flex items-center justify-between border-t border-line py-4"
+          key={name}
+        >
+          <dt className="font-bold">{name}</dt>
+          <dd className="flex items-center gap-2 font-bold text-brand capitalize">
+            <span aria-hidden="true" className="size-2.5 rounded-full bg-brand" />
             {serviceStatus}
           </dd>
         </div>
