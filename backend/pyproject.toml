@@ -20,7 +20,13 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["core/tests", "settings_store/tests", "audit/tests", "cash/tests"]
+testpaths = [
+    "core/tests",
+    "settings_store/tests",
+    "audit/tests",
+    "cash/tests",
+    "accounts/tests",
+]
 pythonpath = ["."]
 
 [tool.ruff]

@@ -92,6 +92,9 @@ def test_seeded_defaults_match_example_values(admin_client) -> None:
         "sms_retry_backoff_seconds",
         "sms_retry_backoff_multiplier",
         "sms_request_timeout_seconds",
+        "otp_max_attempts",
+        "otp_block_minutes",
+        "otp_resend_seconds",
     }
     assert settings["service_fee_per_order"]["value"] == 5
     assert settings["payment_method"]["value"] == "cod"

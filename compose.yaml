@@ -15,6 +15,7 @@ x-backend: &backend
     CELERY_RESULT_BACKEND: redis://redis:6379/0
     SEMAPHORE_API_KEY: ${SEMAPHORE_API_KEY:-}
     SEMAPHORE_SENDER_NAME: ${SEMAPHORE_SENDER_NAME:-}
+    SMS_CONSOLE: ${SMS_CONSOLE:-true}
   depends_on:
     db:
       condition: service_healthy
