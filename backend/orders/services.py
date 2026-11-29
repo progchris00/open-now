@@ -379,6 +379,7 @@ def place_order(
     if distance_km < 0:
         raise PlacementError("Distance cannot be negative.", field="distance_km")
 
+    _refuse_blocked(customer)
     priced = _load_lines(lines)
     totals = _price(priced, distance_km, bill=bill, senior_pwd=senior_pwd)
     try:
@@ -410,6 +411,18 @@ def place_order(
         return _replay(winner, request_fingerprint)
 
     return order, True
+
+
+def _refuse_blocked(customer) -> None:
+    """A blocked number can't order cash on delivery (S4-12, plan 8.3)."""
+    from support.services import is_blocked
+
+    account = getattr(customer, "account", None)
+    if account is not None and is_blocked(account.mobile):
+        raise PlacementError(
+            "This number can't order cash on delivery right now. Contact Openow.",
+            field="blocked",
+        )
 
 
 def _check_limits(customer, total: Decimal) -> bool:

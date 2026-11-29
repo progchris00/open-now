@@ -186,6 +186,10 @@ def fail_delivery(
         by=rider.user,
         reason=f"{reason}; {calls} calls; waited {waited_minutes} min",
     )
+    if reason == "refused":
+        from support.services import hold_after_refusal
+
+        hold_after_refusal(order)
     return order
 
 

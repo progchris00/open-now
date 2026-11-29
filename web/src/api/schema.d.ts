@@ -69,6 +69,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminBlocks"];
+        put?: never;
+        post: operations["adminBlockNumber"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/blocks/{id}/unblock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminUnblockNumber"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/cash-cases": {
         parameters: {
             query?: never;
@@ -111,6 +143,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["admin_cash_corrections_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/complaints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminComplaints"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/complaints/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminResolveComplaint"];
         delete?: never;
         options?: never;
         head?: never;
@@ -504,6 +568,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/complaints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reportProblem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/complaints/not-mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reportNotMyOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -514,6 +610,22 @@ export interface paths {
         get: operations["getHealth"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sendInquiry"];
         delete?: never;
         options?: never;
         head?: never;
@@ -561,6 +673,22 @@ export interface paths {
         };
         get: operations["getShopHours"];
         put: operations["setShopHours"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/inquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["merchantInquiries"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1229,6 +1357,14 @@ export interface components {
         BillStatusEnum: "open" | "paid";
         /** @enum {unknown} */
         BlankEnum: "";
+        Block: {
+            readonly id: number;
+            mobile: string;
+            reason: string;
+            readonly active: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         Cancel: {
             reason?: string;
         };
@@ -1269,7 +1405,7 @@ export interface components {
         CashRecord: {
             readonly id: number;
             readonly order: number;
-            readonly type: components["schemas"]["TypeEnum"];
+            readonly type: components["schemas"]["CashRecordTypeEnum"];
             /** Format: decimal */
             readonly amount: string;
             readonly created_by: number | null;
@@ -1279,6 +1415,17 @@ export interface components {
             from: components["schemas"]["FromEnum"];
             to: components["schemas"]["ToEnum"];
         };
+        /**
+         * @description * `customer_payment` - Customer payment
+         *     * `change` - Change
+         *     * `shop_payout` - Shop payout
+         *     * `delivery_payment` - Delivery payment
+         *     * `refund` - Refund
+         *     * `return_fee` - Return fee
+         *     * `correction` - Correction
+         * @enum {string}
+         */
+        CashRecordTypeEnum: "customer_payment" | "change" | "shop_payout" | "delivery_payment" | "refund" | "return_fee" | "correction";
         CashReport: {
             delivered_with_matching_cash: number;
             open_cash_problems: number;
@@ -1354,6 +1501,32 @@ export interface components {
             /** Format: decimal */
             amount_received: string;
         };
+        Complaint: {
+            readonly id: number;
+            order: number;
+            type: components["schemas"]["ComplaintTypeEnum"];
+            details: string;
+            readonly status: components["schemas"]["ComplaintStatusEnum"];
+            readonly resolution: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `open` - Open
+         *     * `resolved` - Resolved
+         * @enum {string}
+         */
+        ComplaintStatusEnum: "open" | "resolved";
+        /**
+         * @description * `wrong_item` - Wrong item
+         *     * `missing_item` - Missing item
+         *     * `late` - Very late
+         *     * `rider` - Problem with the rider
+         *     * `not_my_order` - I didn't place this order
+         *     * `other` - Other
+         * @enum {string}
+         */
+        ComplaintTypeEnum: "wrong_item" | "missing_item" | "late" | "rider" | "not_my_order" | "other";
         Correction: {
             /** Format: decimal */
             amount: string;
@@ -1480,6 +1653,15 @@ export interface components {
             /** Format: date-time */
             since: string;
         };
+        Inquiry: {
+            readonly id: number;
+            shop: number;
+            name: string;
+            mobile: string;
+            message: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         /**
          * @description * `delivery` - Delivery
          *     * `service` - Service (inquiries only)
@@ -1565,6 +1747,11 @@ export interface components {
             uses_own_rider?: boolean;
             readonly has_id_photo: boolean;
             readonly approval_target_days: number;
+        };
+        NotMine: {
+            order: number;
+            mobile: string;
+            details: string;
         };
         Offer: {
             id: number;
@@ -1839,6 +2026,9 @@ export interface components {
             delivery: components["schemas"]["Delivery"];
             cash: components["schemas"]["CashReport"];
         };
+        Resolve: {
+            resolution: string;
+        };
         /** @description The rider's own record. The photos themselves are never returned. */
         Rider: {
             readonly id: number;
@@ -2015,17 +2205,6 @@ export interface components {
          * @enum {string}
          */
         ToPartyEnum: "customer" | "rider" | "shop" | "platform" | "coordinator";
-        /**
-         * @description * `customer_payment` - Customer payment
-         *     * `change` - Change
-         *     * `shop_payout` - Shop payout
-         *     * `delivery_payment` - Delivery payment
-         *     * `refund` - Refund
-         *     * `return_fee` - Return fee
-         *     * `correction` - Correction
-         * @enum {string}
-         */
-        TypeEnum: "customer_payment" | "change" | "shop_payout" | "delivery_payment" | "refund" | "return_fee" | "correction";
         Verify: {
             mobile: string;
             code: string;
@@ -2143,6 +2322,71 @@ export interface operations {
             };
         };
     };
+    adminBlocks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Block"][];
+                };
+            };
+        };
+    };
+    adminBlockNumber: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Block"];
+                "application/x-www-form-urlencoded": components["schemas"]["Block"];
+                "multipart/form-data": components["schemas"]["Block"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Block"];
+                };
+            };
+        };
+    };
+    adminUnblockNumber: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Block"];
+                };
+            };
+        };
+    };
     adminCashCases: {
         parameters: {
             query?: never;
@@ -2225,6 +2469,52 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    adminComplaints: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"][];
+                };
+            };
+        };
+    };
+    adminResolveComplaint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Resolve"];
+                "application/x-www-form-urlencoded": components["schemas"]["Resolve"];
+                "multipart/form-data": components["schemas"]["Resolve"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
             };
         };
     };
@@ -2875,6 +3165,56 @@ export interface operations {
             };
         };
     };
+    reportProblem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Complaint"];
+                "application/x-www-form-urlencoded": components["schemas"]["Complaint"];
+                "multipart/form-data": components["schemas"]["Complaint"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
+            };
+        };
+    };
+    reportNotMyOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotMine"];
+                "application/x-www-form-urlencoded": components["schemas"]["NotMine"];
+                "multipart/form-data": components["schemas"]["NotMine"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
+            };
+        };
+    };
     getHealth: {
         parameters: {
             query?: never;
@@ -2898,6 +3238,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthError"];
+                };
+            };
+        };
+    };
+    sendInquiry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Inquiry"];
+                "application/x-www-form-urlencoded": components["schemas"]["Inquiry"];
+                "multipart/form-data": components["schemas"]["Inquiry"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Inquiry"];
                 };
             };
         };
@@ -3005,6 +3370,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Hours"];
+                };
+            };
+        };
+    };
+    merchantInquiries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Inquiry"][];
                 };
             };
         };
