@@ -503,8 +503,10 @@ def _create(
 
 
 def _start_accept_timer(order_id: int) -> None:
-    from .tasks import accept_timer_expired
+    """After placing: start the accept timer and text the shop (S3-17.1)."""
+    from .tasks import accept_timer_expired, new_order_alert
 
     accept_timer_expired.apply_async(
         args=[order_id], countdown=int(get_setting("accept_minutes")) * 60
     )
+    new_order_alert.delay(order_id)
