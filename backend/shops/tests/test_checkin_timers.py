@@ -72,7 +72,9 @@ def test_no_reminder_once_answered_or_closed_day(shop, texts) -> None:
     assert [t for t in texts if t["to"] == shop.owner.account.mobile] == []
 
     DailyCheckIn.objects.filter(shop=shop).delete()
-    StoreHours.objects.filter(shop=shop, day=0).update(closed=True, opens=None, closes=None)
+    StoreHours.objects.filter(shop=shop, day=0).update(
+        closed=True, opens=None, closes=None
+    )
     send_checkin_reminders(now=at(7, 40))
     assert [t for t in texts if t["to"] == shop.owner.account.mobile] == []
 
@@ -150,7 +152,9 @@ def test_placing_schedules_the_check(monkeypatch, shop) -> None:
     from shops import tasks
 
     seen = []
-    monkeypatch.setattr(tasks.first_order_check, "apply_async", lambda **kw: seen.append(kw))
+    monkeypatch.setattr(
+        tasks.first_order_check, "apply_async", lambda **kw: seen.append(kw)
+    )
     monkeypatch.setattr(services, "_start_accept_timer", lambda order_id: None)
 
     order = place(shop)

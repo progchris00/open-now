@@ -12,7 +12,7 @@ merchant.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import time, timedelta
+from datetime import datetime, time, timedelta
 
 from django.contrib.gis.geos import Point
 from django.core.files.uploadedfile import UploadedFile
@@ -230,6 +230,11 @@ def check_in(shop: Shop, answer: CheckInAnswer, *, by) -> DailyCheckIn:
                 "customer_message": answer.message,
             },
         )
+    if (
+        shop.status == Shop.Status.PAUSED
+        and last_status_reason(shop) == AUTOPAUSE_REASON
+    ):
+        set_shop_status(shop, Shop.Status.APPROVED, "Answered the check-in", by=by)
     record(
         who=by,
         what="shop.checked_in",
@@ -269,3 +274,102 @@ def set_shop_status(shop: Shop, status: str, reason: str, *, by) -> Shop:
 
 def record_id_photo_view(shop: Shop, *, by) -> None:
     record(who=by, what="shop.id_photo_viewed", target=shop)
+
+
+# --- Check-in timers (S2-07.1, S2-07.2) ------------------------------------------
+
+AUTOPAUSE_REASON = "Missed the first order of the day"
+CHECKIN_REMINDER_TEMPLATE = "checkin_reminder"
+
+
+def last_status_reason(shop: Shop) -> str:
+    """The reason given with the shop's latest status change, if any."""
+    from audit.models import AuditLog
+
+    last = (
+        AuditLog.objects.filter(
+            what="shop.status_changed",
+            target_type="catalog.shop",
+            target_id=str(shop.pk),
+        )
+        .order_by("-pk")
+        .first()
+    )
+    return (last.after or {}).get("reason", "") if last else ""
+
+
+def send_checkin_reminders(now=None) -> int:
+    """Text every approved shop that has not answered today's check-in and
+    opens within checkin_reminder_minutes. One text per shop and day."""
+    local = local_now(now)
+    lead = timedelta(minutes=int(get_setting("checkin_reminder_minutes")))
+    answered = DailyCheckIn.objects.filter(date=local.date()).values("shop_id")
+    hours = (
+        StoreHours.objects.filter(
+            day=local.weekday(),
+            closed=False,
+            shop__status=Shop.Status.APPROVED,
+        )
+        .exclude(shop_id__in=answered)
+        .select_related("shop__owner__account")
+    )
+    sent = 0
+    for row in hours:
+        opens = datetime.combine(local.date(), row.opens, tzinfo=local.tzinfo)
+        if opens - lead <= local < opens:
+            queue_sms(
+                to=row.shop.owner.account.mobile,
+                message=(
+                    f"Openow: Are you open today? Answer the check-in for "
+                    f"{row.shop.name} in the app before {row.opens:%H:%M}."
+                ),
+                event_key=f"checkin:{row.shop_id}:{local.date()}",
+                template=CHECKIN_REMINDER_TEMPLATE,
+            )
+            sent += 1
+    return sent
+
+
+def _first_order_today_without_checkin(order) -> bool:
+    local = local_now(order.created_at)
+    start = local.replace(hour=0, minute=0, second=0, microsecond=0)
+    earlier = order.shop.orders.filter(created_at__gte=start, pk__lt=order.pk)
+    checked_in = DailyCheckIn.objects.filter(shop=order.shop, date=local.date())
+    return not earlier.exists() and not checked_in.exists()
+
+
+def schedule_first_order_check(order_id: int) -> None:
+    """After placing: if this is the shop's first order of a day it did not
+    check in, check back in first_order_autopause_minutes."""
+    from orders.models import Order
+
+    from .tasks import first_order_check
+
+    order = Order.objects.select_related("shop").get(pk=order_id)
+    if _first_order_today_without_checkin(order):
+        first_order_check.apply_async(
+            args=[order_id],
+            countdown=int(get_setting("first_order_autopause_minutes")) * 60,
+        )
+
+
+def missed_first_order(order_id: int, now=None) -> bool:
+    """Pause the shop if its first order is still unanswered. True if paused."""
+    from django.utils import timezone
+
+    from orders.models import Order
+
+    order = Order.objects.select_related("shop").get(pk=order_id)
+    shop = order.shop
+    wait = timedelta(minutes=int(get_setting("first_order_autopause_minutes")))
+    if (
+        order.status != Order.Status.NEW
+        or shop.status != Shop.Status.APPROVED
+        or (now or timezone.now()) < order.created_at + wait
+        or DailyCheckIn.objects.filter(
+            shop=shop, date=local_now(order.created_at).date()
+        ).exists()
+    ):
+        return False
+    set_shop_status(shop, Shop.Status.PAUSED, AUTOPAUSE_REASON, by=None)
+    return True
