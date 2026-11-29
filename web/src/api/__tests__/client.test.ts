@@ -26,7 +26,9 @@ describe("typed API client", () => {
   });
 
   it("sends requests to the API under the same origin", async () => {
-    const fetchMock = vi.fn(async (_request: Request) => Response.json({}));
+    const fetchMock = vi.fn<(request: Request) => Promise<Response>>(
+      async () => Response.json({}),
+    );
     vi.stubGlobal("fetch", fetchMock);
 
     await api.GET("/api/health");
