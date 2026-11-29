@@ -40,7 +40,10 @@ def texts(monkeypatch):
 @pytest.fixture
 def bill_settings(set_settings):
     set_settings(
-        subscription_monthly=299, free_months=1, bill_grace_days=7, service_fee_per_order=5
+        subscription_monthly=299,
+        free_months=1,
+        bill_grace_days=7,
+        service_fee_per_order=5,
     )
 
 
@@ -120,7 +123,9 @@ def test_bills_are_made_once(area, food, bill_settings, texts) -> None:
     assert MonthlyBill.objects.filter(shop=shop, month=NOVEMBER).count() == 1
 
 
-def test_shops_joined_after_the_month_get_no_bill(area, food, bill_settings, texts) -> None:
+def test_shops_joined_after_the_month_get_no_bill(
+    area, food, bill_settings, texts
+) -> None:
     from billing.services import create_bills
 
     shop = shop_joined(area, food, at(2, month=12))
@@ -128,7 +133,9 @@ def test_shops_joined_after_the_month_get_no_bill(area, food, bill_settings, tex
     assert all(b.shop_id != shop.pk for b in create_bills(NOVEMBER))
 
 
-def test_payment_closes_the_bill_and_is_audited(api, area, food, bill_settings, texts) -> None:
+def test_payment_closes_the_bill_and_is_audited(
+    api, area, food, bill_settings, texts
+) -> None:
     from audit.models import AuditLog
     from billing.services import create_bills
 
@@ -165,7 +172,9 @@ def test_partial_payment_keeps_it_open(api, area, food, bill_settings, texts) ->
     assert bill.balance == Decimal("199.00")
 
 
-def test_unpaid_after_the_due_date_pauses_the_store(area, food, bill_settings, texts) -> None:
+def test_unpaid_after_the_due_date_pauses_the_store(
+    area, food, bill_settings, texts
+) -> None:
     from billing.services import create_bills, pause_unpaid
 
     shop = shop_joined(area, food, at(1, month=9))
@@ -180,7 +189,9 @@ def test_unpaid_after_the_due_date_pauses_the_store(area, food, bill_settings, t
     assert shop.status == "paused"
 
 
-def test_paying_reopens_a_store_paused_for_the_bill(api, area, food, bill_settings, texts) -> None:
+def test_paying_reopens_a_store_paused_for_the_bill(
+    api, area, food, bill_settings, texts
+) -> None:
     from billing.services import create_bills, pause_unpaid
 
     shop = shop_joined(area, food, at(1, month=9))
@@ -197,7 +208,9 @@ def test_paying_reopens_a_store_paused_for_the_bill(api, area, food, bill_settin
     assert shop.status == "approved"
 
 
-def test_merchant_sees_bills_and_this_month(api, area, food, bill_settings, texts) -> None:
+def test_merchant_sees_bills_and_this_month(
+    api, area, food, bill_settings, texts
+) -> None:
     from billing.services import create_bills
 
     shop = shop_joined(area, food, at(1, month=9))
@@ -210,7 +223,9 @@ def test_merchant_sees_bills_and_this_month(api, area, food, bill_settings, text
     assert "this_month" in body and "delivered_orders" in body["this_month"]
 
 
-def test_other_roles_cannot_record_payments(api, area, food, bill_settings, texts) -> None:
+def test_other_roles_cannot_record_payments(
+    api, area, food, bill_settings, texts
+) -> None:
     from billing.services import create_bills
 
     shop = shop_joined(area, food, at(1, month=9))
@@ -238,5 +253,7 @@ def test_beat_runs_the_bill_jobs() -> None:
     from django.conf import settings
 
     tasks = {entry["task"] for entry in settings.CELERY_BEAT_SCHEDULE.values()}
-    assert {"billing.tasks.make_monthly_bills", "billing.tasks.pause_unpaid_stores"} <= tasks
-
+    assert {
+        "billing.tasks.make_monthly_bills",
+        "billing.tasks.pause_unpaid_stores",
+    } <= tasks
