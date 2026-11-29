@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 describe("health page", () => {
   it("renders_app_shell", async () => {
-    const pagePath = resolve(process.cwd(), "src/app/page.tsx");
+    const pagePath = resolve(process.cwd(), "src/app/status/page.tsx");
 
     expect(
       existsSync(pagePath),
