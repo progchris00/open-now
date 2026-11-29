@@ -69,6 +69,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/cash-cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminCashCases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/cash-cases/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminDecideCashCase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/cash/corrections": {
         parameters: {
             query?: never;
@@ -649,6 +681,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/merchant/orders/{id}/return-received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description S4-04.1: the shop takes the items back and refunds the rider. */
+        post: operations["shopReturnReceived"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/merchant/products": {
         parameters: {
             query?: never;
@@ -905,6 +954,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rider/orders/{id}/fail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description S4-02.1: the customer is unreachable, refused or short on cash. */
+        post: operations["riderFailDelivery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rider/orders/{id}/pickup": {
         parameters: {
             query?: never;
@@ -1140,6 +1206,17 @@ export interface components {
         Cancel: {
             reason?: string;
         };
+        CashCase: {
+            readonly id: number;
+            status?: components["schemas"]["OrderStatusEnum"];
+            shop_name: string;
+            /** Format: decimal */
+            total: string;
+            cash_issue?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            cash: components["schemas"]["CashLine"][];
+        };
         /** @description Expose Python-safe model names as the contract's `from` and `to`. */
         CashCorrection: {
             order: number;
@@ -1205,10 +1282,20 @@ export interface components {
             opens?: string | null;
             /** Format: time */
             closes?: string | null;
-            reason?: components["schemas"]["ReasonEnum"] | components["schemas"]["BlankEnum"];
+            reason?: components["schemas"]["CheckInRequestReasonEnum"] | components["schemas"]["BlankEnum"];
             message?: string;
             days?: number;
         };
+        /**
+         * @description * `holiday` - Holiday
+         *     * `personal` - Personal
+         *     * `sick` - Sick
+         *     * `no_stock` - No stock
+         *     * `repairs` - Repairs
+         *     * `other` - Other
+         * @enum {string}
+         */
+        CheckInRequestReasonEnum: "holiday" | "personal" | "sick" | "no_stock" | "repairs" | "other";
         /**
          * @description * `not_allowed` - not_allowed
          *     * `deadline_passed` - deadline_passed
@@ -1237,6 +1324,12 @@ export interface components {
             /** Format: decimal */
             amount_received: string;
         };
+        Correction: {
+            /** Format: decimal */
+            amount: string;
+            from_party: components["schemas"]["FromPartyEnum"];
+            to_party: components["schemas"]["ToPartyEnum"];
+        };
         CurrentOffer: {
             offer: components["schemas"]["Offer"] | null;
         };
@@ -1255,6 +1348,10 @@ export interface components {
             closes: string | null;
             closed: boolean;
         };
+        Decision: {
+            note: string;
+            correction?: components["schemas"]["Correction"];
+        };
         DecisionError: {
             code: components["schemas"]["CodeEnum"];
             detail: string;
@@ -1271,6 +1368,18 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        Fail: {
+            reason: components["schemas"]["FailReasonEnum"];
+            calls: number;
+            waited_minutes: number;
+        };
+        /**
+         * @description * `unreachable` - unreachable
+         *     * `refused` - refused
+         *     * `short` - short
+         * @enum {string}
+         */
+        FailReasonEnum: "unreachable" | "refused" | "short";
         /**
          * @description * `customer` - Customer
          *     * `rider` - Rider
@@ -1280,6 +1389,15 @@ export interface components {
          * @enum {string}
          */
         FromEnum: "customer" | "rider" | "shop" | "platform" | "coordinator";
+        /**
+         * @description * `customer` - Customer
+         *     * `rider` - Rider
+         *     * `shop` - Shop
+         *     * `platform` - Platform
+         *     * `coordinator` - Area coordinator
+         * @enum {string}
+         */
+        FromPartyEnum: "customer" | "rider" | "shop" | "platform" | "coordinator";
         HealthError: {
             status: components["schemas"]["HealthErrorStatusEnum"];
             database: components["schemas"]["HealthErrorDatabaseEnum"];
@@ -1669,16 +1787,6 @@ export interface components {
             /** Format: decimal */
             unit_price: string;
         };
-        /**
-         * @description * `holiday` - Holiday
-         *     * `personal` - Personal
-         *     * `sick` - Sick
-         *     * `no_stock` - No stock
-         *     * `repairs` - Repairs
-         *     * `other` - Other
-         * @enum {string}
-         */
-        ReasonEnum: "holiday" | "personal" | "sick" | "no_stock" | "repairs" | "other";
         Reject: {
             reason: string;
         };
@@ -1850,14 +1958,25 @@ export interface components {
          */
         ToEnum: "customer" | "rider" | "shop" | "platform" | "coordinator";
         /**
+         * @description * `customer` - Customer
+         *     * `rider` - Rider
+         *     * `shop` - Shop
+         *     * `platform` - Platform
+         *     * `coordinator` - Area coordinator
+         * @enum {string}
+         */
+        ToPartyEnum: "customer" | "rider" | "shop" | "platform" | "coordinator";
+        /**
          * @description * `customer_payment` - Customer payment
          *     * `change` - Change
          *     * `shop_payout` - Shop payout
          *     * `delivery_payment` - Delivery payment
+         *     * `refund` - Refund
+         *     * `return_fee` - Return fee
          *     * `correction` - Correction
          * @enum {string}
          */
-        TypeEnum: "customer_payment" | "change" | "shop_payout" | "delivery_payment" | "correction";
+        TypeEnum: "customer_payment" | "change" | "shop_payout" | "delivery_payment" | "refund" | "return_fee" | "correction";
         Verify: {
             mobile: string;
             code: string;
@@ -1971,6 +2090,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Bill"];
+                };
+            };
+        };
+    };
+    adminCashCases: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashCase"][];
+                };
+            };
+        };
+    };
+    adminDecideCashCase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Decision"];
+                "application/x-www-form-urlencoded": components["schemas"]["Decision"];
+                "multipart/form-data": components["schemas"]["Decision"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashCase"];
                 };
             };
         };
@@ -3035,6 +3200,34 @@ export interface operations {
             };
         };
     };
+    shopReturnReceived: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Step"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listMerchantProducts: {
         parameters: {
             query?: never;
@@ -3608,6 +3801,47 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Step"];
                 };
+            };
+            /** @description Refused: {code, detail} */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    riderFailDelivery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Fail"];
+                "application/x-www-form-urlencoded": components["schemas"]["Fail"];
+                "multipart/form-data": components["schemas"]["Fail"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Step"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Refused: {code, detail} */
             409: {

@@ -163,3 +163,43 @@ def pause_area(area: Area, paused: bool, reason: str, *, by) -> Area:
         },
     )
     return area
+
+
+def cash_cases():
+    """Orders with a cash problem the shop reported, oldest first (S4-08.1)."""
+    return (
+        Order.objects.exclude(cash_issue="")
+        .select_related("shop")
+        .prefetch_related("cash_records")
+        .order_by("created_at")
+    )
+
+
+def decide_cash_case(order: Order, note: str, correction: dict | None, *, by) -> Order:
+    """Close a cash problem with a note, and a correcting record if needed."""
+    from django.db import transaction
+
+    from cash.services import correct_cash
+
+    with transaction.atomic():
+        order = Order.objects.select_for_update().get(pk=order.pk)
+        if correction:
+            correct_cash(
+                order=order,
+                amount=correction["amount"],
+                from_party=correction["from_party"],
+                to_party=correction["to_party"],
+                reason=note,
+                created_by=by,
+            )
+        before = order.cash_issue
+        order.cash_issue = ""
+        order.save(update_fields=["cash_issue"])
+        record(
+            who=by,
+            what="order.cash_case_decided",
+            target=order,
+            before={"cash_issue": before},
+            after={"note": note, "correction": bool(correction)},
+        )
+    return order

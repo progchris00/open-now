@@ -1,5 +1,7 @@
 """Admin operations endpoints (S3-18.1, S3-20.1, S4-07.1). Admins only."""
 
+from decimal import Decimal
+
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
@@ -8,12 +10,21 @@ from rest_framework.views import APIView
 
 from accounts.permissions import IsAdmin
 from audit.models import AuditLog
+from cash.models import CashRecord
 from catalog.models import Area
 from catalog.serializers import AreaSerializer
 from orders.customer_serializers import HistorySerializer, OrderItemSerializer
 from orders.models import Order
 
-from .services import dashboard_items, find_orders, pause_area, shops_today, tiles
+from .services import (
+    cash_cases,
+    dashboard_items,
+    decide_cash_case,
+    find_orders,
+    pause_area,
+    shops_today,
+    tiles,
+)
 
 MONEY = {"max_digits": 10, "decimal_places": 2}
 
@@ -212,3 +223,62 @@ class AreaPauseView(APIView):
             by=request.user,
         )
         return Response(AreaSerializer(area).data)
+
+
+class CashCaseSerializer(serializers.ModelSerializer):
+    shop_name = serializers.CharField(source="shop.name")
+    cash = CashLineSerializer(source="cash_records", many=True)
+
+    class Meta:
+        model = Order
+        fields = [
+            "id",
+            "status",
+            "shop_name",
+            "total",
+            "cash_issue",
+            "created_at",
+            "cash",
+        ]
+
+
+class CorrectionSerializer(serializers.Serializer):
+    amount = serializers.DecimalField(**MONEY, min_value=Decimal("0.01"))
+    from_party = serializers.ChoiceField(choices=CashRecord.Party.choices)
+    to_party = serializers.ChoiceField(choices=CashRecord.Party.choices)
+
+
+class DecisionSerializer(serializers.Serializer):
+    note = serializers.CharField(max_length=500)
+    correction = CorrectionSerializer(required=False)
+
+
+class CashCasesView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminCashCases", responses={200: CashCaseSerializer(many=True)}
+    )
+    def get(self, request):
+        return Response(CashCaseSerializer(cash_cases()[:200], many=True).data)
+
+
+class CashCaseDecisionView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminDecideCashCase",
+        request=DecisionSerializer,
+        responses={200: CashCaseSerializer},
+    )
+    def post(self, request, id: int):
+        order = get_object_or_404(Order, pk=id)
+        body = DecisionSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        decide_cash_case(
+            order,
+            body.validated_data["note"],
+            body.validated_data.get("correction"),
+            by=request.user,
+        )
+        return Response(CashCaseSerializer(Order.objects.get(pk=id)).data)

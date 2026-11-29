@@ -38,7 +38,7 @@ ALLOWED: dict[str, frozenset[str]] = {
     # S3-12.1: the shop confirms the rider paid; S3-14.1: the rider delivers.
     # A Ready order no rider took can be cancelled (S3-05.1, orders.cancel).
     Order.Status.READY: frozenset({Order.Status.WITH_RIDER, Order.Status.CANCELLED}),
-    Order.Status.WITH_RIDER: frozenset({Order.Status.DELIVERED}),
+    Order.Status.WITH_RIDER: frozenset({Order.Status.DELIVERED, Order.Status.FAILED}),
 }
 
 # Every status a transition can lead to; repeating one is answered, not refused.
