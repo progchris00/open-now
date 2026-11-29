@@ -131,6 +131,8 @@ class Product(models.Model):
     photo_url = models.URLField(max_length=500, blank=True, default="")
     available = models.BooleanField(default=True)
     archived = models.BooleanField(default=False)
+    # Counts toward the Senior/PWD discount (S2-13); the shop marks it.
+    discount_eligible = models.BooleanField(default=False)
     position = models.PositiveIntegerField(default=0)
 
     class Meta:
