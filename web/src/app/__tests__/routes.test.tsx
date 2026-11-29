@@ -18,6 +18,8 @@ import AdminApprovalsPage from "../admin/approvals/page";
 import AdminBillsPage from "../admin/bills/page";
 import AdminLayout from "../admin/layout";
 import AdminOrdersPage from "../admin/orders/page";
+import AdminPage from "../admin/page";
+import AdminShopsTodayPage from "../admin/shops-today/page";
 import MerchantBillPage from "../merchant/bill/page";
 import MerchantCheckInPage from "../merchant/check-in/page";
 import MerchantHoursPage from "../merchant/hours/page";
@@ -64,7 +66,8 @@ describe("every route renders its loading state", () => {
     ["rider", RiderPage],
     ["rider tasks", RiderTasksPage],
     ["admin approvals", AdminApprovalsPage],
-    ["admin orders", AdminOrdersPage],
+    ["admin dashboard", AdminPage],
+    ["admin shops today", AdminShopsTodayPage],
     ["admin bills", AdminBillsPage],
     ["merchant bill", MerchantBillPage],
   ])("%s", (_name, Page) => {
@@ -80,7 +83,11 @@ describe("every route renders its loading state", () => {
       searchParams: Promise.resolve({ next: "/cart" }),
     })) as ReactElement;
 
-    render(withQuery(<>{shop}{order}{signIn}</>));
+    const adminOrders = (await AdminOrdersPage({
+      searchParams: Promise.resolve({ id: "42" }),
+    })) as ReactElement;
+
+    render(withQuery(<>{shop}{order}{signIn}{adminOrders}</>));
     expect(screen.getAllByRole("status").length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { name: "Sign in" })).toBeTruthy();
   });
