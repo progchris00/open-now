@@ -22,8 +22,6 @@ from uuid import uuid4
 
 import pytest
 
-from .conftest import SAMPLE_SHOP_ID
-
 HOLD_SECONDS = 0.3
 
 
@@ -42,21 +40,21 @@ def committed_order(migrated_database, monkeypatch):
     monkeypatch.setattr(orders.notify, "order_status_changed", lambda *args: None)
 
     from audit.models import AuditLog
-    from orders.models import Order, OrderItem, OrderStatusHistory, Product, ShopMember
+    from catalog.models import Area, Product, Shop, StoreHours
+    from catalog.tests.factories import make_area, make_product, make_shop, make_user
+    from orders.models import Order, OrderItem, OrderStatusHistory
     from orders.services import CartLine, place_order
     from settings_store.cache import invalidate_settings_cache
 
     invalidate_settings_cache()
     users = get_user_model().objects
     customer = users.create_user(username=f"race-customer-{uuid4().hex}")
-    merchants = [
-        users.create_user(username=f"race-merchant-{uuid4().hex}") for _ in range(2)
-    ]
-    for merchant in merchants:
-        ShopMember.objects.create(user=merchant, shop_id=SAMPLE_SHOP_ID)
-    product = Product.objects.create(
-        shop_id=SAMPLE_SHOP_ID, name="Race adobo", price=Decimal("250.00")
-    )
+    area = make_area()
+    owner = make_user("merchant")
+    shop = make_shop(area, owner=owner)
+    # The race is between two taps by the shop's merchant (two devices).
+    merchants = [owner, owner]
+    product = make_product(shop, "Race adobo", "250.00")
     order, _ = place_order(
         customer=customer,
         lines=[CartLine(product_id=product.pk, quantity=1)],
@@ -74,9 +72,11 @@ def committed_order(migrated_database, monkeypatch):
     OrderStatusHistory.objects.filter(order=order).delete()
     OrderItem.objects.filter(order=order).delete()
     Order.objects.filter(pk=order.pk).delete()
-    product.delete()
-    ShopMember.objects.filter(user__in=merchants).delete()
-    for user in [customer, *merchants]:
+    Product.objects.filter(pk=product.pk).delete()
+    StoreHours.objects.filter(shop=shop).delete()
+    Shop.objects.filter(pk=shop.pk).delete()
+    Area.objects.filter(pk=area.pk).delete()
+    for user in [customer, owner]:
         user.delete()
     invalidate_settings_cache()
 

@@ -1,4 +1,4 @@
-"""Shop listing rules (S1-09.1).
+"""Catalog rules: listing shops (S1-09.1) and managing products (S2-04.1).
 
 list_area_shops() returns an area's approved shops, open ones first, each with
 whether it can take an order now and a delivery fee estimate to the area
@@ -11,10 +11,12 @@ from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 
+from django.db import transaction
+
 from pricing.delivery_fee import quote_delivery_fee
 
 from .hours import is_open, todays_hours
-from .models import Area, Shop
+from .models import Area, Product, ProductOption, Shop
 
 
 @dataclass(frozen=True)
@@ -29,6 +31,15 @@ class ListedShop:
 
 def lat_lng(point) -> tuple[float, float]:
     return (point.y, point.x)
+
+
+def orderable_shop(shop: Shop, now: datetime | None = None) -> bool:
+    """Approved, open now and in an area that is not paused."""
+    return (
+        shop.status == Shop.Status.APPROVED
+        and not shop.area.paused
+        and is_open(shop, now)
+    )
 
 
 def listed(shop: Shop, area: Area, now: datetime | None = None) -> ListedShop:
@@ -54,3 +65,50 @@ def list_area_shops(area: Area, now: datetime | None = None) -> list[ListedShop]
     )
     rows = [listed(shop, area, now) for shop in shops]
     return sorted(rows, key=lambda row: (not row.is_open, row.shop.name.lower()))
+
+
+def shop_page(shop: Shop, now: datetime | None = None) -> dict:
+    """The public shop page: the shop card plus its products not archived."""
+    products = shop.products.filter(archived=False).prefetch_related("options")
+    return {"listed": listed(shop, shop.area, now), "products": list(products)}
+
+
+def merchant_shop(user) -> Shop | None:
+    """The shop a merchant runs. Phase 1 has one shop per merchant."""
+    return Shop.objects.filter(owner=user).select_related("area", "category").first()
+
+
+def product_was_ordered(product: Product) -> bool:
+    from orders.models import OrderItem
+
+    return OrderItem.objects.filter(product=product).exists()
+
+
+@transaction.atomic
+def save_product(
+    shop: Shop,
+    values: dict,
+    options: list[dict] | None,
+    product: Product | None = None,
+) -> Product:
+    """Create or update a product; a given options list replaces the old one."""
+    if product is None:
+        product = Product(shop=shop)
+    for field, value in values.items():
+        setattr(product, field, value)
+    product.save()
+    if options is not None:
+        product.options.all().delete()
+        ProductOption.objects.bulk_create(
+            ProductOption(product=product, **option) for option in options
+        )
+    return product
+
+
+def delete_product(product: Product, was_ordered=product_was_ordered) -> None:
+    """Remove a product, or archive it if any order already has it."""
+    if was_ordered(product):
+        product.archived = True
+        product.save(update_fields=["archived"])
+    else:
+        product.delete()

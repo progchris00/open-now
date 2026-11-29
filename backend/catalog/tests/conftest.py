@@ -8,11 +8,18 @@ from __future__ import annotations
 
 import os
 import sys
-from datetime import time
 from pathlib import Path
-from uuid import uuid4
 
 import pytest
+
+from .factories import (  # noqa: F401  (re-exported for the tests)
+    ALL_DAY,
+    food_category,
+    make_area,
+    make_product,
+    make_shop,
+    make_user,
+)
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 
@@ -81,68 +88,12 @@ def api():
     return client
 
 
-def make_user(role: str):
-    from django.contrib.auth import get_user_model
-
-    from accounts.models import Account
-
-    user = get_user_model().objects.create_user(username=f"cat-{uuid4().hex}")
-    Account.objects.create(user=user, role=role, mobile="+639" + str(uuid4().int)[:9])
-    return user
-
-
 @pytest.fixture
 def area(set_settings):
     """A fresh pilot area, so tests never see each other's shops."""
-    from django.contrib.gis.geos import Point
-
-    from catalog.models import Area
-
-    return Area.objects.create(
-        name=f"Test town {uuid4().hex[:6]}",
-        province="Antique",
-        center=Point(121.9431, 10.7447, srid=4326),
-    )
+    return make_area()
 
 
 @pytest.fixture
 def food(set_settings):
-    from catalog.models import Category
-
-    category, _ = Category.objects.get_or_create(
-        slug="food", defaults={"name": "Food", "kind": Category.Kind.DELIVERY}
-    )
-    return category
-
-
-ALL_DAY = (time(0, 0), time(23, 59, 59))
-
-
-def make_shop(area, category, *, name=None, hours=ALL_DAY, status="approved", **extra):
-    """An approved shop 1 km east of the area center, open `hours` every day."""
-    from django.contrib.gis.geos import Point
-
-    from catalog.models import Shop, StoreHours
-
-    owner = make_user("merchant")
-    center = area.center
-    shop = Shop.objects.create(
-        owner=owner,
-        name=name or f"Shop {uuid4().hex[:6]}",
-        category=category,
-        area=area,
-        barangay="Poblacion",
-        street="Rizal St.",
-        landmark="Near the plaza",
-        location=Point(center.x + 0.00915, center.y, srid=4326),
-        status=status,
-        **extra,
-    )
-    for day in range(7):
-        if hours is None:
-            StoreHours.objects.create(shop=shop, day=day, closed=True)
-        else:
-            StoreHours.objects.create(
-                shop=shop, day=day, opens=hours[0], closes=hours[1]
-            )
-    return shop
+    return food_category()

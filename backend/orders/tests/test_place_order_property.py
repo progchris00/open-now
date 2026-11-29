@@ -155,7 +155,8 @@ def test_stored_order_satisfies_the_money_equations(
 ) -> None:
     from django.db import transaction
 
-    from orders.models import Order, Product
+    from catalog.tests.factories import make_product, make_shop
+    from orders.models import Order
     from orders.services import CartLine, place_order
     from settings_store.cache import invalidate_settings_cache
     from settings_store.models import Setting
@@ -168,8 +169,9 @@ def test_stored_order_satisfies_the_money_equations(
             Setting.objects.filter(key=key).update(value=value)
         invalidate_settings_cache()
 
+        shop = make_shop()
         products = [
-            Product.objects.create(shop_id=1, name=f"Item {index}", price=price)
+            make_product(shop, f"Item {index}", price)
             for index, price in enumerate(prices)
         ]
         cart = [
