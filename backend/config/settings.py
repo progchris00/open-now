@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "accounts.apps.AccountsConfig",
     "catalog.apps.CatalogConfig",
     "shops.apps.ShopsConfig",
+    "riders.apps.RidersConfig",
 ]
 
 MIDDLEWARE = [
