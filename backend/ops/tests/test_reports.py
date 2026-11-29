@@ -53,7 +53,11 @@ def order_with_history(shop, steps: list[tuple[str, int]], status: str, *, cash=
         )
     for kind in cash:
         CashRecord.objects.create(
-            order=order, type=kind, amount=Decimal("105.00"), from_party="rider", to_party="shop"
+            order=order,
+            type=kind,
+            amount=Decimal("105.00"),
+            from_party="rider",
+            to_party="shop",
         )
     return order
 
@@ -73,15 +77,27 @@ def report(api, area, **params):
 def test_the_four_measures(api, area, shop) -> None:
     order_with_history(
         shop,
-        [("new", 0), ("accepted", 2), ("preparing", 3), ("ready", 12), ("with_rider", 15),
-         ("delivered", 32)],
+        [
+            ("new", 0),
+            ("accepted", 2),
+            ("preparing", 3),
+            ("ready", 12),
+            ("with_rider", 15),
+            ("delivered", 32),
+        ],
         "delivered",
         cash=("shop_payout", "customer_payment"),
     )
     order_with_history(
         shop,
-        [("new", 0), ("accepted", 8), ("preparing", 9), ("ready", 20), ("with_rider", 21),
-         ("failed", 40)],
+        [
+            ("new", 0),
+            ("accepted", 8),
+            ("preparing", 9),
+            ("ready", 20),
+            ("with_rider", 21),
+            ("failed", 40),
+        ],
         "failed",
     )
     order_with_history(shop, [("new", 0)], "new")
@@ -123,6 +139,9 @@ def test_dates_are_required_in_order(api, area, shop) -> None:
 
 
 def test_admins_only(api, set_settings) -> None:
-    assert api(make_user("merchant")).get(
-        f"/api/admin/reports?start={date(2026, 11, 1)}&end={date(2026, 11, 30)}"
-    ).status_code == 403
+    assert (
+        api(make_user("merchant"))
+        .get(f"/api/admin/reports?start={date(2026, 11, 1)}&end={date(2026, 11, 30)}")
+        .status_code
+        == 403
+    )

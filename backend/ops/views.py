@@ -16,6 +16,7 @@ from catalog.serializers import AreaSerializer
 from orders.customer_serializers import HistorySerializer, OrderItemSerializer
 from orders.models import Order
 
+from .reports import pilot_report
 from .services import (
     cash_cases,
     dashboard_items,
@@ -282,3 +283,58 @@ class CashCaseDecisionView(APIView):
             by=request.user,
         )
         return Response(CashCaseSerializer(Order.objects.get(pk=id)).data)
+
+
+class ReportQuerySerializer(serializers.Serializer):
+    start = serializers.DateField()
+    end = serializers.DateField()
+    area = serializers.IntegerField(required=False, min_value=1)
+
+    def validate(self, data):
+        if data["end"] < data["start"]:
+            raise serializers.ValidationError("The end comes before the start.")
+        return data
+
+
+class AverageSerializer(serializers.Serializer):
+    average_minutes = serializers.FloatField(allow_null=True)
+
+
+class AcceptanceSerializer(AverageSerializer):
+    share_in_time = serializers.FloatField(allow_null=True)
+
+
+class DeliverySerializer(AverageSerializer):
+    failed = serializers.IntegerField()
+
+
+class CashReportSerializer(serializers.Serializer):
+    delivered_with_matching_cash = serializers.IntegerField()
+    open_cash_problems = serializers.IntegerField()
+
+
+class ReportSerializer(serializers.Serializer):
+    start = serializers.DateField()
+    end = serializers.DateField()
+    orders = serializers.IntegerField()
+    by_status = serializers.DictField(child=serializers.IntegerField())
+    acceptance = AcceptanceSerializer()
+    preparation = AverageSerializer()
+    delivery = DeliverySerializer()
+    cash = CashReportSerializer()
+
+
+class ReportView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminReport",
+        parameters=[ReportQuerySerializer],
+        responses={200: ReportSerializer},
+    )
+    def get(self, request):
+        query = ReportQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        data = query.validated_data
+        report = pilot_report(data["start"], data["end"], data.get("area"))
+        return Response(ReportSerializer(report).data)

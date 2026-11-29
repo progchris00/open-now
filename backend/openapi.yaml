@@ -337,6 +337,39 @@ paths:
           description: User is not an administrator
         '404':
           description: Order does not exist
+  /api/admin/reports:
+    get:
+      operationId: adminReport
+      parameters:
+      - in: query
+        name: area
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+          description: ''
   /api/admin/riders:
     get:
       operationId: adminListRiders
@@ -1851,6 +1884,22 @@ paths:
           description: No such shop
 components:
   schemas:
+    Acceptance:
+      type: object
+      properties:
+        average_minutes:
+          type:
+          - number
+          - 'null'
+          format: double
+        share_in_time:
+          type:
+          - number
+          - 'null'
+          format: double
+      required:
+      - average_minutes
+      - share_in_time
     Account:
       type: object
       properties:
@@ -2080,6 +2129,16 @@ components:
       - when
       - who
       - who_label
+    Average:
+      type: object
+      properties:
+        average_minutes:
+          type:
+          - number
+          - 'null'
+          format: double
+      required:
+      - average_minutes
     Bill:
       type: object
       properties:
@@ -2287,6 +2346,16 @@ components:
       - reason
       - to
       - type
+    CashReport:
+      type: object
+      properties:
+        delivered_with_matching_cash:
+          type: integer
+        open_cash_problems:
+          type: integer
+      required:
+      - delivered_with_matching_cash
+      - open_cash_problems
     Category:
       type: object
       properties:
@@ -2549,6 +2618,19 @@ components:
       required:
       - code
       - detail
+    Delivery:
+      type: object
+      properties:
+        average_minutes:
+          type:
+          - number
+          - 'null'
+          format: double
+        failed:
+          type: integer
+      required:
+      - average_minutes
+      - failed
     DispatchRow:
       type: object
       properties:
@@ -3638,6 +3720,38 @@ components:
           maxLength: 500
       required:
       - reason
+    Report:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        orders:
+          type: integer
+        by_status:
+          type: object
+          additionalProperties:
+            type: integer
+        acceptance:
+          $ref: '#/components/schemas/Acceptance'
+        preparation:
+          $ref: '#/components/schemas/Average'
+        delivery:
+          $ref: '#/components/schemas/Delivery'
+        cash:
+          $ref: '#/components/schemas/CashReport'
+      required:
+      - acceptance
+      - by_status
+      - cash
+      - delivery
+      - end
+      - orders
+      - preparation
+      - start
     Rider:
       type: object
       description: The rider's own record. The photos themselves are never returned.
