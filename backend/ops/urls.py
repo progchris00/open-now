@@ -20,4 +20,5 @@ urlpatterns = [
         views.CashCaseDecisionView.as_view(),
         name="admin-cash-case",
     ),
+    path("admin/reports", views.ReportView.as_view(), name="admin-reports"),
 ]
