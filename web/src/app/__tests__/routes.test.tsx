@@ -15,8 +15,10 @@ import HomePage from "../(customer)/page";
 import ShopPage from "../(customer)/shops/[id]/page";
 import SignInPage from "../(customer)/sign-in/page";
 import AdminApprovalsPage from "../admin/approvals/page";
+import AdminBillsPage from "../admin/bills/page";
 import AdminLayout from "../admin/layout";
 import AdminOrdersPage from "../admin/orders/page";
+import MerchantBillPage from "../merchant/bill/page";
 import MerchantCheckInPage from "../merchant/check-in/page";
 import MerchantHoursPage from "../merchant/hours/page";
 import MerchantLayout from "../merchant/layout";
@@ -63,6 +65,8 @@ describe("every route renders its loading state", () => {
     ["rider tasks", RiderTasksPage],
     ["admin approvals", AdminApprovalsPage],
     ["admin orders", AdminOrdersPage],
+    ["admin bills", AdminBillsPage],
+    ["merchant bill", MerchantBillPage],
   ])("%s", (_name, Page) => {
     render(withQuery(<Page />));
 
