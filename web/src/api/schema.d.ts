@@ -725,7 +725,7 @@ export interface components {
         OrderStatusEnum: "new" | "accepted" | "preparing" | "ready" | "with_rider" | "delivered" | "rejected" | "cancelled" | "failed" | "not_collected";
         OrderItem: {
             name: string;
-            options?: unknown;
+            readonly options?: string[];
             note?: string;
             /** Format: decimal */
             unit_price: string;

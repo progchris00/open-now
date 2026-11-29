@@ -1564,7 +1564,11 @@ components:
         name:
           type: string
           maxLength: 200
-        options: {}
+        options:
+          type: array
+          items:
+            type: string
+          readOnly: true
         note:
           type: string
           maxLength: 200
