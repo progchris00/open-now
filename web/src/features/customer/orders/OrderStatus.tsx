@@ -22,6 +22,7 @@ import { cn } from "@/lib/cn";
 import { formatPeso } from "@/lib/money";
 
 import { ChangeBanner } from "./ChangeBanner";
+import { DeliveredRecord, PayAtDoor } from "./PayAtDoor";
 import { isStopped, STEPS, statusLabel } from "./status";
 
 function CancelOrder({ orderId }: { orderId: number }) {
@@ -84,6 +85,8 @@ export function OrderStatus({ orderId }: { orderId: number }) {
   const reason = [...data.history].reverse().find((row) => row.reason)?.reason;
   const awaitingConfirm = Boolean(data.unusual && !data.confirmed_at && status === "new");
 
+  if (status === "delivered") return <DeliveredRecord order={data} />;
+
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem] xl:items-start">
       <div className="grid gap-4">
@@ -133,15 +136,15 @@ export function OrderStatus({ orderId }: { orderId: number }) {
             </>
           )}
           {data.can_cancel && <CancelOrder orderId={data.id} />}
-          {(status === "delivered" || status === "failed") && (
-            <ReportProblem orderId={data.id} />
-          )}
+          {status === "failed" && <ReportProblem orderId={data.id} />}
           {data.needs_shop_call && status === "new" && (
             <p className="rounded-control bg-warning-soft p-3 text-warning">
               The shop will call you to confirm this order before accepting it.
             </p>
           )}
         </Card>
+
+        {status === "with_rider" && <PayAtDoor order={data} />}
 
         <Card className="grid gap-3">
           <h2 className="font-bold">Cash to prepare</h2>
