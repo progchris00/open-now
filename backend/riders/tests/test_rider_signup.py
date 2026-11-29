@@ -109,10 +109,14 @@ def test_photos_are_private_and_checked(api, rider) -> None:
 
     bad = BytesIO(b"%PDF not a photo")
     bad.name = "x.pdf"
-    refused = api(rider).post("/api/rider/photos/license", {"photo": bad}, format="multipart")
+    refused = api(rider).post(
+        "/api/rider/photos/license", {"photo": bad}, format="multipart"
+    )
     assert refused.status_code == 400
 
-    ok = api(rider).post("/api/rider/photos/license", {"photo": upload()}, format="multipart")
+    ok = api(rider).post(
+        "/api/rider/photos/license", {"photo": upload()}, format="multipart"
+    )
     assert ok.json()["has_license"] is True
     profile = Rider.objects.get(user=rider)
     assert profile.license_photo.storage.location == str(settings.PRIVATE_MEDIA_ROOT)
@@ -173,7 +177,9 @@ def test_admin_pauses_a_rider(api, ready_rider, sent_sms) -> None:
 
 
 def test_waiting_rider_cannot_go_online(api, rider) -> None:
-    response = api(rider).post("/api/rider/online", {"cash_on_hand": "1000.00"}, format="json")
+    response = api(rider).post(
+        "/api/rider/online", {"cash_on_hand": "1000.00"}, format="json"
+    )
 
     assert response.status_code == 409
 
