@@ -70,9 +70,8 @@ def admin_and_clients(rollback):
 
 @pytest.fixture
 def order(admin_and_clients):
-    from orders.models import Order
-
     from catalog.tests.factories import make_shop
+    from orders.models import Order
 
     admin, _, _ = admin_and_clients
     return Order.objects.create(

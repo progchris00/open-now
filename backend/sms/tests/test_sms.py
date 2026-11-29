@@ -59,9 +59,8 @@ def rollback(migrated_database):
 def order(rollback):
     from django.contrib.auth import get_user_model
 
-    from orders.models import Order
-
     from catalog.tests.factories import make_shop
+    from orders.models import Order
 
     customer = get_user_model().objects.create_user(username=f"sms-{uuid4().hex}")
     return Order.objects.create(
