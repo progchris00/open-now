@@ -123,10 +123,13 @@ def test_shops_today(api, admin, area, food) -> None:
     )
 
     rows = {
-        r["id"]: r for r in api(admin).get(f"/api/admin/shops-today?area={area.pk}").json()
+        r["id"]: r
+        for r in api(admin).get(f"/api/admin/shops-today?area={area.pk}").json()
     }
 
-    assert rows[open_shop.pk]["answer"] is None and rows[open_shop.pk]["is_open"] is True
+    assert (
+        rows[open_shop.pk]["answer"] is None and rows[open_shop.pk]["is_open"] is True
+    )
     assert rows[closed.pk]["answer"] == "closed" and rows[closed.pk]["reason"] == "sick"
 
 
@@ -147,14 +150,18 @@ def test_area_pause_stops_ordering_and_is_audited(api, admin, area, food) -> Non
     assert AuditLog.objects.filter(what="area.paused", target_id=str(area.pk)).exists()
 
     resumed = api(admin).post(
-        f"/api/admin/areas/{area.pk}/pause", {"paused": False, "reason": ""}, format="json"
+        f"/api/admin/areas/{area.pk}/pause",
+        {"paused": False, "reason": ""},
+        format="json",
     )
     assert resumed.json()["paused"] is False
 
 
 def test_pause_needs_a_reason(api, admin, area) -> None:
     response = api(admin).post(
-        f"/api/admin/areas/{area.pk}/pause", {"paused": True, "reason": ""}, format="json"
+        f"/api/admin/areas/{area.pk}/pause",
+        {"paused": True, "reason": ""},
+        format="json",
     )
     assert response.status_code == 400
 

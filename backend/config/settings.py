@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "shops.apps.ShopsConfig",
     "riders.apps.RidersConfig",
     "billing.apps.BillingConfig",
+    "ops.apps.OpsConfig",
 ]
 
 MIDDLEWARE = [
