@@ -59,3 +59,45 @@ class Rider(models.Model):
 
     def __str__(self) -> str:
         return f"Rider {self.user}"
+
+
+class Offer(models.Model):
+    """One order offered to one rider (S3-09.1). Only one offer per order is
+    pending at a time; accepting it assigns the rider under the order's lock.
+    """
+
+    class Result(models.TextChoices):
+        PENDING = "pending", "Waiting for the rider"
+        ACCEPTED = "accepted", "Accepted"
+        DECLINED = "declined", "Declined"
+        EXPIRED = "expired", "No answer in time"
+        WITHDRAWN = "withdrawn", "Withdrawn (assigned by an admin)"
+
+    order = models.ForeignKey(
+        "orders.Order", on_delete=models.PROTECT, related_name="offers"
+    )
+    rider = models.ForeignKey(Rider, on_delete=models.PROTECT, related_name="offers")
+    sent_at = models.DateTimeField()
+    expires_at = models.DateTimeField()
+    answered_at = models.DateTimeField(null=True, blank=True)
+    result = models.CharField(
+        max_length=10, choices=Result.choices, default=Result.PENDING
+    )
+
+    class Meta:
+        ordering = ["sent_at", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["order"],
+                condition=Q(result="pending"),
+                name="riders_one_pending_offer_per_order",
+            ),
+            models.UniqueConstraint(
+                fields=["order"],
+                condition=Q(result="accepted"),
+                name="riders_one_accepted_offer_per_order",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"Offer of order {self.order_id} to {self.rider}: {self.result}"
