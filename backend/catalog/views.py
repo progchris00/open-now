@@ -16,12 +16,15 @@ from rest_framework.views import APIView
 from accounts.permissions import IsMerchant
 
 from .models import Area, Category, Product, Shop
+from .search import search
 from .serializers import (
     AreaQuerySerializer,
     AreaSerializer,
     AreaShopsSerializer,
     CategorySerializer,
     ProductSerializer,
+    SearchQuerySerializer,
+    SearchResultsSerializer,
     ShopDetailSerializer,
 )
 from .services import (
@@ -158,3 +161,24 @@ class MerchantProductDetailView(APIView):
     def delete(self, request, id: int):
         delete_product(self.product(request, id))
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class SearchView(APIView):
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        operation_id="search",
+        parameters=[SearchQuerySerializer],
+        responses={
+            200: SearchResultsSerializer,
+            400: OpenApiResponse(description="No area given"),
+            404: OpenApiResponse(description="No such area"),
+        },
+    )
+    def get(self, request):
+        query = SearchQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        data = query.validated_data
+        area = get_object_or_404(Area, pk=data["area"], active=True)
+        results = search(area, q=data["q"], category=data["category"])
+        return Response(SearchResultsSerializer(results).data)

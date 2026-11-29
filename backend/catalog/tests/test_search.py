@@ -101,3 +101,14 @@ def test_nothing_private(api, town) -> None:
 
 def test_needs_an_area(api, set_settings) -> None:
     assert api().get("/api/search?q=pancit").status_code == 400
+
+
+@pytest.mark.django_db
+def test_search_is_in_the_contract() -> None:
+    import schemathesis
+    from django.core.wsgi import get_wsgi_application
+
+    schema = schemathesis.openapi.from_wsgi(
+        "/api/schema/?format=json", get_wsgi_application()
+    )
+    assert schema["/api/search"]["GET"] is not None
