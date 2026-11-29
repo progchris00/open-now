@@ -13,7 +13,7 @@ import { errorMessage } from "@/api/client";
 import { type Task, useRiderTask, useTaskStep } from "@/api/rider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Field, Input } from "@/components/ui/field";
+import { Field, Input, Select } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { formatPeso } from "@/lib/money";
 
@@ -60,6 +60,88 @@ function AtShop({ order }: { order: Task }) {
           {errorMessage(step.error, "The payment could not be recorded.")}
         </p>
       )}
+    </Card>
+  );
+}
+
+const PROBLEMS = [
+  ["unreachable", "Customer did not answer"],
+  ["refused", "Customer refused the order"],
+  ["short", "Customer is short on cash"],
+] as const;
+
+/** R7a: the customer is unreachable, refused or short on cash. */
+function ProblemForm({ order }: { order: Task }) {
+  const step = useTaskStep();
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState<(typeof PROBLEMS)[number][0]>("unreachable");
+  const [calls, setCalls] = useState("0");
+  const [waited, setWaited] = useState("0");
+  if (!open) {
+    return (
+      <Button variant="ghost" onClick={() => setOpen(true)}>
+        Something went wrong
+      </Button>
+    );
+  }
+  return (
+    <form
+      className="grid gap-2 rounded-control border border-line p-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        step.mutate({
+          id: order.id,
+          step: "fail",
+          reason,
+          calls: Number(calls) || 0,
+          waited: Number(waited) || 0,
+        });
+      }}
+    >
+      <Field label="What happened">
+        <Select
+          value={reason}
+          onChange={(event) => setReason(event.target.value as typeof reason)}
+        >
+          {PROBLEMS.map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <div className="grid grid-cols-2 gap-2">
+        <Field label="Calls made">
+          <Input type="number" min={0} value={calls} onChange={(e) => setCalls(e.target.value)} />
+        </Field>
+        <Field label="Minutes waited">
+          <Input type="number" min={0} value={waited} onChange={(e) => setWaited(e.target.value)} />
+        </Field>
+      </div>
+      {step.isError && (
+        <p role="alert" className="text-danger">
+          {errorMessage(step.error, "That did not work.")}
+        </p>
+      )}
+      <Button type="submit" variant="danger" disabled={step.isPending}>
+        Bring the order back
+      </Button>
+    </form>
+  );
+}
+
+/** R7b: bring a failed order back to the shop. */
+function ReturnCard({ order }: { order: Task }) {
+  return (
+    <Card className="grid gap-3">
+      <h1 className="text-2xl font-bold">Return to the shop</h1>
+      <p className="font-bold">
+        {order.shop_name} · {order.shop_street}, {order.shop_barangay}
+      </p>
+      <p className="rounded-control bg-canvas p-3">
+        Give the items back. The shop refunds you {formatPeso(order.pickup_amount)} plus the
+        return fee, then this delivery closes.
+      </p>
     </Card>
   );
 }
@@ -127,6 +209,7 @@ function AtDoor({ order }: { order: Task }) {
           )}
         </div>
       )}
+      {!collected && <ProblemForm order={order} />}
       {step.isError && (
         <p role="alert" className="text-danger">
           {errorMessage(step.error, "That did not work. Try again.")}
@@ -147,7 +230,13 @@ export function RiderTask() {
 
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
-      {order.status === "ready" ? <AtShop order={order} /> : <AtDoor order={order} />}
+      {order.status === "ready" ? (
+        <AtShop order={order} />
+      ) : order.status === "failed" ? (
+        <ReturnCard order={order} />
+      ) : (
+        <AtDoor order={order} />
+      )}
       <Card className="grid gap-2">
         <h2 className="font-bold">Checklist</h2>
         <ol className="grid gap-1 text-sm">

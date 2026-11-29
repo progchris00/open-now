@@ -208,3 +208,21 @@ describe("Ready orders (S3-12.2 pickup)", () => {
     expect(within(card).queryByRole("button", { name: "Cash received" })).toBeNull();
   });
 });
+
+describe("Order came back (M7)", () => {
+  it("confirms the items came back", async () => {
+    server.use(
+      http.get(`${API}/api/merchant/orders`, () =>
+        HttpResponse.json([order(9, "failed", { rider_paid: true, cash_issue: "" })]),
+      ),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<OrdersBoard />);
+
+    const card = (await screen.findByText("Order #9")).closest("article")!;
+    expect(within(card).getByText(/Delivery failed/)).toBeTruthy();
+    await user.click(within(card).getByRole("button", { name: "Items received back" }));
+
+    await vi.waitFor(() => expect(actions).toContain("9:return-received"));
+  });
+});
