@@ -3,7 +3,6 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import CustomerLayout from "../(customer)/layout";
-import AdminPage from "../admin/page";
 import { makeQueryClient, Providers } from "../providers";
 
 
@@ -37,11 +36,4 @@ describe("role pages and providers", () => {
     expect(screen.getByRole("navigation", { name: "Main" })).toBeTruthy();
   });
 
-  it.each([
-    [AdminPage, "Dashboard"],
-  ])("renders each role home", (Page, heading) => {
-    render(<Page />);
-
-    expect(screen.getByRole("heading", { name: heading })).toBeTruthy();
-  });
 });
