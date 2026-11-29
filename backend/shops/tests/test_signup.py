@@ -122,14 +122,16 @@ def test_id_photo_stored_private(api, customer, area, food) -> None:
 
     from catalog.models import Shop
 
-    shop_id = api(customer).post(SHOP_URL, shop_body(area, food), format="json").json()["id"]
+    shop_id = (
+        api(customer).post(SHOP_URL, shop_body(area, food), format="json").json()["id"]
+    )
     response = api(customer).post(PHOTO_URL, upload(JPEG), format="multipart")
 
     assert response.status_code == 200, response.content
     assert response.json()["has_id_photo"] is True
     shop = Shop.objects.get(pk=shop_id)
     assert shop.id_photo.storage.location == str(settings.PRIVATE_MEDIA_ROOT)
-    assert "id_photo" not in response.content.decode()
+    assert "shop-ids" not in response.content.decode()
     shop.id_photo.delete(save=False)
 
 
@@ -142,7 +144,9 @@ def test_id_photo_must_be_an_image(api, customer, area, food) -> None:
     assert response.status_code == 400
 
 
-def test_id_photo_size_limit_from_settings(api, customer, area, food, set_settings) -> None:
+def test_id_photo_size_limit_from_settings(
+    api, customer, area, food, set_settings
+) -> None:
     set_settings(id_photo_max_mb=1)
     api(customer).post(SHOP_URL, shop_body(area, food), format="json")
 
@@ -151,10 +155,19 @@ def test_id_photo_size_limit_from_settings(api, customer, area, food, set_settin
     assert response.status_code == 400
 
 
-def test_id_photo_needs_a_shop_first(api, customer) -> None:
-    response = api(customer).post(PHOTO_URL, upload(JPEG), format="multipart")
+def test_id_photo_needs_a_shop_first(api, set_settings) -> None:
+    response = api(make_user("merchant")).post(
+        PHOTO_URL, upload(JPEG), format="multipart"
+    )
 
     assert response.status_code == 404
+
+
+def test_customer_without_shop_cannot_upload(api, customer) -> None:
+    assert (
+        api(customer).post(PHOTO_URL, upload(JPEG), format="multipart").status_code
+        == 403
+    )
 
 
 def test_id_photo_required_for_approval(set_settings, area, food, sent_sms) -> None:
@@ -183,7 +196,9 @@ def test_approval_sends_sms(set_settings, area, food, sent_sms) -> None:
     assert shop.status == "approved"
     assert sent_sms[0]["to"] == shop.owner.account.mobile
     assert "approved" in sent_sms[0]["message"]
-    assert AuditLog.objects.filter(what="shop.approved", target_id=str(shop.pk)).exists()
+    assert AuditLog.objects.filter(
+        what="shop.approved", target_id=str(shop.pk)
+    ).exists()
     shop.id_photo.delete(save=False)
 
 

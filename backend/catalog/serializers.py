@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Area, Category, Shop
+from .models import Area, Category
 
 MONEY = {"max_digits": 10, "decimal_places": 2}
 
@@ -93,25 +93,3 @@ class ShopDetailSerializer(serializers.Serializer):
         source="listed.delivery_fee_estimate", **MONEY
     )
     products = ProductSerializer(many=True)
-
-
-class MerchantShopSerializer(serializers.ModelSerializer):
-    """The merchant's own shop."""
-
-    category = serializers.CharField(source="category.slug")
-    area = serializers.IntegerField(source="area_id")
-
-    class Meta:
-        model = Shop
-        fields = [
-            "id",
-            "name",
-            "category",
-            "area",
-            "barangay",
-            "street",
-            "landmark",
-            "description",
-            "status",
-            "uses_own_rider",
-        ]

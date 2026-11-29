@@ -15,8 +15,14 @@ from __future__ import annotations
 
 from django.conf import settings
 from django.contrib.gis.db.models import PointField
+from django.core.files.storage import storages
 from django.db import models
 from django.db.models import Q
+
+
+def private_storage():
+    """Private files (ID photos): never served by a public URL."""
+    return storages["private"]
 
 
 class Area(models.Model):
@@ -77,6 +83,10 @@ class Shop(models.Model):
         max_length=10, choices=Status.choices, default=Status.PENDING
     )
     uses_own_rider = models.BooleanField(default=False)
+    # The owner's valid ID (S2-03.1). Private; only admins may open it.
+    id_photo = models.FileField(
+        storage=private_storage, upload_to="shop-ids/%Y/%m/", blank=True
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

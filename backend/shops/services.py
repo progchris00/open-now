@@ -1,0 +1,152 @@
+"""A merchant's own shop: sign-up, the valid-ID photo and approval (S2-03.1).
+
+sign_up() turns a signed-in customer into a merchant with a shop waiting for
+approval. save_id_photo() keeps the ID in private storage after checking it
+is a real image within id_photo_max_mb. approve_shop() (used by the admin
+approvals, S3-19) needs the ID photo, audits the decision and texts the
+merchant.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from django.contrib.gis.geos import Point
+from django.core.files.uploadedfile import UploadedFile
+from django.db import transaction
+
+from accounts.models import Account
+from audit.log import record
+from catalog.models import Area, Category, Shop
+from settings_store.cache import get_setting
+
+SHOP_APPROVED_TEMPLATE = "shop_approved"
+
+# Leading bytes of the image types a phone camera produces.
+IMAGE_SIGNATURES = {
+    b"\xff\xd8\xff": ".jpg",
+    b"\x89PNG\r\n\x1a\n": ".png",
+}
+
+
+class SignUpError(Exception):
+    """code: already_has_shop | invalid_photo | photo_too_large"""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+class ApprovalError(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class ShopDetails:
+    name: str
+    category: Category
+    area: Area
+    barangay: str
+    street: str
+    landmark: str
+    latitude: float
+    longitude: float
+
+
+def queue_sms(*, to: str, message: str, event_key: str, template: str) -> None:
+    from sms.tasks import send_sms
+
+    transaction.on_commit(
+        lambda: send_sms.delay(
+            event_key=event_key, to=to, template=template, message=message
+        ),
+        robust=True,
+    )
+
+
+@transaction.atomic
+def sign_up(account: Account, details: ShopDetails) -> Shop:
+    if Shop.objects.filter(owner=account.user).exists():
+        raise SignUpError("already_has_shop", "You already have a shop.")
+
+    shop = Shop.objects.create(
+        owner=account.user,
+        name=details.name,
+        category=details.category,
+        area=details.area,
+        barangay=details.barangay,
+        street=details.street,
+        landmark=details.landmark,
+        location=Point(details.longitude, details.latitude, srid=4326),
+        status=Shop.Status.PENDING,
+    )
+    if account.role != Account.Role.MERCHANT:
+        before = account.role
+        account.role = Account.Role.MERCHANT
+        account.save(update_fields=["role"])
+        record(
+            who=account.user,
+            what="account.role_changed",
+            target=account,
+            before={"role": before},
+            after={"role": account.role},
+        )
+    record(
+        who=account.user,
+        what="shop.signed_up",
+        target=shop,
+        after={"name": shop.name, "area": shop.area_id, "status": shop.status},
+    )
+    return shop
+
+
+def image_extension(head: bytes) -> str | None:
+    for signature, extension in IMAGE_SIGNATURES.items():
+        if head.startswith(signature):
+            return extension
+    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return ".webp"
+    return None
+
+
+def save_id_photo(shop: Shop, photo: UploadedFile) -> Shop:
+    limit = int(get_setting("id_photo_max_mb")) * 1024 * 1024
+    if photo.size > limit:
+        raise SignUpError("photo_too_large", "The photo is too large.")
+    extension = image_extension(photo.read(12))
+    photo.seek(0)
+    if extension is None:
+        raise SignUpError("invalid_photo", "Upload a photo (JPEG, PNG or WebP).")
+
+    old = shop.id_photo.name if shop.id_photo else None
+    shop.id_photo.save(f"shop-{shop.pk}{extension}", photo, save=True)
+    if old:
+        shop.id_photo.storage.delete(old)
+    record(who=shop.owner, what="shop.id_photo_added", target=shop)
+    return shop
+
+
+@transaction.atomic
+def approve_shop(shop: Shop, *, by) -> Shop:
+    if not shop.id_photo:
+        raise ApprovalError("A shop needs its valid-ID photo before approval.")
+    before = shop.status
+    shop.status = Shop.Status.APPROVED
+    shop.save(update_fields=["status"])
+    record(
+        who=by,
+        what="shop.approved",
+        target=shop,
+        before={"status": before},
+        after={"status": shop.status},
+    )
+    queue_sms(
+        to=shop.owner.account.mobile,
+        message=(
+            f"Openow: {shop.name} is approved. Add your products and answer the "
+            "daily check-in to start taking orders."
+        ),
+        event_key=f"shop_approved:{shop.pk}",
+        template=SHOP_APPROVED_TEMPLATE,
+    )
+    return shop
