@@ -39,6 +39,16 @@ urlpatterns = [
         name="rider-delivered",
     ),
     path(
+        "rider/orders/<int:id>/fail",
+        delivery_views.FailView.as_view(),
+        name="rider-fail",
+    ),
+    path(
+        "merchant/orders/<int:id>/return-received",
+        delivery_views.ReturnReceivedView.as_view(),
+        name="merchant-order-return",
+    ),
+    path(
         "merchant/orders/<int:id>/received",
         delivery_views.ReceivedView.as_view(),
         name="merchant-order-received",

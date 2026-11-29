@@ -17,6 +17,7 @@ from decimal import Decimal
 
 from django.db import transaction
 from django.db.models import F
+from django.utils import timezone
 
 from audit.log import record
 from cash.models import CashRecord
@@ -151,4 +152,90 @@ def deliver(order_id: int, rider: Rider) -> Order:
         )
     except TransitionError as error:
         raise DeliveryError("wrong_status", str(error)) from error
+    return order
+
+
+FAIL_REASONS = ("unreachable", "refused", "short")
+
+
+@transaction.atomic
+def fail_delivery(
+    order_id: int, rider: Rider, reason: str, *, calls: int, waited_minutes: int
+) -> Order:
+    """With rider -> Failed delivery (S4-02.1). Unreachable only after
+    failed_calls calls and failed_wait_minutes of waiting. Never marked paid."""
+    from settings_store.cache import get_setting
+
+    order = _riders_order(order_id, rider)
+    if order.status == Order.Status.FAILED:
+        return order
+    if order.status != Order.Status.WITH_RIDER or _has(order, Type.CUSTOMER_PAYMENT):
+        raise DeliveryError("wrong_status", "Only an undelivered order can fail.")
+    if reason == "unreachable" and (
+        calls < int(get_setting("failed_calls"))
+        or waited_minutes < int(get_setting("failed_wait_minutes"))
+    ):
+        raise DeliveryError(
+            "not_yet",
+            f"Call {get_setting('failed_calls')} times and wait "
+            f"{get_setting('failed_wait_minutes')} minutes first.",
+        )
+    order, _ = transition(
+        order_id=order.pk,
+        to=Order.Status.FAILED,
+        by=rider.user,
+        reason=f"{reason}; {calls} calls; waited {waited_minutes} min",
+    )
+    return order
+
+
+@transaction.atomic
+def return_received(order_id: int, *, by) -> Order:
+    """The shop takes the items back (S4-04.1) and refunds the rider what
+    they paid at pickup plus the return_fee."""
+    from settings_store.cache import get_setting
+
+    order = _locked(order_id)
+    if order.returned_at is not None:
+        return order
+    if order.status != Order.Status.FAILED:
+        raise DeliveryError("wrong_status", "Only a failed delivery comes back.")
+    refund = CashRecord.objects.filter(order=order, type=Type.SHOP_PAYOUT).first()
+    fee = Decimal(str(get_setting("return_fee"))).quantize(Decimal("0.01"))
+    paid_back = Decimal("0")
+    if refund is not None:
+        record_cash(
+            order=order,
+            type=Type.REFUND,
+            amount=refund.amount,
+            from_party=Party.SHOP,
+            to_party=Party.RIDER,
+            created_by=by,
+        )
+        paid_back += refund.amount
+    if fee > 0 and order.rider_id is not None:
+        record_cash(
+            order=order,
+            type=Type.RETURN_FEE,
+            amount=fee,
+            from_party=Party.SHOP,
+            to_party=Party.RIDER,
+            created_by=by,
+        )
+        paid_back += fee
+    if order.rider_id is not None and paid_back:
+        Rider.objects.filter(pk=order.rider_id).update(
+            cash_on_hand=F("cash_on_hand") + paid_back
+        )
+    order.returned_at = timezone.now()
+    order.save(update_fields=["returned_at"])
+    record(
+        who=by,
+        what="order.returned",
+        target=order,
+        after={
+            "refund": str(paid_back - (fee if order.rider_id else 0)),
+            "fee": str(fee),
+        },
+    )
     return order
