@@ -294,6 +294,13 @@ def test_accept_timer_queued_only_after_commit(
     )
     alerts = []
     monkeypatch.setattr(tasks.new_order_alert, "delay", alerts.append)
+    from shops import tasks as shop_tasks
+
+    monkeypatch.setattr(
+        shop_tasks.first_order_check,
+        "apply_async",
+        lambda **kwargs: alerts.append(kwargs),
+    )
 
     with TestCase.captureOnCommitCallbacks(execute=False) as callbacks:
         order, _ = place_sample(customer, menu)

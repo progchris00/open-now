@@ -161,24 +161,13 @@ def _reopen_if_paused_for_bills(shop: Shop, *, by) -> None:
     still_unpaid = MonthlyBill.objects.filter(
         shop=shop, status=MonthlyBill.Status.OPEN, due_date__lt=local_now().date()
     ).exists()
-    paused_for_bill = shop.status == Shop.Status.PAUSED and record_says_bill(shop)
+    from shops.services import last_status_reason
+
+    paused_for_bill = (
+        shop.status == Shop.Status.PAUSED and last_status_reason(shop) == UNPAID_REASON
+    )
     if paused_for_bill and not still_unpaid:
         set_shop_status(shop, Shop.Status.APPROVED, "Monthly bill paid", by=by)
-
-
-def record_says_bill(shop: Shop) -> bool:
-    from audit.models import AuditLog
-
-    last = (
-        AuditLog.objects.filter(
-            what="shop.status_changed",
-            target_type="catalog.shop",
-            target_id=str(shop.pk),
-        )
-        .order_by("-pk")
-        .first()
-    )
-    return bool(last and (last.after or {}).get("reason") == UNPAID_REASON)
 
 
 def pause_unpaid(today: date | None = None) -> list[Shop]:

@@ -147,6 +147,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "billing.tasks.make_monthly_bills",
         "schedule": crontab(minute=30, hour=0, day_of_month=1),
     },
+    "checkin-reminders": {
+        "task": "shops.tasks.checkin_reminders",
+        "schedule": crontab(minute="*/5"),
+    },
     "pause-unpaid-stores": {
         "task": "billing.tasks.pause_unpaid_stores",
         "schedule": crontab(minute=0, hour=6),
