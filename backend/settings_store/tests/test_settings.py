@@ -96,6 +96,7 @@ def test_seeded_defaults_match_example_values(admin_client) -> None:
         "otp_block_minutes",
         "otp_resend_seconds",
         "id_photo_max_mb",
+        "rider_orientation_url",
     }
     assert settings["service_fee_per_order"]["value"] == 5
     assert settings["payment_method"]["value"] == "cod"
