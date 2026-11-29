@@ -14,6 +14,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.turnstile import TURNSTILE_PARAMETER, requires_turnstile
 from settings_store.cache import get_setting
 
 from .admin_auth import REFUSED as ADMIN_REFUSED
@@ -60,9 +61,11 @@ class RequestCodeView(APIView):
 
     @extend_schema(
         operation_id="requestSignInCode",
+        parameters=[TURNSTILE_PARAMETER],
         request=CodeRequestSerializer,
         responses={202: CodeSentSerializer, **REFUSED},
     )
+    @requires_turnstile()
     def post(self, request):
         body = CodeRequestSerializer(data=request.data)
         body.is_valid(raise_exception=True)

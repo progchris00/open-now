@@ -873,6 +873,12 @@ paths:
   /api/auth/code:
     post:
       operationId: requestSignInCode
+      parameters:
+      - in: header
+        name: X-Turnstile-Token
+        schema:
+          type: string
+        description: The Turnstile widget's token (required once the keys are set).
       tags:
       - auth
       requestBody:
@@ -1079,6 +1085,12 @@ paths:
   /api/inquiries:
     post:
       operationId: sendInquiry
+      parameters:
+      - in: header
+        name: X-Turnstile-Token
+        schema:
+          type: string
+        description: The Turnstile widget's token (required once the keys are set).
       tags:
       - inquiries
       requestBody:
@@ -1711,6 +1723,11 @@ paths:
         description: 1 to 100 characters; resending the same order with the same key
           returns the first one.
         required: true
+      - in: header
+        name: X-Turnstile-Token
+        schema:
+          type: string
+        description: The Turnstile widget's token (required once the keys are set).
       tags:
       - orders
       requestBody:
