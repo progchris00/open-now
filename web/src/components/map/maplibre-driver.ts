@@ -1,3 +1,5 @@
+// MapLibre needs its own stylesheet; it is loaded only where the map is used.
+import "maplibre-gl/dist/maplibre-gl.css";
 import * as maplibregl from "maplibre-gl";
 import type { ErrorEvent, StyleSpecification } from "maplibre-gl";
 import { Protocol } from "pmtiles";

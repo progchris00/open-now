@@ -16,6 +16,7 @@ export default defineConfig({
         "src/app/**/*.{ts,tsx}",
         "src/components/**/*.{ts,tsx}",
         "src/api/**/*.ts",
+        "src/lib/**/*.ts",
       ],
       exclude: ["src/app/layout.tsx", "src/api/schema.d.ts"],
       thresholds: {
