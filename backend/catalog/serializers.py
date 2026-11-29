@@ -6,9 +6,14 @@ MONEY = {"max_digits": 10, "decimal_places": 2}
 
 
 class AreaSerializer(serializers.ModelSerializer):
+    """A pilot area. Its center places a new shop until a map pin is set."""
+
+    lat = serializers.FloatField(source="center.y", read_only=True)
+    lng = serializers.FloatField(source="center.x", read_only=True)
+
     class Meta:
         model = Area
-        fields = ["id", "name", "province", "paused", "pause_reason"]
+        fields = ["id", "name", "province", "paused", "pause_reason", "lat", "lng"]
 
 
 class CategorySerializer(serializers.ModelSerializer):

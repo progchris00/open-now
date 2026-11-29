@@ -497,12 +497,17 @@ export interface components {
          * @enum {string}
          */
         AnswerEnum: "usual" | "different" | "closed";
+        /** @description A pilot area. Its center places a new shop until a map pin is set. */
         Area: {
             readonly id: number;
             name: string;
             province: string;
             paused?: boolean;
             pause_reason?: string;
+            /** Format: double */
+            readonly lat: number;
+            /** Format: double */
+            readonly lng: number;
         };
         AreaShops: {
             area: components["schemas"]["Area"];
