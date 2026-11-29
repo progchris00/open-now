@@ -170,7 +170,6 @@ def test_money_columns_are_decimal_pesos() -> None:
             assert field.decimal_places == 2, name
 
 
-
 # --- Bad carts --------------------------------------------------------------------
 
 

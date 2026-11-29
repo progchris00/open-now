@@ -73,19 +73,26 @@ def test_preparing_then_ready(api, merchant, accepted) -> None:
     assert ready.json()["status"] == "ready"
 
     statuses = list(
-        OrderStatusHistory.objects.filter(order=accepted).values_list("status", flat=True)
+        OrderStatusHistory.objects.filter(order=accepted).values_list(
+            "status", flat=True
+        )
     )
     assert statuses == ["new", "accepted", "preparing", "ready"]
-    assert AuditLog.objects.filter(what="order.ready", target_id=str(accepted.pk)).exists()
+    assert AuditLog.objects.filter(
+        what="order.ready", target_id=str(accepted.pk)
+    ).exists()
 
 
 def test_ready_starts_the_rider_offers(api, merchant, accepted, monkeypatch) -> None:
+    from django.test import TestCase
+
     from orders import notify
 
     seen = []
     monkeypatch.setattr(notify, "order_status_changed", lambda *args: seen.append(args))
     api(merchant).post(url(accepted.pk, "preparing"))
-    api(merchant).post(url(accepted.pk, "ready"))
+    with TestCase.captureOnCommitCallbacks(execute=True):
+        api(merchant).post(url(accepted.pk, "ready"))
 
     assert (accepted.pk, "ready") in seen
 
@@ -97,7 +104,10 @@ def test_repeating_a_move_is_safe(api, merchant, accepted) -> None:
     again = api(merchant).post(url(accepted.pk, "preparing"))
 
     assert again.status_code == 200
-    assert OrderStatusHistory.objects.filter(order=accepted, status="preparing").count() == 1
+    assert (
+        OrderStatusHistory.objects.filter(order=accepted, status="preparing").count()
+        == 1
+    )
 
 
 def test_cannot_skip_accept(api, merchant, new_order) -> None:

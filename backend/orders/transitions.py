@@ -7,6 +7,7 @@ then reads its status: exactly one of them wins and the others are told why.
 
     New -> Accepted      (merchant, before the accept deadline)
     New -> Rejected      (merchant, before the accept deadline, with a reason)
+    Accepted -> Preparing -> Ready   (merchant, S2-17.1)
 
 S2-16.1 adds New -> Cancelled to ALLOWED and calls accept_deadline() from its
 timer, so the timer and this API can never disagree about "too late".
@@ -27,7 +28,13 @@ from .models import Order, OrderStatusHistory
 
 ALLOWED: dict[str, frozenset[str]] = {
     Order.Status.NEW: frozenset({Order.Status.ACCEPTED, Order.Status.REJECTED}),
+    # S2-17.1: the shop prepares the order and marks it Ready.
+    Order.Status.ACCEPTED: frozenset({Order.Status.PREPARING}),
+    Order.Status.PREPARING: frozenset({Order.Status.READY}),
 }
+
+# Every status a transition can lead to; repeating one is answered, not refused.
+TARGETS = frozenset().union(*ALLOWED.values())
 
 # Statuses that are a shop's decision on a New order.
 DECISIONS = frozenset({Order.Status.ACCEPTED, Order.Status.REJECTED})
@@ -90,7 +97,7 @@ def transition(
 
         if (
             before == to
-            and to in DECISIONS
+            and to in TARGETS
             and (to != Order.Status.REJECTED or latest_reason(order) == reason)
         ):
             return order, False
