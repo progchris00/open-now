@@ -2041,6 +2041,45 @@ paths:
               schema:
                 $ref: '#/components/schemas/CurrentTask'
           description: ''
+  /api/search:
+    get:
+      operationId: search
+      parameters:
+      - in: query
+        name: area
+        schema:
+          type: integer
+          minimum: 1
+        required: true
+      - in: query
+        name: category
+        schema:
+          type: string
+          default: ''
+          pattern: ^[-a-zA-Z0-9_]+$
+      - in: query
+        name: q
+        schema:
+          type: string
+          default: ''
+          maxLength: 80
+      tags:
+      - search
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResults'
+          description: ''
+        '400':
+          description: No area given
+        '404':
+          description: No such area
   /api/shops:
     get:
       operationId: listAreaShops
@@ -2998,6 +3037,31 @@ components:
         * `unreachable` - unreachable
         * `refused` - refused
         * `short` - short
+    FoundProduct:
+      type: object
+      description: 'A product search result. Public: never the owner or ID photo.'
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        shop_id:
+          type: integer
+        shop_name:
+          type: string
+        can_order:
+          type: boolean
+      required:
+      - can_order
+      - id
+      - name
+      - price
+      - shop_id
+      - shop_name
     FromEnum:
       enum:
       - customer
@@ -4175,6 +4239,20 @@ components:
         * `merchant` - Merchant
         * `rider` - Rider
         * `admin` - Admin
+    SearchResults:
+      type: object
+      properties:
+        shops:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListedShop'
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/FoundProduct'
+      required:
+      - products
+      - shops
     Setting:
       type: object
       properties:

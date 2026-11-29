@@ -100,3 +100,27 @@ class ShopDetailSerializer(serializers.Serializer):
         source="listed.delivery_fee_estimate", **MONEY
     )
     products = ProductSerializer(many=True)
+
+
+class SearchQuerySerializer(serializers.Serializer):
+    area = serializers.IntegerField(min_value=1)
+    q = serializers.CharField(
+        max_length=80, required=False, allow_blank=True, default=""
+    )
+    category = serializers.SlugField(required=False, allow_blank=True, default="")
+
+
+class FoundProductSerializer(serializers.Serializer):
+    """A product search result. Public: never the owner or ID photo."""
+
+    id = serializers.IntegerField(source="product.pk")
+    name = serializers.CharField(source="product.name")
+    price = serializers.DecimalField(source="product.price", **MONEY)
+    shop_id = serializers.IntegerField(source="product.shop_id")
+    shop_name = serializers.CharField(source="product.shop.name")
+    can_order = serializers.BooleanField()
+
+
+class SearchResultsSerializer(serializers.Serializer):
+    shops = ListedShopSerializer(many=True)
+    products = FoundProductSerializer(many=True)

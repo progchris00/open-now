@@ -1195,6 +1195,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/shops": {
         parameters: {
             query?: never;
@@ -1588,6 +1604,16 @@ export interface components {
          * @enum {string}
          */
         FailReasonEnum: "unreachable" | "refused" | "short";
+        /** @description A product search result. Public: never the owner or ID photo. */
+        FoundProduct: {
+            id: number;
+            name: string;
+            /** Format: decimal */
+            price: string;
+            shop_id: number;
+            shop_name: string;
+            can_order: boolean;
+        };
         /**
          * @description * `customer` - Customer
          *     * `rider` - Rider
@@ -2055,6 +2081,10 @@ export interface components {
          * @enum {string}
          */
         RoleEnum: "customer" | "merchant" | "rider" | "admin";
+        SearchResults: {
+            shops: components["schemas"]["ListedShop"][];
+            products: components["schemas"]["FoundProduct"][];
+        };
         Setting: {
             readonly key: string;
             readonly value: unknown;
@@ -4421,6 +4451,43 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CurrentTask"];
                 };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query: {
+                area: number;
+                category?: string;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResults"];
+                };
+            };
+            /** @description No area given */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
