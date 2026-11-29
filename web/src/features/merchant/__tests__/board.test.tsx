@@ -160,3 +160,51 @@ describe("OrdersBoard (M5a)", () => {
     expect(await screen.findByText("The time to accept this order has passed.")).toBeTruthy();
   });
 });
+
+describe("Ready orders (S3-12.2 pickup)", () => {
+  it("confirms the cash once the rider paid", async () => {
+    server.use(
+      http.get(`${API}/api/merchant/orders`, () =>
+        HttpResponse.json([order(6, "ready", { rider_paid: true, cash_issue: "" })]),
+      ),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<OrdersBoard />);
+
+    const card = (await screen.findByText("Order #6")).closest("article")!;
+    await user.click(within(card).getByRole("button", { name: "Cash received" }));
+
+    await vi.waitFor(() => expect(actions).toContain("6:received"));
+  });
+
+  it("reports a cash problem", async () => {
+    server.use(
+      http.get(`${API}/api/merchant/orders`, () =>
+        HttpResponse.json([order(7, "ready", { rider_paid: true, cash_issue: "" })]),
+      ),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<OrdersBoard />);
+
+    const card = (await screen.findByText("Order #7")).closest("article")!;
+    await user.click(within(card).getByRole("button", { name: "Cash problem" }));
+    const dialog = screen.getByRole("dialog", { name: "Cash problem on order #7" });
+    await user.type(within(dialog).getByLabelText("What happened"), "Paid 500 only");
+    await user.click(within(dialog).getByRole("button", { name: "Send to Openow" }));
+
+    await vi.waitFor(() => expect(actions).toContain("7:cash-issue"));
+  });
+
+  it("waits for the rider before they pay", async () => {
+    server.use(
+      http.get(`${API}/api/merchant/orders`, () =>
+        HttpResponse.json([order(8, "ready", { rider_paid: false, cash_issue: "" })]),
+      ),
+    );
+    renderWithQuery(<OrdersBoard />);
+
+    const card = (await screen.findByText("Order #8")).closest("article")!;
+    expect(within(card).getByText("Waiting for the rider.")).toBeTruthy();
+    expect(within(card).queryByRole("button", { name: "Cash received" })).toBeNull();
+  });
+});
