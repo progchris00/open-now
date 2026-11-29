@@ -61,10 +61,12 @@ def order(rollback):
 
     from orders.models import Order
 
+    from catalog.tests.factories import make_shop
+
     customer = get_user_model().objects.create_user(username=f"sms-{uuid4().hex}")
     return Order.objects.create(
         customer=customer,
-        shop_id=1,
+        shop=make_shop(),
         items_total=Decimal("100.00"),
         delivery_fee=Decimal("50.00"),
         service_fee=Decimal("5.00"),

@@ -17,7 +17,6 @@ from datetime import timedelta
 
 import pytest
 
-from .conftest import OTHER_SHOP_ID, make_member
 
 
 def accept_url(order_id: int) -> str:
@@ -217,14 +216,11 @@ def test_other_shop_and_missing_order_look_the_same(
     assert real.json() == missing.json()
 
 
-def test_member_of_both_shops_can_decide(api, set_settings, new_order) -> None:
-    from orders.models import ShopMember
+def test_customer_role_cannot_decide(api, set_settings, new_order) -> None:
+    from catalog.tests.factories import make_user
 
-    user = make_member(OTHER_SHOP_ID)
-    ShopMember.objects.create(user=user, shop_id=new_order.shop_id)
-
-    response = api(user).post(accept_url(new_order.pk))
-    assert response.status_code == 200
+    response = api(make_user("customer")).post(accept_url(new_order.pk))
+    assert response.status_code == 403
 
 
 def test_reason_length_is_limited(api, merchant, new_order) -> None:
@@ -392,8 +388,10 @@ def test_database_refuses_rejected_row_without_reason(merchant, new_order) -> No
         )
 
 
-def test_shop_member_describes_itself(merchant) -> None:
-    from orders.models import ShopMember
+def test_paused_owner_cannot_decide(api, merchant, new_order) -> None:
+    from accounts.models import Account
 
-    member = ShopMember.objects.get(user=merchant)
-    assert str(member) == f"{merchant} @ shop {member.shop_id}"
+    Account.objects.filter(user=merchant).update(status="paused")
+    merchant.refresh_from_db()
+
+    assert api(merchant).post(accept_url(new_order.pk)).status_code == 403
