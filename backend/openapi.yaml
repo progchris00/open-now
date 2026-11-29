@@ -121,6 +121,70 @@ paths:
               schema:
                 $ref: '#/components/schemas/Bill'
           description: ''
+  /api/admin/blocks:
+    get:
+      operationId: adminBlocks
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Block'
+          description: ''
+    post:
+      operationId: adminBlockNumber
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Block'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Block'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Block'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Block'
+          description: ''
+  /api/admin/blocks/{id}/unblock:
+    post:
+      operationId: adminUnblockNumber
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Block'
+          description: ''
   /api/admin/cash-cases:
     get:
       operationId: adminCashCases
@@ -202,6 +266,56 @@ paths:
           description: Invalid correction
         '403':
           description: User is not an administrator
+  /api/admin/complaints:
+    get:
+      operationId: adminComplaints
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/admin/complaints/{id}/resolve:
+    post:
+      operationId: adminResolveComplaint
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resolve'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Resolve'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Resolve'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
   /api/admin/dashboard:
     get:
       operationId: adminDashboard
@@ -801,6 +915,59 @@ paths:
                 items:
                   $ref: '#/components/schemas/Category'
           description: ''
+  /api/complaints:
+    post:
+      operationId: reportProblem
+      tags:
+      - complaints
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Complaint'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Complaint'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Complaint'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/complaints/not-mine:
+    post:
+      operationId: reportNotMyOrder
+      tags:
+      - complaints
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotMine'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NotMine'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NotMine'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
   /api/health:
     get:
       operationId: getHealth
@@ -818,6 +985,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HealthError'
+          description: ''
+  /api/inquiries:
+    post:
+      operationId: sendInquiry
+      tags:
+      - inquiries
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inquiry'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Inquiry'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Inquiry'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Inquiry'
           description: ''
   /api/merchant/bills:
     get:
@@ -915,6 +1108,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Hours'
+          description: ''
+  /api/merchant/inquiries:
+    get:
+      operationId: merchantInquiries
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Inquiry'
           description: ''
   /api/merchant/orders:
     get:
@@ -2208,6 +2418,31 @@ components:
     BlankEnum:
       enum:
       - ''
+    Block:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        mobile:
+          type: string
+          maxLength: 13
+        reason:
+          type: string
+          maxLength: 300
+        active:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - active
+      - created_at
+      - id
+      - mobile
+      - reason
     Cancel:
       type: object
       properties:
@@ -2313,7 +2548,7 @@ components:
           readOnly: true
         type:
           allOf:
-          - $ref: '#/components/schemas/TypeEnum'
+          - $ref: '#/components/schemas/CashRecordTypeEnum'
           readOnly: true
         amount:
           type: string
@@ -2346,6 +2581,24 @@ components:
       - reason
       - to
       - type
+    CashRecordTypeEnum:
+      enum:
+      - customer_payment
+      - change
+      - shop_payout
+      - delivery_payment
+      - refund
+      - return_fee
+      - correction
+      type: string
+      description: |-
+        * `customer_payment` - Customer payment
+        * `change` - Change
+        * `shop_payout` - Shop payout
+        * `delivery_payment` - Delivery payment
+        * `refund` - Refund
+        * `return_fee` - Return fee
+        * `correction` - Correction
     CashReport:
       type: object
       properties:
@@ -2529,6 +2782,62 @@ components:
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
       required:
       - amount_received
+    Complaint:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order:
+          type: integer
+        type:
+          $ref: '#/components/schemas/ComplaintTypeEnum'
+        details:
+          type: string
+          maxLength: 1000
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ComplaintStatusEnum'
+          readOnly: true
+        resolution:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - details
+      - id
+      - order
+      - resolution
+      - status
+      - type
+    ComplaintStatusEnum:
+      enum:
+      - open
+      - resolved
+      type: string
+      description: |-
+        * `open` - Open
+        * `resolved` - Resolved
+    ComplaintTypeEnum:
+      enum:
+      - wrong_item
+      - missing_item
+      - late
+      - rider
+      - not_my_order
+      - other
+      type: string
+      description: |-
+        * `wrong_item` - Wrong item
+        * `missing_item` - Missing item
+        * `late` - Very late
+        * `rider` - Problem with the rider
+        * `not_my_order` - I didn't place this order
+        * `other` - Other
     Correction:
       type: object
       properties:
@@ -2812,6 +3121,34 @@ components:
       - kind
       - since
       - title
+    Inquiry:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        shop:
+          type: integer
+        name:
+          type: string
+          maxLength: 120
+        mobile:
+          type: string
+          maxLength: 13
+        message:
+          type: string
+          maxLength: 1000
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - message
+      - mobile
+      - name
+      - shop
     KindEnum:
       enum:
       - delivery
@@ -3052,6 +3389,21 @@ components:
       - has_id_photo
       - id
       - name
+    NotMine:
+      type: object
+      properties:
+        order:
+          type: integer
+        mobile:
+          type: string
+          maxLength: 32
+        details:
+          type: string
+          maxLength: 1000
+      required:
+      - details
+      - mobile
+      - order
     Offer:
       type: object
       properties:
@@ -3752,6 +4104,14 @@ components:
       - orders
       - preparation
       - start
+    Resolve:
+      type: object
+      properties:
+        resolution:
+          type: string
+          maxLength: 1000
+      required:
+      - resolution
     Rider:
       type: object
       description: The rider's own record. The photos themselves are never returned.
@@ -4193,24 +4553,6 @@ components:
         * `shop` - Shop
         * `platform` - Platform
         * `coordinator` - Area coordinator
-    TypeEnum:
-      enum:
-      - customer_payment
-      - change
-      - shop_payout
-      - delivery_payment
-      - refund
-      - return_fee
-      - correction
-      type: string
-      description: |-
-        * `customer_payment` - Customer payment
-        * `change` - Change
-        * `shop_payout` - Shop payout
-        * `delivery_payment` - Delivery payment
-        * `refund` - Refund
-        * `return_fee` - Return fee
-        * `correction` - Correction
     Verify:
       type: object
       properties:

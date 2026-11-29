@@ -1,0 +1,231 @@
+"""Complaints, blocks and inquiries endpoints (S4-11.1, S4-12.1, S2-18.1)."""
+
+from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema
+from rest_framework import serializers, status
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from accounts.permissions import IsAdmin, IsCustomer, IsMerchant
+from accounts.phone import InvalidMobile, normalize_mobile
+from catalog.models import Shop
+from orders.models import Order
+from shops.views import own_shop_or_404
+
+from .models import BlockedNumber, Complaint, Inquiry
+from .services import (
+    SupportError,
+    block,
+    report_not_mine,
+    report_problem,
+    resolve,
+    send_inquiry,
+    unblock,
+)
+
+
+class ComplaintSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Complaint
+        fields = [
+            "id",
+            "order",
+            "type",
+            "details",
+            "status",
+            "resolution",
+            "created_at",
+        ]
+        read_only_fields = ["status", "resolution", "created_at"]
+
+
+class NotMineSerializer(serializers.Serializer):
+    order = serializers.IntegerField()
+    mobile = serializers.CharField(max_length=32)
+    details = serializers.CharField(max_length=1000, allow_blank=True)
+
+
+class ResolveSerializer(serializers.Serializer):
+    resolution = serializers.CharField(max_length=1000)
+
+
+class BlockSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BlockedNumber
+        fields = ["id", "mobile", "reason", "active", "created_at"]
+        read_only_fields = ["active", "created_at"]
+
+
+class InquirySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Inquiry
+        fields = ["id", "shop", "name", "mobile", "message", "created_at"]
+        read_only_fields = ["created_at"]
+
+
+def mobile_or_400(raw: str) -> str:
+    try:
+        return normalize_mobile(raw)
+    except InvalidMobile as error:
+        raise serializers.ValidationError({"mobile": str(error)}) from error
+
+
+def refused(error: Exception) -> Response:
+    return Response({"detail": str(error)}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class ComplaintView(APIView):
+    permission_classes = [IsCustomer]
+
+    @extend_schema(
+        operation_id="reportProblem",
+        request=ComplaintSerializer,
+        responses={201: ComplaintSerializer},
+    )
+    def post(self, request):
+        body = ComplaintSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            complaint = report_problem(
+                body.validated_data["order"],
+                by=request.user,
+                type=body.validated_data["type"],
+                details=body.validated_data["details"],
+            )
+        except SupportError as error:
+            return refused(error)
+        return Response(
+            ComplaintSerializer(complaint).data, status=status.HTTP_201_CREATED
+        )
+
+
+class NotMineView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+
+    @extend_schema(
+        operation_id="reportNotMyOrder",
+        request=NotMineSerializer,
+        responses={201: ComplaintSerializer},
+    )
+    def post(self, request):
+        body = NotMineSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        order = Order.objects.filter(pk=body.validated_data["order"]).first()
+        try:
+            if order is None:
+                raise SupportError("Use the number that got the text about this order.")
+            complaint = report_not_mine(
+                order,
+                mobile=mobile_or_400(body.validated_data["mobile"]),
+                details=body.validated_data["details"],
+            )
+        except SupportError as error:
+            return refused(error)
+        return Response(
+            ComplaintSerializer(complaint).data, status=status.HTTP_201_CREATED
+        )
+
+
+class AdminComplaintsView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminComplaints", responses={200: ComplaintSerializer(many=True)}
+    )
+    def get(self, request):
+        complaints = Complaint.objects.order_by("status", "created_at")[:300]
+        return Response(ComplaintSerializer(complaints, many=True).data)
+
+
+class AdminResolveView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminResolveComplaint",
+        request=ResolveSerializer,
+        responses={200: ComplaintSerializer},
+    )
+    def post(self, request, id: int):
+        complaint = get_object_or_404(Complaint, pk=id)
+        body = ResolveSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        resolve(complaint, body.validated_data["resolution"], by=request.user)
+        return Response(ComplaintSerializer(complaint).data)
+
+
+class AdminBlocksView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminBlocks", responses={200: BlockSerializer(many=True)}
+    )
+    def get(self, request):
+        return Response(
+            BlockSerializer(BlockedNumber.objects.all()[:300], many=True).data
+        )
+
+    @extend_schema(
+        operation_id="adminBlockNumber",
+        request=BlockSerializer,
+        responses={201: BlockSerializer},
+    )
+    def post(self, request):
+        body = BlockSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        entry = block(
+            mobile_or_400(body.validated_data["mobile"]),
+            body.validated_data["reason"],
+            by=request.user,
+        )
+        return Response(BlockSerializer(entry).data, status=status.HTTP_201_CREATED)
+
+
+class AdminUnblockView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminUnblockNumber",
+        request=None,
+        responses={200: BlockSerializer},
+    )
+    def post(self, request, id: int):
+        entry = unblock(get_object_or_404(BlockedNumber, pk=id), by=request.user)
+        return Response(BlockSerializer(entry).data)
+
+
+class InquiryView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+
+    @extend_schema(
+        operation_id="sendInquiry",
+        request=InquirySerializer,
+        responses={201: InquirySerializer},
+    )
+    def post(self, request):
+        body = InquirySerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        shop = get_object_or_404(Shop, pk=body.validated_data["shop"].pk)
+        try:
+            inquiry = send_inquiry(
+                shop,
+                name=body.validated_data["name"],
+                mobile=mobile_or_400(body.validated_data["mobile"]),
+                message=body.validated_data["message"],
+            )
+        except SupportError as error:
+            return refused(error)
+        return Response(InquirySerializer(inquiry).data, status=status.HTTP_201_CREATED)
+
+
+class MerchantInquiriesView(APIView):
+    permission_classes = [IsMerchant]
+
+    @extend_schema(
+        operation_id="merchantInquiries", responses={200: InquirySerializer(many=True)}
+    )
+    def get(self, request):
+        shop = own_shop_or_404(request.user)
+        return Response(InquirySerializer(shop.inquiries.all()[:100], many=True).data)
