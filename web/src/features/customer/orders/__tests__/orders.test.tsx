@@ -148,3 +148,33 @@ describe("OrderList", () => {
     expect(await screen.findByRole("link", { name: "Sign in" })).toBeTruthy();
   });
 });
+
+describe("Cancel (S3-05.2)", () => {
+  it("cancels for free with a reason while allowed", async () => {
+    const { default: userEvent } = await import("@testing-library/user-event");
+    let body: unknown = null;
+    serve(order({ status: "new", can_cancel: true }));
+    server.use(
+      http.post(`${API}/api/orders/42/cancel`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(order({ status: "cancelled", can_cancel: false }));
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<OrderStatus orderId={42} />);
+
+    await user.click(await screen.findByRole("button", { name: "Cancel order" }));
+    await user.type(screen.getByLabelText("Why are you cancelling? (optional)"), "Changed my mind");
+    await user.click(screen.getByRole("button", { name: "Yes, cancel it" }));
+
+    await vi.waitFor(() => expect(body).toEqual({ reason: "Changed my mind" }));
+  });
+
+  it("hides cancel once the shop is preparing", async () => {
+    serve(order({ status: "preparing", can_cancel: false }));
+    renderWithQuery(<OrderStatus orderId={42} />);
+
+    await screen.findByRole("list", { name: "Order progress" });
+    expect(screen.queryByRole("button", { name: "Cancel order" })).toBeNull();
+  });
+});

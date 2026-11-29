@@ -127,6 +127,7 @@ class OrderSerializer(serializers.ModelSerializer):
     """The customer's view of an order."""
 
     shop = OrderShopSerializer()
+    can_cancel = serializers.SerializerMethodField()
     items = OrderItemSerializer(many=True)
     history = HistorySerializer(source="status_history", many=True)
 
@@ -152,8 +153,18 @@ class OrderSerializer(serializers.ModelSerializer):
             "landmark",
             "delivery_note",
             "created_at",
+            "can_cancel",
             "history",
         ]
+
+    def get_can_cancel(self, order) -> bool:
+        from .cancel import can_customer_cancel
+
+        return can_customer_cancel(order)
+
+
+class CancelSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=300, required=False, allow_blank=True)
 
 
 IDEMPOTENCY_HEADER_HELP = (

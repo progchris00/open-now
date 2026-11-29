@@ -1145,6 +1145,46 @@ paths:
           description: ''
         '404':
           description: Not yours
+  /api/orders/{id}/cancel:
+    post:
+      operationId: cancelMyOrder
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '404':
+          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlacementError'
+          description: ''
   /api/orders/quote:
     post:
       operationId: quoteOrder
@@ -1747,6 +1787,12 @@ components:
     BlankEnum:
       enum:
       - ''
+    Cancel:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
     CashCorrection:
       type: object
       description: Expose Python-safe model names as the contract's `from` and `to`.
@@ -2490,12 +2536,16 @@ components:
           type: string
           format: date-time
           readOnly: true
+        can_cancel:
+          type: boolean
+          readOnly: true
         history:
           type: array
           items:
             $ref: '#/components/schemas/History'
       required:
       - bill
+      - can_cancel
       - change
       - created_at
       - delivery_fee
