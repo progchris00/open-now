@@ -7,7 +7,7 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
-from hypothesis import example, given
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
@@ -28,6 +28,8 @@ transfers = st.lists(
 )
 
 
+# Pure arithmetic: no deadline, so a busy test run cannot make it flaky.
+@settings(deadline=None)
 @given(lines=transfers)
 @example(
     lines=[
