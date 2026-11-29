@@ -18,3 +18,14 @@ export function toCentavos(amount: string | number): number {
 export function fromCentavos(centavos: number): string {
   return (centavos / 100).toFixed(2);
 }
+
+const WHOLE_PESO = new Intl.NumberFormat("en-PH", {
+  style: "currency",
+  currency: "PHP",
+  maximumFractionDigits: 0,
+});
+
+/** "₱1,000" for a bill. */
+export function formatBill(amount: number): string {
+  return WHOLE_PESO.format(amount);
+}
