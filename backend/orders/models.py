@@ -70,6 +70,16 @@ class Order(models.Model):
     change = models.DecimalField(**MONEY)
     pin = PointField(srid=4326, geography=True, null=True, blank=True)
     senior_pwd = models.BooleanField(default=False)
+    # The rider who took the order (S3-09); set once, under the order's lock.
+    rider = models.ForeignKey(
+        "riders.Rider",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="orders",
+    )
+    # No rider accepted after offer_max_tries: an admin assigns one (S3-10).
+    needs_dispatch = models.BooleanField(default=False)
     # Over the customer's limit: the shop calls before accepting (S2-14).
     needs_shop_call = models.BooleanField(default=False)
 

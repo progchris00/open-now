@@ -37,6 +37,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/dispatch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminDispatchList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/orders/{id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminAssignRider"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/orders/{id}/cash": {
         parameters: {
             query?: never;
@@ -585,6 +617,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rider/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getRiderOffer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/offers/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["acceptRiderOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/offers/{id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["declineRiderOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rider/offline": {
         parameters: {
             query?: never;
@@ -659,6 +739,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["riderSignUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/task": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getRiderTask"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -770,6 +866,9 @@ export interface components {
             area: components["schemas"]["Area"];
             shops: components["schemas"]["ListedShop"][];
         };
+        Assign: {
+            rider: number;
+        };
         AuditLog: {
             readonly id: number;
             readonly who: number | null;
@@ -853,6 +952,12 @@ export interface components {
             expires_in_seconds: number;
             resend_in_seconds: number;
         };
+        CurrentOffer: {
+            offer: components["schemas"]["Offer"] | null;
+        };
+        CurrentTask: {
+            order: components["schemas"]["Task"] | null;
+        };
         DayHours: {
             day: number;
             /** Format: time */
@@ -864,6 +969,18 @@ export interface components {
         DecisionError: {
             code: components["schemas"]["CodeEnum"];
             detail: string;
+        };
+        DispatchRow: {
+            readonly id: number;
+            status?: components["schemas"]["OrderStatusEnum"];
+            shop_name: string;
+            area: number;
+            barangay?: string;
+            /** Format: decimal */
+            total: string;
+            needs_dispatch?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
         };
         /**
          * @description * `customer` - Customer
@@ -991,6 +1108,19 @@ export interface components {
             uses_own_rider?: boolean;
             readonly has_id_photo: boolean;
             readonly approval_target_days: number;
+        };
+        Offer: {
+            id: number;
+            order_id: number;
+            shop_name: string;
+            pickup_barangay: string;
+            pickup_landmark: string;
+            dropoff_barangay: string;
+            readonly cash_needed: string;
+            /** Format: decimal */
+            fee: string;
+            /** Format: date-time */
+            expires_at: string;
         };
         Online: {
             /** Format: decimal */
@@ -1277,6 +1407,35 @@ export interface components {
          * @enum {string}
          */
         Status9e6Enum: "approved" | "paused" | "disabled";
+        Task: {
+            readonly id: number;
+            status?: components["schemas"]["OrderStatusEnum"];
+            shop_name: string;
+            shop_street: string;
+            shop_barangay: string;
+            shop_landmark: string;
+            /** Format: double */
+            shop_lat: number;
+            /** Format: double */
+            shop_lng: number;
+            items: components["schemas"]["OrderItem"][];
+            readonly pickup_amount: string;
+            /** Format: decimal */
+            delivery_fee: string;
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
+            bill: string;
+            /** Format: decimal */
+            change: string;
+            senior_pwd?: boolean;
+            customer_name?: string;
+            customer_mobile?: string;
+            barangay?: string;
+            street?: string;
+            landmark?: string;
+            delivery_note?: string;
+        };
         /**
          * @description * `customer` - Customer
          *     * `rider` - Rider
@@ -1369,6 +1528,59 @@ export interface operations {
             };
             /** @description User is not an administrator */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    adminDispatchList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DispatchRow"][];
+                };
+            };
+        };
+    };
+    adminAssignRider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Assign"];
+                "application/x-www-form-urlencoded": components["schemas"]["Assign"];
+                "multipart/form-data": components["schemas"]["Assign"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DispatchRow"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2541,6 +2753,81 @@ export interface operations {
             };
         };
     };
+    getRiderOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentOffer"];
+                };
+            };
+        };
+    };
+    acceptRiderOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentTask"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    declineRiderOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentOffer"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     riderGoOffline: {
         parameters: {
             query?: never;
@@ -2657,6 +2944,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Rider"];
+                };
+            };
+        };
+    };
+    getRiderTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentTask"];
                 };
             };
         };
