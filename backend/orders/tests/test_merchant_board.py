@@ -137,3 +137,20 @@ def test_board_endpoints_are_in_the_contract(set_settings) -> None:
     )
     assert schema["/api/merchant/orders"]["GET"] is not None
     assert schema["/api/merchant/orders/{id}/ready"]["POST"] is not None
+
+
+def test_board_says_whether_the_rider_paid(api, merchant, accepted) -> None:
+    from cash.models import CashRecord
+
+    row = api(merchant).get(url(accepted.pk)).json()
+    assert row["rider_paid"] is False
+    assert row["cash_issue"] == ""
+
+    CashRecord.objects.create(
+        order=accepted,
+        type="shop_payout",
+        amount=accepted.total - accepted.delivery_fee,
+        from_party="rider",
+        to_party="shop",
+    )
+    assert api(merchant).get(url(accepted.pk)).json()["rider_paid"] is True
