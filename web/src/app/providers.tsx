@@ -1,7 +1,9 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
+
+import { useCartStore } from "@/features/customer/cart/store";
 
 /** Server state for every screen. Retries and refetches suit weak signal. */
 export function makeQueryClient(): QueryClient {
@@ -15,5 +17,8 @@ export function makeQueryClient(): QueryClient {
 
 export function Providers({ children }: { children: ReactNode }) {
   const [client] = useState(makeQueryClient);
+  useEffect(() => {
+    void useCartStore.persist.rehydrate();
+  }, []);
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
