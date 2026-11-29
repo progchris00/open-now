@@ -97,23 +97,33 @@ def make_customer():
 
 
 @pytest.fixture
+def shop(set_settings):
+    """The sample shop: approved and open all day."""
+    from catalog.tests.factories import make_shop
+
+    return make_shop(name="Sample shop")
+
+
+@pytest.fixture
+def other_shop(set_settings):
+    from catalog.tests.factories import make_shop
+
+    return make_shop(name="Other shop")
+
+
+@pytest.fixture
 def customer(set_settings):
     return make_customer()
 
 
 @pytest.fixture
-def menu(set_settings):
+def menu(shop):
     """Two products from one shop: 250 x 1 + 95 x 3 = 535 of items."""
-    from orders.models import Product
+    from catalog.tests.factories import make_product
 
-    shop_id = 1
     return {
-        "adobo": Product.objects.create(
-            shop_id=shop_id, name="Chicken adobo", price=Decimal("250.00")
-        ),
-        "rice": Product.objects.create(
-            shop_id=shop_id, name="Garlic rice", price=Decimal("95.00")
-        ),
+        "adobo": make_product(shop, "Chicken adobo", "250.00"),
+        "rice": make_product(shop, "Garlic rice", "95.00"),
     }
 
 
@@ -153,32 +163,21 @@ def place(sample_order):
 
 # --- Merchant side (S2-15.1) --------------------------------------------------
 
-SAMPLE_SHOP_ID = 1
-OTHER_SHOP_ID = 2
 
-
-def make_member(shop_id: int):
-    """A user who works at shop_id (TEMPORARY ShopMember until a Shop exists)."""
-    from orders.models import ShopMember
-
-    user = make_customer()
-    ShopMember.objects.create(user=user, shop_id=shop_id)
-    return user
+@pytest.fixture
+def merchant(shop):
+    """The owner of the sample shop."""
+    return shop.owner
 
 
 @pytest.fixture
-def merchant(set_settings):
-    return make_member(SAMPLE_SHOP_ID)
-
-
-@pytest.fixture
-def other_merchant(set_settings):
-    return make_member(OTHER_SHOP_ID)
+def other_merchant(other_shop):
+    return other_shop.owner
 
 
 @pytest.fixture
 def new_order(place):
-    """The sample order, placed and still New, from shop SAMPLE_SHOP_ID."""
+    """The sample order, placed and still New, from the sample shop."""
     order, _ = place()
     return order
 

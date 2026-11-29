@@ -4,6 +4,7 @@ Area (S1-09.1)   a pilot town, with its own pause switch for typhoons.
 Category         what a shop sells; service businesses take inquiries only.
 Shop             a business in one area. Only approved shops are listed.
 StoreHours       the usual opening hours, one row per weekday (0 = Monday).
+Product (S2-04)  what a shop sells, with its options.
 
 The owner's number and the ID photo stay on the account and the private
 sign-up record; nothing here is private except Shop.owner, which the public
@@ -110,3 +111,51 @@ class StoreHours(models.Model):
 
     def __str__(self) -> str:
         return f"{self.shop} day {self.day}"
+
+
+MONEY = {"max_digits": 10, "decimal_places": 2}
+
+
+class Product(models.Model):
+    """Something a shop sells (S2-04.1).
+
+    available=False shows it as sold out today; archived hides it for good
+    while keeping it for the orders that already have it.
+    """
+
+    shop = models.ForeignKey(Shop, on_delete=models.PROTECT, related_name="products")
+    name = models.CharField(max_length=200)
+    price = models.DecimalField(**MONEY)
+    section = models.CharField(max_length=80, blank=True, default="")
+    description = models.CharField(max_length=500, blank=True, default="")
+    photo_url = models.URLField(max_length=500, blank=True, default="")
+    available = models.BooleanField(default=True)
+    archived = models.BooleanField(default=False)
+    position = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "section", "name", "pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(price__gte=0), name="catalog_product_price_not_negative"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class ProductOption(models.Model):
+    """A choice on a product, such as extra rice (+20) or a small size (-50)."""
+
+    product = models.ForeignKey(
+        Product, on_delete=models.CASCADE, related_name="options"
+    )
+    name = models.CharField(max_length=120)
+    price_change = models.DecimalField(**MONEY, default=0)
+
+    class Meta:
+        ordering = ["pk"]
+
+    def __str__(self) -> str:
+        return f"{self.product}: {self.name}"

@@ -23,12 +23,18 @@ SAMPLE_ROW = {
 }
 
 
+def shop_for_rows():
+    from catalog.tests.factories import make_shop
+
+    return make_shop()
+
+
 def create_order_row(customer, **overrides):
     from orders.models import Order
 
     values = {
         "customer": customer,
-        "shop_id": 1,
+        "shop": shop_for_rows(),
         "idempotency_key": uuid4().hex,
         "request_fingerprint": "0" * 64,
         **SAMPLE_ROW,

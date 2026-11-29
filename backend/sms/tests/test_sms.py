@@ -59,12 +59,13 @@ def rollback(migrated_database):
 def order(rollback):
     from django.contrib.auth import get_user_model
 
+    from catalog.tests.factories import make_shop
     from orders.models import Order
 
     customer = get_user_model().objects.create_user(username=f"sms-{uuid4().hex}")
     return Order.objects.create(
         customer=customer,
-        shop_id=1,
+        shop=make_shop(),
         items_total=Decimal("100.00"),
         delivery_fee=Decimal("50.00"),
         service_fee=Decimal("5.00"),

@@ -1,7 +1,7 @@
 """Cash maths for an order (S2-14.1). Decimal pesos, rounded to the centavo.
 
-    total  = items + delivery + fee - discount
-    change = bill - total   (the bill picked must be at least the total)
+total  = items + delivery + fee - discount
+change = bill - total   (the bill picked must be at least the total)
 """
 
 from __future__ import annotations
