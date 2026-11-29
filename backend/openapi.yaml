@@ -3779,6 +3779,11 @@ components:
         can_cancel:
           type: boolean
           readOnly: true
+        rider:
+          oneOf:
+          - $ref: '#/components/schemas/OrderRider'
+          - type: 'null'
+          readOnly: true
         changes:
           type: array
           items:
@@ -3799,6 +3804,7 @@ components:
       - id
       - items
       - items_total
+      - rider
       - service_fee
       - shop
       - total
@@ -3901,6 +3907,13 @@ components:
       - options
       - quantity
       - unit_price
+    OrderRider:
+      type: object
+      properties:
+        mobile:
+          type: string
+      required:
+      - mobile
     OrderRow:
       type: object
       properties:
