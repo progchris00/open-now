@@ -21,6 +21,9 @@ x-backend: &backend
       condition: service_healthy
     redis:
       condition: service_healthy
+  volumes:
+    # Private files (ID photos): never served by Caddy.
+    - private_media:/app/private_media
 
 services:
   web:
@@ -94,3 +97,4 @@ services:
 
 volumes:
   postgres_data:
+  private_media:

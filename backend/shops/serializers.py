@@ -1,0 +1,73 @@
+from rest_framework import serializers
+
+from catalog.models import Area, Category, Shop
+from settings_store.cache import get_setting
+
+from .services import ShopDetails
+
+
+class ShopSignUpSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=120)
+    category = serializers.SlugRelatedField(
+        slug_field="slug", queryset=Category.objects.all()
+    )
+    area = serializers.PrimaryKeyRelatedField(queryset=Area.objects.filter(active=True))
+    barangay = serializers.CharField(max_length=120)
+    street = serializers.CharField(max_length=200)
+    landmark = serializers.CharField(max_length=200)
+    lat = serializers.FloatField(min_value=-90, max_value=90)
+    lng = serializers.FloatField(min_value=-180, max_value=180)
+
+    def details(self) -> ShopDetails:
+        data = self.validated_data
+        return ShopDetails(
+            name=data["name"],
+            category=data["category"],
+            area=data["area"],
+            barangay=data["barangay"],
+            street=data["street"],
+            landmark=data["landmark"],
+            latitude=data["lat"],
+            longitude=data["lng"],
+        )
+
+
+class IdPhotoSerializer(serializers.Serializer):
+    photo = serializers.FileField()
+
+
+class MerchantShopSerializer(serializers.ModelSerializer):
+    """The merchant's own shop. The ID photo itself is never returned."""
+
+    category = serializers.CharField(source="category.slug")
+    area = serializers.IntegerField(source="area_id")
+    has_id_photo = serializers.SerializerMethodField()
+    approval_target_days = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Shop
+        fields = [
+            "id",
+            "name",
+            "category",
+            "area",
+            "barangay",
+            "street",
+            "landmark",
+            "description",
+            "status",
+            "uses_own_rider",
+            "has_id_photo",
+            "approval_target_days",
+        ]
+
+    def get_has_id_photo(self, shop) -> bool:
+        return bool(shop.id_photo)
+
+    def get_approval_target_days(self, shop) -> int:
+        return int(get_setting("approval_target_days"))
+
+
+class ShopErrorSerializer(serializers.Serializer):
+    code = serializers.CharField()
+    detail = serializers.CharField()

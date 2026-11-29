@@ -95,6 +95,7 @@ def test_seeded_defaults_match_example_values(admin_client) -> None:
         "otp_max_attempts",
         "otp_block_minutes",
         "otp_resend_seconds",
+        "id_photo_max_mb",
     }
     assert settings["service_fee_per_order"]["value"] == 5
     assert settings["payment_method"]["value"] == "cod"
@@ -127,9 +128,7 @@ def test_setting_without_rule_returns_bad_request(
     )
 
     assert response.status_code == 400
-    assert response.json() == {
-        "value": ["This setting has no validation rule yet."]
-    }
+    assert response.json() == {"value": ["This setting has no validation rule yet."]}
 
 
 def test_rejects_wrong_type_and_negative_values(admin_client) -> None:
