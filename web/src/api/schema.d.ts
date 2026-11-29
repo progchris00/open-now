@@ -213,6 +213,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/riders": {
         parameters: {
             query?: never;
@@ -1087,6 +1103,12 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Acceptance: {
+            /** Format: double */
+            average_minutes: number | null;
+            /** Format: double */
+            share_in_time: number | null;
+        };
         Account: {
             role?: components["schemas"]["RoleEnum"];
             mobile: string;
@@ -1171,6 +1193,10 @@ export interface components {
             /** Format: date-time */
             readonly when: string;
         };
+        Average: {
+            /** Format: double */
+            average_minutes: number | null;
+        };
         Bill: {
             readonly id: number;
             shop: number;
@@ -1252,6 +1278,10 @@ export interface components {
             readonly created_at: string;
             from: components["schemas"]["FromEnum"];
             to: components["schemas"]["ToEnum"];
+        };
+        CashReport: {
+            delivered_with_matching_cash: number;
+            open_cash_problems: number;
         };
         Category: {
             readonly id: number;
@@ -1355,6 +1385,11 @@ export interface components {
         DecisionError: {
             code: components["schemas"]["CodeEnum"];
             detail: string;
+        };
+        Delivery: {
+            /** Format: double */
+            average_minutes: number | null;
+            failed: number;
         };
         DispatchRow: {
             readonly id: number;
@@ -1789,6 +1824,20 @@ export interface components {
         };
         Reject: {
             reason: string;
+        };
+        Report: {
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            orders: number;
+            by_status: {
+                [key: string]: number;
+            };
+            acceptance: components["schemas"]["Acceptance"];
+            preparation: components["schemas"]["Average"];
+            delivery: components["schemas"]["Delivery"];
+            cash: components["schemas"]["CashReport"];
         };
         /** @description The rider's own record. The photos themselves are never returned. */
         Rider: {
@@ -2325,6 +2374,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    adminReport: {
+        parameters: {
+            query: {
+                area?: number;
+                end: string;
+                start: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Report"];
+                };
             };
         };
     };
