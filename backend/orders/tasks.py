@@ -16,6 +16,15 @@ def accept_timer_expired(order_id: int) -> str | None:
 
 
 @shared_task
+def unusual_confirm_expired(order_id: int, now=None) -> str | None:
+    """Fires unusual_confirm_minutes after an unusual order is placed
+    (S3-02.1). Returns its status."""
+    from .cancel import cancel_unconfirmed
+
+    return cancel_unconfirmed(order_id, now=now)
+
+
+@shared_task
 def order_status_changed(order_id: int, status: str) -> str | None:
     """Queued after an order's status change commits (see orders.notify).
 

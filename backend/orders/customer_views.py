@@ -35,6 +35,7 @@ from .services import (
     KeyReused,
     LimitRefused,
     PlacementError,
+    confirm_order,
     delivery_km,
     place_order,
     quote,
@@ -178,5 +179,24 @@ class CancelOrderView(APIView):
                 {"code": error.code, "detail": str(error)},
                 status=status.HTTP_409_CONFLICT,
             )
+        order = customer_orders(request.user).get(pk=id)
+        return Response(OrderSerializer(order).data)
+
+
+class ConfirmOrderView(APIView):
+    """S3-02.1: the customer confirms an unusual order."""
+
+    permission_classes = [IsCustomer]
+
+    @extend_schema(
+        operation_id="confirmMyOrder",
+        request=None,
+        responses={200: OrderSerializer, 404: OpenApiResponse()},
+    )
+    def post(self, request, id: int):
+        try:
+            confirm_order(id, request.user)
+        except Order.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
         order = customer_orders(request.user).get(pk=id)
         return Response(OrderSerializer(order).data)

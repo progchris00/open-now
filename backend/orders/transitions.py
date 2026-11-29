@@ -113,6 +113,11 @@ def transition(
             raise TransitionError(
                 "not_allowed", f"An order that is {before} cannot become {to}."
             )
+        if to == Order.Status.ACCEPTED and order.unusual and order.confirmed_at is None:
+            raise TransitionError(
+                "needs_confirmation",
+                "Wait for the customer to confirm this order before accepting it.",
+            )
         if to in DECISIONS and (now or timezone.now()) > accept_deadline(order):
             raise TransitionError(
                 "deadline_passed", "The time to accept this order has passed."
