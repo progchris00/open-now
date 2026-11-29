@@ -64,3 +64,12 @@ export async function unwrap<T>(call: Promise<Result<T>>): Promise<T> {
   }
   return data as T;
 }
+
+/** The API's own message for a failed call ({detail}), or the fallback. */
+export function errorMessage(error: unknown, fallback: string): string {
+  if (error instanceof ApiError && error.body && typeof error.body === "object") {
+    const detail = (error.body as { detail?: unknown }).detail;
+    if (typeof detail === "string" && detail) return detail;
+  }
+  return fallback;
+}
