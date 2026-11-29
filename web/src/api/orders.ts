@@ -60,3 +60,13 @@ export function useCancelOrder(id: number) {
     onSuccess: (order) => client.setQueryData(["my-order", id], order),
   });
 }
+
+/** S3-02: the customer confirms an unusual order. */
+export function useConfirmOrder(id: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      unwrap(api.POST("/api/orders/{id}/confirm", { params: { path: { id } } })),
+    onSuccess: (order) => client.setQueryData(["my-order", id], order),
+  });
+}
