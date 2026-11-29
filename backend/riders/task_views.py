@@ -58,6 +58,8 @@ class TaskSerializer(serializers.ModelSerializer):
     shop_lng = serializers.FloatField(source="shop.location.x")
     items = OrderItemSerializer(many=True)
     pickup_amount = serializers.SerializerMethodField()
+    drop_lat = serializers.SerializerMethodField()
+    drop_lng = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -83,7 +85,16 @@ class TaskSerializer(serializers.ModelSerializer):
             "street",
             "landmark",
             "delivery_note",
+            "drop_lat",
+            "drop_lng",
         ]
+
+    def get_drop_lat(self, order) -> float | None:
+        """The customer's map pin (S4-06.1), when they set one."""
+        return order.pin.y if order.pin else None
+
+    def get_drop_lng(self, order) -> float | None:
+        return order.pin.x if order.pin else None
 
     def get_pickup_amount(self, order) -> str:
         return f"{pickup_amount(order):.2f}"
