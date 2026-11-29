@@ -18,12 +18,20 @@ from datetime import timedelta
 import pytest
 from django.utils import timezone
 
-from .conftest import make_customer
-
 
 @pytest.fixture
 def rules(set_settings):
-    set_settings(unusual_item_quantity=10, unusual_orders_per_hour=3, unusual_confirm_minutes=10)
+    set_settings(
+        unusual_item_quantity=10, unusual_orders_per_hour=3, unusual_confirm_minutes=10
+    )
+
+
+@pytest.fixture
+def buyer(set_settings):
+    """A signed-in customer account (the API checks the role)."""
+    from catalog.tests.factories import make_user
+
+    return make_user("customer")
 
 
 @pytest.fixture
@@ -63,20 +71,20 @@ def test_orders_from_earlier_do_not_count(rules, place) -> None:
     assert order.unusual is False
 
 
-def test_confirm_moves_on(rules, place, candy, customer, api, merchant) -> None:
+def test_confirm_moves_on(rules, place, candy, buyer, api, merchant) -> None:
     from orders.services import CartLine
     from orders.transitions import TransitionError, transition
 
-    order, _ = place(lines=[CartLine(product_id=candy.pk, quantity=12)])
+    order, _ = place(customer=buyer, lines=[CartLine(product_id=candy.pk, quantity=12)])
 
     with pytest.raises(TransitionError) as refused:
         transition(order_id=order.pk, to="accepted", by=merchant)
     assert refused.value.code == "needs_confirmation"
 
-    response = api(customer).post(f"/api/orders/{order.pk}/confirm")
+    response = api(buyer).post(f"/api/orders/{order.pk}/confirm")
     assert response.status_code == 200, response.content
     assert response.json()["confirmed_at"] is not None
-    again = api(customer).post(f"/api/orders/{order.pk}/confirm")
+    again = api(buyer).post(f"/api/orders/{order.pk}/confirm")
     assert again.json()["confirmed_at"] == response.json()["confirmed_at"]
 
     order, changed = transition(order_id=order.pk, to="accepted", by=merchant)
@@ -84,12 +92,14 @@ def test_confirm_moves_on(rules, place, candy, customer, api, merchant) -> None:
 
 
 def test_only_the_customer_confirms(rules, place, candy, api, merchant) -> None:
+    from catalog.tests.factories import make_user
     from orders.services import CartLine
 
     order, _ = place(lines=[CartLine(product_id=candy.pk, quantity=12)])
+    stranger = make_user("customer")
 
     assert api(merchant).post(f"/api/orders/{order.pk}/confirm").status_code == 403
-    assert api(make_customer()).post(f"/api/orders/{order.pk}/confirm").status_code == 404
+    assert api(stranger).post(f"/api/orders/{order.pk}/confirm").status_code == 404
     assert api().post(f"/api/orders/{order.pk}/confirm").status_code in (401, 403)
 
 
@@ -121,12 +131,12 @@ def test_confirmed_orders_are_left_alone(rules, place, candy, customer) -> None:
     assert unusual_confirm_expired(order.pk, now=later) == "new"
 
 
-def test_the_order_shows_the_deadline(rules, place, candy, customer, api) -> None:
+def test_the_order_shows_the_deadline(rules, place, candy, buyer, api) -> None:
     from orders.services import CartLine
 
-    order, _ = place(lines=[CartLine(product_id=candy.pk, quantity=12)])
+    order, _ = place(customer=buyer, lines=[CartLine(product_id=candy.pk, quantity=12)])
 
-    body = api(customer).get(f"/api/orders/{order.pk}").json()
+    body = api(buyer).get(f"/api/orders/{order.pk}").json()
 
     assert body["unusual"] is True
     assert body["confirmed_at"] is None
@@ -137,5 +147,7 @@ def test_confirm_is_in_the_contract(rules) -> None:
     import schemathesis
     from django.core.wsgi import get_wsgi_application
 
-    schema = schemathesis.openapi.from_wsgi("/api/schema/?format=json", get_wsgi_application())
+    schema = schemathesis.openapi.from_wsgi(
+        "/api/schema/?format=json", get_wsgi_application()
+    )
     assert schema["/api/orders/{id}/confirm"]["POST"] is not None

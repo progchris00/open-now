@@ -24,9 +24,11 @@ import hashlib
 import json
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from datetime import timedelta
 from decimal import Decimal
 
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 
 from audit.log import record
 from catalog.models import Product, ProductOption, Shop
@@ -384,6 +386,7 @@ def place_order(
     totals = _price(priced, distance_km, bill=bill, senior_pwd=senior_pwd)
     try:
         needs_shop_call = _check_limits(customer, totals.total)
+        unusual = is_unusual(customer, priced)
     except LimitRefused:
         # The open order may be this very request, placed by a twin that won.
         winner = _existing_order(customer, idempotency_key)
@@ -399,6 +402,7 @@ def place_order(
                 totals=totals,
                 senior_pwd=senior_pwd,
                 needs_shop_call=needs_shop_call,
+                unusual=unusual,
                 delivery=delivery or Delivery(),
                 idempotency_key=idempotency_key,
                 request_fingerprint=request_fingerprint,
@@ -425,6 +429,37 @@ def _refuse_blocked(customer) -> None:
         )
 
 
+def is_unusual(customer, priced: Sequence[PricedLine]) -> bool:
+    """S3-02: a big quantity of one item, or many orders within an hour."""
+    if any(
+        p.line.quantity >= int(get_setting("unusual_item_quantity")) for p in priced
+    ):
+        return True
+    an_hour_ago = timezone.now() - timedelta(hours=1)
+    earlier = Order.objects.filter(customer=customer, created_at__gte=an_hour_ago)
+    return earlier.count() + 1 >= int(get_setting("unusual_orders_per_hour"))
+
+
+def confirm_by(order: Order):
+    """When an unusual order is cancelled if the customer hasn't confirmed."""
+    if not order.unusual:
+        return None
+    return order.created_at + timedelta(
+        minutes=int(get_setting("unusual_confirm_minutes"))
+    )
+
+
+@transaction.atomic
+def confirm_order(order_id: int, customer) -> Order:
+    """The customer confirms an unusual order. Repeats change nothing."""
+    order = Order.objects.select_for_update().get(pk=order_id, customer=customer)
+    if order.unusual and order.confirmed_at is None:
+        order.confirmed_at = timezone.now()
+        order.save(update_fields=["confirmed_at"])
+        record(who=customer, what="order.confirmed", target=order)
+    return order
+
+
 def _check_limits(customer, total: Decimal) -> bool:
     """Apply the order limits; returns whether the shop must call first."""
     orders = Order.objects.filter(customer=customer)
@@ -448,6 +483,7 @@ def _create(
     delivery: Delivery,
     idempotency_key: str,
     request_fingerprint: str,
+    unusual: bool = False,
 ) -> Order:
     from django.contrib.gis.geos import Point
 
@@ -464,6 +500,7 @@ def _create(
         change=totals.change,
         senior_pwd=senior_pwd,
         needs_shop_call=needs_shop_call,
+        unusual=unusual,
         customer_name=delivery.name,
         customer_mobile=delivery.mobile,
         barangay=delivery.barangay,
@@ -507,6 +544,7 @@ def _create(
             "bill": str(order.bill),
             "change": str(order.change),
             "needs_shop_call": needs_shop_call,
+            "unusual": unusual,
         },
     )
     # robust: the order is already committed, so a broker outage is logged
@@ -523,6 +561,13 @@ def _start_accept_timer(order_id: int) -> None:
         args=[order_id], countdown=int(get_setting("accept_minutes")) * 60
     )
     new_order_alert.delay(order_id)
+    if Order.objects.filter(pk=order_id, unusual=True).exists():
+        from .tasks import unusual_confirm_expired
+
+        unusual_confirm_expired.apply_async(
+            args=[order_id],
+            countdown=int(get_setting("unusual_confirm_minutes")) * 60,
+        )
     from shops.services import schedule_first_order_check
 
     schedule_first_order_check(order_id)
