@@ -21,6 +21,7 @@ import { QuickCheck } from "@/features/customer/checkout/QuickCheck";
 import { cn } from "@/lib/cn";
 import { formatPeso } from "@/lib/money";
 
+import { ChangeBanner } from "./ChangeBanner";
 import { isStopped, STEPS, statusLabel } from "./status";
 
 function CancelOrder({ orderId }: { orderId: number }) {
@@ -116,6 +117,9 @@ export function OrderStatus({ orderId }: { orderId: number }) {
           )}
           {status === "ready" && (
             <p className="text-muted">Finding a rider for your order…</p>
+          )}
+          {status === "accepted" && (
+            <ChangeBanner orderId={data.id} shopName={data.shop.name} changes={data.changes ?? []} />
           )}
           {awaitingConfirm && (
             <>

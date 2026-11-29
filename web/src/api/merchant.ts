@@ -180,3 +180,20 @@ export function useMerchantBills() {
     queryFn: () => unwrap(api.GET("/api/merchant/bills")),
   });
 }
+
+export type OrderChange = components["schemas"]["OrderChange"];
+
+/** S3-03: an item ran out; offer a replacement or not. */
+export function useProposeChange(orderId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { item: number; replacement: number | null; note: string }) =>
+      unwrap(
+        api.POST("/api/merchant/orders/{id}/changes", {
+          params: { path: { id: orderId } },
+          body,
+        }),
+      ),
+    onSettled: () => client.invalidateQueries({ queryKey: ["shop-orders"] }),
+  });
+}
