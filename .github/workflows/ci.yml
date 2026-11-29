@@ -135,8 +135,6 @@ jobs:
         run: pnpm --dir e2e install --frozen-lockfile
       - name: Install Chromium
         run: pnpm --dir e2e exec playwright install --with-deps chromium
-      - name: Prepare optional static assets directory
-        run: mkdir -p web/public
       - name: Start OpenNow
         run: docker compose up --build --detach --wait
       - name: Run Playwright smoke tests
