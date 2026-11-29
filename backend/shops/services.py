@@ -243,3 +243,29 @@ def check_in(shop: Shop, answer: CheckInAnswer, *, by) -> DailyCheckIn:
         },
     )
     return saved
+
+
+ADMIN_STATUSES = (Shop.Status.APPROVED, Shop.Status.PAUSED, Shop.Status.DISABLED)
+
+
+@transaction.atomic
+def set_shop_status(shop: Shop, status: str, reason: str, *, by) -> Shop:
+    """Pause, disable or restore a shop (S3-19.1). Customers stop seeing a
+    paused or disabled shop at once; orders already placed still finish."""
+    if status not in ADMIN_STATUSES:
+        raise ValueError(f"Unknown shop status {status!r}.")
+    before = shop.status
+    shop.status = status
+    shop.save(update_fields=["status"])
+    record(
+        who=by,
+        what="shop.status_changed",
+        target=shop,
+        before={"status": before},
+        after={"status": status, "reason": reason},
+    )
+    return shop
+
+
+def record_id_photo_view(shop: Shop, *, by) -> None:
+    record(who=by, what="shop.id_photo_viewed", target=shop)

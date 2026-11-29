@@ -147,6 +147,103 @@ paths:
           description: User is not an administrator
         '404':
           description: Setting does not exist
+  /api/admin/shops:
+    get:
+      operationId: adminListShops
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminShop'
+          description: ''
+  /api/admin/shops/{id}/approve:
+    post:
+      operationId: adminApproveShop
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminShop'
+          description: ''
+        '409':
+          description: No ID photo
+  /api/admin/shops/{id}/id-photo:
+    get:
+      operationId: adminShopIdPhoto
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: The ID photo
+        '404':
+          description: No such shop or no photo yet
+  /api/admin/shops/{id}/status:
+    post:
+      operationId: adminSetShopStatus
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShopStatus'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ShopStatus'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ShopStatus'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminShop'
+          description: ''
   /api/areas:
     get:
       operationId: listAreas
@@ -950,6 +1047,53 @@ components:
         * `active` - Active
         * `paused` - Paused
         * `disabled` - Disabled
+    AdminShop:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        category:
+          type: string
+        area:
+          type: integer
+        area_name:
+          type: string
+        barangay:
+          type: string
+          maxLength: 120
+        street:
+          type: string
+          maxLength: 200
+        landmark:
+          type: string
+          maxLength: 200
+        status:
+          $ref: '#/components/schemas/ShopStatusEnum'
+        uses_own_rider:
+          type: boolean
+        owner_mobile:
+          type: string
+        has_id_photo:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - area
+      - area_name
+      - barangay
+      - category
+      - created_at
+      - has_id_photo
+      - id
+      - name
+      - owner_mobile
     AnswerEnum:
       enum:
       - usual
@@ -2175,6 +2319,17 @@ components:
       - lng
       - name
       - street
+    ShopStatus:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/ShopStatusStatusEnum'
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
+      - status
     ShopStatusEnum:
       enum:
       - pending
@@ -2187,6 +2342,16 @@ components:
         * `approved` - Approved
         * `paused` - Paused
         * `disabled` - Disabled
+    ShopStatusStatusEnum:
+      enum:
+      - approved
+      - paused
+      - disabled
+      type: string
+      description: |-
+        * `approved` - approved
+        * `paused` - paused
+        * `disabled` - disabled
     SignInError:
       type: object
       properties:
