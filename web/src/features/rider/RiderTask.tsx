@@ -1,0 +1,161 @@
+"use client";
+
+/**
+ * R4-R6 The delivery, one step at a time (S3-11.2, S3-13.2, S3-14.2):
+ * go to the shop and pay the amount shown, wait for the shop to confirm,
+ * deliver and collect with the change to give, then mark it Delivered.
+ * The main button sits at the bottom on phones. Desktop: the step on the
+ * left, the order and the checklist on the right.
+ */
+import { useState } from "react";
+
+import { errorMessage } from "@/api/client";
+import { type Task, useRiderTask, useTaskStep } from "@/api/rider";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Field, Input } from "@/components/ui/field";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { formatPeso } from "@/lib/money";
+
+function directions(lat: number, lng: number): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+}
+
+function AtShop({ order }: { order: Task }) {
+  const step = useTaskStep();
+  const paid = step.isSuccess;
+  return (
+    <Card className="grid gap-3">
+      <h1 className="text-2xl font-bold">Go to the shop</h1>
+      <p className="font-bold">
+        {order.shop_name} · {order.shop_street}, {order.shop_barangay}
+      </p>
+      <p className="text-muted">Landmark: {order.shop_landmark}</p>
+      <a
+        className="font-bold text-brand underline"
+        href={directions(order.shop_lat, order.shop_lng)}
+        target="_blank"
+        rel="noreferrer"
+      >
+        Directions in your map app
+      </a>
+      <p className="rounded-control bg-canvas p-3 text-lg">
+        Show <span className="font-bold">Order #{order.id}</span>. Pay the shop{" "}
+        {formatPeso(order.pickup_amount)}.
+      </p>
+      {paid ? (
+        <p className="font-bold text-brand">Paid. Waiting for the shop to confirm it got the cash.</p>
+      ) : (
+        <Button
+          size="lg"
+          className="fixed inset-x-4 bottom-20 z-20 md:static"
+          disabled={step.isPending}
+          onClick={() => step.mutate({ id: order.id, step: "pickup" })}
+        >
+          I paid the shop
+        </Button>
+      )}
+      {step.isError && (
+        <p role="alert" className="text-danger">
+          {errorMessage(step.error, "The payment could not be recorded.")}
+        </p>
+      )}
+    </Card>
+  );
+}
+
+function AtDoor({ order }: { order: Task }) {
+  const step = useTaskStep();
+  const [other, setOther] = useState<string | null>(null);
+  const [collected, setCollected] = useState(false);
+  const collect = (amount: string) =>
+    step.mutate({ id: order.id, step: "collect", amount }, { onSuccess: () => setCollected(true) });
+
+  return (
+    <Card className="grid gap-3">
+      <h1 className="text-2xl font-bold">Deliver and collect</h1>
+      <p className="font-bold">
+        {order.customer_name} · {order.street}, {order.barangay}
+      </p>
+      <p className="text-muted">
+        Landmark: {order.landmark}
+        {order.delivery_note ? ` · ${order.delivery_note}` : ""}
+      </p>
+      {order.customer_mobile && (
+        <a className="font-bold text-brand underline" href={`tel:${order.customer_mobile}`}>
+          Call {order.customer_name || "the customer"}
+        </a>
+      )}
+      <p className="rounded-control bg-canvas p-3 text-lg">
+        Collect <span className="font-bold">{formatPeso(order.total)}</span>.{" "}
+        The customer said they will pay with {formatPeso(order.bill)}: Give{" "}
+        {formatPeso(order.change)} change.
+      </p>
+      {order.senior_pwd && <p className="font-bold">Check the Senior or PWD ID.</p>}
+      {collected ? (
+        <Button
+          size="lg"
+          disabled={step.isPending}
+          onClick={() => step.mutate({ id: order.id, step: "delivered" })}
+        >
+          Mark Delivered
+        </Button>
+      ) : (
+        <div className="grid gap-2">
+          <Button size="lg" disabled={step.isPending} onClick={() => collect(order.bill)}>
+            I collected {formatPeso(order.bill)}
+          </Button>
+          {other === null ? (
+            <Button variant="ghost" onClick={() => setOther("")}>
+              The customer paid a different amount
+            </Button>
+          ) : (
+            <form
+              className="grid gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                collect((Number(other) || 0).toFixed(2));
+              }}
+            >
+              <Field label="Amount received">
+                <Input inputMode="decimal" value={other} onChange={(e) => setOther(e.target.value)} />
+              </Field>
+              <Button type="submit" variant="secondary">
+                Record the amount
+              </Button>
+            </form>
+          )}
+        </div>
+      )}
+      {step.isError && (
+        <p role="alert" className="text-danger">
+          {errorMessage(step.error, "That did not work. Try again.")}
+        </p>
+      )}
+    </Card>
+  );
+}
+
+export function RiderTask() {
+  const task = useRiderTask();
+  if (task.isPending) return <LoadingState />;
+  if (task.isError) {
+    return <ErrorState message="Your task could not be loaded." onRetry={() => void task.refetch()} />;
+  }
+  const order = task.data.order;
+  if (!order) return <EmptyState title="No delivery right now." />;
+
+  return (
+    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
+      {order.status === "ready" ? <AtShop order={order} /> : <AtDoor order={order} />}
+      <Card className="grid gap-2">
+        <h2 className="font-bold">Checklist</h2>
+        <ol className="grid gap-1 text-sm">
+          <li>1. At pickup, hand over {formatPeso(order.pickup_amount)}.</li>
+          <li>2. Collect {formatPeso(order.total)} at the door and give the change.</li>
+          <li>3. Mark it Delivered. You keep {formatPeso(order.delivery_fee ?? "0")}.</li>
+        </ol>
+      </Card>
+    </div>
+  );
+}

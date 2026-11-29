@@ -85,7 +85,8 @@ describe("RiderGate (R1)", () => {
     const user = userEvent.setup();
     renderWithQuery(<RiderGate>{() => <p>Home</p>}</RiderGate>);
 
-    await user.selectOptions(await screen.findByLabelText("Town you will deliver in"), "1");
+    await screen.findByRole("option", { name: "Kalibo" });
+    await user.selectOptions(screen.getByLabelText("Town you will deliver in"), "1");
     await user.click(screen.getByRole("button", { name: "Sign up as a rider" }));
 
     await vi.waitFor(() =>

@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from "vitest";
 import CustomerLayout from "../(customer)/layout";
 import AdminPage from "../admin/page";
 import { makeQueryClient, Providers } from "../providers";
-import RiderPage from "../rider/page";
 
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
@@ -39,7 +38,6 @@ describe("role pages and providers", () => {
   });
 
   it.each([
-    [RiderPage, "Rider home"],
     [AdminPage, "Dashboard"],
   ])("renders each role home", (Page, heading) => {
     render(<Page />);
