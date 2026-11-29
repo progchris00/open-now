@@ -111,9 +111,40 @@ function RejectDialog({
   );
 }
 
+function CashIssueDialog({
+  order,
+  onSend,
+  onClose,
+}: {
+  order: ShopOrder;
+  onSend: (reason: string) => void;
+  onClose: () => void;
+}) {
+  const [reason, setReason] = useState("");
+  return (
+    <Dialog title={`Cash problem on order #${order.id}`} onClose={onClose}>
+      <form
+        className="grid gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSend(reason.trim());
+        }}
+      >
+        <Field label="What happened">
+          <Input required maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
+        </Field>
+        <Button type="submit" variant="danger">
+          Send to Openow
+        </Button>
+      </form>
+    </Dialog>
+  );
+}
+
 function OrderCard({ order }: { order: ShopOrder }) {
   const action = useOrderAction();
   const [rejecting, setRejecting] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const status = order.status ?? "new";
   const run = (name: "accept" | "preparing" | "ready", reason?: string) =>
     action.mutate({ id: order.id, action: name, reason });
@@ -175,8 +206,37 @@ function OrderCard({ order }: { order: ShopOrder }) {
             Mark Ready
           </Button>
         )}
-        {status === "ready" && <p className="text-sm text-muted">Waiting for the rider.</p>}
+        {status === "ready" && !order.rider_paid && (
+          <p className="text-sm text-muted">Waiting for the rider.</p>
+        )}
+        {status === "ready" && order.rider_paid && (
+          <>
+            <Button
+              className="flex-1"
+              disabled={action.isPending}
+              onClick={() => action.mutate({ id: order.id, action: "received" })}
+            >
+              Cash received
+            </Button>
+            <Button variant="secondary" onClick={() => setReporting(true)}>
+              Cash problem
+            </Button>
+          </>
+        )}
       </div>
+      {order.cash_issue && (
+        <p className="text-sm text-danger">Cash problem sent: {order.cash_issue}</p>
+      )}
+      {reporting && (
+        <CashIssueDialog
+          order={order}
+          onClose={() => setReporting(false)}
+          onSend={(reason) => {
+            setReporting(false);
+            action.mutate({ id: order.id, action: "cash-issue", reason });
+          }}
+        />
+      )}
       {rejecting && (
         <RejectDialog
           order={order}

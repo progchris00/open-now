@@ -117,7 +117,7 @@ export function useAnswerCheckIn() {
 }
 
 export type ShopOrder = components["schemas"]["MerchantOrder"];
-type OrderAction = "accept" | "reject" | "preparing" | "ready";
+type OrderAction = "accept" | "reject" | "preparing" | "ready" | "received" | "cash-issue";
 
 export function useShopOrders() {
   return useQuery({
@@ -139,7 +139,7 @@ export function useOrderAction() {
       id: number;
       action: OrderAction;
       reason?: string;
-    }) => {
+    }): Promise<unknown> => {
       const path = { params: { path: { id } } };
       switch (action) {
         case "accept":
@@ -155,6 +155,15 @@ export function useOrderAction() {
           return unwrap(api.POST("/api/merchant/orders/{id}/preparing", path));
         case "ready":
           return unwrap(api.POST("/api/merchant/orders/{id}/ready", path));
+        case "received":
+          return unwrap(api.POST("/api/merchant/orders/{id}/received", path));
+        case "cash-issue":
+          return unwrap(
+            api.POST("/api/merchant/orders/{id}/cash-issue", {
+              ...path,
+              body: { reason: reason ?? "" },
+            }),
+          );
       }
     },
     onSettled: () => client.invalidateQueries({ queryKey: ["shop-orders"] }),
