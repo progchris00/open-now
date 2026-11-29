@@ -87,6 +87,70 @@ export interface paths {
         patch: operations["patchAdminSetting"];
         trace?: never;
     };
+    "/api/admin/shops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminListShops"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/shops/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminApproveShop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/shops/{id}/id-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminShopIdPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/shops/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminSetShopStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/areas": {
         parameters: {
             query?: never;
@@ -490,6 +554,22 @@ export interface components {
          * @enum {string}
          */
         AccountStatusEnum: "active" | "paused" | "disabled";
+        AdminShop: {
+            readonly id: number;
+            name: string;
+            category: string;
+            area: number;
+            area_name: string;
+            barangay: string;
+            street?: string;
+            landmark?: string;
+            status?: components["schemas"]["ShopStatusEnum"];
+            uses_own_rider?: boolean;
+            owner_mobile: string;
+            readonly has_id_photo: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         /**
          * @description * `usual` - Yes, usual hours
          *     * `different` - Open, different hours
@@ -968,6 +1048,10 @@ export interface components {
             /** Format: double */
             lng: number;
         };
+        ShopStatus: {
+            status: components["schemas"]["ShopStatusStatusEnum"];
+            reason: string;
+        };
         /**
          * @description * `pending` - Waiting for approval
          *     * `approved` - Approved
@@ -976,6 +1060,13 @@ export interface components {
          * @enum {string}
          */
         ShopStatusEnum: "pending" | "approved" | "paused" | "disabled";
+        /**
+         * @description * `approved` - approved
+         *     * `paused` - paused
+         *     * `disabled` - disabled
+         * @enum {string}
+         */
+        ShopStatusStatusEnum: "approved" | "paused" | "disabled";
         SignInError: {
             code: string;
             detail: string;
@@ -1185,6 +1276,109 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    adminListShops: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminShop"][];
+                };
+            };
+        };
+    };
+    adminApproveShop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminShop"];
+                };
+            };
+            /** @description No ID photo */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    adminShopIdPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The ID photo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such shop or no photo yet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    adminSetShopStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShopStatus"];
+                "application/x-www-form-urlencoded": components["schemas"]["ShopStatus"];
+                "multipart/form-data": components["schemas"]["ShopStatus"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminShop"];
+                };
             };
         };
     };
