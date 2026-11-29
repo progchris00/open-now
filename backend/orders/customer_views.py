@@ -16,6 +16,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.permissions import IsCustomer, account_of
+from core.turnstile import TURNSTILE_PARAMETER, requires_turnstile
 from settings_store.cache import get_setting
 
 from .cancel import CancelError, cancel_by_customer
@@ -49,6 +50,16 @@ REFUSED = OpenApiResponse(response=PlacementErrorSerializer)
 
 def refused(error: PlacementError, code=status.HTTP_400_BAD_REQUEST) -> Response:
     return Response({"field": error.field, "detail": str(error)}, status=code)
+
+
+def already_placed(request) -> bool:
+    """A retry of an order placed with this Idempotency-Key: its Turnstile
+    token was already spent, so the replay skips the check (S2-02.1)."""
+    key = request.headers.get("Idempotency-Key", "")
+    return (
+        bool(key)
+        and Order.objects.filter(customer=request.user, idempotency_key=key).exists()
+    )
 
 
 def customer_orders(user):
@@ -102,7 +113,8 @@ class OrderListView(APIView):
                 location=OpenApiParameter.HEADER,
                 required=True,
                 description=IDEMPOTENCY_HEADER_HELP,
-            )
+            ),
+            TURNSTILE_PARAMETER,
         ],
         responses={
             201: OrderSerializer,
@@ -111,6 +123,7 @@ class OrderListView(APIView):
             409: REFUSED,
         },
     )
+    @requires_turnstile(skip=already_placed)
     def post(self, request):
         key = request.headers.get("Idempotency-Key", "")
         if not key:
