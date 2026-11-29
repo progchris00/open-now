@@ -88,6 +88,106 @@ paths:
           description: User is not an administrator
         '404':
           description: Order does not exist
+  /api/admin/riders:
+    get:
+      operationId: adminListRiders
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminRider'
+          description: ''
+  /api/admin/riders/{id}/approve:
+    post:
+      operationId: adminApproveRider
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminRider'
+          description: ''
+        '409':
+          description: Not ready
+  /api/admin/riders/{id}/photos/{kind}:
+    get:
+      operationId: adminRiderPhoto
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: The photo
+  /api/admin/riders/{id}/status:
+    post:
+      operationId: adminSetRiderStatus
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RiderStatus'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RiderStatus'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RiderStatus'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminRider'
+          description: ''
   /api/admin/settings:
     get:
       operationId: getAdminSettings
@@ -969,6 +1069,134 @@ paths:
               schema:
                 $ref: '#/components/schemas/PlacementError'
           description: ''
+  /api/rider/me:
+    get:
+      operationId: getRiderMe
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rider'
+          description: ''
+  /api/rider/offline:
+    post:
+      operationId: riderGoOffline
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rider'
+          description: ''
+  /api/rider/online:
+    post:
+      operationId: riderGoOnline
+      tags:
+      - rider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Online'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Online'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Online'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rider'
+          description: ''
+        '409':
+          description: Not approved
+  /api/rider/orientation:
+    post:
+      operationId: finishRiderOrientation
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rider'
+          description: ''
+  /api/rider/photos/{kind}:
+    post:
+      operationId: uploadRiderPhoto
+      parameters:
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - rider
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Photo'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rider'
+          description: ''
+  /api/rider/signup:
+    post:
+      operationId: riderSignUp
+      tags:
+      - rider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignUp'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SignUp'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SignUp'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rider'
+          description: ''
   /api/shops:
     get:
       operationId: listAreaShops
@@ -1047,6 +1275,55 @@ components:
         * `active` - Active
         * `paused` - Paused
         * `disabled` - Disabled
+    AdminRider:
+      type: object
+      description: The rider's own record. The photos themselves are never returned.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        area:
+          type: integer
+        area_name:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/ShopStatusEnum'
+        online:
+          type: boolean
+        cash_on_hand:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        has_license:
+          type: boolean
+          readOnly: true
+        has_selfie:
+          type: boolean
+          readOnly: true
+        orientation_done:
+          type: boolean
+          readOnly: true
+        orientation_url:
+          type: string
+          readOnly: true
+        mobile:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - area
+      - area_name
+      - created_at
+      - has_license
+      - has_selfie
+      - id
+      - mobile
+      - orientation_done
+      - orientation_url
     AdminShop:
       type: object
       properties:
@@ -1728,6 +2005,15 @@ components:
       - has_id_photo
       - id
       - name
+    Online:
+      type: object
+      properties:
+        cash_on_hand:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - cash_on_hand
     Order:
       type: object
       description: The customer's view of an order.
@@ -1954,6 +2240,14 @@ components:
       type: object
       properties:
         value: {}
+    Photo:
+      type: object
+      properties:
+        photo:
+          type: string
+          format: uri
+      required:
+      - photo
     Pin:
       type: object
       properties:
@@ -2176,6 +2470,57 @@ components:
           maxLength: 500
       required:
       - reason
+    Rider:
+      type: object
+      description: The rider's own record. The photos themselves are never returned.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        area:
+          type: integer
+        area_name:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/ShopStatusEnum'
+        online:
+          type: boolean
+        cash_on_hand:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        has_license:
+          type: boolean
+          readOnly: true
+        has_selfie:
+          type: boolean
+          readOnly: true
+        orientation_done:
+          type: boolean
+          readOnly: true
+        orientation_url:
+          type: string
+          readOnly: true
+      required:
+      - area
+      - area_name
+      - has_license
+      - has_selfie
+      - id
+      - orientation_done
+      - orientation_url
+    RiderStatus:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/Status9e6Enum'
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
+      - status
     RoleEnum:
       enum:
       - customer
@@ -2323,7 +2668,7 @@ components:
       type: object
       properties:
         status:
-          $ref: '#/components/schemas/ShopStatusStatusEnum'
+          $ref: '#/components/schemas/Status9e6Enum'
         reason:
           type: string
           maxLength: 300
@@ -2342,16 +2687,6 @@ components:
         * `approved` - Approved
         * `paused` - Paused
         * `disabled` - Disabled
-    ShopStatusStatusEnum:
-      enum:
-      - approved
-      - paused
-      - disabled
-      type: string
-      description: |-
-        * `approved` - approved
-        * `paused` - paused
-        * `disabled` - disabled
     SignInError:
       type: object
       properties:
@@ -2362,6 +2697,23 @@ components:
       required:
       - code
       - detail
+    SignUp:
+      type: object
+      properties:
+        area:
+          type: integer
+      required:
+      - area
+    Status9e6Enum:
+      enum:
+      - approved
+      - paused
+      - disabled
+      type: string
+      description: |-
+        * `approved` - approved
+        * `paused` - paused
+        * `disabled` - disabled
     ToEnum:
       enum:
       - customer

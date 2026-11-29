@@ -85,6 +85,10 @@ jobs:
         run: >-
           uv run --project backend pytest backend/shops/tests
           --cov=backend/shops --cov-branch --cov-fail-under=80
+      - name: Run riders tests with coverage
+        run: >-
+          uv run --project backend pytest backend/riders/tests
+          --cov=backend/riders --cov-branch --cov-fail-under=80
       - name: Enforce audit package coverage
         run: >-
           uv run --project backend pytest backend/audit/tests
