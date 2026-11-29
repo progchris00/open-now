@@ -169,3 +169,12 @@ export function useOrderAction() {
     onSettled: () => client.invalidateQueries({ queryKey: ["shop-orders"] }),
   });
 }
+
+export type MerchantBills = components["schemas"]["MerchantBills"];
+
+export function useMerchantBills() {
+  return useQuery({
+    queryKey: ["merchant-bills"],
+    queryFn: () => unwrap(api.GET("/api/merchant/bills")),
+  });
+}

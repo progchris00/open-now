@@ -85,3 +85,26 @@ export function useAssignRider() {
     onSettled: () => client.invalidateQueries({ queryKey: ["admin-dispatch"] }),
   });
 }
+
+export type Bill = components["schemas"]["Bill"];
+
+export function useAdminBills() {
+  return useQuery({
+    queryKey: ["admin-bills"],
+    queryFn: () => unwrap(api.GET("/api/admin/bills")),
+  });
+}
+
+export function useRecordPayment() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      body,
+    }: {
+      id: number;
+      body: { amount: string; receipt_number: string; coordinator: string };
+    }) => unwrap(api.POST("/api/admin/bills/{id}/payments", { params: { path: { id } }, body })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-bills"] }),
+  });
+}

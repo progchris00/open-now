@@ -1,6 +1,7 @@
 """Bills for merchants (S3-15.1) and admins (S4-05.1)."""
 
 from datetime import date
+from decimal import Decimal
 
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -54,7 +55,7 @@ class MerchantBillsSerializer(serializers.Serializer):
 
 
 class PaymentSerializer(serializers.Serializer):
-    amount = serializers.DecimalField(**MONEY, min_value=0.01)
+    amount = serializers.DecimalField(**MONEY, min_value=Decimal("0.01"))
     receipt_number = serializers.CharField(max_length=60)
     coordinator = serializers.CharField(max_length=120)
 
