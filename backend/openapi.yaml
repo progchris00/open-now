@@ -3868,6 +3868,9 @@ components:
     OrderItem:
       type: object
       properties:
+        id:
+          type: integer
+          readOnly: true
         name:
           type: string
           maxLength: 200
@@ -3892,6 +3895,7 @@ components:
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
       required:
+      - id
       - line_total
       - name
       - options
