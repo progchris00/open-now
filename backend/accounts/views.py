@@ -9,15 +9,18 @@ from django.contrib.auth import login, logout
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
 from drf_spectacular.utils import OpenApiResponse, extend_schema
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from settings_store.cache import get_setting
 
+from .admin_auth import REFUSED as ADMIN_REFUSED
+from .admin_auth import AdminSignInError, start_login
+from .admin_auth import verify_code as verify_admin_code
 from .permissions import account_of
-from .phone import InvalidMobile
+from .phone import InvalidMobile, normalize_mobile
 from .serializers import (
     AccountSerializer,
     CodeRequestSerializer,
@@ -125,4 +128,80 @@ class MeView(APIView):
         account = account_of(request.user)
         if account is None:
             return Response(status=status.HTTP_403_FORBIDDEN)
+        return Response(AccountSerializer(account).data)
+
+
+class AdminLoginSerializer(serializers.Serializer):
+    mobile = serializers.CharField(max_length=32)
+    password = serializers.CharField(max_length=200, trim_whitespace=False)
+
+
+class AdminLoginStepSerializer(serializers.Serializer):
+    next = serializers.ChoiceField(choices=["code", "enrol"])
+    secret = serializers.CharField(required=False)
+    otpauth_url = serializers.CharField(required=False)
+
+
+class AdminCodeSerializer(serializers.Serializer):
+    code = serializers.CharField(max_length=10)
+
+
+def admin_refused(error: AdminSignInError) -> Response:
+    code = (
+        status.HTTP_429_TOO_MANY_REQUESTS
+        if error.code == "blocked"
+        else status.HTTP_400_BAD_REQUEST
+    )
+    return Response({"code": error.code, "detail": str(error)}, status=code)
+
+
+class AdminLoginView(APIView):
+    """S2-01.1 step 1: the admin's number and password."""
+
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+
+    @extend_schema(
+        operation_id="adminLogin",
+        request=AdminLoginSerializer,
+        responses={200: AdminLoginStepSerializer, **REFUSED},
+    )
+    def post(self, request):
+        body = AdminLoginSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            mobile = normalize_mobile(body.validated_data["mobile"])
+            step = start_login(request, mobile, body.validated_data["password"])
+        except InvalidMobile:
+            return Response(
+                {"code": "refused", "detail": ADMIN_REFUSED},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        except AdminSignInError as error:
+            return admin_refused(error)
+        data = {"next": step.next}
+        if step.next == "enrol":
+            data |= {"secret": step.secret, "otpauth_url": step.otpauth_url}
+        return Response(data)
+
+
+class AdminVerifyView(APIView):
+    """S2-01.1 step 2: the authenticator code signs the admin in."""
+
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+
+    @extend_schema(
+        operation_id="adminVerifyCode",
+        request=AdminCodeSerializer,
+        responses={200: AccountSerializer, **REFUSED},
+    )
+    def post(self, request):
+        body = AdminCodeSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            account = verify_admin_code(request, body.validated_data["code"])
+        except AdminSignInError as error:
+            return admin_refused(error)
+        request.session.set_expiry(int(get_setting("session_days")) * 24 * 60 * 60)
         return Response(AccountSerializer(account).data)
