@@ -79,6 +79,7 @@ def test_geodjango_app_is_installed() -> None:
 def test_web_public_folder_is_in_the_repository() -> None:
     """#2: a fresh clone can build the web image without a CI workaround."""
     assert (REPOSITORY_ROOT / "web" / "public").is_dir()
-    assert "mkdir -p web/public" not in (
-        REPOSITORY_ROOT / ".github" / "workflows" / "ci.yml"
-    ).read_text()
+    assert (
+        "mkdir -p web/public"
+        not in (REPOSITORY_ROOT / ".github" / "workflows" / "ci.yml").read_text()
+    )

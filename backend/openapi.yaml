@@ -1989,6 +1989,12 @@ paths:
     post:
       operationId: riderCollect
       parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Any unique string (up to 64 characters) for this tap. Sending
+          the same key again returns the first answer and changes nothing.
       - in: path
         name: id
         schema:
@@ -2024,6 +2030,12 @@ paths:
     post:
       operationId: riderDelivered
       parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Any unique string (up to 64 characters) for this tap. Sending
+          the same key again returns the first answer and changes nothing.
       - in: path
         name: id
         schema:
@@ -2048,6 +2060,12 @@ paths:
       operationId: riderFailDelivery
       description: 'S4-02.1: the customer is unreachable, refused or short on cash.'
       parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Any unique string (up to 64 characters) for this tap. Sending
+          the same key again returns the first answer and changes nothing.
       - in: path
         name: id
         schema:
@@ -2085,6 +2103,12 @@ paths:
     post:
       operationId: riderPayShop
       parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Any unique string (up to 64 characters) for this tap. Sending
+          the same key again returns the first answer and changes nothing.
       - in: path
         name: id
         schema:

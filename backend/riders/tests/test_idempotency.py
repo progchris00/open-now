@@ -33,7 +33,9 @@ def send(flow, action, key=None, body=None, user=None):
 def at_the_door(flow):
     """Paid at pickup and handed over by the shop: the rider is at the door."""
     send(flow, "pickup")
-    flow["api"](flow["shop"].owner).post(f"/api/merchant/orders/{flow['order'].pk}/received")
+    flow["api"](flow["shop"].owner).post(
+        f"/api/merchant/orders/{flow['order'].pk}/received"
+    )
     return flow
 
 
