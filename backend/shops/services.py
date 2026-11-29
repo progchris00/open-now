@@ -1,4 +1,6 @@
-"""A merchant's own shop: sign-up, the valid-ID photo and approval (S2-03.1).
+"""A merchant's own shop: sign-up, the valid-ID photo and approval (S2-03.1),
+the usual hours and own-rider setting (S2-05.1) and the daily check-in
+(S2-06.1).
 
 sign_up() turns a signed-in customer into a merchant with a shop waiting for
 approval. save_id_photo() keeps the ID in private storage after checking it
@@ -10,6 +12,7 @@ merchant.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import time, timedelta
 
 from django.contrib.gis.geos import Point
 from django.core.files.uploadedfile import UploadedFile
@@ -17,7 +20,8 @@ from django.db import transaction
 
 from accounts.models import Account
 from audit.log import record
-from catalog.models import Area, Category, Shop
+from catalog.hours import local_now
+from catalog.models import Area, Category, DailyCheckIn, Shop, StoreHours
 from settings_store.cache import get_setting
 
 SHOP_APPROVED_TEMPLATE = "shop_approved"
@@ -150,3 +154,92 @@ def approve_shop(shop: Shop, *, by) -> Shop:
         template=SHOP_APPROVED_TEMPLATE,
     )
     return shop
+
+
+@dataclass(frozen=True)
+class DayHours:
+    day: int
+    opens: time | None
+    closes: time | None
+    closed: bool
+
+
+@transaction.atomic
+def set_hours(shop: Shop, days: list[DayHours], uses_own_rider: bool, *, by) -> Shop:
+    """Replace the usual hours of all seven days (S2-05.1)."""
+    before = {
+        "hours": [
+            [h.day, str(h.opens), str(h.closes), h.closed] for h in shop.hours.all()
+        ],
+        "uses_own_rider": shop.uses_own_rider,
+    }
+    StoreHours.objects.filter(shop=shop).delete()
+    StoreHours.objects.bulk_create(
+        StoreHours(
+            shop=shop,
+            day=d.day,
+            opens=None if d.closed else d.opens,
+            closes=None if d.closed else d.closes,
+            closed=d.closed,
+        )
+        for d in days
+    )
+    shop.uses_own_rider = uses_own_rider
+    shop.save(update_fields=["uses_own_rider"])
+    record(
+        who=by,
+        what="shop.hours_changed",
+        target=shop,
+        before=before,
+        after={
+            "hours": [[d.day, str(d.opens), str(d.closes), d.closed] for d in days],
+            "uses_own_rider": uses_own_rider,
+        },
+    )
+    return shop
+
+
+@dataclass(frozen=True)
+class CheckInAnswer:
+    answer: str
+    opens: time | None = None
+    closes: time | None = None
+    reason: str = ""
+    message: str = ""
+    days: int = 1
+
+
+@transaction.atomic
+def check_in(shop: Shop, answer: CheckInAnswer, *, by) -> DailyCheckIn:
+    """Answer today's check-in (S2-06.1); a closure can cover several days.
+
+    Answering again replaces the answer for that day.
+    """
+    today = local_now().date()
+    span = answer.days if answer.answer == DailyCheckIn.Answer.CLOSED else 1
+    saved = None
+    for offset in range(span):
+        saved, _ = DailyCheckIn.objects.update_or_create(
+            shop=shop,
+            date=today + timedelta(days=offset),
+            defaults={
+                "answer": answer.answer,
+                "opens": answer.opens,
+                "closes": answer.closes,
+                "private_reason": answer.reason,
+                "customer_message": answer.message,
+            },
+        )
+    record(
+        who=by,
+        what="shop.checked_in",
+        target=shop,
+        after={
+            "date": str(today),
+            "answer": answer.answer,
+            "days": span,
+            "opens": str(answer.opens) if answer.opens else None,
+            "closes": str(answer.closes) if answer.closes else None,
+        },
+    )
+    return saved

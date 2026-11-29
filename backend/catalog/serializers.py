@@ -30,6 +30,7 @@ class ListedShopSerializer(serializers.Serializer):
     can_order = serializers.BooleanField()
     opens = serializers.CharField(allow_null=True)
     closes = serializers.CharField(allow_null=True)
+    notice = serializers.CharField()
     delivery_fee_estimate = serializers.DecimalField(**MONEY)
 
 
@@ -89,6 +90,7 @@ class ShopDetailSerializer(serializers.Serializer):
     can_order = serializers.BooleanField(source="listed.can_order")
     opens = serializers.CharField(source="listed.opens", allow_null=True)
     closes = serializers.CharField(source="listed.closes", allow_null=True)
+    notice = serializers.CharField(source="listed.notice")
     delivery_fee_estimate = serializers.DecimalField(
         source="listed.delivery_fee_estimate", **MONEY
     )
