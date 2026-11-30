@@ -11,7 +11,7 @@ export function Placeholder({ label, className }: PlaceholderProps) {
     <div
       aria-hidden="true"
       className={cn(
-        "grid min-h-24 place-items-center rounded-control bg-placeholder p-3 text-center text-sm text-muted",
+        "grid min-h-24 place-items-center rounded-control bg-placeholder p-3 text-center text-sm text-ink",
         className,
       )}
     >
