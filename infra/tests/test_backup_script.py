@@ -56,7 +56,9 @@ def test_restore_row_counts_match() -> None:
 
     backup.compare_counts(manifest, {"orders_order": 12, "cash_cashrecord": 40})
 
-    with pytest.raises(backup.BackupError, match="cash_cashrecord: 40 backed up, 39 restored"):
+    with pytest.raises(
+        backup.BackupError, match="cash_cashrecord: 40 backed up, 39 restored"
+    ):
         backup.compare_counts(manifest, {"orders_order": 12, "cash_cashrecord": 39})
     with pytest.raises(backup.BackupError, match="orders_order: 12 backed up, missing"):
         backup.compare_counts(manifest, {"cash_cashrecord": 40})
@@ -108,7 +110,10 @@ def test_restore_check_restores_the_newest_backup(tmp_path: Path) -> None:
     env = settings(tmp_path)
     backup.run_backup(env, run=database, count_rows=lambda env, db: database.counts)
     newest = backup.run_backup(
-        env, run=database, count_rows=lambda env, db: database.counts, now="29991231T000000Z"
+        env,
+        run=database,
+        count_rows=lambda env, db: database.counts,
+        now="29991231T000000Z",
     )
     restored_into: list[str] = []
 
@@ -122,7 +127,9 @@ def test_restore_check_restores_the_newest_backup(tmp_path: Path) -> None:
     assert restored_into == ["openow_restore_check"]
     restore = next(c for c in database.calls if c[0] == "pg_restore")
     assert "--dbname=openow_restore_check" in restore
-    assert ["dropdb", "--if-exists", "openow_restore_check"] in [c[:3] for c in database.calls]
+    assert ["dropdb", "--if-exists", "openow_restore_check"] in [
+        c[:3] for c in database.calls
+    ]
 
 
 def test_a_failure_sends_an_alert_and_exits(tmp_path: Path) -> None:
@@ -144,3 +151,49 @@ def test_a_missing_passphrase_is_refused(tmp_path: Path) -> None:
     del env["BACKUP_PASSPHRASE"]
 
     assert backup.main(["backup"], env=env, run=FakeDatabase()) == 1
+
+
+def test_count_rows_reads_every_public_table() -> None:
+    def psql(command, **kwargs):
+        query = command[-1] if command[-2] != "-F" else command[-3]
+        if query.startswith("SELECT tablename"):
+            out = "accounts_account\norders_order\n"
+        else:
+            assert '"orders_order"' in query and "UNION ALL" in query
+            out = "accounts_account|4\norders_order|9\n"
+        return subprocess.CompletedProcess(command, 0, out, "")
+
+    assert backup.count_rows({}, "opennow", run=psql) == {
+        "accounts_account": 4,
+        "orders_order": 9,
+    }
+
+
+def test_r2_goes_through_rclone(tmp_path: Path) -> None:
+    calls: list[list[str]] = []
+
+    def fake(command, **kwargs):
+        calls.append(command)
+        if command[0] == "pg_dump":
+            Path(command[command.index("--file") + 1]).write_bytes(DUMP)
+        if command[:2] == ["rclone", "lsf"]:
+            return subprocess.CompletedProcess(
+                command, 0, "openow-20261201T000000Z.dump.enc\n", ""
+            )
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    env = settings(tmp_path, BACKUP_REMOTE="r2:openow-backups")
+    name = backup.run_backup(
+        env, run=fake, count_rows=lambda env, db: {}, now="20261201T000000Z"
+    )
+
+    uploads = [c for c in calls if c[:2] == ["rclone", "copyto"]]
+    assert [c[-1] for c in uploads] == [
+        f"r2:openow-backups/{name}.dump.enc",
+        f"r2:openow-backups/{name}.counts.json",
+    ]
+    assert backup.newest_backup("r2:openow-backups", fake) == name
+
+
+def test_unknown_command() -> None:
+    assert backup.main(["dance"], env={}) == 2
