@@ -17,7 +17,7 @@ import type { BrowserContext } from "@playwright/test";
 
 export type Seed = {
   shop_id: number;
-  sessions: { customer: string; merchant: string; rider: string };
+  sessions: { customer: string; merchant: string; rider: string; admin: string };
 };
 
 const DEFAULT_COMMAND = "docker compose exec -T api python manage.py e2e_seed";
