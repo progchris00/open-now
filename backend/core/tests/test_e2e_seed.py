@@ -81,3 +81,17 @@ def test_parallel_runs_keep_their_riders(db) -> None:
     mine = Rider.objects.filter(pk__gt=before)
     assert mine.count() == 2
     assert all(rider.online for rider in mine)
+
+
+def test_many_customers_for_the_load_test(db) -> None:
+    from django.core.management import call_command
+    from django.test import override_settings
+
+    out = StringIO()
+    with override_settings(DEBUG=True):
+        call_command("e2e_seed", "--customers", "3", stdout=out)
+    data = json.loads(out.getvalue().strip().splitlines()[-1])
+
+    assert len(set(data["customer_sessions"])) == 3
+    assert len(data["product_ids"]) == 2
+    assert data["area_id"]

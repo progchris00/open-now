@@ -21,4 +21,5 @@ COPY --chown=app:app . .
 RUN mkdir -p /app/private_media && chown app:app /app /app/private_media
 
 USER app
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000"]
+# Threaded workers (S4-14.1 load test): GUNICORN_WORKERS x GUNICORN_THREADS.
+CMD ["sh", "-c", "gunicorn config.wsgi:application --bind 0.0.0.0:8000 --worker-class gthread --workers ${GUNICORN_WORKERS:-4} --threads ${GUNICORN_THREADS:-4}"]
