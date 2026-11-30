@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import { seed, signIn } from "./support/seed";
 
@@ -11,6 +11,12 @@ import { seed, signIn } from "./support/seed";
  * ₱1,000 and gets ₱401 change. The rider pays the shop ₱540 at pickup and,
  * starting with ₱1,000, ends with ₱1,059.
  */
+/** Phones show one board column at a time, behind tabs. */
+async function boardColumn(page: Page, name: string) {
+  if ((page.viewportSize()?.width ?? 0) >= 1280) return;
+  await page.getByRole("tab", { name: new RegExp(`^${name}`) }).click();
+}
+
 for (const viewport of [
   { width: 390, height: 844 },
   { width: 1440, height: 900 },
@@ -53,6 +59,7 @@ for (const viewport of [
     // Shop: accept, prepare, ready.
     await merchant.goto("/merchant/orders");
     await merchant.getByRole("button", { name: "Accept" }).click();
+    await boardColumn(merchant, "Preparing");
     await merchant.getByRole("button", { name: "Start preparing" }).click();
     await merchant.getByRole("button", { name: "Mark Ready" }).click();
 
@@ -63,9 +70,11 @@ for (const viewport of [
     await rider.goto("/rider/tasks");
     await expect(rider.getByText("Pay the shop ₱540.00")).toBeVisible();
     await rider.getByRole("button", { name: "I paid the shop" }).click();
+    await expect(rider.getByText(/Paid. Waiting for the shop/)).toBeVisible();
 
     // Shop: the cash arrived.
     await merchant.reload();
+    await boardColumn(merchant, "Ready");
     await merchant.getByRole("button", { name: "Cash received" }).click();
 
     // Customer: pay at the door.
@@ -77,6 +86,7 @@ for (const viewport of [
     await rider.reload();
     await rider.getByRole("button", { name: "I collected ₱1,000.00" }).click();
     await rider.getByRole("button", { name: "Mark Delivered" }).click();
+    await expect(rider.getByText("No delivery right now.")).toBeVisible();
     await rider.goto("/rider");
     await expect(rider.getByText("₱1,059.00")).toBeVisible();
 

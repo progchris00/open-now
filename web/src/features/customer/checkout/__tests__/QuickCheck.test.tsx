@@ -15,11 +15,12 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+/** An order due minutesLeft from now (the fake clock's now, when faked). */
 function order(minutesLeft: number) {
   return {
     id: 42,
     total: "599.00",
-    confirm_by: new Date(NOW.getTime() + minutesLeft * 60_000).toISOString(),
+    confirm_by: new Date(Date.now() + minutesLeft * 60_000).toISOString(),
   };
 }
 
