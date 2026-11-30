@@ -93,6 +93,10 @@ DATABASES = {
         "PASSWORD": os.getenv("POSTGRES_PASSWORD", "opennow"),
         "HOST": os.getenv("POSTGRES_HOST", "127.0.0.1"),
         "PORT": os.getenv("POSTGRES_PORT", "5432"),
+        # Keep connections between requests (S4-14.1 load test), checked
+        # before reuse so a restarted database is no problem.
+        "CONN_MAX_AGE": int(os.getenv("DB_CONN_MAX_AGE", "60")),
+        "CONN_HEALTH_CHECKS": True,
     }
 }
 
