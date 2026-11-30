@@ -1,0 +1,102 @@
+import { expect, type Page, test } from "@playwright/test";
+
+import { seed, signIn } from "./tests/seed";
+
+
+/**
+ * S4-13.1: the whole cash-on-delivery order, at phone and desktop sizes.
+ *
+ * The sample order: 1 × Chicken adobo ₱250 + 3 × Garlic rice ₱95 = ₱535,
+ * delivery ₱59 (2 km), service fee ₱5: total ₱599. The customer pays with
+ * ₱1,000 and gets ₱401 change. The rider pays the shop ₱540 at pickup and,
+ * starting with ₱1,000, ends with ₱1,059.
+ */
+/** Phones show one board column at a time, behind tabs. */
+async function boardColumn(page: Page, name: string) {
+  if ((page.viewportSize()?.width ?? 0) >= 1280) return;
+  await page.getByRole("tab", { name: new RegExp(`^${name}`) }).click();
+}
+
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1440, height: 900 },
+]) {
+  test(`full order at ${viewport.width} px`, async ({ browser, baseURL }) => {
+    test.setTimeout(180_000);
+    const data = seed();
+    const base = baseURL ?? "http://127.0.0.1:8080";
+    const contexts = await Promise.all(
+      (["customer", "merchant", "rider"] as const).map(async (role) => {
+        const context = await browser.newContext({ viewport, baseURL: base });
+        await signIn(context, base, data.sessions[role]);
+        return context;
+      }),
+    );
+    const [customer, merchant, rider] = await Promise.all(contexts.map((c) => c.newPage()));
+
+    // Customer: the shop, the cart, checkout.
+    await customer.goto(`/shops/${data.shop_id}`);
+    await customer.getByRole("button", { name: /Chicken adobo/ }).click();
+    await customer.getByRole("dialog").getByRole("button", { name: /Add to cart/ }).click();
+    await customer.getByRole("button", { name: /Garlic rice/ }).click();
+    const sheet = customer.getByRole("dialog");
+    await sheet.getByRole("button", { name: "More" }).click();
+    await sheet.getByRole("button", { name: "More" }).click();
+    await sheet.getByRole("button", { name: /Add to cart/ }).click();
+    await customer.getByRole("link", { name: /View cart/ }).first().click();
+    await customer.getByRole("link", { name: "Checkout" }).click();
+
+    await customer.getByLabel("Full name").fill("E2E Customer");
+    await customer.getByLabel("Barangay").fill("Poblacion");
+    await customer.getByLabel("Street and house number").fill("12 Rizal St.");
+    await customer.getByLabel("Landmark").fill("Blue gate");
+    await expect(customer.getByText("₱599.00").first()).toBeVisible();
+    await customer.getByRole("radio", { name: /1,000/ }).check();
+    await expect(customer.getByText("Your change: ₱401.00")).toBeVisible();
+    await customer.getByRole("button", { name: /Place order/ }).click();
+    await expect(customer).toHaveURL(/\/orders\/\d+$/);
+
+    // Shop: accept, prepare, ready.
+    await merchant.goto("/merchant/orders");
+    await merchant.getByRole("button", { name: "Accept" }).click();
+    await boardColumn(merchant, "Preparing");
+    await merchant.getByRole("button", { name: "Start preparing" }).click();
+    await merchant.getByRole("button", { name: "Mark Ready" }).click();
+
+    // Rider: the offer, then pay ₱540 at pickup.
+    await rider.goto("/rider");
+    await expect(rider.getByText("₱540.00").first()).toBeVisible({ timeout: 30_000 });
+    await rider.getByRole("button", { name: "Accept" }).click();
+    await rider.goto("/rider/tasks");
+    await expect(rider.getByText("Pay the shop ₱540.00")).toBeVisible();
+    await rider.getByRole("button", { name: "I paid the shop" }).click();
+    await expect(rider.getByText(/Paid. Waiting for the shop/)).toBeVisible();
+
+    // Shop: the cash arrived.
+    await merchant.reload();
+    await boardColumn(merchant, "Ready");
+    await merchant.getByRole("button", { name: "Cash received" }).click();
+
+    // Customer: pay at the door.
+    await customer.reload();
+    await expect(customer.getByRole("region", { name: "Pay at the door" })).toContainText("₱599.00");
+    await expect(customer.getByText("Your change: ₱401.00")).toBeVisible();
+
+    // Rider: collect ₱1,000, give ₱401, Delivered.
+    await rider.reload();
+    await rider.getByRole("button", { name: "I collected ₱1,000.00" }).click();
+    await rider.getByRole("button", { name: "Mark Delivered" }).click();
+    await expect(rider.getByText("No delivery right now.")).toBeVisible();
+    await rider.goto("/rider");
+    await expect(rider.getByText("₱1,059.00")).toBeVisible();
+
+    // Customer: the Delivered record.
+    await customer.reload();
+    const record = customer.getByRole("region", { name: "Delivered" });
+    await expect(record).toContainText("Total₱599.00");
+    await expect(record).toContainText("Paid₱1,000.00");
+    await expect(record).toContainText("Change₱401.00");
+
+    await Promise.all(contexts.map((context) => context.close()));
+  });
+}
