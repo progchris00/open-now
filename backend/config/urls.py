@@ -3,7 +3,9 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
+    # Django's own admin, for the team only: Caddy does not serve it, and
+    # it stays off /admin, which is the app's admin pages (issue #8).
+    path("django-admin/", admin.site.urls),
     path("api/schema/", SpectacularAPIView.as_view(), name="api-schema"),
     path("api/", include("core.urls")),
     path("api/", include("settings_store.urls")),

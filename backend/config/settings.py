@@ -4,11 +4,21 @@ import os
 from pathlib import Path
 
 from celery.schedules import crontab
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "development-only-secret-key")
 DEBUG = os.getenv("DJANGO_DEBUG", "false").lower() == "true"
+
+# Production (compose.prod.yaml) never falls back to development defaults
+# (GitHub issue #8).
+DJANGO_ENV = os.getenv("DJANGO_ENV", "development")
+if DJANGO_ENV == "production":
+    if not os.getenv("DJANGO_SECRET_KEY"):
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set in production.")
+    if DEBUG:
+        raise ImproperlyConfigured("DJANGO_DEBUG must be off in production.")
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv(
@@ -96,7 +106,16 @@ CACHES = {
     }
 }
 
-AUTH_PASSWORD_VALIDATORS = []
+# Admins sign in with a password (S2-01); everyone else uses phone codes.
+AUTH_PASSWORD_VALIDATORS = [
+    {
+        "NAME": "django.contrib.auth.password_validation."
+        "UserAttributeSimilarityValidator"
+    },
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "Asia/Manila"
