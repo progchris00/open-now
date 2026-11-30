@@ -72,8 +72,7 @@ def refused() -> Response:
         {
             "code": "bot_check",
             "detail": (
-                "We could not confirm you are not a bot. "
-                "Reload the page and try again."
+                "We could not confirm you are not a bot. Reload the page and try again."
             ),
         },
         status=status.HTTP_400_BAD_REQUEST,

@@ -5,9 +5,12 @@
 Makes a shop with the sample menu (Chicken adobo 250, Garlic rice 95),
 open all day and checked in today, placed 2 km from the Kalibo center so
 the delivery fee is the sample 59 with the seeded fee settings; a customer;
-the shop owner; and an approved rider online at the shop with 1,000 in
-cash. Earlier test riders go offline so the offer comes to this one.
-Prints one JSON line: the shop id and a session key per role.
+the shop owner; an approved rider online at the shop with 1,000 in
+cash; and an admin whose session already passed the password and
+authenticator step (for the screen checks, S4-15.1). Test riders older
+than STALE_MINUTES go offline so offers come to this run's rider; riders
+of runs going on in parallel are left alone. Prints one JSON line: the
+shop id and a session key per role.
 
 Test numbers start with +63999. It refuses to run unless DJANGO_DEBUG is on
 or E2E_SEED_ALLOWED=true (staging), so it never runs in production.
@@ -16,9 +19,10 @@ or E2E_SEED_ALLOWED=true (staging), so it never runs in production.
 from __future__ import annotations
 
 import json
+import math
 import os
 import secrets
-from datetime import time
+from datetime import time, timedelta
 from decimal import Decimal
 
 from django.conf import settings
@@ -35,6 +39,7 @@ from django.db import transaction
 from django.utils import timezone
 
 TEST_PREFIX = "+63999"
+STALE_MINUTES = 10
 SAMPLE_KM = Decimal("2.000")
 
 
@@ -65,8 +70,12 @@ def make_account(role: str):
     return user
 
 
-def session_for(user) -> str:
+def session_for(user, *, admin: bool = False) -> str:
+    from accounts.admin_auth import VERIFIED
+
     store = SessionStore()
+    if admin:
+        store[VERIFIED] = user.pk
     store[SESSION_KEY] = str(user.pk)
     store[BACKEND_SESSION_KEY] = "django.contrib.auth.backends.ModelBackend"
     store[HASH_SESSION_KEY] = user.get_session_auth_hash()
@@ -75,15 +84,24 @@ def session_for(user) -> str:
 
 
 def point_at(center: Point, km: Decimal) -> Point:
-    """A point due east of the center, `km` away to the metre."""
+    """A point `km` from the center (to the metre) at a random bearing, so
+    every run's shop, with its rider beside it, has its own spot and the
+    offer goes to that run's rider (the nearest)."""
     from pricing.delivery_fee import distance_km
+
+    bearing = secrets.randbelow(360_000) / 1000
+    east, north = math.cos(math.radians(bearing)), math.sin(math.radians(bearing))
+
+    def at(step: float) -> Point:
+        return Point(center.x + east * step, center.y + north * step, srid=4326)
 
     low, high = 0.0, 0.1
     for _ in range(60):
         middle = (low + high) / 2
-        away = distance_km((center.y, center.x), (center.y, center.x + middle))
+        point = at(middle)
+        away = distance_km((center.y, center.x), (point.y, point.x))
         if away == km:
-            return Point(center.x + middle, center.y, srid=4326)
+            return point
         low, high = (middle, high) if away < km else (low, middle)
     raise CommandError("Could not place the test shop at the sample distance.")
 
@@ -115,9 +133,10 @@ class Command(BaseCommand):
         )
 
         with transaction.atomic():
-            Rider.objects.filter(user__account__mobile__startswith=TEST_PREFIX).update(
-                online=False
-            )
+            stale = timezone.now() - timedelta(minutes=STALE_MINUTES)
+            Rider.objects.filter(
+                user__account__mobile__startswith=TEST_PREFIX, created_at__lt=stale
+            ).update(online=False)
             owner = make_account("merchant")
             location = point_at(area.center, SAMPLE_KM)
             shop = Shop.objects.create(
@@ -146,6 +165,7 @@ class Command(BaseCommand):
             )
 
             customer = make_account("customer")
+            admin = make_account("admin")
             rider_user = make_account("rider")
             Rider.objects.create(
                 user=rider_user,
@@ -165,6 +185,7 @@ class Command(BaseCommand):
                         "customer": session_for(customer),
                         "merchant": session_for(owner),
                         "rider": session_for(rider_user),
+                        "admin": session_for(admin, admin=True),
                     },
                 }
             )

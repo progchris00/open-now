@@ -51,12 +51,10 @@ def test_seed_makes_the_sample_world(db) -> None:
         ("Chicken adobo", 250),
         ("Garlic rice", 95),
     ]
-    riders = Rider.objects.filter(
-        online=True, user__account__mobile__startswith="+63999"
-    )
-    assert riders.count() == 1
-    assert riders.get().cash_on_hand == 1000
-    assert set(data["sessions"]) == {"customer", "merchant", "rider"}
+    rider = Rider.objects.order_by("-pk").first()
+    assert rider.online and rider.user.account.mobile.startswith("+63999")
+    assert rider.cash_on_hand == 1000
+    assert set(data["sessions"]) == {"customer", "merchant", "rider", "admin"}
 
 
 def test_seed_refuses_outside_test_setups(db, monkeypatch) -> None:
@@ -67,3 +65,19 @@ def test_seed_refuses_outside_test_setups(db, monkeypatch) -> None:
     monkeypatch.delenv("E2E_SEED_ALLOWED", raising=False)
     with override_settings(DEBUG=False), pytest.raises(CommandError):
         call_command("e2e_seed", stdout=StringIO())
+
+
+def test_parallel_runs_keep_their_riders(db) -> None:
+    from django.core.management import call_command
+    from django.test import override_settings
+
+    from riders.models import Rider
+
+    before = Rider.objects.order_by("-pk").values_list("pk", flat=True).first() or 0
+    with override_settings(DEBUG=True):
+        call_command("e2e_seed", stdout=StringIO())
+        call_command("e2e_seed", stdout=StringIO())
+
+    mine = Rider.objects.filter(pk__gt=before)
+    assert mine.count() == 2
+    assert all(rider.online for rider in mine)
