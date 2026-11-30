@@ -68,7 +68,9 @@ def test_admin_passwords_follow_the_password_rules() -> None:
     sys.path.insert(0, str(BACKEND_ROOT))
     from config import settings
 
-    names = [rule["NAME"].rsplit(".", 1)[-1] for rule in settings.AUTH_PASSWORD_VALIDATORS]
+    names = [
+        rule["NAME"].rsplit(".", 1)[-1] for rule in settings.AUTH_PASSWORD_VALIDATORS
+    ]
     assert names == [
         "UserAttributeSimilarityValidator",
         "MinimumLengthValidator",
