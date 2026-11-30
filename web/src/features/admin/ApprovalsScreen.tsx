@@ -80,7 +80,7 @@ function ShopCard({ shop }: { shop: AdminShop }) {
           className="h-28 w-full rounded-control bg-placeholder object-cover"
         />
       ) : (
-        <p className="grid h-28 place-items-center rounded-control bg-placeholder text-sm text-muted">
+        <p className="grid h-28 place-items-center rounded-control bg-placeholder text-sm text-ink">
           No ID photo yet.
         </p>
       )}
@@ -142,7 +142,7 @@ function RiderCard({ rider }: { rider: AdminRider }) {
         ) : (
           <p
             key={kind}
-            className="grid h-28 place-items-center rounded-control bg-placeholder text-sm text-muted"
+            className="grid h-28 place-items-center rounded-control bg-placeholder text-sm text-ink"
           >
             No {kind} yet.
           </p>
