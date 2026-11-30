@@ -51,9 +51,14 @@ function screens(shopId: number): { role: Role; path: string; desktopWide: boole
   ];
 }
 
+/** Loaded, with no loading message left (pages keep polling, so the
+network never goes quiet for long). */
 async function settle(page: Page) {
-  await page.waitForLoadState("networkidle");
-  await expect(page.locator('[role="status"][aria-busy="true"]')).toHaveCount(0);
+  await page.waitForLoadState("load");
+  await expect(page.locator("main").first()).toBeVisible();
+  await expect(page.locator('[role="status"][aria-busy="true"]')).toHaveCount(0, {
+    timeout: 15_000,
+  });
 }
 
 test("every screen is accessible and responsive at 390, 768 and 1440 px", async ({

@@ -5,9 +5,11 @@
 Makes a shop with the sample menu (Chicken adobo 250, Garlic rice 95),
 open all day and checked in today, placed 2 km from the Kalibo center so
 the delivery fee is the sample 59 with the seeded fee settings; a customer;
-the shop owner; and an approved rider online at the shop with 1,000 in
-cash. Earlier test riders go offline so the offer comes to this one.
-Prints one JSON line: the shop id and a session key per role.
+the shop owner; an approved rider online at the shop with 1,000 in
+cash; and an admin whose session already passed the password and
+authenticator step (for the screen checks, S4-15.1). Earlier test riders
+go offline so the offer comes to this one. Prints one JSON line: the
+shop id and a session key per role.
 
 Test numbers start with +63999. It refuses to run unless DJANGO_DEBUG is on
 or E2E_SEED_ALLOWED=true (staging), so it never runs in production.
@@ -65,8 +67,12 @@ def make_account(role: str):
     return user
 
 
-def session_for(user) -> str:
+def session_for(user, *, admin: bool = False) -> str:
+    from accounts.admin_auth import VERIFIED
+
     store = SessionStore()
+    if admin:
+        store[VERIFIED] = user.pk
     store[SESSION_KEY] = str(user.pk)
     store[BACKEND_SESSION_KEY] = "django.contrib.auth.backends.ModelBackend"
     store[HASH_SESSION_KEY] = user.get_session_auth_hash()
@@ -146,6 +152,7 @@ class Command(BaseCommand):
             )
 
             customer = make_account("customer")
+            admin = make_account("admin")
             rider_user = make_account("rider")
             Rider.objects.create(
                 user=rider_user,
@@ -165,6 +172,7 @@ class Command(BaseCommand):
                         "customer": session_for(customer),
                         "merchant": session_for(owner),
                         "rider": session_for(rider_user),
+                        "admin": session_for(admin, admin=True),
                     },
                 }
             )
