@@ -5,7 +5,8 @@
 Makes a shop with the sample menu (Chicken adobo 250, Garlic rice 95),
 open all day and checked in today, placed 2 km from the Kalibo center so
 the delivery fee is the sample 59 with the seeded fee settings; a customer;
-the shop owner; an approved rider online at the shop with 1,000 in
+the shop owner (--customers N makes N customers, for the load test, S4-14.1);
+an approved rider online at the shop with 1,000 in
 cash; and an admin whose session already passed the password and
 authenticator step (for the screen checks, S4-15.1). Test riders older
 than STALE_MINUTES go offline so offers come to this run's rider; riders
@@ -109,6 +110,14 @@ def point_at(center: Point, km: Decimal) -> Point:
 class Command(BaseCommand):
     help = "Create fresh test accounts for the end-to-end suites."
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--customers",
+            type=int,
+            default=1,
+            help="How many test customers (the load test uses one per user).",
+        )
+
     def handle(self, *args, **options):
         if not allowed():
             raise CommandError(
@@ -157,14 +166,17 @@ class Command(BaseCommand):
             DailyCheckIn.objects.create(
                 shop=shop, date=local_now().date(), answer=DailyCheckIn.Answer.USUAL
             )
-            Product.objects.create(
+            adobo = Product.objects.create(
                 shop=shop, name="Chicken adobo", price=Decimal("250.00")
             )
-            Product.objects.create(
+            rice = Product.objects.create(
                 shop=shop, name="Garlic rice", price=Decimal("95.00")
             )
 
-            customer = make_account("customer")
+            customers = [
+                make_account("customer") for _ in range(max(1, options["customers"]))
+            ]
+            customer = customers[0]
             admin = make_account("admin")
             rider_user = make_account("rider")
             Rider.objects.create(
@@ -181,6 +193,9 @@ class Command(BaseCommand):
             json.dumps(
                 {
                     "shop_id": shop.pk,
+                    "area_id": area.pk,
+                    "product_ids": [adobo.pk, rice.pk],
+                    "customer_sessions": [session_for(user) for user in customers],
                     "sessions": {
                         "customer": session_for(customer),
                         "merchant": session_for(owner),
