@@ -4,7 +4,7 @@ import { Button } from "./button";
 
 export function LoadingState({ label = "Loading…" }: { label?: string }) {
   return (
-    <p className="py-8 text-center text-muted" role="status">
+    <p className="py-8 text-center text-muted" role="status" aria-busy="true">
       {label}
     </p>
   );

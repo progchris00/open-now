@@ -56,7 +56,7 @@ def test_seed_makes_the_sample_world(db) -> None:
     )
     assert riders.count() == 1
     assert riders.get().cash_on_hand == 1000
-    assert set(data["sessions"]) == {"customer", "merchant", "rider"}
+    assert set(data["sessions"]) == {"customer", "merchant", "rider", "admin"}
 
 
 def test_seed_refuses_outside_test_setups(db, monkeypatch) -> None:
