@@ -1,0 +1,171 @@
+"""Fresh test accounts for the end-to-end suites (S4-13.1).
+
+    python manage.py e2e_seed
+
+Makes a shop with the sample menu (Chicken adobo 250, Garlic rice 95),
+open all day and checked in today, placed 2 km from the Kalibo center so
+the delivery fee is the sample 59 with the seeded fee settings; a customer;
+the shop owner; and an approved rider online at the shop with 1,000 in
+cash. Earlier test riders go offline so the offer comes to this one.
+Prints one JSON line: the shop id and a session key per role.
+
+Test numbers start with +63999. It refuses to run unless DJANGO_DEBUG is on
+or E2E_SEED_ALLOWED=true (staging), so it never runs in production.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import secrets
+from datetime import time
+from decimal import Decimal
+
+from django.conf import settings
+from django.contrib.auth import (
+    BACKEND_SESSION_KEY,
+    HASH_SESSION_KEY,
+    SESSION_KEY,
+    get_user_model,
+)
+from django.contrib.gis.geos import Point
+from django.contrib.sessions.backends.db import SessionStore
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
+from django.utils import timezone
+
+TEST_PREFIX = "+63999"
+SAMPLE_KM = Decimal("2.000")
+
+
+def allowed() -> bool:
+    return settings.DEBUG or os.environ.get("E2E_SEED_ALLOWED", "").lower() == "true"
+
+
+def test_mobile() -> str:
+    return f"{TEST_PREFIX}{secrets.randbelow(10**7):07d}"
+
+
+def make_account(role: str):
+    from accounts.models import Account
+
+    mobile = test_mobile()
+    while Account.objects.filter(mobile=mobile).exists():
+        mobile = test_mobile()
+    user = get_user_model().objects.create_user(username=mobile)
+    user.set_unusable_password()
+    user.save(update_fields=["password"])
+    Account.objects.create(
+        user=user,
+        mobile=mobile,
+        role=role,
+        name=f"E2E {role}",
+        verified_at=timezone.now(),
+    )
+    return user
+
+
+def session_for(user) -> str:
+    store = SessionStore()
+    store[SESSION_KEY] = str(user.pk)
+    store[BACKEND_SESSION_KEY] = "django.contrib.auth.backends.ModelBackend"
+    store[HASH_SESSION_KEY] = user.get_session_auth_hash()
+    store.create()
+    return store.session_key
+
+
+def point_at(center: Point, km: Decimal) -> Point:
+    """A point due east of the center, `km` away to the metre."""
+    from pricing.delivery_fee import distance_km
+
+    low, high = 0.0, 0.1
+    for _ in range(60):
+        middle = (low + high) / 2
+        away = distance_km((center.y, center.x), (center.y, center.x + middle))
+        if away == km:
+            return Point(center.x + middle, center.y, srid=4326)
+        low, high = (middle, high) if away < km else (low, middle)
+    raise CommandError("Could not place the test shop at the sample distance.")
+
+
+class Command(BaseCommand):
+    help = "Create fresh test accounts for the end-to-end suites."
+
+    def handle(self, *args, **options):
+        if not allowed():
+            raise CommandError(
+                "e2e_seed only runs with DJANGO_DEBUG on or E2E_SEED_ALLOWED=true."
+            )
+        from catalog.hours import local_now
+        from catalog.models import (
+            Area,
+            Category,
+            DailyCheckIn,
+            Product,
+            Shop,
+            StoreHours,
+        )
+        from riders.models import Rider
+
+        area = Area.objects.filter(name="Kalibo").first() or Area.objects.first()
+        if area is None:
+            raise CommandError("No areas yet; run the migrations first.")
+        food, _ = Category.objects.get_or_create(
+            slug="food", defaults={"name": "Food", "kind": Category.Kind.DELIVERY}
+        )
+
+        with transaction.atomic():
+            Rider.objects.filter(user__account__mobile__startswith=TEST_PREFIX).update(
+                online=False
+            )
+            owner = make_account("merchant")
+            location = point_at(area.center, SAMPLE_KM)
+            shop = Shop.objects.create(
+                owner=owner,
+                name=f"E2E Kitchen {secrets.token_hex(2)}",
+                category=food,
+                area=area,
+                barangay="Poblacion",
+                street="Rizal St.",
+                landmark="Near the plaza",
+                location=location,
+                status=Shop.Status.APPROVED,
+            )
+            StoreHours.objects.bulk_create(
+                StoreHours(shop=shop, day=day, opens=time(0, 0), closes=time(23, 59))
+                for day in range(7)
+            )
+            DailyCheckIn.objects.create(
+                shop=shop, date=local_now().date(), answer=DailyCheckIn.Answer.USUAL
+            )
+            Product.objects.create(
+                shop=shop, name="Chicken adobo", price=Decimal("250.00")
+            )
+            Product.objects.create(
+                shop=shop, name="Garlic rice", price=Decimal("95.00")
+            )
+
+            customer = make_account("customer")
+            rider_user = make_account("rider")
+            Rider.objects.create(
+                user=rider_user,
+                area=area,
+                status=Rider.Status.APPROVED,
+                online=True,
+                cash_on_hand=Decimal("1000.00"),
+                location=location,
+                orientation_done_at=timezone.now(),
+            )
+
+        self.stdout.write(
+            json.dumps(
+                {
+                    "shop_id": shop.pk,
+                    "sessions": {
+                        "customer": session_for(customer),
+                        "merchant": session_for(owner),
+                        "rider": session_for(rider_user),
+                    },
+                }
+            )
+        )
