@@ -943,6 +943,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/merchant/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["merchantRecords"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/records.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["merchantRecordsCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/merchant/shop": {
         parameters: {
             query?: never;
@@ -1598,7 +1630,7 @@ export interface components {
         CashRecord: {
             readonly id: number;
             readonly order: number;
-            readonly type: components["schemas"]["CashRecordTypeEnum"];
+            readonly type: components["schemas"]["Type1a8Enum"];
             /** Format: decimal */
             readonly amount: string;
             readonly created_by: number | null;
@@ -1608,17 +1640,6 @@ export interface components {
             from: components["schemas"]["FromEnum"];
             to: components["schemas"]["ToEnum"];
         };
-        /**
-         * @description * `customer_payment` - Customer payment
-         *     * `change` - Change
-         *     * `shop_payout` - Shop payout
-         *     * `delivery_payment` - Delivery payment
-         *     * `refund` - Refund
-         *     * `return_fee` - Return fee
-         *     * `correction` - Correction
-         * @enum {string}
-         */
-        CashRecordTypeEnum: "customer_payment" | "change" | "shop_payout" | "delivery_payment" | "refund" | "return_fee" | "correction";
         CashReport: {
             delivered_with_matching_cash: number;
             open_cash_problems: number;
@@ -2286,6 +2307,69 @@ export interface components {
             /** Format: decimal */
             unit_price: string;
         };
+        RecordCash: {
+            readonly id: number;
+            order: number;
+            type: components["schemas"]["Type1a8Enum"];
+            /** Format: decimal */
+            amount: string;
+            from_party: components["schemas"]["FromPartyEnum"];
+            to_party: components["schemas"]["ToPartyEnum"];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        RecordDay: {
+            /** Format: date */
+            date: string;
+            orders: number;
+            delivered: number;
+            items_sold: number;
+            /** Format: decimal */
+            sales: string;
+            /** Format: decimal */
+            cash_received: string;
+        };
+        RecordOrder: {
+            readonly id: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            status?: components["schemas"]["OrderStatusEnum"];
+            customer_name?: string;
+            items: number;
+            /** Format: decimal */
+            items_total: string;
+            /** Format: decimal */
+            discount?: string;
+            /** Format: decimal */
+            total: string;
+        };
+        RecordTotals: {
+            orders: number;
+            delivered: number;
+            items_sold: number;
+            /** Format: decimal */
+            sales: string;
+            /** Format: decimal */
+            cash_received: string;
+            /** Format: decimal */
+            refunds: string;
+            /** Format: decimal */
+            return_fees: string;
+        };
+        Records: {
+            /** Format: date */
+            to: string;
+            status: string;
+            count: number;
+            page: number;
+            pages: number;
+            totals: components["schemas"]["RecordTotals"];
+            days: components["schemas"]["RecordDay"][];
+            orders: components["schemas"]["RecordOrder"][];
+            cash: components["schemas"]["RecordCash"][];
+            /** Format: date */
+            from: string;
+        };
         Reject: {
             reason: string;
         };
@@ -2495,6 +2579,17 @@ export interface components {
          * @enum {string}
          */
         ToPartyEnum: "customer" | "rider" | "shop" | "platform" | "coordinator";
+        /**
+         * @description * `customer_payment` - Customer payment
+         *     * `change` - Change
+         *     * `shop_payout` - Shop payout
+         *     * `delivery_payment` - Delivery payment
+         *     * `refund` - Refund
+         *     * `return_fee` - Return fee
+         *     * `correction` - Correction
+         * @enum {string}
+         */
+        Type1a8Enum: "customer_payment" | "change" | "shop_payout" | "delivery_payment" | "refund" | "return_fee" | "correction";
         Verify: {
             mobile: string;
             code: string;
@@ -4292,6 +4387,94 @@ export interface operations {
             };
             /** @description No such product in your shop */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    merchantRecords: {
+        parameters: {
+            query?: {
+                from?: string;
+                page?: number;
+                /**
+                 * @description * `` - Any
+                 *     * `new` - New
+                 *     * `accepted` - Accepted
+                 *     * `preparing` - Preparing
+                 *     * `ready` - Ready
+                 *     * `with_rider` - With rider
+                 *     * `delivered` - Delivered
+                 *     * `rejected` - Rejected
+                 *     * `cancelled` - Cancelled
+                 *     * `failed` - Failed delivery
+                 *     * `not_collected` - Payment not collected
+                 */
+                status?: "" | "new" | "accepted" | "preparing" | "ready" | "with_rider" | "delivered" | "rejected" | "cancelled" | "failed" | "not_collected";
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Records"];
+                };
+            };
+            /** @description No response body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    merchantRecordsCsv: {
+        parameters: {
+            query?: {
+                from?: string;
+                page?: number;
+                /**
+                 * @description * `` - Any
+                 *     * `new` - New
+                 *     * `accepted` - Accepted
+                 *     * `preparing` - Preparing
+                 *     * `ready` - Ready
+                 *     * `with_rider` - With rider
+                 *     * `delivered` - Delivered
+                 *     * `rejected` - Rejected
+                 *     * `cancelled` - Cancelled
+                 *     * `failed` - Failed delivery
+                 *     * `not_collected` - Payment not collected
+                 */
+                status?: "" | "new" | "accepted" | "preparing" | "ready" | "with_rider" | "delivered" | "rejected" | "cancelled" | "failed" | "not_collected";
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description No response body */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

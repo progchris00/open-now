@@ -48,7 +48,7 @@ describe("Records (M5)", () => {
     const totals = await screen.findByRole("region", { name: "Totals" });
     expect(within(totals).getByText("Items sold")).toBeTruthy();
     expect(within(totals).getAllByText("₱535.00").length).toBeGreaterThan(0);
-    expect(screen.getByRole("cell", { name: "#41" })).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Orders" })).getByRole("cell", { name: "#41" })).toBeTruthy();
     expect(screen.getByText("Cash from rider")).toBeTruthy();
 
     await user.selectOptions(screen.getByLabelText("Status"), "delivered");

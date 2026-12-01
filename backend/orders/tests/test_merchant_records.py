@@ -21,7 +21,6 @@ import io
 from datetime import timedelta
 from decimal import Decimal
 
-import pytest
 from django.utils import timezone
 
 URL = "/api/merchant/records"
@@ -95,8 +94,14 @@ def test_status_and_date_filters(api, merchant, place) -> None:
 
 def test_bad_filters_are_400(api, merchant) -> None:
     assert api(merchant).get(URL, {"status": "eaten"}).status_code == 400
-    assert api(merchant).get(URL, {"from": "2026-12-10", "to": "2026-12-01"}).status_code == 400
-    assert api(merchant).get(URL, {"from": "2025-01-01", "to": "2026-12-01"}).status_code == 400
+    assert (
+        api(merchant).get(URL, {"from": "2026-12-10", "to": "2026-12-01"}).status_code
+        == 400
+    )
+    assert (
+        api(merchant).get(URL, {"from": "2025-01-01", "to": "2026-12-01"}).status_code
+        == 400
+    )
 
 
 def test_own_shop_only(api, merchant, other_merchant, place) -> None:
