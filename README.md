@@ -68,7 +68,10 @@ docker compose exec api python manage.py seed_demo
 ```
 
 Creates a demo world in Kalibo and prints how to sign in as each role.
-Running it again changes nothing; it never runs in production.
+Running it again keeps what you changed while testing; it never runs in
+production. If you closed or paused a demo shop (e.g. answered "Closed today"
+at check-in), reopen the demo shops with
+`docker compose exec api python manage.py seed_demo --reset`.
 
 | Role | Who | Number | Sign in at |
 |---|---|---|---|
