@@ -8,7 +8,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -25,6 +25,7 @@ import { useCartStore } from "@/features/customer/cart/store";
 import { formatBill, formatPeso, fromCentavos, toCentavos } from "@/lib/money";
 
 import { CashBox } from "./CashBox";
+import { ConfirmOrderDialog } from "./ConfirmOrderDialog";
 import { apiLines } from "./lines";
 import { PinPicker } from "./PinPicker";
 
@@ -61,6 +62,9 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
   const [otherBill, setOtherBill] = useState("");
   const [key] = useState(() => crypto.randomUUID());
   const [pin, setPin] = useState<MapPoint | null>(null);
+  // C2: the checked details wait here while the customer confirms them.
+  const [confirming, setConfirming] = useState<Details | null>(null);
+  const sending = useRef(false);
   const apiPin = pin ? { lat: pin.latitude, lng: pin.longitude } : undefined;
   const place = usePlaceOrder();
   const quote = useQuote(
@@ -96,6 +100,14 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
 
   const submit = form.handleSubmit((details) => {
     if (billTooSmall) return;
+    place.reset();
+    setConfirming(details);
+  });
+
+  const confirm = () => {
+    const details = confirming;
+    if (!details || sending.current) return;
+    sending.current = true;
     place.mutate(
       {
         key,
@@ -113,9 +125,12 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
           clear();
           router.push(`/orders/${order.id}`);
         },
+        onSettled: () => {
+          sending.current = false;
+        },
       },
     );
-  });
+  };
 
   const errors = form.formState.errors;
   return (
@@ -249,11 +264,6 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
           )}
         </fieldset>
 
-        {place.isError && (
-          <p role="alert" className="text-danger">
-            {errorMessage(place.error, "The order could not be placed. Try again.")}
-          </p>
-        )}
         <Button
           type="submit"
           size="lg"
@@ -265,6 +275,25 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
         </Button>
         <p className="text-sm text-muted">Cash on delivery only. Pay the rider at the door.</p>
       </Card>
+      {confirming && quote.data && (
+        <ConfirmOrderDialog
+          details={confirming}
+          mobile={me.data.mobile}
+          shopName={shop.name}
+          items={items}
+          quote={quote.data}
+          bill={fromCentavos(billCentavos)}
+          change={fromCentavos(billCentavos - total)}
+          seniorPwd={seniorPwd}
+          pin={pin}
+          mapDriver={mapDriver}
+          mapConfig={mapConfig}
+          placing={place.isPending}
+          error={place.error}
+          onEdit={() => setConfirming(null)}
+          onConfirm={confirm}
+        />
+      )}
     </form>
   );
 }

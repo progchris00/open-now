@@ -54,6 +54,8 @@ for (const viewport of [
     await customer.getByRole("radio", { name: /1,000/ }).check();
     await expect(customer.getByText("Your change: ₱401.00")).toBeVisible();
     await customer.getByRole("button", { name: /Place order/ }).click();
+    // C2: everything is confirmed in a dialog before the order is placed.
+    await customer.getByRole("button", { name: "Confirm and place" }).click();
     await expect(customer).toHaveURL(/\/orders\/\d+$/);
 
     // Shop: accept, prepare, ready.

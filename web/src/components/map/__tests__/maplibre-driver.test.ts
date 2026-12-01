@@ -130,3 +130,11 @@ test("the page can move the pin and remove the map", () => {
   handle.destroy();
   expect(mocks.mapRemove).toHaveBeenCalledOnce();
 });
+
+test("a read-only map ignores taps and can't be panned", () => {
+  const { onPick } = mount({ readOnly: true, pin: { latitude: 11.7, longitude: 122.3 } });
+
+  expect(mocks.mapOptions.mock.calls[0][0].interactive).toBe(false);
+  mocks.handlers.click({ lngLat: { lng: 122.4, lat: 11.72 } });
+  expect(onPick).not.toHaveBeenCalled();
+});

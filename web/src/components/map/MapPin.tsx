@@ -21,6 +21,8 @@ export type MapMountOptions = {
   pin: MapPoint | null;
   styleUrl: string;
   rasterUrl: string;
+  /** No taps or drags: just show the pin (C2 confirm dialog). */
+  readOnly?: boolean;
   /** A tap or a drag put the pin here. */
   onPick: (point: MapPoint) => void;
   onReady: () => void;
@@ -42,13 +44,21 @@ type MapPinProps = {
   center: MapPoint;
   pin: MapPoint | null;
   onPinChange: (point: MapPoint) => void;
+  readOnly?: boolean;
 };
 
 type MapStatus = "unset" | "loading" | "ready" | "error";
 
 const UNAVAILABLE = "Map unavailable – use the address and landmark.";
 
-export function MapPin({ driver = mapLibreDriver, config, center, pin, onPinChange }: MapPinProps) {
+export function MapPin({
+  driver = mapLibreDriver,
+  config,
+  center,
+  pin,
+  onPinChange,
+  readOnly = false,
+}: MapPinProps) {
   const { styleUrl, rasterUrl } = config ?? mapConfig();
   const configured = Boolean(styleUrl || rasterUrl);
   const container = useRef<HTMLDivElement>(null);
@@ -71,6 +81,7 @@ export function MapPin({ driver = mapLibreDriver, config, center, pin, onPinChan
         pin: shown.current,
         styleUrl,
         rasterUrl,
+        readOnly,
         onPick: (point) => {
           shown.current = point;
           picked.current(point);
@@ -83,7 +94,7 @@ export function MapPin({ driver = mapLibreDriver, config, center, pin, onPinChan
       handle.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- center by value
-  }, [driver, configured, styleUrl, rasterUrl, center.latitude, center.longitude]);
+  }, [driver, configured, styleUrl, rasterUrl, readOnly, center.latitude, center.longitude]);
 
   // A pin set from outside (Use my location, clear) moves the marker.
   useEffect(() => {
