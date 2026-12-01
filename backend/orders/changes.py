@@ -103,6 +103,12 @@ def _retotal(order: Order) -> None:
             for item in items
         ],
         senior_pwd=order.senior_pwd,
+        # M4: the percent the order was placed with, not today's.
+        percent=(
+            order.discount_percent
+            if order.discount_percent is not None
+            else order.shop.senior_pwd_percent
+        ),
     )
     total = order_total(
         items_total, order.delivery_fee, order.service_fee, discount=discount

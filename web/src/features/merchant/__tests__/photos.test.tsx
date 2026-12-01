@@ -24,6 +24,7 @@ const SHOP = {
   id: 7, name: "Lola's Kitchen", category: "food", area: 1, barangay: "Poblacion",
   street: "Rizal St.", landmark: "", description: "", status: "approved" as const, uses_own_rider: false,
   has_id_photo: true, approval_target_days: 1, photo_url: "",
+  senior_pwd_percent: "20.00", senior_pwd_min_percent: "20.00",
 };
 
 function photo() {

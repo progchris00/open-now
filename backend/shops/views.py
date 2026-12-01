@@ -20,12 +20,19 @@ from catalog.serializers import PhotoErrorSerializer, PhotoUploadSerializer
 from catalog.services import merchant_shop
 
 from .serializers import (
+    DiscountPercentSerializer,
     IdPhotoSerializer,
     MerchantShopSerializer,
     ShopErrorSerializer,
     ShopSignUpSerializer,
 )
-from .services import SignUpError, save_id_photo, sign_up
+from .services import (
+    DiscountError,
+    SignUpError,
+    save_id_photo,
+    set_senior_pwd_percent,
+    sign_up,
+)
 
 ERROR = OpenApiResponse(response=ShopErrorSerializer)
 STATUS_FOR = {
@@ -146,4 +153,30 @@ class ShopPhotoView(APIView):
     )
     def delete(self, request):
         shop = remove_shop_photo(own_shop_or_404(request.user), by=request.user)
+        return Response(MerchantShopSerializer(shop).data)
+
+
+class ShopDiscountView(APIView):
+    """M4: the shop's own Senior/PWD discount percent, never below the floor."""
+
+    permission_classes = [IsMerchant]
+
+    @extend_schema(
+        operation_id="setShopDiscountPercent",
+        request=DiscountPercentSerializer,
+        responses={200: MerchantShopSerializer, 400: OpenApiResponse()},
+    )
+    def patch(self, request):
+        shop = own_shop_or_404(request.user)
+        body = DiscountPercentSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            shop = set_senior_pwd_percent(
+                shop, body.validated_data["senior_pwd_percent"], by=request.user
+            )
+        except DiscountError as error:
+            return Response(
+                {"senior_pwd_percent": [str(error)]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         return Response(MerchantShopSerializer(shop).data)

@@ -48,3 +48,17 @@ describe("Senior/PWD discount percent (M4)", () => {
     expect(await screen.findByText("The discount must be at least 20 %.")).toBeTruthy();
   });
 });
+
+describe("Checkout shows the shop's percent (M4)", () => {
+  it("labels the discount with the percent", async () => {
+    const { CashBox } = await import("@/features/customer/checkout/CashBox");
+    const { render } = await import("@testing-library/react");
+    render(
+      <CashBox
+        quote={{ items_total: "250.00", delivery_fee: "49.00", service_fee: "5.00", discount: "62.50", discount_percent: "25.00", total: "241.50" }}
+      />,
+    );
+
+    expect(screen.getByText("Senior/PWD discount (25 %)")).toBeTruthy();
+  });
+});

@@ -49,7 +49,12 @@ def test_never_below_the_floor_or_above_100(api, merchant, eligible, percent) ->
 def test_only_merchants(api, eligible) -> None:
     from catalog.tests.factories import make_user
 
-    assert api(make_user("customer")).patch(URL, {"senior_pwd_percent": "30"}, format="json").status_code == 403
+    assert (
+        api(make_user("customer"))
+        .patch(URL, {"senior_pwd_percent": "30"}, format="json")
+        .status_code
+        == 403
+    )
 
 
 def test_placing_uses_the_shops_percent(place, shop, eligible) -> None:
@@ -68,7 +73,11 @@ def test_the_quote_says_the_percent(api, shop, eligible) -> None:
     shop.save(update_fields=["senior_pwd_percent"])
     lines = [{"product_id": eligible["adobo"].pk, "quantity": 1}]
 
-    body = api().post("/api/orders/quote", {"lines": lines, "senior_pwd": True}, format="json").json()
+    body = (
+        api()
+        .post("/api/orders/quote", {"lines": lines, "senior_pwd": True}, format="json")
+        .json()
+    )
 
     assert body["discount"] == "75.00"
     assert body["discount_percent"] == "30.00"
@@ -84,9 +93,14 @@ def test_a_new_shop_starts_at_the_default(set_settings) -> None:
     shop = sign_up(
         user.account,
         ShopDetails(
-            name="New shop", category=food_category(), area=area,
-            barangay="Poblacion", street="", landmark="",
-            latitude=11.7, longitude=122.37,
+            name="New shop",
+            category=food_category(),
+            area=area,
+            barangay="Poblacion",
+            street="",
+            landmark="",
+            latitude=11.7,
+            longitude=122.37,
         ),
     )
 
