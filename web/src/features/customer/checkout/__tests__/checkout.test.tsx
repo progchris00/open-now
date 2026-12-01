@@ -1,8 +1,9 @@
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { MapMountOptions } from "@/components/map/MapPin";
 import { useCartStore } from "@/features/customer/cart/store";
 import { API, server } from "@/test/msw";
 import { renderWithQuery } from "@/test/render";
@@ -211,5 +212,36 @@ describe("CheckoutScreen (C3a, C4a)", () => {
 
     const link = await screen.findByRole("link", { name: "Sign in to order" });
     expect(link.getAttribute("href")).toBe("/sign-in?next=/checkout");
+  });
+});
+
+
+describe("Pin on the map (C1)", () => {
+  it("sends the pin with the quote and the order", async () => {
+    const mounted: MapMountOptions[] = [];
+    const driver = {
+      mount: (options: MapMountOptions) => {
+        mounted.push(options);
+        return { setPin: vi.fn(), destroy: vi.fn() };
+      },
+    };
+    const user = userEvent.setup();
+    renderWithQuery(
+      <CheckoutScreen
+        mapDriver={driver}
+        mapConfig={{ styleUrl: "https://basemaps.example.test/style.json", rasterUrl: "" }}
+      />,
+    );
+
+    await fillDetails(user);
+    await vi.waitFor(() => expect(mounted.length).toBeGreaterThan(0));
+    act(() => mounted.at(-1)!.onPick({ latitude: 11.71, longitude: 122.37 }));
+    await vi.waitFor(() =>
+      expect(quoted.at(-1)).toMatchObject({ pin: { lat: 11.71, lng: 122.37 } }),
+    );
+    await user.click(screen.getByRole("button", { name: /Place order/ }));
+
+    await vi.waitFor(() => expect(placed).toHaveLength(1));
+    expect(placed[0].body).toMatchObject({ pin: { lat: 11.71, lng: 122.37 } });
   });
 });
