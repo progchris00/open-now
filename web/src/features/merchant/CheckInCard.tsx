@@ -36,7 +36,7 @@ function answered(today: CheckIn): string {
 export function CheckInCard({ onAnswered }: { onAnswered?: () => void } = {}) {
   const checkIn = useCheckIn();
   const answer = useAnswerCheckIn();
-  const [mode, setMode] = useState<"ask" | "different" | "closed">("ask");
+  const [mode, setMode] = useState<"ask" | "change" | "different" | "closed">("ask");
   const [opens, setOpens] = useState("08:00");
   const [closes, setCloses] = useState("12:00");
   const [reason, setReason] = useState<NonNullable<CheckInRequest["reason"]>>("holiday");
@@ -60,11 +60,33 @@ export function CheckInCard({ onAnswered }: { onAnswered?: () => void } = {}) {
       {today.answer && mode === "ask" ? (
         <div className="grid gap-2">
           <p className="font-bold">{answered(today)}</p>
-          <Button variant="secondary" size="sm" onClick={() => setMode("closed")}>
-            Close now
-          </Button>
+          {today.locked ? (
+            <p className="text-sm text-muted">
+              Today&apos;s answer is locked after {today.change_until}.
+            </p>
+          ) : (
+            <>
+              <p className="text-sm text-muted">You can change this until {today.change_until}.</p>
+              <div className="flex flex-wrap gap-2">
+                {today.answer === "closed" && (
+                  <Button
+                    size="sm"
+                    disabled={answer.isPending}
+                    onClick={() =>
+                      answer.mutate({ answer: "usual" }, { onSuccess: onAnswered })
+                    }
+                  >
+                    Reopen today
+                  </Button>
+                )}
+                <Button variant="secondary" size="sm" onClick={() => setMode("change")}>
+                  Change answer
+                </Button>
+              </div>
+            </>
+          )}
         </div>
-      ) : mode === "ask" ? (
+      ) : mode === "ask" || mode === "change" ? (
         <div className="grid gap-2 md:grid-cols-3">
           <Button size="lg" onClick={() => answer.mutate({ answer: "usual" }, { onSuccess: onAnswered })}>
             Yes, usual hours ({usual})

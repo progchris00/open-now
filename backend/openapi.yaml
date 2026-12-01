@@ -3022,12 +3022,18 @@ components:
           - string
           - 'null'
           format: date-time
+        change_until:
+          type: string
+        locked:
+          type: boolean
         must_answer:
           type: boolean
       required:
       - answer
+      - change_until
       - closes
       - date
+      - locked
       - message
       - must_answer
       - opens
