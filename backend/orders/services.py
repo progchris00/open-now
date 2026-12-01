@@ -383,6 +383,9 @@ def place_order(
 
     _refuse_blocked(customer)
     priced = _load_lines(lines)
+    if priced[0].product.shop.owner_id == customer.pk:
+        # X1: merchants may order, but not from their own shop.
+        raise PlacementError("You can't order from your own shop.", field="shop")
     totals = _price(priced, distance_km, bill=bill, senior_pwd=senior_pwd)
     try:
         needs_shop_call = _check_limits(customer, totals.total)

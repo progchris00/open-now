@@ -41,7 +41,7 @@ RIDER_BUSY = Q(status__in=ACTIVE_FOR_RIDER) | Q(
 
 class OfferError(Exception):
     """code: not_yours | not_pending | expired | taken | busy | not_ready |
-    not_approved"""
+    not_approved | own_order"""
 
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
@@ -69,6 +69,8 @@ def candidates(order: Order):
         )
         .exclude(pk__in=offered)
         .exclude(pk__in=busy_rider_ids())
+        # X1: a rider who ordered never delivers their own order.
+        .exclude(user_id=order.customer_id)
         .annotate(distance=Distance("location", order.shop.location))
         .order_by(F("distance").asc(nulls_last=True), "pk")
     )
@@ -217,6 +219,8 @@ def assign_rider(order_id: int, rider: Rider, *, by) -> Order:
         raise OfferError("not_ready", "Only orders the shop accepted need a rider.")
     if rider.status != Rider.Status.APPROVED:
         raise OfferError("not_approved", "Only approved riders can be assigned.")
+    if rider.user_id == order.customer_id:
+        raise OfferError("own_order", "A rider can't deliver their own order.")
     for pending in Offer.objects.select_for_update().filter(
         order=order, result=Offer.Result.PENDING
     ):
