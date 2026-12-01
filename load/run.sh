@@ -34,4 +34,9 @@ docker run --rm -i --network "$NETWORK" \
   -e SESSIONS="$(field '",".join(json.load(sys.stdin)["customer_sessions"])')" \
   -e PEAK_VUS="${PEAK_VUS:-$CUSTOMERS}" \
   -e P95_MS="${P95_MS:-500}" \
-  grafana/k6:1.4.2 run - < "$ROOT/load/lunch-rush.test.js"
+  grafana/k6:1.4.2 run - < "$ROOT/load/lunch-rush.test.js" || STATUS=$?
+
+# Remove the test customers, shop and orders this run made (F2).
+CLEANUP=${E2E_CLEANUP_COMMAND:-docker compose exec -T api python manage.py e2e_cleanup}
+sh -c "$CLEANUP" | head -n 1 || true
+exit "${STATUS:-0}"

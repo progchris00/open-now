@@ -5,6 +5,8 @@ export default defineConfig({
   testDir: ".",
   testMatch: "**/*.spec.ts",
   outputDir: "test-results",
+  // Remove the test data the run made (F2).
+  globalTeardown: "./tests/teardown.ts",
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL:

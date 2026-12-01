@@ -199,6 +199,8 @@ SEMAPHORE_SENDER_NAME = os.getenv("SEMAPHORE_SENDER_NAME", "")
 SMS_CONSOLE = os.getenv("SMS_CONSOLE", "false").lower() == "true"
 
 SESSION_COOKIE_HTTPONLY = True
+# Show the e2e/load test shops (+63999 owners) in customer lists (F2).
+E2E_SHOW_TEST_SHOPS = os.getenv("E2E_SHOW_TEST_SHOPS", "false").lower() == "true"
 # Cloudflare Turnstile (S2-02.1). Empty: the bot check is skipped.
 TURNSTILE_SECRET_KEY = os.getenv("TURNSTILE_SECRET_KEY", "")
 # Admin APIs need a password + authenticator sign-in (S2-01.1).

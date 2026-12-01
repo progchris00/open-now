@@ -19,6 +19,7 @@ E2E_SEED_ALLOWED=true, so it never runs in production.
 
 from __future__ import annotations
 
+import logging
 from collections import Counter, defaultdict
 
 from django.contrib.auth import get_user_model
@@ -122,16 +123,24 @@ class Command(BaseCommand):
                 Rider.objects.filter(pk__in=list(riders.values_list("pk", flat=True))),
                 removed,
             )
-            for session in Session.objects.iterator():
-                if session.get_decoded().get("_auth_user_id") in user_ids:
-                    session.delete()
-                    removed["sessions.Session"] += 1
+            # Sessions signed with an older secret key can't be read; Django
+            # warns about each one, which is noise here.
+            quiet = logging.getLogger("django.security.SuspiciousSession")
+            level, quiet.level = quiet.level, logging.ERROR
+            try:
+                for session in Session.objects.iterator():
+                    if session.get_decoded().get("_auth_user_id") in user_ids:
+                        session.delete()
+                        removed["sessions.Session"] += 1
+            finally:
+                quiet.setLevel(level)
             # The audit log is read-only: accounts it mentions are switched
             # off (no sign-in) instead of deleted, and their entries stay.
             audited = set(
                 AuditLog.objects.filter(who__in=users).values_list("who", flat=True)
             )
             kept = get_user_model().objects.filter(pk__in=audited)
+            switched_off = kept.filter(is_active=True).count()
             Account.objects.filter(user__in=kept).update(status=Account.Status.DISABLED)
             for user in kept:
                 user.is_active = False
@@ -148,9 +157,9 @@ class Command(BaseCommand):
             f"{count} {label}" for label, count in sorted(removed.items())
         )
         self.stdout.write(self.style.SUCCESS(f"Removed {summary}."))
-        if audited:
+        if switched_off:
             self.stdout.write(
-                f"Kept {len(audited)} test account(s) the audit log refers to, "
+                f"Kept {switched_off} test account(s) the audit log refers to, "
                 "switched off (they can no longer sign in)."
             )
         if detail:
