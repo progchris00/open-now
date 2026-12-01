@@ -1677,6 +1677,134 @@ paths:
           description: ''
         '404':
           description: No such product in your shop
+  /api/merchant/records:
+    get:
+      operationId: merchantRecords
+      parameters:
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - in: query
+        name: status
+        schema:
+          enum:
+          - ''
+          - new
+          - accepted
+          - preparing
+          - ready
+          - with_rider
+          - delivered
+          - rejected
+          - cancelled
+          - failed
+          - not_collected
+          type: string
+          default: ''
+          minLength: 1
+        description: |-
+          * `` - Any
+          * `new` - New
+          * `accepted` - Accepted
+          * `preparing` - Preparing
+          * `ready` - Ready
+          * `with_rider` - With rider
+          * `delivered` - Delivered
+          * `rejected` - Rejected
+          * `cancelled` - Cancelled
+          * `failed` - Failed delivery
+          * `not_collected` - Payment not collected
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Records'
+          description: ''
+        '400':
+          description: No response body
+  /api/merchant/records.csv:
+    get:
+      operationId: merchantRecordsCsv
+      parameters:
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - in: query
+        name: status
+        schema:
+          enum:
+          - ''
+          - new
+          - accepted
+          - preparing
+          - ready
+          - with_rider
+          - delivered
+          - rejected
+          - cancelled
+          - failed
+          - not_collected
+          type: string
+          default: ''
+          minLength: 1
+        description: |-
+          * `` - Any
+          * `new` - New
+          * `accepted` - Accepted
+          * `preparing` - Preparing
+          * `ready` - Ready
+          * `with_rider` - With rider
+          * `delivered` - Delivered
+          * `rejected` - Rejected
+          * `cancelled` - Cancelled
+          * `failed` - Failed delivery
+          * `not_collected` - Payment not collected
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: ''
+        '400':
+          description: No response body
   /api/merchant/shop:
     get:
       operationId: getMerchantShop
@@ -3040,7 +3168,7 @@ components:
           readOnly: true
         type:
           allOf:
-          - $ref: '#/components/schemas/CashRecordTypeEnum'
+          - $ref: '#/components/schemas/Type1a8Enum'
           readOnly: true
         amount:
           type: string
@@ -3073,24 +3201,6 @@ components:
       - reason
       - to
       - type
-    CashRecordTypeEnum:
-      enum:
-      - customer_payment
-      - change
-      - shop_payout
-      - delivery_payment
-      - refund
-      - return_fee
-      - correction
-      type: string
-      description: |-
-        * `customer_payment` - Customer payment
-        * `change` - Change
-        * `shop_payout` - Shop payout
-        * `delivery_payment` - Delivery payment
-        * `refund` - Refund
-        * `return_fee` - Return fee
-        * `correction` - Correction
     CashReport:
       type: object
       properties:
@@ -4783,6 +4893,173 @@ components:
       - product_id
       - quantity
       - unit_price
+    RecordCash:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order:
+          type: integer
+        type:
+          $ref: '#/components/schemas/Type1a8Enum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        from_party:
+          $ref: '#/components/schemas/FromPartyEnum'
+        to_party:
+          $ref: '#/components/schemas/ToPartyEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - created_at
+      - from_party
+      - id
+      - order
+      - to_party
+      - type
+    RecordDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        orders:
+          type: integer
+        delivered:
+          type: integer
+        items_sold:
+          type: integer
+        sales:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        cash_received:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - cash_received
+      - date
+      - delivered
+      - items_sold
+      - orders
+      - sales
+    RecordOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        customer_name:
+          type: string
+          maxLength: 120
+        items:
+          type: integer
+        items_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - created_at
+      - id
+      - items
+      - items_total
+      - total
+    RecordTotals:
+      type: object
+      properties:
+        orders:
+          type: integer
+        delivered:
+          type: integer
+        items_sold:
+          type: integer
+        sales:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        cash_received:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        refunds:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        return_fees:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - cash_received
+      - delivered
+      - items_sold
+      - orders
+      - refunds
+      - return_fees
+      - sales
+    Records:
+      type: object
+      properties:
+        to:
+          type: string
+          format: date
+        status:
+          type: string
+        count:
+          type: integer
+        page:
+          type: integer
+        pages:
+          type: integer
+        totals:
+          $ref: '#/components/schemas/RecordTotals'
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecordDay'
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecordOrder'
+        cash:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecordCash'
+        from:
+          type: string
+          format: date
+      required:
+      - cash
+      - count
+      - days
+      - from
+      - orders
+      - page
+      - pages
+      - status
+      - to
+      - totals
     Reject:
       type: object
       properties:
@@ -5308,6 +5585,24 @@ components:
         * `shop` - Shop
         * `platform` - Platform
         * `coordinator` - Area coordinator
+    Type1a8Enum:
+      enum:
+      - customer_payment
+      - change
+      - shop_payout
+      - delivery_payment
+      - refund
+      - return_fee
+      - correction
+      type: string
+      description: |-
+        * `customer_payment` - Customer payment
+        * `change` - Change
+        * `shop_payout` - Shop payout
+        * `delivery_payment` - Delivery payment
+        * `refund` - Refund
+        * `return_fee` - Return fee
+        * `correction` - Correction
     Verify:
       type: object
       properties:
