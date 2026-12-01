@@ -180,7 +180,11 @@ def close_the_kitchen_today():
     DailyCheckIn.objects.update_or_create(
         shop=kitchen,
         date=local_now().date(),
-        defaults={"answer": DailyCheckIn.Answer.CLOSED, "customer_message": "Closed"},
+        defaults={
+            "answer": DailyCheckIn.Answer.CLOSED,
+            "customer_message": "Closed",
+            "private_reason": DailyCheckIn.Reason.PERSONAL,
+        },
     )
     return kitchen
 

@@ -85,20 +85,40 @@ def person(mobile: str, role: str, name: str):
     return account.user
 
 
-def open_all_day(shop) -> None:
-    from catalog.hours import local_now
-    from catalog.models import DailyCheckIn, StoreHours
+def open_all_day(shop, *, reset: bool = False) -> None:
+    """All-day hours and today's check-in 'Yes, usual hours'.
 
+    Without reset, what the shop changed while testing (hours, a 'Closed
+    today' check-in, a pause) is kept; with reset it is put back to open.
+    """
+    from catalog.hours import local_now
+    from catalog.models import DailyCheckIn, Shop, StoreHours
+
+    if reset:
+        shop.hours.all().delete()
+        if shop.status != Shop.Status.APPROVED:
+            shop.status = Shop.Status.APPROVED
+            shop.save(update_fields=["status"])
     if not shop.hours.exists():
         StoreHours.objects.bulk_create(
             StoreHours(shop=shop, day=day, opens=time(0, 0), closes=time(23, 59))
             for day in range(7)
         )
-    DailyCheckIn.objects.get_or_create(
-        shop=shop,
-        date=local_now().date(),
-        defaults={"answer": DailyCheckIn.Answer.USUAL},
-    )
+    usual = {
+        "answer": DailyCheckIn.Answer.USUAL,
+        "opens": None,
+        "closes": None,
+        "private_reason": "",
+        "customer_message": "",
+    }
+    if reset:
+        DailyCheckIn.objects.update_or_create(
+            shop=shop, date=local_now().date(), defaults=usual
+        )
+    else:
+        DailyCheckIn.objects.get_or_create(
+            shop=shop, date=local_now().date(), defaults=usual
+        )
 
 
 def shop_for(
@@ -145,8 +165,13 @@ class Command(BaseCommand):
             action="store_true",
             help="Also print a sign-in cookie (sessionid) for each role.",
         )
+        parser.add_argument(
+            "--reset",
+            action="store_true",
+            help="Reopen the demo shops (hours, today's check-in, approval).",
+        )
 
-    def handle(self, *args, sessions: bool = False, **options):
+    def handle(self, *args, sessions: bool = False, reset: bool = False, **options):
         if not allowed():
             raise CommandError(
                 "seed_demo only runs with DJANGO_DEBUG on or E2E_SEED_ALLOWED=true."
@@ -178,7 +203,7 @@ class Command(BaseCommand):
                 status=Shop.Status.APPROVED,
                 description="Home-cooked Filipino food.",
             )
-            open_all_day(kitchen)
+            open_all_day(kitchen, reset=reset)
             for position, (name, price, section, discount, extras) in enumerate(MENU):
                 product, created = Product.objects.get_or_create(
                     shop=kitchen,
@@ -206,7 +231,7 @@ class Command(BaseCommand):
                 status=Shop.Status.APPROVED,
                 description="Walk-in haircuts; ask us first.",
             )
-            open_all_day(barber)
+            open_all_day(barber, reset=reset)
             for position, (name, price, section) in enumerate(SERVICES):
                 Product.objects.get_or_create(
                     shop=barber,
@@ -265,7 +290,9 @@ class Command(BaseCommand):
             )
 
     def waiting_order(self, customer, kitchen):
-        """One New order on Lola's Kitchen's board (unless one is waiting)."""
+        """One New order on Lola's Kitchen's board (unless one is waiting).
+        None when the shop can't take orders now (closed today, paused...)."""
+        from catalog.services import orderable_shop
         from orders.models import Order
         from orders.services import CartLine, Delivery, delivery_km, place_order
 
@@ -274,6 +301,8 @@ class Command(BaseCommand):
         ).first()
         if waiting is not None:
             return waiting
+        if not orderable_shop(kitchen):
+            return None
         adobo = kitchen.products.get(name="Chicken adobo")
         rice = kitchen.products.get(name="Garlic rice")
         order, _ = place_order(
@@ -367,6 +396,18 @@ class Command(BaseCommand):
             "    to an authenticator app (or read codes with manage.py shell using\n"
             "    accounts.totp). Lost it? manage.py reset_admin_mfa "
             f"{PEOPLE['admin'][0]}\n"
-            f"  Waiting order: #{order.pk} at Lola's Kitchen "
-            "(accept it on the shop's board)."
         )
+        if order is not None:
+            self.stdout.write(
+                f"  Waiting order: #{order.pk} at Lola's Kitchen "
+                "(accept it on the shop's board)."
+            )
+        else:
+            self.stdout.write(
+                self.style.WARNING(
+                    "  Lola's Kitchen can't take orders right now (closed today, "
+                    "outside its hours, or paused), so no waiting order was placed.\n"
+                    "    Reopen the demo shops and place it: "
+                    "python manage.py seed_demo --reset"
+                )
+            )
