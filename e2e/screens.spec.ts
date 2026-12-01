@@ -36,6 +36,7 @@ function screens(shopId: number): { role: Role; path: string; desktopWide: boole
     { role: "merchant", path: "/merchant/hours", desktopWide: true },
     { role: "merchant", path: "/merchant/check-in", desktopWide: true },
     { role: "merchant", path: "/merchant/bill", desktopWide: true },
+    { role: "merchant", path: "/merchant/records", desktopWide: true },
     { role: "merchant", path: "/merchant/inquiries", desktopWide: true },
     { role: "rider", path: "/rider", desktopWide: true },
     { role: "rider", path: "/rider/tasks", desktopWide: true },
