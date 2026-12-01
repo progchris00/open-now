@@ -43,6 +43,7 @@ class MerchantShopSerializer(serializers.ModelSerializer):
     area = serializers.IntegerField(source="area_id")
     has_id_photo = serializers.SerializerMethodField()
     approval_target_days = serializers.SerializerMethodField()
+    photo_url = serializers.CharField(source="photo_link", read_only=True)
 
     class Meta:
         model = Shop
@@ -59,6 +60,7 @@ class MerchantShopSerializer(serializers.ModelSerializer):
             "uses_own_rider",
             "has_id_photo",
             "approval_target_days",
+            "photo_url",
         ]
 
     def get_has_id_photo(self, shop) -> bool:

@@ -24,6 +24,8 @@ x-backend: &backend
   volumes:
     # Private files (ID photos): never served by Caddy.
     - private_media:/app/private_media
+    # Public product and shop photos (M3): Caddy serves them at /media/*.
+    - public_media:/app/media
 
 services:
   web:
@@ -97,7 +99,9 @@ services:
       - "${APP_PORT:-8080}:80"
     volumes:
       - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - public_media:/srv/media:ro
 
 volumes:
   postgres_data:
   private_media:
+  public_media:

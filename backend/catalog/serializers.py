@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Area, Category
+from .models import Area, Category, Product
 
 MONEY = {"max_digits": 10, "decimal_places": 2}
 
@@ -31,6 +31,7 @@ class ListedShopSerializer(serializers.Serializer):
     barangay = serializers.CharField(source="shop.barangay")
     landmark = serializers.CharField(source="shop.landmark")
     description = serializers.CharField(source="shop.description")
+    photo_url = serializers.CharField(source="shop.photo_link")
     is_open = serializers.BooleanField()
     can_order = serializers.BooleanField()
     opens = serializers.CharField(allow_null=True)
@@ -69,6 +70,12 @@ class ProductSerializer(serializers.Serializer):
     discount_eligible = serializers.BooleanField(required=False)
     options = ProductOptionSerializer(many=True, required=False)
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if isinstance(instance, Product):
+            data["photo_url"] = instance.photo_link
+        return data
+
     def validate(self, data):
         price = data.get("price", getattr(self.instance, "price", None))
         for option in data.get("options", []):
@@ -91,6 +98,7 @@ class ShopDetailSerializer(serializers.Serializer):
     street = serializers.CharField(source="listed.shop.street")
     landmark = serializers.CharField(source="listed.shop.landmark")
     description = serializers.CharField(source="listed.shop.description")
+    photo_url = serializers.CharField(source="listed.shop.photo_link")
     is_open = serializers.BooleanField(source="listed.is_open")
     can_order = serializers.BooleanField(source="listed.can_order")
     opens = serializers.CharField(source="listed.opens", allow_null=True)
@@ -118,9 +126,21 @@ class FoundProductSerializer(serializers.Serializer):
     price = serializers.DecimalField(source="product.price", **MONEY)
     shop_id = serializers.IntegerField(source="product.shop_id")
     shop_name = serializers.CharField(source="product.shop.name")
+    photo_url = serializers.CharField(source="product.photo_link")
     can_order = serializers.BooleanField()
 
 
 class SearchResultsSerializer(serializers.Serializer):
     shops = ListedShopSerializer(many=True)
     products = FoundProductSerializer(many=True)
+
+
+class PhotoUploadSerializer(serializers.Serializer):
+    """A product or shop photo (M3): JPEG, PNG or WebP."""
+
+    photo = serializers.FileField()
+
+
+class PhotoErrorSerializer(serializers.Serializer):
+    code = serializers.CharField()
+    detail = serializers.CharField()
