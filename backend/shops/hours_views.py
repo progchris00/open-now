@@ -15,7 +15,15 @@ from catalog.hours import checkin_on, local_now
 from catalog.models import DailyCheckIn
 from settings_store.cache import get_setting
 
-from .services import CheckInAnswer, DayHours, check_in, set_hours
+from .services import (
+    CheckInAnswer,
+    CheckInError,
+    DayHours,
+    change_until_hour,
+    check_in,
+    checkin_locked,
+    set_hours,
+)
 from .views import own_shop_or_404
 
 
@@ -91,6 +99,9 @@ class CheckInSerializer(serializers.Serializer):
     # M1: the question opens checkin_lead_minutes before opening time; until
     # it is answered the merchant sees only the check-in.
     window_opens_at = serializers.DateTimeField(allow_null=True)
+    # M2: today's answer can be changed until change_until (HH:MM).
+    change_until = serializers.CharField()
+    locked = serializers.BooleanField()
     must_answer = serializers.BooleanField()
 
 
@@ -120,6 +131,8 @@ def checkin_body(shop, now=None) -> dict:
     window = checkin_window(usual, local)
     return {
         "window_opens_at": window,
+        "change_until": f"{change_until_hour():02d}:00",
+        "locked": checkin_locked(shop, now),
         "must_answer": today is None and window is not None and local >= window,
         "date": local.date(),
         "answer": today.answer if today else None,
@@ -176,5 +189,8 @@ class CheckInView(APIView):
         shop = own_shop_or_404(request.user)
         body = CheckInRequestSerializer(data=request.data)
         body.is_valid(raise_exception=True)
-        check_in(shop, body.to_answer(), by=request.user)
+        try:
+            check_in(shop, body.to_answer(), by=request.user)
+        except CheckInError as error:
+            return Response({"code": error.code, "detail": str(error)}, status=409)
         return Response(CheckInSerializer(checkin_body(shop)).data)

@@ -33,6 +33,39 @@ IMAGE_SIGNATURES = {
 }
 
 
+class CheckInError(Exception):
+    """code: checkin_locked | checkin_has_orders (M2)"""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+ACTIVE_TODAY = ("accepted", "preparing", "ready", "with_rider")
+
+
+def change_until_hour() -> int:
+    return int(get_setting("checkin_change_until"))
+
+
+def checkin_locked(shop: Shop, now=None) -> bool:
+    """Today's answer can't change any more (M2): it exists and the hour is
+    at or after checkin_change_until. The first answer is never locked."""
+    local = local_now(now)
+    answered = DailyCheckIn.objects.filter(shop=shop, date=local.date()).exists()
+    return answered and local.hour >= change_until_hour()
+
+
+def has_active_orders_today(shop: Shop, now=None) -> bool:
+    from orders.models import Order
+
+    local = local_now(now)
+    start = local.replace(hour=0, minute=0, second=0, microsecond=0)
+    return Order.objects.filter(
+        shop=shop, status__in=ACTIVE_TODAY, created_at__gte=start
+    ).exists()
+
+
 class SignUpError(Exception):
     """code: already_has_shop | invalid_photo | photo_too_large"""
 
@@ -216,6 +249,18 @@ def check_in(shop: Shop, answer: CheckInAnswer, *, by, now=None) -> DailyCheckIn
     Answering again replaces the answer for that day.
     """
     today = local_now(now).date()
+    if checkin_locked(shop, now):
+        raise CheckInError(
+            "checkin_locked",
+            f"Today's answer is locked after {change_until_hour():02d}:00.",
+        )
+    if answer.answer == DailyCheckIn.Answer.CLOSED and has_active_orders_today(
+        shop, now
+    ):
+        raise CheckInError(
+            "checkin_has_orders",
+            "You have orders in progress today. Finish them before closing.",
+        )
     span = answer.days if answer.answer == DailyCheckIn.Answer.CLOSED else 1
     saved = None
     for offset in range(span):
