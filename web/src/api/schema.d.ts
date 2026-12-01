@@ -1588,6 +1588,8 @@ export interface components {
             usual_closed: boolean;
             /** Format: date-time */
             window_opens_at: string | null;
+            change_until: string;
+            locked: boolean;
             must_answer: boolean;
         };
         CheckInRequest: {

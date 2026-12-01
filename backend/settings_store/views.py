@@ -38,6 +38,7 @@ RULES = {
     "approval_target_days": {"type": int, "min": 1},
     "checkin_lead_minutes": {"type": int, "min": 0},
     "checkin_reminder_minutes": {"type": int, "min": 0},
+    "checkin_change_until": {"type": int, "min": 0, "max": 24},
     "first_order_autopause_minutes": {"type": int, "min": 0},
     "accept_minutes": {"type": int, "min": 0},
     "unusual_confirm_minutes": {"type": int, "min": 0},
