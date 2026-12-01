@@ -36,7 +36,17 @@ export const WORKER_URL = "/map/maplibre-gl-worker.mjs";
  * places the pin; dragging moves it.
  */
 export const mapLibreDriver: MapDriver = {
-  mount({ container, center, pin, styleUrl, rasterUrl, onPick, onReady, onError }): MapHandle {
+  mount({
+    container,
+    center,
+    pin,
+    styleUrl,
+    rasterUrl,
+    readOnly = false,
+    onPick,
+    onReady,
+    onError,
+  }): MapHandle {
     let map: maplibregl.Map;
     try {
       maplibregl.setWorkerUrl(new URL(WORKER_URL, window.location.origin).href);
@@ -46,19 +56,22 @@ export const mapLibreDriver: MapDriver = {
         center: lngLat(pin ?? center),
         zoom: 15,
         attributionControl: { compact: true },
+        interactive: !readOnly,
       });
     } catch {
       // No WebGL: say so after mounting, like any other map error.
       queueMicrotask(() => onError("This browser can't show the map."));
       return { setPin: () => undefined, destroy: () => undefined };
     }
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    if (!readOnly) {
+      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    }
     let usingRaster = !styleUrl;
     let marker: maplibregl.Marker | null = null;
 
     const place = (point: MapPoint) => {
       if (!marker) {
-        marker = new maplibregl.Marker({ color: "#176b46", draggable: true });
+        marker = new maplibregl.Marker({ color: "#176b46", draggable: !readOnly });
         marker.on("dragend", () => {
           const moved = marker!.getLngLat();
           onPick({ latitude: moved.lat, longitude: moved.lng });
@@ -72,6 +85,7 @@ export const mapLibreDriver: MapDriver = {
 
     map.once("load", onReady);
     map.on("click", (event: MapMouseEvent) => {
+      if (readOnly) return;
       const point = { latitude: event.lngLat.lat, longitude: event.lngLat.lng };
       place(point);
       onPick(point);
