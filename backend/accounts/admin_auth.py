@@ -10,6 +10,9 @@
 Admin APIs check is_verified(request) (accounts.permissions.IsAdmin), so a
 phone-code sign-in never grants admin powers. Failures share the sign-in
 limits: otp_max_attempts, then blocked for otp_block_minutes.
+
+Built without django-allauth on purpose: docs/decisions/0001. A lost
+authenticator is reset with `manage.py reset_admin_mfa <number>`.
 """
 
 from __future__ import annotations
