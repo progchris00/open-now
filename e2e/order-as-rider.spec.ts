@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { seed, signIn } from "./tests/seed";
+import { orderCode, seed, signIn } from "./tests/seed";
 
 
 /** X1: a rider can order food like a customer and go back to rider mode. */
@@ -24,6 +24,11 @@ test("a rider orders food and goes back to rider mode", async ({ browser, baseUR
   // C2: everything is confirmed in a dialog before the order is placed.
   await page.getByRole("button", { name: "Confirm and place" }).click();
   await expect(page).toHaveURL(/\/orders\/\d+$/);
+  // C3: the order waits for the SMS code before the shop sees it.
+  const orderId = Number(page.url().split("/").at(-1));
+  await page.getByLabel("6-digit code").fill(orderCode(orderId));
+  await page.getByRole("button", { name: "Yes, it's my order" }).click();
+  await expect(page.getByRole("dialog", { name: "Is this your order?" })).toHaveCount(0);
 
   await page.getByRole("link", { name: "Back to rider mode" }).click();
   await expect(page).toHaveURL(/\/rider$/);

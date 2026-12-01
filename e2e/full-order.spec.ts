@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { seed, signIn } from "./tests/seed";
+import { orderCode, seed, signIn } from "./tests/seed";
 
 
 /**
@@ -57,6 +57,11 @@ for (const viewport of [
     // C2: everything is confirmed in a dialog before the order is placed.
     await customer.getByRole("button", { name: "Confirm and place" }).click();
     await expect(customer).toHaveURL(/\/orders\/\d+$/);
+    // C3: the order waits for the SMS code before the shop sees it.
+    const orderId = Number(customer.url().split("/").at(-1));
+    await customer.getByLabel("6-digit code").fill(orderCode(orderId));
+    await customer.getByRole("button", { name: "Yes, it's my order" }).click();
+    await expect(customer.getByRole("dialog", { name: "Is this your order?" })).toHaveCount(0);
 
     // Shop: accept, prepare, ready.
     await merchant.goto("/merchant/orders");

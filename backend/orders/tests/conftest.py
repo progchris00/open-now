@@ -150,13 +150,22 @@ def sample_order(customer, menu):
 @pytest.fixture
 def place(sample_order):
     """Place the sample order, changed by any keyword given. Returns
-    (order, created). A fresh idempotency key is used unless one is given."""
+    (order, created). A fresh idempotency key is used unless one is given.
+    The order is confirmed (as if the SMS code was typed) unless
+    confirmed=False."""
     from orders.services import place_order
 
-    def call(**overrides):
-        return place_order(
+    def call(confirmed=True, **overrides):
+        order, created = place_order(
             **{**sample_order, "idempotency_key": uuid4().hex, **overrides}
         )
+        if confirmed and created:
+            # C3: the customer typed the SMS code (test_order_code.py tests
+            # the code itself); confirmed=False keeps the order waiting.
+            from orders.codes import mark_confirmed
+
+            order = mark_confirmed(order.pk)
+        return order, created
 
     return call
 
