@@ -98,7 +98,8 @@ def test_only_the_customer_confirms(rules, place, candy, api, merchant) -> None:
     order, _ = place(lines=[CartLine(product_id=candy.pk, quantity=12)])
     stranger = make_user("customer")
 
-    assert api(merchant).post(f"/api/orders/{order.pk}/confirm").status_code == 403
+    # X1: merchants may shop, but can't confirm someone else's order.
+    assert api(merchant).post(f"/api/orders/{order.pk}/confirm").status_code == 404
     assert api(stranger).post(f"/api/orders/{order.pk}/confirm").status_code == 404
     assert api().post(f"/api/orders/{order.pk}/confirm").status_code in (401, 403)
 

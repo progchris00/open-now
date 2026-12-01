@@ -215,7 +215,8 @@ def test_who_may_call(api, merchant, other_merchant, buyer, accepted) -> None:
     )
     change = send_change(api, merchant, accepted, item=rice(accepted).pk).json()
     url = f"/api/orders/{accepted.pk}/changes/{change['id']}/approve"
-    assert api(merchant).post(url).status_code == 403
+    # X1: the shop may also shop, but only the customer answers the change.
+    assert api(merchant).post(url).status_code == 404
     assert api(make_user("customer")).post(url).status_code == 404
     assert api(buyer).post(url).status_code == 200
     assert api(buyer).post(url).status_code == 409
