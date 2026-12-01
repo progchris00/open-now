@@ -28,7 +28,7 @@ def test_place_order_creates_new_status(place, customer) -> None:
     from audit.models import AuditLog
     from orders.models import Order
 
-    order, created = place()
+    order, created = place(confirmed=False)
 
     assert created is True
     assert order.status == Order.Status.NEW

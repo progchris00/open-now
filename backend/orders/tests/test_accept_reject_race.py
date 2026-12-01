@@ -36,7 +36,8 @@ def committed_order(migrated_database, monkeypatch):
 
     # These rows really commit, so after-commit hooks really run. This test is
     # about the row lock, not the broker: keep both queue calls local.
-    monkeypatch.setattr(orders.services, "_start_accept_timer", lambda order_id: None)
+    monkeypatch.setattr(orders.services, "_start_code_timer", lambda order_id: None)
+    monkeypatch.setattr(orders.services, "start_accept_timer", lambda order_id: None)
     monkeypatch.setattr(orders.notify, "order_status_changed", lambda *args: None)
 
     from audit.models import AuditLog
@@ -63,6 +64,10 @@ def committed_order(migrated_database, monkeypatch):
         payment_method="cod",
         idempotency_key=uuid4().hex,
     )
+    # C3: the customer confirmed with the SMS code.
+    from orders.codes import mark_confirmed
+
+    order = mark_confirmed(order.pk)
 
     yield order, merchants
 

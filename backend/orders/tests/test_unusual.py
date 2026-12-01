@@ -76,5 +76,9 @@ def test_the_board_shows_the_flag(rules, place, candy, api, merchant) -> None:
 
     order, _ = place(lines=[CartLine(product_id=candy.pk, quantity=12)])
 
-    row = next(r for r in api(merchant).get("/api/merchant/orders").json() if r["id"] == order.pk)
+    row = next(
+        r
+        for r in api(merchant).get("/api/merchant/orders").json()
+        if r["id"] == order.pk
+    )
     assert row["unusual"] is True

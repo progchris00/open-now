@@ -173,9 +173,9 @@ function OrderCard({ order }: { order: ShopOrder }) {
         {order.barangay}
       </p>
       {status === "accepted" && <PendingChanges order={order} />}
-      {order.unusual && !order.confirmed_at && status === "new" && (
+      {order.unusual && status === "new" && (
         <p className="rounded-control bg-warning-soft p-2 text-sm text-warning">
-          Unusual order: waiting for the customer to confirm before you can accept.
+          Unusual: call the customer if unsure.
         </p>
       )}
       {order.needs_shop_call && status === "new" && (

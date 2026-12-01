@@ -51,7 +51,9 @@ def code_in(text: dict) -> str:
 
 
 def confirm(api, user, order, code):
-    return api(user).post(f"/api/orders/{order.pk}/confirm", {"code": code}, format="json")
+    return api(user).post(
+        f"/api/orders/{order.pk}/confirm", {"code": code}, format="json"
+    )
 
 
 def test_placing_texts_a_code(waiting, buyer, texts) -> None:
@@ -72,7 +74,9 @@ def test_the_right_code_confirms(api, buyer, waiting, texts) -> None:
     assert reply.status_code == 200, reply.content
     assert reply.json()["confirmed_at"] is not None
     waiting.refresh_from_db()
-    assert AuditLog.objects.filter(what="order.confirmed", target_id=str(waiting.pk)).exists()
+    assert AuditLog.objects.filter(
+        what="order.confirmed", target_id=str(waiting.pk)
+    ).exists()
     # The accept timer starts at confirmation, not at placing.
     from settings_store.cache import get_setting
 
@@ -135,10 +139,14 @@ def test_only_the_customer(api, waiting, texts, set_settings) -> None:
     stranger = make_user("customer")
 
     assert confirm(api, stranger, waiting, code_in(texts[0])).status_code == 404
-    assert api(stranger).post(f"/api/orders/{waiting.pk}/resend-code").status_code == 404
+    assert (
+        api(stranger).post(f"/api/orders/{waiting.pk}/resend-code").status_code == 404
+    )
 
 
-def test_the_shop_does_not_see_it_until_confirmed(api, merchant, buyer, waiting, texts) -> None:
+def test_the_shop_does_not_see_it_until_confirmed(
+    api, merchant, buyer, waiting, texts
+) -> None:
     from orders.transitions import TransitionError, transition
 
     board = api(merchant).get("/api/merchant/orders").json()
@@ -186,10 +194,11 @@ def test_the_order_shows_its_deadline(api, buyer, waiting) -> None:
     assert body["resend_after"] is not None
 
 
-def test_unusual_only_flags_for_the_shop(api, merchant, buyer, place, texts, set_settings) -> None:
-    from orders.transitions import transition
-
+def test_unusual_only_flags_for_the_shop(
+    api, merchant, buyer, place, texts, set_settings
+) -> None:
     from orders.models import Order
+    from orders.transitions import transition
 
     set_settings(unusual_item_quantity=10, unusual_orders_per_hour=99)
     order, _ = place(customer=buyer, confirmed=False)
@@ -197,7 +206,11 @@ def test_unusual_only_flags_for_the_shop(api, merchant, buyer, place, texts, set
     Order.objects.filter(pk=order.pk).update(unusual=True)
     confirm(api, buyer, order, code_in(texts[-1]))
 
-    row = next(r for r in api(merchant).get("/api/merchant/orders").json() if r["id"] == order.pk)
+    row = next(
+        r
+        for r in api(merchant).get("/api/merchant/orders").json()
+        if r["id"] == order.pk
+    )
     assert row["unusual"] is True
     _, changed = transition(order_id=order.pk, to="accepted", by=merchant)
     assert changed

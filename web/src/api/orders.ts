@@ -66,12 +66,25 @@ export function useCancelOrder(id: number) {
 }
 
 /** S3-02: the customer confirms an unusual order. */
+/** C3: confirm the order with the texted code. */
 export function useConfirmOrder(id: number) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: () =>
-      unwrap(api.POST("/api/orders/{id}/confirm", { params: { path: { id } } })),
+    mutationFn: (code: string) =>
+      unwrap(
+        api.POST("/api/orders/{id}/confirm", { params: { path: { id } }, body: { code } }),
+      ),
     onSuccess: (order) => client.setQueryData(["my-order", id], order),
+  });
+}
+
+/** C3: text a new code (at most every otp_resend_seconds). */
+export function useResendOrderCode(id: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      unwrap(api.POST("/api/orders/{id}/resend-code", { params: { path: { id } } })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["my-order", id] }),
   });
 }
 

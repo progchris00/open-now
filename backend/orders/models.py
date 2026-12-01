@@ -94,6 +94,10 @@ class Order(models.Model):
     # Unusual orders wait for the customer to confirm (S3-02).
     unusual = models.BooleanField(default=False)
     confirmed_at = models.DateTimeField(null=True, blank=True)
+    # C3: the SMS code that confirms the order (only its HMAC is kept).
+    confirm_code_hash = models.CharField(max_length=64, blank=True, default="")
+    confirm_code_sent_at = models.DateTimeField(null=True, blank=True)
+    confirm_attempts = models.PositiveSmallIntegerField(default=0)
 
     # Delivery details (S2-11). The number is the account's verified one.
     customer_name = models.CharField(max_length=120, blank=True, default="")

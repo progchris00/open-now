@@ -21,16 +21,20 @@ from settings_store.cache import get_setting
 
 from .cancel import CancelError, cancel_by_customer
 from .changes import ChangeError, approve_change, decline_change
+from .codes import CodeError, confirm_with_code, resend_after, resend_code
 from .customer_serializers import (
     IDEMPOTENCY_HEADER_HELP,
     CancelSerializer,
     DeclineChangeSerializer,
+    OrderCodeErrorSerializer,
+    OrderCodeSerializer,
     OrderSerializer,
     OrderSummarySerializer,
     PlacementErrorSerializer,
     PlaceOrderSerializer,
     QuoteRequestSerializer,
     QuoteSerializer,
+    ResendCodeSerializer,
     cart_lines,
     pin_of,
 )
@@ -39,7 +43,6 @@ from .services import (
     KeyReused,
     LimitRefused,
     PlacementError,
-    confirm_order,
     delivery_km,
     place_order,
     quote,
@@ -199,23 +202,71 @@ class CancelOrderView(APIView):
         return Response(OrderSerializer(order).data)
 
 
+def code_refused(error: CodeError) -> Response:
+    body = {"code": error.code, "detail": str(error)}
+    if error.tries_left is not None:
+        body["tries_left"] = error.tries_left
+    return Response(body, status=error.status)
+
+
+CODE_REFUSED = OpenApiResponse(response=OrderCodeErrorSerializer)
+
+
 class ConfirmOrderView(APIView):
-    """S3-02.1: the customer confirms an unusual order."""
+    """C3: the customer confirms the order with the texted code."""
 
     permission_classes = [CanOrder]
 
     @extend_schema(
         operation_id="confirmMyOrder",
+        request=OrderCodeSerializer,
+        responses={
+            200: OrderSerializer,
+            400: CODE_REFUSED,
+            404: OpenApiResponse(),
+            410: CODE_REFUSED,
+            429: CODE_REFUSED,
+        },
+    )
+    def post(self, request, id: int):
+        body = OrderCodeSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            confirm_with_code(id, request.user, body.validated_data["code"])
+        except Order.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        except CodeError as error:
+            return code_refused(error)
+        order = customer_orders(request.user).get(pk=id)
+        return Response(OrderSerializer(order).data)
+
+
+class ResendOrderCodeView(APIView):
+    """C3: text a new code (at most every otp_resend_seconds)."""
+
+    permission_classes = [CanOrder]
+
+    @extend_schema(
+        operation_id="resendMyOrderCode",
         request=None,
-        responses={200: OrderSerializer, 404: OpenApiResponse()},
+        responses={
+            200: ResendCodeSerializer,
+            404: OpenApiResponse(),
+            409: CODE_REFUSED,
+            410: CODE_REFUSED,
+            429: CODE_REFUSED,
+        },
     )
     def post(self, request, id: int):
         try:
-            confirm_order(id, request.user)
+            order = resend_code(id, request.user)
         except Order.DoesNotExist:
             return Response(status=status.HTTP_404_NOT_FOUND)
-        order = customer_orders(request.user).get(pk=id)
-        return Response(OrderSerializer(order).data)
+        except CodeError as error:
+            return code_refused(error)
+        return Response(
+            ResendCodeSerializer({"resend_after": resend_after(order)}).data
+        )
 
 
 def change_refused(error: ChangeError) -> Response:

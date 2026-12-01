@@ -155,7 +155,7 @@ def test_placing_schedules_the_check(monkeypatch, shop) -> None:
     monkeypatch.setattr(
         tasks.first_order_check, "apply_async", lambda **kw: seen.append(kw)
     )
-    monkeypatch.setattr(services, "_start_accept_timer", lambda order_id: None)
+    monkeypatch.setattr(services, "_start_code_timer", lambda order_id: None)
 
     order = place(shop)
     from shops.services import schedule_first_order_check

@@ -16,8 +16,19 @@ def accept_timer_expired(order_id: int) -> str | None:
 
 
 @shared_task
+def order_code_expired(order_id: int, now=None) -> str | None:
+    """Fires order_code_minutes after an order is placed (C3): an order the
+    customer never confirmed with the SMS code is cancelled. Returns its
+    status."""
+    from .cancel import cancel_unconfirmed
+
+    return cancel_unconfirmed(order_id, now=now)
+
+
+@shared_task
 def unusual_confirm_expired(order_id: int, now=None) -> str | None:
-    """Fires unusual_confirm_minutes after an unusual order is placed
+    """Kept for timers queued before C3; new orders use order_code_expired.
+    Fires unusual_confirm_minutes after an unusual order is placed
     (S3-02.1). Returns its status."""
     from .cancel import cancel_unconfirmed
 

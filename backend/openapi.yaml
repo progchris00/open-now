@@ -2187,7 +2187,61 @@ paths:
   /api/orders/{id}/confirm:
     post:
       operationId: confirmMyOrder
-      description: 'S3-02.1: the customer confirms an unusual order.'
+      description: 'C3: the customer confirms the order with the texted code.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCode'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderCode'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderCode'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCodeError'
+          description: ''
+        '404':
+          description: No response body
+        '410':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCodeError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCodeError'
+          description: ''
+  /api/orders/{id}/resend-code:
+    post:
+      operationId: resendMyOrderCode
+      description: 'C3: text a new code (at most every otp_resend_seconds).'
       parameters:
       - in: path
         name: id
@@ -2204,10 +2258,28 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Order'
+                $ref: '#/components/schemas/ResendCode'
           description: ''
         '404':
           description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCodeError'
+          description: ''
+        '410':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCodeError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCodeError'
+          description: ''
   /api/orders/quote:
     post:
       operationId: quoteOrder
@@ -4230,6 +4302,12 @@ components:
           - 'null'
           format: date-time
           readOnly: true
+        resend_after:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
         customer_name:
           type: string
           maxLength: 120
@@ -4277,6 +4355,7 @@ components:
       - id
       - items
       - items_total
+      - resend_after
       - rider
       - service_fee
       - shop
@@ -4344,6 +4423,27 @@ components:
       - replacement_name
       - replacement_price
       - status
+    OrderCode:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 12
+          pattern: ^\s*\d{6}\s*$
+      required:
+      - code
+    OrderCodeError:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+        tries_left:
+          type: integer
+      required:
+      - code
+      - detail
     OrderItem:
       type: object
       properties:
@@ -5111,6 +5211,16 @@ components:
       - orders
       - preparation
       - start
+    ResendCode:
+      type: object
+      properties:
+        resend_after:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - resend_after
     Resolve:
       type: object
       properties:
