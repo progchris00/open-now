@@ -1586,6 +1586,9 @@ export interface components {
             /** Format: time */
             usual_closes: string | null;
             usual_closed: boolean;
+            /** Format: date-time */
+            window_opens_at: string | null;
+            must_answer: boolean;
         };
         CheckInRequest: {
             answer: components["schemas"]["AnswerEnum"];

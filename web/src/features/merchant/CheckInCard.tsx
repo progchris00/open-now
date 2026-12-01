@@ -33,7 +33,7 @@ function answered(today: CheckIn): string {
   return "Closed today. Customers cannot order.";
 }
 
-export function CheckInCard() {
+export function CheckInCard({ onAnswered }: { onAnswered?: () => void } = {}) {
   const checkIn = useCheckIn();
   const answer = useAnswerCheckIn();
   const [mode, setMode] = useState<"ask" | "different" | "closed">("ask");
@@ -66,7 +66,7 @@ export function CheckInCard() {
         </div>
       ) : mode === "ask" ? (
         <div className="grid gap-2 md:grid-cols-3">
-          <Button size="lg" onClick={() => answer.mutate({ answer: "usual" })}>
+          <Button size="lg" onClick={() => answer.mutate({ answer: "usual" }, { onSuccess: onAnswered })}>
             Yes, usual hours ({usual})
           </Button>
           <Button variant="secondary" size="lg" onClick={() => setMode("different")}>
@@ -81,7 +81,15 @@ export function CheckInCard() {
           className="grid gap-3 md:grid-cols-3 md:items-end"
           onSubmit={(event) => {
             event.preventDefault();
-            answer.mutate({ answer: "different", opens, closes }, { onSuccess: () => setMode("ask") });
+            answer.mutate(
+              { answer: "different", opens, closes },
+              {
+                onSuccess: () => {
+                  setMode("ask");
+                  onAnswered?.();
+                },
+              },
+            );
           }}
         >
           <Field label="Opens">
@@ -99,7 +107,12 @@ export function CheckInCard() {
             event.preventDefault();
             answer.mutate(
               { answer: "closed", reason, message, days: Number(days) || 1 },
-              { onSuccess: () => setMode("ask") },
+              {
+                onSuccess: () => {
+                  setMode("ask");
+                  onAnswered?.();
+                },
+              },
             );
           }}
         >

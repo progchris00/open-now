@@ -77,7 +77,8 @@ DESCRIPTIONS: dict[str, str] = {
         "Days Openow aims to take to approve a new shop (shown to the shop)."
     ),
     "checkin_lead_minutes": (
-        "Not used yet: planned lead time for the daily check-in question."
+        "Minutes before opening time when the daily 'Are you open today?' "
+        "question appears; until it is answered the shop sees only that question."
     ),
     "checkin_reminder_minutes": (
         "Minutes before opening time when a shop that has not checked in gets a"

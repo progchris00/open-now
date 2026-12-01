@@ -210,12 +210,12 @@ class CheckInAnswer:
 
 
 @transaction.atomic
-def check_in(shop: Shop, answer: CheckInAnswer, *, by) -> DailyCheckIn:
+def check_in(shop: Shop, answer: CheckInAnswer, *, by, now=None) -> DailyCheckIn:
     """Answer today's check-in (S2-06.1); a closure can cover several days.
 
     Answering again replaces the answer for that day.
     """
-    today = local_now().date()
+    today = local_now(now).date()
     span = answer.days if answer.answer == DailyCheckIn.Answer.CLOSED else 1
     saved = None
     for offset in range(span):

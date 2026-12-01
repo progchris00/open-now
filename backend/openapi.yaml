@@ -3017,16 +3017,25 @@ components:
           format: time
         usual_closed:
           type: boolean
+        window_opens_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        must_answer:
+          type: boolean
       required:
       - answer
       - closes
       - date
       - message
+      - must_answer
       - opens
       - reason
       - usual_closed
       - usual_closes
       - usual_opens
+      - window_opens_at
     CheckInRequest:
       type: object
       properties:
