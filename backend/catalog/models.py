@@ -13,6 +13,8 @@ API never returns.
 
 from __future__ import annotations
 
+from decimal import Decimal
+
 from django.conf import settings
 from django.contrib.gis.db.models import PointField
 from django.contrib.postgres.indexes import GinIndex
@@ -85,6 +87,11 @@ class Shop(models.Model):
     )
     uses_own_rider = models.BooleanField(default=False)
     # The owner's valid ID (S2-03.1). Private; only admins may open it.
+    # M4: this shop's Senior/PWD discount on eligible items, in percent;
+    # never below senior_pwd_discount_min_percent (checked when set).
+    senior_pwd_percent = models.DecimalField(
+        max_digits=5, decimal_places=2, default=Decimal("20")
+    )
     # M3: the cover photo customers see (public media, unlike the ID photo).
     photo = models.ImageField(upload_to="shop-photos/%Y/%m/", blank=True)
     id_photo = models.FileField(

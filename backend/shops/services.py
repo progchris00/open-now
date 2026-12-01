@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta
+from decimal import Decimal
 
 from django.contrib.gis.geos import Point
 from django.core.files.uploadedfile import UploadedFile
@@ -66,6 +67,40 @@ def has_active_orders_today(shop: Shop, now=None) -> bool:
     ).exists()
 
 
+def senior_pwd_floor() -> Decimal:
+    return Decimal(str(get_setting("senior_pwd_discount_min_percent")))
+
+
+def default_senior_pwd_percent() -> Decimal:
+    """M4: a new shop starts at the old global percent, never below the floor."""
+    default = Decimal(str(get_setting("senior_pwd_discount_percent")))
+    return max(default, senior_pwd_floor())
+
+
+class DiscountError(Exception):
+    pass
+
+
+def set_senior_pwd_percent(shop: Shop, percent: Decimal, *, by) -> Shop:
+    """M4: the shop's own Senior/PWD percent, from the floor up to 100."""
+    floor = senior_pwd_floor()
+    if not floor <= percent <= Decimal("100"):
+        raise DiscountError(
+            f"The discount must be at least {floor.normalize():f} % and at most 100 %."
+        )
+    before = shop.senior_pwd_percent
+    shop.senior_pwd_percent = percent
+    shop.save(update_fields=["senior_pwd_percent"])
+    record(
+        who=by,
+        what="shop.discount_percent_changed",
+        target=shop,
+        before={"senior_pwd_percent": str(before)},
+        after={"senior_pwd_percent": str(percent)},
+    )
+    return shop
+
+
 class SignUpError(Exception):
     """code: already_has_shop | invalid_photo | photo_too_large"""
 
@@ -107,6 +142,7 @@ def sign_up(account: Account, details: ShopDetails) -> Shop:
         raise SignUpError("already_has_shop", "You already have a shop.")
 
     shop = Shop.objects.create(
+        senior_pwd_percent=default_senior_pwd_percent(),
         owner=account.user,
         name=details.name,
         category=details.category,

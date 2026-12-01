@@ -15,7 +15,7 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ReportProblem } from "@/features/support/ReportProblem";
-import { formatPeso } from "@/lib/money";
+import { discountLabel, formatPeso } from "@/lib/money";
 
 type Money = string | undefined;
 
@@ -57,6 +57,7 @@ type RecordProps = {
     delivery_fee?: Money;
     service_fee?: Money;
     discount?: Money;
+    discount_percent?: string | null;
     total?: Money;
     bill?: Money;
     change?: Money;
@@ -102,7 +103,7 @@ export function DeliveredRecord({ order }: RecordProps) {
             <Row label="Delivery fee" value={formatPeso(order.delivery_fee ?? "0")} />
             <Row label="Service fee" value={formatPeso(order.service_fee ?? "0")} />
             {Number(order.discount ?? 0) > 0 && (
-              <Row label="Senior/PWD discount" value={`−${formatPeso(order.discount ?? "0")}`} />
+              <Row label={discountLabel(order.discount_percent)} value={`−${formatPeso(order.discount ?? "0")}`} />
             )}
           </dl>
           <dl className="grid gap-1 border-t border-line pt-2">

@@ -55,6 +55,7 @@ class MerchantOrderSerializer(serializers.ModelSerializer):
             "delivery_fee",
             "service_fee",
             "discount",
+            "discount_percent",
             "total",
             "senior_pwd",
             "needs_shop_call",
