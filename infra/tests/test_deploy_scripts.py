@@ -25,7 +25,9 @@ import pytest
 REPOSITORY = Path(__file__).resolve().parents[2]
 DEPLOY = REPOSITORY / "infra" / "deploy"
 
-pytestmark = pytest.mark.skipif(shutil.which("sh") is None, reason="needs a POSIX shell")
+pytestmark = pytest.mark.skipif(
+    shutil.which("sh") is None, reason="needs a POSIX shell"
+)
 
 STUB = """#!/bin/sh
 echo "{name} OPENOW_RELEASE=${{OPENOW_RELEASE:-}} $*" >> "$STUB_LOG"
@@ -63,7 +65,9 @@ def server(tmp_path: Path) -> dict:
     return {"app": app, "env": env, "log": log}
 
 
-def run(script: str, server: dict, *args: str, **env: str) -> subprocess.CompletedProcess:
+def run(
+    script: str, server: dict, *args: str, **env: str
+) -> subprocess.CompletedProcess:
     return subprocess.run(
         ["sh", str(DEPLOY / script), *args],
         env={**server["env"], **env},
@@ -82,10 +86,17 @@ def test_deploy_builds_and_starts_the_release(server: dict) -> None:
 
     assert result.returncode == 0, result.stderr
     log = calls(server)
-    assert "git fetch --tags --force origin" in log
-    assert "git checkout --force v1.2.0" in log
-    assert any(line.startswith("docker OPENOW_RELEASE=v1.2.0 compose") and " build" in line for line in log)
-    assert any(line.startswith("docker OPENOW_RELEASE=v1.2.0 compose") and " up --detach" in line for line in log)
+    assert "git OPENOW_RELEASE= fetch --tags --force origin" in log
+    assert "git OPENOW_RELEASE= checkout --force v1.2.0" in log
+    assert any(
+        line.startswith("docker OPENOW_RELEASE=v1.2.0 compose") and " build" in line
+        for line in log
+    )
+    assert any(
+        line.startswith("docker OPENOW_RELEASE=v1.2.0 compose")
+        and " up --detach" in line
+        for line in log
+    )
     assert (server["app"] / ".release").read_text().strip() == "v1.2.0"
     assert (server["app"] / ".previous_release").read_text().strip() == "v1.1.0"
 
@@ -96,7 +107,11 @@ def test_failed_health_check_rolls_back(server: dict) -> None:
     assert result.returncode != 0
     assert "rolling back" in result.stderr.lower()
     log = calls(server)
-    assert any(line.startswith("docker OPENOW_RELEASE=v1.1.0 compose") and " up --detach" in line for line in log)
+    assert any(
+        line.startswith("docker OPENOW_RELEASE=v1.1.0 compose")
+        and " up --detach" in line
+        for line in log
+    )
     assert (server["app"] / ".release").read_text().strip() == "v1.1.0"
 
 
@@ -108,9 +123,13 @@ def test_rollback_returns_to_the_previous_image(server: dict) -> None:
 
     assert result.returncode == 0, result.stderr
     log = calls(server)
-    assert "git checkout --force v1.1.0" in log
+    assert "git OPENOW_RELEASE= checkout --force v1.1.0" in log
     assert not any(" build" in line for line in log), "rollback reuses the kept images"
-    assert any(line.startswith("docker OPENOW_RELEASE=v1.1.0 compose") and " up --detach" in line for line in log)
+    assert any(
+        line.startswith("docker OPENOW_RELEASE=v1.1.0 compose")
+        and " up --detach" in line
+        for line in log
+    )
     assert (server["app"] / ".release").read_text().strip() == "v1.1.0"
     assert (server["app"] / ".previous_release").read_text().strip() == "v1.2.0"
 
