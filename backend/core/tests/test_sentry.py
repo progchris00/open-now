@@ -11,10 +11,22 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(BACKEND_ROOT))
 
 DSN = "https://public@o0.ingest.sentry.io/0"
+
+
+@pytest.fixture(autouse=True)
+def sentry_off_afterwards():
+    """Started here only: switch Sentry off so no other test reports."""
+    yield
+    import sentry_sdk
+
+    sentry_sdk.get_client().close(timeout=0)
+    sentry_sdk.init(dsn=None)
 
 
 def test_sentry_configured_with_release() -> None:
@@ -31,7 +43,9 @@ def test_sentry_configured_with_release() -> None:
     assert options["release"] == "v1.2.0"
     assert options["environment"] == "staging"
     assert options["send_default_pii"] is False
-    integrations = {type(i).__name__ for i in sentry_sdk.get_client().integrations.values()}
+    integrations = {
+        type(i).__name__ for i in sentry_sdk.get_client().integrations.values()
+    }
     assert {"DjangoIntegration", "CeleryIntegration"} <= integrations
 
 
