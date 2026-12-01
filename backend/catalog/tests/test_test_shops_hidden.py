@@ -36,9 +36,13 @@ def shops(town):
 
 def names(api, town, path="shops"):
     if path == "shops":
-        return [s["name"] for s in api().get(f"/api/shops?area={town.pk}").json()["shops"]]
+        return [
+            s["name"] for s in api().get(f"/api/shops?area={town.pk}").json()["shops"]
+        ]
     body = api().get(f"/api/search?area={town.pk}&q=pancit").json()
-    return [s["name"] for s in body["shops"]] + [p["shop_name"] for p in body["products"]]
+    return [s["name"] for s in body["shops"]] + [
+        p["shop_name"] for p in body["products"]
+    ]
 
 
 def test_test_shops_are_hidden_from_lists_and_search(api, town, shops) -> None:
