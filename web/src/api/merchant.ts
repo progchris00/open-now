@@ -197,3 +197,58 @@ export function useProposeChange(orderId: number) {
     onSettled: () => client.invalidateQueries({ queryKey: ["shop-orders"] }),
   });
 }
+
+
+function photoForm(body: { photo: string }) {
+  const form = new FormData();
+  form.append("photo", body.photo as unknown as Blob);
+  return form;
+}
+
+/** M3: add or replace a product's photo (resized by the API). */
+export function useUploadProductPhoto() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, photo }: { id: number; photo: File }) =>
+      unwrap(
+        api.POST("/api/merchant/products/{id}/photo", {
+          params: { path: { id } },
+          body: { photo: photo as unknown as string },
+          bodySerializer: photoForm,
+        }),
+      ),
+    onSettled: () => client.invalidateQueries({ queryKey: ["merchant-products"] }),
+  });
+}
+
+export function useRemoveProductPhoto() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) =>
+      unwrap(api.DELETE("/api/merchant/products/{id}/photo", { params: { path: { id } } })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["merchant-products"] }),
+  });
+}
+
+/** M3: the shop's cover photo. */
+export function useUploadShopPhoto() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (photo: File) =>
+      unwrap(
+        api.POST("/api/merchant/shop/photo", {
+          body: { photo: photo as unknown as string },
+          bodySerializer: photoForm,
+        }),
+      ),
+    onSuccess: (shop) => client.setQueryData(["merchant-shop"], shop),
+  });
+}
+
+export function useRemoveShopPhoto() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(api.DELETE("/api/merchant/shop/photo")),
+    onSuccess: (shop) => client.setQueryData(["merchant-shop"], shop),
+  });
+}

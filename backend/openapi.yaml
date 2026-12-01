@@ -1618,6 +1618,65 @@ paths:
           description: No response body
         '404':
           description: No such product in your shop
+  /api/merchant/products/{id}/photo:
+    post:
+      operationId: uploadProductPhoto
+      description: Add, replace or remove a product's photo (M3).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PhotoUpload'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoError'
+          description: ''
+        '404':
+          description: No such product in your shop
+    delete:
+      operationId: removeProductPhoto
+      description: Add, replace or remove a product's photo (M3).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+        '404':
+          description: No such product in your shop
   /api/merchant/shop:
     get:
       operationId: getMerchantShop
@@ -1693,6 +1752,57 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ShopError'
+          description: ''
+        '404':
+          description: No response body
+  /api/merchant/shop/photo:
+    post:
+      operationId: uploadShopPhoto
+      description: |-
+        Add, replace or remove the shop's cover photo (M3); public, unlike the
+        ID photo.
+      tags:
+      - merchant
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PhotoUpload'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantShop'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoError'
+          description: ''
+        '404':
+          description: No response body
+    delete:
+      operationId: removeShopPhoto
+      description: |-
+        Add, replace or remove the shop's cover photo (M3); public, unlike the
+        ID photo.
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantShop'
           description: ''
         '404':
           description: No response body
@@ -3387,12 +3497,15 @@ components:
           type: integer
         shop_name:
           type: string
+        photo_url:
+          type: string
         can_order:
           type: boolean
       required:
       - can_order
       - id
       - name
+      - photo_url
       - price
       - shop_id
       - shop_name
@@ -3593,6 +3706,8 @@ components:
           type: string
         description:
           type: string
+        photo_url:
+          type: string
         is_open:
           type: boolean
         can_order:
@@ -3624,6 +3739,7 @@ components:
       - name
       - notice
       - opens
+      - photo_url
     MerchantBills:
       type: object
       properties:
@@ -3791,6 +3907,9 @@ components:
         approval_target_days:
           type: integer
           readOnly: true
+        photo_url:
+          type: string
+          readOnly: true
       required:
       - approval_target_days
       - area
@@ -3799,6 +3918,7 @@ components:
       - has_id_photo
       - id
       - name
+      - photo_url
     NextEnum:
       enum:
       - code
@@ -4364,6 +4484,25 @@ components:
           format: uri
       required:
       - photo
+    PhotoError:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+      required:
+      - code
+      - detail
+    PhotoUpload:
+      type: object
+      description: 'A product or shop photo (M3): JPEG, PNG or WebP.'
+      properties:
+        photo:
+          type: string
+          format: uri
+      required:
+      - photo
     Pin:
       type: object
       properties:
@@ -4751,6 +4890,8 @@ components:
           type: string
         description:
           type: string
+        photo_url:
+          type: string
         is_open:
           type: boolean
         can_order:
@@ -4788,6 +4929,7 @@ components:
       - name
       - notice
       - opens
+      - photo_url
       - products
       - street
     ShopError:

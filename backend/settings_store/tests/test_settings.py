@@ -80,6 +80,7 @@ def test_seeded_defaults_match_example_values(admin_client) -> None:
         "checkin_lead_minutes",
         "checkin_reminder_minutes",
         "checkin_change_until",
+        "product_photo_max_mb",
         "first_order_autopause_minutes",
         "accept_minutes",
         "unusual_confirm_minutes",

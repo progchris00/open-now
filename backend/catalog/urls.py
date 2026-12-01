@@ -5,6 +5,7 @@ from .views import (
     CategoryListView,
     MerchantProductDetailView,
     MerchantProductListView,
+    MerchantProductPhotoView,
     SearchView,
     ShopDetailView,
     ShopListView,
@@ -23,5 +24,10 @@ urlpatterns = [
         "merchant/products/<int:id>",
         MerchantProductDetailView.as_view(),
         name="merchant-product",
+    ),
+    path(
+        "merchant/products/<int:id>/photo",
+        MerchantProductPhotoView.as_view(),
+        name="merchant-product-photo",
     ),
 ]

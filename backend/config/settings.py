@@ -128,6 +128,11 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 
+# Product and shop photos (M3): public files under MEDIA_URL. Caddy serves
+# /media/* straight from the shared volume; Django serves them only in DEBUG.
+MEDIA_URL = "/media/"
+MEDIA_ROOT = Path(os.getenv("MEDIA_ROOT", str(BASE_DIR / "media")))
+
 # ID photos, licenses and selfies (plan 15): private files, never served by
 # a URL. Admins open them through an authenticated endpoint. Moving them to
 # the private R2 bucket is a storage swap here (S1-03).
