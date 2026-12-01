@@ -82,6 +82,10 @@ DESCRIPTIONS: dict[str, str] = {
         "Minutes before opening time when the daily 'Are you open today?' "
         "question appears; until it is answered the shop sees only that question."
     ),
+    "delivery_max_km": (
+        "Kilometres from the shop beyond which the checkout map warns the "
+        "customer that the pin is far (the order can still be placed)."
+    ),
     "product_photo_max_mb": (
         "Largest product or shop photo a merchant can upload, in MB. Photos "
         "are resized to at most 1200 px."

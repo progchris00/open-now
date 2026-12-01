@@ -1,5 +1,9 @@
 # Philippines PMTiles on Cloudflare R2
 
+> **Not used since C1:** the app now uses CARTO basemaps
+> (`docs/decisions/0002-carto-basemaps.md`). This self-hosted PMTiles setup is
+> kept only as a possible fallback.
+
 The application reads one public PMTiles archive directly in the browser. No
 map API key is used.
 
