@@ -273,11 +273,11 @@ def test_bill_too_small_is_refused(api, signed_in, menu) -> None:
     assert response.json()["field"] == "bill"
 
 
-@pytest.mark.parametrize("role", ["merchant", "rider"])
-def test_only_customers_place_orders(api, set_settings, menu, role) -> None:
+def test_admins_cannot_place_orders(api, set_settings, menu) -> None:
+    """X1: customers, merchants and riders may order; admins may not."""
     from catalog.tests.factories import make_user
 
-    assert place(api, make_user(role), menu).status_code == 403
+    assert place(api, make_user("admin"), menu).status_code == 403
 
 
 def test_anonymous_cannot_place_orders(api, menu) -> None:
