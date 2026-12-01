@@ -298,3 +298,15 @@ def test_settings_endpoints_are_in_the_schemathesis_contract() -> None:
     patch_case.path_parameters = {"key": "service_fee_per_order"}
     patch_case.body = {"value": 6}
     patch_case.call_and_validate()
+
+
+def test_every_setting_explains_itself(admin_client) -> None:
+    """Audit R3: the Settings page says what each value does, in plain words."""
+    client, _ = admin_client
+    settings = {row["key"]: row for row in client.get("/api/admin/settings").json()}
+
+    missing = [key for key, row in settings.items() if len(row.get("description", "")) < 15]
+    assert missing == []
+    unusual = settings["unusual_item_quantity"]["description"]
+    assert "unusual" in unusual.lower() and "confirm" in unusual.lower()
+    assert "hour" in settings["unusual_orders_per_hour"]["description"]

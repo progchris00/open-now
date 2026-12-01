@@ -113,3 +113,27 @@ describe("ReportsScreen (A8)", () => {
     expect(screen.getByText("98 of 100 delivered")).toBeTruthy();
   });
 });
+
+
+describe("Settings descriptions (audit R3)", () => {
+  it("shows what each setting does", async () => {
+    server.use(
+      http.get(`${API}/api/admin/settings`, () =>
+        HttpResponse.json([
+          {
+            key: "unusual_item_quantity",
+            value: 10,
+            description: "An order with at least this many of one item is unusual: the customer must confirm it.",
+            updated_by: null,
+            updated_at: "2026-11-30T08:00:00+08:00",
+          },
+        ]),
+      ),
+    );
+    renderWithQuery(<SettingsScreen />);
+
+    expect(
+      await screen.findByText(/at least this many of one item is unusual/),
+    ).toBeTruthy();
+  });
+});
