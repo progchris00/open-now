@@ -12,8 +12,19 @@ x-backend-production: &backend-production
     DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY}
     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
     SMS_CONSOLE: "false"
+    # Error reports (S3-01.1); empty DSN = off.
+    SENTRY_DSN: ${SENTRY_DSN:-}
+    SENTRY_RELEASE: ${OPENOW_RELEASE:-}
+    SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
 
 services:
+  web:
+    build:
+      args:
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
+        NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+        NEXT_PUBLIC_SENTRY_RELEASE: ${OPENOW_RELEASE:-}
+        NEXT_PUBLIC_SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
   api:
     <<: *backend-production
   worker:
@@ -49,3 +60,16 @@ services:
       RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:?Set R2_SECRET_ACCESS_KEY}
       RCLONE_CONFIG_R2_ENDPOINT: ${R2_ENDPOINT:?Set R2_ENDPOINT}
       RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+
+  # Downtime alerts (S3-01.1): checks /api/health every minute; see
+  # docker/uptime-kuma/README.md. Its page is reached over an SSH tunnel.
+  uptime-kuma:
+    image: louislam/uptime-kuma:1.23.16
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - uptime_kuma:/app/data
+
+volumes:
+  uptime_kuma:
