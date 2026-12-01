@@ -267,3 +267,36 @@ export function useSetDiscountPercent() {
     onSuccess: (shop) => client.setQueryData(["merchant-shop"], shop),
   });
 }
+
+
+export type RecordsFilters = { from: string; to: string; status: string; page: number };
+
+/** M5: the shop's order history, day totals and cash ledger. */
+export function useMerchantRecords(filters: RecordsFilters) {
+  return useQuery({
+    queryKey: ["merchant-records", filters],
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/merchant/records", {
+          params: {
+            query: {
+              from: filters.from || undefined,
+              to: filters.to || undefined,
+              status: (filters.status || undefined) as never,
+              page: filters.page,
+            },
+          },
+        }),
+      ),
+    placeholderData: (previous) => previous,
+  });
+}
+
+/** The CSV download address for the same filters (M5). */
+export function recordsCsvHref(filters: Omit<RecordsFilters, "page">): string {
+  const query = new URLSearchParams();
+  if (filters.from) query.set("from", filters.from);
+  if (filters.to) query.set("to", filters.to);
+  if (filters.status) query.set("status", filters.status);
+  return `/api/merchant/records.csv?${query.toString()}`;
+}
