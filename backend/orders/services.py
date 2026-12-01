@@ -287,6 +287,7 @@ def delivery_km(shop: Shop, pin: tuple[float, float] | None) -> Decimal:
 
 
 def _discount(priced: Sequence[PricedLine], senior_pwd: bool) -> Decimal:
+    """M4: the shop's own Senior/PWD percent."""
     return senior_pwd_discount(
         [
             DiscountLine(
@@ -297,6 +298,7 @@ def _discount(priced: Sequence[PricedLine], senior_pwd: bool) -> Decimal:
             for p in priced
         ],
         senior_pwd=senior_pwd,
+        percent=priced[0].product.shop.senior_pwd_percent,
     )
 
 
@@ -498,6 +500,7 @@ def _create(
         delivery_fee=totals.delivery_fee,
         service_fee=totals.service_fee,
         discount=totals.discount,
+        discount_percent=priced[0].product.shop.senior_pwd_percent,
         total=totals.total,
         bill=totals.bill,
         change=totals.change,

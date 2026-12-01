@@ -7,7 +7,7 @@ from .admin_views import (
     AdminShopStatusView,
 )
 from .hours_views import CheckInView, HoursView
-from .views import IdPhotoView, MerchantShopView, ShopPhotoView
+from .views import IdPhotoView, MerchantShopView, ShopDiscountView, ShopPhotoView
 
 urlpatterns = [
     path("merchant/shop", MerchantShopView.as_view(), name="merchant-shop"),
@@ -15,6 +15,11 @@ urlpatterns = [
         "merchant/shop/id-photo", IdPhotoView.as_view(), name="merchant-shop-id-photo"
     ),
     path("merchant/shop/photo", ShopPhotoView.as_view(), name="merchant-shop-photo"),
+    path(
+        "merchant/shop/discount",
+        ShopDiscountView.as_view(),
+        name="merchant-shop-discount",
+    ),
     path("merchant/hours", HoursView.as_view(), name="merchant-hours"),
     path("merchant/checkin", CheckInView.as_view(), name="merchant-checkin"),
     path("admin/shops", AdminShopListView.as_view(), name="admin-shops"),

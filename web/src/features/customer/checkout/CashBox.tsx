@@ -1,9 +1,9 @@
 /** The cash box: subtotal, delivery fee, service fee, discount and total. */
-import { formatPeso } from "@/lib/money";
+import { discountLabel, formatPeso } from "@/lib/money";
 
 type Amounts = Partial<
   Record<"items_total" | "delivery_fee" | "service_fee" | "discount" | "total", string>
->;
+> & { discount_percent?: string | null };
 
 export function CashBox({ quote }: { quote: Amounts }) {
   const rows: [string, string][] = [
@@ -12,7 +12,7 @@ export function CashBox({ quote }: { quote: Amounts }) {
     ["Service fee", formatPeso(quote.service_fee ?? "0")],
   ];
   if (Number(quote.discount ?? 0) > 0) {
-    rows.push(["Senior/PWD discount", `−${formatPeso(quote.discount ?? "0")}`]);
+    rows.push([discountLabel(quote.discount_percent), `−${formatPeso(quote.discount ?? "0")}`]);
   }
   return (
     <section aria-label="Cash to prepare" className="grid gap-2">

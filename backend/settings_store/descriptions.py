@@ -21,7 +21,14 @@ DESCRIPTIONS: dict[str, str] = {
     "delivery_per_km": (
         "Delivery fee added for each km from the shop to the customer, in pesos."
     ),
-    "senior_pwd_discount_percent": "Senior/PWD discount on eligible items, in percent.",
+    "senior_pwd_discount_percent": (
+        "Senior/PWD discount a new shop starts with, in percent; each shop "
+        "then sets its own."
+    ),
+    "senior_pwd_discount_min_percent": (
+        "Lowest Senior/PWD discount a shop may set, in percent (20 by law: "
+        "RA 9994 and RA 10754)."
+    ),
     "return_fee": (
         "Paid to the rider by the shop when a failed delivery is brought back, "
         "in pesos."

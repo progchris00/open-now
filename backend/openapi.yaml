@@ -1726,6 +1726,36 @@ paths:
               schema:
                 $ref: '#/components/schemas/ShopError'
           description: ''
+  /api/merchant/shop/discount:
+    patch:
+      operationId: setShopDiscountPercent
+      description: 'M4: the shop''s own Senior/PWD discount percent, never below the
+        floor.'
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDiscountPercent'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDiscountPercent'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDiscountPercent'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantShop'
+          description: ''
+        '400':
+          description: No response body
   /api/merchant/shop/id-photo:
     post:
       operationId: uploadShopIdPhoto
@@ -3799,6 +3829,12 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        discount_percent:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
         total:
           type: string
           format: decimal
@@ -3910,6 +3946,16 @@ components:
         photo_url:
           type: string
           readOnly: true
+        senior_pwd_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          readOnly: true
+        senior_pwd_min_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          readOnly: true
       required:
       - approval_target_days
       - area
@@ -3919,6 +3965,8 @@ components:
       - id
       - name
       - photo_url
+      - senior_pwd_min_percent
+      - senior_pwd_percent
     NextEnum:
       enum:
       - code
@@ -4037,6 +4085,12 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        discount_percent:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
         total:
           type: string
           format: decimal
@@ -4412,6 +4466,13 @@ components:
       - shop
       - shop_name
       - total
+    PatchedDiscountPercent:
+      type: object
+      properties:
+        senior_pwd_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
     PatchedProduct:
       type: object
       description: A product with its options, for the shop page and the merchant.
@@ -4667,6 +4728,10 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        discount_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
         total:
           type: string
           format: decimal
@@ -4674,6 +4739,7 @@ components:
       required:
       - delivery_fee
       - discount
+      - discount_percent
       - items_total
       - lines
       - service_fee
