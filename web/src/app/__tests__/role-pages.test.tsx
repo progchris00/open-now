@@ -1,6 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
+import { http } from "msw";
 import { describe, expect, it, vi } from "vitest";
+
+import { API, server } from "@/test/msw";
 
 import CustomerLayout from "../(customer)/layout";
 import { makeQueryClient, Providers } from "../providers";
@@ -26,10 +29,14 @@ describe("role pages and providers", () => {
   });
 
   it("wraps customer pages in the customer shell", () => {
+    // The shell asks who is signed in (X1 mode switch); keep it pending.
+    server.use(http.all(`${API}/api/*`, () => new Promise<never>(() => {})));
     render(
-      <CustomerLayout>
-        <h1>Shops near you</h1>
-      </CustomerLayout>,
+      <Providers>
+        <CustomerLayout>
+          <h1>Shops near you</h1>
+        </CustomerLayout>
+      </Providers>,
     );
 
     expect(screen.getByRole("heading", { name: "Shops near you" })).toBeTruthy();
