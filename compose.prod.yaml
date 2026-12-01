@@ -5,6 +5,9 @@
 # No development fallbacks: the secret key and database password must be
 # set, DEBUG is off, texts go to the SMS provider, and the database port is
 # not published.
+#
+# Images are tagged with OPENOW_RELEASE (set by infra/deploy/deploy.sh), so
+# the previous release's images stay on the server for rollback.sh (S1-03.2).
 x-backend-production: &backend-production
   environment:
     DJANGO_ENV: production
@@ -19,6 +22,7 @@ x-backend-production: &backend-production
 
 services:
   web:
+    image: openow-web:${OPENOW_RELEASE:-dev}
     build:
       args:
         NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
@@ -27,10 +31,13 @@ services:
         NEXT_PUBLIC_SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
   api:
     <<: *backend-production
+    image: openow-api:${OPENOW_RELEASE:-dev}
   worker:
     <<: *backend-production
+    image: openow-api:${OPENOW_RELEASE:-dev}
   beat:
     <<: *backend-production
+    image: openow-api:${OPENOW_RELEASE:-dev}
   db:
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
@@ -39,6 +46,7 @@ services:
   # Encrypted database backups to Cloudflare R2 every 6 hours and a weekly
   # restore check (S4-01.1); see infra/backup/README.md.
   backup:
+    image: openow-backup:${OPENOW_RELEASE:-dev}
     build:
       context: ./infra/backup
     command: ["loop"]
