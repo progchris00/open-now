@@ -84,6 +84,10 @@ test("every screen is accessible and responsive at 390, 768 and 1440 px", async 
       await settle(page);
       const where = `${screen.path} at ${viewport.width} px`;
 
+      // F1: a crashed or missing page must fail the suite, not pass axe.
+      const broken = page.getByRole("heading", { name: /Something went wrong|Page not found/ });
+      if (await broken.count()) problems.push(`${where}: shows "${await broken.first().textContent()}"`);
+
       const results = await new AxeBuilder({ page }).analyze();
       for (const violation of results.violations) {
         if (violation.impact === "serious" || violation.impact === "critical") {
