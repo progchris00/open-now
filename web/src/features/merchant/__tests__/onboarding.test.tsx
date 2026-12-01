@@ -333,3 +333,49 @@ describe("Check-in first (M1)", () => {
     expect(screen.getByText(`Check-in opens at ${expected}.`)).toBeTruthy();
   });
 });
+
+
+describe("Change today's answer (M2)", () => {
+  function serve(today: Record<string, unknown>) {
+    const posts: Record<string, unknown>[] = [];
+    server.use(
+      http.get(`${API}/api/merchant/checkin`, () => HttpResponse.json(checkIn(today))),
+      http.post(`${API}/api/merchant/checkin`, async ({ request }) => {
+        posts.push((await request.json()) as Record<string, unknown>);
+        return HttpResponse.json(checkIn({ answer: "usual", change_until: "20:00", locked: false }));
+      }),
+    );
+    return posts;
+  }
+
+  it("reopens a shop closed today, until the lock time", async () => {
+    const posts = serve({ answer: "closed", change_until: "20:00", locked: false });
+    const user = userEvent.setup();
+    renderWithQuery(<CheckInCard />);
+
+    expect(await screen.findByText(/You can change this until 20:00/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Reopen today" }));
+
+    await vi.waitFor(() => expect(posts).toEqual([{ answer: "usual" }]));
+  });
+
+  it("changes the answer", async () => {
+    serve({ answer: "usual", change_until: "20:00", locked: false });
+    const user = userEvent.setup();
+    renderWithQuery(<CheckInCard />);
+
+    await user.click(await screen.findByRole("button", { name: "Change answer" }));
+
+    expect(screen.getByRole("button", { name: "Closed today" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Open, different hours/ })).toBeTruthy();
+  });
+
+  it("after the lock time the answer stays", async () => {
+    serve({ answer: "closed", change_until: "20:00", locked: true });
+    renderWithQuery(<CheckInCard />);
+
+    expect(await screen.findByText(/Today's answer is locked after 20:00/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Reopen today" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Change answer" })).toBeNull();
+  });
+});
