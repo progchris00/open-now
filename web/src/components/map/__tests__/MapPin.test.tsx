@@ -1,105 +1,71 @@
 import { act, render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 
-import { MapPin, type MapMountOptions } from "../MapPin";
+import { type MapDriver, type MapMountOptions, MapPin } from "../MapPin";
 
-type Point = {
-  latitude: number;
-  longitude: number;
-};
-
-function readyDriver() {
-  let emitDrag: ((point: Point) => void) | undefined;
-  const driver = {
-    mount: vi.fn((options: MapMountOptions) => {
-      emitDrag = options.onPointChange;
-      options.onReady();
-      return vi.fn();
-    }),
-  };
-  return {
-    driver,
-    drag(point: Point) {
-      act(() => emitDrag?.(point));
+function fakeDriver() {
+  const mounted: MapMountOptions[] = [];
+  const setPin = vi.fn();
+  const destroy = vi.fn();
+  const driver: MapDriver = {
+    mount: (options) => {
+      mounted.push(options);
+      return { setPin, destroy };
     },
   };
+  return { driver, mounted, setPin, destroy };
 }
 
+const CONFIG = { styleUrl: "https://basemaps.example.test/style.json", rasterUrl: "" };
+const CENTER = { latitude: 11.7, longitude: 122.36 };
 
-test("renders_attribution", () => {
-  const { driver } = readyDriver();
+test("without a map key it says to use the address and landmark", () => {
+  const { driver, mounted } = fakeDriver();
   render(
     <MapPin
       driver={driver}
-      initialPoint={{ latitude: 14.5995, longitude: 120.9842 }}
-      onPointChange={vi.fn()}
-      tilesUrl="https://maps.example.test/philippines.pmtiles"
+      config={{ styleUrl: "", rasterUrl: "" }}
+      center={CENTER}
+      pin={null}
+      onPinChange={vi.fn()}
     />,
   );
 
-  const attribution = screen.getByRole("link", {
-    name: /openstreetmap contributors/i,
-  });
-  expect(attribution.getAttribute("href")).toBe(
-    "https://www.openstreetmap.org/copyright",
-  );
+  expect(screen.getByText(/Map unavailable – use the address and landmark/)).toBeTruthy();
+  expect(mounted).toEqual([]);
 });
 
-
-test("emits_point_on_drag", () => {
-  const onPointChange = vi.fn();
-  const { driver, drag } = readyDriver();
+test("a tap on the map sets the pin", () => {
+  const { driver, mounted } = fakeDriver();
+  const onPinChange = vi.fn();
   render(
-    <MapPin
-      driver={driver}
-      initialPoint={{ latitude: 14.5995, longitude: 120.9842 }}
-      onPointChange={onPointChange}
-      tilesUrl="https://maps.example.test/philippines.pmtiles"
-    />,
+    <MapPin driver={driver} config={CONFIG} center={CENTER} pin={null} onPinChange={onPinChange} />,
   );
 
-  drag({ latitude: 14.6091, longitude: 121.0223 });
+  act(() => mounted[0].onReady());
+  act(() => mounted[0].onPick({ latitude: 11.71, longitude: 122.37 }));
 
-  expect(onPointChange).toHaveBeenCalledOnce();
-  expect(onPointChange).toHaveBeenCalledWith({
-    latitude: 14.6091,
-    longitude: 121.0223,
-  });
+  expect(onPinChange).toHaveBeenCalledWith({ latitude: 11.71, longitude: 122.37 });
+  expect(screen.getByText(/© CARTO/)).toBeTruthy();
 });
 
-test("reports missing tiles, loading and failure, and releases its map", () => {
-  let fail: MapMountOptions["onError"] | undefined;
-  const dispose = vi.fn();
-  const driver = {
-    mount: vi.fn((options: MapMountOptions) => {
-      fail = options.onError;
-      return dispose;
-    }),
-  };
-  const props = {
-    driver,
-    initialPoint: { latitude: 14.6, longitude: 121 },
-    onPointChange: vi.fn(),
-  };
-  const { rerender, unmount } = render(<MapPin {...props} tilesUrl="" />);
-  expect(screen.getByText(/map tiles are not configured/i)).toBeDefined();
-  expect(driver.mount).not.toHaveBeenCalled();
-  rerender(<MapPin {...props} tilesUrl="https://maps.example.test/philippines.pmtiles" />);
-  expect(screen.getByRole("status").textContent).toMatch(/loading/i);
-  act(() => fail?.("Unavailable"));
-  expect(screen.getByRole("alert").textContent).toMatch(/unavailable/i);
-  unmount();
-  expect(dispose).toHaveBeenCalledOnce();
+test("a new pin from outside (my location) moves the marker", () => {
+  const { driver, setPin } = fakeDriver();
+  const props = { driver, config: CONFIG, center: CENTER, onPinChange: vi.fn() };
+  const { rerender } = render(<MapPin {...props} pin={null} />);
+
+  rerender(<MapPin {...props} pin={{ latitude: 11.8, longitude: 122.4 }} />);
+
+  expect(setPin).toHaveBeenCalledWith({ latitude: 11.8, longitude: 122.4 });
 });
 
-test("shows an error if the browser cannot initialize the map", () => {
+test("a map that can't load says so", () => {
+  const { driver, mounted } = fakeDriver();
   render(
-    <MapPin
-      driver={{ mount() { throw new Error("WebGL unavailable"); } }}
-      initialPoint={{ latitude: 14.6, longitude: 121 }}
-      onPointChange={vi.fn()}
-      tilesUrl="https://maps.example.test/philippines.pmtiles"
-    />,
+    <MapPin driver={driver} config={CONFIG} center={CENTER} pin={null} onPinChange={vi.fn()} />,
   );
-  expect(screen.getByRole("alert").textContent).toMatch(/webgl/i);
+
+  act(() => mounted[0].onError("tiles failed"));
+
+  expect(screen.getByRole("alert").textContent).toMatch(/use the address and landmark/);
 });

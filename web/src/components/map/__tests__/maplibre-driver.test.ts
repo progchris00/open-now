@@ -1,58 +1,132 @@
-import { expect, test, vi } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 
 import { mapLibreDriver } from "../maplibre-driver";
 
 const mocks = vi.hoisted(() => ({
-  addProtocol: vi.fn(),
-  mapOn: vi.fn(),
-  mapOnce: vi.fn(),
-  mapRemove: vi.fn(),
-  markerOn: vi.fn(),
-  markerRemove: vi.fn(),
+  handlers: {} as Record<string, (event?: unknown) => void>,
+  markerHandlers: {} as Record<string, () => void>,
   mapOptions: vi.fn(),
+  setStyle: vi.fn(),
+  flyTo: vi.fn(),
+  mapRemove: vi.fn(),
+  markerAdded: vi.fn(),
+  markerRemove: vi.fn(),
+  markerAt: vi.fn(),
+  setWorkerUrl: vi.fn(),
 }));
 
 vi.mock("maplibre-gl", () => ({
-  addProtocol: mocks.addProtocol,
+  setWorkerUrl: mocks.setWorkerUrl,
   Map: class {
-    constructor(options: unknown) { mocks.mapOptions(options); }
-    on = mocks.mapOn;
-    once = mocks.mapOnce;
+    constructor(options: unknown) {
+      mocks.mapOptions(options);
+    }
+    on(event: string, handler: (event?: unknown) => void) {
+      mocks.handlers[event] = handler;
+      return this;
+    }
+    once(event: string, handler: () => void) {
+      mocks.handlers[`once:${event}`] = handler;
+      return this;
+    }
+    addControl() {
+      return this;
+    }
+    setStyle = mocks.setStyle;
+    flyTo = mocks.flyTo;
     remove = mocks.mapRemove;
   },
+  AttributionControl: class {},
+  NavigationControl: class {},
   Marker: class {
-    setLngLat() { return this; }
-    addTo() { return this; }
-    on = mocks.markerOn;
+    setLngLat(point: [number, number]) {
+      mocks.markerAt(point);
+      return this;
+    }
+    addTo() {
+      mocks.markerAdded();
+      return this;
+    }
+    on(event: string, handler: () => void) {
+      mocks.markerHandlers[event] = handler;
+      return this;
+    }
+    getLngLat() {
+      return { lng: 122.37, lat: 11.71 };
+    }
     remove = mocks.markerRemove;
-    getLngLat() { return { lng: 121.02, lat: 14.61 }; }
   },
 }));
 
-test("mounts the PMTiles source and forwards readiness, errors and dragged coordinates", () => {
-  const onPointChange = vi.fn();
-  const onReady = vi.fn();
-  const onError = vi.fn();
-  const options = {
+const STYLE = "https://basemaps.example.test/voyager/style.json?key=test";
+const RASTER = "https://basemaps.example.test/voyager/{z}/{x}/{y}.png";
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.handlers = {};
+  mocks.markerHandlers = {};
+});
+
+function mount(overrides = {}) {
+  const callbacks = { onPick: vi.fn(), onReady: vi.fn(), onError: vi.fn() };
+  const handle = mapLibreDriver.mount({
     container: document.createElement("div"),
-    initialPoint: { latitude: 14.6, longitude: 121 },
-    tilesUrl: "https://maps.example.test/philippines.pmtiles",
-    onPointChange, onReady, onError,
-  };
-  const dispose = mapLibreDriver.mount(options);
-  expect(mocks.mapOptions.mock.calls[0][0].style.sources.protomaps.url)
-    .toBe("pmtiles://https://maps.example.test/philippines.pmtiles");
-  expect(mocks.mapOnce).toHaveBeenCalledWith("load", onReady);
-  mocks.markerOn.mock.calls[0][1]();
-  expect(onPointChange).toHaveBeenCalledWith({ latitude: 14.61, longitude: 121.02 });
-  mocks.mapOn.mock.calls[0][1]({ error: new Error("Unavailable") });
-  mocks.mapOn.mock.calls[0][1]({});
-  expect(onError.mock.calls.flat()).toEqual([
-    "Unavailable", "Check the PMTiles URL and R2 CORS policy.",
-  ]);
-  dispose();
-  expect(mocks.markerRemove).toHaveBeenCalledOnce();
+    center: { latitude: 11.7, longitude: 122.36 },
+    pin: null,
+    styleUrl: STYLE,
+    rasterUrl: RASTER,
+    ...callbacks,
+    ...overrides,
+  });
+  return { handle, ...callbacks };
+}
+
+test("uses the CARTO vector style and reports readiness", () => {
+  const { onReady } = mount();
+
+  expect(mocks.mapOptions.mock.calls[0][0].style).toBe(STYLE);
+  expect(mocks.setWorkerUrl.mock.calls[0][0]).toMatch(/\/map\/maplibre-gl-worker\.mjs$/);
+  mocks.handlers["once:load"]();
+  expect(onReady).toHaveBeenCalled();
+});
+
+test("uses the raster tiles when there is no vector style", () => {
+  mount({ styleUrl: "" });
+
+  const style = mocks.mapOptions.mock.calls[0][0].style;
+  expect(style.sources.carto.tiles).toEqual([RASTER]);
+  expect(style.sources.carto.attribution).toMatch(/CARTO/);
+});
+
+test("falls back to the raster tiles when the vector style fails", () => {
+  const { onError } = mount();
+
+  mocks.handlers.error({ error: new Error("style failed") });
+
+  expect(mocks.setStyle).toHaveBeenCalledOnce();
+  expect(onError).not.toHaveBeenCalled();
+  mocks.handlers.error({ error: new Error("tiles failed") });
+  expect(onError).toHaveBeenCalledWith("tiles failed");
+});
+
+test("a tap places the pin; dragging moves it", () => {
+  const { onPick } = mount();
+
+  mocks.handlers.click({ lngLat: { lng: 122.4, lat: 11.72 } });
+  expect(onPick).toHaveBeenCalledWith({ latitude: 11.72, longitude: 122.4 });
+  expect(mocks.markerAdded).toHaveBeenCalled();
+
+  mocks.markerHandlers.dragend();
+  expect(onPick).toHaveBeenLastCalledWith({ latitude: 11.71, longitude: 122.37 });
+});
+
+test("the page can move the pin and remove the map", () => {
+  const { handle } = mount({ pin: { latitude: 11.7, longitude: 122.3 } });
+
+  handle.setPin({ latitude: 11.8, longitude: 122.5 });
+  expect(mocks.markerAt).toHaveBeenLastCalledWith([122.5, 11.8]);
+  expect(mocks.flyTo).toHaveBeenCalled();
+
+  handle.destroy();
   expect(mocks.mapRemove).toHaveBeenCalledOnce();
-  mapLibreDriver.mount(options)();
-  expect(mocks.addProtocol).toHaveBeenCalledOnce();
 });

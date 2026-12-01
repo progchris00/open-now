@@ -72,6 +72,10 @@ class QuoteSerializer(serializers.Serializer):
         source="shop.senior_pwd_percent", max_digits=5, decimal_places=2
     )
     total = serializers.DecimalField(source="totals.total", **MONEY)
+    # C1: for the pin picker on the checkout map.
+    shop_location = PinSerializer()
+    distance_km = serializers.DecimalField(max_digits=8, decimal_places=2)
+    far = serializers.BooleanField()
 
 
 class PlaceOrderSerializer(QuoteRequestSerializer):
