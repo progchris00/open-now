@@ -102,7 +102,10 @@ at check-in), reopen the demo shops with
 
 ### 6. Clean up and reset
 
-- Remove what end-to-end and load runs leave behind (test numbers
+- End-to-end and load runs clean up after themselves (Playwright's global
+  teardown and `load/run.sh` run `e2e_cleanup`), and customer lists never show
+  their test shops (owned by `+63999…` numbers) unless `E2E_SHOW_TEST_SHOPS=true`.
+- Remove what end-to-end and load runs leave behind by hand (test numbers
   `+63999…`; the demo numbers `+63998…` are kept):
   `docker compose exec api python manage.py e2e_cleanup` (add `--dry-run` to
   only count).
