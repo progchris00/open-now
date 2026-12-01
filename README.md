@@ -4,6 +4,8 @@ OpenNow runs its local development stack behind one Caddy origin. The stack
 contains the Next.js web app, Django API, Celery worker and beat scheduler,
 PostgreSQL with PostGIS, Redis, and Caddy.
 
+Branches, pull requests and the git rules: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Start the stack
 
 From a fresh clone, start all seven services:
