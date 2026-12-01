@@ -7,7 +7,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.permissions import IsAdmin, IsCustomer, IsMerchant
+from accounts.permissions import CanOrder, IsAdmin, IsMerchant
 from accounts.phone import InvalidMobile, normalize_mobile
 from catalog.models import Shop
 from core.turnstile import TURNSTILE_PARAMETER, requires_turnstile
@@ -77,7 +77,7 @@ def refused(error: Exception) -> Response:
 
 
 class ComplaintView(APIView):
-    permission_classes = [IsCustomer]
+    permission_classes = [CanOrder]
 
     @extend_schema(
         operation_id="reportProblem",

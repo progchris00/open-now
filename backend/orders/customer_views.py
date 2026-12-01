@@ -15,7 +15,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.permissions import IsCustomer, account_of
+from accounts.permissions import CanOrder, account_of
 from core.turnstile import TURNSTILE_PARAMETER, requires_turnstile
 from settings_store.cache import get_setting
 
@@ -94,7 +94,7 @@ class QuoteView(APIView):
 
 
 class OrderListView(APIView):
-    permission_classes = [IsCustomer]
+    permission_classes = [CanOrder]
 
     @extend_schema(
         operation_id="listMyOrders", responses={200: OrderSummarySerializer(many=True)}
@@ -164,7 +164,7 @@ class OrderListView(APIView):
 
 
 class OrderDetailView(APIView):
-    permission_classes = [IsCustomer]
+    permission_classes = [CanOrder]
 
     @extend_schema(
         operation_id="getMyOrder",
@@ -176,7 +176,7 @@ class OrderDetailView(APIView):
 
 
 class CancelOrderView(APIView):
-    permission_classes = [IsCustomer]
+    permission_classes = [CanOrder]
 
     @extend_schema(
         operation_id="cancelMyOrder",
@@ -202,7 +202,7 @@ class CancelOrderView(APIView):
 class ConfirmOrderView(APIView):
     """S3-02.1: the customer confirms an unusual order."""
 
-    permission_classes = [IsCustomer]
+    permission_classes = [CanOrder]
 
     @extend_schema(
         operation_id="confirmMyOrder",
@@ -227,7 +227,7 @@ def change_refused(error: ChangeError) -> Response:
 class ApproveChangeView(APIView):
     """S3-03.1: the customer takes the shop's change."""
 
-    permission_classes = [IsCustomer]
+    permission_classes = [CanOrder]
 
     @extend_schema(
         operation_id="approveOrderChange",
@@ -248,7 +248,7 @@ class DeclineChangeView(APIView):
     """S3-03.1: the customer refuses the change (the item is removed, or the
     order cancelled for free)."""
 
-    permission_classes = [IsCustomer]
+    permission_classes = [CanOrder]
 
     @extend_schema(
         operation_id="declineOrderChange",

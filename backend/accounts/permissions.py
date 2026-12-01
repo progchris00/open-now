@@ -73,3 +73,19 @@ class IsAdmin(_HasRole):
                 }
             )
         return True
+
+
+class CanOrder(BasePermission):
+    """Who may shop as a customer (X1): any active customer, merchant or rider.
+    Admins may not; they use a separate customer account."""
+
+    message = "Admin accounts can't place orders."
+    ROLES = (Account.Role.CUSTOMER, Account.Role.MERCHANT, Account.Role.RIDER)
+
+    def has_permission(self, request, view) -> bool:
+        account = account_of(request.user)
+        return (
+            account is not None
+            and account.role in self.ROLES
+            and account.status == Account.Status.ACTIVE
+        )
