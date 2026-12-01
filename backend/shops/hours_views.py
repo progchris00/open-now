@@ -3,6 +3,8 @@
 For the signed-in merchant's own shop only.
 """
 
+from datetime import datetime, timedelta
+
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.response import Response
@@ -11,6 +13,7 @@ from rest_framework.views import APIView
 from accounts.permissions import IsMerchant
 from catalog.hours import checkin_on, local_now
 from catalog.models import DailyCheckIn
+from settings_store.cache import get_setting
 
 from .services import CheckInAnswer, DayHours, check_in, set_hours
 from .views import own_shop_or_404
@@ -85,6 +88,10 @@ class CheckInSerializer(serializers.Serializer):
     usual_opens = serializers.TimeField(allow_null=True, format="%H:%M")
     usual_closes = serializers.TimeField(allow_null=True, format="%H:%M")
     usual_closed = serializers.BooleanField()
+    # M1: the question opens checkin_lead_minutes before opening time; until
+    # it is answered the merchant sees only the check-in.
+    window_opens_at = serializers.DateTimeField(allow_null=True)
+    must_answer = serializers.BooleanField()
 
 
 def hours_body(shop) -> dict:
@@ -97,11 +104,23 @@ def hours_body(shop) -> dict:
     }
 
 
-def checkin_body(shop) -> dict:
-    local = local_now()
+def checkin_window(usual, local) -> datetime | None:
+    """When today's question opens: opening time minus checkin_lead_minutes
+    (M1). None on a day the shop is usually closed."""
+    if usual is None or usual.closed or usual.opens is None:
+        return None
+    opens = datetime.combine(local.date(), usual.opens, tzinfo=local.tzinfo)
+    return opens - timedelta(minutes=int(get_setting("checkin_lead_minutes")))
+
+
+def checkin_body(shop, now=None) -> dict:
+    local = local_now(now)
     usual = shop.hours.filter(day=local.weekday()).first()
     today = checkin_on(shop, local.date())
+    window = checkin_window(usual, local)
     return {
+        "window_opens_at": window,
+        "must_answer": today is None and window is not None and local >= window,
         "date": local.date(),
         "answer": today.answer if today else None,
         "opens": today.opens if today else None,

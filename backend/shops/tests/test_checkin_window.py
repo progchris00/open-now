@@ -26,7 +26,9 @@ def at(hour: int, minute: int = 0) -> datetime:
 @pytest.fixture
 def shop(area, food, set_settings):
     set_settings(checkin_lead_minutes=60)
-    return make_shop(area, food, owner=make_user("merchant"), hours=(time(8, 0), time(17, 0)))
+    return make_shop(
+        area, food, owner=make_user("merchant"), hours=(time(8, 0), time(17, 0))
+    )
 
 
 def body(shop, now):

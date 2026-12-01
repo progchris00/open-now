@@ -315,13 +315,21 @@ describe("Check-in first (M1)", () => {
   });
 
   it("before the window: work as usual, with the time the question opens", async () => {
+    const opensAt = new Date(Date.now() + 60 * 60 * 1000);
+    const expected = opensAt.toLocaleTimeString("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Asia/Manila",
+    });
     server.use(
       http.get(`${API}/api/merchant/shop`, () => HttpResponse.json(SHOP)),
-      http.get(`${API}/api/merchant/checkin`, () => HttpResponse.json(checkIn())),
+      http.get(`${API}/api/merchant/checkin`, () =>
+        HttpResponse.json(checkIn({ window_opens_at: opensAt.toISOString() })),
+      ),
     );
     renderWithQuery(<MerchantGate>{() => <p>Board</p>}</MerchantGate>);
 
     expect(await screen.findByText("Board")).toBeTruthy();
-    expect(screen.getByText(/Check-in opens at 07:00/)).toBeTruthy();
+    expect(screen.getByText(`Check-in opens at ${expected}.`)).toBeTruthy();
   });
 });
