@@ -205,3 +205,8 @@ TURNSTILE_SECRET_KEY = os.getenv("TURNSTILE_SECRET_KEY", "")
 ADMIN_MFA_REQUIRED = os.getenv("ADMIN_MFA_REQUIRED", "true").lower() == "true"
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
+
+# Error reports to Sentry when SENTRY_DSN is set (S3-01.1).
+from core.observability import init_sentry  # noqa: E402
+
+init_sentry(os.environ)
