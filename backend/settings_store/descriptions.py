@@ -75,6 +75,10 @@ DESCRIPTIONS: dict[str, str] = {
         "Minutes before opening time when the daily 'Are you open today?' "
         "question appears; until it is answered the shop sees only that question."
     ),
+    "product_photo_max_mb": (
+        "Largest product or shop photo a merchant can upload, in MB. Photos "
+        "are resized to at most 1200 px."
+    ),
     "checkin_change_until": (
         "Hour of the day (0-24, Manila) until which a shop can change today's "
         "check-in answer; after it the answer stays."

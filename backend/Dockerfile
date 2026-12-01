@@ -18,7 +18,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 
 COPY --chown=app:app . .
-RUN mkdir -p /app/private_media && chown app:app /app /app/private_media
+RUN mkdir -p /app/private_media /app/media && chown app:app /app /app/private_media /app/media
 
 USER app
 # Threaded workers (S4-14.1 load test): GUNICORN_WORKERS x GUNICORN_THREADS.

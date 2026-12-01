@@ -85,6 +85,8 @@ class Shop(models.Model):
     )
     uses_own_rider = models.BooleanField(default=False)
     # The owner's valid ID (S2-03.1). Private; only admins may open it.
+    # M3: the cover photo customers see (public media, unlike the ID photo).
+    photo = models.ImageField(upload_to="shop-photos/%Y/%m/", blank=True)
     id_photo = models.FileField(
         storage=private_storage, upload_to="shop-ids/%Y/%m/", blank=True
     )
@@ -97,6 +99,11 @@ class Shop(models.Model):
                 name="shop_name_trgm", fields=["name"], opclasses=["gin_trgm_ops"]
             ),
         ]
+
+    @property
+    def photo_link(self) -> str:
+        """The public photo address (M3): the uploaded photo, else none."""
+        return self.photo.url if self.photo else ""
 
     def __str__(self) -> str:
         return self.name
@@ -145,6 +152,8 @@ class Product(models.Model):
     section = models.CharField(max_length=80, blank=True, default="")
     description = models.CharField(max_length=500, blank=True, default="")
     photo_url = models.URLField(max_length=500, blank=True, default="")
+    # M3: the uploaded photo (public media); photo_link prefers it.
+    photo = models.ImageField(upload_to="product-photos/%Y/%m/", blank=True)
     available = models.BooleanField(default=True)
     archived = models.BooleanField(default=False)
     # Counts toward the Senior/PWD discount (S2-13); the shop marks it.
@@ -163,6 +172,11 @@ class Product(models.Model):
                 condition=Q(price__gte=0), name="catalog_product_price_not_negative"
             ),
         ]
+
+    @property
+    def photo_link(self) -> str:
+        """The public photo address (M3): the uploaded photo, else photo_url."""
+        return self.photo.url if self.photo else self.photo_url
 
     def __str__(self) -> str:
         return self.name

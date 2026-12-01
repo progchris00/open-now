@@ -7,7 +7,7 @@ import type { Product } from "@/api/catalog";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Textarea } from "@/components/ui/field";
-import { Placeholder } from "@/components/ui/placeholder";
+import { Photo } from "@/components/ui/photo";
 import { fromCentavos, formatPeso, toCentavos } from "@/lib/money";
 
 export type ItemChoice = {
@@ -43,7 +43,7 @@ export function ItemSheet({ product, onAdd, onClose }: ItemSheetProps) {
   return (
     <Dialog title={product.name} onClose={onClose}>
       <div className="grid gap-4">
-        <Placeholder label="Product photo" className="h-36" />
+        <Photo src={product.photo_url} alt={product.name} label="Product photo" className="h-48" placeholderClassName="h-36" sizes="(min-width: 768px) 32rem, 100vw" />
         {product.description && <p className="text-muted">{product.description}</p>}
 
         {options.length > 0 && (

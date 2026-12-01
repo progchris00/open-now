@@ -6,8 +6,16 @@
  */
 import { useState } from "react";
 
+import { type PhotoChoice, PhotoPicker } from "./PhotoPicker";
+
 import { errorMessage } from "@/api/client";
-import { type Product, useMerchantProducts, useSaveProduct } from "@/api/merchant";
+import {
+  type Product,
+  useMerchantProducts,
+  useRemoveProductPhoto,
+  useSaveProduct,
+  useUploadProductPhoto,
+} from "@/api/merchant";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
@@ -24,6 +32,9 @@ function toMoney(value: string): string {
 
 function ProductForm({ product, onClose }: { product?: Product; onClose: () => void }) {
   const save = useSaveProduct();
+  const upload = useUploadProductPhoto();
+  const removePhoto = useRemoveProductPhoto();
+  const [photo, setPhoto] = useState<PhotoChoice>(null);
   const [name, setName] = useState(product?.name ?? "");
   const [price, setPrice] = useState(product?.price ?? "");
   const [section, setSection] = useState(product?.section ?? "");
@@ -57,7 +68,22 @@ function ProductForm({ product, onClose }: { product?: Product; onClose: () => v
                   .map((row) => ({ name: row.name.trim(), price_change: toMoney(row.price_change) })),
               },
             },
-            { onSuccess: onClose },
+            {
+              // M3: the photo goes up once the product is saved (a new
+              // product needs its id first).
+              onSuccess: async (saved) => {
+                try {
+                  if (photo instanceof File) {
+                    await upload.mutateAsync({ id: saved.id, photo });
+                  } else if (photo === "remove" && product?.photo_url) {
+                    await removePhoto.mutateAsync(saved.id);
+                  }
+                  onClose();
+                } catch {
+                  // The error shows below; the product itself was saved.
+                }
+              },
+            },
           );
         }}
       >
@@ -72,6 +98,12 @@ function ProductForm({ product, onClose }: { product?: Product; onClose: () => v
             onChange={(event) => setPrice(event.target.value)}
           />
         </Field>
+        <PhotoPicker
+          label="Photo"
+          current={product?.photo_url}
+          choice={photo}
+          onChange={setPhoto}
+        />
         <Field label="Section (like Mains or Drinks)">
           <Input value={section} onChange={(event) => setSection(event.target.value)} />
         </Field>
@@ -124,7 +156,15 @@ function ProductForm({ product, onClose }: { product?: Product; onClose: () => v
             {errorMessage(save.error, "The product could not be saved. Check the price.")}
           </p>
         )}
-        <Button type="submit" disabled={save.isPending}>
+        {(upload.isError || removePhoto.isError) && (
+          <p role="alert" className="text-danger">
+            {errorMessage(
+              upload.error ?? removePhoto.error,
+              "The product was saved, but the photo could not be. Try another photo.",
+            )}
+          </p>
+        )}
+        <Button type="submit" disabled={save.isPending || upload.isPending || removePhoto.isPending}>
           Save
         </Button>
       </form>
