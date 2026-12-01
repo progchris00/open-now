@@ -2249,6 +2249,7 @@ export interface components {
         Setting: {
             readonly key: string;
             readonly value: unknown;
+            readonly description: string;
             readonly updated_by: number | null;
             /** Format: date-time */
             readonly updated_at: string;

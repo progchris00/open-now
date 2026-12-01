@@ -305,7 +305,9 @@ def test_every_setting_explains_itself(admin_client) -> None:
     client, _ = admin_client
     settings = {row["key"]: row for row in client.get("/api/admin/settings").json()}
 
-    missing = [key for key, row in settings.items() if len(row.get("description", "")) < 15]
+    missing = [
+        key for key, row in settings.items() if len(row.get("description", "")) < 15
+    ]
     assert missing == []
     unusual = settings["unusual_item_quantity"]["description"]
     assert "unusual" in unusual.lower() and "confirm" in unusual.lower()

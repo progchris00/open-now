@@ -26,7 +26,12 @@ function SettingRow({ setting }: { setting: Setting }) {
   const locked = LOCKED.has(setting.key);
   return (
     <tr className="border-t border-line align-top">
-      <td className="p-3 font-mono text-sm">{setting.key}</td>
+      <td className="p-3">
+        <span className="block font-mono text-sm">{setting.key}</span>
+        {setting.description && (
+          <span className="mt-1 block max-w-md text-sm text-muted">{setting.description}</span>
+        )}
+      </td>
       <td className="p-3">
         {locked ? (
           <span className="text-muted">
