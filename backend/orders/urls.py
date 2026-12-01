@@ -14,6 +14,7 @@ from .merchant_views import (
     MerchantOrderListView,
     ProposeChangeView,
 )
+from .records_views import MerchantRecordsCsvView, MerchantRecordsView
 from .views import AcceptOrderView, PreparingOrderView, ReadyOrderView, RejectOrderView
 
 urlpatterns = [
@@ -33,6 +34,12 @@ urlpatterns = [
         name="order-change-decline",
     ),
     path("merchant/orders", MerchantOrderListView.as_view(), name="merchant-orders"),
+    path("merchant/records", MerchantRecordsView.as_view(), name="merchant-records"),
+    path(
+        "merchant/records.csv",
+        MerchantRecordsCsvView.as_view(),
+        name="merchant-records-csv",
+    ),
     path(
         "merchant/orders/<int:id>/changes",
         ProposeChangeView.as_view(),
