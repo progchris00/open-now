@@ -4696,6 +4696,9 @@ components:
           readOnly: true
         value:
           readOnly: true
+        description:
+          type: string
+          readOnly: true
         updated_by:
           type:
           - integer
@@ -4706,6 +4709,7 @@ components:
           format: date-time
           readOnly: true
       required:
+      - description
       - key
       - updated_at
       - updated_by

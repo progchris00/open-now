@@ -11,6 +11,7 @@ from accounts.permissions import IsAdmin
 from audit.log import record
 
 from .cache import get_cached_settings, invalidate_settings_cache
+from .descriptions import DESCRIPTIONS
 from .models import Setting
 from .serializers import SettingSerializer, SettingUpdateSerializer
 
@@ -75,7 +76,12 @@ RULES = {
 @permission_classes([IsAdmin])
 def admin_settings(request) -> Response:
     del request
-    return Response(get_cached_settings())
+    return Response(
+        [
+            {**setting, "description": DESCRIPTIONS.get(setting["key"], "")}
+            for setting in get_cached_settings()
+        ]
+    )
 
 
 @extend_schema(
