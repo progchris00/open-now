@@ -6,22 +6,35 @@ PostgreSQL with PostGIS, Redis, and Caddy.
 
 Branches, pull requests and the git rules: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Start the stack
+## Local setup
 
-From a fresh clone, start all seven services:
+From a fresh clone to signed in as every role. You need Docker Desktop
+(running) and git.
 
-```bash
-docker compose up --build
+### 1. Create your `.env`
+
+Copy the example in the repository root (next to `compose.yaml`):
+
+```powershell
+# Windows PowerShell
+Copy-Item .env.example .env
 ```
 
-Open <http://localhost:8080>. Caddy serves the web app and forwards `/api/*`
-to Django. The public health endpoint is available at
-<http://localhost:8080/api/health>, and the generated schema is available at
-<http://localhost:8080/api/schema/>.
+```bash
+# macOS, Linux or Git Bash
+cp .env.example .env
+```
 
-Copy `.env.example` to `.env` to override the local defaults.
+Docker Compose reads `.env` automatically. It is in `.gitignore`:
+**never commit it**, and keep any real keys you put in it to yourself.
 
-### Port 5432 is already in use
+### 2. Adjust it (usually nothing to change)
+
+The example values work locally as they are: `DJANGO_DEBUG=true`,
+`SMS_CONSOLE=true` (sign-in codes go to the worker log instead of being
+texted), and the SMS, Turnstile and Sentry keys left empty (off).
+
+#### Port 5432 is already in use
 
 If `docker compose up` fails with *ports are not available* or *bind:
 An attempt was made to access a socket in a way forbidden* for 5432, another
@@ -32,28 +45,66 @@ different host port in `.env`:
 POSTGRES_PORT=55432
 ```
 
-or start with `POSTGRES_PORT=55432 docker compose up --build`. Only the port
-on your machine changes (for tools like psql or DBeaver: `localhost:55432`);
-inside the stack the services still reach the database at `db:5432`.
+Only the port on your machine changes (for tools like psql or DBeaver:
+`localhost:55432`); inside the stack the services still reach the database at
+`db:5432`.
 
-## Demo data: every role, ready to sign in
+### 3. Start the stack
+
+```bash
+docker compose up --build --detach
+```
+
+This starts all seven services: web, api, worker, beat, db, redis and caddy.
+Open <http://localhost:8080>. Caddy serves the web app and forwards `/api/*`
+to Django; the health check is <http://localhost:8080/api/health> and the API
+schema <http://localhost:8080/api/schema/>. After changing `.env`, run the
+same command again (settings starting with `NEXT_PUBLIC_` need `--build`).
+
+### 4. Seed the demo users
 
 ```bash
 docker compose exec api python manage.py seed_demo
 ```
 
-Creates a customer (with an order waiting), an approved food shop with a
-menu, a service business, a shop and a rider waiting for approval, an online
-rider with ₱1,000 and an admin, all in Kalibo, and prints each one's number
-and how to sign in. Phone codes are not texted locally; read them with
-`docker compose logs worker | grep "Your Openow code"`. The admin signs in at
-`/admin/login` with the printed password, then sets up an authenticator app.
-Add `--sessions` to print ready sign-in cookies (`sessionid`) per role.
+Creates a demo world in Kalibo and prints how to sign in as each role.
 Running it again changes nothing; it never runs in production.
 
-To remove what end-to-end and load runs leave behind (test numbers
-`+63999…`; demo numbers `+63998…` are kept):
-`docker compose exec api python manage.py e2e_cleanup`.
+| Role | Who | Number | Sign in at |
+|---|---|---|---|
+| Customer | Juan Dela Cruz (an order is waiting at Lola's Kitchen) | +639980000001 | `/sign-in` |
+| Merchant | Lola's Kitchen: approved food shop with a menu | +639980000002 | `/sign-in` |
+| Merchant | Kalibo Barber: approved service business | +639980000003 | `/sign-in` |
+| Merchant | Aling Nena's Sari-sari: waiting for approval | +639980000004 | `/sign-in` |
+| Rider | Pedro Santos: approved, online, ₱1,000 | +639980000005 | `/sign-in` |
+| Rider | Carlo Reyes: waiting for approval | +639980000006 | `/sign-in` |
+| Admin | Openow Admin | +639980000009 | `/admin/login` |
+
+### 5. Sign in
+
+- **Customer, merchant, rider:** open `/sign-in`, enter the number, then the
+  6-digit code. Codes are not texted locally; read the latest one with
+
+  ```bash
+  docker compose logs worker | grep "Your Openow code"
+  ```
+
+- **Admin:** open `/admin/login`, enter the number and the password
+  `Openow-demo-2026!` (or your `DEMO_ADMIN_PASSWORD`). The first sign-in shows
+  a setup key: add it to an authenticator app (Google Authenticator,
+  Microsoft Authenticator, Aegis…) and type the code. Lost the app?
+  `docker compose exec api python manage.py reset_admin_mfa +639980000009`.
+- **Skip the codes:** `seed_demo --sessions` also prints a sign-in cookie per
+  role; set it as the `sessionid` cookie for `localhost` in the browser.
+
+### 6. Clean up and reset
+
+- Remove what end-to-end and load runs leave behind (test numbers
+  `+63999…`; the demo numbers `+63998…` are kept):
+  `docker compose exec api python manage.py e2e_cleanup` (add `--dry-run` to
+  only count).
+- Start over with an empty database: `docker compose down --volumes`, then
+  steps 3 and 4 again.
 
 ## Run backend checks
 
