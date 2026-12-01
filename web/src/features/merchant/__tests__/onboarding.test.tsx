@@ -12,7 +12,11 @@ import { MerchantGate } from "../MerchantGate";
 import { ProductsScreen } from "../ProductsScreen";
 
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/merchant" }));
+const push = vi.fn();
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/merchant",
+  useRouter: () => ({ push, replace: vi.fn() }),
+}));
 
 const AREAS = [
   { id: 1, name: "Kalibo", province: "Aklan", paused: false, pause_reason: "", lat: 11.7, lng: 122.36 },
@@ -34,6 +38,15 @@ const SHOP = {
 };
 
 let signUps: Record<string, unknown>[] = [];
+
+/** Today's check-in as the API returns it (M1 adds the window). */
+function checkIn(overrides: Record<string, unknown> = {}) {
+  return {
+    date: "2026-11-30", answer: null, opens: null, closes: null, reason: "", message: "",
+    usual_opens: "08:00", usual_closes: "17:00", usual_closed: false,
+    window_opens_at: "2026-11-30T07:00:00+08:00", must_answer: false, ...overrides,
+  };
+}
 
 beforeEach(() => {
   signUps = [];
@@ -108,7 +121,10 @@ describe("MerchantGate (M1)", () => {
   });
 
   it("an approved shop sees its pages", async () => {
-    server.use(http.get(`${API}/api/merchant/shop`, () => HttpResponse.json(SHOP)));
+    server.use(
+      http.get(`${API}/api/merchant/shop`, () => HttpResponse.json(SHOP)),
+      http.get(`${API}/api/merchant/checkin`, () => HttpResponse.json(checkIn({ answer: "usual" }))),
+    );
     renderWithQuery(<MerchantGate>{(shop) => <p>Board of {shop.name}</p>}</MerchantGate>);
 
     expect(await screen.findByText("Board of Lola's Kitchen")).toBeTruthy();
@@ -271,5 +287,41 @@ describe("CheckInCard (M3a/M3b)", () => {
     renderWithQuery(<CheckInCard />);
 
     expect(await screen.findByText("Open today on your usual hours.")).toBeTruthy();
+  });
+});
+
+
+describe("Check-in first (M1)", () => {
+  it("must answer: only the question shows, then the orders board", async () => {
+    let answered = false;
+    server.use(
+      http.get(`${API}/api/merchant/shop`, () => HttpResponse.json(SHOP)),
+      http.get(`${API}/api/merchant/checkin`, () =>
+        HttpResponse.json(answered ? checkIn({ answer: "usual" }) : checkIn({ must_answer: true })),
+      ),
+      http.post(`${API}/api/merchant/checkin`, () => {
+        answered = true;
+        return HttpResponse.json(checkIn({ answer: "usual" }));
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<MerchantGate>{() => <p>Board</p>}</MerchantGate>);
+
+    expect(await screen.findByRole("heading", { name: "Are you open today?" })).toBeTruthy();
+    expect(screen.queryByText("Board")).toBeNull();
+    await user.click(screen.getByRole("button", { name: /Yes, usual hours/ }));
+
+    await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/merchant/orders"));
+  });
+
+  it("before the window: work as usual, with the time the question opens", async () => {
+    server.use(
+      http.get(`${API}/api/merchant/shop`, () => HttpResponse.json(SHOP)),
+      http.get(`${API}/api/merchant/checkin`, () => HttpResponse.json(checkIn())),
+    );
+    renderWithQuery(<MerchantGate>{() => <p>Board</p>}</MerchantGate>);
+
+    expect(await screen.findByText("Board")).toBeTruthy();
+    expect(screen.getByText(/Check-in opens at 07:00/)).toBeTruthy();
   });
 });
