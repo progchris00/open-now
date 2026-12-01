@@ -100,9 +100,9 @@ def cancel_unaccepted(order_id: int, now: datetime | None = None) -> str | None:
 
 
 def cancel_unconfirmed(order_id: int, now: datetime | None = None) -> str | None:
-    """Run by the unusual confirm timer (S3-02.1): an unusual order the
-    customer never confirmed is cancelled, with nothing owed."""
-    from .services import confirm_by
+    """Run by the order code timer (C3): an order the customer never
+    confirmed with the SMS code is cancelled, with nothing owed."""
+    from .codes import confirm_by
 
     order = Order.objects.filter(pk=order_id).first()
     if order is None:

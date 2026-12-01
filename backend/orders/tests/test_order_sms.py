@@ -83,7 +83,8 @@ def test_cancelled_when_not_accepted(new_order, texts) -> None:
 
     order = with_mobile(new_order)
     Order.objects.filter(pk=order.pk).update(
-        created_at=timezone.now() - timedelta(hours=1)
+        created_at=timezone.now() - timedelta(hours=1),
+        confirmed_at=timezone.now() - timedelta(hours=1),
     )
     cancel_unaccepted(order.pk)
     status_text(order.pk, "cancelled")

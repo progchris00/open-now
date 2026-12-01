@@ -278,39 +278,50 @@ def test_lost_race_on_the_key_returns_the_winner(customer, menu, monkeypatch) ->
 # --- After commit only ----------------------------------------------------------------
 
 
-def test_accept_timer_queued_only_after_commit(
+def test_timers_queued_only_after_commit(
     customer, menu, set_settings, monkeypatch
 ) -> None:
+    """C3: placing queues only the order code timer; the accept timer and
+    the shop's alert wait for the customer's confirmation. Both after
+    commit."""
     from django.test import TestCase
 
-    from orders import tasks
+    from orders import codes, tasks
+    from orders.codes import mark_confirmed
 
-    set_settings(accept_minutes=7)
-    queued = []
+    set_settings(accept_minutes=7, order_code_minutes=5)
+    monkeypatch.setattr(codes, "queue_sms", lambda **kwargs: None)
+    code_timers, queued, alerts = [], [], []
     monkeypatch.setattr(
-        tasks.accept_timer_expired,
-        "apply_async",
-        lambda **kwargs: queued.append(kwargs),
+        tasks.order_code_expired, "apply_async", lambda **kw: code_timers.append(kw)
     )
-    alerts = []
+    monkeypatch.setattr(
+        tasks.accept_timer_expired, "apply_async", lambda **kw: queued.append(kw)
+    )
     monkeypatch.setattr(tasks.new_order_alert, "delay", alerts.append)
     from shops import tasks as shop_tasks
 
     monkeypatch.setattr(
-        shop_tasks.first_order_check,
-        "apply_async",
-        lambda **kwargs: alerts.append(kwargs),
+        shop_tasks.first_order_check, "apply_async", lambda **kw: alerts.append(kw)
     )
 
     with TestCase.captureOnCommitCallbacks(execute=False) as callbacks:
         order, _ = place_sample(customer, menu)
 
-    assert queued == [], "queued before the transaction committed"
+    assert code_timers == [], "queued before the transaction committed"
     assert len(callbacks) == 1
-
     callbacks[0]()
+    assert code_timers == [{"args": [order.pk], "countdown": 5 * 60 + 5}]
+    assert queued == [] and alerts == []
 
+    with TestCase.captureOnCommitCallbacks(execute=False) as callbacks:
+        mark_confirmed(order.pk)
+
+    assert queued == []
+    assert len(callbacks) == 1
+    callbacks[0]()
     assert queued == [{"args": [order.pk], "countdown": 7 * 60}]
+    assert order.pk in alerts
 
 
 def test_nothing_queued_when_the_order_rolls_back(customer, menu, monkeypatch) -> None:
@@ -344,7 +355,7 @@ def test_broker_outage_does_not_fail_a_placed_order(
     def broker_down(**kwargs):
         raise ConnectionError("redis is unreachable")
 
-    monkeypatch.setattr(tasks.accept_timer_expired, "apply_async", broker_down)
+    monkeypatch.setattr(tasks.order_code_expired, "apply_async", broker_down)
 
     with TestCase.captureOnCommitCallbacks(execute=True):
         order, created = place_sample(customer, menu)

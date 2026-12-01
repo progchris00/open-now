@@ -46,8 +46,10 @@ def test_accept_timer_cancels_a_new_order(new_order, set_settings) -> None:
     from orders.models import Order, OrderStatusHistory
     from orders.tasks import accept_timer_expired
 
+    # C3: the accept timer runs from the customer's confirmation.
     Order.objects.filter(pk=new_order.pk).update(
-        created_at=timezone.now() - timedelta(minutes=16)
+        created_at=timezone.now() - timedelta(minutes=16),
+        confirmed_at=timezone.now() - timedelta(minutes=16),
     )
 
     assert accept_timer_expired(new_order.pk) == "cancelled"

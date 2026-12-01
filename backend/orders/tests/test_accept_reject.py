@@ -27,14 +27,14 @@ def reject_url(order_id: int) -> str:
 
 
 def make_old(order, minutes: float) -> None:
-    """Pretend the order was placed this many minutes ago."""
+    """Pretend the order was placed (and confirmed, C3) this many minutes
+    ago."""
     from django.utils import timezone
 
     from orders.models import Order
 
-    Order.objects.filter(pk=order.pk).update(
-        created_at=timezone.now() - timedelta(minutes=minutes)
-    )
+    then = timezone.now() - timedelta(minutes=minutes)
+    Order.objects.filter(pk=order.pk).update(created_at=then, confirmed_at=then)
     order.refresh_from_db()
 
 
@@ -194,10 +194,10 @@ def test_deadline_follows_the_admin_setting(set_settings, new_order) -> None:
     from orders.transitions import accept_deadline
 
     set_settings(accept_minutes=5)
-    assert accept_deadline(new_order) == new_order.created_at + timedelta(minutes=5)
+    assert accept_deadline(new_order) == new_order.confirmed_at + timedelta(minutes=5)
 
     set_settings(accept_minutes=12)
-    assert accept_deadline(new_order) == new_order.created_at + timedelta(minutes=12)
+    assert accept_deadline(new_order) == new_order.confirmed_at + timedelta(minutes=12)
 
 
 def test_other_shop_and_missing_order_look_the_same(

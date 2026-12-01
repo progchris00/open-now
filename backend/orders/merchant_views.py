@@ -90,7 +90,8 @@ class MerchantOrderSerializer(serializers.ModelSerializer):
 
 def shop_orders(user):
     return (
-        Order.objects.filter(shop__owner=user)
+        # C3: the shop sees an order once the customer confirms it.
+        Order.objects.filter(shop__owner=user, confirmed_at__isnull=False)
         .prefetch_related("items", "status_history", "changes__replacement")
         .order_by("-created_at")
     )

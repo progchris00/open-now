@@ -48,6 +48,5 @@ const DEFAULT_CODE_COMMAND = "docker compose exec -T api python manage.py e2e_or
 export function orderCode(orderId: number): string {
   const command = `${process.env.E2E_ORDER_CODE_COMMAND ?? DEFAULT_CODE_COMMAND} ${orderId}`;
   const output = execSync(command, { cwd: REPOSITORY_ROOT, encoding: "utf8" });
-  return output.trim().split("
-").at(-1) ?? "";
+  return output.trim().split(/\r?\n/).at(-1) ?? "";
 }

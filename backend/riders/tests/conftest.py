@@ -123,6 +123,10 @@ def flow(api, area, food, set_settings):
         payment_method="cod",
         idempotency_key=uuid4().hex,
     )
+    # C3: the customer confirmed with the SMS code.
+    from orders.codes import mark_confirmed
+
+    order = mark_confirmed(order.pk)
     for status in ("accepted", "preparing", "ready"):
         transition(order_id=order.pk, to=status, by=shop.owner)
     rider = Rider.objects.create(

@@ -87,6 +87,9 @@ def own_order(set_settings, shop, menu):
         payment_method="cod",
         idempotency_key=uuid4().hex,
     )
+    from orders.codes import mark_confirmed
+
+    order = mark_confirmed(order.pk)
     for status in ("accepted", "preparing", "ready"):
         transition(order_id=order.pk, to=status, by=shop.owner)
     return order, rider

@@ -324,6 +324,10 @@ class Command(BaseCommand):
                 landmark="Blue gate beside the chapel",
             ),
         )
+        # C3: the customer confirmed with the SMS code.
+        from orders.codes import mark_confirmed
+
+        order = mark_confirmed(order.pk)
         return order
 
     def print_access(self, order) -> None:

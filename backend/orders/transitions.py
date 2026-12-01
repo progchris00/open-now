@@ -67,7 +67,9 @@ def accept_deadline(order: Order) -> datetime:
     accept_minutes is read every time, so an admin change applies to the next
     check, as the card asks.
     """
-    return order.created_at + timedelta(minutes=int(get_setting("accept_minutes")))
+    # C3: the shop's time starts when the customer confirms the order.
+    start = order.confirmed_at or order.created_at
+    return start + timedelta(minutes=int(get_setting("accept_minutes")))
 
 
 def latest_reason(order: Order) -> str | None:
@@ -113,10 +115,14 @@ def transition(
             raise TransitionError(
                 "not_allowed", f"An order that is {before} cannot become {to}."
             )
-        if to == Order.Status.ACCEPTED and order.unusual and order.confirmed_at is None:
+        if (
+            to in (Order.Status.ACCEPTED, Order.Status.REJECTED)
+            and order.confirmed_at is None
+        ):
+            # C3: the shop can't see an order before the customer confirms it.
             raise TransitionError(
                 "needs_confirmation",
-                "Wait for the customer to confirm this order before accepting it.",
+                "Wait for the customer to confirm this order with the SMS code.",
             )
         if (
             to == Order.Status.PREPARING
