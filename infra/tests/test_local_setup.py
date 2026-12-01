@@ -23,11 +23,15 @@ Loader.add_constructor("!reset", lambda loader, node: loader.construct_sequence(
 
 
 def compose() -> dict:
-    return yaml.load((REPOSITORY / "compose.yaml").read_text(encoding="utf8"), Loader=Loader)
+    return yaml.load(
+        (REPOSITORY / "compose.yaml").read_text(encoding="utf8"), Loader=Loader
+    )
 
 
 def test_the_host_port_is_configurable_and_local_only() -> None:
-    assert compose()["services"]["db"]["ports"] == ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]
+    assert compose()["services"]["db"]["ports"] == [
+        "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    ]
 
 
 def test_containers_always_use_the_database_port_inside_the_stack() -> None:
