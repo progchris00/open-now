@@ -45,6 +45,7 @@ RULES = {
     "checkin_reminder_minutes": {"type": int, "min": 0},
     "checkin_change_until": {"type": int, "min": 0, "max": 24},
     "product_photo_max_mb": {"type": int, "min": 1, "max": 20},
+    "delivery_max_km": {"type": (int, float), "min": 0},
     "first_order_autopause_minutes": {"type": int, "min": 0},
     "accept_minutes": {"type": int, "min": 0},
     "unusual_confirm_minutes": {"type": int, "min": 0},

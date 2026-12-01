@@ -5,7 +5,5 @@ import { DeliveryDetailsScreen } from "../../components/map/DeliveryDetailsScree
 
 export default async function DeliveryDetailsPage() {
   await connection();
-  return (
-    <DeliveryDetailsScreen tilesUrl={process.env.MAP_TILES_URL?.trim() ?? ""} />
-  );
+  return <DeliveryDetailsScreen />;
 }

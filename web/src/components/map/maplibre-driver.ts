@@ -1,114 +1,104 @@
 // MapLibre needs its own stylesheet; it is loaded only where the map is used.
 import "maplibre-gl/dist/maplibre-gl.css";
 import * as maplibregl from "maplibre-gl";
-import type { ErrorEvent, StyleSpecification } from "maplibre-gl";
-import { Protocol } from "pmtiles";
+import type { ErrorEvent, MapMouseEvent, StyleSpecification } from "maplibre-gl";
 
-import type { MapDriver } from "./MapPin";
+import type { MapDriver, MapHandle, MapPoint } from "./MapPin";
 
+/** Shown on raster tiles; the CARTO vector style carries its own. */
+export const ATTRIBUTION =
+  '© <a href="https://carto.com/attributions">CARTO</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
-let protocolRegistered = false;
-
-
-function ensurePmtilesProtocol() {
-  if (protocolRegistered) return;
-  const protocol = new Protocol();
-  maplibregl.addProtocol("pmtiles", protocol.tile);
-  protocolRegistered = true;
-}
-
-
-function mapStyle(tilesUrl: string): StyleSpecification {
+/** CARTO raster tiles as a MapLibre style (C1 fallback). */
+export function rasterStyle(tilesUrl: string): StyleSpecification {
   return {
     version: 8,
     sources: {
-      protomaps: {
-        type: "vector",
-        url: `pmtiles://${tilesUrl}`,
+      carto: {
+        type: "raster",
+        tiles: [tilesUrl],
+        tileSize: 256,
+        attribution: ATTRIBUTION,
       },
     },
-    layers: [
-      {
-        id: "background",
-        type: "background",
-        paint: { "background-color": "#edf3ee" },
-      },
-      {
-        id: "earth",
-        type: "fill",
-        source: "protomaps",
-        "source-layer": "earth",
-        paint: { "fill-color": "#f7f3e8" },
-      },
-      {
-        id: "water",
-        type: "fill",
-        source: "protomaps",
-        "source-layer": "water",
-        paint: { "fill-color": "#acd8e8" },
-      },
-      {
-        id: "roads",
-        type: "line",
-        source: "protomaps",
-        "source-layer": "roads",
-        paint: {
-          "line-color": "#ffffff",
-          "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.5, 16, 4],
-        },
-      },
-      {
-        id: "buildings",
-        type: "fill",
-        source: "protomaps",
-        "source-layer": "buildings",
-        minzoom: 13,
-        paint: {
-          "fill-color": "#d9d5ca",
-          "fill-outline-color": "#c4bfb3",
-        },
-      },
-    ],
+    layers: [{ id: "carto", type: "raster", source: "carto" }],
   };
 }
 
+const lngLat = (point: MapPoint): [number, number] => [point.longitude, point.latitude];
 
+/** The worker copied into public/ by scripts/copy-map-worker.mjs. */
+export const WORKER_URL = "/map/maplibre-gl-worker.mjs";
+
+/**
+ * CARTO basemaps through MapLibre (C1, ADR 0002). The vector style comes
+ * first; if it fails (or there is none) the raster tiles are used. A tap
+ * places the pin; dragging moves it.
+ */
 export const mapLibreDriver: MapDriver = {
-  mount({
-    container,
-    initialPoint,
-    onError,
-    onPointChange,
-    onReady,
-    tilesUrl,
-  }) {
-    ensurePmtilesProtocol();
-    const map = new maplibregl.Map({
-      attributionControl: false,
-      center: [initialPoint.longitude, initialPoint.latitude],
-      container,
-      style: mapStyle(tilesUrl),
-      zoom: 16,
-    });
-    const marker = new maplibregl.Marker({
-      color: "#176b46",
-      draggable: true,
-    })
-      .setLngLat([initialPoint.longitude, initialPoint.latitude])
-      .addTo(map);
+  mount({ container, center, pin, styleUrl, rasterUrl, onPick, onReady, onError }): MapHandle {
+    let map: maplibregl.Map;
+    try {
+      maplibregl.setWorkerUrl(new URL(WORKER_URL, window.location.origin).href);
+      map = new maplibregl.Map({
+        container,
+        style: styleUrl || rasterStyle(rasterUrl),
+        center: lngLat(pin ?? center),
+        zoom: 15,
+        attributionControl: { compact: true },
+      });
+    } catch {
+      // No WebGL: say so after mounting, like any other map error.
+      queueMicrotask(() => onError("This browser can't show the map."));
+      return { setPin: () => undefined, destroy: () => undefined };
+    }
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    let usingRaster = !styleUrl;
+    let marker: maplibregl.Marker | null = null;
 
-    marker.on("dragend", () => {
-      const point = marker.getLngLat();
-      onPointChange({ latitude: point.lat, longitude: point.lng });
-    });
+    const place = (point: MapPoint) => {
+      if (!marker) {
+        marker = new maplibregl.Marker({ color: "#176b46", draggable: true });
+        marker.on("dragend", () => {
+          const moved = marker!.getLngLat();
+          onPick({ latitude: moved.lat, longitude: moved.lng });
+        });
+        marker.setLngLat(lngLat(point)).addTo(map);
+      } else {
+        marker.setLngLat(lngLat(point));
+      }
+    };
+    if (pin) place(pin);
+
     map.once("load", onReady);
+    map.on("click", (event: MapMouseEvent) => {
+      const point = { latitude: event.lngLat.lat, longitude: event.lngLat.lng };
+      place(point);
+      onPick(point);
+    });
     map.on("error", (event: ErrorEvent) => {
-      onError(event.error?.message ?? "Check the PMTiles URL and R2 CORS policy.");
+      if (!usingRaster && rasterUrl) {
+        usingRaster = true;
+        map.setStyle(rasterStyle(rasterUrl));
+        return;
+      }
+      onError(event.error?.message ?? "The map tiles could not load.");
     });
 
-    return () => {
-      marker.remove();
-      map.remove();
+    return {
+      setPin(point) {
+        if (!point) {
+          marker?.remove();
+          marker = null;
+          return;
+        }
+        place(point);
+        map.flyTo({ center: lngLat(point), zoom: 16 });
+      },
+      destroy() {
+        marker?.remove();
+        map.remove();
+      },
     };
   },
 };
