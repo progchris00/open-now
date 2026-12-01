@@ -59,9 +59,16 @@ for (const viewport of [
     // Shop: accept, prepare, ready.
     await merchant.goto("/merchant/orders");
     await merchant.getByRole("button", { name: "Accept" }).click();
+    // Wait until the order has left New before opening the next column, so a
+    // slow accept on CI never leaves the test looking at an empty tab.
+    await expect(merchant.getByRole("button", { name: "Accept" })).toHaveCount(0, {
+      timeout: 30_000,
+    });
     await boardColumn(merchant, "Preparing");
-    await merchant.getByRole("button", { name: "Start preparing" }).click();
-    await merchant.getByRole("button", { name: "Mark Ready" }).click();
+    await merchant
+      .getByRole("button", { name: "Start preparing" })
+      .click({ timeout: 30_000 });
+    await merchant.getByRole("button", { name: "Mark Ready" }).click({ timeout: 30_000 });
 
     // Rider: the offer, then pay ₱540 at pickup.
     await rider.goto("/rider");
