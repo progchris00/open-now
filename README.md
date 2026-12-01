@@ -21,6 +21,21 @@ to Django. The public health endpoint is available at
 
 Copy `.env.example` to `.env` to override the local defaults.
 
+### Port 5432 is already in use
+
+If `docker compose up` fails with *ports are not available* or *bind:
+An attempt was made to access a socket in a way forbidden* for 5432, another
+PostgreSQL on your machine (common on Windows) already holds that port. Put a
+different host port in `.env`:
+
+```bash
+POSTGRES_PORT=55432
+```
+
+or start with `POSTGRES_PORT=55432 docker compose up --build`. Only the port
+on your machine changes (for tools like psql or DBeaver: `localhost:55432`);
+inside the stack the services still reach the database at `db:5432`.
+
 ## Run backend checks
 
 Start the database first, then run the checks from the repository root:
