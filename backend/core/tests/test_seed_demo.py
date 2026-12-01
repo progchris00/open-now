@@ -169,3 +169,52 @@ def test_refuses_outside_development(db, monkeypatch) -> None:
     monkeypatch.delenv("E2E_SEED_ALLOWED", raising=False)
     with override_settings(DEBUG=False), pytest.raises(CommandError):
         call_command("seed_demo", stdout=StringIO())
+
+
+def close_the_kitchen_today():
+    """What the shop did on the local database: 'Closed today' at check-in."""
+    from catalog.hours import local_now
+    from catalog.models import DailyCheckIn, Shop
+
+    kitchen = Shop.objects.get(name="Lola's Kitchen")
+    DailyCheckIn.objects.update_or_create(
+        shop=kitchen,
+        date=local_now().date(),
+        defaults={
+            "answer": DailyCheckIn.Answer.CLOSED,
+            "customer_message": "Closed",
+            "private_reason": DailyCheckIn.Reason.PERSONAL,
+        },
+    )
+    return kitchen
+
+
+def test_a_closed_demo_shop_is_explained_not_a_crash(db) -> None:
+    from orders.models import Order
+
+    run()
+    kitchen = close_the_kitchen_today()
+    Order.objects.filter(shop=kitchen).update(status="cancelled")
+
+    output = run()
+
+    assert "Lola's Kitchen can't take orders right now" in output
+    assert "--reset" in output
+    assert not Order.objects.filter(shop=kitchen, status="new").exists()
+
+
+def test_reset_reopens_the_demo_shops(db) -> None:
+    from catalog.services import orderable_shop
+    from orders.models import Order
+
+    run()
+    kitchen = close_the_kitchen_today()
+    kitchen.hours.all().delete()
+    Order.objects.filter(shop=kitchen).update(status="cancelled")
+
+    run("--reset")
+
+    kitchen.refresh_from_db()
+    assert orderable_shop(kitchen)
+    assert kitchen.hours.count() == 7
+    assert Order.objects.filter(shop=kitchen, status="new").exists()
