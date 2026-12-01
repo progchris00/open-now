@@ -959,6 +959,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/merchant/shop/discount": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description M4: the shop's own Senior/PWD discount percent, never below the floor. */
+        patch: operations["setShopDiscountPercent"];
+        trace?: never;
+    };
     "/api/merchant/shop/id-photo": {
         parameters: {
             query?: never;
@@ -1912,6 +1929,8 @@ export interface components {
             /** Format: decimal */
             discount?: string;
             /** Format: decimal */
+            discount_percent?: string | null;
+            /** Format: decimal */
             total: string;
             senior_pwd?: boolean;
             needs_shop_call?: boolean;
@@ -1949,6 +1968,10 @@ export interface components {
             readonly has_id_photo: boolean;
             readonly approval_target_days: number;
             readonly photo_url: string;
+            /** Format: decimal */
+            readonly senior_pwd_percent: string;
+            /** Format: decimal */
+            readonly senior_pwd_min_percent: string;
         };
         /**
          * @description * `code` - code
@@ -2000,6 +2023,8 @@ export interface components {
             service_fee: string;
             /** Format: decimal */
             discount?: string;
+            /** Format: decimal */
+            discount_percent?: string | null;
             /** Format: decimal */
             total: string;
             /** Format: decimal */
@@ -2133,6 +2158,10 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        PatchedDiscountPercent: {
+            /** Format: decimal */
+            senior_pwd_percent?: string;
+        };
         /** @description A product with its options, for the shop page and the merchant. */
         PatchedProduct: {
             readonly id?: number;
@@ -2238,6 +2267,8 @@ export interface components {
             service_fee: string;
             /** Format: decimal */
             discount: string;
+            /** Format: decimal */
+            discount_percent: string;
             /** Format: decimal */
             total: string;
         };
@@ -4324,6 +4355,38 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ShopError"];
                 };
+            };
+        };
+    };
+    setShopDiscountPercent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedDiscountPercent"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedDiscountPercent"];
+                "multipart/form-data": components["schemas"]["PatchedDiscountPercent"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantShop"];
+                };
+            };
+            /** @description No response body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

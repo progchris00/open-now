@@ -47,3 +47,14 @@ export function formatDay(isoDate: string): string {
     day: "numeric",
   });
 }
+
+/** "20.00" -> "20 %"; the Senior/PWD discount label (M4). */
+export function formatPercent(value: string | number | null | undefined): string {
+  const number = Number(value ?? 0);
+  return `${Number.isInteger(number) ? number : number.toFixed(2).replace(/0+$/, "")} %`;
+}
+
+/** "Senior/PWD discount (20 %)", or without the percent when unknown. */
+export function discountLabel(percent: string | null | undefined): string {
+  return percent ? `Senior/PWD discount (${formatPercent(percent)})` : "Senior/PWD discount";
+}

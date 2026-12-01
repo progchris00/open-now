@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from catalog.models import Area, Category, Shop
@@ -44,6 +45,10 @@ class MerchantShopSerializer(serializers.ModelSerializer):
     has_id_photo = serializers.SerializerMethodField()
     approval_target_days = serializers.SerializerMethodField()
     photo_url = serializers.CharField(source="photo_link", read_only=True)
+    senior_pwd_percent = serializers.DecimalField(
+        max_digits=5, decimal_places=2, read_only=True
+    )
+    senior_pwd_min_percent = serializers.SerializerMethodField()
 
     class Meta:
         model = Shop
@@ -61,7 +66,15 @@ class MerchantShopSerializer(serializers.ModelSerializer):
             "has_id_photo",
             "approval_target_days",
             "photo_url",
+            "senior_pwd_percent",
+            "senior_pwd_min_percent",
         ]
+
+    @extend_schema_field(serializers.DecimalField(max_digits=5, decimal_places=2))
+    def get_senior_pwd_min_percent(self, shop) -> str:
+        from .services import senior_pwd_floor
+
+        return f"{senior_pwd_floor():.2f}"
 
     def get_has_id_photo(self, shop) -> bool:
         return bool(shop.id_photo)
@@ -73,3 +86,7 @@ class MerchantShopSerializer(serializers.ModelSerializer):
 class ShopErrorSerializer(serializers.Serializer):
     code = serializers.CharField()
     detail = serializers.CharField()
+
+
+class DiscountPercentSerializer(serializers.Serializer):
+    senior_pwd_percent = serializers.DecimalField(max_digits=5, decimal_places=2)

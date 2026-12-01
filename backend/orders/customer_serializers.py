@@ -68,6 +68,9 @@ class QuoteSerializer(serializers.Serializer):
     delivery_fee = serializers.DecimalField(source="totals.delivery_fee", **MONEY)
     service_fee = serializers.DecimalField(source="totals.service_fee", **MONEY)
     discount = serializers.DecimalField(source="totals.discount", **MONEY)
+    discount_percent = serializers.DecimalField(
+        source="shop.senior_pwd_percent", max_digits=5, decimal_places=2
+    )
     total = serializers.DecimalField(source="totals.total", **MONEY)
 
 
@@ -183,6 +186,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "delivery_fee",
             "service_fee",
             "discount",
+            "discount_percent",
             "total",
             "bill",
             "change",

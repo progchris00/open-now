@@ -252,3 +252,18 @@ export function useRemoveShopPhoto() {
     onSuccess: (shop) => client.setQueryData(["merchant-shop"], shop),
   });
 }
+
+
+/** M4: the shop's own Senior/PWD discount percent (never below the floor). */
+export function useSetDiscountPercent() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (percent: string) =>
+      unwrap(
+        api.PATCH("/api/merchant/shop/discount", {
+          body: { senior_pwd_percent: percent },
+        }),
+      ),
+    onSuccess: (shop) => client.setQueryData(["merchant-shop"], shop),
+  });
+}

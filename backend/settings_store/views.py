@@ -23,6 +23,11 @@ RULES = {
     "bill_grace_days": {"type": int, "min": 0},
     "delivery_base_fee": {"type": (int, float), "min": 0},
     "delivery_per_km": {"type": (int, float), "min": 0},
+    "senior_pwd_discount_min_percent": {
+        "type": (int, float),
+        "min": 0,
+        "max": 100,
+    },
     "senior_pwd_discount_percent": {
         "type": (int, float),
         "min": 0,
