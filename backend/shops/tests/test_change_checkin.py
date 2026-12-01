@@ -32,7 +32,9 @@ def at(hour: int, minute: int = 0) -> datetime:
 @pytest.fixture
 def shop(area, food, set_settings):
     set_settings(checkin_change_until=20)
-    return make_shop(area, food, owner=make_user("merchant"), hours=(time(8, 0), time(17, 0)))
+    return make_shop(
+        area, food, owner=make_user("merchant"), hours=(time(8, 0), time(17, 0))
+    )
 
 
 def answer(shop, kind, now, **extra):
@@ -52,7 +54,10 @@ def test_undo_closed_today(shop) -> None:
     answer(shop, "usual", at(9, 0))
 
     assert shop.checkins.get(date=MONDAY.date()).answer == "usual"
-    assert AuditLog.objects.filter(what="shop.checked_in", target_id=str(shop.pk)).count() == 2
+    assert (
+        AuditLog.objects.filter(what="shop.checked_in", target_id=str(shop.pk)).count()
+        == 2
+    )
     assert orderable_shop(shop, now=at(9, 5))
 
 
@@ -78,10 +83,18 @@ def test_closing_with_accepted_orders_is_refused(shop) -> None:
 
     answer(shop, "usual", at(7, 0))
     order = Order.objects.create(
-        customer=make_user("customer"), shop=shop, status="accepted",
-        items_total=Decimal("100"), delivery_fee=Decimal("40"), service_fee=Decimal("5"),
-        discount=Decimal("0"), total=Decimal("145"), bill=Decimal("200"), change=Decimal("55"),
-        idempotency_key=uuid4().hex, request_fingerprint="0" * 64,
+        customer=make_user("customer"),
+        shop=shop,
+        status="accepted",
+        items_total=Decimal("100"),
+        delivery_fee=Decimal("40"),
+        service_fee=Decimal("5"),
+        discount=Decimal("0"),
+        total=Decimal("145"),
+        bill=Decimal("200"),
+        change=Decimal("55"),
+        idempotency_key=uuid4().hex,
+        request_fingerprint="0" * 64,
     )
     Order.objects.filter(pk=order.pk).update(created_at=at(10, 0))
 
@@ -91,13 +104,16 @@ def test_closing_with_accepted_orders_is_refused(shop) -> None:
 
 
 def test_the_api_says_until_when_and_refuses_with_409(api, shop, set_settings) -> None:
-    set_settings(checkin_change_until=0)  # already locked today
-    answer(shop, "usual", MONDAY.replace(hour=0, minute=0))
+    set_settings(checkin_change_until=24)
+    api(shop.owner).post("/api/merchant/checkin", {"answer": "usual"}, format="json")
+    set_settings(checkin_change_until=0)  # from now on, today is locked
 
     today = api(shop.owner).get("/api/merchant/checkin").json()
     assert today["change_until"] == "00:00"
     assert today["locked"] is True
 
-    reply = api(shop.owner).post("/api/merchant/checkin", {"answer": "usual"}, format="json")
+    reply = api(shop.owner).post(
+        "/api/merchant/checkin", {"answer": "usual"}, format="json"
+    )
     assert reply.status_code == 409
     assert reply.json()["code"] == "checkin_locked"

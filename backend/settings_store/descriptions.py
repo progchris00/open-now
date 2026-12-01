@@ -13,15 +13,13 @@ DESCRIPTIONS: dict[str, str] = {
         "How many months a new shop uses Openow before the first monthly bill."
     ),
     "bill_grace_days": (
-        "Days after the month ends before an unpaid monthly bill pauses the "
-        "shop."
+        "Days after the month ends before an unpaid monthly bill pauses the shop."
     ),
     "delivery_base_fee": (
         "Delivery fee for 0 km, in pesos; the per-km fee is added to it."
     ),
     "delivery_per_km": (
-        "Delivery fee added for each km from the shop to the customer, in "
-        "pesos."
+        "Delivery fee added for each km from the shop to the customer, in pesos."
     ),
     "senior_pwd_discount_percent": "Senior/PWD discount on eligible items, in percent.",
     "return_fee": (
@@ -33,8 +31,7 @@ DESCRIPTIONS: dict[str, str] = {
         "them before accepting."
     ),
     "limit_regular": (
-        "Same as above for a regular customer (after their first delivered "
-        "order)."
+        "Same as above for a regular customer (after their first delivered order)."
     ),
     "open_orders_new": "How many orders a new customer may have open at once.",
     "open_orders_regular": "How many orders a regular customer may have open at once.",
@@ -54,8 +51,7 @@ DESCRIPTIONS: dict[str, str] = {
         "Minutes a shop has to accept a new order before it is cancelled."
     ),
     "offer_minutes": (
-        "Minutes a rider has to accept an offer before it goes to the next "
-        "rider."
+        "Minutes a rider has to accept an offer before it goes to the next rider."
     ),
     "offer_max_tries": (
         "How many riders an order is offered to before it goes to the admins."
@@ -70,8 +66,7 @@ DESCRIPTIONS: dict[str, str] = {
     ),
     "failed_calls": "Calls the rider must make before marking a delivery failed.",
     "failed_wait_minutes": (
-        "Minutes the rider must wait at the door before marking a delivery "
-        "failed."
+        "Minutes the rider must wait at the door before marking a delivery failed."
     ),
     "approval_target_days": (
         "Days Openow aims to take to approve a new shop (shown to the shop)."
@@ -79,6 +74,10 @@ DESCRIPTIONS: dict[str, str] = {
     "checkin_lead_minutes": (
         "Minutes before opening time when the daily 'Are you open today?' "
         "question appears; until it is answered the shop sees only that question."
+    ),
+    "checkin_change_until": (
+        "Hour of the day (0-24, Manila) until which a shop can change today's "
+        "check-in answer; after it the answer stays."
     ),
     "checkin_reminder_minutes": (
         "Minutes before opening time when a shop that has not checked in gets a"
@@ -92,8 +91,7 @@ DESCRIPTIONS: dict[str, str] = {
     "rider_orientation_url": "The orientation video riders watch before going online.",
     "otp_expiry_minutes": "Minutes a texted sign-in code stays valid.",
     "otp_max_attempts": (
-        "Wrong codes or passwords allowed before sign-in is blocked for a "
-        "while."
+        "Wrong codes or passwords allowed before sign-in is blocked for a while."
     ),
     "otp_block_minutes": "Minutes sign-in stays blocked after too many wrong tries.",
     "otp_resend_seconds": "Seconds before a new sign-in code can be requested.",
@@ -105,7 +103,6 @@ DESCRIPTIONS: dict[str, str] = {
         "Seconds to wait for the SMS provider before trying again."
     ),
     "idempotency_key_days": (
-        "Days the server remembers a rider's offline tap so it is never done "
-        "twice."
+        "Days the server remembers a rider's offline tap so it is never done twice."
     ),
 }

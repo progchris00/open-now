@@ -178,9 +178,13 @@ def test_different_hours_today(api, merchant, shop) -> None:
     assert not is_open(shop, today.replace(hour=13, minute=0))
 
 
-def test_answering_again_replaces_todays_answer(api, merchant, shop) -> None:
+def test_answering_again_replaces_todays_answer(
+    api, merchant, shop, set_settings
+) -> None:
     from catalog.hours import local_now
     from catalog.models import DailyCheckIn
+
+    set_settings(checkin_change_until=24)  # M2: never locked, any hour
 
     api(merchant).post(
         CHECKIN_URL, {"answer": "closed", "reason": "repairs"}, format="json"
