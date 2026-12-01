@@ -36,6 +36,25 @@ or start with `POSTGRES_PORT=55432 docker compose up --build`. Only the port
 on your machine changes (for tools like psql or DBeaver: `localhost:55432`);
 inside the stack the services still reach the database at `db:5432`.
 
+## Demo data: every role, ready to sign in
+
+```bash
+docker compose exec api python manage.py seed_demo
+```
+
+Creates a customer (with an order waiting), an approved food shop with a
+menu, a service business, a shop and a rider waiting for approval, an online
+rider with ₱1,000 and an admin, all in Kalibo, and prints each one's number
+and how to sign in. Phone codes are not texted locally; read them with
+`docker compose logs worker | grep "Your Openow code"`. The admin signs in at
+`/admin/login` with the printed password, then sets up an authenticator app.
+Add `--sessions` to print ready sign-in cookies (`sessionid`) per role.
+Running it again changes nothing; it never runs in production.
+
+To remove what end-to-end and load runs leave behind (test numbers
+`+63999…`; demo numbers `+63998…` are kept):
+`docker compose exec api python manage.py e2e_cleanup`.
+
 ## Run backend checks
 
 Start the database first, then run the checks from the repository root:
