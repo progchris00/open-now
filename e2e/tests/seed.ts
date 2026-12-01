@@ -36,3 +36,18 @@ export function seed(): Seed {
 export async function signIn(context: BrowserContext, baseURL: string, session: string) {
   await context.addCookies([{ name: "sessionid", value: session, url: baseURL }]);
 }
+
+const DEFAULT_CODE_COMMAND = "docker compose exec -T api python manage.py e2e_order_code";
+
+/**
+ * C3: a fresh SMS code for a test customer's order. Runs the guarded
+ * `e2e_order_code` command (test numbers only, never in production), which
+ * texts a new code like Resend code and prints it, so the test types the
+ * same code a customer would read from the SMS.
+ */
+export function orderCode(orderId: number): string {
+  const command = `${process.env.E2E_ORDER_CODE_COMMAND ?? DEFAULT_CODE_COMMAND} ${orderId}`;
+  const output = execSync(command, { cwd: REPOSITORY_ROOT, encoding: "utf8" });
+  return output.trim().split("
+").at(-1) ?? "";
+}
