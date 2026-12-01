@@ -74,7 +74,8 @@ def test_only_the_customer(api, place, buyer, merchant) -> None:
     order, _ = place(customer=buyer)
 
     assert api(make_user("customer")).get(f"/api/orders/{order.pk}").status_code == 404
-    assert api(merchant).get(f"/api/orders/{order.pk}").status_code == 403
+    # X1: a merchant may shop too, but someone else's order stays hidden.
+    assert api(merchant).get(f"/api/orders/{order.pk}").status_code == 404
 
 
 def test_tracking_is_in_the_contract(set_settings) -> None:
