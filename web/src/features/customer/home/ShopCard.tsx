@@ -6,7 +6,7 @@ import Link from "next/link";
 
 import type { ListedShop } from "@/api/catalog";
 import { Badge } from "@/components/ui/badge";
-import { Placeholder } from "@/components/ui/placeholder";
+import { Photo } from "@/components/ui/photo";
 import { cn } from "@/lib/cn";
 import { formatPeso } from "@/lib/money";
 
@@ -22,9 +22,13 @@ export function ShopCard({ shop, categoryName }: ShopCardProps) {
         !shop.is_open && "opacity-60",
       )}
     >
-      <Placeholder
+      <Photo
+        src={shop.photo_url}
+        alt={shop.name}
         label="Shop photo"
-        className="size-16 min-h-0 shrink-0 text-[0] md:h-32 md:w-full md:text-sm"
+        className="size-16 min-h-0 shrink-0 md:h-32 md:w-full"
+        placeholderClassName="text-[0] md:text-sm"
+        sizes="(min-width: 768px) 20rem, 4rem"
       />
       <div className="min-w-0 flex-1">
         <p className="truncate font-bold">{shop.name}</p>

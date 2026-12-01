@@ -14,7 +14,7 @@ import { ApiError } from "@/api/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { Placeholder } from "@/components/ui/placeholder";
+import { Photo } from "@/components/ui/photo";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { CartBar } from "@/features/customer/cart/CartBar";
 import { useCartStore } from "@/features/customer/cart/store";
@@ -73,7 +73,7 @@ export function ShopPage({ shopId }: { shopId: number }) {
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
       <div className="grid gap-6">
         <header className="grid gap-3 md:grid-cols-[14rem_minmax(0,1fr)] md:items-center">
-          <Placeholder label="Shop photo" className="h-32" />
+          <Photo src={data.photo_url} alt={data.name} label="Shop photo" className="h-32" sizes="(min-width: 768px) 14rem, 100vw" />
           <div className="grid gap-1">
             <h1 className="text-2xl font-bold">{data.name}</h1>
             <p className="text-muted">
@@ -113,7 +113,7 @@ export function ShopPage({ shopId }: { shopId: number }) {
                       orderable ? "hover:bg-canvas" : "cursor-not-allowed opacity-60",
                     )}
                   >
-                    <Placeholder label="Photo" className="size-16 min-h-0 shrink-0 text-[0]" />
+                    <Photo src={product.photo_url} alt={product.name} label="Photo" className="size-16 min-h-0 shrink-0" placeholderClassName="text-[0]" sizes="4rem" />
                     <span className="grid min-w-0 flex-1">
                       <span className="truncate font-bold">{product.name}</span>
                       <span className="text-sm text-muted">{formatPeso(product.price)}</span>

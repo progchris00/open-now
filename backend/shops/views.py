@@ -15,6 +15,8 @@ from rest_framework.views import APIView
 from accounts.models import Account
 from accounts.permissions import IsMerchant, account_of
 from catalog.models import Shop
+from catalog.photos import PhotoError, remove_shop_photo, set_shop_photo
+from catalog.serializers import PhotoErrorSerializer, PhotoUploadSerializer
 from catalog.services import merchant_shop
 
 from .serializers import (
@@ -105,4 +107,43 @@ class IdPhotoView(APIView):
             shop = save_id_photo(shop, body.validated_data["photo"])
         except SignUpError as error:
             return refused(error)
+        return Response(MerchantShopSerializer(shop).data)
+
+
+class ShopPhotoView(APIView):
+    """Add, replace or remove the shop's cover photo (M3); public, unlike the
+    ID photo."""
+
+    permission_classes = [IsMerchant]
+    parser_classes = [MultiPartParser]
+
+    @extend_schema(
+        operation_id="uploadShopPhoto",
+        request={"multipart/form-data": PhotoUploadSerializer},
+        responses={
+            200: MerchantShopSerializer,
+            400: OpenApiResponse(response=PhotoErrorSerializer),
+            404: OpenApiResponse(),
+        },
+    )
+    def post(self, request):
+        shop = own_shop_or_404(request.user)
+        body = PhotoUploadSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            shop = set_shop_photo(shop, body.validated_data["photo"], by=request.user)
+        except PhotoError as error:
+            return Response(
+                {"code": error.code, "detail": str(error)},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response(MerchantShopSerializer(shop).data)
+
+    @extend_schema(
+        operation_id="removeShopPhoto",
+        request=None,
+        responses={200: MerchantShopSerializer, 404: OpenApiResponse()},
+    )
+    def delete(self, request):
+        shop = remove_shop_photo(own_shop_or_404(request.user), by=request.user)
         return Response(MerchantShopSerializer(shop).data)

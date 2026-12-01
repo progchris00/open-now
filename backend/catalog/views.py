@@ -9,6 +9,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import status
+from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -16,12 +17,15 @@ from rest_framework.views import APIView
 from accounts.permissions import IsMerchant
 
 from .models import Area, Category, Product, Shop
+from .photos import PhotoError, remove_product_photo, set_product_photo
 from .search import search
 from .serializers import (
     AreaQuerySerializer,
     AreaSerializer,
     AreaShopsSerializer,
     CategorySerializer,
+    PhotoErrorSerializer,
+    PhotoUploadSerializer,
     ProductSerializer,
     SearchQuerySerializer,
     SearchResultsSerializer,
@@ -182,3 +186,49 @@ class SearchView(APIView):
         area = get_object_or_404(Area, pk=data["area"], active=True)
         results = search(area, q=data["q"], category=data["category"])
         return Response(SearchResultsSerializer(results).data)
+
+
+PHOTO_REFUSED = OpenApiResponse(response=PhotoErrorSerializer)
+
+
+def photo_refused(error: PhotoError) -> Response:
+    return Response(
+        {"code": error.code, "detail": str(error)}, status=status.HTTP_400_BAD_REQUEST
+    )
+
+
+class MerchantProductPhotoView(APIView):
+    """Add, replace or remove a product's photo (M3)."""
+
+    permission_classes = [IsMerchant]
+    parser_classes = [MultiPartParser]
+
+    def product(self, request, id: int) -> Product:
+        shop = own_shop_or_404(request.user)
+        return get_object_or_404(shop.products.filter(archived=False), pk=id)
+
+    @extend_schema(
+        operation_id="uploadProductPhoto",
+        request={"multipart/form-data": PhotoUploadSerializer},
+        responses={200: ProductSerializer, 400: PHOTO_REFUSED, 404: NOT_YOURS},
+    )
+    def post(self, request, id: int):
+        product = self.product(request, id)
+        body = PhotoUploadSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            product = set_product_photo(
+                product, body.validated_data["photo"], by=request.user
+            )
+        except PhotoError as error:
+            return photo_refused(error)
+        return Response(ProductSerializer(product).data)
+
+    @extend_schema(
+        operation_id="removeProductPhoto",
+        request=None,
+        responses={200: ProductSerializer, 404: NOT_YOURS},
+    )
+    def delete(self, request, id: int):
+        product = remove_product_photo(self.product(request, id), by=request.user)
+        return Response(ProductSerializer(product).data)

@@ -22,7 +22,7 @@ const ADOBO = {
 };
 const SHOP = {
   id: 7, name: "Lola's Kitchen", category: "food", area: 1, barangay: "Poblacion",
-  street: "Rizal St.", landmark: "", description: "", status: "approved", uses_own_rider: false,
+  street: "Rizal St.", landmark: "", description: "", status: "approved" as const, uses_own_rider: false,
   has_id_photo: true, approval_target_days: 1, photo_url: "",
 };
 
@@ -93,5 +93,18 @@ describe("Shop photo (M3)", () => {
     await user.click(screen.getByRole("button", { name: "Save photo" }));
 
     await vi.waitFor(() => expect(uploaded).toBe(true));
+  });
+});
+
+describe("Photo on customer pages (M3)", () => {
+  it("shows the photo when there is one, else the placeholder", async () => {
+    const { Photo } = await import("@/components/ui/photo");
+    const { render } = await import("@testing-library/react");
+    const { rerender } = render(<Photo src="/media/shop-photos/s.jpg" alt="Lola's Kitchen" label="Shop photo" sizes="4rem" />);
+    expect(screen.getByRole("img", { name: "Lola's Kitchen" }).getAttribute("src")).toBe("/media/shop-photos/s.jpg");
+
+    rerender(<Photo src="" alt="Lola's Kitchen" label="Shop photo" sizes="4rem" />);
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.getByText("Shop photo")).toBeTruthy();
   });
 });

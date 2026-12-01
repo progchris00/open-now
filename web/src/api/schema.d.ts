@@ -925,6 +925,24 @@ export interface paths {
         patch: operations["updateMerchantProduct"];
         trace?: never;
     };
+    "/api/merchant/products/{id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Add, replace or remove a product's photo (M3). */
+        post: operations["uploadProductPhoto"];
+        /** @description Add, replace or remove a product's photo (M3). */
+        delete: operations["removeProductPhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/merchant/shop": {
         parameters: {
             query?: never;
@@ -952,6 +970,30 @@ export interface paths {
         put?: never;
         post: operations["uploadShopIdPhoto"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/shop/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Add, replace or remove the shop's cover photo (M3); public, unlike the
+         *     ID photo.
+         */
+        post: operations["uploadShopPhoto"];
+        /**
+         * @description Add, replace or remove the shop's cover photo (M3); public, unlike the
+         *     ID photo.
+         */
+        delete: operations["removeShopPhoto"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1739,6 +1781,7 @@ export interface components {
             price: string;
             shop_id: number;
             shop_name: string;
+            photo_url: string;
             can_order: boolean;
         };
         /**
@@ -1836,6 +1879,7 @@ export interface components {
             barangay: string;
             landmark: string;
             description: string;
+            photo_url: string;
             is_open: boolean;
             can_order: boolean;
             opens: string | null;
@@ -1904,6 +1948,7 @@ export interface components {
             uses_own_rider?: boolean;
             readonly has_id_photo: boolean;
             readonly approval_target_days: number;
+            readonly photo_url: string;
         };
         /**
          * @description * `code` - code
@@ -2119,6 +2164,15 @@ export interface components {
             /** Format: uri */
             photo: string;
         };
+        PhotoError: {
+            code: string;
+            detail: string;
+        };
+        /** @description A product or shop photo (M3): JPEG, PNG or WebP. */
+        PhotoUpload: {
+            /** Format: uri */
+            photo: string;
+        };
         Pin: {
             /** Format: double */
             lat: number;
@@ -2270,6 +2324,7 @@ export interface components {
             street: string;
             landmark: string;
             description: string;
+            photo_url: string;
             is_open: boolean;
             can_order: boolean;
             opens: string | null;
@@ -4145,6 +4200,74 @@ export interface operations {
             };
         };
     };
+    uploadProductPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PhotoUpload"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoError"];
+                };
+            };
+            /** @description No such product in your shop */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removeProductPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+            /** @description No such product in your shop */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getMerchantShop: {
         parameters: {
             query?: never;
@@ -4231,6 +4354,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ShopError"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    uploadShopPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PhotoUpload"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantShop"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoError"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removeShopPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantShop"];
                 };
             };
             /** @description No response body */
