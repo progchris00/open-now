@@ -9,6 +9,7 @@ dependencies = [
     "drf-spectacular>=0.29,<0.30",
     "gunicorn>=26,<27",
     "psycopg[binary]>=3.3,<3.4",
+    "sentry-sdk[celery,django]>=2.45,<3",
 ]
 
 [dependency-groups]
