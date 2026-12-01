@@ -39,7 +39,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-TEST_PREFIX = "+63999"
+from core.test_numbers import TEST_PREFIX  # noqa: E402
+
 STALE_MINUTES = 10
 SAMPLE_KM = Decimal("2.000")
 

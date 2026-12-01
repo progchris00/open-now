@@ -15,7 +15,13 @@ from django.contrib.postgres.search import TrigramWordSimilarity
 from django.db.models import Q, QuerySet
 
 from .models import Area, Product, Shop
-from .services import ListedShop, listed, orderable_shop, todays_checkins
+from .services import (
+    ListedShop,
+    customer_visible,
+    listed,
+    orderable_shop,
+    todays_checkins,
+)
 
 # word_similarity of "pansit" in "pancit canton" is 0.57; unrelated words
 # stay well under 0.3.
@@ -45,7 +51,9 @@ def search(
     area: Area, q: str = "", category: str = "", now: datetime | None = None
 ) -> dict:
     q = q.strip()
-    shops = Shop.objects.filter(area=area, status=Shop.Status.APPROVED)
+    shops = customer_visible(
+        Shop.objects.filter(area=area, status=Shop.Status.APPROVED)
+    )
     if category:
         shops = shops.filter(category__slug=category)
 

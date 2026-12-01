@@ -34,9 +34,10 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
+from core.test_numbers import DEMO_PREFIX  # noqa: E402,F401
+
 from .e2e_seed import allowed, session_for
 
-DEMO_PREFIX = "+63998"
 ADMIN_PASSWORD = os.getenv("DEMO_ADMIN_PASSWORD", "Openow-demo-2026!")
 
 PEOPLE = {

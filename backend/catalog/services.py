@@ -60,9 +60,21 @@ def listed(shop: Shop, area: Area, now: datetime | None = None) -> ListedShop:
     )
 
 
+def customer_visible(shops):
+    """Shops customers may see in lists and search: not the e2e/load test
+    shops (owned by +63999 numbers) unless E2E_SHOW_TEST_SHOPS is on (F2)."""
+    from django.conf import settings
+
+    from core.test_numbers import TEST_PREFIX
+
+    if getattr(settings, "E2E_SHOW_TEST_SHOPS", False):
+        return shops
+    return shops.exclude(owner__account__mobile__startswith=TEST_PREFIX)
+
+
 def list_area_shops(area: Area, now: datetime | None = None) -> list[ListedShop]:
     shops = (
-        Shop.objects.filter(area=area, status=Shop.Status.APPROVED)
+        customer_visible(Shop.objects.filter(area=area, status=Shop.Status.APPROVED))
         .select_related("category")
         .prefetch_related("hours", todays_checkins(now))
     )
