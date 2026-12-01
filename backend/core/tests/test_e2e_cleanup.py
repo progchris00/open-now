@@ -111,9 +111,11 @@ def test_cleanup_removes_the_test_world(db) -> None:
 
     data = seed()
     test_shop = Shop.objects.get(pk=data["shop_id"])
-    test_customer = Account.objects.filter(
-        mobile__startswith="+63999", role="customer"
-    ).first().user
+    test_customer = (
+        Account.objects.filter(mobile__startswith="+63999", role="customer")
+        .first()
+        .user
+    )
     test_order = order_with_cash(test_shop, test_customer)
     real_order = real_world()
 
@@ -155,3 +157,33 @@ def test_refuses_outside_test_setups(db, monkeypatch) -> None:
     monkeypatch.delenv("E2E_SEED_ALLOWED", raising=False)
     with override_settings(DEBUG=False), pytest.raises(CommandError):
         call_command("e2e_cleanup", stdout=StringIO())
+
+
+def test_audit_history_is_kept(db) -> None:
+    """The audit log is read-only: a test account it mentions is switched
+    off (no sign-in) instead of deleted, and its entries stay."""
+    from django.core.management import call_command
+    from django.test import override_settings
+
+    from accounts.models import Account
+    from audit.log import record
+    from audit.models import AuditLog
+
+    seed()
+    account = Account.objects.filter(
+        mobile__startswith="+63999", role="merchant"
+    ).first()
+    record(who=account.user, what="product.saved", target=account)
+    entries = AuditLog.objects.filter(who=account.user).count()
+
+    with override_settings(DEBUG=True):
+        call_command("e2e_cleanup", stdout=StringIO())
+
+    account.refresh_from_db()
+    account.user.refresh_from_db()
+    assert account.status == Account.Status.DISABLED
+    assert account.user.is_active is False
+    assert not account.user.has_usable_password()
+    assert AuditLog.objects.filter(who=account.user).count() == entries
+    others = Account.objects.filter(mobile__startswith="+63999").exclude(pk=account.pk)
+    assert not others.exists()

@@ -25,6 +25,10 @@ def test_gitattributes_pins_shell_scripts_to_lf() -> None:
 
 def test_shell_scripts_have_no_crlf() -> None:
     assert SCRIPTS, "expected the deploy and load scripts"
-    broken = [str(path.relative_to(REPOSITORY)) for path in SCRIPTS if b"\r\n" in path.read_bytes()]
+    broken = [
+        str(path.relative_to(REPOSITORY))
+        for path in SCRIPTS
+        if b"\r\n" in path.read_bytes()
+    ]
 
     assert broken == []
