@@ -12,9 +12,11 @@ const mocks = vi.hoisted(() => ({
   markerAdded: vi.fn(),
   markerRemove: vi.fn(),
   markerAt: vi.fn(),
+  setWorkerUrl: vi.fn(),
 }));
 
 vi.mock("maplibre-gl", () => ({
+  setWorkerUrl: mocks.setWorkerUrl,
   Map: class {
     constructor(options: unknown) {
       mocks.mapOptions(options);
@@ -83,6 +85,7 @@ test("uses the CARTO vector style and reports readiness", () => {
   const { onReady } = mount();
 
   expect(mocks.mapOptions.mock.calls[0][0].style).toBe(STYLE);
+  expect(mocks.setWorkerUrl.mock.calls[0][0]).toMatch(/\/map\/maplibre-gl-worker\.mjs$/);
   mocks.handlers["once:load"]();
   expect(onReady).toHaveBeenCalled();
 });

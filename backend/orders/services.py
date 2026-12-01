@@ -136,6 +136,16 @@ class Quote:
     lines: tuple[PricedLine, ...]
     totals: Totals
     shop: Shop = field(compare=False)
+    # C1: how far the pin (or the area center) is from the shop.
+    distance_km: Decimal = Decimal("0")
+
+    @property
+    def far(self) -> bool:
+        return self.distance_km > Decimal(str(get_setting("delivery_max_km")))
+
+    @property
+    def shop_location(self) -> dict:
+        return {"lat": self.shop.location.y, "lng": self.shop.location.x}
 
 
 def price_order(
@@ -331,8 +341,9 @@ def quote(
     """Price a cart for display. Raises PlacementError like place_order."""
     priced = _load_lines(lines)
     shop = priced[0].product.shop
-    totals = _price(priced, delivery_km(shop, pin), bill=None, senior_pwd=senior_pwd)
-    return Quote(lines=tuple(priced), totals=totals, shop=shop)
+    distance = delivery_km(shop, pin)
+    totals = _price(priced, distance, bill=None, senior_pwd=senior_pwd)
+    return Quote(lines=tuple(priced), totals=totals, shop=shop, distance_km=distance)
 
 
 def place_order(

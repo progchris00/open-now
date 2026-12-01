@@ -2292,6 +2292,10 @@ export interface components {
             discount_percent: string;
             /** Format: decimal */
             total: string;
+            shop_location: components["schemas"]["Pin"];
+            /** Format: decimal */
+            distance_km: string;
+            far: boolean;
         };
         QuoteRequest: {
             lines: components["schemas"]["Line"][];

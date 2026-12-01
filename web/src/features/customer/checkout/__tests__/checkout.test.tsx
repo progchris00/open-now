@@ -29,6 +29,9 @@ function quote(overrides = {}) {
     service_fee: "5.00",
     discount: "0.00",
     total: "589.00",
+    shop_location: { lat: 11.7, lng: 122.36 },
+    distance_km: "1.00",
+    far: false,
     ...overrides,
   };
 }

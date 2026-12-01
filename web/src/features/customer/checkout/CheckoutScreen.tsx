@@ -15,6 +15,8 @@ import { z } from "zod";
 import { useMe } from "@/api/auth";
 import { errorMessage } from "@/api/client";
 import { usePlaceOrder, useQuote } from "@/api/orders";
+import type { MapConfig } from "@/components/map/config";
+import type { MapDriver, MapPoint } from "@/components/map/MapPin";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input, Textarea } from "@/components/ui/field";
@@ -24,6 +26,7 @@ import { formatBill, formatPeso, fromCentavos, toCentavos } from "@/lib/money";
 
 import { CashBox } from "./CashBox";
 import { apiLines } from "./lines";
+import { PinPicker } from "./PinPicker";
 
 const COMMON_BILLS = [100, 200, 500, 1000];
 
@@ -41,7 +44,13 @@ function billChoices(totalCentavos: number): number[] {
   return COMMON_BILLS.filter((bill) => bill * 100 > totalCentavos);
 }
 
-export function CheckoutScreen() {
+type CheckoutScreenProps = {
+  /** Tests swap the map; the page uses MapLibre with CARTO tiles (C1). */
+  mapDriver?: MapDriver;
+  mapConfig?: MapConfig;
+};
+
+export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {}) {
   const router = useRouter();
   const me = useMe();
   const items = useCartStore((state) => state.items);
@@ -51,9 +60,11 @@ export function CheckoutScreen() {
   const [bill, setBill] = useState<string>("exact");
   const [otherBill, setOtherBill] = useState("");
   const [key] = useState(() => crypto.randomUUID());
+  const [pin, setPin] = useState<MapPoint | null>(null);
+  const apiPin = pin ? { lat: pin.latitude, lng: pin.longitude } : undefined;
   const place = usePlaceOrder();
   const quote = useQuote(
-    items.length ? { lines: apiLines(items), senior_pwd: seniorPwd } : null,
+    items.length ? { lines: apiLines(items), senior_pwd: seniorPwd, pin: apiPin } : null,
   );
   const form = useForm<Details>({ resolver: zodResolver(detailsSchema) });
 
@@ -94,6 +105,7 @@ export function CheckoutScreen() {
           lines: apiLines(items),
           senior_pwd: seniorPwd,
           bill: fromCentavos(billCentavos),
+          ...(apiPin ? { pin: apiPin } : {}),
         },
       },
       {
@@ -138,6 +150,21 @@ export function CheckoutScreen() {
         <Field label="Note for the rider (optional)">
           <Textarea rows={2} {...form.register("note")} />
         </Field>
+        {quote.data?.shop_location && (
+          <PinPicker
+            driver={mapDriver}
+            config={mapConfig}
+            center={{
+              latitude: quote.data.shop_location.lat,
+              longitude: quote.data.shop_location.lng,
+            }}
+            pin={pin}
+            onPinChange={setPin}
+            shopName={shop.name}
+            distanceKm={quote.data.distance_km}
+            far={quote.data.far}
+          />
+        )}
       </Card>
 
       <Card className="grid gap-4 xl:sticky xl:top-24">
