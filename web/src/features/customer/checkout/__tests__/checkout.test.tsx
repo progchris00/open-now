@@ -155,6 +155,7 @@ describe("CheckoutScreen (C3a, C4a)", () => {
     await user.click(screen.getByRole("radio", { name: "₱1,000" }));
     expect(screen.getByText("Your change: ₱411.00")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: /Place order/ }));
+    await user.click(await screen.findByRole("button", { name: "Confirm and place" }));
 
     await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/orders/42"));
     expect(placed[0].body).toMatchObject({
@@ -204,6 +205,7 @@ describe("CheckoutScreen (C3a, C4a)", () => {
 
     await fillDetails(user);
     await user.click(screen.getByRole("button", { name: /Place order/ }));
+    await user.click(await screen.findByRole("button", { name: "Confirm and place" }));
 
     expect(await screen.findByText("You can have up to 1 open order at a time.")).toBeTruthy();
     expect(useCartStore.getState().items).toHaveLength(2);
@@ -243,8 +245,79 @@ describe("Pin on the map (C1)", () => {
       expect(quoted.at(-1)).toMatchObject({ pin: { lat: 11.71, lng: 122.37 } }),
     );
     await user.click(screen.getByRole("button", { name: /Place order/ }));
+    await user.click(await screen.findByRole("button", { name: "Confirm and place" }));
 
     await vi.waitFor(() => expect(placed).toHaveLength(1));
     expect(placed[0].body).toMatchObject({ pin: { lat: 11.71, lng: 122.37 } });
+  });
+});
+
+
+describe("Confirm your order (C2)", () => {
+  it("shows everything to confirm before placing", async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<CheckoutScreen />);
+
+    await fillDetails(user);
+    await user.type(screen.getByLabelText("Note for the rider (optional)"), "Call on arrival");
+    await user.click(screen.getByRole("radio", { name: "₱1,000" }));
+    await user.click(screen.getByRole("button", { name: /Place order/ }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Confirm your order" });
+    for (const text of [
+      "Juan dela Cruz",
+      "+639171234567",
+      "12 Rizal St., Poblacion",
+      "Blue gate",
+      "Call on arrival",
+      "1 × Chicken adobo (Extra rice)",
+      "3 × Garlic rice",
+      "₱589.00",
+      "₱1,000.00",
+      "₱411.00",
+      "No pin: the rider uses the address and landmark.",
+    ]) {
+      expect(within(dialog).getAllByText(text).length).toBeGreaterThan(0);
+    }
+    expect(placed).toEqual([]);
+  });
+
+  it("Edit goes back to the form without placing", async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<CheckoutScreen />);
+
+    await fillDetails(user);
+    await user.click(screen.getByRole("button", { name: /Place order/ }));
+    await user.click(await screen.findByRole("button", { name: "Edit" }));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect((screen.getByLabelText("Landmark") as HTMLInputElement).value).toBe("Blue gate");
+    expect(placed).toEqual([]);
+  });
+
+  it("confirm places the order once, with one Idempotency-Key", async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<CheckoutScreen />);
+
+    await fillDetails(user);
+    await user.click(screen.getByRole("button", { name: /Place order/ }));
+    const confirm = await screen.findByRole("button", { name: "Confirm and place" });
+    await user.dblClick(confirm);
+
+    await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/orders/42"));
+    expect(placed).toHaveLength(1);
+  });
+
+  it("says when the Senior/PWD discount is claimed", async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<CheckoutScreen />);
+
+    await fillDetails(user);
+    await user.click(screen.getByRole("checkbox", { name: /Senior or PWD/ }));
+    await screen.findByText("−₱50.00");
+    await user.click(screen.getByRole("button", { name: /Place order/ }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Confirm your order" });
+    expect(within(dialog).getByText(/Senior\/PWD discount claimed: show your ID/)).toBeTruthy();
   });
 });

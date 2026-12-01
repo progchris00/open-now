@@ -21,6 +21,8 @@ test("a rider orders food and goes back to rider mode", async ({ browser, baseUR
   await page.getByLabel("Street and house number").fill("1 Rizal St.");
   await page.getByLabel("Landmark").fill("Gate");
   await page.getByRole("button", { name: /Place order/ }).click();
+  // C2: everything is confirmed in a dialog before the order is placed.
+  await page.getByRole("button", { name: "Confirm and place" }).click();
   await expect(page).toHaveURL(/\/orders\/\d+$/);
 
   await page.getByRole("link", { name: "Back to rider mode" }).click();
