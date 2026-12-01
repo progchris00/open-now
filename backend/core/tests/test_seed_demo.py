@@ -89,7 +89,15 @@ def test_every_role_is_ready_to_use(db) -> None:
     admin = demo_accounts().get(role="admin").user
     assert admin.has_usable_password()
 
-    for text in ("Customer", "Merchant", "Rider", "Admin", "/sign-in", "/admin/login", "+63998"):
+    for text in (
+        "Customer",
+        "Merchant",
+        "Rider",
+        "Admin",
+        "/sign-in",
+        "/admin/login",
+        "+63998",
+    ):
         assert text in output
 
 
@@ -98,11 +106,21 @@ def test_running_again_changes_nothing(db) -> None:
     from orders.models import Order
 
     run()
-    before = (demo_accounts().count(), Shop.objects.count(), Product.objects.count(), Order.objects.count())
+    before = (
+        demo_accounts().count(),
+        Shop.objects.count(),
+        Product.objects.count(),
+        Order.objects.count(),
+    )
 
     run()
 
-    after = (demo_accounts().count(), Shop.objects.count(), Product.objects.count(), Order.objects.count())
+    after = (
+        demo_accounts().count(),
+        Shop.objects.count(),
+        Product.objects.count(),
+        Order.objects.count(),
+    )
     assert after == before
 
 
