@@ -1,5 +1,4 @@
-import { AdminGate } from "@/features/admin/AdminGate";
-import { OrdersScreen } from "@/features/admin/OrdersScreen";
+import { OrdersPage } from "@/features/admin/OrdersPage";
 
 export const metadata = { title: "Orders" };
 
@@ -10,5 +9,5 @@ export default async function Page({
 }) {
   const { id } = await searchParams;
   const initialId = id && /^\d+$/.test(id) ? Number(id) : null;
-  return <AdminGate>{() => <OrdersScreen initialId={initialId} />}</AdminGate>;
+  return <OrdersPage initialId={initialId} />;
 }
