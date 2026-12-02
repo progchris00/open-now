@@ -40,8 +40,7 @@ def send_sms(
     )
     retry_number = self.request.retries
     if not created and (
-        retry_number == 0
-        or log.status in {SmsLog.Status.SENT, SmsLog.Status.FAILED}
+        retry_number == 0 or log.status in {SmsLog.Status.SENT, SmsLog.Status.FAILED}
     ):
         return log.status
 
@@ -50,7 +49,8 @@ def send_sms(
         result = send_message(
             to=log.to,
             message=message,
-            priority=log.template == LOGIN_CODE_TEMPLATE,
+            # Codes go first: sign-in and order codes (C3) expire quickly.
+            priority=log.template in (LOGIN_CODE_TEMPLATE, "order_code"),
         )
     except SemaphoreError as exc:
         log.last_error = str(exc)

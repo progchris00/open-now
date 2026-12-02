@@ -50,9 +50,10 @@ DESCRIPTIONS: dict[str, str] = {
         "A customer's order is unusual (must be confirmed) when it is at least "
         "their this-many-th order within one hour."
     ),
-    "unusual_confirm_minutes": (
-        "Minutes the customer has to confirm an unusual order; after that it is"
-        " cancelled for free."
+    "order_code_minutes": (
+        "Minutes the customer has to type the SMS code that confirms an order;"
+        " the shop sees the order only after that, and an order not confirmed"
+        " in time is cancelled for free."
     ),
     "accept_minutes": (
         "Minutes a shop has to accept a new order before it is cancelled."

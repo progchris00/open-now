@@ -456,26 +456,6 @@ def is_unusual(customer, priced: Sequence[PricedLine]) -> bool:
     return earlier.count() + 1 >= int(get_setting("unusual_orders_per_hour"))
 
 
-def confirm_by(order: Order):
-    """When an unusual order is cancelled if the customer hasn't confirmed."""
-    if not order.unusual:
-        return None
-    return order.created_at + timedelta(
-        minutes=int(get_setting("unusual_confirm_minutes"))
-    )
-
-
-@transaction.atomic
-def confirm_order(order_id: int, customer) -> Order:
-    """The customer confirms an unusual order. Repeats change nothing."""
-    order = Order.objects.select_for_update().get(pk=order_id, customer=customer)
-    if order.unusual and order.confirmed_at is None:
-        order.confirmed_at = timezone.now()
-        order.save(update_fields=["confirmed_at"])
-        record(who=customer, what="order.confirmed", target=order)
-    return order
-
-
 def _check_limits(customer, total: Decimal) -> bool:
     """Apply the order limits; returns whether the shop must call first."""
     orders = Order.objects.filter(customer=customer)
@@ -564,27 +544,33 @@ def _create(
             "unusual": unusual,
         },
     )
+    # C3: the customer confirms with the texted code before the shop sees it.
+    from .codes import send_code
+
+    send_code(order)
     # robust: the order is already committed, so a broker outage is logged
     # instead of turning a placed order into a 500 for the customer.
-    transaction.on_commit(lambda: _start_accept_timer(order.pk), robust=True)
+    transaction.on_commit(lambda: _start_code_timer(order.pk), robust=True)
     return order
 
 
-def _start_accept_timer(order_id: int) -> None:
-    """After placing: start the accept timer and text the shop (S3-17.1)."""
+def _start_code_timer(order_id: int) -> None:
+    """After placing: cancel the order if it is not confirmed in time (C3)."""
+    from .codes import code_minutes
+    from .tasks import order_code_expired
+
+    order_code_expired.apply_async(args=[order_id], countdown=code_minutes() * 60 + 5)
+
+
+def start_accept_timer(order_id: int) -> None:
+    """After the customer confirms (C3): start the accept timer and text the
+    shop (S3-17.1)."""
     from .tasks import accept_timer_expired, new_order_alert
 
     accept_timer_expired.apply_async(
         args=[order_id], countdown=int(get_setting("accept_minutes")) * 60
     )
     new_order_alert.delay(order_id)
-    if Order.objects.filter(pk=order_id, unusual=True).exists():
-        from .tasks import unusual_confirm_expired
-
-        unusual_confirm_expired.apply_async(
-            args=[order_id],
-            countdown=int(get_setting("unusual_confirm_minutes")) * 60,
-        )
     from shops.services import schedule_first_order_check
 
     schedule_first_order_check(order_id)

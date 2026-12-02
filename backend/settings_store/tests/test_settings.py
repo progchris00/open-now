@@ -85,7 +85,7 @@ def test_seeded_defaults_match_example_values(admin_client) -> None:
         "delivery_max_km",
         "first_order_autopause_minutes",
         "accept_minutes",
-        "unusual_confirm_minutes",
+        "order_code_minutes",
         "offer_minutes",
         "offer_max_tries",
         "no_rider_cancel_minutes",

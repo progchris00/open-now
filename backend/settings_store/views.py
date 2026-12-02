@@ -48,7 +48,7 @@ RULES = {
     "delivery_max_km": {"type": (int, float), "min": 0},
     "first_order_autopause_minutes": {"type": int, "min": 0},
     "accept_minutes": {"type": int, "min": 0},
-    "unusual_confirm_minutes": {"type": int, "min": 0},
+    "order_code_minutes": {"type": int, "min": 1, "max": 60},
     "unusual_item_quantity": {"type": int, "min": 2},
     "unusual_orders_per_hour": {"type": int, "min": 2},
     "idempotency_key_days": {"type": int, "min": 1},

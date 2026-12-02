@@ -8,6 +8,7 @@ from .customer_views import (
     OrderDetailView,
     OrderListView,
     QuoteView,
+    ResendOrderCodeView,
 )
 from .merchant_views import (
     MerchantOrderDetailView,
@@ -23,6 +24,11 @@ urlpatterns = [
     path("orders/<int:id>", OrderDetailView.as_view(), name="order"),
     path("orders/<int:id>/cancel", CancelOrderView.as_view(), name="order-cancel"),
     path("orders/<int:id>/confirm", ConfirmOrderView.as_view(), name="order-confirm"),
+    path(
+        "orders/<int:id>/resend-code",
+        ResendOrderCodeView.as_view(),
+        name="order-resend-code",
+    ),
     path(
         "orders/<int:id>/changes/<int:cid>/approve",
         ApproveChangeView.as_view(),

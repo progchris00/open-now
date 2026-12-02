@@ -8,6 +8,7 @@
  */
 import { useState } from "react";
 
+import { useMe } from "@/api/auth";
 import { ApiError, errorMessage } from "@/api/client";
 import { useCancelOrder, useMyOrder } from "@/api/orders";
 import { ReportProblem } from "@/features/support/ReportProblem";
@@ -17,11 +18,11 @@ import { Field, Input } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { CashBox } from "@/features/customer/checkout/CashBox";
-import { QuickCheck } from "@/features/customer/checkout/QuickCheck";
 import { cn } from "@/lib/cn";
 import { formatPeso } from "@/lib/money";
 
 import { ChangeBanner } from "./ChangeBanner";
+import { OrderCode } from "./OrderCode";
 import { DeliveredRecord, PayAtDoor } from "./PayAtDoor";
 import { isStopped, STEPS, statusLabel } from "./status";
 
@@ -64,6 +65,7 @@ function CancelOrder({ orderId }: { orderId: number }) {
 
 export function OrderStatus({ orderId }: { orderId: number }) {
   const order = useMyOrder(orderId);
+  const me = useMe();
   const cancel = useCancelOrder(orderId);
 
   if (order.isPending) return <LoadingState label="Loading your order…" />;
@@ -83,7 +85,8 @@ export function OrderStatus({ orderId }: { orderId: number }) {
   const reached = STEPS.findIndex(([key]) => key === status);
   const stopped = isStopped(status);
   const reason = [...data.history].reverse().find((row) => row.reason)?.reason;
-  const awaitingConfirm = Boolean(data.unusual && !data.confirmed_at && status === "new");
+  // C3: every order waits for the texted code before the shop sees it.
+  const awaitingConfirm = !data.confirmed_at && status === "new";
 
   if (status === "delivered") return <DeliveredRecord order={data} />;
 
@@ -127,10 +130,12 @@ export function OrderStatus({ orderId }: { orderId: number }) {
           {awaitingConfirm && (
             <>
               <p className="rounded-control bg-warning-soft p-3 text-warning">
-                Waiting for you to confirm this order. The shop can accept it once you do.
+                Waiting for you to confirm this order with the texted code. The shop sees it
+                once you do.
               </p>
-              <QuickCheck
+              <OrderCode
                 order={data}
+                mobile={me.data?.mobile}
                 onCancel={() => cancel.mutate("Not my order (quick check).")}
               />
             </>

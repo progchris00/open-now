@@ -174,6 +174,7 @@ class OrderSerializer(serializers.ModelSerializer):
     shop = OrderShopSerializer()
     can_cancel = serializers.SerializerMethodField()
     confirm_by = serializers.SerializerMethodField()
+    resend_after = serializers.SerializerMethodField()
     rider = serializers.SerializerMethodField()
     changes = OrderChangeSerializer(many=True)
     items = OrderItemSerializer(many=True)
@@ -199,6 +200,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "unusual",
             "confirmed_at",
             "confirm_by",
+            "resend_after",
             "customer_name",
             "barangay",
             "street",
@@ -218,9 +220,14 @@ class OrderSerializer(serializers.ModelSerializer):
         return {"mobile": order.rider.user.account.mobile}
 
     def get_confirm_by(self, order) -> datetime | None:
-        from .services import confirm_by
+        from .codes import confirm_by
 
-        return None if order.confirmed_at else confirm_by(order)
+        return confirm_by(order)
+
+    def get_resend_after(self, order) -> datetime | None:
+        from .codes import resend_after
+
+        return resend_after(order)
 
     def get_can_cancel(self, order) -> bool:
         from .cancel import can_customer_cancel
@@ -246,3 +253,17 @@ class ProposeChangeSerializer(serializers.Serializer):
 
 class DeclineChangeSerializer(serializers.Serializer):
     cancel = serializers.BooleanField(required=False, default=False)
+
+
+class OrderCodeSerializer(serializers.Serializer):
+    code = serializers.RegexField(r"^\s*\d{6}\s*$", max_length=12)
+
+
+class OrderCodeErrorSerializer(serializers.Serializer):
+    code = serializers.CharField()
+    detail = serializers.CharField()
+    tries_left = serializers.IntegerField(required=False)
+
+
+class ResendCodeSerializer(serializers.Serializer):
+    resend_after = serializers.DateTimeField(allow_null=True)

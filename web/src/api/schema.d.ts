@@ -1142,8 +1142,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description S3-02.1: the customer confirms an unusual order. */
+        /** @description C3: the customer confirms the order with the texted code. */
         post: operations["confirmMyOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{id}/resend-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description C3: text a new code (at most every otp_resend_seconds). */
+        post: operations["resendMyOrderCode"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2059,6 +2076,8 @@ export interface components {
             confirmed_at?: string | null;
             /** Format: date-time */
             readonly confirm_by: string | null;
+            /** Format: date-time */
+            readonly resend_after: string | null;
             customer_name?: string;
             barangay?: string;
             street?: string;
@@ -2090,6 +2109,14 @@ export interface components {
             status: string;
             /** Format: date-time */
             created_at: string;
+        };
+        OrderCode: {
+            code: string;
+        };
+        OrderCodeError: {
+            code: string;
+            detail: string;
+            tries_left?: number;
         };
         OrderItem: {
             readonly id: number;
@@ -2390,6 +2417,10 @@ export interface components {
             preparation: components["schemas"]["Average"];
             delivery: components["schemas"]["Delivery"];
             cash: components["schemas"]["CashReport"];
+        };
+        ResendCode: {
+            /** Format: date-time */
+            resend_after: string | null;
         };
         Resolve: {
             resolution: string;
@@ -4911,7 +4942,13 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderCode"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderCode"];
+                "multipart/form-data": components["schemas"]["OrderCode"];
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -4921,12 +4958,88 @@ export interface operations {
                     "application/json": components["schemas"]["Order"];
                 };
             };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderCodeError"];
+                };
+            };
             /** @description No response body */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderCodeError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderCodeError"];
+                };
+            };
+        };
+    };
+    resendMyOrderCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResendCode"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderCodeError"];
+                };
+            };
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderCodeError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderCodeError"];
+                };
             };
         };
     };
