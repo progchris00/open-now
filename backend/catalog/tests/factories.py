@@ -19,7 +19,10 @@ def make_user(role: str = "customer"):
     from accounts.models import Account
 
     user = get_user_model().objects.create_user(username=f"t-{role}-{uuid4().hex}")
-    Account.objects.create(user=user, role=role, mobile="+639" + str(uuid4().int)[:9])
+    # "+6391...": never the +63999 test-number range, whose shops customers
+    # don't see (F2); a random "+639..." hit it about once in 100 runs.
+    mobile = "+6391" + str(uuid4().int)[:8]
+    Account.objects.create(user=user, role=role, mobile=mobile)
     return user
 
 

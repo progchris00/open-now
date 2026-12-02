@@ -39,7 +39,10 @@ def seed_example_settings(apps, schema_editor):
     Setting = apps.get_model("settings_store", "Setting")
     database = schema_editor.connection.alias
     Setting.objects.using(database).bulk_create(
-        [Setting(key=key, value=value) for key, value in EXAMPLE_SETTINGS.items()]
+        [
+            Setting(key=key, value=value)
+            for key, value in EXAMPLE_SETTINGS.items()
+        ]
     )
 
 
