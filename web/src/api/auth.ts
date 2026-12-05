@@ -77,3 +77,14 @@ export function useAdminVerify() {
     onSuccess: (account) => client.setQueryData(["me"], account),
   });
 }
+
+
+/** A2: a one-time recovery code in place of the authenticator code. */
+export function useAdminRecovery() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) =>
+      unwrap(api.POST("/api/admin/mfa/recovery", { body: { code } })),
+    onSuccess: (account) => client.setQueryData(["me"], account),
+  });
+}

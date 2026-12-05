@@ -243,3 +243,37 @@ export function useReport(query: { start: string; end: string; area?: number }) 
     queryFn: () => unwrap(api.GET("/api/admin/reports", { params: { query } })),
   });
 }
+
+
+/** A2: recovery codes left, the authenticator and recent sign-ins. */
+export function useAdminSecurity() {
+  return useQuery({
+    queryKey: ["admin-security"],
+    queryFn: () => unwrap(api.GET("/api/admin/security")),
+  });
+}
+
+export function useRegenerateCodes() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) =>
+      unwrap(api.POST("/api/admin/security/recovery-codes", { body: { code } })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-security"] }),
+  });
+}
+
+export function useStartNewAuthenticator() {
+  return useMutation({
+    mutationFn: (code: string) =>
+      unwrap(api.POST("/api/admin/security/authenticator", { body: { code } })),
+  });
+}
+
+export function useConfirmNewAuthenticator() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) =>
+      unwrap(api.POST("/api/admin/security/authenticator/confirm", { body: { code } })),
+    onSuccess: (summary) => client.setQueryData(["admin-security"], summary),
+  });
+}

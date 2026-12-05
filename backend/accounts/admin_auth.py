@@ -130,7 +130,16 @@ def verify_code(request, code: str) -> Account:
     request.session[VERIFIED] = authenticator.user.pk
     if enrolled:
         record(who=authenticator.user, what="admin.mfa_enrolled", target=account)
-    record(who=authenticator.user, what="admin.signed_in", target=account)
+        # A2: ten one-time recovery codes, shown once with this answer.
+        from .admin_recovery import new_codes
+
+        account.new_recovery_codes = new_codes(authenticator.user)
+    record(
+        who=authenticator.user,
+        what="admin.signed_in",
+        target=account,
+        after={"how": "authenticator"},
+    )
     return account
 
 

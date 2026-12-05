@@ -21,7 +21,9 @@ from .test_admin_mfa import APIClient, admin, browser, code_for, login  # noqa: 
 
 def enrol(browser, admin):  # noqa: F811
     secret = login(browser, admin).json()["secret"]
-    reply = browser.post("/api/admin/mfa/verify", {"code": code_for(secret)}, format="json")
+    reply = browser.post(
+        "/api/admin/mfa/verify", {"code": code_for(secret)}, format="json"
+    )
     assert reply.status_code == 200, reply.content
     return secret, reply.json()
 
@@ -56,13 +58,18 @@ def test_a_recovery_code_signs_in_once(browser, admin) -> None:  # noqa: F811
 
     again = APIClient()
     login(again, admin)
-    assert again.post("/api/admin/mfa/recovery", {"code": code}, format="json").status_code == 400
+    assert (
+        again.post("/api/admin/mfa/recovery", {"code": code}, format="json").status_code
+        == 400
+    )
 
 
 @override_settings(ADMIN_MFA_REQUIRED=True)
 def test_recovery_needs_the_password_step(admin) -> None:  # noqa: F811
     stranger = APIClient()
-    reply = stranger.post("/api/admin/mfa/recovery", {"code": "abcd-efgh"}, format="json")
+    reply = stranger.post(
+        "/api/admin/mfa/recovery", {"code": "abcd-efgh"}, format="json"
+    )
 
     assert reply.status_code == 400
 
@@ -86,7 +93,10 @@ def test_regenerating_invalidates_the_old_codes(browser, admin) -> None:  # noqa
 
     other = APIClient()
     login(other, admin)
-    assert other.post("/api/admin/mfa/recovery", {"code": old}, format="json").status_code == 400
+    assert (
+        other.post("/api/admin/mfa/recovery", {"code": old}, format="json").status_code
+        == 400
+    )
 
 
 @override_settings(ADMIN_MFA_REQUIRED=True)
