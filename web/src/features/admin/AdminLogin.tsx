@@ -10,6 +10,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { AuthenticatorQr } from "./AuthenticatorQr";
+
 import { type AdminLoginStep, useAdminLogin, useAdminVerify } from "@/api/auth";
 import { errorMessage } from "@/api/client";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -71,6 +73,12 @@ function CodeStep({ step }: { step: AdminLoginStep }) {
             Add Openow to an authenticator app (Google Authenticator, Microsoft
             Authenticator, Aegis…) with this key, then type the code it shows.
           </p>
+          {step.otpauth_url && (
+            <div className="grid justify-items-start gap-1">
+              <AuthenticatorQr url={step.otpauth_url} />
+              <p className="text-sm text-muted">Scan this with the app, or type the key below.</p>
+            </div>
+          )}
           <p className="font-mono text-lg tracking-wider break-all">{step.secret}</p>
           {step.otpauth_url && (
             <a href={step.otpauth_url} className={buttonVariants({ variant: "secondary" })}>
