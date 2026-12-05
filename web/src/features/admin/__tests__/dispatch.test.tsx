@@ -24,6 +24,7 @@ function rider(id: number, status: string, area = 1) {
     has_selfie: true,
     orientation_done: true,
     orientation_url: "",
+    name: `Rider ${id}`,
     mobile: `+63917000000${id}`,
     created_at: "2026-11-30T08:00:00+08:00",
   };
@@ -68,9 +69,11 @@ describe("DispatchScreen (A3)", () => {
     const card = (await screen.findByText("Order #42")).closest("article")!;
     expect(within(card).getByText("No rider accepted")).toBeTruthy();
     const select = within(card).getByLabelText("Rider");
+    // R0: the admin picks riders by name.
+    expect(within(select).getByRole("option", { name: /Rider 2/ })).toBeTruthy();
     expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual([
       "Choose…",
-      "+639170000002 (₱1,000.00)",
+      "Rider 2 · +639170000002 (₱1,000.00)",
     ]);
     await user.selectOptions(select, "2");
     await user.click(within(card).getByRole("button", { name: "Assign" }));

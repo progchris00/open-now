@@ -58,7 +58,8 @@ def test_rider_shown_once_assigned(api, place, buyer, rider) -> None:
     order, _ = place(customer=buyer)
     Order.objects.filter(pk=order.pk).update(status="ready", rider=rider)
     assert api(buyer).get(f"/api/orders/{order.pk}").json()["rider"] == {
-        "mobile": rider.user.account.mobile
+        "name": rider.name,  # R0
+        "mobile": rider.user.account.mobile,
     }
 
     Order.objects.filter(pk=order.pk).update(status="with_rider")

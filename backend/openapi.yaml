@@ -2834,6 +2834,9 @@ components:
         id:
           type: integer
           readOnly: true
+        name:
+          type: string
+          maxLength: 120
         area:
           type: integer
         area_name:
@@ -4483,10 +4486,13 @@ components:
     OrderRider:
       type: object
       properties:
+        name:
+          type: string
         mobile:
           type: string
       required:
       - mobile
+      - name
     OrderRow:
       type: object
       properties:
@@ -5236,6 +5242,9 @@ components:
         id:
           type: integer
           readOnly: true
+        name:
+          type: string
+          maxLength: 120
         area:
           type: integer
         area_name:
@@ -5509,8 +5518,13 @@ components:
       properties:
         area:
           type: integer
+        name:
+          type: string
+          maxLength: 120
+          minLength: 2
       required:
       - area
+      - name
     Status9e6Enum:
       enum:
       - approved

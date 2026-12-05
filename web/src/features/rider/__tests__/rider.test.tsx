@@ -87,10 +87,15 @@ describe("RiderGate (R1)", () => {
 
     await screen.findByRole("option", { name: "Kalibo" });
     await user.selectOptions(screen.getByLabelText("Town you will deliver in"), "1");
+    // R0: customers see the rider's name, so sign-up asks for it.
+    await user.type(screen.getByLabelText("Your full name"), "Pedro Penduko");
     await user.click(screen.getByRole("button", { name: "Sign up as a rider" }));
 
     await vi.waitFor(() =>
-      expect(posts).toContainEqual({ url: "/api/rider/signup", body: { area: 1 } }),
+      expect(posts).toContainEqual({
+        url: "/api/rider/signup",
+        body: { area: 1, name: "Pedro Penduko" },
+      }),
     );
   });
 

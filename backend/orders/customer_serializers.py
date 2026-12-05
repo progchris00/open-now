@@ -161,6 +161,7 @@ class OrderChangeSerializer(serializers.Serializer):
 
 
 class OrderRiderSerializer(serializers.Serializer):
+    name = serializers.CharField(allow_blank=True)
     mobile = serializers.CharField()
 
 
@@ -217,7 +218,7 @@ class OrderSerializer(serializers.ModelSerializer):
     def get_rider(self, order) -> dict | None:
         if order.rider_id is None or order.status not in RIDER_VISIBLE:
             return None
-        return {"mobile": order.rider.user.account.mobile}
+        return {"name": order.rider.name, "mobile": order.rider.user.account.mobile}
 
     def get_confirm_by(self, order) -> datetime | None:
         from .codes import confirm_by

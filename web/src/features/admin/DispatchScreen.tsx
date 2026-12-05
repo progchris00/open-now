@@ -51,6 +51,7 @@ function OrderRow({ order, riders }: { order: DispatchRow; riders: AdminRider[] 
             <option value="">Choose…</option>
             {options.map((r) => (
               <option key={r.id} value={String(r.id)}>
+                {r.name ? `${r.name} · ` : ""}
                 {r.mobile} ({formatPeso(r.cash_on_hand ?? "0")})
               </option>
             ))}

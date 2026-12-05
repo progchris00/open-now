@@ -40,8 +40,8 @@ function useRiderMutation<T>(call: (input: T) => Promise<unknown>) {
 }
 
 export function useRiderSignUp() {
-  return useRiderMutation((area: number) =>
-    unwrap(api.POST("/api/rider/signup", { body: { area } })),
+  return useRiderMutation(({ area, name }: { area: number; name: string }) =>
+    unwrap(api.POST("/api/rider/signup", { body: { area, name } })),
   );
 }
 

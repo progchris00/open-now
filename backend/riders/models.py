@@ -29,6 +29,8 @@ class Rider(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="rider"
     )
     area = models.ForeignKey(Area, on_delete=models.PROTECT, related_name="riders")
+    # R0: the name customers and admins see.
+    name = models.CharField(max_length=120, blank=True, default="")
     license_photo = models.FileField(
         storage=private_storage, upload_to="rider-ids/%Y/%m/", blank=True
     )

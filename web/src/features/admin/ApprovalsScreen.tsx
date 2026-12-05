@@ -149,11 +149,10 @@ function RiderCard({ rider }: { rider: AdminRider }) {
         ),
       )}
       <div className="grid gap-1">
-        <h3 className="font-bold">
-          <a className="underline" href={`tel:${rider.mobile}`}>
-            {rider.mobile}
-          </a>
-        </h3>
+        <h3 className="font-bold">{rider.name || "No name yet"}</h3>
+        <a className="text-sm underline" href={`tel:${rider.mobile}`}>
+          {rider.mobile}
+        </a>
         <p className="text-sm text-muted">
           {rider.area_name} · orientation {rider.orientation_done ? "done" : "not done"}
         </p>

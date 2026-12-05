@@ -46,7 +46,9 @@ def sent_sms(monkeypatch):
 
 
 def sign_up(api, user, area):
-    return api(user).post(SIGNUP_URL, {"area": area.pk}, format="json")
+    return api(user).post(
+        SIGNUP_URL, {"area": area.pk, "name": "Pedro Penduko"}, format="json"
+    )
 
 
 @pytest.fixture

@@ -34,13 +34,15 @@ function serve(body: ReturnType<typeof order>) {
 
 describe("PayAtDoor (S3-06.1)", () => {
   it("shows_amount_and_change", async () => {
-    serve(order("with_rider", { rider: { mobile: "+639171234567" } }));
+    serve(order("with_rider", { rider: { name: "Pedro Penduko", mobile: "+639171234567" } }));
     renderWithQuery(<OrderStatus orderId={42} />);
 
     const card = await screen.findByRole("region", { name: "Pay at the door" });
     expect(within(card).getByText("₱599.00").className).toContain("text-5xl");
     expect(card.textContent).toContain("You pay with ₱1,000.00");
     expect(card.textContent).toContain("Your change: ₱401.00");
+    // R0: the customer sees who is coming.
+    expect(within(card).getByText(/Pedro Penduko is bringing your order/)).toBeTruthy();
     expect(within(card).getByRole("link", { name: "Call your rider" }).getAttribute("href")).toBe(
       "tel:+639171234567",
     );
