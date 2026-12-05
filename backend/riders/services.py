@@ -16,7 +16,6 @@ from accounts.models import Account
 from audit.log import record
 from catalog.models import Area
 from settings_store.cache import get_setting
-from shops.services import image_extension
 
 from .models import Rider
 
@@ -69,13 +68,15 @@ def sign_up(account: Account, area: Area, name: str = "") -> Rider:
 
 
 def save_photo(rider: Rider, kind: str, photo: UploadedFile) -> Rider:
-    limit = int(get_setting("id_photo_max_mb")) * 1024 * 1024
-    if photo.size > limit:
-        raise RiderError("photo_too_large", "The photo is too large.")
-    extension = image_extension(photo.read(12))
-    photo.seek(0)
-    if extension is None:
-        raise RiderError("invalid_photo", "Upload a photo (JPEG, PNG or WebP).")
+    from core.images import ImageError, compress
+
+    profile = "selfie" if kind == "selfie" else "document"
+    try:
+        photo, extension = compress(
+            photo, profile, max_mb=float(get_setting("id_photo_max_mb"))
+        )
+    except ImageError as error:
+        raise RiderError(error.code, str(error)) from error
 
     field = getattr(rider, PHOTO_FIELDS[kind])
     old = field.name if field else None

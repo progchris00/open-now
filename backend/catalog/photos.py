@@ -9,57 +9,26 @@ to public media; ID photos stay in private storage (shops.services).
 
 from __future__ import annotations
 
-import io
-
 from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import UploadedFile
-from PIL import Image, ImageOps, UnidentifiedImageError
 
 from audit.log import record
+from core.images import ImageError as PhotoError  # noqa: F401  (re-exported)
+from core.images import compress
 from settings_store.cache import get_setting
 
 from .models import Product, Shop
 
 MAX_SIDE = 1200
-FORMATS = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}
-# Pillow refuses images above this many pixels (decompression bombs).
-Image.MAX_IMAGE_PIXELS = 40_000_000
-
-
-class PhotoError(Exception):
-    """code: photo_too_large | invalid_photo"""
-
-    def __init__(self, code: str, message: str) -> None:
-        super().__init__(message)
-        self.code = code
 
 
 def prepared(
-    upload: UploadedFile, limit_setting: str = "product_photo_max_mb"
+    upload: UploadedFile,
+    limit_setting: str = "product_photo_max_mb",
+    profile: str = "photo",
 ) -> tuple[ContentFile, str]:
-    """The upload checked and resized, with its file extension."""
-    limit = int(get_setting(limit_setting)) * 1024 * 1024
-    if upload.size > limit:
-        raise PhotoError("photo_too_large", "The photo is too large.")
-    try:
-        with Image.open(upload) as image:
-            kind = image.format
-            if kind not in FORMATS:
-                raise PhotoError("invalid_photo", "Upload a photo (JPEG, PNG or WebP).")
-            image.load()
-            picture = ImageOps.exif_transpose(image)
-    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as error:
-        raise PhotoError(
-            "invalid_photo", "Upload a photo (JPEG, PNG or WebP)."
-        ) from error
-
-    picture.thumbnail((MAX_SIDE, MAX_SIDE))
-    if kind == "JPEG" and picture.mode not in ("RGB", "L"):
-        picture = picture.convert("RGB")
-    out = io.BytesIO()
-    options = {"quality": 85, "optimize": True} if kind in ("JPEG", "WEBP") else {}
-    picture.save(out, kind, **options)
-    return ContentFile(out.getvalue()), FORMATS[kind]
+    """The upload checked and compressed (G1: core.images), with its extension."""
+    return compress(upload, profile, max_mb=float(get_setting(limit_setting)))
 
 
 def _replace(field, name: str, upload: UploadedFile) -> None:

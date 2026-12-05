@@ -1,6 +1,8 @@
 /** The merchant's own shop: sign-up, ID photo, products, hours, check-in. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { compressImage } from "@/lib/compress-image";
+
 import { api, ApiError, unwrap } from "./client";
 import type { components } from "./schema";
 
@@ -47,10 +49,10 @@ export function useSignUpShop() {
 export function useUploadIdPhoto() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (photo: File) =>
+    mutationFn: async (photo: File) =>
       unwrap(
         api.POST("/api/merchant/shop/id-photo", {
-          body: { photo: photo as unknown as string },
+          body: { photo: (await compressImage(photo, "document")) as unknown as string },
           bodySerializer: (body) => {
             const form = new FormData();
             form.append("photo", body.photo as unknown as Blob);
@@ -209,11 +211,11 @@ function photoForm(body: { photo: string }) {
 export function useUploadProductPhoto() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, photo }: { id: number; photo: File }) =>
+    mutationFn: async ({ id, photo }: { id: number; photo: File }) =>
       unwrap(
         api.POST("/api/merchant/products/{id}/photo", {
           params: { path: { id } },
-          body: { photo: photo as unknown as string },
+          body: { photo: (await compressImage(photo, "photo")) as unknown as string },
           bodySerializer: photoForm,
         }),
       ),
@@ -234,10 +236,10 @@ export function useRemoveProductPhoto() {
 export function useUploadShopPhoto() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (photo: File) =>
+    mutationFn: async (photo: File) =>
       unwrap(
         api.POST("/api/merchant/shop/photo", {
-          body: { photo: photo as unknown as string },
+          body: { photo: (await compressImage(photo, "photo")) as unknown as string },
           bodySerializer: photoForm,
         }),
       ),

@@ -176,6 +176,10 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_ENABLE_UTC = True
 # Timed jobs (Manila time). Monthly bills on the 1st; the unpaid pause daily.
 CELERY_BEAT_SCHEDULE = {
+    "delete-old-proof-photos": {
+        "task": "riders.tasks.delete_old_proof_photos",
+        "schedule": crontab(minute=15, hour=3),
+    },
     "monthly-bills": {
         "task": "billing.tasks.make_monthly_bills",
         "schedule": crontab(minute=30, hour=0, day_of_month=1),

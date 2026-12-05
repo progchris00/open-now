@@ -81,7 +81,7 @@ def save_pickup_photo(order_id: int, rider: Rider, upload):
             raise DeliveryError(
                 "wrong_status", "Take the photo after the shop confirms the cash."
             )
-        content, extension = prepared(upload, "pickup_photo_max_mb")
+        content, extension = prepared(upload, "pickup_photo_max_mb", "proof")
         photo = PickupPhoto.objects.filter(order=order).first()
         old = photo.image.name if photo else None
         if photo is None:

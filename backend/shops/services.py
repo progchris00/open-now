@@ -27,12 +27,6 @@ from settings_store.cache import get_setting
 
 SHOP_APPROVED_TEMPLATE = "shop_approved"
 
-# Leading bytes of the image types a phone camera produces.
-IMAGE_SIGNATURES = {
-    b"\xff\xd8\xff": ".jpg",
-    b"\x89PNG\r\n\x1a\n": ".png",
-}
-
 
 class CheckInError(Exception):
     """code: checkin_locked | checkin_has_orders (M2)"""
@@ -173,24 +167,16 @@ def sign_up(account: Account, details: ShopDetails) -> Shop:
     return shop
 
 
-def image_extension(head: bytes) -> str | None:
-    for signature, extension in IMAGE_SIGNATURES.items():
-        if head.startswith(signature):
-            return extension
-    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
-        return ".webp"
-    return None
-
-
 def save_id_photo(shop: Shop, photo: UploadedFile) -> Shop:
-    limit = int(get_setting("id_photo_max_mb")) * 1024 * 1024
-    if photo.size > limit:
-        raise SignUpError("photo_too_large", "The photo is too large.")
-    extension = image_extension(photo.read(12))
-    photo.seek(0)
-    if extension is None:
-        raise SignUpError("invalid_photo", "Upload a photo (JPEG, PNG or WebP).")
+    from core.images import ImageError, compress
 
+    try:
+        content, extension = compress(
+            photo, "document", max_mb=float(get_setting("id_photo_max_mb"))
+        )
+    except ImageError as error:
+        raise SignUpError(error.code, str(error)) from error
+    photo = content
     old = shop.id_photo.name if shop.id_photo else None
     shop.id_photo.save(f"shop-{shop.pk}{extension}", photo, save=True)
     if old:

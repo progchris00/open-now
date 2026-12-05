@@ -26,7 +26,10 @@ def _real(kind: str, size=(2400, 1800)) -> bytes:
     from PIL import Image
 
     out = BytesIO()
-    Image.effect_noise(size, 80).convert("RGB").save(out, kind, quality=98)
+    smooth = Image.linear_gradient("L").resize(size)
+    grain = Image.effect_noise(size, 12)
+    picture = Image.blend(smooth, grain, 0.3).convert("RGB")
+    picture.save(out, kind, quality=90)
     return out.getvalue()
 
 

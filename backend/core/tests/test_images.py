@@ -24,7 +24,8 @@ def upload(size=(3000, 2000), kind="JPEG", noisy=True, exif=None, mode="RGB"):
 
 @pytest.mark.parametrize("profile", ["photo", "document", "selfie", "proof", "qr"])
 def test_each_profile_fits_its_target(profile) -> None:
-    content, extension = compress(upload(), profile, max_mb=20)
+    # A QR is flat black and white; noise stands in for camera photos.
+    content, extension = compress(upload(noisy=profile != "qr"), profile, max_mb=20)
     spec = PROFILES[profile]
     assert len(content.read()) <= spec.target_kb * 1024
     content.seek(0)
