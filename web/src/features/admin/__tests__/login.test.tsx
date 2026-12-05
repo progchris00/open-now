@@ -74,6 +74,24 @@ describe("Admin login (S2-01.2)", () => {
     expect(screen.getByLabelText("6-digit code from your authenticator app")).toBeTruthy();
   });
 
+  it("A1: shows the setup link as a QR code made on the page, with the key still shown", async () => {
+    const url = "otpauth://totp/Openow:%2B639171234567?secret=JBSWY3DPEHPK3PXP";
+    serveLogin({ next: "enrol", secret: "JBSWY3DPEHPK3PXP", otpauth_url: url });
+    const user = userEvent.setup();
+    renderWithQuery(<AdminLogin />);
+
+    await signIn(user);
+
+    const qr = await screen.findByRole("img", { name: "QR code for your authenticator app" });
+    const { default: QRCode } = await import("qrcode");
+    const expected = await QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
+    expect(decodeURIComponent((qr.getAttribute("src") ?? "").replace("data:image/svg+xml;charset=utf-8,", ""))).toBe(
+      expected,
+    );
+    expect(screen.getByText("JBSWY3DPEHPK3PXP")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Add to my authenticator app" })).toBeTruthy();
+  });
+
   it("shows the refusal", async () => {
     server.use(
       http.post(`${API}/api/admin/login`, () =>
