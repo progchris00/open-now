@@ -20,8 +20,20 @@ import pytest
 
 from .conftest import make_user
 
-JPEG = b"\xff\xd8\xff\xe0" + b"0" * 100
 SIGNUP_URL = "/api/rider/signup"
+
+def _real(kind: str, size=(2400, 1800)) -> bytes:
+    """A real, noisy photo (G1: IDs are opened and compressed by Pillow)."""
+    from PIL import Image
+
+    out = BytesIO()
+    Image.effect_noise(size, 80).convert("RGB").save(out, kind, quality=98)
+    return out.getvalue()
+
+
+JPEG = _real("JPEG")
+PNG = _real("PNG", (400, 300))
+
 ME_URL = "/api/rider/me"
 
 
@@ -227,3 +239,18 @@ def test_rider_endpoints_are_in_the_contract(set_settings) -> None:
     assert schema[SIGNUP_URL]["POST"] is not None
     assert schema["/api/rider/online"]["POST"] is not None
     assert schema["/api/admin/riders"]["GET"] is not None
+
+
+def test_license_and_selfie_are_compressed(api, customer, area) -> None:
+    """G1: the license keeps the document size, the selfie is smaller."""
+    from riders.models import Rider
+
+    api(customer).post(SIGNUP_URL, {"area": area.pk, "name": "Ana"}, format="json")
+    for kind in ("license", "selfie"):
+        reply = api(customer).post(
+            f"/api/rider/photos/{kind}", {"photo": upload()}, format="multipart"
+        )
+        assert reply.status_code == 200, reply.content
+    rider = Rider.objects.get(user=customer)
+    assert rider.license_photo.size <= 350 * 1024
+    assert rider.selfie.size <= 120 * 1024
