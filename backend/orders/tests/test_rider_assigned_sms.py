@@ -55,7 +55,9 @@ def ready(new_order, merchant):
     return Order.objects.get(pk=new_order.pk)
 
 
-def test_the_text_names_the_rider_and_breaks_down_the_total(ready, rider, texts) -> None:
+def test_the_text_names_the_rider_and_breaks_down_the_total(
+    ready, rider, texts
+) -> None:
     from django.test import override_settings
 
     from orders.messages import rider_text
@@ -96,9 +98,9 @@ def test_placing_keeps_the_distance(new_order) -> None:
 def test_assigning_sends_it_once_per_rider(ready, rider, monkeypatch) -> None:
     from django.test import TestCase
 
+    from catalog.tests.factories import make_user
     from orders import tasks
     from riders.dispatch import assign_rider
-    from catalog.tests.factories import make_user
 
     queued = []
     monkeypatch.setattr(tasks.rider_assigned_text, "delay", queued.append)
@@ -120,7 +122,10 @@ def test_a_new_rider_gets_a_new_text(ready, rider, texts) -> None:
     rider_text(ready.pk)
 
     keys = [t["event_key"] for t in texts]
-    assert keys == [f"order:{ready.pk}:rider:{first.pk}", f"order:{ready.pk}:rider:{second.pk}"]
+    assert keys == [
+        f"order:{ready.pk}:rider:{first.pk}",
+        f"order:{ready.pk}:rider:{second.pk}",
+    ]
     assert "Maria Clara" in texts[1]["message"]
 
 

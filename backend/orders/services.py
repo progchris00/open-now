@@ -422,6 +422,7 @@ def place_order(
                 delivery=delivery or Delivery(),
                 idempotency_key=idempotency_key,
                 request_fingerprint=request_fingerprint,
+                distance_km=distance_km,
             )
     except IntegrityError:
         # Another request with the same key committed first.
@@ -480,6 +481,7 @@ def _create(
     idempotency_key: str,
     request_fingerprint: str,
     unusual: bool = False,
+    distance_km: Decimal | None = None,
 ) -> Order:
     from django.contrib.gis.geos import Point
 
@@ -492,6 +494,7 @@ def _create(
         service_fee=totals.service_fee,
         discount=totals.discount,
         discount_percent=priced[0].product.shop.senior_pwd_percent,
+        delivery_km=distance_km,
         total=totals.total,
         bill=totals.bill,
         change=totals.change,

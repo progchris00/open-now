@@ -258,6 +258,7 @@ class Command(BaseCommand):
                 user=users["rider"],
                 defaults={
                     "area": area,
+                    "name": "Pedro Santos",
                     "status": Rider.Status.APPROVED,
                     "online": True,
                     "cash_on_hand": Decimal("1000.00"),
@@ -267,7 +268,11 @@ class Command(BaseCommand):
             )
             Rider.objects.get_or_create(
                 user=users["pending_rider"],
-                defaults={"area": area, "status": Rider.Status.PENDING},
+                defaults={
+                    "area": area,
+                    "name": "Carlo Reyes",
+                    "status": Rider.Status.PENDING,
+                },
             )
 
             admin = users["admin"]

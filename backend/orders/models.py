@@ -65,6 +65,10 @@ class Order(models.Model):
     delivery_fee = models.DecimalField(**MONEY)
     service_fee = models.DecimalField(**MONEY)
     discount = models.DecimalField(**MONEY, default=0)
+    # C5: the distance the delivery fee was worked out from.
+    delivery_km = models.DecimalField(
+        max_digits=7, decimal_places=3, null=True, blank=True
+    )
     # M4: the shop's Senior/PWD percent when the order was placed; item
     # changes and receipts use it.
     discount_percent = models.DecimalField(
