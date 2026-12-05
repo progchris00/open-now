@@ -73,8 +73,12 @@ def test_a_long_item_list_is_shortened(order, texts, shop) -> None:
     for n in range(12):
         product = make_product(shop, f"Very long product name number {n}", "10.00")
         OrderItem.objects.create(
-            order=order, product=product, name=product.name, unit_price=Decimal("10"),
-            quantity=1, line_total=Decimal("10"),
+            order=order,
+            product=product,
+            name=product.name,
+            unit_price=Decimal("10"),
+            quantity=1,
+            line_total=Decimal("10"),
         )
 
     placed_text(order.pk)

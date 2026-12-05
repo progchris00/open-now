@@ -16,6 +16,8 @@ x-backend: &backend
     SEMAPHORE_API_KEY: ${SEMAPHORE_API_KEY:-}
     SEMAPHORE_SENDER_NAME: ${SEMAPHORE_SENDER_NAME:-}
     SMS_CONSOLE: ${SMS_CONSOLE:-true}
+    # C4: the address in order texts, e.g. https://openow.online
+    SITE_URL: ${SITE_URL:-http://localhost:8080}
   depends_on:
     db:
       condition: service_healthy

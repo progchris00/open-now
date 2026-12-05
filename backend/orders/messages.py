@@ -17,6 +17,10 @@ CUSTOMER_TEMPLATE = "order_status"
 MERCHANT_TEMPLATE = "shop_new_order"
 NO_RIDER_TEMPLATE = "order_no_rider"
 CHANGE_TEMPLATE = "order_change"
+PLACED_TEMPLATE = "order_placed"
+# C4: Semaphore splits a long text into parts; the peso sign makes it
+# Unicode (67 characters a part), so keep it to about 5 parts.
+PLACED_SMS_MAX = 320
 
 
 def queue_sms(*, to: str, message: str, event_key: str, template: str) -> None:
@@ -126,4 +130,58 @@ def change_text(order: Order, change) -> None:
         ),
         event_key=f"order:{order.pk}:change:{change.pk}",
         template=CHANGE_TEMPLATE,
+    )
+
+
+def _items_text(items, room: int) -> str:
+    """'1× Adobo, 3× Rice', shortened to fit room ('…, and 3 more')."""
+    parts = [f"{item.quantity}× {item.name}" for item in items]
+    full = ", ".join(parts)
+    if len(full) <= room:
+        return full
+    for keep in range(len(parts) - 1, 0, -1):
+        text = f"{', '.join(parts[:keep])}, and {len(parts) - keep} more"
+        if len(text) <= room:
+            return text
+    return f"{len(parts)} items"
+
+
+def placed_message(order: Order) -> str:
+    """C4: the order details and tracking link, within PLACED_SMS_MAX."""
+    from django.conf import settings
+
+    link = f"{settings.SITE_URL}/orders/{order.pk}"
+    address = ", ".join(part for part in (order.street, order.barangay) if part)
+    if order.landmark:
+        address = f"{address} ({order.landmark})" if address else order.landmark
+    head = f"Openow: order …{short_number(order)} from {order.shop.name}."
+    name = f" Name: {order.customer_name}." if order.customer_name else ""
+    money = (
+        f" Total ₱{order.total:,.2f} (pay with ₱{order.bill:,.2f}, "
+        f"change ₱{order.change:,.2f})."
+    )
+    where = f" Deliver to: {address}." if address else ""
+    track = f" Track: {link}"
+    fixed = head + name + money + where + track + " Items: ."
+    items = _items_text(list(order.items.all()), max(0, PLACED_SMS_MAX - len(fixed)))
+    message = f"{head}{name} Items: {items}.{money}{where}{track}"
+    if len(message) > PLACED_SMS_MAX:
+        # Still too long (a long address): drop the address, keep the link.
+        message = f"{head}{name} Items: {items}.{money}{track}"
+    if len(message) > PLACED_SMS_MAX:
+        # A very long name or shop: keep the start and always the link.
+        message = message[: PLACED_SMS_MAX - len(track) - 1] + "…" + track
+    return message
+
+
+def placed_text(order_id: int) -> None:
+    """C4: once confirmed, text the customer the details and the link."""
+    order = Order.objects.select_related("shop").filter(pk=order_id).first()
+    if order is None or not order.customer_mobile:
+        return
+    queue_sms(
+        to=order.customer_mobile,
+        message=placed_message(order),
+        event_key=f"order:{order.pk}:placed",
+        template=PLACED_TEMPLATE,
     )

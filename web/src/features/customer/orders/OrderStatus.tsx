@@ -6,13 +6,14 @@
  * refreshes on its own. Desktop: progress and cash on the left, details on
  * the right.
  */
+import Link from "next/link";
 import { useState } from "react";
 
 import { useMe } from "@/api/auth";
 import { ApiError, errorMessage } from "@/api/client";
 import { useCancelOrder, useMyOrder } from "@/api/orders";
 import { ReportProblem } from "@/features/support/ReportProblem";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input } from "@/components/ui/field";
 import { Card } from "@/components/ui/card";
@@ -70,6 +71,19 @@ export function OrderStatus({ orderId }: { orderId: number }) {
 
   if (order.isPending) return <LoadingState label="Loading your order…" />;
   if (order.isError) {
+    // C4: the link in the order text opens here; signed out, sign in first.
+    if (order.error instanceof ApiError && [401, 403].includes(order.error.status)) {
+      return (
+        <EmptyState title="Sign in with the number that placed this order.">
+          <Link
+            href={`/sign-in?next=${encodeURIComponent(`/orders/${orderId}`)}`}
+            className={buttonVariants({ className: "mt-2" })}
+          >
+            Sign in to see your order
+          </Link>
+        </EmptyState>
+      );
+    }
     return order.error instanceof ApiError && order.error.status === 404 ? (
       <EmptyState title="Order not found." />
     ) : (
