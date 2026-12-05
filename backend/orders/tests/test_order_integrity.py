@@ -299,6 +299,8 @@ def test_timers_queued_only_after_commit(
         tasks.accept_timer_expired, "apply_async", lambda **kw: queued.append(kw)
     )
     monkeypatch.setattr(tasks.new_order_alert, "delay", alerts.append)
+    placed_texts = []
+    monkeypatch.setattr(tasks.order_placed_text, "delay", placed_texts.append)
     from shops import tasks as shop_tasks
 
     monkeypatch.setattr(
@@ -322,6 +324,8 @@ def test_timers_queued_only_after_commit(
     callbacks[0]()
     assert queued == [{"args": [order.pk], "countdown": 7 * 60}]
     assert order.pk in alerts
+    # C4: the order details text goes out with the confirmation too.
+    assert placed_texts == [order.pk]
 
 
 def test_nothing_queued_when_the_order_rolls_back(customer, menu, monkeypatch) -> None:

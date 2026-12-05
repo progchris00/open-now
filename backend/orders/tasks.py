@@ -74,3 +74,11 @@ def no_rider_check(order_id: int) -> None:
     from .messages import no_rider_text
 
     no_rider_text(order_id)
+
+
+@shared_task
+def order_placed_text(order_id: int) -> None:
+    """C4: the order details text with the tracking link."""
+    from .messages import placed_text
+
+    placed_text(order_id)

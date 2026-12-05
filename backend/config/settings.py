@@ -10,6 +10,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "development-only-secret-key")
 DEBUG = os.getenv("DJANGO_DEBUG", "false").lower() == "true"
+# C4: the public address in texts (order tracking links).
+SITE_URL = os.getenv("SITE_URL", "http://localhost:8080").rstrip("/")
 
 # Production (compose.prod.yaml) never falls back to development defaults
 # (GitHub issue #8).
