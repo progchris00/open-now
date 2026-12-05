@@ -263,3 +263,18 @@ describe("Something went wrong (R7)", () => {
     expect(screen.getByText(/refunds you ₱540.00 plus the return fee/)).toBeTruthy();
   });
 });
+
+
+describe("Task map (R1)", () => {
+  it("shows the map with the pins on the task", async () => {
+    server.use(
+      http.get(`${API}/api/rider/task`, () =>
+        HttpResponse.json({ order: task("with_rider", { drop_lat: 11.71, drop_lng: 122.37 }) }),
+      ),
+    );
+    renderWithQuery(<RiderTask />);
+
+    expect(await screen.findByRole("region", { name: "Task map" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Open in map app/ })).toBeTruthy();
+  });
+});
