@@ -2,6 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useSyncExternalStore } from "react";
 
+import { compressImage } from "@/lib/compress-image";
 import { createOfflineQueue } from "@/lib/offline-queue";
 
 import { api, ApiError, unwrap } from "./client";
@@ -46,11 +47,11 @@ export function useRiderSignUp() {
 }
 
 export function useRiderPhoto() {
-  return useRiderMutation(({ kind, photo }: { kind: "license" | "selfie"; photo: File }) =>
+  return useRiderMutation(async ({ kind, photo }: { kind: "license" | "selfie"; photo: File }) =>
     unwrap(
       api.POST("/api/rider/photos/{kind}", {
         params: { path: { kind } },
-        body: { photo: photo as unknown as string },
+        body: { photo: (await compressImage(photo, kind === "selfie" ? "selfie" : "document")) as unknown as string },
         bodySerializer: (body) => {
           const form = new FormData();
           form.append("photo", body.photo as unknown as Blob);
@@ -180,11 +181,11 @@ function snapshot() {
 
 /** R2: the proof-of-pickup photo, after the shop confirms the cash. */
 export function usePickupPhoto() {
-  return useRiderMutation(({ id, photo }: { id: number; photo: File }) =>
+  return useRiderMutation(async ({ id, photo }: { id: number; photo: File }) =>
     unwrap(
       api.POST("/api/rider/orders/{id}/pickup-photo", {
         params: { path: { id } },
-        body: { photo: photo as unknown as string },
+        body: { photo: (await compressImage(photo, "proof")) as unknown as string },
         bodySerializer: (body) => {
           const form = new FormData();
           form.append("photo", body.photo as unknown as Blob);

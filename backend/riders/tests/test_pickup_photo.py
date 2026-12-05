@@ -154,3 +154,27 @@ def test_the_setting_is_described(set_settings) -> None:
     from settings_store.descriptions import DESCRIPTIONS
 
     assert "pickup_photo_max_mb" in DESCRIPTIONS
+
+
+def test_old_proof_photos_are_deleted(flow, set_settings) -> None:
+    """G1: pickup photos are deleted after proof_photo_keep_days unless the
+    order has an open complaint."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from riders.models import PickupPhoto
+    from riders.tasks import delete_old_proof_photos
+
+    from .conftest import take_pickup_photo
+
+    set_settings(proof_photo_keep_days=90)
+    take_pickup_photo(flow)
+    photo = PickupPhoto.objects.get(order=flow["order"])
+    name = photo.image.name
+
+    assert delete_old_proof_photos(now=timezone.now() + timedelta(days=30)) == 0
+    assert delete_old_proof_photos(now=timezone.now() + timedelta(days=91)) == 1
+    photo.refresh_from_db()
+    assert not photo.image
+    assert not photo.image.storage.exists(name)

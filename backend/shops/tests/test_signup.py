@@ -20,11 +20,25 @@ import pytest
 
 from .conftest import make_shop, make_user
 
+
+def _real(kind: str, size=(2400, 1800)) -> bytes:
+    """A real, noisy photo (G1: IDs are opened and compressed by Pillow)."""
+    from PIL import Image
+
+    out = BytesIO()
+    smooth = Image.linear_gradient("L").resize(size)
+    grain = Image.effect_noise(size, 12)
+    picture = Image.blend(smooth, grain, 0.3).convert("RGB")
+    picture.save(out, kind, quality=90)
+    return out.getvalue()
+
+
+JPEG = _real("JPEG")
+PNG = _real("PNG", (400, 300))
+
 SHOP_URL = "/api/merchant/shop"
 PHOTO_URL = "/api/merchant/shop/id-photo"
 
-JPEG = b"\xff\xd8\xff\xe0" + b"0" * 100
-PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 100
 
 
 def shop_body(area, food, **extra):
@@ -226,3 +240,22 @@ def test_shop_endpoints_are_in_the_contract(set_settings) -> None:
     )
     assert schema[SHOP_URL]["POST"] is not None
     assert schema[PHOTO_URL]["POST"] is not None
+
+
+def test_id_photo_is_compressed_and_stripped(api, customer, area, food) -> None:
+    """G1: the owner's ID is stored as a readable JPEG of at most 350 KB."""
+    from PIL import Image
+
+    from catalog.models import Shop
+
+    shop_id = (
+        api(customer).post(SHOP_URL, shop_body(area, food), format="json").json()["id"]
+    )
+    response = api(customer).post(PHOTO_URL, upload(JPEG), format="multipart")
+
+    assert response.status_code == 200, response.content
+    shop = Shop.objects.get(pk=shop_id)
+    assert shop.id_photo.size <= 350 * 1024
+    with shop.id_photo.open("rb") as stored, Image.open(stored) as picture:
+        assert picture.format == "JPEG"
+        assert max(picture.size) == 1600

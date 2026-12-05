@@ -87,6 +87,10 @@ DESCRIPTIONS: dict[str, str] = {
         "Largest proof-of-pickup photo a rider can upload, in MB; it is kept "
         "privately and made smaller."
     ),
+    "proof_photo_keep_days": (
+        "Days a rider's pickup photo is kept before it is deleted (kept "
+        "longer while the order has an open complaint)."
+    ),
     "delivery_max_km": (
         "Kilometres from the shop beyond which the checkout map warns the "
         "customer that the pin is far (the order can still be placed)."

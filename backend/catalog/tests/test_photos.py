@@ -173,3 +173,26 @@ def test_the_setting_is_described() -> None:
     from settings_store.descriptions import DESCRIPTIONS
 
     assert "product_photo_max_mb" in DESCRIPTIONS
+
+
+def test_compress_images_command(adobo, media) -> None:
+    """G1: photos stored before the pipeline are compressed; a second run
+    finds nothing left to do."""
+    from django.core.files.base import ContentFile
+    from django.core.management import call_command
+    from PIL import Image
+
+    data = io.BytesIO()
+    Image.effect_noise((1100, 1100), 90).convert("RGB").save(data, "PNG")
+    adobo.photo.save("old.png", ContentFile(data.getvalue()), save=True)
+
+    out = io.StringIO()
+    call_command("compress_images", "--dry-run", stdout=out)
+    assert "Would compress 1 images" in out.getvalue()
+    call_command("compress_images", stdout=io.StringIO())
+    adobo.refresh_from_db()
+    assert adobo.photo.name.endswith(".webp")
+    assert adobo.photo.size <= 200 * 1024
+    again = io.StringIO()
+    call_command("compress_images", stdout=again)
+    assert "Compressed 0 images" in again.getvalue()
