@@ -38,6 +38,18 @@ Your old commits stay reachable through `git reflog` for a while. If you
 do have work of your own there, move it onto a new branch from
 `origin/develop` (`git cherry-pick`) before resetting.
 
+## Confirming actions (G2)
+
+Use `useConfirm()` / `useUndo()` from `web/src/components/ui/confirm.tsx`:
+
+- **Confirm** what moves money, affects another person, or can't be undone
+  (show the amounts). Add `reasons` when the action affects someone else;
+  the API must require and audit that reason too.
+- **Type to confirm** (`typeToConfirm`) for what can never be undone.
+- **Undo toast** for frequent, reversible actions (sold out, remove from cart).
+- **Nothing** for safe actions. Too many dialogs teach people to tap "Yes"
+  without reading.
+
 ## Windows
 
 - Shell scripts must stay LF (`.gitattributes`). If a clone made before
