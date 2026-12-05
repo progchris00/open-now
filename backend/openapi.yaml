@@ -2350,6 +2350,35 @@ paths:
               schema:
                 $ref: '#/components/schemas/PlacementError'
           description: ''
+  /api/rider/earnings:
+    get:
+      operationId: riderEarnings
+      description: 'R3: the rider''s own earnings.'
+      parameters:
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Earnings'
+          description: ''
+        '400':
+          description: No response body
   /api/rider/me:
     get:
       operationId: getRiderMe
@@ -3741,6 +3770,65 @@ components:
       - id
       - shop_name
       - total
+    EarnedOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+        delivered_at:
+          type: string
+          format: date-time
+        shop_name:
+          type: string
+        fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - delivered_at
+      - fee
+      - id
+      - shop_name
+    Earnings:
+      type: object
+      properties:
+        today:
+          $ref: '#/components/schemas/EarningsPeriod'
+        week:
+          $ref: '#/components/schemas/EarningsPeriod'
+        month:
+          $ref: '#/components/schemas/EarningsPeriod'
+        cash_on_hand:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/EarnedOrder'
+      required:
+      - cash_on_hand
+      - month
+      - orders
+      - today
+      - week
+    EarningsPeriod:
+      type: object
+      properties:
+        deliveries:
+          type: integer
+        fees:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        return_fees:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - deliveries
+      - fees
+      - return_fees
     Fail:
       type: object
       properties:

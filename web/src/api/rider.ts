@@ -194,3 +194,12 @@ export function usePickupPhoto() {
     ),
   );
 }
+
+
+/** R3: the rider's own earnings (today, this week, this month). */
+export function useRiderEarnings() {
+  return useQuery({
+    queryKey: ["rider-earnings"],
+    queryFn: () => unwrap(api.GET("/api/rider/earnings")),
+  });
+}

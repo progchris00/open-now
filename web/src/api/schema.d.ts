@@ -1215,6 +1215,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rider/earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description R3: the rider's own earnings. */
+        get: operations["riderEarnings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rider/me": {
         parameters: {
             query?: never;
@@ -1865,6 +1882,29 @@ export interface components {
             needs_dispatch?: boolean;
             /** Format: date-time */
             readonly created_at: string;
+        };
+        EarnedOrder: {
+            id: number;
+            /** Format: date-time */
+            delivered_at: string;
+            shop_name: string;
+            /** Format: decimal */
+            fee: string;
+        };
+        Earnings: {
+            today: components["schemas"]["EarningsPeriod"];
+            week: components["schemas"]["EarningsPeriod"];
+            month: components["schemas"]["EarningsPeriod"];
+            /** Format: decimal */
+            cash_on_hand: string;
+            orders: components["schemas"]["EarnedOrder"][];
+        };
+        EarningsPeriod: {
+            deliveries: number;
+            /** Format: decimal */
+            fees: string;
+            /** Format: decimal */
+            return_fees: string;
         };
         Fail: {
             reason: components["schemas"]["FailReasonEnum"];
@@ -5189,6 +5229,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PlacementError"];
                 };
+            };
+        };
+    };
+    riderEarnings: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Earnings"];
+                };
+            };
+            /** @description No response body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
