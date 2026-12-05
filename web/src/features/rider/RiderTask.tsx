@@ -13,6 +13,7 @@ import { errorMessage } from "@/api/client";
 import { type Step, type Task, useRiderQueue, useRiderTask, useTaskStep } from "@/api/rider";
 import { Button } from "@/components/ui/button";
 import { OpenInMapApp } from "@/components/map/OpenInMapApp";
+import { TaskMap } from "@/components/map/TaskMap";
 import { Card } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
@@ -267,6 +268,14 @@ export function RiderTask() {
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
       <SavedTaps steps={steps} />
+      <TaskMap
+        shop={{ latitude: order.shop_lat, longitude: order.shop_lng }}
+        dropOff={
+          order.drop_lat != null && order.drop_lng != null
+            ? { latitude: order.drop_lat, longitude: order.drop_lng }
+            : null
+        }
+      />
       {order.status === "ready" ? (
         <AtShop order={order} queued={queued} />
       ) : order.status === "failed" ? (

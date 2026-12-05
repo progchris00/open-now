@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from "vitest";
 
-import { mapLibreDriver } from "../maplibre-driver";
+import { mapLibreDriver, mapLibrePinsDriver } from "../maplibre-driver";
 
 const mocks = vi.hoisted(() => ({
   handlers: {} as Record<string, (event?: unknown) => void>,
@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   markerRemove: vi.fn(),
   markerAt: vi.fn(),
   setWorkerUrl: vi.fn(),
+  fitBounds: vi.fn(),
 }));
 
 vi.mock("maplibre-gl", () => ({
@@ -34,9 +35,15 @@ vi.mock("maplibre-gl", () => ({
     }
     setStyle = mocks.setStyle;
     flyTo = mocks.flyTo;
+    fitBounds = mocks.fitBounds;
     remove = mocks.mapRemove;
   },
   AttributionControl: class {},
+  LngLatBounds: class {
+    extend() {
+      return this;
+    }
+  },
   NavigationControl: class {},
   Marker: class {
     setLngLat(point: [number, number]) {
@@ -137,4 +144,27 @@ test("a read-only map ignores taps and can't be panned", () => {
   expect(mocks.mapOptions.mock.calls[0][0].interactive).toBe(false);
   mocks.handlers.click({ lngLat: { lng: 122.4, lat: 11.72 } });
   expect(onPick).not.toHaveBeenCalled();
+});
+
+
+test("the task map shows every pin and fits them", () => {
+  const onReady = vi.fn();
+  const handle = mapLibrePinsDriver.mount({
+    container: document.createElement("div"),
+    pins: [
+      { point: { latitude: 11.7, longitude: 122.36 }, kind: "shop", label: "Shop" },
+      { point: { latitude: 11.71, longitude: 122.37 }, kind: "drop", label: "Drop-off" },
+    ],
+    styleUrl: STYLE,
+    rasterUrl: RASTER,
+    onReady,
+    onError: vi.fn(),
+  });
+
+  expect(mocks.markerAdded).toHaveBeenCalledTimes(2);
+  expect(mocks.fitBounds).toHaveBeenCalledOnce();
+  mocks.handlers["once:load"]();
+  expect(onReady).toHaveBeenCalled();
+  handle.destroy();
+  expect(mocks.mapRemove).toHaveBeenCalledOnce();
 });

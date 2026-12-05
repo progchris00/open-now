@@ -4,6 +4,7 @@ import * as maplibregl from "maplibre-gl";
 import type { ErrorEvent, MapMouseEvent, StyleSpecification } from "maplibre-gl";
 
 import type { MapDriver, MapHandle, MapPoint } from "./MapPin";
+import type { PinsDriver } from "./TaskMap";
 
 /** Shown on raster tiles; the CARTO vector style carries its own. */
 export const ATTRIBUTION =
@@ -111,6 +112,57 @@ export const mapLibreDriver: MapDriver = {
       },
       destroy() {
         marker?.remove();
+        map.remove();
+      },
+    };
+  },
+};
+
+
+/**
+ * R1: a read-only map with fixed pins (shop and drop-off), fitted to show
+ * them all. No route line.
+ */
+export const mapLibrePinsDriver: PinsDriver = {
+  mount({ container, pins, styleUrl, rasterUrl, onReady, onError }) {
+    let map: maplibregl.Map;
+    try {
+      maplibregl.setWorkerUrl(new URL(WORKER_URL, window.location.origin).href);
+      map = new maplibregl.Map({
+        container,
+        style: styleUrl || rasterStyle(rasterUrl),
+        center: lngLat(pins[0].point),
+        zoom: 15,
+        interactive: true,
+        attributionControl: { compact: true },
+      });
+    } catch {
+      queueMicrotask(() => onError("This browser can't show the map."));
+      return { destroy: () => undefined };
+    }
+    let usingRaster = !styleUrl;
+    const markers = pins.map((pin) =>
+      new maplibregl.Marker({ color: pin.kind === "shop" ? "#b7791f" : "#176b46" })
+        .setLngLat(lngLat(pin.point))
+        .addTo(map),
+    );
+    if (pins.length > 1) {
+      const bounds = new maplibregl.LngLatBounds();
+      pins.forEach((pin) => bounds.extend(lngLat(pin.point)));
+      map.fitBounds(bounds, { padding: 48, maxZoom: 16, duration: 0 });
+    }
+    map.once("load", onReady);
+    map.on("error", (event: ErrorEvent) => {
+      if (!usingRaster && rasterUrl) {
+        usingRaster = true;
+        map.setStyle(rasterStyle(rasterUrl));
+        return;
+      }
+      onError(event.error?.message ?? "The map tiles could not load.");
+    });
+    return {
+      destroy() {
+        markers.forEach((marker) => marker.remove());
         map.remove();
       },
     };
