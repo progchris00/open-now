@@ -14,6 +14,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts.permissions import IsAdmin
 from core.turnstile import TURNSTILE_PARAMETER, requires_turnstile
 from settings_store.cache import get_setting
 
@@ -149,6 +150,39 @@ class AdminCodeSerializer(serializers.Serializer):
     code = serializers.CharField(max_length=10)
 
 
+class RecoveryCodeSerializer(serializers.Serializer):
+    code = serializers.CharField(max_length=20)
+
+
+class AdminSignedInSerializer(AccountSerializer):
+    """A2: after enrolment the ten recovery codes, shown once; always how
+    many recovery codes are left."""
+
+    recovery_codes = serializers.ListField(
+        child=serializers.CharField(), required=False
+    )
+    recovery_codes_left = serializers.IntegerField(required=False)
+
+    class Meta(AccountSerializer.Meta):
+        fields = [
+            *AccountSerializer.Meta.fields,
+            "recovery_codes",
+            "recovery_codes_left",
+        ]
+
+
+def signed_in(request, account) -> Response:
+    from .admin_recovery import codes_left
+
+    request.session.set_expiry(int(get_setting("session_days")) * 24 * 60 * 60)
+    data = AccountSerializer(account, context={"request": request}).data
+    data["recovery_codes_left"] = codes_left(account.user)
+    codes = getattr(account, "new_recovery_codes", None)
+    if codes:
+        data["recovery_codes"] = codes
+    return Response(data)
+
+
 def admin_refused(error: AdminSignInError) -> Response:
     code = (
         status.HTTP_429_TOO_MANY_REQUESTS
@@ -197,7 +231,7 @@ class AdminVerifyView(APIView):
     @extend_schema(
         operation_id="adminVerifyCode",
         request=AdminCodeSerializer,
-        responses={200: AccountSerializer, **REFUSED},
+        responses={200: AdminSignedInSerializer, **REFUSED},
     )
     def post(self, request):
         body = AdminCodeSerializer(data=request.data)
@@ -206,5 +240,119 @@ class AdminVerifyView(APIView):
             account = verify_admin_code(request, body.validated_data["code"])
         except AdminSignInError as error:
             return admin_refused(error)
-        request.session.set_expiry(int(get_setting("session_days")) * 24 * 60 * 60)
-        return Response(AccountSerializer(account, context={"request": request}).data)
+        return signed_in(request, account)
+
+
+class AdminRecoveryView(APIView):
+    """A2: a one-time recovery code in place of the authenticator code."""
+
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+
+    @extend_schema(
+        operation_id="adminRecoveryCode",
+        request=RecoveryCodeSerializer,
+        responses={200: AdminSignedInSerializer, **REFUSED},
+    )
+    def post(self, request):
+        from .admin_recovery import sign_in_with_recovery
+
+        body = RecoveryCodeSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            account = sign_in_with_recovery(request, body.validated_data["code"])
+        except AdminSignInError as error:
+            return admin_refused(error)
+        return signed_in(request, account)
+
+
+class SignInLineSerializer(serializers.Serializer):
+    when = serializers.DateTimeField()
+    how = serializers.CharField()
+
+
+class SecuritySerializer(serializers.Serializer):
+    recovery_codes_left = serializers.IntegerField()
+    authenticator_since = serializers.DateTimeField(allow_null=True)
+    recent_sign_ins = SignInLineSerializer(many=True)
+
+
+class NewCodesSerializer(serializers.Serializer):
+    recovery_codes = serializers.ListField(child=serializers.CharField())
+
+
+class NewAuthenticatorSerializer(serializers.Serializer):
+    secret = serializers.CharField()
+    otpauth_url = serializers.CharField()
+
+
+class AdminSecurityView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(operation_id="adminSecurity", responses={200: SecuritySerializer})
+    def get(self, request):
+        from .admin_recovery import security_summary
+
+        return Response(SecuritySerializer(security_summary(request.user)).data)
+
+
+class AdminRegenerateCodesView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminRegenerateRecoveryCodes",
+        request=AdminCodeSerializer,
+        responses={200: NewCodesSerializer, **REFUSED},
+    )
+    def post(self, request):
+        from .admin_recovery import regenerate
+
+        body = AdminCodeSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            codes = regenerate(request.user, body.validated_data["code"])
+        except AdminSignInError as error:
+            return admin_refused(error)
+        return Response({"recovery_codes": codes})
+
+
+class AdminNewAuthenticatorView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminStartNewAuthenticator",
+        request=AdminCodeSerializer,
+        responses={200: NewAuthenticatorSerializer, **REFUSED},
+    )
+    def post(self, request):
+        from .admin_recovery import start_new_authenticator
+
+        body = AdminCodeSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            secret, url = start_new_authenticator(
+                request.user, body.validated_data["code"]
+            )
+        except AdminSignInError as error:
+            return admin_refused(error)
+        return Response({"secret": secret, "otpauth_url": url})
+
+
+class AdminConfirmAuthenticatorView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminConfirmNewAuthenticator",
+        request=AdminCodeSerializer,
+        responses={200: SecuritySerializer, **REFUSED},
+    )
+    def post(self, request):
+        from .admin_recovery import confirm_new_authenticator, security_summary
+
+        body = AdminCodeSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            confirm_new_authenticator(request.user, body.validated_data["code"])
+        except AdminSignInError as error:
+            return admin_refused(error)
+        return Response(SecuritySerializer(security_summary(request.user)).data)

@@ -230,6 +230,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/mfa/recovery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description A2: a one-time recovery code in place of the authenticator code. */
+        post: operations["adminRecoveryCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/mfa/verify": {
         parameters: {
             query?: never;
@@ -401,6 +418,70 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["adminSetRiderStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/security": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminSecurity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/security/authenticator": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminStartNewAuthenticator"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/security/authenticator/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminConfirmNewAuthenticator"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/security/recovery-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminRegenerateRecoveryCodes"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1593,6 +1674,19 @@ export interface components {
             readonly created_at: string;
         };
         /**
+         * @description A2: after enrolment the ten recovery codes, shown once; always how
+         *     many recovery codes are left.
+         */
+        AdminSignedIn: {
+            role?: components["schemas"]["RoleEnum"];
+            mobile: string;
+            name?: string;
+            status?: components["schemas"]["AccountStatusEnum"];
+            readonly mfa_verified: boolean;
+            recovery_codes?: string[];
+            recovery_codes_left?: number;
+        };
+        /**
          * @description * `usual` - Yes, usual hours
          *     * `different` - Open, different hours
          *     * `closed` - Closed today
@@ -2101,6 +2195,13 @@ export interface components {
             /** Format: decimal */
             readonly senior_pwd_min_percent: string;
         };
+        NewAuthenticator: {
+            secret: string;
+            otpauth_url: string;
+        };
+        NewCodes: {
+            recovery_codes: string[];
+        };
         /**
          * @description * `code` - code
          *     * `enrol` - enrol
@@ -2500,6 +2601,9 @@ export interface components {
             /** Format: date */
             from: string;
         };
+        RecoveryCode: {
+            code: string;
+        };
         Reject: {
             reason: string;
         };
@@ -2554,6 +2658,12 @@ export interface components {
         SearchResults: {
             shops: components["schemas"]["ListedShop"][];
             products: components["schemas"]["FoundProduct"][];
+        };
+        Security: {
+            recovery_codes_left: number;
+            /** Format: date-time */
+            authenticator_since: string | null;
+            recent_sign_ins: components["schemas"]["SignInLine"][];
         };
         Setting: {
             readonly key: string;
@@ -2624,6 +2734,11 @@ export interface components {
         SignInError: {
             code: string;
             detail: string;
+        };
+        SignInLine: {
+            /** Format: date-time */
+            when: string;
+            how: string;
         };
         SignUp: {
             area: number;
@@ -3127,6 +3242,55 @@ export interface operations {
             };
         };
     };
+    adminRecoveryCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoveryCode"];
+                "application/x-www-form-urlencoded": components["schemas"]["RecoveryCode"];
+                "multipart/form-data": components["schemas"]["RecoveryCode"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSignedIn"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+        };
+    };
     adminVerifyCode: {
         parameters: {
             query?: never;
@@ -3147,7 +3311,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Account"];
+                    "application/json": components["schemas"]["AdminSignedIn"];
                 };
             };
             400: {
@@ -3430,6 +3594,172 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminRider"];
+                };
+            };
+        };
+    };
+    adminSecurity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Security"];
+                };
+            };
+        };
+    };
+    adminStartNewAuthenticator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCode"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdminCode"];
+                "multipart/form-data": components["schemas"]["AdminCode"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewAuthenticator"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+        };
+    };
+    adminConfirmNewAuthenticator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCode"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdminCode"];
+                "multipart/form-data": components["schemas"]["AdminCode"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Security"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+        };
+    };
+    adminRegenerateRecoveryCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCode"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdminCode"];
+                "multipart/form-data": components["schemas"]["AdminCode"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewCodes"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
                 };
             };
         };

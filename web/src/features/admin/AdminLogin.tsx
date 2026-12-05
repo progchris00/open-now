@@ -11,8 +11,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { AuthenticatorQr } from "./AuthenticatorQr";
+import { RecoveryCodes } from "./RecoveryCodes";
 
-import { type AdminLoginStep, useAdminLogin, useAdminVerify } from "@/api/auth";
+import { type AdminLoginStep, useAdminLogin, useAdminRecovery, useAdminVerify } from "@/api/auth";
 import { errorMessage } from "@/api/client";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -63,7 +64,32 @@ function PasswordStep({ onDone }: { onDone: (step: AdminLoginStep) => void }) {
 function CodeStep({ step }: { step: AdminLoginStep }) {
   const router = useRouter();
   const verify = useAdminVerify();
+  const recovery = useAdminRecovery();
   const [code, setCode] = useState("");
+  const [useRecovery, setUseRecovery] = useState(false);
+  // A2: codes to show once after enrolment, or a warning when few are left.
+  const [codes, setCodes] = useState<string[] | null>(null);
+  const [left, setLeft] = useState<number | null>(null);
+  const sending = useRecovery ? recovery : verify;
+  const done = () => router.replace("/admin");
+  const signedIn = (account: { recovery_codes?: string[]; recovery_codes_left?: number }) => {
+    if (account.recovery_codes?.length) setCodes(account.recovery_codes);
+    else if ((account.recovery_codes_left ?? 10) <= 3) setLeft(account.recovery_codes_left ?? 0);
+    else done();
+  };
+
+  if (codes) return <RecoveryCodes codes={codes} onDone={done} />;
+  if (left !== null) {
+    return (
+      <div className="grid gap-3">
+        <p role="alert" className="rounded-control bg-warning-soft p-3 text-warning">
+          Only {left} recovery {left === 1 ? "code" : "codes"} left. Make new ones on the
+          Security page.
+        </p>
+        <Button onClick={done}>Continue</Button>
+      </div>
+    );
+  }
   return (
     <div className="grid gap-4">
       {step.next === "enrol" && (
@@ -91,27 +117,49 @@ function CodeStep({ step }: { step: AdminLoginStep }) {
         className="grid gap-3"
         onSubmit={(event) => {
           event.preventDefault();
-          verify.mutate(code.trim(), { onSuccess: () => router.replace("/admin") });
+          sending.mutate(code.trim(), { onSuccess: signedIn });
         }}
       >
-        <Field label="6-digit code from your authenticator app">
-          <Input
-            required
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-          />
-        </Field>
-        {verify.isError && (
+        {useRecovery ? (
+          <Field label="Recovery code">
+            <Input
+              required
+              autoComplete="off"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+            />
+          </Field>
+        ) : (
+          <Field label="6-digit code from your authenticator app">
+            <Input
+              required
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+            />
+          </Field>
+        )}
+        {sending.isError && (
           <p role="alert" className="text-danger">
-            {errorMessage(verify.error, "That code did not work. Try the new one.")}
+            {errorMessage(sending.error, "That code did not work. Try the new one.")}
           </p>
         )}
-        <Button type="submit" size="lg" disabled={verify.isPending}>
+        <Button type="submit" size="lg" disabled={sending.isPending}>
           Sign in
         </Button>
+        {step.next === "code" && (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setUseRecovery((on) => !on);
+              setCode("");
+            }}
+          >
+            {useRecovery ? "Use the authenticator app" : "Use a recovery code instead"}
+          </Button>
+        )}
       </form>
     </div>
   );

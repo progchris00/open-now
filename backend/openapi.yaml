@@ -393,6 +393,51 @@ paths:
               schema:
                 $ref: '#/components/schemas/SignInError'
           description: ''
+  /api/admin/mfa/recovery:
+    post:
+      operationId: adminRecoveryCode
+      description: 'A2: a one-time recovery code in place of the authenticator code.'
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecoveryCode'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RecoveryCode'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RecoveryCode'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSignedIn'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
   /api/admin/mfa/verify:
     post:
       operationId: adminVerifyCode
@@ -418,7 +463,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Account'
+                $ref: '#/components/schemas/AdminSignedIn'
           description: ''
         '400':
           content:
@@ -692,6 +737,156 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminRider'
+          description: ''
+  /api/admin/security:
+    get:
+      operationId: adminSecurity
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Security'
+          description: ''
+  /api/admin/security/authenticator:
+    post:
+      operationId: adminStartNewAuthenticator
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewAuthenticator'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+  /api/admin/security/authenticator/confirm:
+    post:
+      operationId: adminConfirmNewAuthenticator
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Security'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+  /api/admin/security/recovery-codes:
+    post:
+      operationId: adminRegenerateRecoveryCodes
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewCodes'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
           description: ''
   /api/admin/settings:
     get:
@@ -3027,6 +3222,34 @@ components:
       - id
       - name
       - owner_mobile
+    AdminSignedIn:
+      type: object
+      description: |-
+        A2: after enrolment the ten recovery codes, shown once; always how
+        many recovery codes are left.
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        mobile:
+          type: string
+          maxLength: 13
+        name:
+          type: string
+          maxLength: 120
+        status:
+          $ref: '#/components/schemas/AccountStatusEnum'
+        mfa_verified:
+          type: boolean
+          readOnly: true
+        recovery_codes:
+          type: array
+          items:
+            type: string
+        recovery_codes_left:
+          type: integer
+      required:
+      - mfa_verified
+      - mobile
     AnswerEnum:
       enum:
       - usual
@@ -4312,6 +4535,25 @@ components:
       - photo_url
       - senior_pwd_min_percent
       - senior_pwd_percent
+    NewAuthenticator:
+      type: object
+      properties:
+        secret:
+          type: string
+        otpauth_url:
+          type: string
+      required:
+      - otpauth_url
+      - secret
+    NewCodes:
+      type: object
+      properties:
+        recovery_codes:
+          type: array
+          items:
+            type: string
+      required:
+      - recovery_codes
     NextEnum:
       enum:
       - code
@@ -5356,6 +5598,14 @@ components:
       - status
       - to
       - totals
+    RecoveryCode:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 20
+      required:
+      - code
     Reject:
       type: object
       properties:
@@ -5494,6 +5744,24 @@ components:
       required:
       - products
       - shops
+    Security:
+      type: object
+      properties:
+        recovery_codes_left:
+          type: integer
+        authenticator_since:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        recent_sign_ins:
+          type: array
+          items:
+            $ref: '#/components/schemas/SignInLine'
+      required:
+      - authenticator_since
+      - recent_sign_ins
+      - recovery_codes_left
     Setting:
       type: object
       properties:
@@ -5692,6 +5960,17 @@ components:
       required:
       - code
       - detail
+    SignInLine:
+      type: object
+      properties:
+        when:
+          type: string
+          format: date-time
+        how:
+          type: string
+      required:
+      - how
+      - when
     SignUp:
       type: object
       properties:

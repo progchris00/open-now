@@ -47,6 +47,7 @@ describe("AppShell", () => {
       "Complaints",
       "Reports",
       "Settings",
+      "Security",
     ]);
   });
 

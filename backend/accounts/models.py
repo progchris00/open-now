@@ -79,9 +79,27 @@ class AdminAuthenticator(models.Model):
         related_name="admin_authenticator",
     )
     secret = models.CharField(max_length=64)
+    # A2: a new app being set up; it replaces secret once confirmed.
+    pending_secret = models.CharField(max_length=64, blank=True, default="")
     confirmed_at = models.DateTimeField(null=True, blank=True)
     last_step = models.BigIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self) -> str:
         return f"Authenticator of user {self.user_id}"
+
+
+class AdminRecoveryCode(models.Model):
+    """A2: one admin recovery code. Only its HMAC is kept; it works once."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="admin_recovery_codes",
+    )
+    code_hash = models.CharField(max_length=64, db_index=True)
+    used_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return f"Recovery code of user {self.user_id}"
