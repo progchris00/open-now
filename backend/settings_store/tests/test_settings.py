@@ -83,6 +83,7 @@ def test_seeded_defaults_match_example_values(admin_client) -> None:
         "product_photo_max_mb",
         "senior_pwd_discount_min_percent",
         "delivery_max_km",
+        "pickup_photo_max_mb",
         "first_order_autopause_minutes",
         "accept_minutes",
         "order_code_minutes",

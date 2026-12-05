@@ -10,19 +10,10 @@ it exists. Admins and the shop can open it; it shows on the admin timeline.
 from __future__ import annotations
 
 import io
+
 import pytest
 
 from .conftest import make_user
-
-
-@pytest.fixture(autouse=True)
-def private_media(tmp_path, migrated_database):
-    from django.core.files.storage import storages
-    from django.test import override_settings
-
-    with override_settings(PRIVATE_MEDIA_ROOT=str(tmp_path)):
-        storages["private"].location = str(tmp_path)
-        yield tmp_path
 
 
 def photo(kind="JPEG", name="order.jpg", size=(800, 600)):
@@ -56,7 +47,9 @@ def test_collect_waits_for_the_photo(api, handed_over) -> None:
     order, rider = handed_over["order"], handed_over["rider"]
     collect = f"/api/rider/orders/{order.pk}/collect"
 
-    refused = api(rider.user).post(collect, {"amount_received": "1000.00"}, format="json")
+    refused = api(rider.user).post(
+        collect, {"amount_received": "1000.00"}, format="json"
+    )
     assert refused.status_code == 409
     assert refused.json()["code"] == "pickup_photo_required"
 
@@ -68,7 +61,7 @@ def test_collect_waits_for_the_photo(api, handed_over) -> None:
     assert done.status_code == 200, done.content
 
 
-def test_the_photo_is_private_and_audited(api, handed_over, private_media) -> None:
+def test_the_photo_is_private_and_audited(api, handed_over) -> None:
     from audit.models import AuditLog
     from riders.models import PickupPhoto
 
@@ -77,8 +70,13 @@ def test_the_photo_is_private_and_audited(api, handed_over, private_media) -> No
 
     saved = PickupPhoto.objects.get(order=order)
     assert saved.rider == rider
-    assert str(private_media) in saved.image.path
-    assert saved.image.storage.base_url is None
+    from django.conf import settings
+    from django.core.files.storage import storages
+
+    assert saved.image.storage is storages["private"]
+    # The private folder, never the public media Caddy serves.
+    assert saved.image.storage.location == str(settings.PRIVATE_MEDIA_ROOT)
+    assert saved.image.storage.location != str(settings.MEDIA_ROOT)
     assert AuditLog.objects.filter(what="order.pickup_photo_added").exists()
 
 
@@ -94,7 +92,10 @@ def test_only_the_riders_own_task_after_handover(api, flow, set_settings) -> Non
     from riders.models import Rider
 
     Rider.objects.create(user=other, area=rider.area, status="approved")
-    assert api(other).post(url(order), {"photo": photo()}, format="multipart").status_code == 404
+    assert (
+        api(other).post(url(order), {"photo": photo()}, format="multipart").status_code
+        == 404
+    )
 
 
 def test_type_and_size(api, handed_over, set_settings) -> None:
@@ -102,7 +103,12 @@ def test_type_and_size(api, handed_over, set_settings) -> None:
 
     order, rider = handed_over["order"], handed_over["rider"]
     fake = SimpleUploadedFile("order.jpg", b"not a photo" * 20)
-    assert api(rider.user).post(url(order), {"photo": fake}, format="multipart").status_code == 400
+    assert (
+        api(rider.user)
+        .post(url(order), {"photo": fake}, format="multipart")
+        .status_code
+        == 400
+    )
 
     set_settings(pickup_photo_max_mb=0)
     big = api(rider.user).post(url(order), {"photo": photo()}, format="multipart")
@@ -128,7 +134,10 @@ def test_admin_and_shop_can_open_it(api, handed_over) -> None:
         assert "no-store" in reply["Cache-Control"]
 
     stranger = make_user("customer")
-    assert api(stranger).get(f"/api/admin/orders/{order.pk}/pickup-photo").status_code == 403
+    assert (
+        api(stranger).get(f"/api/admin/orders/{order.pk}/pickup-photo").status_code
+        == 403
+    )
 
 
 def test_the_task_says_whether_the_photo_is_done(api, handed_over) -> None:

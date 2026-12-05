@@ -141,3 +141,14 @@ def flow(api, area, food, set_settings):
     order = Order.objects.get(pk=order.pk)
     assert order.total == Decimal("599.00")
     return {"order": order, "rider": rider, "shop": shop, "api": api}
+
+
+def take_pickup_photo(flow) -> None:
+    """R2: the rider's proof-of-pickup photo, taken right after the shop
+    confirms the cash (test_pickup_photo.py tests the upload itself)."""
+    from django.core.files.base import ContentFile
+
+    from riders.models import PickupPhoto
+
+    photo = PickupPhoto(order=flow["order"], rider=flow["rider"])
+    photo.image.save(f"order-{flow['order'].pk}.jpg", ContentFile(b"photo"), save=True)

@@ -28,9 +28,14 @@ def rider_post(flow, action, body=None):
 
 
 def shop_post(flow, action, body=None):
-    return flow["api"](flow["shop"].owner).post(
+    response = flow["api"](flow["shop"].owner).post(
         f"/api/merchant/orders/{flow['order'].pk}/{action}", body or {}, format="json"
     )
+    if action == "received" and response.status_code == 200:
+        from .conftest import take_pickup_photo
+
+        take_pickup_photo(flow)
+    return response
 
 
 def cash_lines(order):

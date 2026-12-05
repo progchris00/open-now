@@ -52,6 +52,48 @@ def _riders_order(order_id: int, rider: Rider) -> Order:
     return order
 
 
+def _has_pickup_photo(order: Order) -> bool:
+    from .models import PickupPhoto
+
+    return PickupPhoto.objects.filter(order=order).exists()
+
+
+def _require_pickup_photo(order: Order) -> None:
+    if not _has_pickup_photo(order):
+        raise DeliveryError(
+            "pickup_photo_required", "Take a photo of the order before collecting."
+        )
+
+
+def save_pickup_photo(order_id: int, rider: Rider, upload):
+    """R2: after the shop confirms the cash, the rider's photo of the order.
+    Retaking replaces it until the cash is collected. Raises PhotoError for a
+    bad image and DeliveryError otherwise."""
+    from catalog.photos import prepared
+
+    from .models import PickupPhoto
+
+    with transaction.atomic():
+        order = _riders_order(order_id, rider)
+        if order.status != Order.Status.WITH_RIDER or _has(
+            order, Type.CUSTOMER_PAYMENT
+        ):
+            raise DeliveryError(
+                "wrong_status", "Take the photo after the shop confirms the cash."
+            )
+        content, extension = prepared(upload, "pickup_photo_max_mb")
+        photo = PickupPhoto.objects.filter(order=order).first()
+        old = photo.image.name if photo else None
+        if photo is None:
+            photo = PickupPhoto(order=order, rider=rider)
+        photo.rider = rider
+        photo.image.save(f"order-{order.pk}{extension}", content, save=True)
+        if old and old != photo.image.name:
+            photo.image.storage.delete(old)
+        record(who=rider.user, what="order.pickup_photo_added", target=order)
+    return photo
+
+
 def _has(order: Order, kind: str) -> bool:
     return CashRecord.objects.filter(order=order, type=kind).exists()
 
@@ -111,6 +153,7 @@ def collect(order_id: int, rider: Rider, amount_received: Decimal) -> Decimal:
         return paid.amount - order.total
     if order.status != Order.Status.WITH_RIDER:
         raise DeliveryError("wrong_status", "Collect only after the shop hands over.")
+    _require_pickup_photo(order)
     if amount_received < order.total:
         raise DeliveryError(
             "short", f"The customer must pay ₱{order.total:,.2f}. Never mark it paid."
@@ -144,6 +187,7 @@ def deliver(order_id: int, rider: Rider) -> Order:
     order = _riders_order(order_id, rider)
     if order.status == Order.Status.DELIVERED:
         return order
+    _require_pickup_photo(order)
     if not _has(order, Type.CUSTOMER_PAYMENT):
         raise DeliveryError("not_collected", "Collect the cash before Delivered.")
     try:

@@ -103,3 +103,18 @@ class Offer(models.Model):
 
     def __str__(self) -> str:
         return f"Offer of order {self.order_id} to {self.rider}: {self.result}"
+
+
+class PickupPhoto(models.Model):
+    """R2: the rider's photo of the order at pickup, kept privately. Collect
+    and Delivered wait for it."""
+
+    order = models.OneToOneField(
+        "orders.Order", on_delete=models.PROTECT, related_name="pickup_photo"
+    )
+    rider = models.ForeignKey(Rider, on_delete=models.PROTECT, related_name="+")
+    image = models.FileField(storage=private_storage, upload_to="pickup-photos/%Y/%m/")
+    taken_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        return f"Pickup photo for order {self.order_id}"

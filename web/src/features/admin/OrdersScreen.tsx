@@ -7,7 +7,7 @@
  */
 import { useState } from "react";
 
-import { useFindOrders, useOrderTimeline } from "@/api/admin";
+import { pickupPhotoUrl, useFindOrders, useOrderTimeline } from "@/api/admin";
 import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
 import { ErrorState, LoadingState } from "@/components/ui/states";
@@ -43,6 +43,17 @@ function Timeline({ id }: { id: number }) {
           <span className="font-bold">{data.status}</span>
         </p>
         {data.cash_issue && <p className="text-danger">Cash problem: {data.cash_issue}</p>}
+        {data.has_pickup_photo && (
+          <a className="w-fit" href={pickupPhotoUrl(data.id)} target="_blank" rel="noreferrer">
+            {/* eslint-disable-next-line @next/next/no-img-element -- private, authenticated */}
+            <img
+              src={pickupPhotoUrl(data.id)}
+              alt={`Pickup photo of order ${data.id}`}
+              className="h-32 rounded-control border border-line object-cover"
+            />
+            <span className="text-sm text-brand underline">Proof of pickup</span>
+          </a>
+        )}
       </Card>
       <Card className="grid gap-2">
         <h3 className="font-bold">Statuses</h3>

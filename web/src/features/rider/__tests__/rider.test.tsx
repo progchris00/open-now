@@ -303,7 +303,7 @@ describe("Proof-of-pickup photo (R2)", () => {
     renderWithQuery(<RiderTask />);
 
     expect(await screen.findByRole("heading", { name: "Take a photo of the order" })).toBeTruthy();
-    expect(screen.queryByText(/Collect ₱599.00/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "I collected ₱1,000.00" })).toBeNull();
     const input = screen.getByLabelText("Photo of the order");
     expect(input.getAttribute("capture")).toBe("environment");
 
@@ -315,7 +315,7 @@ describe("Proof-of-pickup photo (R2)", () => {
     await user.upload(screen.getByLabelText("Photo of the order"), photo());
     await user.click(screen.getByRole("button", { name: "Use this photo" }));
 
-    expect(await screen.findByText(/Collect ₱599.00/)).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "I collected ₱1,000.00" })).toBeTruthy();
   });
 
   it("says when the photo could not be sent", async () => {

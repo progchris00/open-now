@@ -3,12 +3,15 @@ problem (S3-11.1 to S3-14.1). The rules live in riders.delivery."""
 
 from decimal import Decimal
 
+from django.http import FileResponse, Http404
+from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import serializers, status
+from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.permissions import IsRider
+from accounts.permissions import IsAdmin, IsMerchant, IsRider
 from core.idempotency import IDEMPOTENCY_PARAMETER, idempotent
 from orders.models import Order
 from orders.permissions import IsOrderShopMember
@@ -210,3 +213,83 @@ class ReturnReceivedView(APIView):
 
 def _missing() -> DeliveryError:
     return DeliveryError("not_yours", "This is not your order.")
+
+
+class PickupPhotoUploadSerializer(serializers.Serializer):
+    photo = serializers.FileField()
+
+
+class PickupPhotoResultSerializer(serializers.Serializer):
+    has_pickup_photo = serializers.BooleanField()
+
+
+class PickupPhotoView(APIView):
+    """R2: the rider's proof-of-pickup photo, after the shop confirms."""
+
+    permission_classes = [IsRider]
+    parser_classes = [MultiPartParser]
+
+    @extend_schema(
+        operation_id="riderPickupPhoto",
+        request={"multipart/form-data": PickupPhotoUploadSerializer},
+        responses={
+            200: PickupPhotoResultSerializer,
+            400: ERROR,
+            404: ERROR,
+            409: ERROR,
+        },
+    )
+    def post(self, request, id: int):
+        from catalog.photos import PhotoError
+
+        from .delivery import save_pickup_photo
+
+        body = PickupPhotoUploadSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            save_pickup_photo(id, own_rider(request.user), body.validated_data["photo"])
+        except PhotoError as error:
+            return Response(
+                {"code": error.code, "detail": str(error)},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        except Order.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        except DeliveryError as error:
+            return refused(error)
+        return Response({"has_pickup_photo": True})
+
+
+def pickup_photo_file(order: Order) -> FileResponse:
+    from .models import PickupPhoto
+
+    photo = PickupPhoto.objects.filter(order=order).first()
+    if photo is None:
+        raise Http404("No pickup photo yet.")
+    response = FileResponse(photo.image.open("rb"))
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+PHOTO_FILE = {
+    (200, "image/*"): OpenApiResponse(description="The proof-of-pickup photo"),
+    404: OpenApiResponse(description="No such order or no photo yet"),
+}
+
+
+class AdminPickupPhotoView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(operation_id="adminPickupPhoto", responses=PHOTO_FILE)
+    def get(self, request, id: int):
+        return pickup_photo_file(get_object_or_404(Order, pk=id))
+
+
+class MerchantPickupPhotoView(APIView):
+    permission_classes = [IsMerchant]
+
+    @extend_schema(operation_id="merchantPickupPhoto", responses=PHOTO_FILE)
+    def get(self, request, id: int):
+        return pickup_photo_file(
+            get_object_or_404(Order, pk=id, shop__owner=request.user)
+        )

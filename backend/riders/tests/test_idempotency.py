@@ -36,6 +36,9 @@ def at_the_door(flow):
     flow["api"](flow["shop"].owner).post(
         f"/api/merchant/orders/{flow['order'].pk}/received"
     )
+    from .conftest import take_pickup_photo
+
+    take_pickup_photo(flow)
     return flow
 
 

@@ -78,7 +78,8 @@ class OfferLineSerializer(serializers.Serializer):
 class AuditLineSerializer(serializers.Serializer):
     what = serializers.CharField()
     who = serializers.IntegerField(source="who_id", allow_null=True)
-    when = serializers.DateTimeField(source="created_at")
+    # AuditLog keeps the time in `when` (the timeline crashed on any audit row).
+    when = serializers.DateTimeField()
     after = serializers.JSONField(allow_null=True)
 
 
@@ -89,6 +90,8 @@ class OrderTimelineSerializer(serializers.ModelSerializer):
     cash = CashLineSerializer(source="cash_records", many=True)
     offers = OfferLineSerializer(many=True)
     audit = serializers.SerializerMethodField()
+    # R2: the rider's proof-of-pickup photo (opened at its own private URL).
+    has_pickup_photo = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -113,6 +116,7 @@ class OrderTimelineSerializer(serializers.ModelSerializer):
             "landmark",
             "needs_dispatch",
             "cash_issue",
+            "has_pickup_photo",
             "created_at",
             "history",
             "cash",
@@ -125,6 +129,11 @@ class OrderTimelineSerializer(serializers.ModelSerializer):
             target_type="orders.order", target_id=str(order.pk)
         ).order_by("pk")
         return AuditLineSerializer(entries, many=True).data
+
+    def get_has_pickup_photo(self, order) -> bool:
+        from riders.models import PickupPhoto
+
+        return PickupPhoto.objects.filter(order=order).exists()
 
 
 class ShopTodaySerializer(serializers.Serializer):
