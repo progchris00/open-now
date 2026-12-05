@@ -18,6 +18,7 @@ MERCHANT_TEMPLATE = "shop_new_order"
 NO_RIDER_TEMPLATE = "order_no_rider"
 CHANGE_TEMPLATE = "order_change"
 PLACED_TEMPLATE = "order_placed"
+RIDER_TEMPLATE = "order_rider"
 # C4: Semaphore splits a long text into parts; the peso sign makes it
 # Unicode (67 characters a part), so keep it to about 5 parts.
 PLACED_SMS_MAX = 320
@@ -184,4 +185,37 @@ def placed_text(order_id: int) -> None:
         message=placed_message(order),
         event_key=f"order:{order.pk}:placed",
         template=PLACED_TEMPLATE,
+    )
+
+
+def rider_message(order: Order) -> str:
+    """C5: who brings the order, the fee breakdown and the cash to prepare."""
+    from django.conf import settings
+
+    rider = order.rider
+    km = f" ({order.delivery_km:.1f} km)" if order.delivery_km is not None else ""
+    return (
+        f"Openow: {rider.name or 'Your rider'} ({rider.user.account.mobile}) is "
+        f"bringing order …{short_number(order)}. Items ₱{order.items_total:,.2f} + "
+        f"delivery ₱{order.delivery_fee:,.2f}{km} + service fee "
+        f"₱{order.service_fee:,.2f} - discount ₱{order.discount:,.2f} = total "
+        f"₱{order.total:,.2f}. Prepare ₱{order.bill:,.2f}; change "
+        f"₱{order.change:,.2f}. Track: {settings.SITE_URL}/orders/{order.pk}"
+    )
+
+
+def rider_text(order_id: int) -> None:
+    """C5: once per rider, so a reassignment sends a new text."""
+    order = (
+        Order.objects.select_related("shop", "rider__user__account")
+        .filter(pk=order_id)
+        .first()
+    )
+    if order is None or order.rider_id is None or not order.customer_mobile:
+        return
+    queue_sms(
+        to=order.customer_mobile,
+        message=rider_message(order),
+        event_key=f"order:{order.pk}:rider:{order.rider_id}",
+        template=RIDER_TEMPLATE,
     )

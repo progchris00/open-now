@@ -183,6 +183,7 @@ class Command(BaseCommand):
             Rider.objects.create(
                 user=rider_user,
                 area=area,
+                name="E2E Rider",
                 status=Rider.Status.APPROVED,
                 online=True,
                 cash_on_hand=Decimal("1000.00"),

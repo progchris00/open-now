@@ -159,6 +159,11 @@ def _assign(order: Order, rider: Rider, *, by, how: str) -> None:
         target=order,
         after={"rider": rider.pk, "how": how},
     )
+    # C5: the customer hears who is coming, once the assignment commits.
+    from orders.tasks import rider_assigned_text
+
+    order_id = order.pk
+    transaction.on_commit(lambda: rider_assigned_text.delay(order_id), robust=True)
 
 
 @transaction.atomic

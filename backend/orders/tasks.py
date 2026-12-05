@@ -82,3 +82,11 @@ def order_placed_text(order_id: int) -> None:
     from .messages import placed_text
 
     placed_text(order_id)
+
+
+@shared_task
+def rider_assigned_text(order_id: int) -> None:
+    """C5: tell the customer who is bringing the order."""
+    from .messages import rider_text
+
+    rider_text(order_id)
