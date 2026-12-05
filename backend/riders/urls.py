@@ -5,6 +5,7 @@ from . import delivery_views, task_views, views
 urlpatterns = [
     path("rider/signup", views.SignUpView.as_view(), name="rider-signup"),
     path("rider/me", views.MeView.as_view(), name="rider-me"),
+    path("rider/earnings", views.EarningsView.as_view(), name="rider-earnings"),
     path("rider/photos/<str:kind>", views.PhotoView.as_view(), name="rider-photo"),
     path(
         "rider/orientation", views.OrientationView.as_view(), name="rider-orientation"

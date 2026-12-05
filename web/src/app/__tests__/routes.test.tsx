@@ -37,6 +37,8 @@ import MerchantPage from "../merchant/page";
 import MerchantProductsPage from "../merchant/products/page";
 import RiderLayout from "../rider/layout";
 import RiderPage from "../rider/page";
+import RiderAccountPage from "../rider/account/page";
+import RiderEarningsPage from "../rider/earnings/page";
 import RiderTasksPage from "../rider/tasks/page";
 
 
@@ -73,6 +75,8 @@ describe("every route renders its loading state", () => {
     ["merchant check-in", MerchantCheckInPage],
     ["rider", RiderPage],
     ["rider tasks", RiderTasksPage],
+    ["rider earnings", RiderEarningsPage],
+    ["rider account", RiderAccountPage],
     ["admin approvals", AdminApprovalsPage],
     ["admin dashboard", AdminPage],
     ["admin shops today", AdminShopsTodayPage],

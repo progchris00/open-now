@@ -313,3 +313,63 @@ class AdminRiderStatusView(APIView):
             by=request.user,
         )
         return Response(AdminRiderSerializer(rider).data)
+
+
+MONEY = {"max_digits": 10, "decimal_places": 2}
+
+
+class EarningsQuerySerializer(serializers.Serializer):
+    start = serializers.DateField(required=False)
+    to = serializers.DateField(required=False)
+
+    def get_fields(self):
+        fields = super().get_fields()
+        fields["from"] = fields.pop("start")
+        return fields
+
+
+class EarningsPeriodSerializer(serializers.Serializer):
+    deliveries = serializers.IntegerField()
+    fees = serializers.DecimalField(**MONEY)
+    return_fees = serializers.DecimalField(**MONEY)
+
+
+class EarnedOrderSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    delivered_at = serializers.DateTimeField()
+    shop_name = serializers.CharField()
+    fee = serializers.DecimalField(**MONEY)
+
+
+class EarningsSerializer(serializers.Serializer):
+    today = EarningsPeriodSerializer()
+    week = EarningsPeriodSerializer()
+    month = EarningsPeriodSerializer()
+    cash_on_hand = serializers.DecimalField(**MONEY)
+    orders = EarnedOrderSerializer(many=True)
+
+
+class EarningsView(APIView):
+    """R3: the rider's own earnings."""
+
+    permission_classes = [IsRider]
+
+    @extend_schema(
+        operation_id="riderEarnings",
+        parameters=[EarningsQuerySerializer],
+        responses={200: EarningsSerializer, 400: OpenApiResponse()},
+    )
+    def get(self, request):
+        from .earnings import EarningsError, earnings
+
+        query = EarningsQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        try:
+            body = earnings(
+                own_rider(request.user),
+                query.validated_data.get("from"),
+                query.validated_data.get("to"),
+            )
+        except EarningsError as error:
+            return Response({"detail": str(error)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(EarningsSerializer(body).data)
