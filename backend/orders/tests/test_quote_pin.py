@@ -51,3 +51,24 @@ def test_the_limit_is_a_described_setting() -> None:
     from settings_store.descriptions import DESCRIPTIONS
 
     assert "delivery_max_km" in DESCRIPTIONS
+
+
+def test_a_pin_beyond_the_limit_is_not_deliverable(quote, shop) -> None:
+    """A3: delivery_max_km is now a limit, not a warning."""
+    near = quote({"lat": shop.location.y, "lng": shop.location.x})
+    far = quote({"lat": shop.location.y + 0.3, "lng": shop.location.x})
+
+    assert near["deliverable"] is True
+    assert far["deliverable"] is False
+    assert "far" in far["undeliverable_reason"].lower()
+
+
+def test_a_pin_outside_the_shops_area_is_not_deliverable(quote, shop, set_settings) -> None:
+    from catalog.models import Area
+
+    Area.objects.filter(pk=shop.area_id).update(radius_km=2)
+    set_settings(delivery_max_km=50)
+    body = quote({"lat": shop.location.y + 0.05, "lng": shop.location.x})  # ~5.5 km
+
+    assert body["deliverable"] is False
+    assert "area" in body["undeliverable_reason"].lower()

@@ -259,3 +259,39 @@ def test_id_photo_is_compressed_and_stripped(api, customer, area, food) -> None:
     with shop.id_photo.open("rb") as stored, Image.open(stored) as picture:
         assert picture.format == "JPEG"
         assert max(picture.size) == 1600
+
+
+def test_the_area_comes_from_the_pin(api, customer, food, set_settings) -> None:
+    """A3: the shop's area is decided by its map pin, not picked."""
+    from django.contrib.gis.geos import Point
+
+    from catalog.models import Shop
+    from catalog.tests.factories import make_area
+
+    lonely = make_area(center=Point(125.5, 7.5, srid=4326), radius_km=5)
+    body = shop_body(lonely, food)
+    del body["area"]
+
+    reply = api(customer).post(SHOP_URL, body, format="json")
+
+    assert reply.status_code == 201, reply.content
+    assert Shop.objects.get(pk=reply.json()["id"]).area == lonely
+
+
+def test_a_pin_outside_every_area_is_refused(api, customer, food, area) -> None:
+    body = shop_body(area, food, lat=0.0, lng=0.0)
+    del body["area"]
+
+    reply = api(customer).post(SHOP_URL, body, format="json")
+
+    assert reply.status_code == 400
+    assert reply.json()["code"] == "outside_service_area"
+
+
+def test_a_pin_outside_the_chosen_area_is_refused(api, customer, food, area) -> None:
+    reply = api(customer).post(
+        SHOP_URL, shop_body(area, food, lat=area.center.y + 1), format="json"
+    )
+
+    assert reply.status_code == 400
+    assert reply.json()["code"] == "outside_service_area"
