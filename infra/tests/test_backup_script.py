@@ -197,3 +197,18 @@ def test_r2_goes_through_rclone(tmp_path: Path) -> None:
 
 def test_unknown_command() -> None:
     assert backup.main(["dance"], env={}) == 2
+
+
+def test_a_wrong_passphrase_is_always_refused(tmp_path: Path) -> None:
+    """Z1: AES-CBC alone accepts about 1 wrong passphrase in 256 (the padding
+    happens to look right), which made the check above flaky. decrypt must
+    refuse every wrong passphrase, not just most."""
+    plain = tmp_path / "db.dump"
+    plain.write_bytes(DUMP)
+    secret = tmp_path / "db.dump.enc"
+    backup.encrypt(plain, secret, PASSPHRASE)
+
+    for n in range(300):
+        with pytest.raises(subprocess.CalledProcessError):
+            backup.decrypt(secret, tmp_path / f"wrong-{n}.dump", f"not the passphrase {n}")
+        assert not (tmp_path / f"wrong-{n}.dump").exists()
