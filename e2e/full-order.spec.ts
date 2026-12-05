@@ -11,6 +11,10 @@ import { orderCode, seed, signIn } from "./tests/seed";
  * ₱1,000 and gets ₱401 change. The rider pays the shop ₱540 at pickup and,
  * starting with ₱1,000, ends with ₱1,059.
  */
+/** R2: a small real PNG (8x8, green) for the proof-of-pickup photo. */
+const PICKUP_PNG =
+  "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFElEQVR4nGPkzvZiwAaYsIoOWgkAm0kA0LB/sv4AAAAASUVORK5CYII=";
+
 /** Phones show one board column at a time, behind tabs. */
 async function boardColumn(page: Page, name: string) {
   if ((page.viewportSize()?.width ?? 0) >= 1280) return;
@@ -96,8 +100,15 @@ for (const viewport of [
     await expect(customer.getByRole("region", { name: "Pay at the door" })).toContainText("₱599.00");
     await expect(customer.getByText("Your change: ₱401.00")).toBeVisible();
 
-    // Rider: collect ₱1,000, give ₱401, Delivered.
+    // Rider: R2 proof-of-pickup photo first, then collect ₱1,000, give ₱401, Delivered.
     await rider.reload();
+    await rider.getByLabel("Photo of the order").setInputFiles({
+      name: "order.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(PICKUP_PNG, "base64"),
+    });
+    await expect(rider.getByRole("img", { name: "Pickup photo preview" })).toBeVisible();
+    await rider.getByRole("button", { name: "Use this photo" }).click();
     await rider.getByRole("button", { name: "I collected ₱1,000.00" }).click();
     await rider.getByRole("button", { name: "Mark Delivered" }).click();
     await expect(rider.getByText("No delivery right now.")).toBeVisible();

@@ -1,0 +1,147 @@
+"""Proof-of-pickup photo (R2).
+
+After the shop confirms the cash, the rider takes a photo of the order:
+POST /api/rider/orders/{id}/pickup-photo (own task, status with_rider, an
+image of at most pickup_photo_max_mb). It is kept in private storage and
+audited. Collect and Delivered are refused (409 pickup_photo_required) until
+it exists. Admins and the shop can open it; it shows on the admin timeline.
+"""
+
+from __future__ import annotations
+
+import io
+import pytest
+
+from .conftest import make_user
+
+
+@pytest.fixture(autouse=True)
+def private_media(tmp_path, migrated_database):
+    from django.core.files.storage import storages
+    from django.test import override_settings
+
+    with override_settings(PRIVATE_MEDIA_ROOT=str(tmp_path)):
+        storages["private"].location = str(tmp_path)
+        yield tmp_path
+
+
+def photo(kind="JPEG", name="order.jpg", size=(800, 600)):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from PIL import Image
+
+    data = io.BytesIO()
+    Image.new("RGB", size, (120, 80, 40)).save(data, kind)
+    return SimpleUploadedFile(name, data.getvalue())
+
+
+@pytest.fixture
+def handed_over(flow, set_settings):
+    """The rider paid the shop and the shop confirmed: with_rider."""
+    from riders.delivery import pay_shop, shop_received
+
+    set_settings(pickup_photo_max_mb=5)
+    order, rider, shop = flow["order"], flow["rider"], flow["shop"]
+    pay_shop(order.pk, rider)
+    shop_received(order.pk, by=shop.owner)
+    order.refresh_from_db()
+    assert order.status == "with_rider"
+    return flow
+
+
+def url(order) -> str:
+    return f"/api/rider/orders/{order.pk}/pickup-photo"
+
+
+def test_collect_waits_for_the_photo(api, handed_over) -> None:
+    order, rider = handed_over["order"], handed_over["rider"]
+    collect = f"/api/rider/orders/{order.pk}/collect"
+
+    refused = api(rider.user).post(collect, {"amount_received": "1000.00"}, format="json")
+    assert refused.status_code == 409
+    assert refused.json()["code"] == "pickup_photo_required"
+
+    uploaded = api(rider.user).post(url(order), {"photo": photo()}, format="multipart")
+    assert uploaded.status_code == 200, uploaded.content
+    assert uploaded.json()["has_pickup_photo"] is True
+
+    done = api(rider.user).post(collect, {"amount_received": "1000.00"}, format="json")
+    assert done.status_code == 200, done.content
+
+
+def test_the_photo_is_private_and_audited(api, handed_over, private_media) -> None:
+    from audit.models import AuditLog
+    from riders.models import PickupPhoto
+
+    order, rider = handed_over["order"], handed_over["rider"]
+    api(rider.user).post(url(order), {"photo": photo()}, format="multipart")
+
+    saved = PickupPhoto.objects.get(order=order)
+    assert saved.rider == rider
+    assert str(private_media) in saved.image.path
+    assert saved.image.storage.base_url is None
+    assert AuditLog.objects.filter(what="order.pickup_photo_added").exists()
+
+
+def test_only_the_riders_own_task_after_handover(api, flow, set_settings) -> None:
+    set_settings(pickup_photo_max_mb=5)
+    order, rider = flow["order"], flow["rider"]
+
+    # Still ready (the shop has not confirmed the cash): too early.
+    early = api(rider.user).post(url(order), {"photo": photo()}, format="multipart")
+    assert early.status_code == 409
+
+    other = make_user("rider")
+    from riders.models import Rider
+
+    Rider.objects.create(user=other, area=rider.area, status="approved")
+    assert api(other).post(url(order), {"photo": photo()}, format="multipart").status_code == 404
+
+
+def test_type_and_size(api, handed_over, set_settings) -> None:
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    order, rider = handed_over["order"], handed_over["rider"]
+    fake = SimpleUploadedFile("order.jpg", b"not a photo" * 20)
+    assert api(rider.user).post(url(order), {"photo": fake}, format="multipart").status_code == 400
+
+    set_settings(pickup_photo_max_mb=0)
+    big = api(rider.user).post(url(order), {"photo": photo()}, format="multipart")
+    assert big.status_code == 400
+    assert big.json()["code"] == "photo_too_large"
+
+
+def test_admin_and_shop_can_open_it(api, handed_over) -> None:
+    order, rider, shop = handed_over["order"], handed_over["rider"], handed_over["shop"]
+    api(rider.user).post(url(order), {"photo": photo()}, format="multipart")
+
+    admin = make_user("admin")
+    timeline = api(admin).get(f"/api/admin/orders/{order.pk}").json()
+    assert timeline["has_pickup_photo"] is True
+
+    for who, path in (
+        (admin, f"/api/admin/orders/{order.pk}/pickup-photo"),
+        (shop.owner, f"/api/merchant/orders/{order.pk}/pickup-photo"),
+    ):
+        reply = api(who).get(path)
+        assert reply.status_code == 200
+        assert reply["Content-Type"].startswith("image/")
+        assert "no-store" in reply["Cache-Control"]
+
+    stranger = make_user("customer")
+    assert api(stranger).get(f"/api/admin/orders/{order.pk}/pickup-photo").status_code == 403
+
+
+def test_the_task_says_whether_the_photo_is_done(api, handed_over) -> None:
+    order, rider = handed_over["order"], handed_over["rider"]
+
+    before = api(rider.user).get("/api/rider/task").json()["order"]
+    assert before["has_pickup_photo"] is False
+    api(rider.user).post(url(order), {"photo": photo()}, format="multipart")
+    after = api(rider.user).get("/api/rider/task").json()["order"]
+    assert after["has_pickup_photo"] is True
+
+
+def test_the_setting_is_described(set_settings) -> None:
+    from settings_store.descriptions import DESCRIPTIONS
+
+    assert "pickup_photo_max_mb" in DESCRIPTIONS
