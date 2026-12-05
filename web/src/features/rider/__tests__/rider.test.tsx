@@ -56,6 +56,7 @@ function task(status: string, overrides = {}) {
     street: "12 Rizal St.",
     landmark: "Blue gate",
     delivery_note: "",
+    has_pickup_photo: true,
     ...overrides,
   };
 }
@@ -276,5 +277,64 @@ describe("Task map (R1)", () => {
 
     expect(await screen.findByRole("region", { name: "Task map" })).toBeTruthy();
     expect(screen.getByRole("link", { name: /Open in map app/ })).toBeTruthy();
+  });
+});
+
+
+describe("Proof-of-pickup photo (R2)", () => {
+  function photo() {
+    return new File(["jpeg"], "order.jpg", { type: "image/jpeg" });
+  }
+
+  it("previews, retakes, uploads, then shows the collect screen", async () => {
+    URL.createObjectURL = vi.fn(() => "blob:preview");
+    URL.revokeObjectURL = vi.fn();
+    let taken = false;
+    server.use(
+      http.get(`${API}/api/rider/task`, () =>
+        HttpResponse.json({ order: task("with_rider", { has_pickup_photo: taken }) }),
+      ),
+      http.post(`${API}/api/rider/orders/42/pickup-photo`, () => {
+        taken = true;
+        return HttpResponse.json({ has_pickup_photo: true });
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<RiderTask />);
+
+    expect(await screen.findByRole("heading", { name: "Take a photo of the order" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "I collected ₱1,000.00" })).toBeNull();
+    const input = screen.getByLabelText("Photo of the order");
+    expect(input.getAttribute("capture")).toBe("environment");
+
+    await user.upload(input, photo());
+    expect(screen.getByRole("img", { name: "Pickup photo preview" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Retake" }));
+    expect(screen.queryByRole("img", { name: "Pickup photo preview" })).toBeNull();
+
+    await user.upload(screen.getByLabelText("Photo of the order"), photo());
+    await user.click(screen.getByRole("button", { name: "Use this photo" }));
+
+    expect(await screen.findByRole("button", { name: "I collected ₱1,000.00" })).toBeTruthy();
+  });
+
+  it("says when the photo could not be sent", async () => {
+    URL.createObjectURL = vi.fn(() => "blob:preview");
+    URL.revokeObjectURL = vi.fn();
+    server.use(
+      http.get(`${API}/api/rider/task`, () =>
+        HttpResponse.json({ order: task("with_rider", { has_pickup_photo: false }) }),
+      ),
+      http.post(`${API}/api/rider/orders/42/pickup-photo`, () =>
+        HttpResponse.json({ code: "photo_too_large", detail: "The photo is too large." }, { status: 400 }),
+      ),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<RiderTask />);
+
+    await user.upload(await screen.findByLabelText("Photo of the order"), photo());
+    await user.click(screen.getByRole("button", { name: "Use this photo" }));
+
+    expect(await screen.findByText("The photo is too large.")).toBeTruthy();
   });
 });

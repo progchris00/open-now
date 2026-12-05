@@ -176,3 +176,21 @@ function snapshot() {
   }
   return lastList;
 }
+
+
+/** R2: the proof-of-pickup photo, after the shop confirms the cash. */
+export function usePickupPhoto() {
+  return useRiderMutation(({ id, photo }: { id: number; photo: File }) =>
+    unwrap(
+      api.POST("/api/rider/orders/{id}/pickup-photo", {
+        params: { path: { id } },
+        body: { photo: photo as unknown as string },
+        bodySerializer: (body) => {
+          const form = new FormData();
+          form.append("photo", body.photo as unknown as Blob);
+          return form;
+        },
+      }),
+    ),
+  );
+}

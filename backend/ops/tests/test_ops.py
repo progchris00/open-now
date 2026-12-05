@@ -108,6 +108,20 @@ def test_order_timeline(api, admin, area, food) -> None:
     assert body["customer_mobile"] == "+639171234567"
 
 
+def test_order_timeline_lists_the_audit(api, admin, area, food) -> None:
+    """Regression: the timeline crashed on any audit row (wrong field name)."""
+    from audit.log import record
+
+    order = make_order(make_shop(area, food), status="ready")
+    record(who=admin, what="order.note", target=order, after={"x": 1})
+
+    reply = api(admin).get(f"/api/admin/orders/{order.pk}")
+
+    assert reply.status_code == 200
+    assert reply.json()["audit"][-1]["what"] == "order.note"
+    assert reply.json()["audit"][-1]["when"]
+
+
 def test_shops_today(api, admin, area, food) -> None:
     from catalog.hours import local_now
     from catalog.models import DailyCheckIn

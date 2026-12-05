@@ -541,6 +541,25 @@ paths:
           description: User is not an administrator
         '404':
           description: Order does not exist
+  /api/admin/orders/{id}/pickup-photo:
+    get:
+      operationId: adminPickupPhoto
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: The proof-of-pickup photo
+        '404':
+          description: No such order or no photo yet
   /api/admin/reports:
     get:
       operationId: adminReport
@@ -1371,6 +1390,25 @@ paths:
           description: Not this shop's order
         '409':
           description: Not Accepted, or a change is waiting
+  /api/merchant/orders/{id}/pickup-photo:
+    get:
+      operationId: merchantPickupPhoto
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: The proof-of-pickup photo
+        '404':
+          description: No such order or no photo yet
   /api/merchant/orders/{id}/preparing:
     post:
       operationId: markOrderPreparing
@@ -2573,6 +2611,40 @@ paths:
               schema:
                 $ref: '#/components/schemas/Step'
           description: ''
+        '409':
+          description: 'Refused: {code, detail}'
+  /api/rider/orders/{id}/pickup-photo:
+    post:
+      operationId: riderPickupPhoto
+      description: 'R2: the rider''s proof-of-pickup photo, after the shop confirms.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - rider
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PickupPhotoUpload'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PickupPhotoResult'
+          description: ''
+        '400':
+          description: 'Refused: {code, detail}'
+        '404':
+          description: 'Refused: {code, detail}'
         '409':
           description: 'Refused: {code, detail}'
   /api/rider/orientation:
@@ -4644,6 +4716,9 @@ components:
         cash_issue:
           type: string
           maxLength: 300
+        has_pickup_photo:
+          type: boolean
+          readOnly: true
         created_at:
           type: string
           format: date-time
@@ -4673,6 +4748,7 @@ components:
       - change
       - created_at
       - delivery_fee
+      - has_pickup_photo
       - history
       - id
       - items
@@ -4774,6 +4850,21 @@ components:
     PhotoUpload:
       type: object
       description: 'A product or shop photo (M3): JPEG, PNG or WebP.'
+      properties:
+        photo:
+          type: string
+          format: uri
+      required:
+      - photo
+    PickupPhotoResult:
+      type: object
+      properties:
+        has_pickup_photo:
+          type: boolean
+      required:
+      - has_pickup_photo
+    PickupPhotoUpload:
+      type: object
       properties:
         photo:
           type: string
@@ -5636,12 +5727,16 @@ components:
           - 'null'
           format: double
           readOnly: true
+        has_pickup_photo:
+          type: boolean
+          readOnly: true
       required:
       - bill
       - change
       - delivery_fee
       - drop_lat
       - drop_lng
+      - has_pickup_photo
       - id
       - items
       - pickup_amount

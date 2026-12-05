@@ -311,6 +311,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/orders/{id}/pickup-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminPickupPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/reports": {
         parameters: {
             query?: never;
@@ -805,6 +821,22 @@ export interface paths {
         put?: never;
         /** @description S3-03.1: the shop marks an item unavailable, maybe with a replacement. */
         post: operations["proposeOrderChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/orders/{id}/pickup-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["merchantPickupPhoto"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1338,6 +1370,23 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["riderPayShop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/orders/{id}/pickup-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description R2: the rider's proof-of-pickup photo, after the shop confirms. */
+        post: operations["riderPickupPhoto"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2199,6 +2248,7 @@ export interface components {
             landmark?: string;
             needs_dispatch?: boolean;
             cash_issue?: string;
+            readonly has_pickup_photo: boolean;
             /** Format: date-time */
             readonly created_at: string;
             history: components["schemas"]["History"][];
@@ -2249,6 +2299,13 @@ export interface components {
         };
         /** @description A product or shop photo (M3): JPEG, PNG or WebP. */
         PhotoUpload: {
+            /** Format: uri */
+            photo: string;
+        };
+        PickupPhotoResult: {
+            has_pickup_photo: boolean;
+        };
+        PickupPhotoUpload: {
             /** Format: uri */
             photo: string;
         };
@@ -2583,6 +2640,7 @@ export interface components {
             readonly drop_lat: number | null;
             /** Format: double */
             readonly drop_lng: number | null;
+            readonly has_pickup_photo: boolean;
         };
         ThisMonth: {
             /** Format: date */
@@ -3181,6 +3239,33 @@ export interface operations {
                 content?: never;
             };
             /** @description Order does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    adminPickupPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The proof-of-pickup photo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such order or no photo yet */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -4073,6 +4158,33 @@ export interface operations {
             };
             /** @description Not Accepted, or a change is waiting */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    merchantPickupPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The proof-of-pickup photo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such order or no photo yet */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5358,6 +5470,52 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Step"];
                 };
+            };
+            /** @description Refused: {code, detail} */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    riderPickupPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PickupPhotoUpload"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PickupPhotoResult"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Refused: {code, detail} */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Refused: {code, detail} */
             409: {

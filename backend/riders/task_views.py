@@ -56,6 +56,8 @@ class TaskSerializer(serializers.ModelSerializer):
     shop_landmark = serializers.CharField(source="shop.landmark")
     shop_lat = serializers.FloatField(source="shop.location.y")
     shop_lng = serializers.FloatField(source="shop.location.x")
+    # R2: whether the proof-of-pickup photo is taken.
+    has_pickup_photo = serializers.SerializerMethodField()
     items = OrderItemSerializer(many=True)
     pickup_amount = serializers.SerializerMethodField()
     drop_lat = serializers.SerializerMethodField()
@@ -87,6 +89,7 @@ class TaskSerializer(serializers.ModelSerializer):
             "delivery_note",
             "drop_lat",
             "drop_lng",
+            "has_pickup_photo",
         ]
 
     def get_drop_lat(self, order) -> float | None:
@@ -98,6 +101,11 @@ class TaskSerializer(serializers.ModelSerializer):
 
     def get_pickup_amount(self, order) -> str:
         return f"{pickup_amount(order):.2f}"
+
+    def get_has_pickup_photo(self, order) -> bool:
+        from .models import PickupPhoto
+
+        return PickupPhoto.objects.filter(order=order).exists()
 
 
 class CurrentTaskSerializer(serializers.Serializer):

@@ -7,10 +7,17 @@
  * The main button sits at the bottom on phones. Desktop: the step on the
  * left, the order and the checklist on the right.
  */
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { errorMessage } from "@/api/client";
-import { type Step, type Task, useRiderQueue, useRiderTask, useTaskStep } from "@/api/rider";
+import { ApiError, errorMessage } from "@/api/client";
+import {
+  type Step,
+  type Task,
+  usePickupPhoto,
+  useRiderQueue,
+  useRiderTask,
+  useTaskStep,
+} from "@/api/rider";
 import { Button } from "@/components/ui/button";
 import { OpenInMapApp } from "@/components/map/OpenInMapApp";
 import { TaskMap } from "@/components/map/TaskMap";
@@ -160,6 +167,70 @@ function ReturnCard({ order }: { order: Task }) {
   );
 }
 
+/**
+ * R2: after the shop confirms the cash, a photo of the order as proof of
+ * pickup: take it, check the preview (Retake or Use this photo), upload.
+ * Only then the deliver and collect screen.
+ */
+function PickupPhotoStep({ order }: { order: Task }) {
+  const upload = usePickupPhoto();
+  const [photo, setPhoto] = useState<File | null>(null);
+  const preview = useMemo(() => (photo ? URL.createObjectURL(photo) : null), [photo]);
+  useEffect(() => () => {
+    if (preview) URL.revokeObjectURL(preview);
+  }, [preview]);
+  const offline = upload.isError && !(upload.error instanceof ApiError);
+
+  return (
+    <Card className="grid gap-3">
+      <h1 className="text-2xl font-bold">Take a photo of the order</h1>
+      <p className="text-muted">
+        The shop confirmed your cash. Take a clear photo of the order as proof of pickup before
+        you go to {order.customer_name || "the customer"}.
+      </p>
+      {preview ? (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a local preview */}
+          <img
+            src={preview}
+            alt="Pickup photo preview"
+            className="max-h-72 w-full rounded-control object-contain bg-canvas"
+          />
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Button variant="secondary" onClick={() => setPhoto(null)} disabled={upload.isPending}>
+              Retake
+            </Button>
+            <Button
+              disabled={upload.isPending}
+              onClick={() => photo && upload.mutate({ id: order.id, photo })}
+            >
+              {upload.isPending ? "Sending…" : "Use this photo"}
+            </Button>
+          </div>
+        </>
+      ) : (
+        <label className="grid gap-2">
+          <span className="font-bold">Photo of the order</span>
+          <input
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="text-sm"
+            onChange={(event) => setPhoto(event.target.files?.[0] ?? null)}
+          />
+        </label>
+      )}
+      {upload.isError && (
+        <p role="alert" className="text-danger">
+          {offline
+            ? "No signal: the photo was not sent. Keep it and tap Use this photo again when you are back online."
+            : errorMessage(upload.error, "The photo could not be sent. Try again.")}
+        </p>
+      )}
+    </Card>
+  );
+}
+
 function AtDoor({ order, queued }: { order: Task; queued: Queued }) {
   const step = useTaskStep();
   const [other, setOther] = useState<string | null>(null);
@@ -280,6 +351,8 @@ export function RiderTask() {
         <AtShop order={order} queued={queued} />
       ) : order.status === "failed" ? (
         <ReturnCard order={order} />
+      ) : order.has_pickup_photo === false ? (
+        <PickupPhotoStep order={order} />
       ) : (
         <AtDoor order={order} queued={queued} />
       )}

@@ -51,6 +51,11 @@ export function useAdminRiders() {
   });
 }
 
+/** R2: the rider's proof-of-pickup photo (private, admin only). */
+export function pickupPhotoUrl(orderId: number): string {
+  return `/api/admin/orders/${orderId}/pickup-photo`;
+}
+
 export function riderPhotoUrl(riderId: number, kind: "license" | "selfie"): string {
   return `/api/admin/riders/${riderId}/photos/${kind}`;
 }

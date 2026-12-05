@@ -34,9 +34,11 @@ class PhotoError(Exception):
         self.code = code
 
 
-def prepared(upload: UploadedFile) -> tuple[ContentFile, str]:
+def prepared(
+    upload: UploadedFile, limit_setting: str = "product_photo_max_mb"
+) -> tuple[ContentFile, str]:
     """The upload checked and resized, with its file extension."""
-    limit = int(get_setting("product_photo_max_mb")) * 1024 * 1024
+    limit = int(get_setting(limit_setting)) * 1024 * 1024
     if upload.size > limit:
         raise PhotoError("photo_too_large", "The photo is too large.")
     try:
