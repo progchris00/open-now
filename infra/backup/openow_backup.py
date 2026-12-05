@@ -92,9 +92,22 @@ def encrypt(source: Path, target: Path, passphrase: str) -> None:
     _openssl(source, target, passphrase, decrypt=False)
 
 
+# Every pg_dump --format=custom file starts with these bytes.
+DUMP_MAGIC = b"PGDMP"
+
+
 def decrypt(source: Path, target: Path, passphrase: str) -> None:
+    """Decrypt a backup. AES-CBC alone lets about 1 wrong passphrase in 256
+    through (the padding happens to look right), so the result must also
+    start like a PostgreSQL dump; otherwise it is refused like a bad
+    passphrase."""
     try:
         _openssl(source, target, passphrase, decrypt=True)
+        with target.open("rb") as handle:
+            if handle.read(len(DUMP_MAGIC)) != DUMP_MAGIC:
+                raise subprocess.CalledProcessError(
+                    1, "openssl", stderr=b"bad decrypt: not a PostgreSQL dump"
+                )
     except subprocess.CalledProcessError:
         target.unlink(missing_ok=True)
         raise
