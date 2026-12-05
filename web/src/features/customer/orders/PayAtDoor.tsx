@@ -20,7 +20,7 @@ import { discountLabel, formatPeso } from "@/lib/money";
 type Money = string | undefined;
 
 type PayAtDoorProps = {
-  order: { total?: Money; bill?: Money; change?: Money; rider?: { mobile: string } | null };
+  order: { total?: Money; bill?: Money; change?: Money; rider?: { name?: string; mobile: string } | null };
 };
 
 export function PayAtDoor({ order }: PayAtDoorProps) {
@@ -36,6 +36,9 @@ export function PayAtDoor({ order }: PayAtDoorProps) {
           Your change: {formatPeso(order.change ?? "0")}
         </p>
         <p className="text-sm text-muted">Cash only. Count your change before the rider leaves.</p>
+        {order.rider?.name && (
+          <p className="font-bold">{order.rider.name} is bringing your order.</p>
+        )}
         {order.rider && (
           <a
             href={`tel:${order.rider.mobile}`}

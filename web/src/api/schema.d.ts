@@ -1495,6 +1495,7 @@ export interface components {
         /** @description The rider's own record. The photos themselves are never returned. */
         AdminRider: {
             readonly id: number;
+            name?: string;
             area: number;
             readonly area_name: string;
             status?: components["schemas"]["ShopStatusEnum"];
@@ -2130,6 +2131,7 @@ export interface components {
             line_total: string;
         };
         OrderRider: {
+            name: string;
             mobile: string;
         };
         OrderRow: {
@@ -2428,6 +2430,7 @@ export interface components {
         /** @description The rider's own record. The photos themselves are never returned. */
         Rider: {
             readonly id: number;
+            name?: string;
             area: number;
             readonly area_name: string;
             status?: components["schemas"]["ShopStatusEnum"];
@@ -2527,6 +2530,7 @@ export interface components {
         };
         SignUp: {
             area: number;
+            name: string;
         };
         /**
          * @description * `approved` - approved

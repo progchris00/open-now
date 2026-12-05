@@ -32,7 +32,9 @@ def test_sign_up_needs_a_name(api, customer, area) -> None:
 
 
 def test_admins_see_the_name(api, customer, area) -> None:
-    api(customer).post(SIGNUP_URL, {"area": area.pk, "name": "Pedro Penduko"}, format="json")
+    api(customer).post(
+        SIGNUP_URL, {"area": area.pk, "name": "Pedro Penduko"}, format="json"
+    )
 
     riders = api(make_user("admin")).get("/api/admin/riders").json()
 

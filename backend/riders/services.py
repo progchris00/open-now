@@ -46,10 +46,12 @@ def queue_sms(*, to: str, message: str, event_key: str, template: str) -> None:
 
 
 @transaction.atomic
-def sign_up(account: Account, area: Area) -> Rider:
+def sign_up(account: Account, area: Area, name: str = "") -> Rider:
     if Rider.objects.filter(user=account.user).exists():
         raise RiderError("already_a_rider", "You already signed up as a rider.")
-    rider = Rider.objects.create(user=account.user, area=area)
+    rider = Rider.objects.create(
+        user=account.user, area=area, name=name.strip() or account.name
+    )
     before = account.role
     account.role = Account.Role.RIDER
     account.save(update_fields=["role"])

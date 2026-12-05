@@ -56,6 +56,7 @@ class RiderSerializer(serializers.ModelSerializer):
         model = Rider
         fields = [
             "id",
+            "name",
             "area",
             "area_name",
             "status",
@@ -89,6 +90,8 @@ class AdminRiderSerializer(RiderSerializer):
 
 class SignUpSerializer(serializers.Serializer):
     area = serializers.PrimaryKeyRelatedField(queryset=Area.objects.filter(active=True))
+    # R0: customers see the rider's name.
+    name = serializers.CharField(max_length=120, min_length=2, trim_whitespace=True)
 
 
 class PhotoSerializer(serializers.Serializer):
@@ -141,7 +144,11 @@ class SignUpView(APIView):
         body = SignUpSerializer(data=request.data)
         body.is_valid(raise_exception=True)
         try:
-            rider = sign_up(account_of(request.user), body.validated_data["area"])
+            rider = sign_up(
+                account_of(request.user),
+                body.validated_data["area"],
+                body.validated_data["name"],
+            )
         except RiderError as error:
             return refused(error)
         return Response(RiderSerializer(rider).data, status=status.HTTP_201_CREATED)

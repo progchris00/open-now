@@ -27,6 +27,7 @@ function SignUp() {
   const areas = useAreas();
   const signUp = useRiderSignUp();
   const [area, setArea] = useState("");
+  const [name, setName] = useState("");
   return (
     <Card className="mx-auto grid w-full max-w-lg gap-4">
       <h1 className="text-2xl font-bold">Deliver with Openow</h1>
@@ -38,9 +39,17 @@ function SignUp() {
         className="grid gap-3"
         onSubmit={(event) => {
           event.preventDefault();
-          if (area) signUp.mutate(Number(area));
+          if (area && name.trim()) signUp.mutate({ area: Number(area), name: name.trim() });
         }}
       >
+        <Field label="Your full name" hint="Customers see this name when you bring their order.">
+          <Input
+            required
+            autoComplete="name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+        </Field>
         <Field label="Town you will deliver in">
           <Select required value={area} onChange={(event) => setArea(event.target.value)}>
             <option value="">Choose…</option>
