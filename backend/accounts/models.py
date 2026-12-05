@@ -1,0 +1,105 @@
+"""Accounts: who someone is on Openow and how they sign in (S1-10.1).
+
+Every person signs in with a PH mobile number and a 6-digit text code. The
+Django User holds the session; Account adds the Openow role, the verified
+number and whether the account may be used.
+"""
+
+from __future__ import annotations
+
+from django.conf import settings
+from django.db import models
+
+
+class Account(models.Model):
+    class Role(models.TextChoices):
+        CUSTOMER = "customer", "Customer"
+        MERCHANT = "merchant", "Merchant"
+        RIDER = "rider", "Rider"
+        ADMIN = "admin", "Admin"
+
+    class Status(models.TextChoices):
+        ACTIVE = "active", "Active"
+        PAUSED = "paused", "Paused"
+        DISABLED = "disabled", "Disabled"
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="account"
+    )
+    role = models.CharField(max_length=10, choices=Role.choices, default=Role.CUSTOMER)
+    # Stored as +639XXXXXXXXX (accounts.phone.normalize_mobile).
+    mobile = models.CharField(max_length=13, unique=True)
+    name = models.CharField(max_length=120, blank=True, default="")
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.ACTIVE
+    )
+    verified_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["pk"]
+
+    def __str__(self) -> str:
+        return f"{self.role} {self.mobile}"
+
+
+class PhoneCode(models.Model):
+    """One 6-digit code sent to a number. Only its hash is stored."""
+
+    mobile = models.CharField(max_length=13, db_index=True)
+    code_hash = models.CharField(max_length=64)
+    created_at = models.DateTimeField()
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+
+class PhoneCodeAttempt(models.Model):
+    """One wrong code entered for a number; enough of them block the number."""
+
+    mobile = models.CharField(max_length=13, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+
+class AdminAuthenticator(models.Model):
+    """An admin's authenticator app secret (S2-01.1).
+
+    confirmed_at is set by the first good code; last_step is the 30-second
+    step of the last code used, so no code works twice.
+    """
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="admin_authenticator",
+    )
+    secret = models.CharField(max_length=64)
+    # A2: a new app being set up; it replaces secret once confirmed.
+    pending_secret = models.CharField(max_length=64, blank=True, default="")
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    last_step = models.BigIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return f"Authenticator of user {self.user_id}"
+
+
+class AdminRecoveryCode(models.Model):
+    """A2: one admin recovery code. Only its HMAC is kept; it works once."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="admin_recovery_codes",
+    )
+    code_hash = models.CharField(max_length=64, db_index=True)
+    used_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return f"Recovery code of user {self.user_id}"

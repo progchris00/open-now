@@ -10,24 +10,43 @@ x-backend: &backend
     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-opennow}
     POSTGRES_HOST: db
     POSTGRES_PORT: 5432
+    REDIS_CACHE_URL: ${REDIS_CACHE_URL:-redis://redis:6379/1}
     CELERY_BROKER_URL: redis://redis:6379/0
     CELERY_RESULT_BACKEND: redis://redis:6379/0
+    SEMAPHORE_API_KEY: ${SEMAPHORE_API_KEY:-}
+    SEMAPHORE_SENDER_NAME: ${SEMAPHORE_SENDER_NAME:-}
+    SMS_CONSOLE: ${SMS_CONSOLE:-true}
+    # C4: the address in order texts, e.g. https://openow.online
+    SITE_URL: ${SITE_URL:-http://localhost:8080}
   depends_on:
     db:
       condition: service_healthy
     redis:
       condition: service_healthy
+  volumes:
+    # Private files (ID photos): never served by Caddy.
+    - private_media:/app/private_media
+    # Public product and shop photos (M3): Caddy serves them at /media/*.
+    - public_media:/app/media
 
 services:
   web:
     build:
       context: ./web
+      args:
+        # C1: CARTO basemaps, built into the web bundle; values only in .env.
+        NEXT_PUBLIC_MAP_STYLE_URL: ${NEXT_PUBLIC_MAP_STYLE_URL:-}
+        NEXT_PUBLIC_MAP_RASTER_URL: ${NEXT_PUBLIC_MAP_RASTER_URL:-}
+    environment:
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:8000}
 
   api:
     <<: *backend
     command: >-
       sh -c "python manage.py migrate --noinput &&
-      gunicorn config.wsgi:application --bind 0.0.0.0:8000"
+      gunicorn config.wsgi:application --bind 0.0.0.0:8000
+      --worker-class gthread --workers $${GUNICORN_WORKERS:-4}
+      --threads $${GUNICORN_THREADS:-4}"
     healthcheck:
       test:
         - CMD
@@ -61,7 +80,8 @@ services:
       timeout: 5s
       retries: 12
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      # Local tools only; compose.prod.yaml publishes no database port.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
 
@@ -84,6 +104,9 @@ services:
       - "${APP_PORT:-8080}:80"
     volumes:
       - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - public_media:/srv/media:ro
 
 volumes:
   postgres_data:
+  private_media:
+  public_media:

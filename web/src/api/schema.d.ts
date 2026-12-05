@@ -4,6 +4,733 @@
  */
 
 export interface paths {
+    "/api/admin/areas/{id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminPauseArea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List audit entries */
+        get: operations["getAdminAudit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/bills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminListBills"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/bills/{id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminRecordBillPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminBlocks"];
+        put?: never;
+        post: operations["adminBlockNumber"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/blocks/{id}/unblock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminUnblockNumber"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/cash-cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminCashCases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/cash-cases/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminDecideCashCase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/cash/corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin_cash_corrections_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/complaints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminComplaints"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/complaints/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminResolveComplaint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/dispatch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminDispatchList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description S2-01.1 step 1: the admin's number and password. */
+        post: operations["adminLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/mfa/recovery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description A2: a one-time recovery code in place of the authenticator code. */
+        post: operations["adminRecoveryCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/mfa/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description S2-01.1 step 2: the authenticator code signs the admin in. */
+        post: operations["adminVerifyCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminFindOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminOrderTimeline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/orders/{id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminAssignRider"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/orders/{id}/cash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin_orders_cash_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/orders/{id}/pickup-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminPickupPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/riders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminListRiders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/riders/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminApproveRider"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/riders/{id}/photos/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminRiderPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/riders/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminSetRiderStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/security": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminSecurity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/security/authenticator": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminStartNewAuthenticator"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/security/authenticator/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminConfirmNewAuthenticator"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/security/recovery-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminRegenerateRecoveryCodes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List admin settings */
+        get: operations["getAdminSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/settings/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update an admin setting */
+        patch: operations["patchAdminSetting"];
+        trace?: never;
+    };
+    "/api/admin/shops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminListShops"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/shops-today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminShopsToday"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/shops/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminApproveShop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/shops/{id}/id-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminShopIdPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/shops/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminSetShopStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAreas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["requestSignInCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["signOut"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Who is signed in. Also sets the CSRF cookie the web app sends back. */
+        get: operations["getMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["verifySignInCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listCategories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/complaints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reportProblem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/complaints/not-mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reportNotMyOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -11,8 +738,863 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Check API and database health */
         get: operations["getHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sendInquiry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/bills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMerchantBills"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/checkin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getCheckIn"];
+        put?: never;
+        post: operations["answerCheckIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/hours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getShopHours"];
+        put: operations["setShopHours"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/inquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["merchantInquiries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listShopOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getShopOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/orders/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["merchant_orders_accept_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/orders/{id}/cash-issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["shopCashIssue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/orders/{id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description S3-03.1: the shop marks an item unavailable, maybe with a replacement. */
+        post: operations["proposeOrderChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/orders/{id}/pickup-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["merchantPickupPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/orders/{id}/preparing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["markOrderPreparing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/orders/{id}/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ready: the order is packed; rider offers start (S3-09). */
+        post: operations["markOrderReady"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/orders/{id}/received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["shopReceivedCash"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/orders/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["merchant_orders_reject_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/orders/{id}/return-received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description S4-04.1: the shop takes the items back and refunds the rider. */
+        post: operations["shopReturnReceived"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listMerchantProducts"];
+        put?: never;
+        post: operations["createMerchantProduct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/products/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteMerchantProduct"];
+        options?: never;
+        head?: never;
+        patch: operations["updateMerchantProduct"];
+        trace?: never;
+    };
+    "/api/merchant/products/{id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Add, replace or remove a product's photo (M3). */
+        post: operations["uploadProductPhoto"];
+        /** @description Add, replace or remove a product's photo (M3). */
+        delete: operations["removeProductPhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["merchantRecords"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/records.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["merchantRecordsCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/shop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMerchantShop"];
+        put?: never;
+        post: operations["signUpShop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/shop/discount": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description M4: the shop's own Senior/PWD discount percent, never below the floor. */
+        patch: operations["setShopDiscountPercent"];
+        trace?: never;
+    };
+    "/api/merchant/shop/id-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["uploadShopIdPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/shop/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Add, replace or remove the shop's cover photo (M3); public, unlike the
+         *     ID photo.
+         */
+        post: operations["uploadShopPhoto"];
+        /**
+         * @description Add, replace or remove the shop's cover photo (M3); public, unlike the
+         *     ID photo.
+         */
+        delete: operations["removeShopPhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listMyOrders"];
+        put?: never;
+        post: operations["placeOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMyOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelMyOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{id}/changes/{cid}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description S3-03.1: the customer takes the shop's change. */
+        post: operations["approveOrderChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{id}/changes/{cid}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description S3-03.1: the customer refuses the change (the item is removed, or the
+         *     order cancelled for free).
+         */
+        post: operations["declineOrderChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description C3: the customer confirms the order with the texted code. */
+        post: operations["confirmMyOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{id}/resend-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description C3: text a new code (at most every otp_resend_seconds). */
+        post: operations["resendMyOrderCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["quoteOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description R3: the rider's own earnings. */
+        get: operations["riderEarnings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getRiderMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getRiderOffer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/offers/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["acceptRiderOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/offers/{id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["declineRiderOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/offline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["riderGoOffline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/online": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["riderGoOnline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/orders/{id}/collect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["riderCollect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/orders/{id}/delivered": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["riderDelivered"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/orders/{id}/fail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description S4-02.1: the customer is unreachable, refused or short on cash. */
+        post: operations["riderFailDelivery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/orders/{id}/pickup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["riderPayShop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/orders/{id}/pickup-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description R2: the rider's proof-of-pickup photo, after the shop confirms. */
+        post: operations["riderPickupPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/orientation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["finishRiderOrientation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/photos/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["uploadRiderPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["riderSignUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/task": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getRiderTask"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAreaShops"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shops/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getShop"];
         put?: never;
         post?: never;
         delete?: never;
@@ -25,21 +1607,1244 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        HealthResponse: {
-            /** @enum {string} */
-            status: "ok";
-            /** @enum {string} */
-            database: "ok";
-            /** @enum {string} */
-            postgis: "ok";
+        Acceptance: {
+            /** Format: double */
+            average_minutes: number | null;
+            /** Format: double */
+            share_in_time: number | null;
         };
+        Account: {
+            role?: components["schemas"]["RoleEnum"];
+            mobile: string;
+            name?: string;
+            status?: components["schemas"]["AccountStatusEnum"];
+            readonly mfa_verified: boolean;
+        };
+        /**
+         * @description * `active` - Active
+         *     * `paused` - Paused
+         *     * `disabled` - Disabled
+         * @enum {string}
+         */
+        AccountStatusEnum: "active" | "paused" | "disabled";
+        AdminCode: {
+            code: string;
+        };
+        AdminLogin: {
+            mobile: string;
+            password: string;
+        };
+        AdminLoginStep: {
+            next: components["schemas"]["NextEnum"];
+            secret?: string;
+            otpauth_url?: string;
+        };
+        /** @description The rider's own record. The photos themselves are never returned. */
+        AdminRider: {
+            readonly id: number;
+            name?: string;
+            area: number;
+            readonly area_name: string;
+            status?: components["schemas"]["ShopStatusEnum"];
+            online?: boolean;
+            /** Format: decimal */
+            cash_on_hand?: string;
+            readonly has_license: boolean;
+            readonly has_selfie: boolean;
+            readonly orientation_done: boolean;
+            readonly orientation_url: string;
+            readonly mobile: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        AdminShop: {
+            readonly id: number;
+            name: string;
+            category: string;
+            area: number;
+            area_name: string;
+            barangay: string;
+            street?: string;
+            landmark?: string;
+            status?: components["schemas"]["ShopStatusEnum"];
+            uses_own_rider?: boolean;
+            owner_mobile: string;
+            readonly has_id_photo: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description A2: after enrolment the ten recovery codes, shown once; always how
+         *     many recovery codes are left.
+         */
+        AdminSignedIn: {
+            role?: components["schemas"]["RoleEnum"];
+            mobile: string;
+            name?: string;
+            status?: components["schemas"]["AccountStatusEnum"];
+            readonly mfa_verified: boolean;
+            recovery_codes?: string[];
+            recovery_codes_left?: number;
+        };
+        /**
+         * @description * `usual` - Yes, usual hours
+         *     * `different` - Open, different hours
+         *     * `closed` - Closed today
+         * @enum {string}
+         */
+        AnswerEnum: "usual" | "different" | "closed";
+        /** @description A pilot area. Its center places a new shop until a map pin is set. */
+        Area: {
+            readonly id: number;
+            name: string;
+            province: string;
+            paused?: boolean;
+            pause_reason?: string;
+            /** Format: double */
+            readonly lat: number;
+            /** Format: double */
+            readonly lng: number;
+        };
+        AreaShops: {
+            area: components["schemas"]["Area"];
+            shops: components["schemas"]["ListedShop"][];
+        };
+        Assign: {
+            rider: number;
+        };
+        AuditLog: {
+            readonly id: number;
+            readonly who: number | null;
+            readonly who_label: string;
+            readonly what: string;
+            readonly target_type: string;
+            readonly target_id: string;
+            readonly before: unknown | null;
+            readonly after: unknown | null;
+            /** Format: date-time */
+            readonly when: string;
+        };
+        Average: {
+            /** Format: double */
+            average_minutes: number | null;
+        };
+        Bill: {
+            readonly id: number;
+            shop: number;
+            readonly shop_name: string;
+            /**
+             * Format: date
+             * @description The first day of the billed month.
+             */
+            month: string;
+            /** Format: decimal */
+            subscription: string;
+            delivered_orders: number;
+            /** Format: decimal */
+            fees: string;
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
+            readonly paid: string;
+            /** Format: decimal */
+            readonly balance: string;
+            /** Format: date */
+            due_date: string;
+            status?: components["schemas"]["BillStatusEnum"];
+        };
+        /**
+         * @description * `open` - Open
+         *     * `paid` - Paid
+         * @enum {string}
+         */
+        BillStatusEnum: "open" | "paid";
+        /** @enum {unknown} */
+        BlankEnum: "";
+        Block: {
+            readonly id: number;
+            mobile: string;
+            reason: string;
+            readonly active: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        Cancel: {
+            reason?: string;
+        };
+        CashCase: {
+            readonly id: number;
+            status?: components["schemas"]["OrderStatusEnum"];
+            shop_name: string;
+            /** Format: decimal */
+            total: string;
+            cash_issue?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            cash: components["schemas"]["CashLine"][];
+        };
+        /** @description Expose Python-safe model names as the contract's `from` and `to`. */
+        CashCorrection: {
+            order: number;
+            /** Format: decimal */
+            amount: string;
+            reason: string;
+            from: components["schemas"]["FromEnum"];
+            to: components["schemas"]["ToEnum"];
+        };
+        CashIssue: {
+            reason: string;
+        };
+        CashLine: {
+            type: string;
+            /** Format: decimal */
+            amount: string;
+            from_party: string;
+            to_party: string;
+            reason: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        /** @description Expose Python-safe model names as the contract's `from` and `to`. */
+        CashRecord: {
+            readonly id: number;
+            readonly order: number;
+            readonly type: components["schemas"]["Type1a8Enum"];
+            /** Format: decimal */
+            readonly amount: string;
+            readonly created_by: number | null;
+            readonly reason: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            from: components["schemas"]["FromEnum"];
+            to: components["schemas"]["ToEnum"];
+        };
+        CashReport: {
+            delivered_with_matching_cash: number;
+            open_cash_problems: number;
+        };
+        Category: {
+            readonly id: number;
+            slug: string;
+            name: string;
+            kind?: components["schemas"]["KindEnum"];
+        };
+        /** @description Today's answer (null until answered) and today's usual hours. */
+        CheckIn: {
+            /** Format: date */
+            date: string;
+            answer: string | null;
+            /** Format: time */
+            opens: string | null;
+            /** Format: time */
+            closes: string | null;
+            reason: string;
+            message: string;
+            /** Format: time */
+            usual_opens: string | null;
+            /** Format: time */
+            usual_closes: string | null;
+            usual_closed: boolean;
+            /** Format: date-time */
+            window_opens_at: string | null;
+            change_until: string;
+            locked: boolean;
+            must_answer: boolean;
+        };
+        CheckInRequest: {
+            answer: components["schemas"]["AnswerEnum"];
+            /** Format: time */
+            opens?: string | null;
+            /** Format: time */
+            closes?: string | null;
+            reason?: components["schemas"]["CheckInRequestReasonEnum"] | components["schemas"]["BlankEnum"];
+            message?: string;
+            days?: number;
+        };
+        /**
+         * @description * `holiday` - Holiday
+         *     * `personal` - Personal
+         *     * `sick` - Sick
+         *     * `no_stock` - No stock
+         *     * `repairs` - Repairs
+         *     * `other` - Other
+         * @enum {string}
+         */
+        CheckInRequestReasonEnum: "holiday" | "personal" | "sick" | "no_stock" | "repairs" | "other";
+        /**
+         * @description * `not_allowed` - not_allowed
+         *     * `deadline_passed` - deadline_passed
+         * @enum {string}
+         */
+        CodeEnum: "not_allowed" | "deadline_passed";
+        CodeRequest: {
+            mobile: string;
+        };
+        CodeSent: {
+            expires_in_seconds: number;
+            resend_in_seconds: number;
+        };
+        Collect: {
+            id: number;
+            status: string;
+            /** Format: decimal */
+            pickup_amount: string;
+            /** Format: decimal */
+            total: string;
+            cash_issue: string;
+            /** Format: decimal */
+            change: string;
+        };
+        CollectRequest: {
+            /** Format: decimal */
+            amount_received: string;
+        };
+        Complaint: {
+            readonly id: number;
+            order: number;
+            type: components["schemas"]["ComplaintTypeEnum"];
+            details: string;
+            readonly status: components["schemas"]["ComplaintStatusEnum"];
+            readonly resolution: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `open` - Open
+         *     * `resolved` - Resolved
+         * @enum {string}
+         */
+        ComplaintStatusEnum: "open" | "resolved";
+        /**
+         * @description * `wrong_item` - Wrong item
+         *     * `missing_item` - Missing item
+         *     * `late` - Very late
+         *     * `rider` - Problem with the rider
+         *     * `not_my_order` - I didn't place this order
+         *     * `other` - Other
+         * @enum {string}
+         */
+        ComplaintTypeEnum: "wrong_item" | "missing_item" | "late" | "rider" | "not_my_order" | "other";
+        Correction: {
+            /** Format: decimal */
+            amount: string;
+            from_party: components["schemas"]["FromPartyEnum"];
+            to_party: components["schemas"]["ToPartyEnum"];
+        };
+        CurrentOffer: {
+            offer: components["schemas"]["Offer"] | null;
+        };
+        CurrentTask: {
+            order: components["schemas"]["Task"] | null;
+        };
+        Dashboard: {
+            tiles: components["schemas"]["Tiles"];
+            inbox: components["schemas"]["InboxItem"][];
+        };
+        DayHours: {
+            day: number;
+            /** Format: time */
+            opens: string | null;
+            /** Format: time */
+            closes: string | null;
+            closed: boolean;
+        };
+        Decision: {
+            note: string;
+            correction?: components["schemas"]["Correction"];
+        };
+        DecisionError: {
+            code: components["schemas"]["CodeEnum"];
+            detail: string;
+        };
+        DeclineChange: {
+            /** @default false */
+            cancel: boolean;
+        };
+        Delivery: {
+            /** Format: double */
+            average_minutes: number | null;
+            failed: number;
+        };
+        DispatchRow: {
+            readonly id: number;
+            status?: components["schemas"]["OrderStatusEnum"];
+            shop_name: string;
+            area: number;
+            barangay?: string;
+            /** Format: decimal */
+            total: string;
+            needs_dispatch?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        EarnedOrder: {
+            id: number;
+            /** Format: date-time */
+            delivered_at: string;
+            shop_name: string;
+            /** Format: decimal */
+            fee: string;
+        };
+        Earnings: {
+            today: components["schemas"]["EarningsPeriod"];
+            week: components["schemas"]["EarningsPeriod"];
+            month: components["schemas"]["EarningsPeriod"];
+            /** Format: decimal */
+            cash_on_hand: string;
+            orders: components["schemas"]["EarnedOrder"][];
+        };
+        EarningsPeriod: {
+            deliveries: number;
+            /** Format: decimal */
+            fees: string;
+            /** Format: decimal */
+            return_fees: string;
+        };
+        Fail: {
+            reason: components["schemas"]["FailReasonEnum"];
+            calls: number;
+            waited_minutes: number;
+        };
+        /**
+         * @description * `unreachable` - unreachable
+         *     * `refused` - refused
+         *     * `short` - short
+         * @enum {string}
+         */
+        FailReasonEnum: "unreachable" | "refused" | "short";
+        /** @description A product search result. Public: never the owner or ID photo. */
+        FoundProduct: {
+            id: number;
+            name: string;
+            /** Format: decimal */
+            price: string;
+            shop_id: number;
+            shop_name: string;
+            photo_url: string;
+            can_order: boolean;
+        };
+        /**
+         * @description * `customer` - Customer
+         *     * `rider` - Rider
+         *     * `shop` - Shop
+         *     * `platform` - Platform
+         *     * `coordinator` - Area coordinator
+         * @enum {string}
+         */
+        FromEnum: "customer" | "rider" | "shop" | "platform" | "coordinator";
+        /**
+         * @description * `customer` - Customer
+         *     * `rider` - Rider
+         *     * `shop` - Shop
+         *     * `platform` - Platform
+         *     * `coordinator` - Area coordinator
+         * @enum {string}
+         */
+        FromPartyEnum: "customer" | "rider" | "shop" | "platform" | "coordinator";
         HealthError: {
-            /** @enum {string} */
-            status: "error";
-            /** @enum {string} */
-            database: "unavailable";
-            /** @enum {string} */
-            postgis: "unknown";
+            status: components["schemas"]["HealthErrorStatusEnum"];
+            database: components["schemas"]["HealthErrorDatabaseEnum"];
+            postgis: components["schemas"]["HealthErrorPostgisEnum"];
+        };
+        /**
+         * @description * `unavailable` - unavailable
+         * @enum {string}
+         */
+        HealthErrorDatabaseEnum: "unavailable";
+        /**
+         * @description * `unknown` - unknown
+         * @enum {string}
+         */
+        HealthErrorPostgisEnum: "unknown";
+        /**
+         * @description * `error` - error
+         * @enum {string}
+         */
+        HealthErrorStatusEnum: "error";
+        HealthResponse: {
+            status: components["schemas"]["Postgis1a8Enum"];
+            database: components["schemas"]["Postgis1a8Enum"];
+            postgis: components["schemas"]["Postgis1a8Enum"];
+        };
+        History: {
+            status: string;
+            /** Format: date-time */
+            changed_at: string;
+            reason: string;
+        };
+        Hours: {
+            days: components["schemas"]["DayHours"][];
+            uses_own_rider: boolean;
+        };
+        IdPhoto: {
+            /** Format: uri */
+            photo: string;
+        };
+        InboxItem: {
+            kind: string;
+            id: number;
+            title: string;
+            detail: string;
+            /** Format: date-time */
+            since: string;
+        };
+        Inquiry: {
+            readonly id: number;
+            shop: number;
+            name: string;
+            mobile: string;
+            message: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `delivery` - Delivery
+         *     * `service` - Service (inquiries only)
+         * @enum {string}
+         */
+        KindEnum: "delivery" | "service";
+        Line: {
+            product_id: number;
+            quantity: number;
+            option_ids?: number[];
+            /** @default  */
+            note: string;
+        };
+        /** @description A shop card on the home page. Public: never the owner or ID photo. */
+        ListedShop: {
+            id: number;
+            name: string;
+            category: string;
+            barangay: string;
+            landmark: string;
+            description: string;
+            photo_url: string;
+            is_open: boolean;
+            can_order: boolean;
+            opens: string | null;
+            closes: string | null;
+            notice: string;
+            /** Format: decimal */
+            delivery_fee_estimate: string;
+        };
+        MerchantBills: {
+            bills: components["schemas"]["Bill"][];
+            this_month: components["schemas"]["ThisMonth"];
+        };
+        MerchantDecision: {
+            id: number;
+            status: components["schemas"]["OrderStatusEnum"];
+            /** Format: date-time */
+            accept_deadline: string;
+            reject_reason: string | null;
+        };
+        MerchantOrder: {
+            readonly id: number;
+            status?: components["schemas"]["OrderStatusEnum"];
+            items: components["schemas"]["OrderItem"][];
+            /** Format: decimal */
+            items_total: string;
+            /** Format: decimal */
+            delivery_fee: string;
+            /** Format: decimal */
+            service_fee: string;
+            /** Format: decimal */
+            discount?: string;
+            /** Format: decimal */
+            discount_percent?: string | null;
+            /** Format: decimal */
+            total: string;
+            senior_pwd?: boolean;
+            needs_shop_call?: boolean;
+            unusual?: boolean;
+            /** Format: date-time */
+            confirmed_at?: string | null;
+            customer_name?: string;
+            readonly customer_mobile: string | null;
+            barangay?: string;
+            street?: string;
+            landmark?: string;
+            delivery_note?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly accept_deadline: string;
+            /** @description The rider paid the shop at pickup (S3-11.1); the shop confirms it. */
+            readonly rider_paid: boolean;
+            cash_issue?: string;
+            history: components["schemas"]["History"][];
+            changes: components["schemas"]["OrderChange"][];
+        };
+        /** @description The merchant's own shop. The ID photo itself is never returned. */
+        MerchantShop: {
+            readonly id: number;
+            name: string;
+            category: string;
+            area: number;
+            barangay: string;
+            street?: string;
+            landmark?: string;
+            description?: string;
+            status?: components["schemas"]["ShopStatusEnum"];
+            uses_own_rider?: boolean;
+            readonly has_id_photo: boolean;
+            readonly approval_target_days: number;
+            readonly photo_url: string;
+            /** Format: decimal */
+            readonly senior_pwd_percent: string;
+            /** Format: decimal */
+            readonly senior_pwd_min_percent: string;
+        };
+        NewAuthenticator: {
+            secret: string;
+            otpauth_url: string;
+        };
+        NewCodes: {
+            recovery_codes: string[];
+        };
+        /**
+         * @description * `code` - code
+         *     * `enrol` - enrol
+         * @enum {string}
+         */
+        NextEnum: "code" | "enrol";
+        NotMine: {
+            order: number;
+            mobile: string;
+            details: string;
+        };
+        Offer: {
+            id: number;
+            order_id: number;
+            shop_name: string;
+            pickup_barangay: string;
+            pickup_landmark: string;
+            dropoff_barangay: string;
+            readonly cash_needed: string;
+            /** Format: decimal */
+            fee: string;
+            /** Format: date-time */
+            expires_at: string;
+        };
+        OfferLine: {
+            rider: number;
+            result: string;
+            /** Format: date-time */
+            sent_at: string;
+            /** Format: date-time */
+            answered_at: string | null;
+        };
+        Online: {
+            /** Format: decimal */
+            cash_on_hand: string;
+        };
+        /** @description The customer's view of an order. */
+        Order: {
+            readonly id: number;
+            status?: components["schemas"]["OrderStatusEnum"];
+            shop: components["schemas"]["OrderShop"];
+            items: components["schemas"]["OrderItem"][];
+            /** Format: decimal */
+            items_total: string;
+            /** Format: decimal */
+            delivery_fee: string;
+            /** Format: decimal */
+            service_fee: string;
+            /** Format: decimal */
+            discount?: string;
+            /** Format: decimal */
+            discount_percent?: string | null;
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
+            bill: string;
+            /** Format: decimal */
+            change: string;
+            senior_pwd?: boolean;
+            needs_shop_call?: boolean;
+            unusual?: boolean;
+            /** Format: date-time */
+            confirmed_at?: string | null;
+            /** Format: date-time */
+            readonly confirm_by: string | null;
+            /** Format: date-time */
+            readonly resend_after: string | null;
+            customer_name?: string;
+            barangay?: string;
+            street?: string;
+            landmark?: string;
+            delivery_note?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly can_cancel: boolean;
+            readonly rider: components["schemas"]["OrderRider"] | null;
+            changes: components["schemas"]["OrderChange"][];
+            history: components["schemas"]["History"][];
+        };
+        OrderCash: {
+            order: number;
+            records: components["schemas"]["CashRecord"][];
+            balances: {
+                [key: string]: string;
+            };
+        };
+        OrderChange: {
+            id: number;
+            item: number | null;
+            item_name: string;
+            replacement: number | null;
+            readonly replacement_name: string | null;
+            /** Format: decimal */
+            readonly replacement_price: string | null;
+            note: string;
+            status: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        OrderCode: {
+            code: string;
+        };
+        OrderCodeError: {
+            code: string;
+            detail: string;
+            tries_left?: number;
+        };
+        OrderItem: {
+            readonly id: number;
+            name: string;
+            readonly options: string[];
+            note?: string;
+            /** Format: decimal */
+            unit_price: string;
+            quantity: number;
+            /** Format: decimal */
+            line_total: string;
+        };
+        OrderRider: {
+            name: string;
+            mobile: string;
+        };
+        OrderRow: {
+            readonly id: number;
+            status?: components["schemas"]["OrderStatusEnum"];
+            shop_name: string;
+            /** Format: decimal */
+            total: string;
+            customer_mobile?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        OrderShop: {
+            id: number;
+            name: string;
+        };
+        /**
+         * @description * `new` - New
+         *     * `accepted` - Accepted
+         *     * `preparing` - Preparing
+         *     * `ready` - Ready
+         *     * `with_rider` - With rider
+         *     * `delivered` - Delivered
+         *     * `rejected` - Rejected
+         *     * `cancelled` - Cancelled
+         *     * `failed` - Failed delivery
+         *     * `not_collected` - Payment not collected
+         * @enum {string}
+         */
+        OrderStatusEnum: "new" | "accepted" | "preparing" | "ready" | "with_rider" | "delivered" | "rejected" | "cancelled" | "failed" | "not_collected";
+        OrderSummary: {
+            readonly id: number;
+            status?: components["schemas"]["OrderStatusEnum"];
+            shop: components["schemas"]["OrderShop"];
+            /** Format: decimal */
+            total: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        OrderTimeline: {
+            readonly id: number;
+            status?: components["schemas"]["OrderStatusEnum"];
+            shop: number;
+            shop_name: string;
+            rider?: number | null;
+            items: components["schemas"]["OrderItem"][];
+            /** Format: decimal */
+            items_total: string;
+            /** Format: decimal */
+            delivery_fee: string;
+            /** Format: decimal */
+            service_fee: string;
+            /** Format: decimal */
+            discount?: string;
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
+            bill: string;
+            /** Format: decimal */
+            change: string;
+            customer_name?: string;
+            customer_mobile?: string;
+            barangay?: string;
+            street?: string;
+            landmark?: string;
+            needs_dispatch?: boolean;
+            cash_issue?: string;
+            readonly has_pickup_photo: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            history: components["schemas"]["History"][];
+            cash: components["schemas"]["CashLine"][];
+            offers: components["schemas"]["OfferLine"][];
+            readonly audit: {
+                [key: string]: unknown;
+            }[];
+        };
+        PatchedDiscountPercent: {
+            /** Format: decimal */
+            senior_pwd_percent?: string;
+        };
+        /** @description A product with its options, for the shop page and the merchant. */
+        PatchedProduct: {
+            readonly id?: number;
+            name?: string;
+            /** Format: decimal */
+            price?: string;
+            section?: string;
+            description?: string;
+            /** Format: uri */
+            photo_url?: string;
+            available?: boolean;
+            discount_eligible?: boolean;
+            options?: components["schemas"]["ProductOption"][];
+        };
+        PatchedSettingUpdate: {
+            value?: unknown;
+        };
+        Pause: {
+            paused: boolean;
+            reason: string;
+        };
+        Payment: {
+            /** Format: decimal */
+            amount: string;
+            receipt_number: string;
+            coordinator: string;
+        };
+        Photo: {
+            /** Format: uri */
+            photo: string;
+        };
+        PhotoError: {
+            code: string;
+            detail: string;
+        };
+        /** @description A product or shop photo (M3): JPEG, PNG or WebP. */
+        PhotoUpload: {
+            /** Format: uri */
+            photo: string;
+        };
+        PickupPhotoResult: {
+            has_pickup_photo: boolean;
+        };
+        PickupPhotoUpload: {
+            /** Format: uri */
+            photo: string;
+        };
+        Pin: {
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lng: number;
+        };
+        PlaceOrder: {
+            lines: components["schemas"]["Line"][];
+            pin?: components["schemas"]["Pin"];
+            /** @default false */
+            senior_pwd: boolean;
+            name: string;
+            barangay: string;
+            street: string;
+            landmark: string;
+            /** @default  */
+            note: string;
+            /** Format: decimal */
+            bill: string;
+        };
+        PlacementError: {
+            field: string;
+            detail: string;
+        };
+        /**
+         * @description * `ok` - ok
+         * @enum {string}
+         */
+        Postgis1a8Enum: "ok";
+        /** @description A product with its options, for the shop page and the merchant. */
+        Product: {
+            readonly id: number;
+            name: string;
+            /** Format: decimal */
+            price: string;
+            section?: string;
+            description?: string;
+            /** Format: uri */
+            photo_url?: string;
+            available?: boolean;
+            discount_eligible?: boolean;
+            options?: components["schemas"]["ProductOption"][];
+        };
+        ProductOption: {
+            readonly id: number;
+            name: string;
+            /** Format: decimal */
+            price_change: string;
+        };
+        ProposeChange: {
+            item: number;
+            replacement?: number | null;
+            note?: string;
+        };
+        Quote: {
+            shop_id: number;
+            lines: components["schemas"]["QuotedLine"][];
+            /** Format: decimal */
+            items_total: string;
+            /** Format: decimal */
+            delivery_fee: string;
+            /** Format: decimal */
+            service_fee: string;
+            /** Format: decimal */
+            discount: string;
+            /** Format: decimal */
+            discount_percent: string;
+            /** Format: decimal */
+            total: string;
+            shop_location: components["schemas"]["Pin"];
+            /** Format: decimal */
+            distance_km: string;
+            far: boolean;
+        };
+        QuoteRequest: {
+            lines: components["schemas"]["Line"][];
+            pin?: components["schemas"]["Pin"];
+            /** @default false */
+            senior_pwd: boolean;
+        };
+        QuotedLine: {
+            product_id: number;
+            name: string;
+            readonly options: string[];
+            quantity: number;
+            /** Format: decimal */
+            unit_price: string;
+        };
+        RecordCash: {
+            readonly id: number;
+            order: number;
+            type: components["schemas"]["Type1a8Enum"];
+            /** Format: decimal */
+            amount: string;
+            from_party: components["schemas"]["FromPartyEnum"];
+            to_party: components["schemas"]["ToPartyEnum"];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        RecordDay: {
+            /** Format: date */
+            date: string;
+            orders: number;
+            delivered: number;
+            items_sold: number;
+            /** Format: decimal */
+            sales: string;
+            /** Format: decimal */
+            cash_received: string;
+        };
+        RecordOrder: {
+            readonly id: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            status?: components["schemas"]["OrderStatusEnum"];
+            customer_name?: string;
+            items: number;
+            /** Format: decimal */
+            items_total: string;
+            /** Format: decimal */
+            discount?: string;
+            /** Format: decimal */
+            total: string;
+        };
+        RecordTotals: {
+            orders: number;
+            delivered: number;
+            items_sold: number;
+            /** Format: decimal */
+            sales: string;
+            /** Format: decimal */
+            cash_received: string;
+            /** Format: decimal */
+            refunds: string;
+            /** Format: decimal */
+            return_fees: string;
+        };
+        Records: {
+            /** Format: date */
+            to: string;
+            status: string;
+            count: number;
+            page: number;
+            pages: number;
+            totals: components["schemas"]["RecordTotals"];
+            days: components["schemas"]["RecordDay"][];
+            orders: components["schemas"]["RecordOrder"][];
+            cash: components["schemas"]["RecordCash"][];
+            /** Format: date */
+            from: string;
+        };
+        RecoveryCode: {
+            code: string;
+        };
+        Reject: {
+            reason: string;
+        };
+        Report: {
+            /** Format: date */
+            start: string;
+            /** Format: date */
+            end: string;
+            orders: number;
+            by_status: {
+                [key: string]: number;
+            };
+            acceptance: components["schemas"]["Acceptance"];
+            preparation: components["schemas"]["Average"];
+            delivery: components["schemas"]["Delivery"];
+            cash: components["schemas"]["CashReport"];
+        };
+        ResendCode: {
+            /** Format: date-time */
+            resend_after: string | null;
+        };
+        Resolve: {
+            resolution: string;
+        };
+        /** @description The rider's own record. The photos themselves are never returned. */
+        Rider: {
+            readonly id: number;
+            name?: string;
+            area: number;
+            readonly area_name: string;
+            status?: components["schemas"]["ShopStatusEnum"];
+            online?: boolean;
+            /** Format: decimal */
+            cash_on_hand?: string;
+            readonly has_license: boolean;
+            readonly has_selfie: boolean;
+            readonly orientation_done: boolean;
+            readonly orientation_url: string;
+        };
+        RiderStatus: {
+            status: components["schemas"]["Status9e6Enum"];
+            reason: string;
+        };
+        /**
+         * @description * `customer` - Customer
+         *     * `merchant` - Merchant
+         *     * `rider` - Rider
+         *     * `admin` - Admin
+         * @enum {string}
+         */
+        RoleEnum: "customer" | "merchant" | "rider" | "admin";
+        SearchResults: {
+            shops: components["schemas"]["ListedShop"][];
+            products: components["schemas"]["FoundProduct"][];
+        };
+        Security: {
+            recovery_codes_left: number;
+            /** Format: date-time */
+            authenticator_since: string | null;
+            recent_sign_ins: components["schemas"]["SignInLine"][];
+        };
+        Setting: {
+            readonly key: string;
+            readonly value: unknown;
+            readonly description: string;
+            readonly updated_by: number | null;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /** @description The public shop page. */
+        ShopDetail: {
+            id: number;
+            name: string;
+            category: string;
+            category_kind: string;
+            area: number;
+            barangay: string;
+            street: string;
+            landmark: string;
+            description: string;
+            photo_url: string;
+            is_open: boolean;
+            can_order: boolean;
+            opens: string | null;
+            closes: string | null;
+            notice: string;
+            /** Format: decimal */
+            delivery_fee_estimate: string;
+            products: components["schemas"]["Product"][];
+        };
+        ShopError: {
+            code: string;
+            detail: string;
+        };
+        ShopSignUp: {
+            name: string;
+            category: string;
+            area: number;
+            barangay: string;
+            street: string;
+            landmark: string;
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lng: number;
+        };
+        ShopStatus: {
+            status: components["schemas"]["Status9e6Enum"];
+            reason: string;
+        };
+        /**
+         * @description * `pending` - Waiting for approval
+         *     * `approved` - Approved
+         *     * `paused` - Paused
+         *     * `disabled` - Disabled
+         * @enum {string}
+         */
+        ShopStatusEnum: "pending" | "approved" | "paused" | "disabled";
+        ShopToday: {
+            id: number;
+            name: string;
+            status: string;
+            answer: string | null;
+            reason: string;
+            message: string;
+            is_open: boolean;
+        };
+        SignInError: {
+            code: string;
+            detail: string;
+        };
+        SignInLine: {
+            /** Format: date-time */
+            when: string;
+            how: string;
+        };
+        SignUp: {
+            area: number;
+            name: string;
+        };
+        /**
+         * @description * `approved` - approved
+         *     * `paused` - paused
+         *     * `disabled` - disabled
+         * @enum {string}
+         */
+        Status9e6Enum: "approved" | "paused" | "disabled";
+        Step: {
+            id: number;
+            status: string;
+            /** Format: decimal */
+            pickup_amount: string;
+            /** Format: decimal */
+            total: string;
+            cash_issue: string;
+        };
+        Task: {
+            readonly id: number;
+            status?: components["schemas"]["OrderStatusEnum"];
+            shop_name: string;
+            shop_street: string;
+            shop_barangay: string;
+            shop_landmark: string;
+            /** Format: double */
+            shop_lat: number;
+            /** Format: double */
+            shop_lng: number;
+            items: components["schemas"]["OrderItem"][];
+            readonly pickup_amount: string;
+            /** Format: decimal */
+            delivery_fee: string;
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
+            bill: string;
+            /** Format: decimal */
+            change: string;
+            senior_pwd?: boolean;
+            customer_name?: string;
+            customer_mobile?: string;
+            barangay?: string;
+            street?: string;
+            landmark?: string;
+            delivery_note?: string;
+            /**
+             * Format: double
+             * @description The customer's map pin (S4-06.1), when they set one.
+             */
+            readonly drop_lat: number | null;
+            /** Format: double */
+            readonly drop_lng: number | null;
+            readonly has_pickup_photo: boolean;
+        };
+        ThisMonth: {
+            /** Format: date */
+            month: string;
+            /** Format: decimal */
+            subscription: string;
+            delivered_orders: number;
+            /** Format: decimal */
+            fees: string;
+        };
+        Tiles: {
+            orders_today: number;
+            delivered_today: number;
+            open_orders: number;
+            riders_online: number;
+            paused_areas: number;
+        };
+        /**
+         * @description * `customer` - Customer
+         *     * `rider` - Rider
+         *     * `shop` - Shop
+         *     * `platform` - Platform
+         *     * `coordinator` - Area coordinator
+         * @enum {string}
+         */
+        ToEnum: "customer" | "rider" | "shop" | "platform" | "coordinator";
+        /**
+         * @description * `customer` - Customer
+         *     * `rider` - Rider
+         *     * `shop` - Shop
+         *     * `platform` - Platform
+         *     * `coordinator` - Area coordinator
+         * @enum {string}
+         */
+        ToPartyEnum: "customer" | "rider" | "shop" | "platform" | "coordinator";
+        /**
+         * @description * `customer_payment` - Customer payment
+         *     * `change` - Change
+         *     * `shop_payout` - Shop payout
+         *     * `delivery_payment` - Delivery payment
+         *     * `refund` - Refund
+         *     * `return_fee` - Return fee
+         *     * `correction` - Correction
+         * @enum {string}
+         */
+        Type1a8Enum: "customer_payment" | "change" | "shop_payout" | "delivery_payment" | "refund" | "return_fee" | "correction";
+        Verify: {
+            mobile: string;
+            code: string;
         };
     };
     responses: never;
@@ -50,6 +2855,1346 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    adminPauseArea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Pause"];
+                "application/x-www-form-urlencoded": components["schemas"]["Pause"];
+                "multipart/form-data": components["schemas"]["Pause"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Area"];
+                };
+            };
+        };
+    };
+    getAdminAudit: {
+        parameters: {
+            query?: {
+                target_id?: string;
+                target_type?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLog"][];
+                };
+            };
+            /** @description User is not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    adminListBills: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bill"][];
+                };
+            };
+        };
+    };
+    adminRecordBillPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Payment"];
+                "application/x-www-form-urlencoded": components["schemas"]["Payment"];
+                "multipart/form-data": components["schemas"]["Payment"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bill"];
+                };
+            };
+        };
+    };
+    adminBlocks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Block"][];
+                };
+            };
+        };
+    };
+    adminBlockNumber: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Block"];
+                "application/x-www-form-urlencoded": components["schemas"]["Block"];
+                "multipart/form-data": components["schemas"]["Block"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Block"];
+                };
+            };
+        };
+    };
+    adminUnblockNumber: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Block"];
+                };
+            };
+        };
+    };
+    adminCashCases: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashCase"][];
+                };
+            };
+        };
+    };
+    adminDecideCashCase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Decision"];
+                "application/x-www-form-urlencoded": components["schemas"]["Decision"];
+                "multipart/form-data": components["schemas"]["Decision"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashCase"];
+                };
+            };
+        };
+    };
+    admin_cash_corrections_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashCorrection"];
+                "application/x-www-form-urlencoded": components["schemas"]["CashCorrection"];
+                "multipart/form-data": components["schemas"]["CashCorrection"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashRecord"];
+                };
+            };
+            /** @description Invalid correction */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description User is not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    adminComplaints: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"][];
+                };
+            };
+        };
+    };
+    adminResolveComplaint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Resolve"];
+                "application/x-www-form-urlencoded": components["schemas"]["Resolve"];
+                "multipart/form-data": components["schemas"]["Resolve"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
+            };
+        };
+    };
+    adminDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+        };
+    };
+    adminDispatchList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DispatchRow"][];
+                };
+            };
+        };
+    };
+    adminLogin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminLogin"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdminLogin"];
+                "multipart/form-data": components["schemas"]["AdminLogin"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminLoginStep"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+        };
+    };
+    adminRecoveryCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoveryCode"];
+                "application/x-www-form-urlencoded": components["schemas"]["RecoveryCode"];
+                "multipart/form-data": components["schemas"]["RecoveryCode"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSignedIn"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+        };
+    };
+    adminVerifyCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCode"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdminCode"];
+                "multipart/form-data": components["schemas"]["AdminCode"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSignedIn"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+        };
+    };
+    adminFindOrders: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderRow"][];
+                };
+            };
+        };
+    };
+    adminOrderTimeline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderTimeline"];
+                };
+            };
+        };
+    };
+    adminAssignRider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Assign"];
+                "application/x-www-form-urlencoded": components["schemas"]["Assign"];
+                "multipart/form-data": components["schemas"]["Assign"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DispatchRow"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_orders_cash_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderCash"];
+                };
+            };
+            /** @description User is not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Order does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    adminPickupPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The proof-of-pickup photo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such order or no photo yet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    adminReport: {
+        parameters: {
+            query: {
+                area?: number;
+                end: string;
+                start: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Report"];
+                };
+            };
+        };
+    };
+    adminListRiders: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRider"][];
+                };
+            };
+        };
+    };
+    adminApproveRider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRider"];
+                };
+            };
+            /** @description Not ready */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    adminRiderPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The photo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    adminSetRiderStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RiderStatus"];
+                "application/x-www-form-urlencoded": components["schemas"]["RiderStatus"];
+                "multipart/form-data": components["schemas"]["RiderStatus"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRider"];
+                };
+            };
+        };
+    };
+    adminSecurity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Security"];
+                };
+            };
+        };
+    };
+    adminStartNewAuthenticator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCode"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdminCode"];
+                "multipart/form-data": components["schemas"]["AdminCode"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewAuthenticator"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+        };
+    };
+    adminConfirmNewAuthenticator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCode"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdminCode"];
+                "multipart/form-data": components["schemas"]["AdminCode"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Security"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+        };
+    };
+    adminRegenerateRecoveryCodes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCode"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdminCode"];
+                "multipart/form-data": components["schemas"]["AdminCode"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewCodes"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+        };
+    };
+    getAdminSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Setting"][];
+                };
+            };
+            /** @description User is not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    patchAdminSetting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSettingUpdate"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSettingUpdate"];
+                "multipart/form-data": components["schemas"]["PatchedSettingUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Setting"];
+                };
+            };
+            /** @description Invalid value or locked setting */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description User is not an administrator */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Setting does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    adminListShops: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminShop"][];
+                };
+            };
+        };
+    };
+    adminShopsToday: {
+        parameters: {
+            query?: {
+                area?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopToday"][];
+                };
+            };
+        };
+    };
+    adminApproveShop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminShop"];
+                };
+            };
+            /** @description No ID photo */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    adminShopIdPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The ID photo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such shop or no photo yet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    adminSetShopStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShopStatus"];
+                "application/x-www-form-urlencoded": components["schemas"]["ShopStatus"];
+                "multipart/form-data": components["schemas"]["ShopStatus"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminShop"];
+                };
+            };
+        };
+    };
+    listAreas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Area"][];
+                };
+            };
+        };
+    };
+    requestSignInCode: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The Turnstile widget's token (required once the keys are set). */
+                "X-Turnstile-Token"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CodeRequest"];
+                "multipart/form-data": components["schemas"]["CodeRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeSent"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+        };
+    };
+    signOut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+            /** @description Not signed in */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    verifySignInCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Verify"];
+                "application/x-www-form-urlencoded": components["schemas"]["Verify"];
+                "multipart/form-data": components["schemas"]["Verify"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+        };
+    };
+    listCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"][];
+                };
+            };
+        };
+    };
+    reportProblem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Complaint"];
+                "application/x-www-form-urlencoded": components["schemas"]["Complaint"];
+                "multipart/form-data": components["schemas"]["Complaint"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
+            };
+        };
+    };
+    reportNotMyOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotMine"];
+                "application/x-www-form-urlencoded": components["schemas"]["NotMine"];
+                "multipart/form-data": components["schemas"]["NotMine"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Complaint"];
+                };
+            };
+        };
+    };
     getHealth: {
         parameters: {
             query?: never;
@@ -59,7 +4204,6 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description API, database, and PostGIS are healthy */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -68,7 +4212,6 @@ export interface operations {
                     "application/json": components["schemas"]["HealthResponse"];
                 };
             };
-            /** @description The database or PostGIS is unavailable */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -76,6 +4219,1898 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HealthError"];
                 };
+            };
+        };
+    };
+    sendInquiry: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The Turnstile widget's token (required once the keys are set). */
+                "X-Turnstile-Token"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Inquiry"];
+                "application/x-www-form-urlencoded": components["schemas"]["Inquiry"];
+                "multipart/form-data": components["schemas"]["Inquiry"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Inquiry"];
+                };
+            };
+        };
+    };
+    getMerchantBills: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantBills"];
+                };
+            };
+        };
+    };
+    getCheckIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckIn"];
+                };
+            };
+        };
+    };
+    answerCheckIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CheckInRequest"];
+                "multipart/form-data": components["schemas"]["CheckInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckIn"];
+                };
+            };
+        };
+    };
+    getShopHours: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Hours"];
+                };
+            };
+        };
+    };
+    setShopHours: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Hours"];
+                "application/x-www-form-urlencoded": components["schemas"]["Hours"];
+                "multipart/form-data": components["schemas"]["Hours"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Hours"];
+                };
+            };
+        };
+    };
+    merchantInquiries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Inquiry"][];
+                };
+            };
+        };
+    };
+    listShopOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantOrder"][];
+                };
+            };
+        };
+    };
+    getShopOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantOrder"];
+                };
+            };
+            /** @description Not this shop's order */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    merchant_orders_accept_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantDecision"];
+                };
+            };
+            /** @description Not signed in, or the order is not this shop's (or does not exist) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already decided the other way, or the accept time has passed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionError"];
+                };
+            };
+        };
+    };
+    shopCashIssue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashIssue"];
+                "application/x-www-form-urlencoded": components["schemas"]["CashIssue"];
+                "multipart/form-data": components["schemas"]["CashIssue"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Step"];
+                };
+            };
+        };
+    };
+    proposeOrderChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposeChange"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProposeChange"];
+                "multipart/form-data": components["schemas"]["ProposeChange"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderChange"];
+                };
+            };
+            /** @description Not an item or replacement for it */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not this shop's order */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Accepted, or a change is waiting */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    merchantPickupPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The proof-of-pickup photo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such order or no photo yet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    markOrderPreparing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantDecision"];
+                };
+            };
+            /** @description Not signed in, or the order is not this shop's (or does not exist) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already decided the other way, or the accept time has passed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionError"];
+                };
+            };
+        };
+    };
+    markOrderReady: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantDecision"];
+                };
+            };
+            /** @description Not signed in, or the order is not this shop's (or does not exist) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already decided the other way, or the accept time has passed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionError"];
+                };
+            };
+        };
+    };
+    shopReceivedCash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Step"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    merchant_orders_reject_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reject"];
+                "application/x-www-form-urlencoded": components["schemas"]["Reject"];
+                "multipart/form-data": components["schemas"]["Reject"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantDecision"];
+                };
+            };
+            /** @description Missing, blank or too long reason */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in, or the order is not this shop's (or does not exist) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already decided the other way, or the accept time has passed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionError"];
+                };
+            };
+        };
+    };
+    shopReturnReceived: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Step"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listMerchantProducts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"][];
+                };
+            };
+        };
+    };
+    createMerchantProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Product"];
+                "application/x-www-form-urlencoded": components["schemas"]["Product"];
+                "multipart/form-data": components["schemas"]["Product"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+        };
+    };
+    deleteMerchantProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such product in your shop */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateMerchantProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedProduct"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedProduct"];
+                "multipart/form-data": components["schemas"]["PatchedProduct"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+            /** @description No such product in your shop */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    uploadProductPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PhotoUpload"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoError"];
+                };
+            };
+            /** @description No such product in your shop */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removeProductPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+            /** @description No such product in your shop */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    merchantRecords: {
+        parameters: {
+            query?: {
+                from?: string;
+                page?: number;
+                /**
+                 * @description * `` - Any
+                 *     * `new` - New
+                 *     * `accepted` - Accepted
+                 *     * `preparing` - Preparing
+                 *     * `ready` - Ready
+                 *     * `with_rider` - With rider
+                 *     * `delivered` - Delivered
+                 *     * `rejected` - Rejected
+                 *     * `cancelled` - Cancelled
+                 *     * `failed` - Failed delivery
+                 *     * `not_collected` - Payment not collected
+                 */
+                status?: "" | "new" | "accepted" | "preparing" | "ready" | "with_rider" | "delivered" | "rejected" | "cancelled" | "failed" | "not_collected";
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Records"];
+                };
+            };
+            /** @description No response body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    merchantRecordsCsv: {
+        parameters: {
+            query?: {
+                from?: string;
+                page?: number;
+                /**
+                 * @description * `` - Any
+                 *     * `new` - New
+                 *     * `accepted` - Accepted
+                 *     * `preparing` - Preparing
+                 *     * `ready` - Ready
+                 *     * `with_rider` - With rider
+                 *     * `delivered` - Delivered
+                 *     * `rejected` - Rejected
+                 *     * `cancelled` - Cancelled
+                 *     * `failed` - Failed delivery
+                 *     * `not_collected` - Payment not collected
+                 */
+                status?: "" | "new" | "accepted" | "preparing" | "ready" | "with_rider" | "delivered" | "rejected" | "cancelled" | "failed" | "not_collected";
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description No response body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMerchantShop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantShop"];
+                };
+            };
+            /** @description No shop yet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    signUpShop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShopSignUp"];
+                "application/x-www-form-urlencoded": components["schemas"]["ShopSignUp"];
+                "multipart/form-data": components["schemas"]["ShopSignUp"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantShop"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopError"];
+                };
+            };
+        };
+    };
+    setShopDiscountPercent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedDiscountPercent"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedDiscountPercent"];
+                "multipart/form-data": components["schemas"]["PatchedDiscountPercent"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantShop"];
+                };
+            };
+            /** @description No response body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    uploadShopIdPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["IdPhoto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantShop"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopError"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    uploadShopPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PhotoUpload"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantShop"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoError"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removeShopPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantShop"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listMyOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderSummary"][];
+                };
+            };
+        };
+    };
+    placeOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 1 to 100 characters; resending the same order with the same key returns the first one. */
+                "Idempotency-Key": string;
+                /** @description The Turnstile widget's token (required once the keys are set). */
+                "X-Turnstile-Token"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceOrder"];
+                "application/x-www-form-urlencoded": components["schemas"]["PlaceOrder"];
+                "multipart/form-data": components["schemas"]["PlaceOrder"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementError"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementError"];
+                };
+            };
+        };
+    };
+    getMyOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            /** @description Not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancelMyOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["Cancel"];
+                "application/x-www-form-urlencoded": components["schemas"]["Cancel"];
+                "multipart/form-data": components["schemas"]["Cancel"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementError"];
+                };
+            };
+        };
+    };
+    approveOrderChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cid: number;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementError"];
+                };
+            };
+        };
+    };
+    declineOrderChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cid: number;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeclineChange"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeclineChange"];
+                "multipart/form-data": components["schemas"]["DeclineChange"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementError"];
+                };
+            };
+        };
+    };
+    confirmMyOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderCode"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrderCode"];
+                "multipart/form-data": components["schemas"]["OrderCode"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderCodeError"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderCodeError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderCodeError"];
+                };
+            };
+        };
+    };
+    resendMyOrderCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResendCode"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderCodeError"];
+                };
+            };
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderCodeError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderCodeError"];
+                };
+            };
+        };
+    };
+    quoteOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuoteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["QuoteRequest"];
+                "multipart/form-data": components["schemas"]["QuoteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Quote"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementError"];
+                };
+            };
+        };
+    };
+    riderEarnings: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Earnings"];
+                };
+            };
+            /** @description No response body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getRiderMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rider"];
+                };
+            };
+        };
+    };
+    getRiderOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentOffer"];
+                };
+            };
+        };
+    };
+    acceptRiderOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentTask"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    declineRiderOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentOffer"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    riderGoOffline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rider"];
+                };
+            };
+        };
+    };
+    riderGoOnline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Online"];
+                "application/x-www-form-urlencoded": components["schemas"]["Online"];
+                "multipart/form-data": components["schemas"]["Online"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rider"];
+                };
+            };
+            /** @description Not approved */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    riderCollect: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Any unique string (up to 64 characters) for this tap. Sending the same key again returns the first answer and changes nothing. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CollectRequest"];
+                "multipart/form-data": components["schemas"]["CollectRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Collect"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    riderDelivered: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Any unique string (up to 64 characters) for this tap. Sending the same key again returns the first answer and changes nothing. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Step"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    riderFailDelivery: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Any unique string (up to 64 characters) for this tap. Sending the same key again returns the first answer and changes nothing. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Fail"];
+                "application/x-www-form-urlencoded": components["schemas"]["Fail"];
+                "multipart/form-data": components["schemas"]["Fail"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Step"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Refused: {code, detail} */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    riderPayShop: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Any unique string (up to 64 characters) for this tap. Sending the same key again returns the first answer and changes nothing. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Step"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    riderPickupPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PickupPhotoUpload"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PickupPhotoResult"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Refused: {code, detail} */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Refused: {code, detail} */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    finishRiderOrientation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rider"];
+                };
+            };
+        };
+    };
+    uploadRiderPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Photo"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rider"];
+                };
+            };
+        };
+    };
+    riderSignUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignUp"];
+                "application/x-www-form-urlencoded": components["schemas"]["SignUp"];
+                "multipart/form-data": components["schemas"]["SignUp"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rider"];
+                };
+            };
+        };
+    };
+    getRiderTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentTask"];
+                };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query: {
+                area: number;
+                category?: string;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResults"];
+                };
+            };
+            /** @description No area given */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listAreaShops: {
+        parameters: {
+            query: {
+                /** @description Area id */
+                area: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AreaShops"];
+                };
+            };
+            /** @description No area given */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getShop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopDetail"];
+                };
+            };
+            /** @description No such shop */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -1,0 +1,163 @@
+"""The merchant's orders board (S2-17.1): the shop's orders and one order.
+
+The customer's number is shown only while the order is active at the shop,
+so the shop can call about a large order or a missing item.
+"""
+
+from datetime import datetime
+
+from django.db.models import Q
+from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import OpenApiResponse, extend_schema
+from rest_framework import serializers
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from accounts.permissions import IsMerchant
+from cash.models import CashRecord
+from catalog.hours import local_now
+
+from .changes import ChangeError, propose_change
+from .customer_serializers import (
+    HistorySerializer,
+    OrderChangeSerializer,
+    OrderItemSerializer,
+    ProposeChangeSerializer,
+)
+from .models import Order
+from .permissions import IsOrderShopMember
+from .transitions import accept_deadline
+
+# The statuses the shop still has to act on.
+AT_SHOP = (
+    Order.Status.NEW,
+    Order.Status.ACCEPTED,
+    Order.Status.PREPARING,
+    Order.Status.READY,
+)
+
+
+class MerchantOrderSerializer(serializers.ModelSerializer):
+    items = OrderItemSerializer(many=True)
+    history = HistorySerializer(source="status_history", many=True)
+    changes = OrderChangeSerializer(many=True)
+    accept_deadline = serializers.SerializerMethodField()
+    customer_mobile = serializers.SerializerMethodField()
+    rider_paid = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Order
+        fields = [
+            "id",
+            "status",
+            "items",
+            "items_total",
+            "delivery_fee",
+            "service_fee",
+            "discount",
+            "discount_percent",
+            "total",
+            "senior_pwd",
+            "needs_shop_call",
+            "unusual",
+            "confirmed_at",
+            "customer_name",
+            "customer_mobile",
+            "barangay",
+            "street",
+            "landmark",
+            "delivery_note",
+            "created_at",
+            "accept_deadline",
+            "rider_paid",
+            "cash_issue",
+            "history",
+            "changes",
+        ]
+
+    def get_accept_deadline(self, order) -> datetime:
+        return accept_deadline(order)
+
+    def get_rider_paid(self, order) -> bool:
+        """The rider paid the shop at pickup (S3-11.1); the shop confirms it."""
+        return CashRecord.objects.filter(
+            order=order, type=CashRecord.Type.SHOP_PAYOUT
+        ).exists()
+
+    def get_customer_mobile(self, order) -> str | None:
+        return order.customer_mobile if order.status in AT_SHOP else None
+
+
+def shop_orders(user):
+    return (
+        # C3: the shop sees an order once the customer confirms it.
+        Order.objects.filter(shop__owner=user, confirmed_at__isnull=False)
+        .prefetch_related("items", "status_history", "changes__replacement")
+        .order_by("-created_at")
+    )
+
+
+class MerchantOrderListView(APIView):
+    permission_classes = [IsMerchant]
+
+    @extend_schema(
+        operation_id="listShopOrders",
+        responses={200: MerchantOrderSerializer(many=True)},
+    )
+    def get(self, request):
+        today = local_now().replace(hour=0, minute=0, second=0, microsecond=0)
+        orders = shop_orders(request.user).filter(
+            Q(status__in=AT_SHOP)
+            | Q(status=Order.Status.FAILED, returned_at__isnull=True)
+            | Q(created_at__gte=today)
+        )[:100]
+        return Response(MerchantOrderSerializer(orders, many=True).data)
+
+
+class MerchantOrderDetailView(APIView):
+    permission_classes = [IsOrderShopMember]
+
+    @extend_schema(
+        operation_id="getShopOrder",
+        responses={
+            200: MerchantOrderSerializer,
+            403: OpenApiResponse(description="Not this shop's order"),
+        },
+    )
+    def get(self, request, id: int):
+        order = get_object_or_404(shop_orders(request.user), pk=id)
+        return Response(MerchantOrderSerializer(order).data)
+
+
+class ProposeChangeView(APIView):
+    """S3-03.1: the shop marks an item unavailable, maybe with a replacement."""
+
+    permission_classes = [IsOrderShopMember]
+
+    @extend_schema(
+        operation_id="proposeOrderChange",
+        request=ProposeChangeSerializer,
+        responses={
+            201: OrderChangeSerializer,
+            400: OpenApiResponse(description="Not an item or replacement for it"),
+            403: OpenApiResponse(description="Not this shop's order"),
+            409: OpenApiResponse(description="Not Accepted, or a change is waiting"),
+        },
+    )
+    def post(self, request, id: int):
+        order = get_object_or_404(shop_orders(request.user), pk=id)
+        body = ProposeChangeSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        data = body.validated_data
+        try:
+            change = propose_change(
+                order,
+                item_id=data["item"],
+                replacement_id=data.get("replacement"),
+                note=data.get("note", ""),
+                by=request.user,
+            )
+        except ChangeError as error:
+            code = 400 if error.code == "bad_replacement" else 409
+            return Response({"code": error.code, "detail": str(error)}, status=code)
+        return Response(OrderChangeSerializer(change).data, status=201)

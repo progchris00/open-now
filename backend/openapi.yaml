@@ -3,57 +3,6220 @@ info:
   title: OpenNow API
   version: 0.1.0
 paths:
+  /api/admin/areas/{id}/pause:
+    post:
+      operationId: adminPauseArea
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pause'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Pause'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Pause'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Area'
+          description: ''
+  /api/admin/audit:
+    get:
+      operationId: getAdminAudit
+      summary: List audit entries
+      parameters:
+      - in: query
+        name: target_id
+        schema:
+          type: string
+      - in: query
+        name: target_type
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditLog'
+          description: ''
+        '403':
+          description: User is not an administrator
+  /api/admin/bills:
+    get:
+      operationId: adminListBills
+      parameters:
+      - in: query
+        name: month
+        schema:
+          type: string
+          format: date
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Bill'
+          description: ''
+  /api/admin/bills/{id}/payments:
+    post:
+      operationId: adminRecordBillPayment
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Payment'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Payment'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Payment'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bill'
+          description: ''
+  /api/admin/blocks:
+    get:
+      operationId: adminBlocks
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Block'
+          description: ''
+    post:
+      operationId: adminBlockNumber
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Block'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Block'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Block'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Block'
+          description: ''
+  /api/admin/blocks/{id}/unblock:
+    post:
+      operationId: adminUnblockNumber
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Block'
+          description: ''
+  /api/admin/cash-cases:
+    get:
+      operationId: adminCashCases
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CashCase'
+          description: ''
+  /api/admin/cash-cases/{id}:
+    post:
+      operationId: adminDecideCashCase
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Decision'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Decision'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashCase'
+          description: ''
+  /api/admin/cash/corrections:
+    post:
+      operationId: admin_cash_corrections_create
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CashCorrection'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CashCorrection'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CashCorrection'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashRecord'
+          description: ''
+        '400':
+          description: Invalid correction
+        '403':
+          description: User is not an administrator
+  /api/admin/complaints:
+    get:
+      operationId: adminComplaints
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/admin/complaints/{id}/resolve:
+    post:
+      operationId: adminResolveComplaint
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resolve'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Resolve'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Resolve'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/admin/dashboard:
+    get:
+      operationId: adminDashboard
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+          description: ''
+  /api/admin/dispatch:
+    get:
+      operationId: adminDispatchList
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DispatchRow'
+          description: ''
+  /api/admin/login:
+    post:
+      operationId: adminLogin
+      description: 'S2-01.1 step 1: the admin''s number and password.'
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminLogin'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminLogin'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminLogin'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminLoginStep'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+  /api/admin/mfa/recovery:
+    post:
+      operationId: adminRecoveryCode
+      description: 'A2: a one-time recovery code in place of the authenticator code.'
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecoveryCode'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RecoveryCode'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RecoveryCode'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSignedIn'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+  /api/admin/mfa/verify:
+    post:
+      operationId: adminVerifyCode
+      description: 'S2-01.1 step 2: the authenticator code signs the admin in.'
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSignedIn'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+  /api/admin/orders:
+    get:
+      operationId: adminFindOrders
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderRow'
+          description: ''
+  /api/admin/orders/{id}:
+    get:
+      operationId: adminOrderTimeline
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderTimeline'
+          description: ''
+  /api/admin/orders/{id}/assign:
+    post:
+      operationId: adminAssignRider
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Assign'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Assign'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Assign'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DispatchRow'
+          description: ''
+        '409':
+          description: 'Refused: {code, detail}'
+  /api/admin/orders/{id}/cash:
+    get:
+      operationId: admin_orders_cash_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCash'
+          description: ''
+        '403':
+          description: User is not an administrator
+        '404':
+          description: Order does not exist
+  /api/admin/orders/{id}/pickup-photo:
+    get:
+      operationId: adminPickupPhoto
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: The proof-of-pickup photo
+        '404':
+          description: No such order or no photo yet
+  /api/admin/reports:
+    get:
+      operationId: adminReport
+      parameters:
+      - in: query
+        name: area
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+          description: ''
+  /api/admin/riders:
+    get:
+      operationId: adminListRiders
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminRider'
+          description: ''
+  /api/admin/riders/{id}/approve:
+    post:
+      operationId: adminApproveRider
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminRider'
+          description: ''
+        '409':
+          description: Not ready
+  /api/admin/riders/{id}/photos/{kind}:
+    get:
+      operationId: adminRiderPhoto
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: The photo
+  /api/admin/riders/{id}/status:
+    post:
+      operationId: adminSetRiderStatus
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RiderStatus'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RiderStatus'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RiderStatus'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminRider'
+          description: ''
+  /api/admin/security:
+    get:
+      operationId: adminSecurity
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Security'
+          description: ''
+  /api/admin/security/authenticator:
+    post:
+      operationId: adminStartNewAuthenticator
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewAuthenticator'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+  /api/admin/security/authenticator/confirm:
+    post:
+      operationId: adminConfirmNewAuthenticator
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Security'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+  /api/admin/security/recovery-codes:
+    post:
+      operationId: adminRegenerateRecoveryCodes
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminCode'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewCodes'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+  /api/admin/settings:
+    get:
+      operationId: getAdminSettings
+      summary: List admin settings
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Setting'
+          description: ''
+        '403':
+          description: User is not an administrator
+  /api/admin/settings/{key}:
+    patch:
+      operationId: patchAdminSetting
+      summary: Update an admin setting
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSettingUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSettingUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSettingUpdate'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Setting'
+          description: ''
+        '400':
+          description: Invalid value or locked setting
+        '403':
+          description: User is not an administrator
+        '404':
+          description: Setting does not exist
+  /api/admin/shops:
+    get:
+      operationId: adminListShops
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminShop'
+          description: ''
+  /api/admin/shops-today:
+    get:
+      operationId: adminShopsToday
+      parameters:
+      - in: query
+        name: area
+        schema:
+          type: integer
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ShopToday'
+          description: ''
+  /api/admin/shops/{id}/approve:
+    post:
+      operationId: adminApproveShop
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminShop'
+          description: ''
+        '409':
+          description: No ID photo
+  /api/admin/shops/{id}/id-photo:
+    get:
+      operationId: adminShopIdPhoto
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: The ID photo
+        '404':
+          description: No such shop or no photo yet
+  /api/admin/shops/{id}/status:
+    post:
+      operationId: adminSetShopStatus
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShopStatus'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ShopStatus'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ShopStatus'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminShop'
+          description: ''
+  /api/areas:
+    get:
+      operationId: listAreas
+      tags:
+      - areas
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Area'
+          description: ''
+  /api/auth/code:
+    post:
+      operationId: requestSignInCode
+      parameters:
+      - in: header
+        name: X-Turnstile-Token
+        schema:
+          type: string
+        description: The Turnstile widget's token (required once the keys are set).
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeSent'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+  /api/auth/logout:
+    post:
+      operationId: signOut
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/auth/me:
+    get:
+      operationId: getMe
+      description: Who is signed in. Also sets the CSRF cookie the web app sends back.
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          description: ''
+        '403':
+          description: Not signed in
+  /api/auth/verify:
+    post:
+      operationId: verifySignInCode
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Verify'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Verify'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Verify'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+  /api/categories:
+    get:
+      operationId: listCategories
+      tags:
+      - categories
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: ''
+  /api/complaints:
+    post:
+      operationId: reportProblem
+      tags:
+      - complaints
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Complaint'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Complaint'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Complaint'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/complaints/not-mine:
+    post:
+      operationId: reportNotMyOrder
+      tags:
+      - complaints
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotMine'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NotMine'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NotMine'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
   /api/health:
     get:
       operationId: getHealth
-      summary: Check API and database health
-      security: []
+      tags:
+      - health
       responses:
-        "200":
-          description: API, database, and PostGIS are healthy
+        '200':
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/HealthResponse"
-        "503":
-          description: The database or PostGIS is unavailable
+                $ref: '#/components/schemas/HealthResponse'
+          description: ''
+        '503':
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/HealthError"
+                $ref: '#/components/schemas/HealthError'
+          description: ''
+  /api/inquiries:
+    post:
+      operationId: sendInquiry
+      parameters:
+      - in: header
+        name: X-Turnstile-Token
+        schema:
+          type: string
+        description: The Turnstile widget's token (required once the keys are set).
+      tags:
+      - inquiries
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inquiry'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Inquiry'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Inquiry'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Inquiry'
+          description: ''
+  /api/merchant/bills:
+    get:
+      operationId: getMerchantBills
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantBills'
+          description: ''
+  /api/merchant/checkin:
+    get:
+      operationId: getCheckIn
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckIn'
+          description: ''
+    post:
+      operationId: answerCheckIn
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CheckInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CheckInRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckIn'
+          description: ''
+  /api/merchant/hours:
+    get:
+      operationId: getShopHours
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hours'
+          description: ''
+    put:
+      operationId: setShopHours
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Hours'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Hours'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Hours'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hours'
+          description: ''
+  /api/merchant/inquiries:
+    get:
+      operationId: merchantInquiries
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Inquiry'
+          description: ''
+  /api/merchant/orders:
+    get:
+      operationId: listShopOrders
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MerchantOrder'
+          description: ''
+  /api/merchant/orders/{id}:
+    get:
+      operationId: getShopOrder
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantOrder'
+          description: ''
+        '403':
+          description: Not this shop's order
+  /api/merchant/orders/{id}/accept:
+    post:
+      operationId: merchant_orders_accept_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantDecision'
+          description: ''
+        '403':
+          description: Not signed in, or the order is not this shop's (or does not
+            exist)
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DecisionError'
+          description: Already decided the other way, or the accept time has passed
+  /api/merchant/orders/{id}/cash-issue:
+    post:
+      operationId: shopCashIssue
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CashIssue'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CashIssue'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CashIssue'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
+  /api/merchant/orders/{id}/changes:
+    post:
+      operationId: proposeOrderChange
+      description: 'S3-03.1: the shop marks an item unavailable, maybe with a replacement.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProposeChange'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProposeChange'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProposeChange'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderChange'
+          description: ''
+        '400':
+          description: Not an item or replacement for it
+        '403':
+          description: Not this shop's order
+        '409':
+          description: Not Accepted, or a change is waiting
+  /api/merchant/orders/{id}/pickup-photo:
+    get:
+      operationId: merchantPickupPhoto
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: The proof-of-pickup photo
+        '404':
+          description: No such order or no photo yet
+  /api/merchant/orders/{id}/preparing:
+    post:
+      operationId: markOrderPreparing
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantDecision'
+          description: ''
+        '403':
+          description: Not signed in, or the order is not this shop's (or does not
+            exist)
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DecisionError'
+          description: Already decided the other way, or the accept time has passed
+  /api/merchant/orders/{id}/ready:
+    post:
+      operationId: markOrderReady
+      description: 'Ready: the order is packed; rider offers start (S3-09).'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantDecision'
+          description: ''
+        '403':
+          description: Not signed in, or the order is not this shop's (or does not
+            exist)
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DecisionError'
+          description: Already decided the other way, or the accept time has passed
+  /api/merchant/orders/{id}/received:
+    post:
+      operationId: shopReceivedCash
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
+        '409':
+          description: 'Refused: {code, detail}'
+  /api/merchant/orders/{id}/reject:
+    post:
+      operationId: merchant_orders_reject_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reject'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Reject'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Reject'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantDecision'
+          description: ''
+        '400':
+          description: Missing, blank or too long reason
+        '403':
+          description: Not signed in, or the order is not this shop's (or does not
+            exist)
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DecisionError'
+          description: Already decided the other way, or the accept time has passed
+  /api/merchant/orders/{id}/return-received:
+    post:
+      operationId: shopReturnReceived
+      description: 'S4-04.1: the shop takes the items back and refunds the rider.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
+        '409':
+          description: 'Refused: {code, detail}'
+  /api/merchant/products:
+    get:
+      operationId: listMerchantProducts
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+          description: ''
+    post:
+      operationId: createMerchantProduct
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Product'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Product'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Product'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /api/merchant/products/{id}:
+    patch:
+      operationId: updateMerchantProduct
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProduct'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProduct'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProduct'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+        '404':
+          description: No such product in your shop
+    delete:
+      operationId: deleteMerchantProduct
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '204':
+          description: No response body
+        '404':
+          description: No such product in your shop
+  /api/merchant/products/{id}/photo:
+    post:
+      operationId: uploadProductPhoto
+      description: Add, replace or remove a product's photo (M3).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PhotoUpload'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoError'
+          description: ''
+        '404':
+          description: No such product in your shop
+    delete:
+      operationId: removeProductPhoto
+      description: Add, replace or remove a product's photo (M3).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+        '404':
+          description: No such product in your shop
+  /api/merchant/records:
+    get:
+      operationId: merchantRecords
+      parameters:
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - in: query
+        name: status
+        schema:
+          enum:
+          - ''
+          - new
+          - accepted
+          - preparing
+          - ready
+          - with_rider
+          - delivered
+          - rejected
+          - cancelled
+          - failed
+          - not_collected
+          type: string
+          default: ''
+          minLength: 1
+        description: |-
+          * `` - Any
+          * `new` - New
+          * `accepted` - Accepted
+          * `preparing` - Preparing
+          * `ready` - Ready
+          * `with_rider` - With rider
+          * `delivered` - Delivered
+          * `rejected` - Rejected
+          * `cancelled` - Cancelled
+          * `failed` - Failed delivery
+          * `not_collected` - Payment not collected
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Records'
+          description: ''
+        '400':
+          description: No response body
+  /api/merchant/records.csv:
+    get:
+      operationId: merchantRecordsCsv
+      parameters:
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - in: query
+        name: status
+        schema:
+          enum:
+          - ''
+          - new
+          - accepted
+          - preparing
+          - ready
+          - with_rider
+          - delivered
+          - rejected
+          - cancelled
+          - failed
+          - not_collected
+          type: string
+          default: ''
+          minLength: 1
+        description: |-
+          * `` - Any
+          * `new` - New
+          * `accepted` - Accepted
+          * `preparing` - Preparing
+          * `ready` - Ready
+          * `with_rider` - With rider
+          * `delivered` - Delivered
+          * `rejected` - Rejected
+          * `cancelled` - Cancelled
+          * `failed` - Failed delivery
+          * `not_collected` - Payment not collected
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: ''
+        '400':
+          description: No response body
+  /api/merchant/shop:
+    get:
+      operationId: getMerchantShop
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantShop'
+          description: ''
+        '404':
+          description: No shop yet
+    post:
+      operationId: signUpShop
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShopSignUp'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ShopSignUp'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ShopSignUp'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantShop'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopError'
+          description: ''
+  /api/merchant/shop/discount:
+    patch:
+      operationId: setShopDiscountPercent
+      description: 'M4: the shop''s own Senior/PWD discount percent, never below the
+        floor.'
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDiscountPercent'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDiscountPercent'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDiscountPercent'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantShop'
+          description: ''
+        '400':
+          description: No response body
+  /api/merchant/shop/id-photo:
+    post:
+      operationId: uploadShopIdPhoto
+      tags:
+      - merchant
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IdPhoto'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantShop'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopError'
+          description: ''
+        '404':
+          description: No response body
+  /api/merchant/shop/photo:
+    post:
+      operationId: uploadShopPhoto
+      description: |-
+        Add, replace or remove the shop's cover photo (M3); public, unlike the
+        ID photo.
+      tags:
+      - merchant
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PhotoUpload'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantShop'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoError'
+          description: ''
+        '404':
+          description: No response body
+    delete:
+      operationId: removeShopPhoto
+      description: |-
+        Add, replace or remove the shop's cover photo (M3); public, unlike the
+        ID photo.
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantShop'
+          description: ''
+        '404':
+          description: No response body
+  /api/orders:
+    get:
+      operationId: listMyOrders
+      tags:
+      - orders
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderSummary'
+          description: ''
+    post:
+      operationId: placeOrder
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: 1 to 100 characters; resending the same order with the same key
+          returns the first one.
+        required: true
+      - in: header
+        name: X-Turnstile-Token
+        schema:
+          type: string
+        description: The Turnstile widget's token (required once the keys are set).
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlaceOrder'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PlaceOrder'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlaceOrder'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlacementError'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlacementError'
+          description: ''
+  /api/orders/{id}:
+    get:
+      operationId: getMyOrder
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orders
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '404':
+          description: Not yours
+  /api/orders/{id}/cancel:
+    post:
+      operationId: cancelMyOrder
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '404':
+          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlacementError'
+          description: ''
+  /api/orders/{id}/changes/{cid}/approve:
+    post:
+      operationId: approveOrderChange
+      description: 'S3-03.1: the customer takes the shop''s change.'
+      parameters:
+      - in: path
+        name: cid
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orders
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '404':
+          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlacementError'
+          description: ''
+  /api/orders/{id}/changes/{cid}/decline:
+    post:
+      operationId: declineOrderChange
+      description: |-
+        S3-03.1: the customer refuses the change (the item is removed, or the
+        order cancelled for free).
+      parameters:
+      - in: path
+        name: cid
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeclineChange'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeclineChange'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeclineChange'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '404':
+          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlacementError'
+          description: ''
+  /api/orders/{id}/confirm:
+    post:
+      operationId: confirmMyOrder
+      description: 'C3: the customer confirms the order with the texted code.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCode'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderCode'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderCode'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCodeError'
+          description: ''
+        '404':
+          description: No response body
+        '410':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCodeError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCodeError'
+          description: ''
+  /api/orders/{id}/resend-code:
+    post:
+      operationId: resendMyOrderCode
+      description: 'C3: text a new code (at most every otp_resend_seconds).'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orders
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResendCode'
+          description: ''
+        '404':
+          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCodeError'
+          description: ''
+        '410':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCodeError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCodeError'
+          description: ''
+  /api/orders/quote:
+    post:
+      operationId: quoteOrder
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/QuoteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QuoteRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlacementError'
+          description: ''
+  /api/rider/earnings:
+    get:
+      operationId: riderEarnings
+      description: 'R3: the rider''s own earnings.'
+      parameters:
+      - in: query
+        name: from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: to
+        schema:
+          type: string
+          format: date
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Earnings'
+          description: ''
+        '400':
+          description: No response body
+  /api/rider/me:
+    get:
+      operationId: getRiderMe
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rider'
+          description: ''
+  /api/rider/offer:
+    get:
+      operationId: getRiderOffer
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentOffer'
+          description: ''
+  /api/rider/offers/{id}/accept:
+    post:
+      operationId: acceptRiderOffer
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentTask'
+          description: ''
+        '409':
+          description: 'Refused: {code, detail}'
+  /api/rider/offers/{id}/decline:
+    post:
+      operationId: declineRiderOffer
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentOffer'
+          description: ''
+        '409':
+          description: 'Refused: {code, detail}'
+  /api/rider/offline:
+    post:
+      operationId: riderGoOffline
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rider'
+          description: ''
+  /api/rider/online:
+    post:
+      operationId: riderGoOnline
+      tags:
+      - rider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Online'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Online'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Online'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rider'
+          description: ''
+        '409':
+          description: Not approved
+  /api/rider/orders/{id}/collect:
+    post:
+      operationId: riderCollect
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Any unique string (up to 64 characters) for this tap. Sending
+          the same key again returns the first answer and changes nothing.
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - rider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CollectRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CollectRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CollectRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Collect'
+          description: ''
+        '409':
+          description: 'Refused: {code, detail}'
+  /api/rider/orders/{id}/delivered:
+    post:
+      operationId: riderDelivered
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Any unique string (up to 64 characters) for this tap. Sending
+          the same key again returns the first answer and changes nothing.
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
+        '409':
+          description: 'Refused: {code, detail}'
+  /api/rider/orders/{id}/fail:
+    post:
+      operationId: riderFailDelivery
+      description: 'S4-02.1: the customer is unreachable, refused or short on cash.'
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Any unique string (up to 64 characters) for this tap. Sending
+          the same key again returns the first answer and changes nothing.
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - rider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Fail'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Fail'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Fail'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
+        '400':
+          description: 'Refused: {code, detail}'
+        '409':
+          description: 'Refused: {code, detail}'
+  /api/rider/orders/{id}/pickup:
+    post:
+      operationId: riderPayShop
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Any unique string (up to 64 characters) for this tap. Sending
+          the same key again returns the first answer and changes nothing.
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
+        '409':
+          description: 'Refused: {code, detail}'
+  /api/rider/orders/{id}/pickup-photo:
+    post:
+      operationId: riderPickupPhoto
+      description: 'R2: the rider''s proof-of-pickup photo, after the shop confirms.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - rider
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PickupPhotoUpload'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PickupPhotoResult'
+          description: ''
+        '400':
+          description: 'Refused: {code, detail}'
+        '404':
+          description: 'Refused: {code, detail}'
+        '409':
+          description: 'Refused: {code, detail}'
+  /api/rider/orientation:
+    post:
+      operationId: finishRiderOrientation
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rider'
+          description: ''
+  /api/rider/photos/{kind}:
+    post:
+      operationId: uploadRiderPhoto
+      parameters:
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - rider
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Photo'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rider'
+          description: ''
+  /api/rider/signup:
+    post:
+      operationId: riderSignUp
+      tags:
+      - rider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignUp'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SignUp'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SignUp'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rider'
+          description: ''
+  /api/rider/task:
+    get:
+      operationId: getRiderTask
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentTask'
+          description: ''
+  /api/search:
+    get:
+      operationId: search
+      parameters:
+      - in: query
+        name: area
+        schema:
+          type: integer
+          minimum: 1
+        required: true
+      - in: query
+        name: category
+        schema:
+          type: string
+          default: ''
+          pattern: ^[-a-zA-Z0-9_]+$
+      - in: query
+        name: q
+        schema:
+          type: string
+          default: ''
+          maxLength: 80
+      tags:
+      - search
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResults'
+          description: ''
+        '400':
+          description: No area given
+        '404':
+          description: No such area
+  /api/shops:
+    get:
+      operationId: listAreaShops
+      parameters:
+      - in: query
+        name: area
+        schema:
+          type: integer
+        description: Area id
+        required: true
+      tags:
+      - shops
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AreaShops'
+          description: ''
+        '400':
+          description: No area given
+        '404':
+          description: No such area
+  /api/shops/{id}:
+    get:
+      operationId: getShop
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - shops
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopDetail'
+          description: ''
+        '404':
+          description: No such shop
 components:
   schemas:
-    HealthResponse:
+    Acceptance:
       type: object
-      additionalProperties: false
-      required:
-        - status
-        - database
-        - postgis
       properties:
+        average_minutes:
+          type:
+          - number
+          - 'null'
+          format: double
+        share_in_time:
+          type:
+          - number
+          - 'null'
+          format: double
+      required:
+      - average_minutes
+      - share_in_time
+    Account:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        mobile:
+          type: string
+          maxLength: 13
+        name:
+          type: string
+          maxLength: 120
+        status:
+          $ref: '#/components/schemas/AccountStatusEnum'
+        mfa_verified:
+          type: boolean
+          readOnly: true
+      required:
+      - mfa_verified
+      - mobile
+    AccountStatusEnum:
+      enum:
+      - active
+      - paused
+      - disabled
+      type: string
+      description: |-
+        * `active` - Active
+        * `paused` - Paused
+        * `disabled` - Disabled
+    AdminCode:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 10
+      required:
+      - code
+    AdminLogin:
+      type: object
+      properties:
+        mobile:
+          type: string
+          maxLength: 32
+        password:
+          type: string
+          maxLength: 200
+      required:
+      - mobile
+      - password
+    AdminLoginStep:
+      type: object
+      properties:
+        next:
+          $ref: '#/components/schemas/NextEnum'
+        secret:
+          type: string
+        otpauth_url:
+          type: string
+      required:
+      - next
+    AdminRider:
+      type: object
+      description: The rider's own record. The photos themselves are never returned.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        area:
+          type: integer
+        area_name:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/ShopStatusEnum'
+        online:
+          type: boolean
+        cash_on_hand:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        has_license:
+          type: boolean
+          readOnly: true
+        has_selfie:
+          type: boolean
+          readOnly: true
+        orientation_done:
+          type: boolean
+          readOnly: true
+        orientation_url:
+          type: string
+          readOnly: true
+        mobile:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - area
+      - area_name
+      - created_at
+      - has_license
+      - has_selfie
+      - id
+      - mobile
+      - orientation_done
+      - orientation_url
+    AdminShop:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        category:
+          type: string
+        area:
+          type: integer
+        area_name:
+          type: string
+        barangay:
+          type: string
+          maxLength: 120
+        street:
+          type: string
+          maxLength: 200
+        landmark:
+          type: string
+          maxLength: 200
+        status:
+          $ref: '#/components/schemas/ShopStatusEnum'
+        uses_own_rider:
+          type: boolean
+        owner_mobile:
+          type: string
+        has_id_photo:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - area
+      - area_name
+      - barangay
+      - category
+      - created_at
+      - has_id_photo
+      - id
+      - name
+      - owner_mobile
+    AdminSignedIn:
+      type: object
+      description: |-
+        A2: after enrolment the ten recovery codes, shown once; always how
+        many recovery codes are left.
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        mobile:
+          type: string
+          maxLength: 13
+        name:
+          type: string
+          maxLength: 120
+        status:
+          $ref: '#/components/schemas/AccountStatusEnum'
+        mfa_verified:
+          type: boolean
+          readOnly: true
+        recovery_codes:
+          type: array
+          items:
+            type: string
+        recovery_codes_left:
+          type: integer
+      required:
+      - mfa_verified
+      - mobile
+    AnswerEnum:
+      enum:
+      - usual
+      - different
+      - closed
+      type: string
+      description: |-
+        * `usual` - Yes, usual hours
+        * `different` - Open, different hours
+        * `closed` - Closed today
+    Area:
+      type: object
+      description: A pilot area. Its center places a new shop until a map pin is set.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        province:
+          type: string
+          maxLength: 120
+        paused:
+          type: boolean
+        pause_reason:
+          type: string
+          maxLength: 300
+        lat:
+          type: number
+          format: double
+          readOnly: true
+        lng:
+          type: number
+          format: double
+          readOnly: true
+      required:
+      - id
+      - lat
+      - lng
+      - name
+      - province
+    AreaShops:
+      type: object
+      properties:
+        area:
+          $ref: '#/components/schemas/Area'
+        shops:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListedShop'
+      required:
+      - area
+      - shops
+    Assign:
+      type: object
+      properties:
+        rider:
+          type: integer
+      required:
+      - rider
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        who:
+          type:
+          - integer
+          - 'null'
+          readOnly: true
+        who_label:
+          type: string
+          readOnly: true
+        what:
+          type: string
+          readOnly: true
+        target_type:
+          type: string
+          readOnly: true
+        target_id:
+          type: string
+          readOnly: true
+        before:
+          oneOf:
+          - {}
+          - type: 'null'
+          readOnly: true
+        after:
+          oneOf:
+          - {}
+          - type: 'null'
+          readOnly: true
+        when:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - after
+      - before
+      - id
+      - target_id
+      - target_type
+      - what
+      - when
+      - who
+      - who_label
+    Average:
+      type: object
+      properties:
+        average_minutes:
+          type:
+          - number
+          - 'null'
+          format: double
+      required:
+      - average_minutes
+    Bill:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        shop:
+          type: integer
+        shop_name:
+          type: string
+          readOnly: true
+        month:
+          type: string
+          format: date
+          description: The first day of the billed month.
+        subscription:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        delivered_orders:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        fees:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        paid:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        due_date:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/BillStatusEnum'
+      required:
+      - balance
+      - delivered_orders
+      - due_date
+      - fees
+      - id
+      - month
+      - paid
+      - shop
+      - shop_name
+      - subscription
+      - total
+    BillStatusEnum:
+      enum:
+      - open
+      - paid
+      type: string
+      description: |-
+        * `open` - Open
+        * `paid` - Paid
+    BlankEnum:
+      enum:
+      - ''
+    Block:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        mobile:
+          type: string
+          maxLength: 13
+        reason:
+          type: string
+          maxLength: 300
+        active:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - active
+      - created_at
+      - id
+      - mobile
+      - reason
+    Cancel:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+    CashCase:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        shop_name:
+          type: string
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        cash_issue:
+          type: string
+          maxLength: 300
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        cash:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashLine'
+      required:
+      - cash
+      - created_at
+      - id
+      - shop_name
+      - total
+    CashCorrection:
+      type: object
+      description: Expose Python-safe model names as the contract's `from` and `to`.
+      properties:
+        order:
+          type: integer
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        reason:
+          type: string
+          minLength: 1
+        from:
+          $ref: '#/components/schemas/FromEnum'
+        to:
+          $ref: '#/components/schemas/ToEnum'
+      required:
+      - amount
+      - from
+      - order
+      - reason
+      - to
+    CashIssue:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
+    CashLine:
+      type: object
+      properties:
+        type:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        from_party:
+          type: string
+        to_party:
+          type: string
+        reason:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - amount
+      - created_at
+      - from_party
+      - reason
+      - to_party
+      - type
+    CashRecord:
+      type: object
+      description: Expose Python-safe model names as the contract's `from` and `to`.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order:
+          type: integer
+          readOnly: true
+        type:
+          allOf:
+          - $ref: '#/components/schemas/Type1a8Enum'
+          readOnly: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        created_by:
+          type:
+          - integer
+          - 'null'
+          readOnly: true
+        reason:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        from:
+          $ref: '#/components/schemas/FromEnum'
+        to:
+          $ref: '#/components/schemas/ToEnum'
+      required:
+      - amount
+      - created_at
+      - created_by
+      - from
+      - id
+      - order
+      - reason
+      - to
+      - type
+    CashReport:
+      type: object
+      properties:
+        delivered_with_matching_cash:
+          type: integer
+        open_cash_problems:
+          type: integer
+      required:
+      - delivered_with_matching_cash
+      - open_cash_problems
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          maxLength: 60
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+      required:
+      - id
+      - name
+      - slug
+    CheckIn:
+      type: object
+      description: Today's answer (null until answered) and today's usual hours.
+      properties:
+        date:
+          type: string
+          format: date
+        answer:
+          type:
+          - string
+          - 'null'
+        opens:
+          type:
+          - string
+          - 'null'
+          format: time
+        closes:
+          type:
+          - string
+          - 'null'
+          format: time
+        reason:
+          type: string
+        message:
+          type: string
+        usual_opens:
+          type:
+          - string
+          - 'null'
+          format: time
+        usual_closes:
+          type:
+          - string
+          - 'null'
+          format: time
+        usual_closed:
+          type: boolean
+        window_opens_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        change_until:
+          type: string
+        locked:
+          type: boolean
+        must_answer:
+          type: boolean
+      required:
+      - answer
+      - change_until
+      - closes
+      - date
+      - locked
+      - message
+      - must_answer
+      - opens
+      - reason
+      - usual_closed
+      - usual_closes
+      - usual_opens
+      - window_opens_at
+    CheckInRequest:
+      type: object
+      properties:
+        answer:
+          $ref: '#/components/schemas/AnswerEnum'
+        opens:
+          type:
+          - string
+          - 'null'
+          format: time
+        closes:
+          type:
+          - string
+          - 'null'
+          format: time
+        reason:
+          oneOf:
+          - $ref: '#/components/schemas/CheckInRequestReasonEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        message:
+          type: string
+          maxLength: 200
+        days:
+          type: integer
+          maximum: 30
+          minimum: 1
+      required:
+      - answer
+    CheckInRequestReasonEnum:
+      enum:
+      - holiday
+      - personal
+      - sick
+      - no_stock
+      - repairs
+      - other
+      type: string
+      description: |-
+        * `holiday` - Holiday
+        * `personal` - Personal
+        * `sick` - Sick
+        * `no_stock` - No stock
+        * `repairs` - Repairs
+        * `other` - Other
+    CodeEnum:
+      enum:
+      - not_allowed
+      - deadline_passed
+      type: string
+      description: |-
+        * `not_allowed` - not_allowed
+        * `deadline_passed` - deadline_passed
+    CodeRequest:
+      type: object
+      properties:
+        mobile:
+          type: string
+          maxLength: 32
+      required:
+      - mobile
+    CodeSent:
+      type: object
+      properties:
+        expires_in_seconds:
+          type: integer
+        resend_in_seconds:
+          type: integer
+      required:
+      - expires_in_seconds
+      - resend_in_seconds
+    Collect:
+      type: object
+      properties:
+        id:
+          type: integer
         status:
           type: string
-          enum: [ok]
-        database:
+        pickup_amount:
           type: string
-          enum: [ok]
-        postgis:
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
           type: string
-          enum: [ok]
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        cash_issue:
+          type: string
+        change:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - cash_issue
+      - change
+      - id
+      - pickup_amount
+      - status
+      - total
+    CollectRequest:
+      type: object
+      properties:
+        amount_received:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - amount_received
+    Complaint:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order:
+          type: integer
+        type:
+          $ref: '#/components/schemas/ComplaintTypeEnum'
+        details:
+          type: string
+          maxLength: 1000
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ComplaintStatusEnum'
+          readOnly: true
+        resolution:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - details
+      - id
+      - order
+      - resolution
+      - status
+      - type
+    ComplaintStatusEnum:
+      enum:
+      - open
+      - resolved
+      type: string
+      description: |-
+        * `open` - Open
+        * `resolved` - Resolved
+    ComplaintTypeEnum:
+      enum:
+      - wrong_item
+      - missing_item
+      - late
+      - rider
+      - not_my_order
+      - other
+      type: string
+      description: |-
+        * `wrong_item` - Wrong item
+        * `missing_item` - Missing item
+        * `late` - Very late
+        * `rider` - Problem with the rider
+        * `not_my_order` - I didn't place this order
+        * `other` - Other
+    Correction:
+      type: object
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        from_party:
+          $ref: '#/components/schemas/FromPartyEnum'
+        to_party:
+          $ref: '#/components/schemas/ToPartyEnum'
+      required:
+      - amount
+      - from_party
+      - to_party
+    CurrentOffer:
+      type: object
+      properties:
+        offer:
+          oneOf:
+          - $ref: '#/components/schemas/Offer'
+          - type: 'null'
+      required:
+      - offer
+    CurrentTask:
+      type: object
+      properties:
+        order:
+          oneOf:
+          - $ref: '#/components/schemas/Task'
+          - type: 'null'
+      required:
+      - order
+    Dashboard:
+      type: object
+      properties:
+        tiles:
+          $ref: '#/components/schemas/Tiles'
+        inbox:
+          type: array
+          items:
+            $ref: '#/components/schemas/InboxItem'
+      required:
+      - inbox
+      - tiles
+    DayHours:
+      type: object
+      properties:
+        day:
+          type: integer
+          maximum: 6
+          minimum: 0
+        opens:
+          type:
+          - string
+          - 'null'
+          format: time
+        closes:
+          type:
+          - string
+          - 'null'
+          format: time
+        closed:
+          type: boolean
+      required:
+      - closed
+      - closes
+      - day
+      - opens
+    Decision:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 500
+        correction:
+          $ref: '#/components/schemas/Correction'
+      required:
+      - note
+    DecisionError:
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/CodeEnum'
+        detail:
+          type: string
+      required:
+      - code
+      - detail
+    DeclineChange:
+      type: object
+      properties:
+        cancel:
+          type: boolean
+          default: false
+    Delivery:
+      type: object
+      properties:
+        average_minutes:
+          type:
+          - number
+          - 'null'
+          format: double
+        failed:
+          type: integer
+      required:
+      - average_minutes
+      - failed
+    DispatchRow:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        shop_name:
+          type: string
+        area:
+          type: integer
+        barangay:
+          type: string
+          maxLength: 120
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        needs_dispatch:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - area
+      - created_at
+      - id
+      - shop_name
+      - total
+    EarnedOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+        delivered_at:
+          type: string
+          format: date-time
+        shop_name:
+          type: string
+        fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - delivered_at
+      - fee
+      - id
+      - shop_name
+    Earnings:
+      type: object
+      properties:
+        today:
+          $ref: '#/components/schemas/EarningsPeriod'
+        week:
+          $ref: '#/components/schemas/EarningsPeriod'
+        month:
+          $ref: '#/components/schemas/EarningsPeriod'
+        cash_on_hand:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/EarnedOrder'
+      required:
+      - cash_on_hand
+      - month
+      - orders
+      - today
+      - week
+    EarningsPeriod:
+      type: object
+      properties:
+        deliveries:
+          type: integer
+        fees:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        return_fees:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - deliveries
+      - fees
+      - return_fees
+    Fail:
+      type: object
+      properties:
+        reason:
+          $ref: '#/components/schemas/FailReasonEnum'
+        calls:
+          type: integer
+          maximum: 50
+          minimum: 0
+        waited_minutes:
+          type: integer
+          maximum: 600
+          minimum: 0
+      required:
+      - calls
+      - reason
+      - waited_minutes
+    FailReasonEnum:
+      enum:
+      - unreachable
+      - refused
+      - short
+      type: string
+      description: |-
+        * `unreachable` - unreachable
+        * `refused` - refused
+        * `short` - short
+    FoundProduct:
+      type: object
+      description: 'A product search result. Public: never the owner or ID photo.'
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        shop_id:
+          type: integer
+        shop_name:
+          type: string
+        photo_url:
+          type: string
+        can_order:
+          type: boolean
+      required:
+      - can_order
+      - id
+      - name
+      - photo_url
+      - price
+      - shop_id
+      - shop_name
+    FromEnum:
+      enum:
+      - customer
+      - rider
+      - shop
+      - platform
+      - coordinator
+      type: string
+      description: |-
+        * `customer` - Customer
+        * `rider` - Rider
+        * `shop` - Shop
+        * `platform` - Platform
+        * `coordinator` - Area coordinator
+    FromPartyEnum:
+      enum:
+      - customer
+      - rider
+      - shop
+      - platform
+      - coordinator
+      type: string
+      description: |-
+        * `customer` - Customer
+        * `rider` - Rider
+        * `shop` - Shop
+        * `platform` - Platform
+        * `coordinator` - Area coordinator
     HealthError:
       type: object
-      additionalProperties: false
+      properties:
+        status:
+          $ref: '#/components/schemas/HealthErrorStatusEnum'
+        database:
+          $ref: '#/components/schemas/HealthErrorDatabaseEnum'
+        postgis:
+          $ref: '#/components/schemas/HealthErrorPostgisEnum'
       required:
-        - status
-        - database
-        - postgis
+      - database
+      - postgis
+      - status
+    HealthErrorDatabaseEnum:
+      enum:
+      - unavailable
+      type: string
+      description: '* `unavailable` - unavailable'
+    HealthErrorPostgisEnum:
+      enum:
+      - unknown
+      type: string
+      description: '* `unknown` - unknown'
+    HealthErrorStatusEnum:
+      enum:
+      - error
+      type: string
+      description: '* `error` - error'
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/Postgis1a8Enum'
+        database:
+          $ref: '#/components/schemas/Postgis1a8Enum'
+        postgis:
+          $ref: '#/components/schemas/Postgis1a8Enum'
+      required:
+      - database
+      - postgis
+      - status
+    History:
+      type: object
       properties:
         status:
           type: string
-          enum: [error]
-        database:
+        changed_at:
           type: string
-          enum: [unavailable]
-        postgis:
+          format: date-time
+        reason:
           type: string
-          enum: [unknown]
+      required:
+      - changed_at
+      - reason
+      - status
+    Hours:
+      type: object
+      properties:
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayHours'
+        uses_own_rider:
+          type: boolean
+      required:
+      - days
+      - uses_own_rider
+    IdPhoto:
+      type: object
+      properties:
+        photo:
+          type: string
+          format: uri
+      required:
+      - photo
+    InboxItem:
+      type: object
+      properties:
+        kind:
+          type: string
+        id:
+          type: integer
+        title:
+          type: string
+        detail:
+          type: string
+        since:
+          type: string
+          format: date-time
+      required:
+      - detail
+      - id
+      - kind
+      - since
+      - title
+    Inquiry:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        shop:
+          type: integer
+        name:
+          type: string
+          maxLength: 120
+        mobile:
+          type: string
+          maxLength: 13
+        message:
+          type: string
+          maxLength: 1000
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - message
+      - mobile
+      - name
+      - shop
+    KindEnum:
+      enum:
+      - delivery
+      - service
+      type: string
+      description: |-
+        * `delivery` - Delivery
+        * `service` - Service (inquiries only)
+    Line:
+      type: object
+      properties:
+        product_id:
+          type: integer
+          minimum: 1
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+        option_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+        note:
+          type: string
+          default: ''
+          maxLength: 200
+      required:
+      - product_id
+      - quantity
+    ListedShop:
+      type: object
+      description: 'A shop card on the home page. Public: never the owner or ID photo.'
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        barangay:
+          type: string
+        landmark:
+          type: string
+        description:
+          type: string
+        photo_url:
+          type: string
+        is_open:
+          type: boolean
+        can_order:
+          type: boolean
+        opens:
+          type:
+          - string
+          - 'null'
+        closes:
+          type:
+          - string
+          - 'null'
+        notice:
+          type: string
+        delivery_fee_estimate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - barangay
+      - can_order
+      - category
+      - closes
+      - delivery_fee_estimate
+      - description
+      - id
+      - is_open
+      - landmark
+      - name
+      - notice
+      - opens
+      - photo_url
+    MerchantBills:
+      type: object
+      properties:
+        bills:
+          type: array
+          items:
+            $ref: '#/components/schemas/Bill'
+        this_month:
+          $ref: '#/components/schemas/ThisMonth'
+      required:
+      - bills
+      - this_month
+    MerchantDecision:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        accept_deadline:
+          type: string
+          format: date-time
+        reject_reason:
+          type:
+          - string
+          - 'null'
+      required:
+      - accept_deadline
+      - id
+      - reject_reason
+      - status
+    MerchantOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        items_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        service_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        discount_percent:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        senior_pwd:
+          type: boolean
+        needs_shop_call:
+          type: boolean
+        unusual:
+          type: boolean
+        confirmed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        customer_name:
+          type: string
+          maxLength: 120
+        customer_mobile:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        barangay:
+          type: string
+          maxLength: 120
+        street:
+          type: string
+          maxLength: 200
+        landmark:
+          type: string
+          maxLength: 200
+        delivery_note:
+          type: string
+          maxLength: 300
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        accept_deadline:
+          type: string
+          format: date-time
+          readOnly: true
+        rider_paid:
+          type: boolean
+          description: The rider paid the shop at pickup (S3-11.1); the shop confirms
+            it.
+          readOnly: true
+        cash_issue:
+          type: string
+          maxLength: 300
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/History'
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderChange'
+      required:
+      - accept_deadline
+      - changes
+      - created_at
+      - customer_mobile
+      - delivery_fee
+      - history
+      - id
+      - items
+      - items_total
+      - rider_paid
+      - service_fee
+      - total
+    MerchantShop:
+      type: object
+      description: The merchant's own shop. The ID photo itself is never returned.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        category:
+          type: string
+        area:
+          type: integer
+        barangay:
+          type: string
+          maxLength: 120
+        street:
+          type: string
+          maxLength: 200
+        landmark:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 500
+        status:
+          $ref: '#/components/schemas/ShopStatusEnum'
+        uses_own_rider:
+          type: boolean
+        has_id_photo:
+          type: boolean
+          readOnly: true
+        approval_target_days:
+          type: integer
+          readOnly: true
+        photo_url:
+          type: string
+          readOnly: true
+        senior_pwd_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          readOnly: true
+        senior_pwd_min_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - approval_target_days
+      - area
+      - barangay
+      - category
+      - has_id_photo
+      - id
+      - name
+      - photo_url
+      - senior_pwd_min_percent
+      - senior_pwd_percent
+    NewAuthenticator:
+      type: object
+      properties:
+        secret:
+          type: string
+        otpauth_url:
+          type: string
+      required:
+      - otpauth_url
+      - secret
+    NewCodes:
+      type: object
+      properties:
+        recovery_codes:
+          type: array
+          items:
+            type: string
+      required:
+      - recovery_codes
+    NextEnum:
+      enum:
+      - code
+      - enrol
+      type: string
+      description: |-
+        * `code` - code
+        * `enrol` - enrol
+    NotMine:
+      type: object
+      properties:
+        order:
+          type: integer
+        mobile:
+          type: string
+          maxLength: 32
+        details:
+          type: string
+          maxLength: 1000
+      required:
+      - details
+      - mobile
+      - order
+    Offer:
+      type: object
+      properties:
+        id:
+          type: integer
+        order_id:
+          type: integer
+        shop_name:
+          type: string
+        pickup_barangay:
+          type: string
+        pickup_landmark:
+          type: string
+        dropoff_barangay:
+          type: string
+        cash_needed:
+          type: string
+          readOnly: true
+        fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - cash_needed
+      - dropoff_barangay
+      - expires_at
+      - fee
+      - id
+      - order_id
+      - pickup_barangay
+      - pickup_landmark
+      - shop_name
+    OfferLine:
+      type: object
+      properties:
+        rider:
+          type: integer
+        result:
+          type: string
+        sent_at:
+          type: string
+          format: date-time
+        answered_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - answered_at
+      - result
+      - rider
+      - sent_at
+    Online:
+      type: object
+      properties:
+        cash_on_hand:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - cash_on_hand
+    Order:
+      type: object
+      description: The customer's view of an order.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        shop:
+          $ref: '#/components/schemas/OrderShop'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        items_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        service_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        discount_percent:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        bill:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        change:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        senior_pwd:
+          type: boolean
+        needs_shop_call:
+          type: boolean
+        unusual:
+          type: boolean
+        confirmed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        confirm_by:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        resend_after:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        customer_name:
+          type: string
+          maxLength: 120
+        barangay:
+          type: string
+          maxLength: 120
+        street:
+          type: string
+          maxLength: 200
+        landmark:
+          type: string
+          maxLength: 200
+        delivery_note:
+          type: string
+          maxLength: 300
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        can_cancel:
+          type: boolean
+          readOnly: true
+        rider:
+          oneOf:
+          - $ref: '#/components/schemas/OrderRider'
+          - type: 'null'
+          readOnly: true
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderChange'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/History'
+      required:
+      - bill
+      - can_cancel
+      - change
+      - changes
+      - confirm_by
+      - created_at
+      - delivery_fee
+      - history
+      - id
+      - items
+      - items_total
+      - resend_after
+      - rider
+      - service_fee
+      - shop
+      - total
+    OrderCash:
+      type: object
+      properties:
+        order:
+          type: integer
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashRecord'
+        balances:
+          type: object
+          additionalProperties:
+            type: string
+            format: decimal
+            pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - balances
+      - order
+      - records
+    OrderChange:
+      type: object
+      properties:
+        id:
+          type: integer
+        item:
+          type:
+          - integer
+          - 'null'
+        item_name:
+          type: string
+        replacement:
+          type:
+          - integer
+          - 'null'
+        replacement_name:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        replacement_price:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        note:
+          type: string
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - id
+      - item
+      - item_name
+      - note
+      - replacement
+      - replacement_name
+      - replacement_price
+      - status
+    OrderCode:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 12
+          pattern: ^\s*\d{6}\s*$
+      required:
+      - code
+    OrderCodeError:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+        tries_left:
+          type: integer
+      required:
+      - code
+      - detail
+    OrderItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        options:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        note:
+          type: string
+          maxLength: 200
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        line_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - id
+      - line_total
+      - name
+      - options
+      - quantity
+      - unit_price
+    OrderRider:
+      type: object
+      properties:
+        name:
+          type: string
+        mobile:
+          type: string
+      required:
+      - mobile
+      - name
+    OrderRow:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        shop_name:
+          type: string
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        customer_mobile:
+          type: string
+          maxLength: 13
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - shop_name
+      - total
+    OrderShop:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+      required:
+      - id
+      - name
+    OrderStatusEnum:
+      enum:
+      - new
+      - accepted
+      - preparing
+      - ready
+      - with_rider
+      - delivered
+      - rejected
+      - cancelled
+      - failed
+      - not_collected
+      type: string
+      description: |-
+        * `new` - New
+        * `accepted` - Accepted
+        * `preparing` - Preparing
+        * `ready` - Ready
+        * `with_rider` - With rider
+        * `delivered` - Delivered
+        * `rejected` - Rejected
+        * `cancelled` - Cancelled
+        * `failed` - Failed delivery
+        * `not_collected` - Payment not collected
+    OrderSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        shop:
+          $ref: '#/components/schemas/OrderShop'
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - shop
+      - total
+    OrderTimeline:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        shop:
+          type: integer
+        shop_name:
+          type: string
+        rider:
+          type:
+          - integer
+          - 'null'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        items_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        service_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        bill:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        change:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        customer_name:
+          type: string
+          maxLength: 120
+        customer_mobile:
+          type: string
+          maxLength: 13
+        barangay:
+          type: string
+          maxLength: 120
+        street:
+          type: string
+          maxLength: 200
+        landmark:
+          type: string
+          maxLength: 200
+        needs_dispatch:
+          type: boolean
+        cash_issue:
+          type: string
+          maxLength: 300
+        has_pickup_photo:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/History'
+        cash:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashLine'
+        offers:
+          type: array
+          items:
+            $ref: '#/components/schemas/OfferLine'
+        audit:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+      required:
+      - audit
+      - bill
+      - cash
+      - change
+      - created_at
+      - delivery_fee
+      - has_pickup_photo
+      - history
+      - id
+      - items
+      - items_total
+      - offers
+      - service_fee
+      - shop
+      - shop_name
+      - total
+    PatchedDiscountPercent:
+      type: object
+      properties:
+        senior_pwd_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+    PatchedProduct:
+      type: object
+      description: A product with its options, for the shop page and the merchant.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        section:
+          type: string
+          maxLength: 80
+        description:
+          type: string
+          maxLength: 500
+        photo_url:
+          type: string
+          format: uri
+          maxLength: 500
+        available:
+          type: boolean
+        discount_eligible:
+          type: boolean
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductOption'
+    PatchedSettingUpdate:
+      type: object
+      properties:
+        value: {}
+    Pause:
+      type: object
+      properties:
+        paused:
+          type: boolean
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - paused
+      - reason
+    Payment:
+      type: object
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        receipt_number:
+          type: string
+          maxLength: 60
+        coordinator:
+          type: string
+          maxLength: 120
+      required:
+      - amount
+      - coordinator
+      - receipt_number
+    Photo:
+      type: object
+      properties:
+        photo:
+          type: string
+          format: uri
+      required:
+      - photo
+    PhotoError:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+      required:
+      - code
+      - detail
+    PhotoUpload:
+      type: object
+      description: 'A product or shop photo (M3): JPEG, PNG or WebP.'
+      properties:
+        photo:
+          type: string
+          format: uri
+      required:
+      - photo
+    PickupPhotoResult:
+      type: object
+      properties:
+        has_pickup_photo:
+          type: boolean
+      required:
+      - has_pickup_photo
+    PickupPhotoUpload:
+      type: object
+      properties:
+        photo:
+          type: string
+          format: uri
+      required:
+      - photo
+    Pin:
+      type: object
+      properties:
+        lat:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        lng:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+      required:
+      - lat
+      - lng
+    PlaceOrder:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/Line'
+        pin:
+          $ref: '#/components/schemas/Pin'
+        senior_pwd:
+          type: boolean
+          default: false
+        name:
+          type: string
+          maxLength: 120
+        barangay:
+          type: string
+          maxLength: 120
+        street:
+          type: string
+          maxLength: 200
+        landmark:
+          type: string
+          maxLength: 200
+        note:
+          type: string
+          default: ''
+          maxLength: 300
+        bill:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - barangay
+      - bill
+      - landmark
+      - lines
+      - name
+      - street
+    PlacementError:
+      type: object
+      properties:
+        field:
+          type: string
+        detail:
+          type: string
+      required:
+      - detail
+      - field
+    Postgis1a8Enum:
+      enum:
+      - ok
+      type: string
+      description: '* `ok` - ok'
+    Product:
+      type: object
+      description: A product with its options, for the shop page and the merchant.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        section:
+          type: string
+          maxLength: 80
+        description:
+          type: string
+          maxLength: 500
+        photo_url:
+          type: string
+          format: uri
+          maxLength: 500
+        available:
+          type: boolean
+        discount_eligible:
+          type: boolean
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductOption'
+      required:
+      - id
+      - name
+      - price
+    ProductOption:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        price_change:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - id
+      - name
+      - price_change
+    ProposeChange:
+      type: object
+      properties:
+        item:
+          type: integer
+          minimum: 1
+        replacement:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+        note:
+          type: string
+          maxLength: 300
+      required:
+      - item
+    Quote:
+      type: object
+      properties:
+        shop_id:
+          type: integer
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuotedLine'
+        items_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        service_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        discount_percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        shop_location:
+          $ref: '#/components/schemas/Pin'
+        distance_km:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        far:
+          type: boolean
+      required:
+      - delivery_fee
+      - discount
+      - discount_percent
+      - distance_km
+      - far
+      - items_total
+      - lines
+      - service_fee
+      - shop_id
+      - shop_location
+      - total
+    QuoteRequest:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/Line'
+        pin:
+          $ref: '#/components/schemas/Pin'
+        senior_pwd:
+          type: boolean
+          default: false
+      required:
+      - lines
+    QuotedLine:
+      type: object
+      properties:
+        product_id:
+          type: integer
+        name:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        quantity:
+          type: integer
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - name
+      - options
+      - product_id
+      - quantity
+      - unit_price
+    RecordCash:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order:
+          type: integer
+        type:
+          $ref: '#/components/schemas/Type1a8Enum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        from_party:
+          $ref: '#/components/schemas/FromPartyEnum'
+        to_party:
+          $ref: '#/components/schemas/ToPartyEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - created_at
+      - from_party
+      - id
+      - order
+      - to_party
+      - type
+    RecordDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        orders:
+          type: integer
+        delivered:
+          type: integer
+        items_sold:
+          type: integer
+        sales:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        cash_received:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - cash_received
+      - date
+      - delivered
+      - items_sold
+      - orders
+      - sales
+    RecordOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        customer_name:
+          type: string
+          maxLength: 120
+        items:
+          type: integer
+        items_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - created_at
+      - id
+      - items
+      - items_total
+      - total
+    RecordTotals:
+      type: object
+      properties:
+        orders:
+          type: integer
+        delivered:
+          type: integer
+        items_sold:
+          type: integer
+        sales:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        cash_received:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        refunds:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        return_fees:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - cash_received
+      - delivered
+      - items_sold
+      - orders
+      - refunds
+      - return_fees
+      - sales
+    Records:
+      type: object
+      properties:
+        to:
+          type: string
+          format: date
+        status:
+          type: string
+        count:
+          type: integer
+        page:
+          type: integer
+        pages:
+          type: integer
+        totals:
+          $ref: '#/components/schemas/RecordTotals'
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecordDay'
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecordOrder'
+        cash:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecordCash'
+        from:
+          type: string
+          format: date
+      required:
+      - cash
+      - count
+      - days
+      - from
+      - orders
+      - page
+      - pages
+      - status
+      - to
+      - totals
+    RecoveryCode:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 20
+      required:
+      - code
+    Reject:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - reason
+    Report:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        orders:
+          type: integer
+        by_status:
+          type: object
+          additionalProperties:
+            type: integer
+        acceptance:
+          $ref: '#/components/schemas/Acceptance'
+        preparation:
+          $ref: '#/components/schemas/Average'
+        delivery:
+          $ref: '#/components/schemas/Delivery'
+        cash:
+          $ref: '#/components/schemas/CashReport'
+      required:
+      - acceptance
+      - by_status
+      - cash
+      - delivery
+      - end
+      - orders
+      - preparation
+      - start
+    ResendCode:
+      type: object
+      properties:
+        resend_after:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - resend_after
+    Resolve:
+      type: object
+      properties:
+        resolution:
+          type: string
+          maxLength: 1000
+      required:
+      - resolution
+    Rider:
+      type: object
+      description: The rider's own record. The photos themselves are never returned.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        area:
+          type: integer
+        area_name:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/ShopStatusEnum'
+        online:
+          type: boolean
+        cash_on_hand:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        has_license:
+          type: boolean
+          readOnly: true
+        has_selfie:
+          type: boolean
+          readOnly: true
+        orientation_done:
+          type: boolean
+          readOnly: true
+        orientation_url:
+          type: string
+          readOnly: true
+      required:
+      - area
+      - area_name
+      - has_license
+      - has_selfie
+      - id
+      - orientation_done
+      - orientation_url
+    RiderStatus:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/Status9e6Enum'
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
+      - status
+    RoleEnum:
+      enum:
+      - customer
+      - merchant
+      - rider
+      - admin
+      type: string
+      description: |-
+        * `customer` - Customer
+        * `merchant` - Merchant
+        * `rider` - Rider
+        * `admin` - Admin
+    SearchResults:
+      type: object
+      properties:
+        shops:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListedShop'
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/FoundProduct'
+      required:
+      - products
+      - shops
+    Security:
+      type: object
+      properties:
+        recovery_codes_left:
+          type: integer
+        authenticator_since:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        recent_sign_ins:
+          type: array
+          items:
+            $ref: '#/components/schemas/SignInLine'
+      required:
+      - authenticator_since
+      - recent_sign_ins
+      - recovery_codes_left
+    Setting:
+      type: object
+      properties:
+        key:
+          type: string
+          readOnly: true
+        value:
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        updated_by:
+          type:
+          - integer
+          - 'null'
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - description
+      - key
+      - updated_at
+      - updated_by
+      - value
+    ShopDetail:
+      type: object
+      description: The public shop page.
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        category_kind:
+          type: string
+        area:
+          type: integer
+        barangay:
+          type: string
+        street:
+          type: string
+        landmark:
+          type: string
+        description:
+          type: string
+        photo_url:
+          type: string
+        is_open:
+          type: boolean
+        can_order:
+          type: boolean
+        opens:
+          type:
+          - string
+          - 'null'
+        closes:
+          type:
+          - string
+          - 'null'
+        notice:
+          type: string
+        delivery_fee_estimate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+      required:
+      - area
+      - barangay
+      - can_order
+      - category
+      - category_kind
+      - closes
+      - delivery_fee_estimate
+      - description
+      - id
+      - is_open
+      - landmark
+      - name
+      - notice
+      - opens
+      - photo_url
+      - products
+      - street
+    ShopError:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+      required:
+      - code
+      - detail
+    ShopSignUp:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        category:
+          type: string
+        area:
+          type: integer
+        barangay:
+          type: string
+          maxLength: 120
+        street:
+          type: string
+          maxLength: 200
+        landmark:
+          type: string
+          maxLength: 200
+        lat:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        lng:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+      required:
+      - area
+      - barangay
+      - category
+      - landmark
+      - lat
+      - lng
+      - name
+      - street
+    ShopStatus:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/Status9e6Enum'
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
+      - status
+    ShopStatusEnum:
+      enum:
+      - pending
+      - approved
+      - paused
+      - disabled
+      type: string
+      description: |-
+        * `pending` - Waiting for approval
+        * `approved` - Approved
+        * `paused` - Paused
+        * `disabled` - Disabled
+    ShopToday:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        status:
+          type: string
+        answer:
+          type:
+          - string
+          - 'null'
+        reason:
+          type: string
+        message:
+          type: string
+        is_open:
+          type: boolean
+      required:
+      - answer
+      - id
+      - is_open
+      - message
+      - name
+      - reason
+      - status
+    SignInError:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+      required:
+      - code
+      - detail
+    SignInLine:
+      type: object
+      properties:
+        when:
+          type: string
+          format: date-time
+        how:
+          type: string
+      required:
+      - how
+      - when
+    SignUp:
+      type: object
+      properties:
+        area:
+          type: integer
+        name:
+          type: string
+          maxLength: 120
+          minLength: 2
+      required:
+      - area
+      - name
+    Status9e6Enum:
+      enum:
+      - approved
+      - paused
+      - disabled
+      type: string
+      description: |-
+        * `approved` - approved
+        * `paused` - paused
+        * `disabled` - disabled
+    Step:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+        pickup_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        cash_issue:
+          type: string
+      required:
+      - cash_issue
+      - id
+      - pickup_amount
+      - status
+      - total
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        shop_name:
+          type: string
+        shop_street:
+          type: string
+        shop_barangay:
+          type: string
+        shop_landmark:
+          type: string
+        shop_lat:
+          type: number
+          format: double
+        shop_lng:
+          type: number
+          format: double
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        pickup_amount:
+          type: string
+          readOnly: true
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        bill:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        change:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        senior_pwd:
+          type: boolean
+        customer_name:
+          type: string
+          maxLength: 120
+        customer_mobile:
+          type: string
+          maxLength: 13
+        barangay:
+          type: string
+          maxLength: 120
+        street:
+          type: string
+          maxLength: 200
+        landmark:
+          type: string
+          maxLength: 200
+        delivery_note:
+          type: string
+          maxLength: 300
+        drop_lat:
+          type:
+          - number
+          - 'null'
+          format: double
+          description: The customer's map pin (S4-06.1), when they set one.
+          readOnly: true
+        drop_lng:
+          type:
+          - number
+          - 'null'
+          format: double
+          readOnly: true
+        has_pickup_photo:
+          type: boolean
+          readOnly: true
+      required:
+      - bill
+      - change
+      - delivery_fee
+      - drop_lat
+      - drop_lng
+      - has_pickup_photo
+      - id
+      - items
+      - pickup_amount
+      - shop_barangay
+      - shop_landmark
+      - shop_lat
+      - shop_lng
+      - shop_name
+      - shop_street
+      - total
+    ThisMonth:
+      type: object
+      properties:
+        month:
+          type: string
+          format: date
+        subscription:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        delivered_orders:
+          type: integer
+        fees:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - delivered_orders
+      - fees
+      - month
+      - subscription
+    Tiles:
+      type: object
+      properties:
+        orders_today:
+          type: integer
+        delivered_today:
+          type: integer
+        open_orders:
+          type: integer
+        riders_online:
+          type: integer
+        paused_areas:
+          type: integer
+      required:
+      - delivered_today
+      - open_orders
+      - orders_today
+      - paused_areas
+      - riders_online
+    ToEnum:
+      enum:
+      - customer
+      - rider
+      - shop
+      - platform
+      - coordinator
+      type: string
+      description: |-
+        * `customer` - Customer
+        * `rider` - Rider
+        * `shop` - Shop
+        * `platform` - Platform
+        * `coordinator` - Area coordinator
+    ToPartyEnum:
+      enum:
+      - customer
+      - rider
+      - shop
+      - platform
+      - coordinator
+      type: string
+      description: |-
+        * `customer` - Customer
+        * `rider` - Rider
+        * `shop` - Shop
+        * `platform` - Platform
+        * `coordinator` - Area coordinator
+    Type1a8Enum:
+      enum:
+      - customer_payment
+      - change
+      - shop_payout
+      - delivery_payment
+      - refund
+      - return_fee
+      - correction
+      type: string
+      description: |-
+        * `customer_payment` - Customer payment
+        * `change` - Change
+        * `shop_payout` - Shop payout
+        * `delivery_payment` - Delivery payment
+        * `refund` - Refund
+        * `return_fee` - Return fee
+        * `correction` - Correction
+    Verify:
+      type: object
+      properties:
+        mobile:
+          type: string
+          maxLength: 32
+        code:
+          type: string
+          pattern: ^\d{6}$
+      required:
+      - code
+      - mobile
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid

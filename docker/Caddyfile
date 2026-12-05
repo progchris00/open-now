@@ -1,6 +1,13 @@
 :80 {
 	encode zstd gzip
 
+	# Public product and shop photos (M3), straight from the shared volume.
+	handle /media/* {
+		root * /srv
+		header Cache-Control "public, max-age=86400"
+		file_server
+	}
+
 	handle /api/* {
 		reverse_proxy api:8000
 	}

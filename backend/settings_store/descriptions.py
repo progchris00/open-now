@@ -1,0 +1,128 @@
+"""What each admin setting does, in plain words (audit R3).
+
+Shown under each setting on the admin Settings page. Money is in pesos;
+times are as named. Keep one entry per seeded setting
+(settings_store.tests checks it).
+"""
+
+DESCRIPTIONS: dict[str, str] = {
+    "payment_method": "How customers pay. Locked to cash on delivery for Phase 1.",
+    "service_fee_per_order": "Openow's fee added to every order, in pesos.",
+    "subscription_monthly": "A shop's monthly fee after its free months, in pesos.",
+    "free_months": (
+        "How many months a new shop uses Openow before the first monthly bill."
+    ),
+    "bill_grace_days": (
+        "Days after the month ends before an unpaid monthly bill pauses the shop."
+    ),
+    "delivery_base_fee": (
+        "Delivery fee for 0 km, in pesos; the per-km fee is added to it."
+    ),
+    "delivery_per_km": (
+        "Delivery fee added for each km from the shop to the customer, in pesos."
+    ),
+    "senior_pwd_discount_percent": (
+        "Senior/PWD discount a new shop starts with, in percent; each shop "
+        "then sets its own."
+    ),
+    "senior_pwd_discount_min_percent": (
+        "Lowest Senior/PWD discount a shop may set, in percent (20 by law: "
+        "RA 9994 and RA 10754)."
+    ),
+    "return_fee": (
+        "Paid to the rider by the shop when a failed delivery is brought back, "
+        "in pesos."
+    ),
+    "limit_new_customer": (
+        "A new customer's order total (pesos) above which the shop must call "
+        "them before accepting."
+    ),
+    "limit_regular": (
+        "Same as above for a regular customer (after their first delivered order)."
+    ),
+    "open_orders_new": "How many orders a new customer may have open at once.",
+    "open_orders_regular": "How many orders a regular customer may have open at once.",
+    "unusual_item_quantity": (
+        "An order with at least this many of one item is unusual: the customer "
+        "must confirm it before the shop can accept."
+    ),
+    "unusual_orders_per_hour": (
+        "A customer's order is unusual (must be confirmed) when it is at least "
+        "their this-many-th order within one hour."
+    ),
+    "order_code_minutes": (
+        "Minutes the customer has to type the SMS code that confirms an order;"
+        " the shop sees the order only after that, and an order not confirmed"
+        " in time is cancelled for free."
+    ),
+    "accept_minutes": (
+        "Minutes a shop has to accept a new order before it is cancelled."
+    ),
+    "offer_minutes": (
+        "Minutes a rider has to accept an offer before it goes to the next rider."
+    ),
+    "offer_max_tries": (
+        "How many riders an order is offered to before it goes to the admins."
+    ),
+    "no_rider_cancel_minutes": (
+        "Minutes a Ready order waits for a rider before the customer may cancel"
+        " for free."
+    ),
+    "pickup_reassign_minutes": (
+        "Not used yet: planned time after Ready before the shop can ask for "
+        "another rider."
+    ),
+    "failed_calls": "Calls the rider must make before marking a delivery failed.",
+    "failed_wait_minutes": (
+        "Minutes the rider must wait at the door before marking a delivery failed."
+    ),
+    "approval_target_days": (
+        "Days Openow aims to take to approve a new shop (shown to the shop)."
+    ),
+    "checkin_lead_minutes": (
+        "Minutes before opening time when the daily 'Are you open today?' "
+        "question appears; until it is answered the shop sees only that question."
+    ),
+    "pickup_photo_max_mb": (
+        "Largest proof-of-pickup photo a rider can upload, in MB; it is kept "
+        "privately and made smaller."
+    ),
+    "delivery_max_km": (
+        "Kilometres from the shop beyond which the checkout map warns the "
+        "customer that the pin is far (the order can still be placed)."
+    ),
+    "product_photo_max_mb": (
+        "Largest product or shop photo a merchant can upload, in MB. Photos "
+        "are resized to at most 1200 px."
+    ),
+    "checkin_change_until": (
+        "Hour of the day (0-24, Manila) until which a shop can change today's "
+        "check-in answer; after it the answer stays."
+    ),
+    "checkin_reminder_minutes": (
+        "Minutes before opening time when a shop that has not checked in gets a"
+        " reminder text."
+    ),
+    "first_order_autopause_minutes": (
+        "Minutes a shop that did not check in has to answer its first order of "
+        "the day before it is paused."
+    ),
+    "id_photo_max_mb": "Largest ID photo a shop may upload, in MB.",
+    "rider_orientation_url": "The orientation video riders watch before going online.",
+    "otp_expiry_minutes": "Minutes a texted sign-in code stays valid.",
+    "otp_max_attempts": (
+        "Wrong codes or passwords allowed before sign-in is blocked for a while."
+    ),
+    "otp_block_minutes": "Minutes sign-in stays blocked after too many wrong tries.",
+    "otp_resend_seconds": "Seconds before a new sign-in code can be requested.",
+    "session_days": "Days a person stays signed in on a phone.",
+    "sms_max_retries": "How many times a failed text is retried.",
+    "sms_retry_backoff_seconds": "Seconds before the first retry of a failed text.",
+    "sms_retry_backoff_multiplier": "Each later retry waits this many times longer.",
+    "sms_request_timeout_seconds": (
+        "Seconds to wait for the SMS provider before trying again."
+    ),
+    "idempotency_key_days": (
+        "Days the server remembers a rider's offline tap so it is never done twice."
+    ),
+}

@@ -1,0 +1,302 @@
+/** The merchant's own shop: sign-up, ID photo, products, hours, check-in. */
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { api, ApiError, unwrap } from "./client";
+import type { components } from "./schema";
+
+export type MerchantShop = components["schemas"]["MerchantShop"];
+export type ShopSignUp = components["schemas"]["ShopSignUp"];
+export type Product = components["schemas"]["Product"];
+/** What the merchant sends for a product: option ids are the server's. */
+export type ProductInput = Partial<Omit<Product, "id" | "options">> & {
+  options?: { name: string; price_change: string }[];
+};
+export type Hours = components["schemas"]["Hours"];
+export type CheckIn = components["schemas"]["CheckIn"];
+export type CheckInRequest = components["schemas"]["CheckInRequest"];
+
+/**
+ * The merchant's shop; null when the signed-in person has no shop (404) or
+ * is not a merchant yet (403), so the screen can offer the sign-up.
+ */
+export function useMerchantShop() {
+  return useQuery({
+    queryKey: ["merchant-shop"],
+    queryFn: async (): Promise<MerchantShop | null> => {
+      try {
+        return await unwrap(api.GET("/api/merchant/shop"));
+      } catch (error) {
+        if (error instanceof ApiError && [403, 404].includes(error.status)) return null;
+        throw error;
+      }
+    },
+  });
+}
+
+export function useSignUpShop() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ShopSignUp) => unwrap(api.POST("/api/merchant/shop", { body })),
+    onSuccess: (shop) => {
+      client.setQueryData(["merchant-shop"], shop);
+      void client.invalidateQueries({ queryKey: ["me"] });
+    },
+  });
+}
+
+export function useUploadIdPhoto() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (photo: File) =>
+      unwrap(
+        api.POST("/api/merchant/shop/id-photo", {
+          body: { photo: photo as unknown as string },
+          bodySerializer: (body) => {
+            const form = new FormData();
+            form.append("photo", body.photo as unknown as Blob);
+            return form;
+          },
+        }),
+      ),
+    onSuccess: (shop) => client.setQueryData(["merchant-shop"], shop),
+  });
+}
+
+export function useMerchantProducts() {
+  return useQuery({
+    queryKey: ["merchant-products"],
+    queryFn: () => unwrap(api.GET("/api/merchant/products")),
+  });
+}
+
+export function useSaveProduct() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id?: number; body: ProductInput }) =>
+      id === undefined
+        ? unwrap(api.POST("/api/merchant/products", { body: body as Product }))
+        : unwrap(
+            api.PATCH("/api/merchant/products/{id}", {
+              params: { path: { id } },
+              body: body as Partial<Product>,
+            }),
+          ),
+    onSettled: () => client.invalidateQueries({ queryKey: ["merchant-products"] }),
+  });
+}
+
+export function useHours() {
+  return useQuery({
+    queryKey: ["merchant-hours"],
+    queryFn: () => unwrap(api.GET("/api/merchant/hours")),
+  });
+}
+
+export function useSetHours() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Hours) => unwrap(api.PUT("/api/merchant/hours", { body })),
+    onSuccess: (hours) => client.setQueryData(["merchant-hours"], hours),
+  });
+}
+
+export function useCheckIn() {
+  return useQuery({
+    queryKey: ["merchant-checkin"],
+    queryFn: () => unwrap(api.GET("/api/merchant/checkin")),
+  });
+}
+
+export function useAnswerCheckIn() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CheckInRequest) =>
+      unwrap(api.POST("/api/merchant/checkin", { body })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["merchant-checkin"] }),
+  });
+}
+
+export type ShopOrder = components["schemas"]["MerchantOrder"];
+type OrderAction = "accept" | "reject" | "preparing" | "ready" | "received" | "cash-issue" | "return-received";
+
+export function useShopOrders() {
+  return useQuery({
+    queryKey: ["shop-orders"],
+    queryFn: () => unwrap(api.GET("/api/merchant/orders")),
+    // New orders must show fast; the board polls on weak signal too.
+    refetchInterval: 10_000,
+  });
+}
+
+export function useOrderAction() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      action,
+      reason,
+    }: {
+      id: number;
+      action: OrderAction;
+      reason?: string;
+    }): Promise<unknown> => {
+      const path = { params: { path: { id } } };
+      switch (action) {
+        case "accept":
+          return unwrap(api.POST("/api/merchant/orders/{id}/accept", path));
+        case "reject":
+          return unwrap(
+            api.POST("/api/merchant/orders/{id}/reject", {
+              ...path,
+              body: { reason: reason ?? "" },
+            }),
+          );
+        case "preparing":
+          return unwrap(api.POST("/api/merchant/orders/{id}/preparing", path));
+        case "ready":
+          return unwrap(api.POST("/api/merchant/orders/{id}/ready", path));
+        case "return-received":
+          return unwrap(api.POST("/api/merchant/orders/{id}/return-received", path));
+        case "received":
+          return unwrap(api.POST("/api/merchant/orders/{id}/received", path));
+        case "cash-issue":
+          return unwrap(
+            api.POST("/api/merchant/orders/{id}/cash-issue", {
+              ...path,
+              body: { reason: reason ?? "" },
+            }),
+          );
+      }
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: ["shop-orders"] }),
+  });
+}
+
+export type MerchantBills = components["schemas"]["MerchantBills"];
+
+export function useMerchantBills() {
+  return useQuery({
+    queryKey: ["merchant-bills"],
+    queryFn: () => unwrap(api.GET("/api/merchant/bills")),
+  });
+}
+
+export type OrderChange = components["schemas"]["OrderChange"];
+
+/** S3-03: an item ran out; offer a replacement or not. */
+export function useProposeChange(orderId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { item: number; replacement: number | null; note: string }) =>
+      unwrap(
+        api.POST("/api/merchant/orders/{id}/changes", {
+          params: { path: { id: orderId } },
+          body,
+        }),
+      ),
+    onSettled: () => client.invalidateQueries({ queryKey: ["shop-orders"] }),
+  });
+}
+
+
+function photoForm(body: { photo: string }) {
+  const form = new FormData();
+  form.append("photo", body.photo as unknown as Blob);
+  return form;
+}
+
+/** M3: add or replace a product's photo (resized by the API). */
+export function useUploadProductPhoto() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, photo }: { id: number; photo: File }) =>
+      unwrap(
+        api.POST("/api/merchant/products/{id}/photo", {
+          params: { path: { id } },
+          body: { photo: photo as unknown as string },
+          bodySerializer: photoForm,
+        }),
+      ),
+    onSettled: () => client.invalidateQueries({ queryKey: ["merchant-products"] }),
+  });
+}
+
+export function useRemoveProductPhoto() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) =>
+      unwrap(api.DELETE("/api/merchant/products/{id}/photo", { params: { path: { id } } })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["merchant-products"] }),
+  });
+}
+
+/** M3: the shop's cover photo. */
+export function useUploadShopPhoto() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (photo: File) =>
+      unwrap(
+        api.POST("/api/merchant/shop/photo", {
+          body: { photo: photo as unknown as string },
+          bodySerializer: photoForm,
+        }),
+      ),
+    onSuccess: (shop) => client.setQueryData(["merchant-shop"], shop),
+  });
+}
+
+export function useRemoveShopPhoto() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(api.DELETE("/api/merchant/shop/photo")),
+    onSuccess: (shop) => client.setQueryData(["merchant-shop"], shop),
+  });
+}
+
+
+/** M4: the shop's own Senior/PWD discount percent (never below the floor). */
+export function useSetDiscountPercent() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (percent: string) =>
+      unwrap(
+        api.PATCH("/api/merchant/shop/discount", {
+          body: { senior_pwd_percent: percent },
+        }),
+      ),
+    onSuccess: (shop) => client.setQueryData(["merchant-shop"], shop),
+  });
+}
+
+
+export type RecordsFilters = { from: string; to: string; status: string; page: number };
+
+/** M5: the shop's order history, day totals and cash ledger. */
+export function useMerchantRecords(filters: RecordsFilters) {
+  return useQuery({
+    queryKey: ["merchant-records", filters],
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/merchant/records", {
+          params: {
+            query: {
+              from: filters.from || undefined,
+              to: filters.to || undefined,
+              status: (filters.status || undefined) as never,
+              page: filters.page,
+            },
+          },
+        }),
+      ),
+    placeholderData: (previous) => previous,
+  });
+}
+
+/** The CSV download address for the same filters (M5). */
+export function recordsCsvHref(filters: Omit<RecordsFilters, "page">): string {
+  const query = new URLSearchParams();
+  if (filters.from) query.set("from", filters.from);
+  if (filters.to) query.set("to", filters.to);
+  if (filters.status) query.set("status", filters.status);
+  return `/api/merchant/records.csv?${query.toString()}`;
+}

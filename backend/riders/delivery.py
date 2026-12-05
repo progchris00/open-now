@@ -1,0 +1,289 @@
+"""Pick up, pay the shop, deliver, collect and mark Delivered (plan 8.2).
+
+    pay_shop       S3-11.1  the rider pays the shop items + fee at pickup
+    shop_received  S3-12.1  the shop confirms the cash: Ready -> With rider
+    cash_issue     S3-12.1  the shop reports a cash problem for the admins
+    collect        S3-13.1  the rider collects the cash and gives change
+    deliver        S3-14.1  after collecting: With rider -> Delivered
+
+Every peso is a never-edited cash record (cash.services.record_cash), and
+the rider's cash on hand follows them: it never holds anyone else's money.
+Each step is safe to repeat.
+"""
+
+from __future__ import annotations
+
+from decimal import Decimal
+
+from django.db import transaction
+from django.db.models import F
+from django.utils import timezone
+
+from audit.log import record
+from cash.models import CashRecord
+from cash.services import record_cash
+from orders.models import Order
+from orders.transitions import TransitionError, transition
+
+from .dispatch import pickup_amount
+from .models import Rider
+
+Party = CashRecord.Party
+Type = CashRecord.Type
+
+
+class DeliveryError(Exception):
+    """code: not_yours | wrong_status | not_enough_cash | not_paid | short |
+    not_collected"""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+def _locked(order_id: int) -> Order:
+    return Order.objects.select_for_update().get(pk=order_id)
+
+
+def _riders_order(order_id: int, rider: Rider) -> Order:
+    order = _locked(order_id)
+    if order.rider_id != rider.pk:
+        raise DeliveryError("not_yours", "This is not your order.")
+    return order
+
+
+def _has_pickup_photo(order: Order) -> bool:
+    from .models import PickupPhoto
+
+    return PickupPhoto.objects.filter(order=order).exists()
+
+
+def _require_pickup_photo(order: Order) -> None:
+    if not _has_pickup_photo(order):
+        raise DeliveryError(
+            "pickup_photo_required", "Take a photo of the order before collecting."
+        )
+
+
+def save_pickup_photo(order_id: int, rider: Rider, upload):
+    """R2: after the shop confirms the cash, the rider's photo of the order.
+    Retaking replaces it until the cash is collected. Raises PhotoError for a
+    bad image and DeliveryError otherwise."""
+    from catalog.photos import prepared
+
+    from .models import PickupPhoto
+
+    with transaction.atomic():
+        order = _riders_order(order_id, rider)
+        if order.status != Order.Status.WITH_RIDER or _has(
+            order, Type.CUSTOMER_PAYMENT
+        ):
+            raise DeliveryError(
+                "wrong_status", "Take the photo after the shop confirms the cash."
+            )
+        content, extension = prepared(upload, "pickup_photo_max_mb")
+        photo = PickupPhoto.objects.filter(order=order).first()
+        old = photo.image.name if photo else None
+        if photo is None:
+            photo = PickupPhoto(order=order, rider=rider)
+        photo.rider = rider
+        photo.image.save(f"order-{order.pk}{extension}", content, save=True)
+        if old and old != photo.image.name:
+            photo.image.storage.delete(old)
+        record(who=rider.user, what="order.pickup_photo_added", target=order)
+    return photo
+
+
+def _has(order: Order, kind: str) -> bool:
+    return CashRecord.objects.filter(order=order, type=kind).exists()
+
+
+@transaction.atomic
+def pay_shop(order_id: int, rider: Rider) -> Order:
+    order = _riders_order(order_id, rider)
+    if _has(order, Type.SHOP_PAYOUT):
+        return order
+    if order.status != Order.Status.READY:
+        raise DeliveryError("wrong_status", "Pick up only an order that is Ready.")
+    amount = pickup_amount(order)
+    rider = Rider.objects.select_for_update().get(pk=rider.pk)
+    if rider.cash_on_hand < amount:
+        raise DeliveryError("not_enough_cash", "You don't have enough cash on hand.")
+    record_cash(
+        order=order,
+        type=Type.SHOP_PAYOUT,
+        amount=amount,
+        from_party=Party.RIDER,
+        to_party=Party.SHOP,
+        created_by=rider.user,
+    )
+    Rider.objects.filter(pk=rider.pk).update(cash_on_hand=F("cash_on_hand") - amount)
+    return order
+
+
+@transaction.atomic
+def shop_received(order_id: int, *, by) -> Order:
+    order = _locked(order_id)
+    if order.status == Order.Status.WITH_RIDER:
+        return order
+    if not _has(order, Type.SHOP_PAYOUT):
+        raise DeliveryError("not_paid", "The rider has not paid for this order yet.")
+    try:
+        order, _ = transition(order_id=order.pk, to=Order.Status.WITH_RIDER, by=by)
+    except TransitionError as error:
+        raise DeliveryError("wrong_status", str(error)) from error
+    return order
+
+
+@transaction.atomic
+def cash_issue(order_id: int, reason: str, *, by) -> Order:
+    order = _locked(order_id)
+    order.cash_issue = reason
+    order.save(update_fields=["cash_issue"])
+    record(who=by, what="order.cash_issue", target=order, after={"reason": reason})
+    return order
+
+
+@transaction.atomic
+def collect(order_id: int, rider: Rider, amount_received: Decimal) -> Decimal:
+    """Record the customer's cash and the change. Returns the change."""
+    order = _riders_order(order_id, rider)
+    paid = CashRecord.objects.filter(order=order, type=Type.CUSTOMER_PAYMENT).first()
+    if paid is not None:
+        return paid.amount - order.total
+    if order.status != Order.Status.WITH_RIDER:
+        raise DeliveryError("wrong_status", "Collect only after the shop hands over.")
+    _require_pickup_photo(order)
+    if amount_received < order.total:
+        raise DeliveryError(
+            "short", f"The customer must pay ₱{order.total:,.2f}. Never mark it paid."
+        )
+    record_cash(
+        order=order,
+        type=Type.CUSTOMER_PAYMENT,
+        amount=amount_received,
+        from_party=Party.CUSTOMER,
+        to_party=Party.RIDER,
+        created_by=rider.user,
+    )
+    change = amount_received - order.total
+    if change > 0:
+        record_cash(
+            order=order,
+            type=Type.CHANGE,
+            amount=change,
+            from_party=Party.RIDER,
+            to_party=Party.CUSTOMER,
+            created_by=rider.user,
+        )
+    Rider.objects.filter(pk=rider.pk).update(
+        cash_on_hand=F("cash_on_hand") + order.total
+    )
+    return change
+
+
+@transaction.atomic
+def deliver(order_id: int, rider: Rider) -> Order:
+    order = _riders_order(order_id, rider)
+    if order.status == Order.Status.DELIVERED:
+        return order
+    _require_pickup_photo(order)
+    if not _has(order, Type.CUSTOMER_PAYMENT):
+        raise DeliveryError("not_collected", "Collect the cash before Delivered.")
+    try:
+        order, _ = transition(
+            order_id=order.pk, to=Order.Status.DELIVERED, by=rider.user
+        )
+    except TransitionError as error:
+        raise DeliveryError("wrong_status", str(error)) from error
+    return order
+
+
+FAIL_REASONS = ("unreachable", "refused", "short")
+
+
+@transaction.atomic
+def fail_delivery(
+    order_id: int, rider: Rider, reason: str, *, calls: int, waited_minutes: int
+) -> Order:
+    """With rider -> Failed delivery (S4-02.1). Unreachable only after
+    failed_calls calls and failed_wait_minutes of waiting. Never marked paid."""
+    from settings_store.cache import get_setting
+
+    order = _riders_order(order_id, rider)
+    if order.status == Order.Status.FAILED:
+        return order
+    if order.status != Order.Status.WITH_RIDER or _has(order, Type.CUSTOMER_PAYMENT):
+        raise DeliveryError("wrong_status", "Only an undelivered order can fail.")
+    if reason == "unreachable" and (
+        calls < int(get_setting("failed_calls"))
+        or waited_minutes < int(get_setting("failed_wait_minutes"))
+    ):
+        raise DeliveryError(
+            "not_yet",
+            f"Call {get_setting('failed_calls')} times and wait "
+            f"{get_setting('failed_wait_minutes')} minutes first.",
+        )
+    order, _ = transition(
+        order_id=order.pk,
+        to=Order.Status.FAILED,
+        by=rider.user,
+        reason=f"{reason}; {calls} calls; waited {waited_minutes} min",
+    )
+    if reason == "refused":
+        from support.services import hold_after_refusal
+
+        hold_after_refusal(order)
+    return order
+
+
+@transaction.atomic
+def return_received(order_id: int, *, by) -> Order:
+    """The shop takes the items back (S4-04.1) and refunds the rider what
+    they paid at pickup plus the return_fee."""
+    from settings_store.cache import get_setting
+
+    order = _locked(order_id)
+    if order.returned_at is not None:
+        return order
+    if order.status != Order.Status.FAILED:
+        raise DeliveryError("wrong_status", "Only a failed delivery comes back.")
+    refund = CashRecord.objects.filter(order=order, type=Type.SHOP_PAYOUT).first()
+    fee = Decimal(str(get_setting("return_fee"))).quantize(Decimal("0.01"))
+    paid_back = Decimal("0")
+    if refund is not None:
+        record_cash(
+            order=order,
+            type=Type.REFUND,
+            amount=refund.amount,
+            from_party=Party.SHOP,
+            to_party=Party.RIDER,
+            created_by=by,
+        )
+        paid_back += refund.amount
+    if fee > 0 and order.rider_id is not None:
+        record_cash(
+            order=order,
+            type=Type.RETURN_FEE,
+            amount=fee,
+            from_party=Party.SHOP,
+            to_party=Party.RIDER,
+            created_by=by,
+        )
+        paid_back += fee
+    if order.rider_id is not None and paid_back:
+        Rider.objects.filter(pk=order.rider_id).update(
+            cash_on_hand=F("cash_on_hand") + paid_back
+        )
+    order.returned_at = timezone.now()
+    order.save(update_fields=["returned_at"])
+    record(
+        who=by,
+        what="order.returned",
+        target=order,
+        after={
+            "refund": str(paid_back - (fee if order.rider_id else 0)),
+            "fee": str(fee),
+        },
+    )
+    return order

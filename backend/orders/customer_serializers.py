@@ -1,0 +1,270 @@
+"""Request and response shapes of the customer order API (S2-08.1, S2-12)."""
+
+from datetime import datetime
+
+from drf_spectacular.utils import extend_schema_field
+from rest_framework import serializers
+
+from .models import IDEMPOTENCY_KEY_MAX_LENGTH, MAX_QUANTITY, Order, OrderItem
+from .services import CartLine, Delivery
+
+MONEY = {"max_digits": 10, "decimal_places": 2}
+
+
+class LineSerializer(serializers.Serializer):
+    product_id = serializers.IntegerField(min_value=1)
+    quantity = serializers.IntegerField(min_value=1, max_value=MAX_QUANTITY)
+    option_ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1), required=False, default=list
+    )
+    note = serializers.CharField(
+        max_length=200, required=False, allow_blank=True, default=""
+    )
+
+
+class PinSerializer(serializers.Serializer):
+    lat = serializers.FloatField(min_value=-90, max_value=90)
+    lng = serializers.FloatField(min_value=-180, max_value=180)
+
+
+def cart_lines(data) -> list[CartLine]:
+    return [
+        CartLine(
+            product_id=line["product_id"],
+            quantity=line["quantity"],
+            option_ids=tuple(line["option_ids"]),
+            note=line["note"],
+        )
+        for line in data["lines"]
+    ]
+
+
+def pin_of(data) -> tuple[float, float] | None:
+    pin = data.get("pin")
+    return (pin["lat"], pin["lng"]) if pin else None
+
+
+class QuoteRequestSerializer(serializers.Serializer):
+    lines = LineSerializer(many=True, allow_empty=False)
+    pin = PinSerializer(required=False)
+    senior_pwd = serializers.BooleanField(required=False, default=False)
+
+
+class QuotedLineSerializer(serializers.Serializer):
+    product_id = serializers.IntegerField(source="product.pk")
+    name = serializers.CharField(source="product.name")
+    options = serializers.SerializerMethodField()
+    quantity = serializers.IntegerField(source="line.quantity")
+    unit_price = serializers.DecimalField(**MONEY)
+
+    def get_options(self, priced) -> list[str]:
+        return [option.name for option in priced.options]
+
+
+class QuoteSerializer(serializers.Serializer):
+    shop_id = serializers.IntegerField(source="shop.pk")
+    lines = QuotedLineSerializer(many=True)
+    items_total = serializers.DecimalField(source="totals.items_total", **MONEY)
+    delivery_fee = serializers.DecimalField(source="totals.delivery_fee", **MONEY)
+    service_fee = serializers.DecimalField(source="totals.service_fee", **MONEY)
+    discount = serializers.DecimalField(source="totals.discount", **MONEY)
+    discount_percent = serializers.DecimalField(
+        source="shop.senior_pwd_percent", max_digits=5, decimal_places=2
+    )
+    total = serializers.DecimalField(source="totals.total", **MONEY)
+    # C1: for the pin picker on the checkout map.
+    shop_location = PinSerializer()
+    distance_km = serializers.DecimalField(max_digits=8, decimal_places=2)
+    far = serializers.BooleanField()
+
+
+class PlaceOrderSerializer(QuoteRequestSerializer):
+    name = serializers.CharField(max_length=120)
+    barangay = serializers.CharField(max_length=120)
+    street = serializers.CharField(max_length=200)
+    landmark = serializers.CharField(max_length=200)
+    note = serializers.CharField(
+        max_length=300, required=False, allow_blank=True, default=""
+    )
+    bill = serializers.DecimalField(**MONEY, min_value=0)
+
+    def delivery(self, mobile: str) -> Delivery:
+        data = self.validated_data
+        return Delivery(
+            name=data["name"],
+            mobile=mobile,
+            barangay=data["barangay"],
+            street=data["street"],
+            landmark=data["landmark"],
+            note=data["note"],
+            pin=pin_of(data),
+        )
+
+
+class PlacementErrorSerializer(serializers.Serializer):
+    field = serializers.CharField()
+    detail = serializers.CharField()
+
+
+class OrderItemSerializer(serializers.ModelSerializer):
+    options = serializers.ListField(child=serializers.CharField(), read_only=True)
+
+    class Meta:
+        model = OrderItem
+        fields = [
+            "id",
+            "name",
+            "options",
+            "note",
+            "unit_price",
+            "quantity",
+            "line_total",
+        ]
+
+
+class OrderShopSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+
+
+class HistorySerializer(serializers.Serializer):
+    status = serializers.CharField()
+    changed_at = serializers.DateTimeField()
+    reason = serializers.CharField()
+
+
+class OrderSummarySerializer(serializers.ModelSerializer):
+    shop = OrderShopSerializer()
+
+    class Meta:
+        model = Order
+        fields = ["id", "status", "shop", "total", "created_at"]
+
+
+class OrderChangeSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    item = serializers.IntegerField(source="item_id", allow_null=True)
+    item_name = serializers.CharField()
+    replacement = serializers.IntegerField(source="replacement_id", allow_null=True)
+    replacement_name = serializers.SerializerMethodField()
+    replacement_price = serializers.SerializerMethodField()
+    note = serializers.CharField()
+    status = serializers.CharField()
+    created_at = serializers.DateTimeField()
+
+    def get_replacement_name(self, change) -> str | None:
+        return change.replacement.name if change.replacement else None
+
+    @extend_schema_field(serializers.DecimalField(**MONEY, allow_null=True))
+    def get_replacement_price(self, change):
+        return str(change.replacement.price) if change.replacement else None
+
+
+class OrderRiderSerializer(serializers.Serializer):
+    name = serializers.CharField(allow_blank=True)
+    mobile = serializers.CharField()
+
+
+# The rider is the customer's contact only while they have the order.
+RIDER_VISIBLE = (Order.Status.READY, Order.Status.WITH_RIDER)
+
+
+class OrderSerializer(serializers.ModelSerializer):
+    """The customer's view of an order."""
+
+    shop = OrderShopSerializer()
+    can_cancel = serializers.SerializerMethodField()
+    confirm_by = serializers.SerializerMethodField()
+    resend_after = serializers.SerializerMethodField()
+    rider = serializers.SerializerMethodField()
+    changes = OrderChangeSerializer(many=True)
+    items = OrderItemSerializer(many=True)
+    history = HistorySerializer(source="status_history", many=True)
+
+    class Meta:
+        model = Order
+        fields = [
+            "id",
+            "status",
+            "shop",
+            "items",
+            "items_total",
+            "delivery_fee",
+            "service_fee",
+            "discount",
+            "discount_percent",
+            "total",
+            "bill",
+            "change",
+            "senior_pwd",
+            "needs_shop_call",
+            "unusual",
+            "confirmed_at",
+            "confirm_by",
+            "resend_after",
+            "customer_name",
+            "barangay",
+            "street",
+            "landmark",
+            "delivery_note",
+            "created_at",
+            "can_cancel",
+            "rider",
+            "changes",
+            "history",
+        ]
+
+    @extend_schema_field(OrderRiderSerializer(allow_null=True))
+    def get_rider(self, order) -> dict | None:
+        if order.rider_id is None or order.status not in RIDER_VISIBLE:
+            return None
+        return {"name": order.rider.name, "mobile": order.rider.user.account.mobile}
+
+    def get_confirm_by(self, order) -> datetime | None:
+        from .codes import confirm_by
+
+        return confirm_by(order)
+
+    def get_resend_after(self, order) -> datetime | None:
+        from .codes import resend_after
+
+        return resend_after(order)
+
+    def get_can_cancel(self, order) -> bool:
+        from .cancel import can_customer_cancel
+
+        return can_customer_cancel(order)
+
+
+class CancelSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=300, required=False, allow_blank=True)
+
+
+IDEMPOTENCY_HEADER_HELP = (
+    f"1 to {IDEMPOTENCY_KEY_MAX_LENGTH} characters; resending the same order "
+    "with the same key returns the first one."
+)
+
+
+class ProposeChangeSerializer(serializers.Serializer):
+    item = serializers.IntegerField(min_value=1)
+    replacement = serializers.IntegerField(min_value=1, required=False, allow_null=True)
+    note = serializers.CharField(max_length=300, required=False, allow_blank=True)
+
+
+class DeclineChangeSerializer(serializers.Serializer):
+    cancel = serializers.BooleanField(required=False, default=False)
+
+
+class OrderCodeSerializer(serializers.Serializer):
+    code = serializers.RegexField(r"^\s*\d{6}\s*$", max_length=12)
+
+
+class OrderCodeErrorSerializer(serializers.Serializer):
+    code = serializers.CharField()
+    detail = serializers.CharField()
+    tries_left = serializers.IntegerField(required=False)
+
+
+class ResendCodeSerializer(serializers.Serializer):
+    resend_after = serializers.DateTimeField(allow_null=True)
