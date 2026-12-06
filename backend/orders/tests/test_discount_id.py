@@ -24,7 +24,8 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 from PIL import Image
 
-from .test_order_api import ORDERS_URL, at_shop, details, lines, signed_in  # noqa: F401
+from .test_order_api import ORDERS_URL, at_shop, details, lines
+from .test_order_api import signed_in as signed_in  # noqa: F401
 
 IDS = "/api/me/discount-ids"
 NOT_VALID = "Senior/PWD ID not valid"
@@ -37,7 +38,12 @@ def photo() -> SimpleUploadedFile:
 
 
 def upload(api, user, **extra):
-    body = {"kind": "senior", "name_on_id": "Lola Cruz", "photo": photo(), "consent": "true"}
+    body = {
+        "kind": "senior",
+        "name_on_id": "Lola Cruz",
+        "photo": photo(),
+        "consent": "true",
+    }
     body.update(extra)
     return api(user).post(IDS, body, format="multipart")
 
@@ -103,13 +109,18 @@ def test_the_shop_sees_the_id_for_a_week(api, signed_in, menu, saved_id) -> None
     from orders.models import Order
 
     placed = order(api, signed_in, menu, senior_pwd=True, discount_id=saved_id).json()
+    Order.objects.filter(pk=placed["id"]).update(confirmed_at=timezone.now())
     shop_owner = menu["adobo"].shop.owner
     url = f"/api/merchant/orders/{placed['id']}/discount-id"
     assert api(shop_owner).get(url).status_code == 200
     assert api(make_shop(name="Elsewhere").owner).get(url).status_code == 404
 
-    Order.objects.filter(pk=placed["id"]).update(
-        status="delivered", updated_at=timezone.now() - timedelta(days=8)
+    from orders.models import OrderStatusHistory
+
+    Order.objects.filter(pk=placed["id"]).update(status="delivered")
+    OrderStatusHistory.objects.create(order_id=placed["id"], status="delivered")
+    OrderStatusHistory.objects.filter(order_id=placed["id"]).update(
+        changed_at=timezone.now() - timedelta(days=8)
     )
     assert api(shop_owner).get(url).status_code == 404
 
@@ -121,7 +132,12 @@ def test_rejecting_as_not_valid_marks_the_id(api, signed_in, menu, saved_id) -> 
 
     placed = order(api, signed_in, menu, senior_pwd=True, discount_id=saved_id).json()
     Order.objects.filter(pk=placed["id"]).update(confirmed_at=timezone.now())
-    transition(placed["id"], "rejected", reason=NOT_VALID)
+    transition(
+        order_id=placed["id"],
+        to="rejected",
+        by=menu["adobo"].shop.owner,
+        reason=NOT_VALID,
+    )
     assert DiscountId.objects.get(pk=saved_id).status == "rejected"
     again = order(api, signed_in, menu, senior_pwd=True, discount_id=saved_id)
     assert again.status_code == 400

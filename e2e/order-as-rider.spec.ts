@@ -7,7 +7,12 @@ import { orderCode, seed, signIn } from "./tests/seed";
 test("a rider orders food and goes back to rider mode", async ({ browser, baseURL }) => {
   const data = seed();
   const base = baseURL ?? "http://127.0.0.1:8080";
-  const context = await browser.newContext({ baseURL: base, viewport: { width: 1440, height: 900 } });
+  const context = await browser.newContext({
+    baseURL: base,
+    viewport: { width: 1440, height: 900 },
+    geolocation: { latitude: data.customer_pin.lat, longitude: data.customer_pin.lng },
+    permissions: ["geolocation"],
+  });
   await signIn(context, base, data.sessions.rider);
   const page = await context.newPage();
 
@@ -20,6 +25,7 @@ test("a rider orders food and goes back to rider mode", async ({ browser, baseUR
   await page.getByLabel("Barangay").fill("Poblacion");
   await page.getByLabel("Street and house number").fill("1 Rizal St.");
   await page.getByLabel("Landmark").fill("Gate");
+  await page.getByRole("button", { name: "Use my location" }).click();
   await page.getByRole("button", { name: /Place order/ }).click();
   // C2: everything is confirmed in a dialog before the order is placed.
   await page.getByRole("button", { name: "Confirm and place" }).click();

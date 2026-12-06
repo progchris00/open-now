@@ -137,6 +137,10 @@ def transition(
                 "deadline_passed", "The time to accept this order has passed."
             )
 
+        if to == Order.Status.REJECTED and reason == "Senior/PWD ID not valid":
+            from accounts.discount_ids import mark_rejected
+
+            mark_rejected(order)
         order.status = to
         order.save(update_fields=["status"])
         OrderStatusHistory.objects.create(

@@ -14,7 +14,7 @@ from uuid import uuid4
 
 import pytest
 
-from .test_order_api import ORDERS_URL, details, lines
+from .test_order_api import ORDERS_URL, at_shop, details, lines
 
 
 def make(role):
@@ -26,7 +26,13 @@ def make(role):
 def place(api, user, menu):
     return api(user).post(
         ORDERS_URL,
-        {"lines": lines(menu), **details(), "bill": "1000.00", "senior_pwd": False},
+        {
+            "lines": lines(menu),
+            **details(),
+            "pin": at_shop(menu),
+            "bill": "1000.00",
+            "senior_pwd": False,
+        },
         format="json",
         HTTP_IDEMPOTENCY_KEY=uuid4().hex,
     )

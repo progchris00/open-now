@@ -31,7 +31,13 @@ for (const viewport of [
     const base = baseURL ?? "http://127.0.0.1:8080";
     const contexts = await Promise.all(
       (["customer", "merchant", "rider"] as const).map(async (role) => {
-        const context = await browser.newContext({ viewport, baseURL: base });
+        const context = await browser.newContext({
+          viewport,
+          baseURL: base,
+          // C8: the pin is required; "Use my location" puts it in town.
+          geolocation: { latitude: data.customer_pin.lat, longitude: data.customer_pin.lng },
+          permissions: ["geolocation"],
+        });
         await signIn(context, base, data.sessions[role]);
         return context;
       }),
@@ -54,6 +60,7 @@ for (const viewport of [
     await customer.getByLabel("Barangay").fill("Poblacion");
     await customer.getByLabel("Street and house number").fill("12 Rizal St.");
     await customer.getByLabel("Landmark").fill("Blue gate");
+    await customer.getByRole("button", { name: "Use my location" }).click();
     await expect(customer.getByText("₱599.00").first()).toBeVisible();
     await customer.getByRole("radio", { name: /1,000/ }).check();
     await expect(customer.getByText("Your change: ₱401.00")).toBeVisible();

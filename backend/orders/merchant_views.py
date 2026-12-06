@@ -8,7 +8,7 @@ from datetime import datetime
 
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import OpenApiResponse, extend_schema
+from drf_spectacular.utils import OpenApiResponse, extend_schema, extend_schema_field
 from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -37,6 +37,11 @@ AT_SHOP = (
 )
 
 
+class DiscountIdBriefSerializer(serializers.Serializer):
+    kind = serializers.ChoiceField(choices=["senior", "pwd"])
+    name_on_id = serializers.CharField()
+
+
 class MerchantOrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True)
     history = HistorySerializer(source="status_history", many=True)
@@ -44,6 +49,7 @@ class MerchantOrderSerializer(serializers.ModelSerializer):
     accept_deadline = serializers.SerializerMethodField()
     customer_mobile = serializers.SerializerMethodField()
     rider_paid = serializers.SerializerMethodField()
+    discount_id = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -58,6 +64,7 @@ class MerchantOrderSerializer(serializers.ModelSerializer):
             "discount_percent",
             "total",
             "senior_pwd",
+            "discount_id",
             "needs_shop_call",
             "unusual",
             "confirmed_at",
@@ -74,6 +81,16 @@ class MerchantOrderSerializer(serializers.ModelSerializer):
             "history",
             "changes",
         ]
+
+    @extend_schema_field(DiscountIdBriefSerializer(allow_null=True))
+    def get_discount_id(self, order) -> dict | None:
+        """C8: the ID the discount was claimed with, while the shop may see it."""
+        from accounts.discount_ids import shop_can_see
+
+        row = order.discount_id_used
+        if row is None or not shop_can_see(order):
+            return None
+        return {"kind": row.kind, "name_on_id": row.name_on_id}
 
     def get_accept_deadline(self, order) -> datetime:
         return accept_deadline(order)

@@ -199,6 +199,12 @@ class Command(BaseCommand):
             json.dumps(
                 {
                     "shop_id": shop.pk,
+                    # C8: checkout needs a pin. The area centre keeps the
+                    # same distance (and fee) as an order without a pin.
+                    "customer_pin": {
+                        "lat": area.center.y,
+                        "lng": area.center.x,
+                    },
                     "area_id": area.pk,
                     "product_ids": [adobo.pk, rice.pk],
                     "customer_sessions": [session_for(user) for user in customers],

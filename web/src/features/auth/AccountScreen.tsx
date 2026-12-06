@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { AddressesCard, DeleteAccountButton, NameForm, NumberForm } from "@/features/account/ProfileCards";
+import { DiscountIdsCard } from "@/features/account/DiscountIdsCard";
 import { PreferencesCard } from "@/features/customer/welcome/PreferencesCard";
 
 export function AccountScreen() {
@@ -36,6 +37,7 @@ export function AccountScreen() {
             </div>
           </dl>
           {me.data.role === "customer" && <AddressesCard />}
+          {me.data.role === "customer" && <DiscountIdsCard />}
           {me.data.role === "customer" && <PreferencesCard />}
           <Button
             variant="secondary"

@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { useAddresses, useSaveAddress } from "@/api/account";
+import { DiscountIdPicker } from "@/features/account/DiscountIdPicker";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -60,6 +61,10 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
   const shop = useCartStore((state) => state.shop);
   const clear = useCartStore((state) => state.clear);
   const [seniorPwd, setSeniorPwd] = useState(false);
+  // C8: the ID the discount is claimed with, and which required parts are missing.
+  const [discountId, setDiscountId] = useState<number | null>(null);
+  const [idMissing, setIdMissing] = useState(false);
+  const [pinMissing, setPinMissing] = useState(false);
   const [bill, setBill] = useState<string>("exact");
   const [otherBill, setOtherBill] = useState("");
   const [key] = useState(() => crypto.randomUUID());
@@ -123,6 +128,9 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
   const billTooSmall = quote.data !== undefined && billCentavos < total;
 
   const submit = form.handleSubmit((details) => {
+    setPinMissing(!pin);
+    setIdMissing(seniorPwd && discountId === null);
+    if (!pin || (seniorPwd && discountId === null)) return;
     if (billTooSmall) return;
     place.reset();
     setConfirming(details);
@@ -130,7 +138,7 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
 
   const confirm = () => {
     const details = confirming;
-    if (!details || sending.current) return;
+    if (!details || !apiPin || sending.current) return;
     sending.current = true;
     place.mutate(
       {
@@ -140,9 +148,10 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
           note: details.note ?? "",
           lines: apiLines(items),
           senior_pwd: seniorPwd,
+          ...(seniorPwd && discountId !== null ? { discount_id: discountId } : {}),
           bill: fromCentavos(billCentavos),
           ...(quote.data ? { expected_total: quote.data.total } : {}),
-          ...(apiPin ? { pin: apiPin } : {}),
+          pin: apiPin,
         },
       },
       {
@@ -262,13 +271,19 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
           />
           <span>
             Senior or PWD discount
-            {seniorPwd && (
-              <span className="block text-sm text-muted">
-                Show your ID to the rider at the door.
-              </span>
-            )}
           </span>
         </label>
+        {seniorPwd && <DiscountIdPicker value={discountId} onChange={setDiscountId} />}
+        {seniorPwd && idMissing && (
+          <p role="alert" className="text-danger">
+            Choose or upload your Senior or PWD ID for the discount.
+          </p>
+        )}
+        {pinMissing && (
+          <p role="alert" className="text-danger">
+            Put the pin on your house on the map.
+          </p>
+        )}
 
         <fieldset className="grid gap-2">
           <legend className="mb-1 font-bold">Your bill</legend>

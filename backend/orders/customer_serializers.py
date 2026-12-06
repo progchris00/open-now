@@ -81,6 +81,9 @@ class QuoteSerializer(serializers.Serializer):
 
 
 class PlaceOrderSerializer(QuoteRequestSerializer):
+    # C8: the pin is required to place an order (the quote may skip it).
+    pin = PinSerializer()
+    discount_id = serializers.IntegerField(required=False, allow_null=True)
     name = serializers.CharField(max_length=120)
     barangay = serializers.CharField(max_length=120)
     street = serializers.CharField(max_length=200)
