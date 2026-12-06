@@ -169,3 +169,10 @@ def test_deleted_ids_are_removed_after_the_keep_days(
     )
     assert delete_old_ids() == 1
     assert not DiscountId.objects.filter(pk=saved_id).exists()
+
+
+def test_consent_is_recorded(saved_id) -> None:
+    """Z2 (RA 10173): when the customer agreed to share the ID is kept."""
+    from accounts.models import DiscountId
+
+    assert DiscountId.objects.get(pk=saved_id).consented_at is not None
