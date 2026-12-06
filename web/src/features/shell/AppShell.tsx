@@ -8,6 +8,7 @@
  * page beside it, never a stretched phone screen. Layout follows the
  * openow-sample-layout skeletons; the look comes from the design tokens.
  */
+import { Bike, House, UserRound, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -25,12 +26,21 @@ type AppShellProps = {
 };
 
 const linkBase = "rounded-control px-3 py-2 font-bold text-muted hover:bg-canvas hover:text-ink";
+
+/** UI1: riders get icons and big tap targets in the phone navigation. */
+const RIDER_ICONS: Record<string, typeof House> = {
+  "/rider": House,
+  "/rider/tasks": Bike,
+  "/rider/earnings": Wallet,
+  "/rider/account": UserRound,
+};
 const linkCurrent = "bg-canvas text-ink";
 
 function NavLinks({ role, variant }: { role: Role; variant: "top" | "side" | "bottom" }) {
   const pathname = usePathname();
   return NAV[role].map((item) => {
     const current = isCurrent(item, pathname, role);
+    const Icon = role === "rider" && variant === "bottom" ? RIDER_ICONS[item.href] : undefined;
     return (
       <Link
         key={item.href}
@@ -39,10 +49,12 @@ function NavLinks({ role, variant }: { role: Role; variant: "top" | "side" | "bo
         className={cn(
           linkBase,
           current && linkCurrent,
-          variant === "bottom" && "flex-1 shrink-0 text-center text-sm",
+          variant === "bottom" && "flex min-h-12 flex-1 shrink-0 items-center justify-center text-center text-sm",
+          Icon && "min-h-14 flex-col gap-0.5 text-xs",
           variant === "side" && "w-full",
         )}
       >
+        {Icon && <Icon aria-hidden="true" className="size-6" />}
         {item.label}
       </Link>
     );
