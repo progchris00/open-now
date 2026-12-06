@@ -50,6 +50,9 @@ export function AccountScreen() {
           >
             Sign out
           </Button>
+          <Link href="/privacy" className="text-sm text-brand underline">
+            Privacy notice
+          </Link>
           {me.data.role === "customer" && <DeleteAccountButton />}
         </>
       ) : (

@@ -163,6 +163,8 @@ class DiscountId(models.Model):
     )
     reason = models.CharField(max_length=200, blank=True, default="")
     uploaded_at = models.DateTimeField(auto_now_add=True)
+    # Z2 (RA 10173): when the customer agreed to share this ID with shops.
+    consented_at = models.DateTimeField(null=True, blank=True)
     # The customer deleted it; the photo stays for disputes, then goes.
     deleted_at = models.DateTimeField(null=True, blank=True)
 
