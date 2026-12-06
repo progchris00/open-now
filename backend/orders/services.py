@@ -417,6 +417,16 @@ def place_order(
         raise PlacementError("Distance cannot be negative.", field="distance_km")
 
     _refuse_blocked(customer)
+    if payment_method == Order.PaymentMethod.CASH_ON_DELIVERY:
+        from accounts.tiers import cod_off_until
+
+        until = cod_off_until(customer)
+        if until is not None:
+            raise PlacementError(
+                "Cash on delivery is off for your number until "
+                f"{timezone.localtime(until):%b %d}. You can still pay online.",
+                field="payment_method",
+            )
     priced = _load_lines(lines)
     if priced[0].product.shop.members.filter(user=customer, active=True).exists():
         # X1/A6: owners and staff may order, but not from their own shop.

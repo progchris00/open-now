@@ -51,6 +51,14 @@ class MerchantOrderSerializer(serializers.ModelSerializer):
     rider_paid = serializers.SerializerMethodField()
     discount_id = serializers.SerializerMethodField()
     has_payment_proof = serializers.SerializerMethodField()
+    customer_tier = serializers.SerializerMethodField()
+
+    def get_customer_tier(self, order) -> str:
+        """T1: a trust signal for the shop."""
+        account = (
+            getattr(order.customer, "account", None) if order.customer_id else None
+        )
+        return account.tier if account else "basic"
 
     def get_has_payment_proof(self, order) -> bool:
         return bool(order.payment_proof)
@@ -80,6 +88,7 @@ class MerchantOrderSerializer(serializers.ModelSerializer):
             "unusual",
             "confirmed_at",
             "customer_name",
+            "customer_tier",
             "customer_mobile",
             "barangay",
             "street",

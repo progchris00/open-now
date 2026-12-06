@@ -37,7 +37,7 @@ def customer(set_settings):
     return make_user("customer")
 
 
-def delivered(customer, shop=None, *, days_ago=0, items_total="150.00"):
+def delivered(customer, shop=None, *, days_ago=0, items_total="100.00"):
     from ops.tests.test_ops import make_order
     from orders.models import Order
 
@@ -45,6 +45,9 @@ def delivered(customer, shop=None, *, days_ago=0, items_total="150.00"):
     Order.objects.filter(pk=order.pk).update(
         customer=customer,
         items_total=Decimal(items_total),
+        total=Decimal(items_total) + Decimal("45.00"),
+        bill=Decimal(items_total) + Decimal("45.00"),
+        change=Decimal("0"),
         created_at=timezone.now() - timedelta(days=days_ago),
     )
     return order
@@ -69,7 +72,9 @@ def test_counting_rules(customer) -> None:
     delivered(customer, items_total="50.00")  # too small
     delivered(customer, days_ago=200)  # outside the window
     own = make_shop(name="Where I work")
-    add_staff(own, mobile=customer.account.mobile, name="Me", role="staff", by=own.owner)
+    add_staff(
+        own, mobile=customer.account.mobile, name="Me", role="staff", by=own.owner
+    )
     delivered(customer, own, days_ago=3)
     assert counted_orders(customer) == 2
 

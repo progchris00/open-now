@@ -200,6 +200,10 @@ def deliver(order_id: int, rider: Rider) -> Order:
         )
     except TransitionError as error:
         raise DeliveryError("wrong_status", str(error)) from error
+    if order.customer_id:
+        from accounts.tiers import refresh_tier
+
+        refresh_tier(order.customer)
     return order
 
 
@@ -234,10 +238,13 @@ def fail_delivery(
         by=rider.user,
         reason=f"{reason}; {calls} calls; waited {waited_minutes} min",
     )
-    if reason == "refused":
+    strike = {"refused": "refused", "short": "not_collected"}.get(reason)
+    if reason == "unreachable" and order.payment_method == "cod":
+        strike = "unreachable"
+    if strike:
         from support.services import hold_after_refusal
 
-        hold_after_refusal(order)
+        hold_after_refusal(order, strike)
     return order
 
 

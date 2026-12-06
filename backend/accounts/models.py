@@ -35,6 +35,8 @@ class Account(models.Model):
     )
     verified_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    # T1: worked out nightly and after each delivered order (accounts.tiers).
+    tier = models.CharField(max_length=10, default="basic")
 
     class Meta:
         ordering = ["pk"]
@@ -169,3 +171,32 @@ class DiscountId(models.Model):
 
     def __str__(self) -> str:
         return f"{self.get_kind_display()} ID of {self.user}"
+
+
+class Strike(models.Model):
+    """T1: a refused, unreachable or unpaid COD order, or a confirmed fake
+    order or false payment claim. Lasts strike_days."""
+
+    class Reason(models.TextChoices):
+        REFUSED = "refused", "Refused at the door"
+        UNREACHABLE = "unreachable", "Not reachable"
+        NOT_COLLECTED = "not_collected", "Payment not collected"
+        FAKE_ORDER = "fake_order", "Fake order"
+        FALSE_PAYMENT = "false_payment", "False payment claim"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="strikes"
+    )
+    reason = models.CharField(max_length=15, choices=Reason.choices)
+    order = models.ForeignKey(
+        "orders.Order",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["created_at", "pk"]

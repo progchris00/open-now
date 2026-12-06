@@ -18,6 +18,15 @@ DESCRIPTIONS: dict[str, str] = {
     "chat_keep_days": (
         "Days chat messages are kept; messages of an open complaint are kept longer."
     ),
+    "tier_window_days": "Days of delivered orders that count toward a customer's tier.",
+    "tier_silver_orders": "Counted delivered orders needed for Silver.",
+    "tier_gold_orders": "Counted delivered orders needed for Gold.",
+    "tier_diamond_orders": (
+        "Counted delivered orders needed for Diamond (account 90+ days, no strike)."
+    ),
+    "tier_min_order_value": "Smallest items total (PHP) of an order that counts.",
+    "strike_days": "Days a strike lasts; each active strike drops the tier by one.",
+    "strike_cod_off_days": "Days cash on delivery is off after a second active strike.",
     "online_payment_enabled": (
         "Lets customers pay online to the shop's own approved QR. Off: cash "
         "on delivery only. Openow never holds the money."
