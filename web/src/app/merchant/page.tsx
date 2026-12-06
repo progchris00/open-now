@@ -17,8 +17,8 @@ export default function Page() {
           <Link href="/merchant/orders" className={buttonVariants({ size: "lg" })}>
             Open the orders board
           </Link>
-          <Link href="/merchant/inquiries" className={buttonVariants({ variant: "secondary" })}>
-            Inquiries from customers
+          <Link href="/merchant/chat" className={buttonVariants({ variant: "secondary" })}>
+            Chat with customers
           </Link>
         </div>
       )}

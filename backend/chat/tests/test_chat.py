@@ -85,7 +85,9 @@ def test_staff_can_reply(api, shop, customer, chat) -> None:
     from shops.staff import add_staff
 
     staff = make_user("merchant")
-    add_staff(shop, mobile=staff.account.mobile, name="Staff", role="staff", by=shop.owner)
+    add_staff(
+        shop, mobile=staff.account.mobile, name="Staff", role="staff", by=shop.owner
+    )
     assert send(api, staff, chat, "Yes po").status_code == 201
     inbox = api(staff).get("/api/merchant/chat").json()
     assert inbox[0]["id"] == chat
@@ -98,9 +100,11 @@ def test_order_chat_closes_a_day_after_the_order_ends(api, shop, customer) -> No
     order = make_order(shop, status="delivered")
     Order.objects.filter(pk=order.pk).update(customer=customer)
     OrderStatusHistory.objects.create(order=order, status="delivered")
-    chat_id = api(customer).post(
-        START, {"shop_id": shop.pk, "order_id": order.pk}, format="json"
-    ).json()["id"]
+    chat_id = (
+        api(customer)
+        .post(START, {"shop_id": shop.pk, "order_id": order.pk}, format="json")
+        .json()["id"]
+    )
     assert send(api, customer, chat_id).status_code == 201
     OrderStatusHistory.objects.filter(order=order).update(
         changed_at=timezone.now() - timedelta(hours=25)
@@ -129,9 +133,14 @@ def test_rate_limit(api, customer, chat) -> None:
 def test_block(api, shop, customer, chat) -> None:
     url = f"/api/merchant/chat/{chat}/block"
     assert api(shop.owner).post(url, {"reason": ""}, format="json").status_code == 400
-    assert api(shop.owner).post(url, {"reason": "Rude"}, format="json").status_code == 200
+    assert (
+        api(shop.owner).post(url, {"reason": "Rude"}, format="json").status_code == 200
+    )
     assert send(api, customer, chat).status_code == 403
-    assert api(customer).post(START, {"shop_id": shop.pk}, format="json").status_code == 403
+    assert (
+        api(customer).post(START, {"shop_id": shop.pk}, format="json").status_code
+        == 403
+    )
 
 
 def test_admins_read_only_reported_chats(api, customer, chat) -> None:
@@ -141,16 +150,23 @@ def test_admins_read_only_reported_chats(api, customer, chat) -> None:
     url = f"/api/admin/chat/{chat}/messages"
     assert api(admin).get(url).status_code == 404
     report = f"{START}/{chat}/report"
-    assert api(customer).post(report, {"reason": "Scam QR"}, format="json").status_code == 200
+    assert (
+        api(customer).post(report, {"reason": "Scam QR"}, format="json").status_code
+        == 200
+    )
     assert api(admin).get(url).status_code == 200
     assert AuditLog.objects.filter(what="chat.read_by_admin").exists()
 
 
-def test_unread_texts_once_per_cooldown(api, shop, customer, chat, set_settings, sent_sms) -> None:
+def test_unread_texts_once_per_cooldown(
+    api, shop, customer, chat, set_settings, sent_sms
+) -> None:
     from chat.models import Message
     from chat.services import text_unread
 
-    set_settings(chat_sms_enabled=True, chat_sms_after_minutes=5, chat_sms_cooldown_minutes=60)
+    set_settings(
+        chat_sms_enabled=True, chat_sms_after_minutes=5, chat_sms_cooldown_minutes=60
+    )
     send(api, customer, chat, "Hello?")
     assert text_unread() == 0
     Message.objects.filter(conversation_id=chat).update(
