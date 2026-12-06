@@ -421,8 +421,8 @@ def place_order(
 
     _refuse_blocked(customer)
     priced = _load_lines(lines)
-    if priced[0].product.shop.owner_id == customer.pk:
-        # X1: merchants may order, but not from their own shop.
+    if priced[0].product.shop.members.filter(user=customer, active=True).exists():
+        # X1/A6: owners and staff may order, but not from their own shop.
         raise PlacementError("You can't order from your own shop.", field="shop")
     totals = _price(priced, distance_km, bill=bill, senior_pwd=senior_pwd)
     try:

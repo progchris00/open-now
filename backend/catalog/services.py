@@ -98,8 +98,34 @@ def shop_page(shop: Shop, now: datetime | None = None) -> dict:
 
 
 def merchant_shop(user) -> Shop | None:
-    """The shop a merchant runs. Phase 1 has one shop per merchant."""
-    return Shop.objects.filter(owner=user).select_related("area", "category").first()
+    """The shop someone works at (A6: owner, manager or staff; one at a time)."""
+    return (
+        Shop.objects.filter(members__user=user, members__active=True)
+        .select_related("area", "category")
+        .first()
+    )
+
+
+ROLE_RANK = {"staff": 1, "manager": 2, "owner": 3}
+
+
+def shop_role(user, shop: Shop | None = None) -> str | None:
+    """A6: the user's role at their shop (None when they work at none)."""
+    from .models import ShopMember
+
+    members = ShopMember.objects.filter(user=user, active=True)
+    if shop is not None:
+        members = members.filter(shop=shop)
+    return members.values_list("role", flat=True).first()
+
+
+def require_role(user, minimum: str) -> None:
+    """A6: refuse (403) a member below `minimum` (staff < manager < owner)."""
+    from rest_framework.exceptions import PermissionDenied
+
+    role = shop_role(user)
+    if role is not None and ROLE_RANK[role] < ROLE_RANK[minimum]:
+        raise PermissionDenied(f"Only the shop's {minimum} can do this.")
 
 
 def product_was_ordered(product: Product) -> bool:

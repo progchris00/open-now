@@ -27,6 +27,8 @@ import { DocumentViewer } from "@/components/ui/document-viewer";
 import { Field, Input, Select } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 
+import { StaffPanel } from "./StaffPanel";
+
 function StatusDialog({ shop, onClose }: { shop: AdminShop; onClose: () => void }) {
   const setStatus = useSetShopStatus();
   const [status, setValue] = useState<ShopStatusChange["status"]>("paused");
@@ -69,6 +71,7 @@ function StatusDialog({ shop, onClose }: { shop: AdminShop; onClose: () => void 
 function ShopCard({ shop }: { shop: AdminShop }) {
   const approve = useApproveShop();
   const [changing, setChanging] = useState(false);
+  const [staffOpen, setStaffOpen] = useState(false);
   const waiting = shop.status === "pending";
   return (
     <article className="grid gap-3 rounded-card border border-line bg-surface p-4 md:grid-cols-[10rem_minmax(0,1fr)]">
@@ -114,7 +117,13 @@ function ShopCard({ shop }: { shop: AdminShop }) {
           <Button size="sm" variant="secondary" onClick={() => setChanging(true)}>
             Pause or disable
           </Button>
+          {!waiting && (
+            <Button size="sm" variant="secondary" onClick={() => setStaffOpen(!staffOpen)}>
+              {staffOpen ? "Hide staff" : "Staff"}
+            </Button>
+          )}
         </div>
+        {staffOpen && <StaffPanel shopId={shop.id} shopName={shop.name} />}
       </div>
       {changing && <StatusDialog shop={shop} onClose={() => setChanging(false)} />}
     </article>

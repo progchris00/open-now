@@ -302,3 +302,21 @@ export function recordsCsvHref(filters: Omit<RecordsFilters, "page">): string {
   if (filters.status) query.set("status", filters.status);
   return `/api/merchant/records.csv?${query.toString()}`;
 }
+
+/** A6: the owner's staff list; disabling works at once. */
+export function useMyStaff(enabled: boolean) {
+  return useQuery({
+    queryKey: ["my-staff"],
+    queryFn: () => unwrap(api.GET("/api/merchant/staff")),
+    enabled,
+  });
+}
+
+export function useDisableStaff() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (member: number) =>
+      unwrap(api.POST("/api/merchant/staff/{member}/disable", { params: { path: { member } } })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["my-staff"] }),
+  });
+}

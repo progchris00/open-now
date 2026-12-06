@@ -13,6 +13,7 @@ from rest_framework.views import APIView
 from accounts.permissions import IsMerchant
 from catalog.hours import checkin_on, local_now
 from catalog.models import DailyCheckIn
+from catalog.services import require_role
 from settings_store.cache import get_setting
 
 from .services import (
@@ -159,6 +160,7 @@ class HoursView(APIView):
         responses={200: HoursSerializer},
     )
     def put(self, request):
+        require_role(request.user, "manager")
         shop = own_shop_or_404(request.user)
         body = HoursSerializer(data=request.data)
         body.is_valid(raise_exception=True)

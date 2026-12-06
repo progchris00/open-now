@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 
 from accounts.permissions import IsAdmin, IsMerchant
 from catalog.hours import local_now
+from catalog.services import require_role
 from shops.views import own_shop_or_404
 
 from .models import MonthlyBill
@@ -67,6 +68,7 @@ class MerchantBillsView(APIView):
         operation_id="getMerchantBills", responses={200: MerchantBillsSerializer}
     )
     def get(self, request):
+        require_role(request.user, "owner")
         shop = own_shop_or_404(request.user)
         month = local_now().date().replace(day=1)
         used = usage(shop, month)

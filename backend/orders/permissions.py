@@ -11,7 +11,9 @@ def works_at_order_shop(user, order_id: int) -> bool:
     A missing order answers False, the same as another shop's order, so the
     API can't be used to find out which order numbers exist.
     """
-    return Order.objects.filter(pk=order_id, shop__owner=user).exists()
+    return Order.objects.filter(
+        pk=order_id, shop__members__user=user, shop__members__active=True
+    ).exists()
 
 
 class IsOrderShopMember(BasePermission):

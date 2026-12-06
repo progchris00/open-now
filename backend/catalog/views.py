@@ -36,6 +36,7 @@ from .services import (
     delete_product,
     list_area_shops,
     merchant_shop,
+    require_role,
     save_product,
     shop_page,
 )
@@ -177,6 +178,7 @@ class MerchantProductListView(APIView):
         responses={201: ProductSerializer},
     )
     def post(self, request):
+        require_role(request.user, "manager")
         shop = own_shop_or_404(request.user)
         body = ProductSerializer(data=request.data)
         body.is_valid(raise_exception=True)
@@ -199,6 +201,8 @@ class MerchantProductDetailView(APIView):
         responses={200: ProductSerializer, 404: NOT_YOURS},
     )
     def patch(self, request, id: int):
+        if set(request.data) - {"available"}:
+            require_role(request.user, "manager")
         product = self.product(request, id)
         body = ProductSerializer(product, data=request.data, partial=True)
         body.is_valid(raise_exception=True)
@@ -212,6 +216,7 @@ class MerchantProductDetailView(APIView):
         responses={204: None, 404: NOT_YOURS},
     )
     def delete(self, request, id: int):
+        require_role(request.user, "manager")
         delete_product(self.product(request, id))
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -262,6 +267,7 @@ class MerchantProductPhotoView(APIView):
         responses={200: ProductSerializer, 400: PHOTO_REFUSED, 404: NOT_YOURS},
     )
     def post(self, request, id: int):
+        require_role(request.user, "manager")
         product = self.product(request, id)
         body = PhotoUploadSerializer(data=request.data)
         body.is_valid(raise_exception=True)
@@ -279,5 +285,6 @@ class MerchantProductPhotoView(APIView):
         responses={200: ProductSerializer, 404: NOT_YOURS},
     )
     def delete(self, request, id: int):
+        require_role(request.user, "manager")
         product = remove_product_photo(self.product(request, id), by=request.user)
         return Response(ProductSerializer(product).data)

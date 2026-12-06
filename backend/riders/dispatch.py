@@ -71,6 +71,8 @@ def candidates(order: Order):
         .exclude(pk__in=busy_rider_ids())
         # X1: a rider who ordered never delivers their own order.
         .exclude(user_id=order.customer_id)
+        # A6: nor a shop's order to a rider who works at that shop.
+        .exclude(user__shop_roles__shop=order.shop, user__shop_roles__active=True)
         .annotate(distance=Distance("location", order.shop.location))
         .order_by(F("distance").asc(nulls_last=True), "pk")
     )

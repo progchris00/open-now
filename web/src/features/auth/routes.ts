@@ -9,7 +9,9 @@ const HOME: Record<Role, string> = {
   admin: "/admin",
 };
 
-export function homeFor(role: Account["role"]): string {
+export function homeFor(role: Account["role"], shopRole?: string | null): string {
+  // A6: shop managers and staff (customer accounts) start at their shop.
+  if (shopRole && role !== "admin") return "/merchant";
   return role ? HOME[role] : "/";
 }
 

@@ -302,3 +302,38 @@ export function useSaveArea() {
     },
   });
 }
+
+/** A6: a shop's staff (admins add managers and staff by mobile number). */
+export type ShopMember = components["schemas"]["Member"];
+
+export function useShopStaff(shopId: number | null) {
+  return useQuery({
+    queryKey: ["shop-staff", shopId],
+    queryFn: () =>
+      unwrap(api.GET("/api/admin/shops/{id}/staff", { params: { path: { id: shopId! } } })),
+    enabled: shopId !== null,
+  });
+}
+
+export function useAddStaff(shopId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { mobile: string; name: string; role: "manager" | "staff" }) =>
+      unwrap(api.POST("/api/admin/shops/{id}/staff", { params: { path: { id: shopId } }, body })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["shop-staff", shopId] }),
+  });
+}
+
+export function useChangeStaff(shopId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ member, active }: { member: number; active: boolean }) =>
+      unwrap(
+        api.PATCH("/api/admin/shops/{id}/staff/{member}", {
+          params: { path: { id: shopId, member } },
+          body: { active },
+        }),
+      ),
+    onSettled: () => client.invalidateQueries({ queryKey: ["shop-staff", shopId] }),
+  });
+}

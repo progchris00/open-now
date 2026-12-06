@@ -17,7 +17,7 @@ from accounts.permissions import IsMerchant, account_of
 from catalog.models import Shop
 from catalog.photos import PhotoError, remove_shop_photo, set_shop_photo
 from catalog.serializers import PhotoErrorSerializer, PhotoUploadSerializer
-from catalog.services import merchant_shop
+from catalog.services import merchant_shop, require_role
 
 from .serializers import (
     DiscountPercentSerializer,
@@ -52,7 +52,12 @@ class CanRunAShop(BasePermission):
             return False
         if request.method == "POST":
             return account.role in (Account.Role.CUSTOMER, Account.Role.MERCHANT)
-        return account.role == Account.Role.MERCHANT
+        from catalog.models import ShopMember
+
+        return (
+            account.role == Account.Role.MERCHANT
+            or ShopMember.objects.filter(user=request.user, active=True).exists()
+        )
 
 
 def refused(error: SignUpError) -> Response:
@@ -108,6 +113,7 @@ class IdPhotoView(APIView):
         responses={200: MerchantShopSerializer, 400: ERROR, 404: OpenApiResponse()},
     )
     def post(self, request):
+        require_role(request.user, "owner")
         shop = own_shop_or_404(request.user)
         body = IdPhotoSerializer(data=request.data)
         body.is_valid(raise_exception=True)
@@ -135,6 +141,7 @@ class ShopPhotoView(APIView):
         },
     )
     def post(self, request):
+        require_role(request.user, "owner")
         shop = own_shop_or_404(request.user)
         body = PhotoUploadSerializer(data=request.data)
         body.is_valid(raise_exception=True)
@@ -153,6 +160,7 @@ class ShopPhotoView(APIView):
         responses={200: MerchantShopSerializer, 404: OpenApiResponse()},
     )
     def delete(self, request):
+        require_role(request.user, "owner")
         shop = remove_shop_photo(own_shop_or_404(request.user), by=request.user)
         return Response(MerchantShopSerializer(shop).data)
 
@@ -168,6 +176,7 @@ class ShopDiscountView(APIView):
         responses={200: MerchantShopSerializer, 400: OpenApiResponse()},
     )
     def patch(self, request):
+        require_role(request.user, "owner")
         shop = own_shop_or_404(request.user)
         body = DiscountPercentSerializer(data=request.data)
         body.is_valid(raise_exception=True)

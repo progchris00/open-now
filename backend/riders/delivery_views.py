@@ -294,5 +294,10 @@ class MerchantPickupPhotoView(APIView):
     @extend_schema(operation_id="merchantPickupPhoto", responses=PHOTO_FILE)
     def get(self, request, id: int):
         return pickup_photo_file(
-            get_object_or_404(Order, pk=id, shop__owner=request.user), request.user
+            get_object_or_404(
+                Order,
+                pk=id,
+                shop__members__user=request.user,
+                shop__members__active=True,
+            ), request.user
         )

@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 
 from accounts.permissions import IsMerchant
 from cash.models import CashRecord
+from catalog.services import require_role
 from shops.views import own_shop_or_404
 
 from .models import Order
@@ -129,6 +130,7 @@ class MerchantRecordsView(APIView):
         responses={200: RecordsSerializer, 400: OpenApiResponse()},
     )
     def get(self, request):
+        require_role(request.user, "manager")
         shop = own_shop_or_404(request.user)
         filters, page, refused = _filters(request)
         if refused:
@@ -161,6 +163,7 @@ class MerchantRecordsCsvView(APIView):
         },
     )
     def get(self, request):
+        require_role(request.user, "manager")
         shop = own_shop_or_404(request.user)
         filters, _, refused = _filters(request)
         if refused:
