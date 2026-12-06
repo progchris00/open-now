@@ -61,6 +61,22 @@ PROBLEM = {
 }
 
 
+def payments_needing_admin():
+    """Online payments past the shop's check, disputed, or with a refund due."""
+    return Order.objects.filter(payment_method=Order.PaymentMethod.ONLINE).filter(
+        Q(
+            payment_status=Order.PaymentStatus.AWAITING,
+            payment_due_at__lt=timezone.now(),
+        )
+        | Q(
+            payment_status__in=[
+                Order.PaymentStatus.DISPUTED,
+                Order.PaymentStatus.REFUND_DUE,
+            ]
+        )
+    )
+
+
 class MoneyPaymentsView(APIView):
     permission_classes = [IsAdmin]
 
@@ -71,21 +87,7 @@ class MoneyPaymentsView(APIView):
     )
     def get(self, request):
         orders = (
-            Order.objects.filter(payment_method=Order.PaymentMethod.ONLINE)
-            .filter(
-                Q(
-                    payment_status=Order.PaymentStatus.AWAITING,
-                    payment_due_at__lt=timezone.now(),
-                )
-                | Q(
-                    payment_status__in=[
-                        Order.PaymentStatus.DISPUTED,
-                        Order.PaymentStatus.REFUND_DUE,
-                    ]
-                )
-            )
-            .select_related("shop")
-            .order_by("created_at", "pk")
+            payments_needing_admin().select_related("shop").order_by("created_at", "pk")
         )
         rows, next_page = page_of(request, orders)
         results = [

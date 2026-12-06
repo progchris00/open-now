@@ -281,6 +281,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Waiting work, for the sidebar badges and the dashboard tiles. */
+        get: operations["adminCounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/dashboard": {
         parameters: {
             query?: never;
@@ -613,6 +630,23 @@ export interface paths {
         };
         /** @description Refused (failed) and cancelled orders in the last 30 days. */
         get: operations["adminRefusalsReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every review, newest first; ?hidden=1 for the hidden ones. */
+        get: operations["adminReviews"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3010,6 +3044,24 @@ export interface components {
             shop_name: string;
             owner_name: string;
         };
+        AdminReview: {
+            id: number;
+            order_id: number;
+            shop_name: string;
+            name: string;
+            shop_rating: number;
+            rider_rating: number | null;
+            comment: string;
+            shop_reply: string;
+            hidden: boolean;
+            hidden_reason: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        AdminReviewPage: {
+            results: components["schemas"]["AdminReview"][];
+            next_page: number | null;
+        };
         /** @description The rider's own record. The photos themselves are never returned. */
         AdminRider: {
             readonly id: number;
@@ -3386,6 +3438,13 @@ export interface components {
         CountRow: {
             name: string;
             count: number;
+        };
+        Counts: {
+            approvals: number;
+            needs_rider: number;
+            complaints: number;
+            payments: number;
+            bills_overdue: number;
         };
         CurrentOffer: {
             offer: components["schemas"]["Offer"] | null;
@@ -5589,6 +5648,25 @@ export interface operations {
             };
         };
     };
+    adminCounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Counts"];
+                };
+            };
+        };
+    };
     adminDashboard: {
         parameters: {
             query?: never;
@@ -6157,6 +6235,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Refusals"];
+                };
+            };
+        };
+    };
+    adminReviews: {
+        parameters: {
+            query?: {
+                hidden?: number;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReviewPage"];
                 };
             };
         };

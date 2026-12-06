@@ -45,13 +45,14 @@ describe("AppShell", () => {
     ]);
     expect(NAV.admin.map((item) => item.label)).toEqual([
       "Dashboard",
-      "Approvals",
       "Orders",
       "Today's shops",
-      "Areas",
+      "Approvals",
       "Cash & payments",
       "Monthly bills",
+      "Areas",
       "Complaints",
+      "Reviews",
       "Reports",
       "Settings",
       "Security",

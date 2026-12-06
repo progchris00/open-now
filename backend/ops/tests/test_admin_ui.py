@@ -38,8 +38,13 @@ def test_counts_change_with_the_work(api, admin) -> None:
     make_order(shop, status="ready", needs_dispatch=True)
     make_order(shop, status="new", payment_method="online", payment_status="disputed")
     MonthlyBill.objects.create(
-        shop=shop, month=date(2026, 1, 1), subscription=Decimal("299"), delivered_orders=0,
-        fees=Decimal("0"), total=Decimal("299"), due_date=timezone.localdate() - timedelta(days=1),
+        shop=shop,
+        month=date(2026, 1, 1),
+        subscription=Decimal("299"),
+        delivered_orders=0,
+        fees=Decimal("0"),
+        total=Decimal("299"),
+        due_date=timezone.localdate() - timedelta(days=1),
     )
     after = counts(api, admin)
     assert after["approvals"] == before["approvals"] + 1
@@ -57,14 +62,24 @@ def test_reviews_list_and_hidden_filter(api, admin) -> None:
     buyer = make_user("customer")
     buyer.account.name = "Ana Cruz"
     buyer.account.save(update_fields=["name"])
-    shown = Review.objects.create(order=delivered(shop, buyer), shop_rating=5, comment="Masarap")
+    shown = Review.objects.create(
+        order=delivered(shop, buyer), shop_rating=5, comment="Masarap"
+    )
     Review.objects.create(
-        order=delivered(shop, make_user("customer")), shop_rating=1, comment="Spam", hidden=True,
+        order=delivered(shop, make_user("customer")),
+        shop_rating=1,
+        comment="Spam",
+        hidden=True,
         hidden_reason="Abuse",
     )
     rows = api(admin).get("/api/admin/reviews", {"hidden": 0}).json()["results"]
     row = next(r for r in rows if r["id"] == shown.pk)
-    assert (row["shop_name"], row["name"], row["shop_rating"], row["comment"]) == ("Lola's Kitchen", "Ana C.", 5, "Masarap")
+    assert (row["shop_name"], row["name"], row["shop_rating"], row["comment"]) == (
+        "Lola's Kitchen",
+        "Ana C.",
+        5,
+        "Masarap",
+    )
     assert all(not r["hidden"] for r in rows)
     hidden = api(admin).get("/api/admin/reviews", {"hidden": 1}).json()["results"]
     assert hidden and all(r["hidden"] for r in hidden)

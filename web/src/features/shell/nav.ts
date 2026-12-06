@@ -10,6 +10,10 @@ export type NavItem = {
   href: string;
   /** Other paths that count as this item for aria-current. */
   match?: string[];
+  /** UI2: the admin sidebar groups items by job. */
+  group?: string;
+  /** UI2: a waiting count from /api/admin/counts shown as a badge. */
+  badge?: "approvals" | "needs_rider" | "complaints" | "payments" | "bills_overdue";
 };
 
 export const NAV: Record<Role, NavItem[]> = {
@@ -37,17 +41,18 @@ export const NAV: Record<Role, NavItem[]> = {
     { label: "Account", href: "/rider/account" },
   ],
   admin: [
-    { label: "Dashboard", href: "/admin" },
-    { label: "Approvals", href: "/admin/approvals" },
-    { label: "Orders", href: "/admin/orders" },
-    { label: "Today's shops", href: "/admin/shops-today" },
-    { label: "Areas", href: "/admin/areas" },
-    { label: "Cash & payments", href: "/admin/money" },
-    { label: "Monthly bills", href: "/admin/bills" },
-    { label: "Complaints", href: "/admin/complaints" },
-    { label: "Reports", href: "/admin/reports" },
-    { label: "Settings", href: "/admin/settings" },
-    { label: "Security", href: "/admin/security" },
+    { label: "Dashboard", href: "/admin", group: "Today" },
+    { label: "Orders", href: "/admin/orders", group: "Today", badge: "needs_rider" },
+    { label: "Today's shops", href: "/admin/shops-today", group: "Today" },
+    { label: "Approvals", href: "/admin/approvals", group: "People", badge: "approvals" },
+    { label: "Cash & payments", href: "/admin/money", group: "Money", badge: "payments" },
+    { label: "Monthly bills", href: "/admin/bills", group: "Money", badge: "bills_overdue" },
+    { label: "Areas", href: "/admin/areas", group: "Places" },
+    { label: "Complaints", href: "/admin/complaints", group: "Trust", badge: "complaints" },
+    { label: "Reviews", href: "/admin/reviews", group: "Trust" },
+    { label: "Reports", href: "/admin/reports", group: "System" },
+    { label: "Settings", href: "/admin/settings", group: "System" },
+    { label: "Security", href: "/admin/security", group: "System" },
   ],
 };
 

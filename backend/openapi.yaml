@@ -555,6 +555,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/Complaint'
           description: ''
+  /api/admin/counts:
+    get:
+      operationId: adminCounts
+      description: Waiting work, for the sidebar badges and the dashboard tiles.
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Counts'
+          description: ''
   /api/admin/dashboard:
     get:
       operationId: adminDashboard
@@ -1107,6 +1123,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Refusals'
+          description: ''
+  /api/admin/reviews:
+    get:
+      operationId: adminReviews
+      description: Every review, newest first; ?hidden=1 for the hidden ones.
+      parameters:
+      - in: query
+        name: hidden
+        schema:
+          type: integer
+      - in: query
+        name: page
+        schema:
+          type: integer
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminReviewPage'
           description: ''
   /api/admin/reviews/{id}/hide:
     post:
@@ -5735,6 +5776,60 @@ components:
       - provider
       - shop_id
       - shop_name
+    AdminReview:
+      type: object
+      properties:
+        id:
+          type: integer
+        order_id:
+          type: integer
+        shop_name:
+          type: string
+        name:
+          type: string
+        shop_rating:
+          type: integer
+        rider_rating:
+          type:
+          - integer
+          - 'null'
+        comment:
+          type: string
+        shop_reply:
+          type: string
+        hidden:
+          type: boolean
+        hidden_reason:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - comment
+      - created_at
+      - hidden
+      - hidden_reason
+      - id
+      - name
+      - order_id
+      - rider_rating
+      - shop_name
+      - shop_rating
+      - shop_reply
+    AdminReviewPage:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminReview'
+        next_page:
+          type:
+          - integer
+          - 'null'
+      required:
+      - next_page
+      - results
     AdminRider:
       type: object
       description: The rider's own record. The photos themselves are never returned.
@@ -6701,6 +6796,25 @@ components:
       required:
       - count
       - name
+    Counts:
+      type: object
+      properties:
+        approvals:
+          type: integer
+        needs_rider:
+          type: integer
+        complaints:
+          type: integer
+        payments:
+          type: integer
+        bills_overdue:
+          type: integer
+      required:
+      - approvals
+      - bills_overdue
+      - complaints
+      - needs_rider
+      - payments
     CurrentOffer:
       type: object
       properties:
