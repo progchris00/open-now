@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { orderCode, seed, signIn } from "./tests/seed";
 
 
-/** X1: a rider can order food like a customer and go back to rider mode. */
+/** X1, M8: a rider can order food like a customer and go back to rider mode. */
 test("a rider orders food and goes back to rider mode", async ({ browser, baseURL }) => {
   const data = seed();
   const base = baseURL ?? "http://127.0.0.1:8080";
@@ -30,8 +30,14 @@ test("a rider orders food and goes back to rider mode", async ({ browser, baseUR
   await page.getByRole("button", { name: "Yes, it's my order" }).click();
   await expect(page.getByRole("dialog", { name: "Is this your order?" })).toHaveCount(0);
 
-  await page.getByRole("link", { name: "Back to rider mode" }).click();
+  // M8: the bar turns Customer mode off; the switch lives in the account.
+  await page.getByRole("button", { name: "Back to rider mode" }).click();
   await expect(page).toHaveURL(/\/rider$/);
-  await expect(page.getByRole("link", { name: "Order food" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Order food" })).toHaveCount(0);
+  await page.goto("/rider/account");
+  await expect(page.getByRole("switch", { name: "Customer mode" })).toHaveAttribute(
+    "aria-checked",
+    "false",
+  );
   await context.close();
 });
