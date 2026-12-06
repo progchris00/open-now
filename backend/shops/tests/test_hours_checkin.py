@@ -184,8 +184,6 @@ def test_answering_again_replaces_todays_answer(
     from catalog.hours import local_now
     from catalog.models import DailyCheckIn
 
-    set_settings(checkin_change_until=24)  # M2: never locked, any hour
-
     api(merchant).post(
         CHECKIN_URL, {"answer": "closed", "reason": "repairs"}, format="json"
     )

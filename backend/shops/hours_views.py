@@ -23,9 +23,7 @@ from .services import (
     CheckInAnswer,
     CheckInError,
     DayHours,
-    change_until_hour,
     check_in,
-    checkin_locked,
     set_hours,
 )
 from .views import own_shop_or_404
@@ -121,9 +119,6 @@ class CheckInSerializer(serializers.Serializer):
     # M1: the question opens checkin_lead_minutes before opening time; until
     # it is answered the merchant sees only the check-in.
     window_opens_at = serializers.DateTimeField(allow_null=True)
-    # M2: today's answer can be changed until change_until (HH:MM).
-    change_until = serializers.CharField()
-    locked = serializers.BooleanField()
     must_answer = serializers.BooleanField()
 
 
@@ -160,8 +155,6 @@ def checkin_body(shop, now=None) -> dict:
     window = checkin_window(usual, local)
     return {
         "window_opens_at": window,
-        "change_until": f"{change_until_hour():02d}:00",
-        "locked": checkin_locked(shop, now),
         "must_answer": today is None and window is not None and local >= window,
         "date": local.date(),
         "answer": today.answer if today else None,
@@ -220,9 +213,9 @@ class CheckInView(APIView):
         body = CheckInRequestSerializer(data=request.data)
         body.is_valid(raise_exception=True)
         change_reason = body.validated_data.get("change_reason", "").strip()
-        # M9: a changed answer needs a reason; a locked day says it's locked.
+        # M9: a changed answer needs a reason (it can change at any hour).
         changing = checkin_on(shop, local_now().date()) is not None
-        if changing and not change_reason and not checkin_locked(shop):
+        if changing and not change_reason:
             return Response(
                 {
                     "code": "reason_required",
