@@ -146,6 +146,20 @@ class OrderListView(APIView):
             reason = undeliverable_reason(shop, pin, distance)
             if reason:
                 raise PlacementError(reason, field="pin")
+            expected = body.validated_data.get("expected_total")
+            if expected is not None and not already_placed(request):
+                now = quote(
+                    lines, pin=pin, senior_pwd=body.validated_data["senior_pwd"]
+                ).totals.total
+                if now != expected:
+                    return refused(
+                        PlacementError(
+                            f"The total changed to ₱{now:,.2f}. Check it and "
+                            "place the order again.",
+                            field="total_changed",
+                        ),
+                        status.HTTP_409_CONFLICT,
+                    )
             order, created = place_order(
                 customer=request.user,
                 lines=lines,

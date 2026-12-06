@@ -117,6 +117,7 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
           lines: apiLines(items),
           senior_pwd: seniorPwd,
           bill: fromCentavos(billCentavos),
+          ...(quote.data ? { expected_total: quote.data.total } : {}),
           ...(apiPin ? { pin: apiPin } : {}),
         },
       },
@@ -125,6 +126,7 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
           clear();
           router.push(`/orders/${order.id}`);
         },
+        onError: () => void quote.refetch(),
         onSettled: () => {
           sending.current = false;
         },

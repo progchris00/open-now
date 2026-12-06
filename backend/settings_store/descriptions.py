@@ -87,6 +87,10 @@ DESCRIPTIONS: dict[str, str] = {
         "Largest proof-of-pickup photo a rider can upload, in MB; it is kept "
         "privately and made smaller."
     ),
+    "delivery_fee_round_to": (
+        "Round every delivery fee up to this many pesos (1 = whole pesos, "
+        "5 = nearest 5 up) so riders don't need centavos; 0 = no rounding."
+    ),
     "proof_photo_keep_days": (
         "Days a rider's pickup photo is kept before it is deleted (kept "
         "longer while the order has an open complaint)."

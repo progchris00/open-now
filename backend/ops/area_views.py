@@ -13,6 +13,8 @@ from catalog.areas import AreaError, create_area, update_area
 from catalog.models import Area
 from pricing.models import Barangay
 
+FEES = ("delivery_base_fee", "delivery_per_km", "delivery_min_fee")
+
 
 class AdminAreaSerializer(serializers.ModelSerializer):
     lat = serializers.FloatField(source="center.y", read_only=True)
@@ -29,6 +31,9 @@ class AdminAreaSerializer(serializers.ModelSerializer):
             "lat",
             "lng",
             "radius_km",
+            "delivery_base_fee",
+            "delivery_per_km",
+            "delivery_min_fee",
             "active",
             "paused",
             "pause_reason",
@@ -50,6 +55,30 @@ class AreaInputSerializer(serializers.Serializer):
     lng = serializers.FloatField(min_value=-180, max_value=180)
     radius_km = serializers.DecimalField(
         max_digits=6, decimal_places=2, min_value=0.5, max_value=100
+    )
+    delivery_base_fee = serializers.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        min_value=0,
+        max_value=500,
+        required=False,
+        allow_null=True,
+    )
+    delivery_per_km = serializers.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        min_value=0,
+        max_value=100,
+        required=False,
+        allow_null=True,
+    )
+    delivery_min_fee = serializers.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        min_value=0,
+        max_value=500,
+        required=False,
+        allow_null=True,
     )
     active = serializers.BooleanField(required=False)
     confirm = serializers.BooleanField(required=False, default=False)
@@ -110,6 +139,7 @@ class AdminAreaListView(APIView):
                 lng=data["lng"],
                 radius_km=data["radius_km"],
                 by=request.user,
+                **{key: data[key] for key in FEES if key in data},
             )
         except AreaError as error:
             return refused(error)

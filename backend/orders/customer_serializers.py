@@ -89,6 +89,8 @@ class PlaceOrderSerializer(QuoteRequestSerializer):
         max_length=300, required=False, allow_blank=True, default=""
     )
     bill = serializers.DecimalField(**MONEY, min_value=0)
+    # A4: the total the customer saw; a different server total is refused.
+    expected_total = serializers.DecimalField(**MONEY, required=False)
 
     def delivery(self, mobile: str) -> Delivery:
         data = self.validated_data

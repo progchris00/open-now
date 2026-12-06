@@ -48,6 +48,7 @@ RULES = {
     "delivery_max_km": {"type": (int, float), "min": 0},
     "pickup_photo_max_mb": {"type": int, "min": 1, "max": 20},
     "proof_photo_keep_days": {"type": int, "min": 7, "max": 3650},
+    "delivery_fee_round_to": {"type": int, "min": 0, "max": 20},
     "first_order_autopause_minutes": {"type": int, "min": 0},
     "accept_minutes": {"type": int, "min": 0},
     "order_code_minutes": {"type": int, "min": 1, "max": 60},

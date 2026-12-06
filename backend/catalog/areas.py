@@ -78,18 +78,21 @@ def _snapshot(area: Area) -> dict:
         "lng": area.center.x,
         "radius_km": str(area.radius_km),
         "active": area.active,
+        "delivery_base_fee": str(area.delivery_base_fee),
+        "delivery_per_km": str(area.delivery_per_km),
+        "delivery_min_fee": str(area.delivery_min_fee),
     }
 
 
 @transaction.atomic
-def create_area(*, name, province, lat, lng, radius_km, by) -> Area:
+def create_area(*, name, province, lat, lng, radius_km, by, **fees) -> Area:
     center = point(lat, lng)
     radius = Decimal(str(radius_km))
     other = _overlapping(center, radius, None)
     if other:
         raise AreaError("areas_overlap", f"It overlaps {other.name}.")
     area = Area.objects.create(
-        name=name, province=province, center=center, radius_km=radius
+        name=name, province=province, center=center, radius_km=radius, **fees
     )
     record(who=by, what="area.created", target=area, after=_snapshot(area))
     return area
@@ -114,7 +117,12 @@ def update_area(area: Area, changes: dict, *, by, confirm: bool = False) -> Area
                 "area_has_open_orders",
                 "Finish the area's open orders before turning it off.",
             )
-    if active:
+    reshaped = (
+        center != area.center
+        or radius != Decimal(str(area.radius_km))
+        or (active and not area.active)
+    )
+    if active and reshaped:
         other = _overlapping(center, radius, area.pk)
         if other:
             raise AreaError("areas_overlap", f"It overlaps {other.name}.")
@@ -136,7 +144,13 @@ def update_area(area: Area, changes: dict, *, by, confirm: bool = False) -> Area
                     after={"status": Shop.Status.PAUSED},
                 )
 
-    for key in ("name", "province"):
+    for key in (
+        "name",
+        "province",
+        "delivery_base_fee",
+        "delivery_per_km",
+        "delivery_min_fee",
+    ):
         if key in changes:
             setattr(area, key, changes[key])
     area.center = center

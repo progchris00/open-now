@@ -81,3 +81,26 @@ def quote_delivery_fee(
         base_fee=get_setting("delivery_base_fee"),
         per_km=get_setting("delivery_per_km"),
     )
+
+
+def fee_for_area(area, km: Decimal | float | int) -> Decimal:
+    """A4: the area's fee (its own base/per-km, else the settings), at least
+    its minimum, rounded UP to delivery_fee_round_to pesos (0 = no rounding)
+    so riders don't carry centavos."""
+    from decimal import ROUND_CEILING
+
+    from settings_store.cache import get_setting
+
+    base = area.delivery_base_fee
+    per_km = area.delivery_per_km
+    fee = delivery_fee_for_km(
+        km,
+        base_fee=get_setting("delivery_base_fee") if base is None else base,
+        per_km=get_setting("delivery_per_km") if per_km is None else per_km,
+    )
+    if area.delivery_min_fee is not None:
+        fee = max(fee, area.delivery_min_fee)
+    step = _decimal(get_setting("delivery_fee_round_to"))
+    if step > 0:
+        fee = (fee / step).to_integral_value(rounding=ROUND_CEILING) * step
+    return fee.quantize(CENTAVO, rounding=ROUND_HALF_UP)

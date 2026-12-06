@@ -79,3 +79,24 @@ describe("AreasScreen (A3)", () => {
     expect(patches).toBe(2);
   });
 });
+
+describe("AreasScreen fees (A4)", () => {
+  it("sets the area's delivery fee and shows an example", async () => {
+    let body: Record<string, unknown> = {};
+    server.use(
+      http.patch(`${API}/api/admin/areas/1`, async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({ ...KALIBO, delivery_base_fee: "25.00", delivery_per_km: "8.00" });
+      }),
+    );
+    renderWithQuery(<AreasScreen />);
+    const row = await screen.findByRole("article", { name: "Kalibo" });
+    await userEvent.click(within(row).getByRole("button", { name: "Edit" }));
+    await userEvent.type(screen.getByLabelText("Delivery base fee (₱)"), "25");
+    await userEvent.type(screen.getByLabelText("Delivery fee per km (₱)"), "8");
+    expect(screen.getByText(/2.5 km → ₱45.00/)).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Save area" }));
+
+    await vi.waitFor(() => expect(body).toMatchObject({ delivery_base_fee: 25, delivery_per_km: 8, delivery_min_fee: null }));
+  });
+});

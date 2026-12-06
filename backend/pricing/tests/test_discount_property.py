@@ -16,8 +16,14 @@ import pytest
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(BACKEND_ROOT))
 
-PRICES = [Decimal("0"), Decimal("0.01"), Decimal("33.33"), Decimal("150"),
-          Decimal("535"), Decimal("9999.99")]
+PRICES = [
+    Decimal("0"),
+    Decimal("0.01"),
+    Decimal("33.33"),
+    Decimal("150"),
+    Decimal("535"),
+    Decimal("9999.99"),
+]
 QUANTITIES = [0, 1, 3]
 PERCENTS = [0, Decimal("0.5"), Decimal("12.5"), 20, Decimal("33.3333"), 99, 100]
 
