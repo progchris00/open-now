@@ -33,7 +33,7 @@ from django.utils import timezone
 from audit.log import record
 from catalog.models import Product, ProductOption, Shop
 from catalog.services import lat_lng, orderable_shop
-from pricing.delivery_fee import delivery_fee_for_km, distance_km
+from pricing.delivery_fee import distance_km, fee_for_area
 from pricing.discount import CartLine as DiscountLine
 from pricing.discount import senior_pwd_discount
 from settings_store.cache import get_setting
@@ -348,11 +348,7 @@ def _price(
 ) -> Totals:
     return price_order(
         lines=[(p.unit_price, p.line.quantity) for p in priced],
-        delivery_fee=delivery_fee_for_km(
-            distance,
-            base_fee=get_setting("delivery_base_fee"),
-            per_km=get_setting("delivery_per_km"),
-        ),
+        delivery_fee=fee_for_area(priced[0].product.shop.area, distance),
         service_fee=to_peso(get_setting("service_fee_per_order")),
         bill=bill,
         discount=_discount(priced, senior_pwd),

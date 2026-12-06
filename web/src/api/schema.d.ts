@@ -1703,6 +1703,12 @@ export interface components {
             readonly lng: number;
             /** Format: decimal */
             radius_km?: string;
+            /** Format: decimal */
+            delivery_base_fee?: string | null;
+            /** Format: decimal */
+            delivery_per_km?: string | null;
+            /** Format: decimal */
+            delivery_min_fee?: string | null;
             active?: boolean;
             paused?: boolean;
             pause_reason?: string;
@@ -1805,6 +1811,12 @@ export interface components {
             lng: number;
             /** Format: decimal */
             radius_km: string;
+            /** Format: decimal */
+            delivery_base_fee?: string | null;
+            /** Format: decimal */
+            delivery_per_km?: string | null;
+            /** Format: decimal */
+            delivery_min_fee?: string | null;
             active?: boolean;
             /** @default false */
             confirm: boolean;
@@ -2517,6 +2529,12 @@ export interface components {
             lng?: number;
             /** Format: decimal */
             radius_km?: string;
+            /** Format: decimal */
+            delivery_base_fee?: string | null;
+            /** Format: decimal */
+            delivery_per_km?: string | null;
+            /** Format: decimal */
+            delivery_min_fee?: string | null;
             active?: boolean;
             /** @default false */
             confirm: boolean;
@@ -2592,6 +2610,8 @@ export interface components {
             note: string;
             /** Format: decimal */
             bill: string;
+            /** Format: decimal */
+            expected_total?: string;
         };
         PlacementError: {
             field: string;

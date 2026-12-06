@@ -22,9 +22,17 @@ type Draft = {
   lng: string;
   radius: string;
   barangays: string;
+  base: string;
+  perKm: string;
+  minFee: string;
 };
 
-const EMPTY: Draft = { name: "", province: "", lat: "", lng: "", radius: "10", barangays: "" };
+const EMPTY: Draft = {
+  name: "", province: "", lat: "", lng: "", radius: "10", barangays: "", base: "", perKm: "", minFee: "",
+};
+
+const money = (value: string | null | undefined) => (value == null ? "" : String(Number(value)));
+const orNull = (value: string) => (value.trim() === "" ? null : Number(value));
 
 function draftOf(area: AdminArea): Draft {
   return {
@@ -34,6 +42,9 @@ function draftOf(area: AdminArea): Draft {
     lng: String(area.lng),
     radius: String(Number(area.radius_km)),
     barangays: (area.barangays ?? []).join("\n"),
+    base: money(area.delivery_base_fee),
+    perKm: money(area.delivery_per_km),
+    minFee: money(area.delivery_min_fee),
   };
 }
 
@@ -54,6 +65,9 @@ function AreaForm({ area, onDone }: { area?: AdminArea; onDone: () => void }) {
       lng: Number(draft.lng),
       radius_km: Number(draft.radius) as unknown as string,
       barangays: draft.barangays.split("\n").map((name) => name.trim()).filter(Boolean),
+      delivery_base_fee: orNull(draft.base) as unknown as string,
+      delivery_per_km: orNull(draft.perKm) as unknown as string,
+      delivery_min_fee: orNull(draft.minFee) as unknown as string,
       ...(confirm ? { confirm: true } : {}),
     };
     save.mutate(
@@ -97,7 +111,23 @@ function AreaForm({ area, onDone }: { area?: AdminArea; onDone: () => void }) {
         <Field label="Barangays" hint="One per line. Customers pick from these at checkout.">
           <Textarea rows={4} value={draft.barangays} onChange={set("barangays")} />
         </Field>
+        <Field label="Delivery base fee (₱)" hint="Empty: the global setting.">
+          <Input inputMode="decimal" value={draft.base} onChange={set("base")} />
+        </Field>
+        <Field label="Delivery fee per km (₱)" hint="Empty: the global setting.">
+          <Input inputMode="decimal" value={draft.perKm} onChange={set("perKm")} />
+        </Field>
+        <Field label="Minimum delivery fee (₱)" hint="Optional.">
+          <Input inputMode="decimal" value={draft.minFee} onChange={set("minFee")} />
+        </Field>
       </div>
+      {draft.base !== "" && draft.perKm !== "" && (
+        <p className="text-sm text-muted">
+          Example: 2.5 km → ₱
+          {Math.max(Number(draft.base) + Number(draft.perKm) * 2.5, Number(draft.minFee || 0)).toFixed(2)}{" "}
+          (before rounding).
+        </p>
+      )}
       {outside && (
         <div role="alert" className="grid gap-2 rounded-control bg-warning-soft p-3 text-warning">
           <p className="font-bold">

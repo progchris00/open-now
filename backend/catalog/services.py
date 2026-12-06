@@ -14,7 +14,7 @@ from decimal import Decimal
 from django.db import transaction
 from django.db.models import Prefetch
 
-from pricing.delivery_fee import quote_delivery_fee
+from pricing.delivery_fee import distance_km, fee_for_area
 
 from .hours import closed_notice, effective_hours, is_open, local_now
 from .models import Area, DailyCheckIn, Product, ProductOption, Shop
@@ -51,8 +51,8 @@ def listed(shop: Shop, area: Area, now: datetime | None = None) -> ListedShop:
         shop=shop,
         is_open=open_now,
         can_order=open_now and not area.paused,
-        delivery_fee_estimate=quote_delivery_fee(
-            lat_lng(shop.location), pin=lat_lng(area.center)
+        delivery_fee_estimate=fee_for_area(
+            area, distance_km(lat_lng(shop.location), lat_lng(area.center))
         ),
         opens=opens.strftime("%H:%M") if opens else None,
         closes=closes.strftime("%H:%M") if closes else None,

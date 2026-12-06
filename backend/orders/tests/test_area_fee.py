@@ -92,7 +92,11 @@ def test_admin_sets_area_fees(api, area, set_settings) -> None:
 
     reply = api(make_user("admin")).patch(
         f"/api/admin/areas/{area.pk}",
-        {"delivery_base_fee": "25.00", "delivery_per_km": "7.50", "delivery_min_fee": "35"},
+        {
+            "delivery_base_fee": "25.00",
+            "delivery_per_km": "7.50",
+            "delivery_min_fee": "35",
+        },
         format="json",
     )
     assert reply.status_code == 200, reply.content

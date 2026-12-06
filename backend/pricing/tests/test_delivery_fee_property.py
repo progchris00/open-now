@@ -36,8 +36,7 @@ def test_fee_never_decreases_as_distance_increases(base_fee, per_km) -> None:
     from pricing.delivery_fee import delivery_fee_for_km
 
     fees = [
-        delivery_fee_for_km(km, base_fee=base_fee, per_km=per_km)
-        for km in DISTANCES
+        delivery_fee_for_km(km, base_fee=base_fee, per_km=per_km) for km in DISTANCES
     ]
 
     assert all(near <= far for near, far in zip(fees, fees[1:], strict=False))

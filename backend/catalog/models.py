@@ -35,6 +35,16 @@ class Area(models.Model):
     # A3: Openow works within this many km of the center. Areas never
     # overlap, so a map point belongs to at most one area.
     radius_km = models.DecimalField(max_digits=6, decimal_places=2, default=10)
+    # A4: this area's delivery fee; empty uses the global settings.
+    delivery_base_fee = models.DecimalField(
+        max_digits=8, decimal_places=2, null=True, blank=True
+    )
+    delivery_per_km = models.DecimalField(
+        max_digits=8, decimal_places=2, null=True, blank=True
+    )
+    delivery_min_fee = models.DecimalField(
+        max_digits=8, decimal_places=2, null=True, blank=True
+    )
     coordinator = models.CharField(max_length=120, blank=True, default="")
     active = models.BooleanField(default=True)
     paused = models.BooleanField(default=False)
