@@ -1247,6 +1247,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/tier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMyTier"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/merchant/bills": {
         parameters: {
             query?: never;
@@ -3389,6 +3405,8 @@ export interface components {
             /** Format: date-time */
             confirmed_at?: string | null;
             customer_name?: string;
+            /** @description T1: a trust signal for the shop. */
+            readonly customer_tier: string;
             readonly customer_mobile: string | null;
             barangay?: string;
             street?: string;
@@ -3462,6 +3480,15 @@ export interface components {
             edited_at?: string | null;
             shop_reply?: string;
         };
+        MyTier: {
+            tier: components["schemas"]["TierEnum"];
+            counted_orders: number;
+            next_tier: components["schemas"]["NextTierEnum"] | components["schemas"]["NullEnum"];
+            orders_to_next: number;
+            strikes: number;
+            /** Format: date-time */
+            cod_off_until: string | null;
+        };
         NewAuthenticator: {
             secret: string;
             otpauth_url: string;
@@ -3475,6 +3502,14 @@ export interface components {
          * @enum {string}
          */
         NextEnum: "code" | "enrol";
+        /**
+         * @description * `basic` - basic
+         *     * `silver` - silver
+         *     * `gold` - gold
+         *     * `diamond` - diamond
+         * @enum {string}
+         */
+        NextTierEnum: "basic" | "silver" | "gold" | "diamond";
         NotMine: {
             order: number;
             mobile: string;
@@ -3498,6 +3533,7 @@ export interface components {
             results: components["schemas"]["Notification"][];
             next_before: number | null;
         };
+        NullEnum: null;
         Number: {
             mobile: string;
         };
@@ -4384,6 +4420,14 @@ export interface components {
             can_write: boolean;
             blocked: boolean;
         };
+        /**
+         * @description * `basic` - basic
+         *     * `silver` - silver
+         *     * `gold` - gold
+         *     * `diamond` - diamond
+         * @enum {string}
+         */
+        TierEnum: "basic" | "silver" | "gold" | "diamond";
         Tiles: {
             orders_today: number;
             delivered_today: number;
@@ -6901,6 +6945,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PreferenceState"];
+                };
+            };
+        };
+    };
+    getMyTier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyTier"];
                 };
             };
         };

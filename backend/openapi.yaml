@@ -2373,6 +2373,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/PreferenceState'
           description: ''
+  /api/me/tier:
+    get:
+      operationId: getMyTier
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyTier'
+          description: ''
   /api/merchant/bills:
     get:
       operationId: getMerchantBills
@@ -6912,6 +6927,10 @@ components:
         customer_name:
           type: string
           maxLength: 120
+        customer_tier:
+          type: string
+          description: 'T1: a trust signal for the shop.'
+          readOnly: true
         customer_mobile:
           type:
           - string
@@ -6959,6 +6978,7 @@ components:
       - changes
       - created_at
       - customer_mobile
+      - customer_tier
       - delivery_fee
       - discount_id
       - has_payment_proof
@@ -7130,6 +7150,33 @@ components:
       - created_at
       - id
       - shop_rating
+    MyTier:
+      type: object
+      properties:
+        tier:
+          $ref: '#/components/schemas/TierEnum'
+        counted_orders:
+          type: integer
+        next_tier:
+          oneOf:
+          - $ref: '#/components/schemas/NextTierEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        orders_to_next:
+          type: integer
+        strikes:
+          type: integer
+        cod_off_until:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - cod_off_until
+      - counted_orders
+      - next_tier
+      - orders_to_next
+      - strikes
+      - tier
     NewAuthenticator:
       type: object
       properties:
@@ -7157,6 +7204,18 @@ components:
       description: |-
         * `code` - code
         * `enrol` - enrol
+    NextTierEnum:
+      enum:
+      - basic
+      - silver
+      - gold
+      - diamond
+      type: string
+      description: |-
+        * `basic` - basic
+        * `silver` - silver
+        * `gold` - gold
+        * `diamond` - diamond
     NotMine:
       type: object
       properties:
@@ -7224,6 +7283,8 @@ components:
       required:
       - next_before
       - results
+    NullEnum:
+      type: 'null'
     Number:
       type: object
       properties:
@@ -9535,6 +9596,18 @@ components:
       - can_write
       - conversation
       - messages
+    TierEnum:
+      enum:
+      - basic
+      - silver
+      - gold
+      - diamond
+      type: string
+      description: |-
+        * `basic` - basic
+        * `silver` - silver
+        * `gold` - gold
+        * `diamond` - diamond
     Tiles:
       type: object
       properties:

@@ -80,11 +80,14 @@ def unblock(entry: BlockedNumber, *, by) -> BlockedNumber:
     return entry
 
 
-def hold_after_refusal(order: Order) -> None:
-    """A number that refuses an order at the door can't order cash on
-    delivery again until an admin reviews it (plan 8.3)."""
-    if order.customer_mobile and not is_blocked(order.customer_mobile):
-        block(order.customer_mobile, REFUSED_REASON, by=None)
+def hold_after_refusal(order: Order, reason: str = "refused") -> None:
+    """T1: a refusal (or an unreachable or unpaid COD order) is a strike.
+    1 = warning, 2 = cash on delivery off for a while, 3 = blocked for review.
+    This replaced "one refusal blocks COD until an admin reviews"."""
+    from accounts.tiers import add_strike
+
+    if order.customer_id:
+        add_strike(order.customer, reason, order)
 
 
 def send_inquiry(shop: Shop, *, name: str, mobile: str, message: str) -> Inquiry:

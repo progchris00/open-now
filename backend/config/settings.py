@@ -187,6 +187,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "orders.tasks.online_payment_checks",
         "schedule": crontab(minute="*/2"),
     },
+    "recompute-tiers": {
+        "task": "accounts.tasks.recompute_tiers",
+        "schedule": crontab(minute=15, hour=2),
+    },
     "chat-unread-sms": {
         "task": "chat.tasks.text_unread_chats",
         "schedule": crontab(minute="*"),

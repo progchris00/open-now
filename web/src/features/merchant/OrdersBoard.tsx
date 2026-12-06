@@ -7,6 +7,7 @@
  * preparing; preparing ones Mark Ready. A sound plays when a new order
  * arrives (if the browser allows it).
  */
+import { TierBadge } from "@/features/account/TierCard";
 import { useEffect, useRef, useState } from "react";
 
 import { errorMessage } from "@/api/client";
@@ -193,7 +194,7 @@ function OrderCard({ order }: { order: ShopOrder }) {
       </ul>
       <p className="text-sm text-muted">
         {formatPeso(order.items_total ?? "0")} items · {order.customer_name || "Customer"},{" "}
-        {order.barangay}
+        {order.barangay} <TierBadge tier={order.customer_tier} />
       </p>
       {order.discount_id && (
         <div className="grid gap-1 rounded-control border border-line p-2 text-sm">
