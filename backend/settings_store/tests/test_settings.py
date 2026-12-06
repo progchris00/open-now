@@ -89,6 +89,7 @@ def test_seeded_defaults_match_example_values(admin_client) -> None:
         "shop_staff_max",
         "shop_min_products",
         "status_undo_minutes",
+        "notification_keep_days",
         "document_reminder_days",
         "document_grace_days",
         "first_order_autopause_minutes",
