@@ -957,6 +957,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/merchant/closures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description M7: planned closures (Christmas, fiesta) on future dates. */
+        get: operations["listClosures"];
+        put?: never;
+        /** @description M7: planned closures (Christmas, fiesta) on future dates. */
+        post: operations["planClosures"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/closures/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["cancelClosure"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/merchant/documents": {
         parameters: {
             query?: never;
@@ -2185,20 +2219,16 @@ export interface components {
             opens?: string | null;
             /** Format: time */
             closes?: string | null;
-            reason?: components["schemas"]["CheckInRequestReasonEnum"] | components["schemas"]["BlankEnum"];
+            reason?: components["schemas"]["ReasonB09Enum"] | components["schemas"]["BlankEnum"];
             message?: string;
             days?: number;
         };
-        /**
-         * @description * `holiday` - Holiday
-         *     * `personal` - Personal
-         *     * `sick` - Sick
-         *     * `no_stock` - No stock
-         *     * `repairs` - Repairs
-         *     * `other` - Other
-         * @enum {string}
-         */
-        CheckInRequestReasonEnum: "holiday" | "personal" | "sick" | "no_stock" | "repairs" | "other";
+        Closure: {
+            /** Format: date */
+            date: string;
+            reason: string;
+            message: string;
+        };
         /**
          * @description * `not_allowed` - not_allowed
          *     * `deadline_passed` - deadline_passed
@@ -2279,6 +2309,10 @@ export interface components {
             opens: string | null;
             /** Format: time */
             closes: string | null;
+            /** Format: time */
+            opens2?: string | null;
+            /** Format: time */
+            closes2?: string | null;
             closed: boolean;
         };
         DecideName: {
@@ -2898,6 +2932,11 @@ export interface components {
             field: string;
             detail: string;
         };
+        PlanClosures: {
+            dates: string[];
+            reason: components["schemas"]["ReasonB09Enum"];
+            message?: string;
+        };
         /**
          * @description * `ok` - ok
          * @enum {string}
@@ -2977,6 +3016,16 @@ export interface components {
             /** Format: decimal */
             unit_price: string;
         };
+        /**
+         * @description * `holiday` - Holiday
+         *     * `personal` - Personal
+         *     * `sick` - Sick
+         *     * `no_stock` - No stock
+         *     * `repairs` - Repairs
+         *     * `other` - Other
+         * @enum {string}
+         */
+        ReasonB09Enum: "holiday" | "personal" | "sick" | "no_stock" | "repairs" | "other";
         RecordCash: {
             readonly id: number;
             order: number;
@@ -3124,6 +3173,8 @@ export interface components {
         };
         /** @description The public shop page. */
         ShopDetail: {
+            readonly week: components["schemas"]["WeekDay"][];
+            readonly closures: string[];
             id: number;
             name: string;
             category: string;
@@ -3298,6 +3349,18 @@ export interface components {
         Verify: {
             mobile: string;
             code: string;
+        };
+        WeekDay: {
+            day: number;
+            /** Format: time */
+            opens: string | null;
+            /** Format: time */
+            closes: string | null;
+            /** Format: time */
+            opens2: string | null;
+            /** Format: time */
+            closes2: string | null;
+            closed: boolean;
         };
     };
     responses: never;
@@ -5120,6 +5183,70 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CheckIn"];
                 };
+            };
+        };
+    };
+    listClosures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Closure"][];
+                };
+            };
+        };
+    };
+    planClosures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanClosures"];
+                "application/x-www-form-urlencoded": components["schemas"]["PlanClosures"];
+                "multipart/form-data": components["schemas"]["PlanClosures"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Closure"][];
+                };
+            };
+        };
+    };
+    cancelClosure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

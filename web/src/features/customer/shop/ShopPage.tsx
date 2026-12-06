@@ -22,6 +22,7 @@ import { cn } from "@/lib/cn";
 import { formatPeso } from "@/lib/money";
 
 import { type ItemChoice, ItemSheet } from "./ItemSheet";
+import { ShopWeek } from "./ShopWeek";
 
 type Pending = { product: Product; choice: ItemChoice };
 
@@ -92,6 +93,7 @@ export function ShopPage({ shopId }: { shopId: number }) {
             </div>
           </div>
         </header>
+        {data.week && <ShopWeek week={data.week} closures={data.closures ?? []} />}
 
         {data.products.length === 0 && <EmptyState title="No products yet." />}
         {bySection(data.products).map(([section, products]) => (

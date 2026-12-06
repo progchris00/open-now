@@ -1,6 +1,9 @@
 "use client";
 
-/** M2c Store hours (S2-05.2): the usual week and the own-rider setting. */
+/**
+ * M2c Store hours (S2-05.2): the usual week and the own-rider setting.
+ * M7: quick fills, split hours (a second range per day) and planned closures.
+ */
 import { useState } from "react";
 
 import { errorMessage } from "@/api/client";
@@ -26,15 +29,38 @@ function HoursEditor({ initial }: { initial: Hours }) {
   const setHours = useSetHours();
   const [draft, setDraft] = useState<Hours>(initial);
 
-  const update = (day: number, change: Partial<Hours["days"][number]>) =>
+  type Day = Hours["days"][number];
+  const update = (day: number, change: Partial<Day>) =>
     setDraft({
       ...draft,
       days: draft.days.map((row) => (row.day === day ? { ...row, ...change } : row)),
     });
+  const copyMonday = (days: number[]) => {
+    const monday = draft.days.find((row) => row.day === 0)!;
+    setDraft({
+      ...draft,
+      days: draft.days.map((row) =>
+        days.includes(row.day) ? { ...monday, day: row.day } : row,
+      ),
+    });
+  };
+  const closeSundays = () =>
+    update(6, { closed: true, opens: null, closes: null, opens2: null, closes2: null });
 
   return (
     <Card className="grid gap-4">
       <h1 className="text-2xl font-bold">Store hours</h1>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="secondary" onClick={() => copyMonday([1, 2, 3, 4, 5])}>
+          Same hours Monday to Saturday
+        </Button>
+        <Button size="sm" variant="secondary" onClick={() => copyMonday([1, 2, 3, 4, 5, 6])}>
+          Copy Monday to all
+        </Button>
+        <Button size="sm" variant="secondary" onClick={closeSundays}>
+          Closed on Sundays
+        </Button>
+      </div>
       <form
         className="grid gap-3"
         onSubmit={(event) => {
@@ -59,6 +85,8 @@ function HoursEditor({ initial }: { initial: Hours }) {
                     closed: event.target.checked,
                     opens: event.target.checked ? null : (row.opens ?? "08:00"),
                     closes: event.target.checked ? null : (row.closes ?? "17:00"),
+                    opens2: null,
+                    closes2: null,
                   })
                 }
                 className="size-4 accent-brand"
@@ -79,6 +107,39 @@ function HoursEditor({ initial }: { initial: Hours }) {
                   value={row.closes ?? ""}
                   onChange={(event) => update(row.day, { closes: event.target.value })}
                 />
+                {row.opens2 != null ? (
+                  <>
+                    <span className="text-sm text-muted md:col-start-2">and again</span>
+                    <Input
+                      type="time"
+                      aria-label={`${DAYS[row.day]} opens again`}
+                      value={row.opens2 ?? ""}
+                      onChange={(event) => update(row.day, { opens2: event.target.value })}
+                    />
+                    <Input
+                      type="time"
+                      aria-label={`${DAYS[row.day]} closes again`}
+                      value={row.closes2 ?? ""}
+                      onChange={(event) => update(row.day, { closes2: event.target.value })}
+                    />
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => update(row.day, { opens2: null, closes2: null })}
+                    >
+                      Remove break
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    aria-label={`Add a break on ${DAYS[row.day]}`}
+                    onClick={() => update(row.day, { opens2: "16:00", closes2: "21:00" })}
+                  >
+                    Add a break
+                  </Button>
+                )}
               </>
             )}
           </fieldset>
