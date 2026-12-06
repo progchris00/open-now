@@ -27,6 +27,7 @@ import { DocumentViewer } from "@/components/ui/document-viewer";
 import { Field, Input, Select } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 
+import { ShopDocuments } from "./ShopDocuments";
 import { StaffPanel } from "./StaffPanel";
 
 function StatusDialog({ shop, onClose }: { shop: AdminShop; onClose: () => void }) {
@@ -123,6 +124,7 @@ function ShopCard({ shop }: { shop: AdminShop }) {
             </Button>
           )}
         </div>
+        <ShopDocuments shop={shop} />
         {staffOpen && <StaffPanel shopId={shop.id} shopName={shop.name} />}
       </div>
       {changing && <StatusDialog shop={shop} onClose={() => setChanging(false)} />}

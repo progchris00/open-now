@@ -87,9 +87,19 @@ DESCRIPTIONS: dict[str, str] = {
         "Largest proof-of-pickup photo a rider can upload, in MB; it is kept "
         "privately and made smaller."
     ),
+    "shop_min_products": (
+        "Available products a shop needs before its profile counts as complete."
+    ),
+    "document_reminder_days": (
+        "Days before a shop document expires to text a reminder, comma "
+        "separated (e.g. 30,7)."
+    ),
+    "document_grace_days": (
+        "Days after a shop document expires before the shop is paused until a "
+        "new one is approved."
+    ),
     "shop_staff_max": (
-        "Most managers and staff (besides the owner) a shop may have; admins "
-        "add them."
+        "Most managers and staff (besides the owner) a shop may have; admins add them."
     ),
     "delivery_fee_round_to": (
         "Round every delivery fee up to this many pesos (1 = whole pesos, "

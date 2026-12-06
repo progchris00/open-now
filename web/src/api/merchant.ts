@@ -320,3 +320,68 @@ export function useDisableStaff() {
     onSettled: () => client.invalidateQueries({ queryKey: ["my-staff"] }),
   });
 }
+
+/** M6: how complete the shop profile is (server computed). */
+export type ShopProgress = components["schemas"]["Progress"];
+export type ShopDocument = components["schemas"]["Document"];
+export type DocumentKind = ShopDocument["kind"];
+
+export function useShopProgress() {
+  return useQuery({
+    queryKey: ["shop-progress"],
+    queryFn: () => unwrap(api.GET("/api/merchant/profile/progress")),
+  });
+}
+
+export function useUpdateProfile() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: components["schemas"]["PatchedProfile"]) =>
+      unwrap(api.PATCH("/api/merchant/profile", { body })),
+    onSuccess: (shop) => client.setQueryData(["merchant-shop"], shop),
+    onSettled: () => client.invalidateQueries({ queryKey: ["shop-progress"] }),
+  });
+}
+
+export function useShopDocuments(enabled = true) {
+  return useQuery({
+    queryKey: ["shop-documents"],
+    queryFn: () => unwrap(api.GET("/api/merchant/documents")),
+    enabled,
+  });
+}
+
+export function useUploadDocument() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      kind,
+      file,
+      expiresOn,
+    }: {
+      kind: DocumentKind;
+      file: File;
+      expiresOn?: string;
+    }) => {
+      const compressed = await compressImage(file, "document");
+      return unwrap(
+        api.POST("/api/merchant/documents", {
+          body: { kind, file: compressed as unknown as string },
+          bodySerializer: () => {
+            const form = new FormData();
+            form.append("kind", kind);
+            form.append("file", compressed);
+            if (expiresOn) form.append("expires_on", expiresOn);
+            return form;
+          },
+        }),
+      );
+    },
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: ["shop-documents"] });
+      void client.invalidateQueries({ queryKey: ["shop-progress"] });
+    },
+  });
+}
+
+export const merchantDocumentUrl = (id: number) => `/api/merchant/documents/${id}/file`;

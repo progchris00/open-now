@@ -110,6 +110,10 @@ class Shop(models.Model):
     id_photo = models.FileField(
         storage=private_storage, upload_to="shop-ids/%Y/%m/", blank=True
     )
+    # M6: a new name for an approved shop waits here for an admin.
+    pending_name = models.CharField(max_length=120, blank=True, default="")
+    # M6: False = no store to visit; the address is shown only to the rider.
+    has_storefront = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -172,6 +176,49 @@ class ShopMember(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user} {self.role} at {self.shop}"
+
+
+class ShopDocument(models.Model):
+    """M6: a document the shop sends for review (private file)."""
+
+    class Kind(models.TextChoices):
+        OWNER_ID = "owner_id", "Owner's government ID"
+        BUSINESS_PERMIT = "business_permit", "Business permit"
+        DTI = "dti", "DTI registration"
+        BARANGAY_CLEARANCE = "barangay_clearance", "Barangay clearance"
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Waiting for review"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+
+    BUSINESS = (Kind.BUSINESS_PERMIT, Kind.DTI, Kind.BARANGAY_CLEARANCE)
+
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name="documents")
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    file = models.FileField(storage=private_storage, upload_to="shop-docs/%Y/%m/")
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.PENDING
+    )
+    reason = models.CharField(max_length=300, blank=True, default="")
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    expires_on = models.DateField(null=True, blank=True)
+    # Reminder days already sent for this document, e.g. "30,7".
+    reminded = models.CharField(max_length=50, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+    def __str__(self) -> str:
+        return f"{self.kind} of {self.shop} ({self.status})"
 
 
 class StoreHours(models.Model):

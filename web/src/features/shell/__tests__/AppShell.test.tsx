@@ -25,6 +25,7 @@ describe("AppShell", () => {
     ]);
     expect(NAV.merchant.map((item) => item.label)).toEqual([
       "Orders",
+      "Profile",
       "Check-in",
       "Products",
       "Store hours",

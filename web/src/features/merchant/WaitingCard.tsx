@@ -6,12 +6,15 @@ import { type MerchantShop, useUploadIdPhoto } from "@/api/merchant";
 import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
 
+import { DocumentsCard } from "./DocumentsCard";
+
 export function WaitingCard({ shop }: { shop: MerchantShop }) {
   const upload = useUploadIdPhoto();
   const days = shop.approval_target_days;
 
   return (
-    <Card className="mx-auto grid w-full max-w-lg gap-4">
+    <div className="mx-auto grid w-full max-w-lg gap-4">
+    <Card className="grid gap-4">
       <h1 className="text-2xl font-bold">{shop.name}</h1>
       <p className="rounded-control bg-warning-soft p-3 text-warning">
         Waiting for approval. Approved within {days} {days === 1 ? "day" : "days"}; we will
@@ -40,5 +43,8 @@ export function WaitingCard({ shop }: { shop: MerchantShop }) {
         </p>
       )}
     </Card>
+    {/* M6: approval also needs a business document, reviewed by Openow. */}
+    <DocumentsCard />
+    </div>
   );
 }

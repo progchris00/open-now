@@ -205,7 +205,9 @@ def test_approval_sends_sms(set_settings, area, food, sent_sms) -> None:
     from catalog.models import ShopDocument
 
     for kind in ("owner_id", "dti"):
-        ShopDocument.objects.create(shop=shop, kind=kind, file="x.jpg", status="approved")
+        ShopDocument.objects.create(
+            shop=shop, kind=kind, file="x.jpg", status="approved"
+        )
 
     approve_shop(shop, by=admin)
 

@@ -64,7 +64,9 @@ def approve_docs(shop, *kinds):
     from catalog.models import ShopDocument
 
     for kind in kinds:
-        ShopDocument.objects.create(shop=shop, kind=kind, file="x.jpg", status="approved")
+        ShopDocument.objects.create(
+            shop=shop, kind=kind, file="x.jpg", status="approved"
+        )
 
 
 def test_progress_lists_required_items(api, pending) -> None:
@@ -177,7 +179,10 @@ def test_pin_must_stay_inside_the_area(api, shop) -> None:
 
 def test_profile_edits_are_for_the_owner(api, shop) -> None:
     other = make_user("customer")
-    assert api(other).patch(PROFILE, {"description": "x"}, format="json").status_code == 403
+    assert (
+        api(other).patch(PROFILE, {"description": "x"}, format="json").status_code
+        == 403
+    )
 
 
 def test_expiring_documents_remind_then_pause(shop, set_settings, monkeypatch) -> None:

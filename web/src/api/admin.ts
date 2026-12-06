@@ -337,3 +337,39 @@ export function useChangeStaff(shopId: number) {
     onSettled: () => client.invalidateQueries({ queryKey: ["shop-staff", shopId] }),
   });
 }
+
+/** M6: a shop's documents, reviewed one by one. */
+export type AdminShopDocument = components["schemas"]["Document"];
+export const adminDocumentUrl = (id: number) => `/api/admin/documents/${id}/file`;
+
+export function useAdminShopDocuments(shopId: number) {
+  return useQuery({
+    queryKey: ["admin-shop-documents", shopId],
+    queryFn: () =>
+      unwrap(api.GET("/api/admin/shops/{id}/documents", { params: { path: { id: shopId } } })),
+  });
+}
+
+export function useReviewDocument(shopId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, approve, reason }: { id: number; approve: boolean; reason?: string }) =>
+      unwrap(
+        api.POST("/api/admin/documents/{id}/review", {
+          params: { path: { id } },
+          body: { approve, reason },
+        }),
+      ),
+    onSettled: () =>
+      client.invalidateQueries({ queryKey: ["admin-shop-documents", shopId] }),
+  });
+}
+
+export function useDecideShopName() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, approve }: { id: number; approve: boolean }) =>
+      unwrap(api.POST("/api/admin/shops/{id}/name", { params: { path: { id } }, body: { approve } })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-shops"] }),
+  });
+}

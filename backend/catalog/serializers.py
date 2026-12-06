@@ -43,10 +43,15 @@ class ListedShopSerializer(serializers.Serializer):
     name = serializers.CharField(source="shop.name")
     category = serializers.CharField(source="shop.category.slug")
     barangay = serializers.CharField(source="shop.barangay")
-    landmark = serializers.CharField(source="shop.landmark")
+    landmark = serializers.SerializerMethodField()
     description = serializers.CharField(source="shop.description")
     photo_url = serializers.CharField(source="shop.photo_link")
     is_open = serializers.BooleanField()
+
+    def get_landmark(self, value) -> str:
+        # M6: no store to visit: the address is for the rider only.
+        return value.shop.landmark if value.shop.has_storefront else ""
+
     can_order = serializers.BooleanField()
     opens = serializers.CharField(allow_null=True)
     closes = serializers.CharField(allow_null=True)
@@ -109,8 +114,18 @@ class ShopDetailSerializer(serializers.Serializer):
     category_kind = serializers.CharField(source="listed.shop.category.kind")
     area = serializers.IntegerField(source="listed.shop.area_id")
     barangay = serializers.CharField(source="listed.shop.barangay")
-    street = serializers.CharField(source="listed.shop.street")
-    landmark = serializers.CharField(source="listed.shop.landmark")
+    street = serializers.SerializerMethodField()
+    landmark = serializers.SerializerMethodField()
+
+    def get_street(self, value) -> str:
+        # M6: a shop with no store to visit shows its address only to riders.
+        shop = value["listed"].shop
+        return shop.street if shop.has_storefront else ""
+
+    def get_landmark(self, value) -> str:
+        shop = value["listed"].shop
+        return shop.landmark if shop.has_storefront else ""
+
     description = serializers.CharField(source="listed.shop.description")
     photo_url = serializers.CharField(source="listed.shop.photo_link")
     is_open = serializers.BooleanField(source="listed.is_open")

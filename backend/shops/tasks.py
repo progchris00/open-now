@@ -15,3 +15,11 @@ def first_order_check(order_id: int) -> bool:
     from .services import missed_first_order
 
     return missed_first_order(order_id)
+
+
+@shared_task
+def check_document_expiry() -> int:
+    """Daily (M6): remind before shop documents expire; pause after grace."""
+    from .documents import check_expiry
+
+    return check_expiry()
