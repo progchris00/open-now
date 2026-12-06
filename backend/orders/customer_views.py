@@ -102,11 +102,32 @@ class OrderListView(APIView):
     permission_classes = [CanOrder]
 
     @extend_schema(
-        operation_id="listMyOrders", responses={200: OrderSummarySerializer(many=True)}
+        operation_id="listMyOrders",
+        parameters=[
+            OpenApiParameter(
+                "group",
+                str,
+                enum=["active", "delivered", "cancelled", "to_review"],
+                required=False,
+            ),
+            OpenApiParameter("before", int, required=False),
+        ],
+        responses={200: OrderSummarySerializer(many=True)},
     )
     def get(self, request):
-        orders = customer_orders(request.user)[:50]
-        return Response(OrderSummarySerializer(orders, many=True).data)
+        """C9: one tab of the Orders page, 20 a page (older with ?before=)."""
+        from reviews.services import group
+
+        orders = customer_orders(request.user).order_by("-pk")
+        name = request.query_params.get("group", "")
+        if name:
+            orders = group(orders, name)
+        before = request.query_params.get("before", "")
+        if before.isdigit():
+            orders = orders.filter(pk__lt=int(before))
+        return Response(
+            OrderSummarySerializer(orders[: 20 if name else 50], many=True).data
+        )
 
     @extend_schema(
         operation_id="placeOrder",

@@ -143,9 +143,28 @@ class HistorySerializer(serializers.Serializer):
 class OrderSummarySerializer(serializers.ModelSerializer):
     shop = OrderShopSerializer()
 
+    reason = serializers.SerializerMethodField()
+    reviewed = serializers.SerializerMethodField()
+
     class Meta:
         model = Order
-        fields = ["id", "status", "shop", "total", "created_at"]
+        fields = [
+            "id",
+            "status",
+            "shop",
+            "total",
+            "created_at",
+            "reason",
+            "reviewed",
+        ]
+
+    def get_reason(self, order) -> str:
+        """C9: why a cancelled or rejected order ended."""
+        rows = [row for row in order.status_history.all() if row.reason]
+        return rows[-1].reason if rows else ""
+
+    def get_reviewed(self, order) -> bool:
+        return hasattr(order, "review")
 
 
 class OrderChangeSerializer(serializers.Serializer):
@@ -176,6 +195,16 @@ class OrderRiderSerializer(serializers.Serializer):
 RIDER_VISIBLE = (Order.Status.READY, Order.Status.WITH_RIDER)
 
 
+class MyOrderReviewSerializer(serializers.Serializer):
+    """C9: the customer's own review of the order."""
+
+    id = serializers.IntegerField()
+    shop_rating = serializers.IntegerField()
+    rider_rating = serializers.IntegerField(allow_null=True)
+    comment = serializers.CharField()
+    shop_reply = serializers.CharField()
+
+
 class OrderSerializer(serializers.ModelSerializer):
     """The customer's view of an order."""
 
@@ -186,6 +215,7 @@ class OrderSerializer(serializers.ModelSerializer):
     rider = serializers.SerializerMethodField()
     changes = OrderChangeSerializer(many=True)
     items = OrderItemSerializer(many=True)
+    review = serializers.SerializerMethodField()
     history = HistorySerializer(source="status_history", many=True)
 
     class Meta:
@@ -218,8 +248,14 @@ class OrderSerializer(serializers.ModelSerializer):
             "can_cancel",
             "rider",
             "changes",
+            "review",
             "history",
         ]
+
+    @extend_schema_field(MyOrderReviewSerializer(allow_null=True))
+    def get_review(self, order) -> dict | None:
+        review = getattr(order, "review", None)
+        return MyOrderReviewSerializer(review).data if review else None
 
     @extend_schema_field(OrderRiderSerializer(allow_null=True))
     def get_rider(self, order) -> dict | None:

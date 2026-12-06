@@ -814,6 +814,35 @@ paths:
               schema:
                 $ref: '#/components/schemas/Report'
           description: ''
+  /api/admin/reviews/{id}/hide:
+    post:
+      operationId: adminHideReview
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Hide'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Hide'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Hide'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: No response body
   /api/admin/riders:
     get:
       operationId: adminListRiders
@@ -3027,6 +3056,62 @@ paths:
           description: ''
         '400':
           description: No response body
+  /api/merchant/reviews:
+    get:
+      operationId: listMerchantReviews
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicReview'
+          description: ''
+  /api/merchant/reviews/{id}/reply:
+    post:
+      operationId: replyToReview
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reply'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Reply'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Reply'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicReview'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeError'
+          description: ''
   /api/merchant/shop:
     get:
       operationId: getMerchantShop
@@ -3310,6 +3395,21 @@ paths:
   /api/orders:
     get:
       operationId: listMyOrders
+      description: 'C9: one tab of the Orders page, 20 a page (older with ?before=).'
+      parameters:
+      - in: query
+        name: before
+        schema:
+          type: integer
+      - in: query
+        name: group
+        schema:
+          type: string
+          enum:
+          - active
+          - cancelled
+          - delivered
+          - to_review
       tags:
       - orders
       security:
@@ -3622,6 +3722,97 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OrderCodeError'
+          description: ''
+  /api/orders/{id}/review:
+    post:
+      operationId: reviewOrder
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyReview'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeError'
+          description: ''
+    patch:
+      operationId: editOrderReview
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedReviewInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedReviewInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedReviewInput'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyReview'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeError'
+          description: ''
+  /api/orders/counts:
+    get:
+      operationId: myOrderCounts
+      tags:
+      - orders
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCounts'
           description: ''
   /api/orders/quote:
     post:
@@ -4023,6 +4214,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/Rider'
           description: ''
+  /api/rider/rating:
+    get:
+      operationId: getMyRiderRating
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rating'
+          description: ''
   /api/rider/signup:
     post:
       operationId: riderSignUp
@@ -4160,6 +4366,28 @@ paths:
           description: ''
         '404':
           description: No such shop
+  /api/shops/{id}/reviews:
+    get:
+      operationId: listShopReviews
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - shops
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopReviews'
+          description: ''
 components:
   schemas:
     Acceptance:
@@ -5672,6 +5900,14 @@ components:
       - database
       - postgis
       - status
+    Hide:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
     History:
       type: object
       properties:
@@ -6114,6 +6350,63 @@ components:
       - photo_url
       - senior_pwd_min_percent
       - senior_pwd_percent
+    MyOrderReview:
+      type: object
+      description: 'C9: the customer''s own review of the order.'
+      properties:
+        id:
+          type: integer
+        shop_rating:
+          type: integer
+        rider_rating:
+          type:
+          - integer
+          - 'null'
+        comment:
+          type: string
+        shop_reply:
+          type: string
+      required:
+      - comment
+      - id
+      - rider_rating
+      - shop_rating
+      - shop_reply
+    MyReview:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        shop_rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        rider_rating:
+          type:
+          - integer
+          - 'null'
+          maximum: 5
+          minimum: 1
+        comment:
+          type: string
+          maxLength: 500
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        edited_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        shop_reply:
+          type: string
+          maxLength: 500
+      required:
+      - created_at
+      - id
+      - shop_rating
     NewAuthenticator:
       type: object
       properties:
@@ -6408,6 +6701,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/OrderChange'
+        review:
+          oneOf:
+          - $ref: '#/components/schemas/MyOrderReview'
+          - type: 'null'
+          readOnly: true
         history:
           type: array
           items:
@@ -6425,6 +6723,7 @@ components:
       - items
       - items_total
       - resend_after
+      - review
       - rider
       - service_fee
       - shop
@@ -6513,6 +6812,13 @@ components:
       required:
       - code
       - detail
+    OrderCounts:
+      type: object
+      properties:
+        to_review:
+          type: integer
+      required:
+      - to_review
     OrderForEnum:
       enum:
       - me
@@ -6647,9 +6953,18 @@ components:
           type: string
           format: date-time
           readOnly: true
+        reason:
+          type: string
+          description: 'C9: why a cancelled or rejected order ended.'
+          readOnly: true
+        reviewed:
+          type: boolean
+          readOnly: true
       required:
       - created_at
       - id
+      - reason
+      - reviewed
       - shop
       - total
     OrderTimeline:
@@ -6929,6 +7244,22 @@ components:
           format: double
           maximum: 180
           minimum: -180
+    PatchedReviewInput:
+      type: object
+      properties:
+        shop_rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        rider_rating:
+          type:
+          - integer
+          - 'null'
+          maximum: 5
+          minimum: 1
+        comment:
+          type: string
+          maxLength: 500
     PatchedSettingUpdate:
       type: object
       properties:
@@ -7257,6 +7588,34 @@ components:
           maxLength: 300
       required:
       - item
+    PublicReview:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        shop_rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        comment:
+          type: string
+          maxLength: 500
+        shop_reply:
+          type: string
+          maxLength: 500
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - name
+      - shop_rating
     Quote:
       type: object
       properties:
@@ -7354,6 +7713,18 @@ components:
       - product_id
       - quantity
       - unit_price
+    Rating:
+      type: object
+      properties:
+        average:
+          type:
+          - string
+          - 'null'
+        count:
+          type: integer
+      required:
+      - average
+      - count
     ReasonB09Enum:
       enum:
       - holiday
@@ -7553,6 +7924,14 @@ components:
           maxLength: 500
       required:
       - reason
+    Reply:
+      type: object
+      properties:
+        reply:
+          type: string
+          maxLength: 500
+      required:
+      - reply
     Report:
       type: object
       properties:
@@ -7618,6 +7997,24 @@ components:
           maxLength: 300
       required:
       - approve
+    ReviewInput:
+      type: object
+      properties:
+        shop_rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        rider_rating:
+          type:
+          - integer
+          - 'null'
+          maximum: 5
+          minimum: 1
+        comment:
+          type: string
+          maxLength: 500
+      required:
+      - shop_rating
     Rider:
       type: object
       description: The rider's own record. The photos themselves are never returned.
@@ -7839,6 +8236,25 @@ components:
       required:
       - code
       - detail
+    ShopReviews:
+      type: object
+      properties:
+        average:
+          type:
+          - string
+          - 'null'
+        count:
+          type:
+          - integer
+          - 'null'
+        reviews:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicReview'
+      required:
+      - average
+      - count
+      - reviews
     ShopSignUp:
       type: object
       properties:

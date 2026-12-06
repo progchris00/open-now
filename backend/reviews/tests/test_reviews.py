@@ -28,7 +28,11 @@ def make_order(shop, customer, status="delivered", **extra):
     order = base(shop, status=status, **extra)
     Order.objects.filter(pk=order.pk).update(customer=customer)
     if status != "new":
-        OrderStatusHistory.objects.create(order=order, status=status)
+        OrderStatusHistory.objects.create(
+            order=order,
+            status=status,
+            reason="Too busy" if status == "rejected" else "",
+        )
     order.refresh_from_db()
     return order
 
@@ -71,9 +75,11 @@ def test_pages_of_twenty(api, shop, customer) -> None:
     orders = [make_order(shop, customer) for _ in range(23)]
     first = api(customer).get("/api/orders", {"group": "delivered"}).json()
     assert len(first) == 20
-    rest = api(customer).get(
-        "/api/orders", {"group": "delivered", "before": first[-1]["id"]}
-    ).json()
+    rest = (
+        api(customer)
+        .get("/api/orders", {"group": "delivered", "before": first[-1]["id"]})
+        .json()
+    )
     assert len(rest) == 3 and rest[-1]["id"] == orders[0].pk
 
 
@@ -86,7 +92,12 @@ def test_review_a_delivered_order_once(api, shop, customer) -> None:
 
 
 def test_only_delivered_and_only_yours(api, shop, customer) -> None:
-    assert review(api, customer, make_order(shop, customer, status="cancelled")).status_code == 409
+    assert (
+        review(
+            api, customer, make_order(shop, customer, status="cancelled")
+        ).status_code
+        == 409
+    )
     stranger = make_user("customer")
     assert review(api, stranger, make_order(shop, customer)).status_code == 404
 
@@ -115,13 +126,19 @@ def test_edit_once_within_a_day(api, shop, customer) -> None:
     order = make_order(shop, customer)
     review(api, customer, order)
     url = f"/api/orders/{order.pk}/review"
-    assert api(customer).patch(url, {"shop_rating": 4}, format="json").status_code == 200
-    assert api(customer).patch(url, {"shop_rating": 3}, format="json").status_code == 409
+    assert (
+        api(customer).patch(url, {"shop_rating": 4}, format="json").status_code == 200
+    )
+    assert (
+        api(customer).patch(url, {"shop_rating": 3}, format="json").status_code == 409
+    )
     Review.objects.filter(order=order).update(edited_at=None)
     Review.objects.filter(order=order).update(
         created_at=timezone.now() - timedelta(hours=25)
     )
-    assert api(customer).patch(url, {"shop_rating": 3}, format="json").status_code == 409
+    assert (
+        api(customer).patch(url, {"shop_rating": 3}, format="json").status_code == 409
+    )
 
 
 def test_average_only_from_the_minimum(api, shop, set_settings) -> None:
@@ -151,8 +168,13 @@ def test_shop_replies_once_and_admin_hides(api, shop, customer, set_settings) ->
     order = make_order(shop, customer)
     rid = review(api, customer, order).json()["id"]
     url = f"/api/merchant/reviews/{rid}/reply"
-    assert api(shop.owner).post(url, {"reply": "Salamat!"}, format="json").status_code == 200
-    assert api(shop.owner).post(url, {"reply": "Again"}, format="json").status_code == 409
+    assert (
+        api(shop.owner).post(url, {"reply": "Salamat!"}, format="json").status_code
+        == 200
+    )
+    assert (
+        api(shop.owner).post(url, {"reply": "Again"}, format="json").status_code == 409
+    )
     other = make_shop(name="Other")
     assert api(other.owner).post(url, {"reply": "x"}, format="json").status_code == 404
 
@@ -172,4 +194,7 @@ def test_rider_sees_only_their_own_average(api, shop, customer) -> None:
     )
     order = make_order(shop, customer, rider=rider)
     review(api, customer, order, rider_rating=4)
-    assert api(rider_user).get("/api/rider/rating").json() == {"average": "4.0", "count": 1}
+    assert api(rider_user).get("/api/rider/rating").json() == {
+        "average": "4.0",
+        "count": 1,
+    }

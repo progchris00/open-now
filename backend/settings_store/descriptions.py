@@ -87,6 +87,10 @@ DESCRIPTIONS: dict[str, str] = {
         "Largest proof-of-pickup photo a rider can upload, in MB; it is kept "
         "privately and made smaller."
     ),
+    "review_window_days": ("Days after delivery a customer may review the order."),
+    "review_min_count": (
+        "Reviews a shop needs before its average rating is shown to customers."
+    ),
     "discount_id_keep_days": (
         "Days a Senior/PWD ID the customer deleted is kept after its last "
         "order, for disputes, before the photo is removed."

@@ -7,6 +7,7 @@
 import Link from "next/link";
 
 import { useMe, useSignOut } from "@/api/auth";
+import { useRiderRating } from "@/api/reviews";
 import { useGoOffline, useRiderMe } from "@/api/rider";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -35,6 +36,8 @@ export function RiderAccount() {
   const me = useMe();
   const offline = useGoOffline();
   const signOut = useSignOut();
+  // C9: only the rider (and admins) see the rider's rating.
+  const rating = useRiderRating();
 
   if (rider.isPending || me.isPending) return <LoadingState />;
   if (rider.isError || !rider.data) {
@@ -56,6 +59,9 @@ export function RiderAccount() {
           <Row label="Mobile">{me.data?.mobile ?? ""}</Row>
           <Row label="Area">{data.area_name}</Row>
           <Row label="Status">{STATUS[data.status ?? ""] ?? data.status}</Row>
+          <Row label="Your rating">
+            {rating.data?.average ? `★ ${rating.data.average} (${rating.data.count})` : "No ratings yet"}
+          </Row>
         </dl>
       </Card>
       <Card className="grid gap-1 text-sm">

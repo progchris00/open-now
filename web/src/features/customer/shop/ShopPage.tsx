@@ -22,6 +22,7 @@ import { cn } from "@/lib/cn";
 import { formatPeso } from "@/lib/money";
 
 import { type ItemChoice, ItemSheet } from "./ItemSheet";
+import { ShopRating, ShopReviews } from "./ShopReviews";
 import { ShopWeek } from "./ShopWeek";
 
 type Pending = { product: Product; choice: ItemChoice };
@@ -77,6 +78,7 @@ export function ShopPage({ shopId }: { shopId: number }) {
           <Photo src={data.photo_url} alt={data.name} label="Shop photo" className="h-32" sizes="(min-width: 768px) 14rem, 100vw" />
           <div className="grid gap-1">
             <h1 className="text-2xl font-bold">{data.name}</h1>
+            <ShopRating shopId={data.id} />
             <p className="text-muted">
               {[
                 data.opens && data.closes ? `Today ${data.opens}–${data.closes}` : null,
@@ -94,6 +96,7 @@ export function ShopPage({ shopId }: { shopId: number }) {
           </div>
         </header>
         {data.week && <ShopWeek week={data.week} closures={data.closures ?? []} />}
+        <ShopReviews shopId={data.id} />
 
         {data.products.length === 0 && <EmptyState title="No products yet." />}
         {bySection(data.products).map(([section, products]) => (

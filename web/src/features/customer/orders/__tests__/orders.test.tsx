@@ -138,9 +138,12 @@ describe("OrderList", () => {
   });
 
   it("shows an empty state and asks signed-out people to sign in", async () => {
-    server.use(http.get(`${API}/api/orders`, () => HttpResponse.json([])));
+    server.use(
+      http.get(`${API}/api/orders`, () => HttpResponse.json([])),
+      http.get(`${API}/api/orders/counts`, () => HttpResponse.json({ to_review: 0 })),
+    );
     const { unmount } = renderWithQuery(<OrderList />);
-    expect(await screen.findByText("No orders yet.")).toBeTruthy();
+    expect(await screen.findByText("No orders on the way.")).toBeTruthy();
     unmount();
 
     server.use(http.get(`${API}/api/orders`, () => HttpResponse.json({}, { status: 403 })));
@@ -176,5 +179,46 @@ describe("Cancel (S3-05.2)", () => {
 
     await screen.findByRole("list", { name: "Order progress" });
     expect(screen.queryByRole("button", { name: "Cancel order" })).toBeNull();
+  });
+});
+
+
+describe("Order tabs and reviews (C9)", () => {
+  it("asks the server for the tab and shows the to-review count", async () => {
+    const { default: userEvent } = await import("@testing-library/user-event");
+    const groups: string[] = [];
+    server.use(
+      http.get(`${API}/api/orders`, ({ request }) => {
+        groups.push(new URL(request.url).searchParams.get("group") ?? "");
+        return HttpResponse.json([
+          { id: 9, status: "rejected", shop: { id: 1, name: "Lola's" }, total: "100.00", created_at: "2026-12-01T00:00:00Z", reason: "Too busy", reviewed: false },
+        ]);
+      }),
+      http.get(`${API}/api/orders/counts`, () => HttpResponse.json({ to_review: 2 })),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<OrderList />);
+    expect(await screen.findByLabelText("2 to review")).toBeTruthy();
+    await user.click(screen.getByRole("tab", { name: "Cancelled" }));
+    expect(await screen.findByText("Why: Too busy")).toBeTruthy();
+    expect(groups).toEqual(["active", "cancelled"]);
+  });
+
+  it("sends a review of a delivered order", async () => {
+    const { default: userEvent } = await import("@testing-library/user-event");
+    const { ReviewCard } = await import("../ReviewCard");
+    let sent: unknown = null;
+    server.use(
+      http.post(`${API}/api/orders/42/review`, async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json({ id: 1 }, { status: 201 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<ReviewCard order={order({ status: "delivered", review: null, rider: null }) as never} />);
+    await user.click(screen.getByRole("button", { name: "4 of 5" }));
+    await user.type(screen.getByLabelText("Comment (optional)"), "Sarap");
+    await user.click(screen.getByRole("button", { name: "Send review" }));
+    await vi.waitFor(() => expect(sent).toEqual({ shop_rating: 4, rider_rating: null, comment: "Sarap" }));
   });
 });
