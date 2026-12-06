@@ -1,6 +1,10 @@
 "use client";
 
-/** N1: browsers block sound until the page is tapped once; ask for that tap. */
+/**
+ * N1: browsers block sound until the page is tapped once; ask for that tap.
+ * It floats over the page, so hiding it after the first tap never moves the
+ * buttons under the person's finger.
+ */
 import { useEffect, useState } from "react";
 
 import { onSoundUnlocked, orderSoundOn, soundUnlocked, unlockSound } from "@/lib/order-alert";
@@ -21,7 +25,7 @@ export function SoundUnlock() {
     <button
       type="button"
       onClick={unlockSound}
-      className="rounded-control bg-warning-soft p-3 text-left font-bold text-warning"
+      className="fixed bottom-24 left-1/2 z-40 -translate-x-1/2 rounded-control bg-warning-soft px-4 py-3 font-bold text-warning shadow-lg xl:bottom-6"
     >
       Tap to turn on order sound
     </button>
