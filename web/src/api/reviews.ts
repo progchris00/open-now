@@ -10,7 +10,7 @@ import { api, unwrap } from "./client";
 import type { components } from "./schema";
 
 export type OrderGroup = "active" | "delivered" | "cancelled" | "to_review";
-export type ReviewInput = components["schemas"]["ReviewInput"];
+export type ReviewInput = components["schemas"]["ReviewCreate"];
 export type PublicReview = components["schemas"]["PublicReview"];
 
 const PAGE = 20;

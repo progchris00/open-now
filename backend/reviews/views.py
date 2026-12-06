@@ -35,6 +35,17 @@ class ReviewInputSerializer(serializers.Serializer):
     comment = serializers.CharField(max_length=500, required=False, allow_blank=True)
 
 
+class ItemRatingInputSerializer(serializers.Serializer):
+    order_item_id = serializers.IntegerField()
+    rating = serializers.IntegerField(min_value=1, max_value=5)
+    comment = serializers.CharField(max_length=300, required=False, allow_blank=True)
+
+
+class ReviewCreateSerializer(ReviewInputSerializer):
+    # V1: ratings for the items of this order.
+    items = ItemRatingInputSerializer(many=True, required=False)
+
+
 class MyReviewSerializer(serializers.ModelSerializer):
     class Meta:
         model = Review
@@ -81,20 +92,32 @@ class OrderReviewView(APIView):
 
     @extend_schema(
         operation_id="reviewOrder",
-        request=ReviewInputSerializer,
+        request=ReviewCreateSerializer,
         responses={201: MyReviewSerializer, 409: CodeErrorSerializer},
     )
     def post(self, request, id: int):
+        from django.db import transaction
+
         order = self._order(request, id)
-        body = ReviewInputSerializer(data=request.data)
+        body = ReviewCreateSerializer(data=request.data)
         body.is_valid(raise_exception=True)
-        try:
-            review = services.add_review(
-                order,
-                shop_rating=body.validated_data["shop_rating"],
-                rider_rating=body.validated_data.get("rider_rating"),
-                comment=body.validated_data.get("comment", ""),
+        items = body.validated_data.get("items", [])
+        on_order = set(order.items.values_list("pk", flat=True))
+        ids = [entry["order_item_id"] for entry in items]
+        if len(set(ids)) != len(ids) or not set(ids) <= on_order:
+            return Response(
+                {"items": ["Rate only the items of this order, once each."]},
+                status=status.HTTP_400_BAD_REQUEST,
             )
+        try:
+            with transaction.atomic():
+                review = services.add_review(
+                    order,
+                    shop_rating=body.validated_data["shop_rating"],
+                    rider_rating=body.validated_data.get("rider_rating"),
+                    comment=body.validated_data.get("comment", ""),
+                )
+                services.add_item_reviews(review, items)
         except services.ReviewError as error:
             return refused(error)
         return Response(MyReviewSerializer(review).data, status=status.HTTP_201_CREATED)
@@ -217,3 +240,54 @@ class OrderCountsView(APIView):
                 ).count()
             }
         )
+
+
+class ItemReviewOutSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    rating = serializers.IntegerField()
+    comment = serializers.CharField()
+    created_at = serializers.DateTimeField()
+
+
+class ProductReviewsSerializer(serializers.Serializer):
+    average = serializers.CharField(allow_null=True)
+    count = serializers.IntegerField(allow_null=True)
+    reviews = ItemReviewOutSerializer(many=True)
+
+
+class ProductReviewsView(APIView):
+    """V1: shown on the item when a customer opens it (UI in a later round)."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        operation_id="listProductReviews", responses={200: ProductReviewsSerializer}
+    )
+    def get(self, request, id: int):
+        from catalog.models import Product
+
+        product = get_object_or_404(Product, pk=id, archived=False)
+        return Response(
+            ProductReviewsSerializer(services.product_summary(product)).data
+        )
+
+
+class ProductRatingSerializer(serializers.Serializer):
+    product_id = serializers.IntegerField()
+    name = serializers.CharField()
+    average = serializers.CharField()
+    count = serializers.IntegerField()
+
+
+class MerchantProductRatingsView(APIView):
+    permission_classes = [IsMerchant]
+
+    @extend_schema(
+        operation_id="merchantProductRatings",
+        responses={200: ProductRatingSerializer(many=True)},
+    )
+    def get(self, request):
+        from catalog.services import merchant_shop
+
+        return Response(services.product_ratings(merchant_shop(request.user)))

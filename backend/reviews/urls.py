@@ -22,4 +22,14 @@ urlpatterns = [
         "admin/reviews/<int:id>/hide", views.AdminHideView.as_view(), name="review-hide"
     ),
     path("rider/rating", views.RiderRatingView.as_view(), name="rider-rating"),
+    path(
+        "products/<int:id>/reviews",
+        views.ProductReviewsView.as_view(),
+        name="product-reviews",
+    ),
+    path(
+        "merchant/products/ratings",
+        views.MerchantProductRatingsView.as_view(),
+        name="merchant-product-ratings",
+    ),
 ]
