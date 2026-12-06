@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "support.apps.SupportConfig",
     "notifications.apps.NotificationsConfig",
     "reviews.apps.ReviewsConfig",
+    "chat.apps.ChatConfig",
 ]
 
 MIDDLEWARE = [
@@ -185,6 +186,14 @@ CELERY_BEAT_SCHEDULE = {
     "online-payment-checks": {
         "task": "orders.tasks.online_payment_checks",
         "schedule": crontab(minute="*/2"),
+    },
+    "chat-unread-sms": {
+        "task": "chat.tasks.text_unread_chats",
+        "schedule": crontab(minute="*"),
+    },
+    "chat-cleanup": {
+        "task": "chat.tasks.delete_old_chats",
+        "schedule": crontab(minute=55, hour=3),
     },
     "discount-id-cleanup": {
         "task": "accounts.tasks.delete_old_discount_ids",

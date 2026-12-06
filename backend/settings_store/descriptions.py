@@ -6,6 +6,18 @@ times are as named. Keep one entry per seeded setting
 """
 
 DESCRIPTIONS: dict[str, str] = {
+    "chat_sms_enabled": (
+        "Text people about chat messages they haven't read (SMS costs money)."
+    ),
+    "chat_sms_after_minutes": (
+        "Minutes a chat message stays unread before a text is sent."
+    ),
+    "chat_sms_cooldown_minutes": (
+        "At most one chat text per conversation in this many minutes."
+    ),
+    "chat_keep_days": (
+        "Days chat messages are kept; messages of an open complaint are kept longer."
+    ),
     "online_payment_enabled": (
         "Lets customers pay online to the shop's own approved QR. Off: cash "
         "on delivery only. Openow never holds the money."

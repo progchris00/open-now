@@ -6,7 +6,7 @@
  * bottom. Desktop: products on the left, the cart summary always visible
  * on the right (C2a web).
  */
-import { InquiryForm } from "@/features/support/InquiryForm";
+import { MessageShop } from "@/features/chat/MessageShop";
 import { useState } from "react";
 
 import { type Product, useShop } from "@/api/catalog";
@@ -134,9 +134,8 @@ export function ShopPage({ shopId }: { shopId: number }) {
             </div>
           </section>
         ))}
-        {data.category_kind === "service" && (
-          <InquiryForm shopId={data.id} shopName={data.name} />
-        )}
+        {/* L1: chat replaces the inquiry form (signed-in customers only). */}
+        <MessageShop shopId={data.id} shopName={data.name} />
       </div>
 
       <aside

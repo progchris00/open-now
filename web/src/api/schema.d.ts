@@ -181,6 +181,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/chat/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Only reported conversations or ones linked to a complaint; audited. */
+        get: operations["adminReadChat"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/complaints": {
         parameters: {
             query?: never;
@@ -942,6 +959,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/chat/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listMyChats"];
+        put?: never;
+        post: operations["openChat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/chat/conversations/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getChatMessages"];
+        put?: never;
+        post: operations["sendChatMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/chat/conversations/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["markChatRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/chat/conversations/{id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reportChat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/complaints": {
         parameters: {
             query?: never;
@@ -1176,6 +1257,38 @@ export interface paths {
         get: operations["getMerchantBills"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["merchantChatInbox"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/chat/{id}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["blockChatCustomer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2736,6 +2849,9 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        Body: {
+            body: string;
+        };
         /**
          * @description * `under_200` - Under ₱200
          *     * `200_500` - ₱200–500
@@ -2809,6 +2925,10 @@ export interface components {
          * @enum {string}
          */
         CategoryKindEnum: "delivery" | "service";
+        ChatError: {
+            code: string;
+            detail: string;
+        };
         /** @description Today's answer (null until answered) and today's usual hours. */
         CheckIn: {
             /** Format: date */
@@ -2908,6 +3028,23 @@ export interface components {
          * @enum {string}
          */
         ComplaintTypeEnum: "wrong_item" | "missing_item" | "late" | "rider" | "not_my_order" | "other";
+        Conversation: {
+            readonly id: number;
+            readonly shop_id: number;
+            shop_name: string;
+            readonly customer_name: string;
+            readonly order_id: number | null;
+            status?: components["schemas"]["ConversationStatusEnum"];
+            /** Format: date-time */
+            last_message_at?: string | null;
+            readonly unread: number;
+        };
+        /**
+         * @description * `open` - Open
+         *     * `closed` - Closed
+         * @enum {string}
+         */
+        ConversationStatusEnum: "open" | "closed";
         Correction: {
             /** Format: decimal */
             amount: string;
@@ -3295,6 +3432,16 @@ export interface components {
             readonly latitude: number;
             /** Format: double */
             readonly longitude: number;
+        };
+        Message: {
+            readonly id: number;
+            side: components["schemas"]["SideEnum"];
+            body: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            read_at?: string | null;
+            readonly sender_name: string;
         };
         /** @description C9: the customer's own review of the order. */
         MyOrderReview: {
@@ -3890,6 +4037,9 @@ export interface components {
             average: string | null;
             count: number;
         };
+        Reason: {
+            reason: string;
+        };
         /**
          * @description * `holiday` - Holiday
          *     * `personal` - Personal
@@ -4126,6 +4276,13 @@ export interface components {
             message: string;
             is_open: boolean;
         };
+        /**
+         * @description * `customer` - Customer
+         *     * `shop` - Shop
+         *     * `system` - System
+         * @enum {string}
+         */
+        SideEnum: "customer" | "shop" | "system";
         SignInError: {
             code: string;
             detail: string;
@@ -4142,6 +4299,10 @@ export interface components {
         StaffError: {
             code: string;
             detail: string;
+        };
+        Start: {
+            shop_id: number;
+            order_id?: number | null;
         };
         /**
          * @description * `approved` - approved
@@ -4216,6 +4377,12 @@ export interface components {
             delivered_orders: number;
             /** Format: decimal */
             fees: string;
+        };
+        Thread: {
+            conversation: components["schemas"]["Conversation"];
+            messages: components["schemas"]["Message"][];
+            can_write: boolean;
+            blocked: boolean;
         };
         Tiles: {
             orders_today: number;
@@ -4651,6 +4818,27 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    adminReadChat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Thread"];
+                };
             };
         };
     };
@@ -6091,6 +6279,170 @@ export interface operations {
             };
         };
     };
+    listMyChats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conversation"][];
+                };
+            };
+        };
+    };
+    openChat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Start"];
+                "application/x-www-form-urlencoded": components["schemas"]["Start"];
+                "multipart/form-data": components["schemas"]["Start"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conversation"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conversation"];
+                };
+            };
+        };
+    };
+    getChatMessages: {
+        parameters: {
+            query?: {
+                after?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Thread"];
+                };
+            };
+        };
+    };
+    sendChatMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Body"];
+                "application/x-www-form-urlencoded": components["schemas"]["Body"];
+                "multipart/form-data": components["schemas"]["Body"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatError"];
+                };
+            };
+        };
+    };
+    markChatRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reportChat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reason"];
+                "application/x-www-form-urlencoded": components["schemas"]["Reason"];
+                "multipart/form-data": components["schemas"]["Reason"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     reportProblem: {
         parameters: {
             query?: never;
@@ -6569,6 +6921,51 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MerchantBills"];
                 };
+            };
+        };
+    };
+    merchantChatInbox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conversation"][];
+                };
+            };
+        };
+    };
+    blockChatCustomer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reason"];
+                "application/x-www-form-urlencoded": components["schemas"]["Reason"];
+                "multipart/form-data": components["schemas"]["Reason"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

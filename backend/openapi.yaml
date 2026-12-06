@@ -359,6 +359,28 @@ paths:
           description: Invalid correction
         '403':
           description: User is not an administrator
+  /api/admin/chat/{id}/messages:
+    get:
+      operationId: adminReadChat
+      description: Only reported conversations or ones linked to a complaint; audited.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Thread'
+          description: ''
   /api/admin/complaints:
     get:
       operationId: adminComplaints
@@ -1757,6 +1779,170 @@ paths:
                 items:
                   $ref: '#/components/schemas/Category'
           description: ''
+  /api/chat/conversations:
+    get:
+      operationId: listMyChats
+      tags:
+      - chat
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Conversation'
+          description: ''
+    post:
+      operationId: openChat
+      tags:
+      - chat
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Start'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Start'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Start'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+          description: ''
+  /api/chat/conversations/{id}/messages:
+    get:
+      operationId: getChatMessages
+      parameters:
+      - in: query
+        name: after
+        schema:
+          type: integer
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - chat
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Thread'
+          description: ''
+    post:
+      operationId: sendChatMessage
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - chat
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Body'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Body'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatError'
+          description: ''
+  /api/chat/conversations/{id}/read:
+    post:
+      operationId: markChatRead
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - chat
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/chat/conversations/{id}/report:
+    post:
+      operationId: reportChat
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - chat
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Reason'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Reason'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: No response body
   /api/complaints:
     post:
       operationId: reportProblem
@@ -2202,6 +2388,52 @@ paths:
               schema:
                 $ref: '#/components/schemas/MerchantBills'
           description: ''
+  /api/merchant/chat:
+    get:
+      operationId: merchantChatInbox
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Conversation'
+          description: ''
+  /api/merchant/chat/{id}/block:
+    post:
+      operationId: blockChatCustomer
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Reason'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Reason'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: No response body
   /api/merchant/checkin:
     get:
       operationId: getCheckIn
@@ -5398,6 +5630,14 @@ components:
       - id
       - mobile
       - reason
+    Body:
+      type: object
+      properties:
+        body:
+          type: string
+          maxLength: 1000
+      required:
+      - body
     BudgetEnum:
       enum:
       - under_200
@@ -5583,6 +5823,16 @@ components:
       description: |-
         * `delivery` - Delivery
         * `service` - Service (inquiries only)
+    ChatError:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+      required:
+      - code
+      - detail
     CheckIn:
       type: object
       description: Today's answer (null until answered) and today's usual hours.
@@ -5824,6 +6074,50 @@ components:
         * `rider` - Problem with the rider
         * `not_my_order` - I didn't place this order
         * `other` - Other
+    Conversation:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        shop_id:
+          type: integer
+          readOnly: true
+        shop_name:
+          type: string
+        customer_name:
+          type: string
+          readOnly: true
+        order_id:
+          type:
+          - integer
+          - 'null'
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/ConversationStatusEnum'
+        last_message_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        unread:
+          type: integer
+          readOnly: true
+      required:
+      - customer_name
+      - id
+      - order_id
+      - shop_id
+      - shop_name
+      - unread
+    ConversationStatusEnum:
+      enum:
+      - open
+      - closed
+      type: string
+      description: |-
+        * `open` - Open
+        * `closed` - Closed
     Correction:
       type: object
       properties:
@@ -6750,6 +7044,35 @@ components:
       - photo_url
       - senior_pwd_min_percent
       - senior_pwd_percent
+    Message:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        side:
+          $ref: '#/components/schemas/SideEnum'
+        body:
+          type: string
+          maxLength: 1000
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        read_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        sender_name:
+          type: string
+          readOnly: true
+      required:
+      - body
+      - created_at
+      - id
+      - sender_name
+      - side
     MyOrderReview:
       type: object
       description: 'C9: the customer''s own review of the order.'
@@ -8312,6 +8635,14 @@ components:
       required:
       - average
       - count
+    Reason:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - reason
     ReasonB09Enum:
       enum:
       - holiday
@@ -8947,6 +9278,16 @@ components:
       - name
       - reason
       - status
+    SideEnum:
+      enum:
+      - customer
+      - shop
+      - system
+      type: string
+      description: |-
+        * `customer` - Customer
+        * `shop` - Shop
+        * `system` - System
     SignInError:
       type: object
       properties:
@@ -8990,6 +9331,17 @@ components:
       required:
       - code
       - detail
+    Start:
+      type: object
+      properties:
+        shop_id:
+          type: integer
+        order_id:
+          type:
+          - integer
+          - 'null'
+      required:
+      - shop_id
     Status9e6Enum:
       enum:
       - approved
@@ -9165,6 +9517,24 @@ components:
       - fees
       - month
       - subscription
+    Thread:
+      type: object
+      properties:
+        conversation:
+          $ref: '#/components/schemas/Conversation'
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+        can_write:
+          type: boolean
+        blocked:
+          type: boolean
+      required:
+      - blocked
+      - can_write
+      - conversation
+      - messages
     Tiles:
       type: object
       properties:

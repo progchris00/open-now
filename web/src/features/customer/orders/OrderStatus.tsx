@@ -25,6 +25,8 @@ import { formatPeso } from "@/lib/money";
 import { ChangeBanner } from "./ChangeBanner";
 import { OrderCode } from "./OrderCode";
 import { DeliveredRecord, PayAtDoor } from "./PayAtDoor";
+import { MessageShop } from "@/features/chat/MessageShop";
+
 import { PayOnline } from "./PayOnline";
 import { ReviewCard } from "./ReviewCard";
 import { isStopped, STEPS, statusLabel } from "./status";
@@ -148,6 +150,7 @@ export function OrderStatus({ orderId }: { orderId: number }) {
             <p className="text-muted">Finding a rider for your order…</p>
           )}
           {!stopped && <PayOnline order={data} />}
+          <MessageShop shopId={data.shop.id} shopName={data.shop.name} orderId={data.id} />
           {status === "accepted" && (
             <ChangeBanner orderId={data.id} shopName={data.shop.name} changes={data.changes ?? []} />
           )}
