@@ -22,11 +22,15 @@ import { formatPeso } from "@/lib/money";
 import { alertNewOrder } from "@/lib/order-alert";
 import { UNDO_REASONS } from "@/lib/undo-reasons";
 
+import { orderDiscountIdUrl } from "@/api/account";
+import { DocumentViewer } from "@/components/ui/document-viewer";
+
 import { ItemRanOut, PendingChanges, pendingChanges } from "./ItemChange";
 import { SoundUnlock } from "./SoundUnlock";
 
 const REJECT_REASONS = [
   "Too busy right now",
+  "Senior/PWD ID not valid",
   "An item ran out",
   "Closing soon",
   "Cannot deliver to this address",
@@ -190,6 +194,17 @@ function OrderCard({ order }: { order: ShopOrder }) {
         {formatPeso(order.items_total ?? "0")} items · {order.customer_name || "Customer"},{" "}
         {order.barangay}
       </p>
+      {order.discount_id && (
+        <div className="grid gap-1 rounded-control border border-line p-2 text-sm">
+          <span>
+            Senior/PWD discount: {order.discount_id.kind === "pwd" ? "PWD" : "Senior"} ID of{" "}
+            {order.discount_id.name_on_id}. Check it before accepting.
+          </span>
+          <DocumentViewer
+            documents={[{ src: orderDiscountIdUrl(order.id), label: "Senior/PWD ID" }]}
+          />
+        </div>
+      )}
       {status === "accepted" && <PendingChanges order={order} />}
       {order.unusual && status === "new" && (
         <p className="rounded-control bg-warning-soft p-2 text-sm text-warning">

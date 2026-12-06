@@ -98,6 +98,14 @@ class Order(models.Model):
     # Unusual orders wait for the customer to confirm (S3-02).
     unusual = models.BooleanField(default=False)
     confirmed_at = models.DateTimeField(null=True, blank=True)
+    # C8: the Senior/PWD ID this order's discount was claimed with.
+    discount_id_used = models.ForeignKey(
+        "accounts.DiscountId",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="orders",
+    )
     # C3: the SMS code that confirms the order (only its HMAC is kept).
     confirm_code_hash = models.CharField(max_length=64, blank=True, default="")
     confirm_code_sent_at = models.DateTimeField(null=True, blank=True)

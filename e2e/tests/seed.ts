@@ -17,6 +17,7 @@ import type { BrowserContext } from "@playwright/test";
 
 export type Seed = {
   shop_id: number;
+  customer_pin: { lat: number; lng: number };
   sessions: { customer: string; merchant: string; rider: string; admin: string };
 };
 

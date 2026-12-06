@@ -181,6 +181,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "notifications.tasks.delete_old_notifications",
         "schedule": crontab(minute=45, hour=3),
     },
+    "discount-id-cleanup": {
+        "task": "accounts.tasks.delete_old_discount_ids",
+        "schedule": crontab(minute=50, hour=3),
+    },
     "shop-document-expiry": {
         "task": "shops.tasks.check_document_expiry",
         "schedule": crontab(minute=30, hour=8),

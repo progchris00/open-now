@@ -32,6 +32,10 @@ def place(api, buyer, menu, key, token=None):
             "barangay": "Poblacion",
             "street": "12 Rizal St.",
             "landmark": "Blue gate",
+            "pin": {
+                "lat": menu["adobo"].shop.location.y,
+                "lng": menu["adobo"].shop.location.x,
+            },
         },
         format="json",
         **headers,

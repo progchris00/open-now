@@ -3,8 +3,8 @@
 /**
  * C1 Pin picker on the delivery details step: tap to place the pin, drag
  * to adjust, or Use my location. Says how far the pin is from the shop and
- * warns when it is farther than the shop usually delivers. The pin is
- * optional: without it the address and landmark guide the rider.
+ * warns when it is farther than the shop usually delivers. C8: the pin is
+ * required to place the order.
  */
 import { useState } from "react";
 

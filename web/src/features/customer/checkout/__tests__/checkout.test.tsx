@@ -38,6 +38,20 @@ function quote(overrides = {}) {
   };
 }
 
+const MAP_CONFIG = { styleUrl: "https://basemaps.example.test/style.json", rasterUrl: "" };
+
+/** C8: the pin is required, so this map drops one at once. */
+function renderCheckout() {
+  const driver = {
+    mount: (options: MapMountOptions) => {
+      queueMicrotask(() => options.onPick({ latitude: 11.71, longitude: 122.37 }));
+      return { setPin: vi.fn(), destroy: vi.fn() };
+    },
+  };
+  return renderWithQuery(<CheckoutScreen mapDriver={driver} mapConfig={MAP_CONFIG} />);
+}
+
+let ids: unknown[] = [];
 let quoted: unknown[] = [];
 let placed: { body: Record<string, unknown>; key: string | null }[] = [];
 
@@ -45,6 +59,7 @@ beforeEach(() => {
   push.mockReset();
   quoted = [];
   placed = [];
+  ids = [];
   useCartStore.getState().clear();
   useCartStore.getState().add(
     { id: 7, name: "Lola's Kitchen" },
@@ -79,6 +94,8 @@ beforeEach(() => {
       );
     }),
     http.get(`${API}/api/auth/me`, () => HttpResponse.json(ME)),
+    http.get(`${API}/api/me/addresses`, () => HttpResponse.json([])),
+    http.get(`${API}/api/me/discount-ids`, () => HttpResponse.json(ids)),
     http.post(`${API}/api/orders`, async ({ request }) => {
       placed.push({
         body: (await request.json()) as Record<string, unknown>,
@@ -151,7 +168,7 @@ async function fillDetails(user: ReturnType<typeof userEvent.setup>) {
 describe("CheckoutScreen (C3a, C4a)", () => {
   it("places the order with the details, the bill and one Idempotency-Key", async () => {
     const user = userEvent.setup();
-    renderWithQuery(<CheckoutScreen />);
+    renderCheckout();
 
     await fillDetails(user);
     await user.click(screen.getByRole("radio", { name: "₱1,000" }));
@@ -174,7 +191,7 @@ describe("CheckoutScreen (C3a, C4a)", () => {
 
   it("requires the landmark", async () => {
     const user = userEvent.setup();
-    renderWithQuery(<CheckoutScreen />);
+    renderCheckout();
 
     await user.type(await screen.findByLabelText("Full name"), "Juan");
     await user.click(screen.getByRole("button", { name: /Place order/ }));
@@ -185,12 +202,12 @@ describe("CheckoutScreen (C3a, C4a)", () => {
 
   it("Senior/PWD tick re-prices with the discount and reminds about the ID", async () => {
     const user = userEvent.setup();
-    renderWithQuery(<CheckoutScreen />);
+    renderCheckout();
 
     await user.click(await screen.findByRole("checkbox", { name: /Senior or PWD/ }));
 
     expect(await screen.findByText("−₱50.00")).toBeTruthy();
-    expect(screen.getByText(/Show your ID to the rider/)).toBeTruthy();
+    expect(screen.getByText("Upload your ID")).toBeTruthy();
   });
 
   it("shows the limit message when there are too many open orders", async () => {
@@ -203,7 +220,7 @@ describe("CheckoutScreen (C3a, C4a)", () => {
       ),
     );
     const user = userEvent.setup();
-    renderWithQuery(<CheckoutScreen />);
+    renderCheckout();
 
     await fillDetails(user);
     await user.click(screen.getByRole("button", { name: /Place order/ }));
@@ -215,7 +232,7 @@ describe("CheckoutScreen (C3a, C4a)", () => {
 
   it("asks a signed-out customer to sign in first", async () => {
     server.use(http.get(`${API}/api/auth/me`, () => HttpResponse.json({}, { status: 403 })));
-    renderWithQuery(<CheckoutScreen />);
+    renderCheckout();
 
     const link = await screen.findByRole("link", { name: "Sign in to order" });
     expect(link.getAttribute("href")).toBe("/sign-in?next=/checkout");
@@ -258,7 +275,7 @@ describe("Pin on the map (C1)", () => {
 describe("Confirm your order (C2)", () => {
   it("shows everything to confirm before placing", async () => {
     const user = userEvent.setup();
-    renderWithQuery(<CheckoutScreen />);
+    renderCheckout();
 
     await fillDetails(user);
     await user.type(screen.getByLabelText("Note for the rider (optional)"), "Call on arrival");
@@ -277,7 +294,6 @@ describe("Confirm your order (C2)", () => {
       "₱589.00",
       "₱1,000.00",
       "₱411.00",
-      "No pin: the rider uses the address and landmark.",
     ]) {
       expect(within(dialog).getAllByText(text).length).toBeGreaterThan(0);
     }
@@ -286,7 +302,7 @@ describe("Confirm your order (C2)", () => {
 
   it("Edit goes back to the form without placing", async () => {
     const user = userEvent.setup();
-    renderWithQuery(<CheckoutScreen />);
+    renderCheckout();
 
     await fillDetails(user);
     await user.click(screen.getByRole("button", { name: /Place order/ }));
@@ -299,7 +315,7 @@ describe("Confirm your order (C2)", () => {
 
   it("confirm places the order once, with one Idempotency-Key", async () => {
     const user = userEvent.setup();
-    renderWithQuery(<CheckoutScreen />);
+    renderCheckout();
 
     await fillDetails(user);
     await user.click(screen.getByRole("button", { name: /Place order/ }));
@@ -311,15 +327,38 @@ describe("Confirm your order (C2)", () => {
   });
 
   it("says when the Senior/PWD discount is claimed", async () => {
+    ids = [{ id: 3, kind: "senior", name_on_id: "Lola Cruz", status: "pending", reason: "" }];
     const user = userEvent.setup();
-    renderWithQuery(<CheckoutScreen />);
+    renderCheckout();
 
     await fillDetails(user);
     await user.click(screen.getByRole("checkbox", { name: /Senior or PWD/ }));
     await screen.findByText("−₱50.00");
+    await user.click(await screen.findByRole("radio", { name: "Senior ID of Lola Cruz" }));
     await user.click(screen.getByRole("button", { name: /Place order/ }));
 
     const dialog = await screen.findByRole("dialog", { name: "Confirm your order" });
     expect(within(dialog).getByText(/Senior\/PWD discount claimed: show your ID/)).toBeTruthy();
+  });
+});
+
+
+describe("Required parts (C8)", () => {
+  it("asks for the ID when the discount is ticked", async () => {
+    const user = userEvent.setup();
+    renderCheckout();
+    await fillDetails(user);
+    await user.click(screen.getByRole("checkbox", { name: /Senior or PWD/ }));
+    await user.click(screen.getByRole("button", { name: /Place order/ }));
+    expect(await screen.findByText(/Choose or upload your Senior or PWD ID/)).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("asks for the pin", async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<CheckoutScreen />);
+    await fillDetails(user);
+    await user.click(screen.getByRole("button", { name: /Place order/ }));
+    expect(await screen.findByText(/Put the pin on your house/)).toBeTruthy();
   });
 });

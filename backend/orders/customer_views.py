@@ -15,6 +15,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts.discount_ids import DiscountIdError, usable_id
 from accounts.permissions import CanOrder, account_of
 from core.turnstile import TURNSTILE_PARAMETER, requires_turnstile
 from settings_store.cache import get_setting
@@ -139,6 +140,14 @@ class OrderListView(APIView):
         body = PlaceOrderSerializer(data=request.data)
         body.is_valid(raise_exception=True)
         lines = cart_lines(body.validated_data)
+        discount_id = None
+        if body.validated_data["senior_pwd"] and not already_placed(request):
+            try:
+                discount_id = usable_id(
+                    request.user, body.validated_data.get("discount_id")
+                )
+            except DiscountIdError as error:
+                return refused(PlacementError(str(error), field="discount_id"))
         try:
             shop = quote(lines).shop
             pin = pin_of(body.validated_data)
@@ -179,6 +188,8 @@ class OrderListView(APIView):
                 {"field": "idempotency_key", "detail": str(error)},
                 status=status.HTTP_409_CONFLICT,
             )
+        if created and discount_id is not None:
+            Order.objects.filter(pk=order.pk).update(discount_id_used=discount_id)
         order = customer_orders(request.user).get(pk=order.pk)
         return Response(
             OrderSerializer(order).data,

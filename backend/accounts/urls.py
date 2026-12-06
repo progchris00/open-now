@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import discount_id_views as dv
 from . import profile_views as pv
 from .views import (
     AdminConfirmAuthenticatorView,
@@ -44,4 +45,25 @@ urlpatterns = [
     path("me/mobile/code", pv.NumberCodeView.as_view(), name="me-mobile-code"),
     path("me/mobile", pv.NumberChangeView.as_view(), name="me-mobile"),
     path("me/delete", pv.DeleteAccountView.as_view(), name="me-delete"),
+    path("me/discount-ids", dv.DiscountIdListView.as_view(), name="discount-ids"),
+    path(
+        "me/discount-ids/<int:id>",
+        dv.DiscountIdDetailView.as_view(),
+        name="discount-id",
+    ),
+    path(
+        "me/discount-ids/<int:id>/file",
+        dv.MyDiscountIdFileView.as_view(),
+        name="discount-id-file",
+    ),
+    path(
+        "merchant/orders/<int:id>/discount-id",
+        dv.ShopDiscountIdFileView.as_view(),
+        name="order-discount-id",
+    ),
+    path(
+        "admin/discount-ids/<int:id>/file",
+        dv.AdminDiscountIdFileView.as_view(),
+        name="admin-discount-id-file",
+    ),
 ]

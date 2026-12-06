@@ -130,3 +130,42 @@ class Address(models.Model):
 
     def __str__(self) -> str:
         return f"{self.get_label_display()} of {self.user}"
+
+
+def _private_storage():
+    from django.core.files.storage import storages
+
+    return storages["private"]
+
+
+class DiscountId(models.Model):
+    """C8: a Senior/PWD ID photo the customer uploaded for the discount."""
+
+    class Kind(models.TextChoices):
+        SENIOR = "senior", "Senior citizen"
+        PWD = "pwd", "PWD"
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        ACCEPTED = "accepted", "Accepted"
+        REJECTED = "rejected", "Rejected"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="discount_ids"
+    )
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    name_on_id = models.CharField(max_length=120)
+    photo = models.FileField(storage=_private_storage, upload_to="discount-ids/%Y/%m/")
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.PENDING
+    )
+    reason = models.CharField(max_length=200, blank=True, default="")
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+    # The customer deleted it; the photo stays for disputes, then goes.
+    deleted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-uploaded_at", "-pk"]
+
+    def __str__(self) -> str:
+        return f"{self.get_kind_display()} ID of {self.user}"

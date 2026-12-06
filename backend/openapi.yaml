@@ -424,6 +424,28 @@ paths:
               schema:
                 $ref: '#/components/schemas/Dashboard'
           description: ''
+  /api/admin/discount-ids/{id}/file:
+    get:
+      operationId: adminGetDiscountIdFile
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/admin/dispatch:
     get:
       operationId: adminDispatchList
@@ -1863,6 +1885,82 @@ paths:
               schema:
                 $ref: '#/components/schemas/CodeError'
           description: ''
+  /api/me/discount-ids:
+    get:
+      operationId: listDiscountIds
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DiscountId'
+          description: ''
+    post:
+      operationId: uploadDiscountId
+      tags:
+      - me
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UploadId'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscountId'
+          description: ''
+  /api/me/discount-ids/{id}:
+    delete:
+      operationId: deleteDiscountId
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/me/discount-ids/{id}/file:
+    get:
+      operationId: getMyDiscountIdFile
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/me/mobile:
     post:
       operationId: changeNumber
@@ -2374,6 +2472,29 @@ paths:
           description: Not this shop's order
         '409':
           description: Not Accepted, or a change is waiting
+  /api/merchant/orders/{id}/discount-id:
+    get:
+      operationId: getOrderDiscountIdFile
+      description: The shop sees the ID of its own order, until 7 days after it ends.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/merchant/orders/{id}/pickup-photo:
     get:
       operationId: merchantPickupPhoto
@@ -5232,6 +5353,59 @@ components:
       required:
       - average_minutes
       - failed
+    DiscountId:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/Kind419Enum'
+        name_on_id:
+          type: string
+          maxLength: 120
+        status:
+          $ref: '#/components/schemas/DiscountIdStatusEnum'
+        reason:
+          type: string
+          maxLength: 200
+        uploaded_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - kind
+      - name_on_id
+      - uploaded_at
+    DiscountIdBrief:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/DiscountIdBriefKindEnum'
+        name_on_id:
+          type: string
+      required:
+      - kind
+      - name_on_id
+    DiscountIdBriefKindEnum:
+      enum:
+      - senior
+      - pwd
+      type: string
+      description: |-
+        * `senior` - senior
+        * `pwd` - pwd
+    DiscountIdStatusEnum:
+      enum:
+      - pending
+      - accepted
+      - rejected
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `accepted` - Accepted
+        * `rejected` - Rejected
     DispatchRow:
       type: object
       properties:
@@ -5580,6 +5754,14 @@ components:
       - mobile
       - name
       - shop
+    Kind419Enum:
+      enum:
+      - senior
+      - pwd
+      type: string
+      description: |-
+        * `senior` - Senior citizen
+        * `pwd` - PWD
     KindD01Enum:
       enum:
       - owner_id
@@ -5785,6 +5967,11 @@ components:
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
         senior_pwd:
           type: boolean
+        discount_id:
+          oneOf:
+          - $ref: '#/components/schemas/DiscountIdBrief'
+          - type: 'null'
+          readOnly: true
         needs_shop_call:
           type: boolean
         unusual:
@@ -5844,6 +6031,7 @@ components:
       - created_at
       - customer_mobile
       - delivery_fee
+      - discount_id
       - history
       - id
       - items
@@ -6843,6 +7031,10 @@ components:
         senior_pwd:
           type: boolean
           default: false
+        discount_id:
+          type:
+          - integer
+          - 'null'
         name:
           type: string
           maxLength: 120
@@ -6873,6 +7065,7 @@ components:
       - landmark
       - lines
       - name
+      - pin
       - street
     PlacementError:
       type: object
@@ -8035,6 +8228,25 @@ components:
           type: integer
       required:
       - unread
+    UploadId:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/Kind419Enum'
+        name_on_id:
+          type: string
+          maxLength: 120
+          minLength: 2
+        photo:
+          type: string
+          format: uri
+        consent:
+          type: boolean
+      required:
+      - consent
+      - kind
+      - name_on_id
+      - photo
     Verify:
       type: object
       properties:

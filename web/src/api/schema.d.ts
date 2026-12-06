@@ -229,6 +229,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/discount-ids/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminGetDiscountIdFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/dispatch": {
         parameters: {
             query?: never;
@@ -974,6 +990,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/discount-ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listDiscountIds"];
+        put?: never;
+        post: operations["uploadDiscountId"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/discount-ids/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteDiscountId"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/discount-ids/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMyDiscountIdFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/mobile": {
         parameters: {
             query?: never;
@@ -1243,6 +1307,23 @@ export interface paths {
         put?: never;
         /** @description S3-03.1: the shop marks an item unavailable, maybe with a replacement. */
         post: operations["proposeOrderChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/orders/{id}/discount-id": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The shop sees the ID of its own order, until 7 days after it ends. */
+        get: operations["getOrderDiscountIdFile"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2552,6 +2633,32 @@ export interface components {
             average_minutes: number | null;
             failed: number;
         };
+        DiscountId: {
+            readonly id: number;
+            kind: components["schemas"]["Kind419Enum"];
+            name_on_id: string;
+            status?: components["schemas"]["DiscountIdStatusEnum"];
+            reason?: string;
+            /** Format: date-time */
+            readonly uploaded_at: string;
+        };
+        DiscountIdBrief: {
+            kind: components["schemas"]["DiscountIdBriefKindEnum"];
+            name_on_id: string;
+        };
+        /**
+         * @description * `senior` - senior
+         *     * `pwd` - pwd
+         * @enum {string}
+         */
+        DiscountIdBriefKindEnum: "senior" | "pwd";
+        /**
+         * @description * `pending` - Pending
+         *     * `accepted` - Accepted
+         *     * `rejected` - Rejected
+         * @enum {string}
+         */
+        DiscountIdStatusEnum: "pending" | "accepted" | "rejected";
         DispatchRow: {
             readonly id: number;
             status?: components["schemas"]["OrderStatusEnum"];
@@ -2709,6 +2816,12 @@ export interface components {
             readonly created_at: string;
         };
         /**
+         * @description * `senior` - Senior citizen
+         *     * `pwd` - PWD
+         * @enum {string}
+         */
+        Kind419Enum: "senior" | "pwd";
+        /**
          * @description * `owner_id` - Owner's government ID
          *     * `business_permit` - Business permit
          *     * `dti` - DTI registration
@@ -2795,6 +2908,7 @@ export interface components {
             /** Format: decimal */
             total: string;
             senior_pwd?: boolean;
+            readonly discount_id: components["schemas"]["DiscountIdBrief"] | null;
             needs_shop_call?: boolean;
             unusual?: boolean;
             /** Format: date-time */
@@ -3191,9 +3305,10 @@ export interface components {
         };
         PlaceOrder: {
             lines: components["schemas"]["Line"][];
-            pin?: components["schemas"]["Pin"];
+            pin: components["schemas"]["Pin"];
             /** @default false */
             senior_pwd: boolean;
+            discount_id?: number | null;
             name: string;
             barangay: string;
             street: string;
@@ -3658,6 +3773,13 @@ export interface components {
         Unread: {
             unread: number;
         };
+        UploadId: {
+            kind: components["schemas"]["Kind419Enum"];
+            name_on_id: string;
+            /** Format: uri */
+            photo: string;
+            consent: boolean;
+        };
         Verify: {
             mobile: string;
             code: string;
@@ -4093,6 +4215,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+        };
+    };
+    adminGetDiscountIdFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
                 };
             };
         };
@@ -5591,6 +5734,89 @@ export interface operations {
             };
         };
     };
+    listDiscountIds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscountId"][];
+                };
+            };
+        };
+    };
+    uploadDiscountId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["UploadId"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscountId"];
+                };
+            };
+        };
+    };
+    deleteDiscountId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getMyDiscountIdFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
     changeNumber: {
         parameters: {
             query?: never;
@@ -6151,6 +6377,27 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    getOrderDiscountIdFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
             };
         };
     };
