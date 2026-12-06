@@ -11,6 +11,7 @@ import { useGoOffline, useRiderMe } from "@/api/rider";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { CustomerModeSwitch } from "@/features/shell/CustomerModeSwitch";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 
 const STATUS: Record<string, string> = {
@@ -46,6 +47,9 @@ export function RiderAccount() {
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-4">
       <h1 className="text-2xl font-bold">Account</h1>
+      <Card>
+        <CustomerModeSwitch />
+      </Card>
       <Card className="grid gap-2">
         <dl>
           <Row label="Name">{data.name || "Not set"}</Row>

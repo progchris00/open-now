@@ -7,6 +7,7 @@
 import { useRouter } from "next/navigation";
 
 import { Card } from "@/components/ui/card";
+import { customerModeOn } from "@/lib/customer-mode";
 
 import { CodeForm } from "./CodeForm";
 import { homeFor, safeNext } from "./routes";
@@ -29,7 +30,7 @@ export function SignInScreen({ next }: { next?: string }) {
         <h1 className="text-2xl font-bold">Sign in</h1>
         <CodeForm
           onSignedIn={(account) =>
-            router.replace(safeNext(next) ?? homeFor(account.role, account.shop_role))
+            router.replace(safeNext(next) ?? (customerModeOn() ? "/" : homeFor(account.role, account.shop_role)))
           }
         />
       </Card>

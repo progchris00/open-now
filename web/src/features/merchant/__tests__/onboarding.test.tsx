@@ -199,7 +199,7 @@ describe("ProductsScreen (M2a/M2b)", () => {
 });
 
 describe("HoursForm (M2c)", () => {
-  it("saves the week and the own-rider setting", async () => {
+  it("saves the week (the own-rider setting moved to Settings in M8)", async () => {
     let saved: Record<string, unknown> | null = null;
     server.use(
       http.get(`${API}/api/merchant/hours`, () =>
@@ -217,13 +217,12 @@ describe("HoursForm (M2c)", () => {
     renderWithQuery(<HoursForm />);
 
     await user.click(await screen.findByRole("checkbox", { name: "Closed on Sunday" }));
-    await user.click(screen.getByRole("checkbox", { name: /We deliver with our own rider/ }));
     await user.click(screen.getByRole("button", { name: "Save hours" }));
 
     await vi.waitFor(() => expect(saved).not.toBeNull());
     const days = (saved as unknown as { days: { day: number; closed: boolean }[] }).days;
     expect(days[6]).toMatchObject({ day: 6, closed: true });
-    expect((saved as unknown as { uses_own_rider: boolean }).uses_own_rider).toBe(true);
+    expect((saved as unknown as { uses_own_rider: boolean }).uses_own_rider).toBe(false);
   });
 });
 
