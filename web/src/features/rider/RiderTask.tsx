@@ -22,6 +22,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { OpenInMapApp } from "@/components/map/OpenInMapApp";
 import { TaskMap } from "@/components/map/TaskMap";
 import { Card } from "@/components/ui/card";
+import { useConfirm } from "@/components/ui/confirm";
 import { Field, Input, Select } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { formatPeso } from "@/lib/money";
@@ -49,6 +50,7 @@ function SavedTaps({ steps }: { steps: Step["step"][] }) {
 
 function AtShop({ order, queued }: { order: Task; queued: Queued }) {
   const step = useTaskStep();
+  const confirm = useConfirm();
   const paid = step.isSuccess || queued.has("pickup");
   return (
     <Card className="grid gap-3">
@@ -75,7 +77,14 @@ function AtShop({ order, queued }: { order: Task; queued: Queued }) {
           size="lg"
           className="fixed inset-x-4 bottom-20 z-20 md:static"
           disabled={step.isPending}
-          onClick={() => step.mutate({ id: order.id, step: "pickup" })}
+          onClick={async () => {
+            const answer = await confirm({
+              title: "Did you pay the shop?",
+              body: `Only tap Yes after you handed ${formatPeso(order.pickup_amount)} to the shop.`,
+              confirmLabel: "Yes, I paid",
+            });
+            if (answer.ok) step.mutate({ id: order.id, step: "pickup" });
+          }}
         >
           I paid the shop
         </Button>
@@ -243,8 +252,17 @@ function AtDoor({ order, queued, announce }: { order: Task; queued: Queued; anno
   const delivered = queued.has("delivered");
   // P1: online orders are paid to the shop; collect only the delivery fee.
   const online = order.payment_method === "online";
-  const collect = (amount: string) =>
+  const confirm = useConfirm();
+  const collect = async (amount: string) => {
+    const change = online ? "0" : order.change;
+    const answer = await confirm({
+      title: "Did you collect the cash?",
+      body: `Collected ${formatPeso(amount)} (change ${formatPeso(change)}).`,
+      confirmLabel: "Yes, collected",
+    });
+    if (!answer.ok) return;
     step.mutate({ id: order.id, step: "collect", amount }, { onSuccess: () => setCollected(true) });
+  };
 
   return (
     <Card className="grid gap-3">
@@ -286,7 +304,14 @@ function AtDoor({ order, queued, announce }: { order: Task; queued: Queued; anno
         <Button
           size="lg"
           disabled={step.isPending || delivered}
-          onClick={() => step.mutate({ id: order.id, step: "delivered" })}
+          onClick={async () => {
+            const answer = await confirm({
+              title: "Mark this order Delivered?",
+              body: `${order.customer_name || "The customer"} has the order and you collected the cash.`,
+              confirmLabel: "Yes, delivered",
+            });
+            if (answer.ok) step.mutate({ id: order.id, step: "delivered" });
+          }}
         >
           Mark Delivered
         </Button>

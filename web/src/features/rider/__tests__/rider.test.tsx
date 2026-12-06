@@ -192,6 +192,7 @@ describe("RiderTask (R4-R6)", () => {
     expect(await screen.findByText(/Pay the shop ₱540.00/)).toBeTruthy();
     expect(screen.getByText(/Order #42/)).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "I paid the shop" }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Yes, I paid" }));
 
     await vi.waitFor(() =>
       expect(posts.map((p) => p.url)).toContain("/api/rider/orders/42/pickup"),
@@ -211,7 +212,9 @@ describe("RiderTask (R4-R6)", () => {
       "tel:+639171234567",
     );
     await user.click(screen.getByRole("button", { name: "I collected ₱1,000.00" }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Yes, collected" }));
     await user.click(await screen.findByRole("button", { name: "Mark Delivered" }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Yes, delivered" }));
 
     await vi.waitFor(() =>
       expect(posts.map((p) => p.url)).toEqual([

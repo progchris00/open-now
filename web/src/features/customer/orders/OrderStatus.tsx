@@ -50,7 +50,7 @@ function CancelOrder({ orderId }: { orderId: number }) {
             }}
           >
             <p className="text-muted">Cancelling is free until the shop starts preparing.</p>
-            <Field label="Why are you cancelling? (optional)">
+            <Field label="Why are you cancelling?">
               <Input maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
             </Field>
             {cancel.isError && (
@@ -58,7 +58,7 @@ function CancelOrder({ orderId }: { orderId: number }) {
                 {errorMessage(cancel.error, "The order could not be cancelled.")}
               </p>
             )}
-            <Button type="submit" variant="danger" disabled={cancel.isPending}>
+            <Button type="submit" variant="danger" disabled={cancel.isPending || !reason.trim()}>
               Yes, cancel it
             </Button>
           </form>

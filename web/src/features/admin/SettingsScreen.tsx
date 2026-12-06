@@ -5,6 +5,7 @@
  * can change without code. Cash-only payment is shown but locked. The server
  * checks each value; its rule shows on the row.
  */
+import { useConfirm } from "@/components/ui/confirm";
 import { useState } from "react";
 
 import { type Setting, useSettings, useUpdateSetting } from "@/api/admin";
@@ -22,6 +23,7 @@ function parse(raw: string, current: unknown): unknown {
 
 function SettingRow({ setting }: { setting: Setting }) {
   const update = useUpdateSetting();
+  const confirm = useConfirm();
   const [value, setValue] = useState(String(setting.value ?? ""));
   const locked = LOCKED.has(setting.key);
   return (
@@ -40,9 +42,15 @@ function SettingRow({ setting }: { setting: Setting }) {
         ) : (
           <form
             className="flex flex-wrap items-center gap-2"
-            onSubmit={(event) => {
+            onSubmit={async (event) => {
               event.preventDefault();
-              update.mutate({ key: setting.key, value: parse(value, setting.value) });
+              const next = parse(value, setting.value);
+              const answer = await confirm({
+                title: `Change ${setting.key}?`,
+                body: `${String(setting.value)} → ${String(next)}. This applies to everyone from the next check.`,
+                confirmLabel: "Change it",
+              });
+              if (answer.ok) update.mutate({ key: setting.key, value: next });
             }}
           >
             <Input

@@ -5,6 +5,7 @@
  * approve; pause, disable or restore any shop with a reason. Desktop: the
  * waiting shops beside the other shops.
  */
+import { useConfirm } from "@/components/ui/confirm";
 import { useState } from "react";
 
 import {
@@ -72,6 +73,7 @@ function StatusDialog({ shop, onClose }: { shop: AdminShop; onClose: () => void 
 
 function ShopCard({ shop }: { shop: AdminShop }) {
   const approve = useApproveShop();
+  const confirm = useConfirm();
   const [changing, setChanging] = useState(false);
   const [staffOpen, setStaffOpen] = useState(false);
   const waiting = shop.status === "pending";
@@ -111,7 +113,14 @@ function ShopCard({ shop }: { shop: AdminShop }) {
             <Button
               size="sm"
               disabled={!shop.has_id_photo || approve.isPending}
-              onClick={() => approve.mutate(shop.id)}
+              onClick={async () => {
+                const answer = await confirm({
+                  title: `Approve ${shop.name}?`,
+                  body: "The shop goes live for customers in its area.",
+                  confirmLabel: "Approve shop",
+                });
+                if (answer.ok) approve.mutate(shop.id);
+              }}
             >
               Approve
             </Button>
@@ -135,6 +144,7 @@ function ShopCard({ shop }: { shop: AdminShop }) {
 
 function RiderCard({ rider }: { rider: AdminRider }) {
   const approve = useApproveRider();
+  const confirm = useConfirm();
   const ready = rider.has_license && rider.has_selfie && rider.orientation_done;
   return (
     <article className="grid gap-3 rounded-card border border-line bg-surface p-4 md:grid-cols-[10rem_10rem_minmax(0,1fr)]">
@@ -175,7 +185,14 @@ function RiderCard({ rider }: { rider: AdminRider }) {
           size="sm"
           className="justify-self-start"
           disabled={!ready || approve.isPending}
-          onClick={() => approve.mutate(rider.id)}
+          onClick={async () => {
+            const answer = await confirm({
+              title: "Approve this rider?",
+              body: "They can go online and take deliveries.",
+              confirmLabel: "Approve rider",
+            });
+            if (answer.ok) approve.mutate(rider.id);
+          }}
         >
           Approve rider
         </Button>

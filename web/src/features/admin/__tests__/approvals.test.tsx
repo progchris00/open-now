@@ -74,6 +74,7 @@ describe("ApprovalsScreen (A2)", () => {
 
     const first = (await screen.findByText("Shop 1")).closest("article")!;
     await user.click(within(first).getByRole("button", { name: "Approve" }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Approve shop" }));
 
     await vi.waitFor(() => expect(calls).toContain("approve:1"));
   });

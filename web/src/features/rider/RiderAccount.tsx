@@ -13,6 +13,7 @@ import { useGoOffline, useRiderMe } from "@/api/rider";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useConfirm } from "@/components/ui/confirm";
 import { Field, Select } from "@/components/ui/field";
 import { MAP_APPS, type MapApp, readMapApp, saveMapApp } from "@/lib/directions";
 import { CustomerModeSwitch } from "@/features/shell/CustomerModeSwitch";
@@ -35,6 +36,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 export function RiderAccount() {
+  const confirm = useConfirm();
   const rider = useRiderMe();
   const me = useMe();
   const offline = useGoOffline();
@@ -82,7 +84,14 @@ export function RiderAccount() {
           <Badge tone={data.online ? "good" : "neutral"}>{data.online ? "Online" : "Offline"}</Badge>
         </div>
         {data.online ? (
-          <Button variant="secondary" disabled={offline.isPending} onClick={() => offline.mutate(undefined)}>
+          <Button variant="secondary" disabled={offline.isPending} onClick={async () => {
+            const answer = await confirm({
+              title: "Go offline?",
+              body: "You won't get new offers. Finish any delivery you have first.",
+              confirmLabel: "Go offline",
+            });
+            if (answer.ok) offline.mutate(undefined);
+          }}>
             Go offline
           </Button>
         ) : (

@@ -36,6 +36,7 @@ describe("SettingsScreen (A9)", () => {
     await user.clear(input);
     await user.type(input, "15");
     await user.click(within(row).getByRole("button", { name: "Save" }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Change it" }));
 
     await vi.waitFor(() => expect(patched).toEqual({ value: 15 }));
     const locked = screen.getByText("payment_method").closest("tr")!;
@@ -60,6 +61,7 @@ describe("SettingsScreen (A9)", () => {
     await user.clear(within(row).getByLabelText("Value of accept_minutes"));
     await user.type(within(row).getByLabelText("Value of accept_minutes"), "0");
     await user.click(within(row).getByRole("button", { name: "Save" }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Change it" }));
 
     expect(await within(row).findByText("Value must be at least 1.")).toBeTruthy();
   });

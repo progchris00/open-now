@@ -1,4 +1,4 @@
-import { act, screen } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -39,6 +39,7 @@ describe("Rider taps without signal (S4-03.1)", () => {
     renderWithQuery(<RiderTask />);
 
     await user.click(await screen.findByRole("button", { name: "I paid the shop" }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Yes, I paid" }));
 
     expect(await screen.findByText(/Saved, will send when you have signal: Paid the shop/)).toBeTruthy();
     expect(screen.getByText(/Paid. Waiting for the shop/)).toBeTruthy();

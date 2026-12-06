@@ -39,7 +39,9 @@ def test_admin_status_changes(api, admin, shop) -> None:
     from catalog.tests.factories import make_user
     from riders.models import Rider
 
-    assert blank(api, admin, f"/api/admin/shops/{shop.pk}/status", status="paused") == 400
+    assert (
+        blank(api, admin, f"/api/admin/shops/{shop.pk}/status", status="paused") == 400
+    )
     rider_user = make_user("rider")
     rider = Rider.objects.filter(user=rider_user).first()
     if rider is not None:

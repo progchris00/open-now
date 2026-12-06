@@ -1,11 +1,13 @@
 "use client";
 
 /** C8: Account → Senior/PWD IDs: see and delete saved IDs. */
+import { useConfirm } from "@/components/ui/confirm";
 import { useDeleteDiscountId, useDiscountIds } from "@/api/account";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export function DiscountIdsCard() {
+  const confirm = useConfirm();
   const ids = useDiscountIds();
   const remove = useDeleteDiscountId();
   if (!ids.data?.length) return null;
@@ -25,7 +27,15 @@ export function DiscountIdsCard() {
               size="sm"
               variant="ghost"
               aria-label={`Delete the ID of ${row.name_on_id}`}
-              onClick={() => remove.mutate(row.id)}
+              onClick={async () => {
+                const answer = await confirm({
+                  title: "Delete this ID?",
+                  body: "You'll need to upload it again to claim the discount.",
+                  confirmLabel: "Delete",
+                  danger: true,
+                });
+                if (answer.ok) remove.mutate(row.id);
+              }}
             >
               Delete
             </Button>

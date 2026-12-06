@@ -92,6 +92,7 @@ describe("ApprovalsScreen riders (A2)", () => {
     const riders = await screen.findByRole("region", { name: "Riders waiting (1)" });
     expect(within(riders).getByRole("button", { name: "Open Selfie of +639170000001" })).toBeTruthy();
     await user.click(within(riders).getByRole("button", { name: "Approve rider" }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Approve rider" }));
 
     await vi.waitFor(() =>
       expect(calls.map((c) => c.url)).toContain("/api/admin/riders/1/approve"),

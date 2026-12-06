@@ -84,7 +84,7 @@ function ConfirmDialog({ pending, onDone }: { pending: Pending; onDone: (r: Conf
   const typedOk = !pending.typeToConfirm || typed.trim() === pending.typeToConfirm;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center md:items-center">
+    <div className="fixed inset-0 z-60 flex items-end justify-center md:items-center">
       <button
         type="button"
         aria-label="Close"
@@ -184,7 +184,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     <ConfirmContext.Provider value={{ confirm, undo }}>
       {children}
       {pending && <ConfirmDialog pending={pending} onDone={done} />}
-      <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[60] flex justify-center px-4 xl:bottom-6">
+      <div className="pointer-events-none fixed inset-x-0 bottom-20 z-60 flex justify-center px-4 xl:bottom-6">
         {toast && (
           <div
             role="status"

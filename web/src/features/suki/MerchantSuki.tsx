@@ -15,12 +15,14 @@ import {
 } from "@/api/suki";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useConfirm } from "@/components/ui/confirm";
 import { Field, Input, Select } from "@/components/ui/field";
 
 export function MerchantSuki() {
   const program = useSukiProgram();
   const save = useSaveSukiProgram();
   const stats = useSukiStats();
+  const confirm = useConfirm();
   const [peso, setPeso] = useState<string | null>(null);
   const [gold, setGold] = useState<string | null>(null);
   if (!program.data) return null;
@@ -51,7 +53,15 @@ export function MerchantSuki() {
             {data.active ? "Save" : "Turn on Balik Suki"}
           </Button>
           {data.active && (
-            <Button variant="ghost" disabled={save.isPending} onClick={() => save.mutate({ active: false })}>
+            <Button variant="ghost" disabled={save.isPending} onClick={async () => {
+                const answer = await confirm({
+                  title: "Turn off Balik Suki?",
+                  body: "Customers can still redeem their points for a while, then they end.",
+                  confirmLabel: "Turn off",
+                  danger: true,
+                });
+                if (answer.ok) save.mutate({ active: false });
+              }}>
               Turn off
             </Button>
           )}
