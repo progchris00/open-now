@@ -1546,6 +1546,32 @@ paths:
           description: ''
         '403':
           description: Not signed in
+    patch:
+      operationId: updateMe
+      description: 'C7: the person''s name (2-80 characters).'
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedName'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedName'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedName'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          description: ''
   /api/auth/verify:
     post:
       operationId: verifySignInCode
@@ -1710,6 +1736,202 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Inquiry'
+          description: ''
+  /api/me/addresses:
+    get:
+      operationId: listAddresses
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Address'
+          description: ''
+    post:
+      operationId: addAddress
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Address'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Address'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Address'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeError'
+          description: ''
+  /api/me/addresses/{id}:
+    patch:
+      operationId: updateAddress
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAddress'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAddress'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAddress'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+    delete:
+      operationId: deleteAddress
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/me/delete:
+    post:
+      operationId: deleteMyAccount
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Delete'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Delete'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Delete'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '204':
+          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeError'
+          description: ''
+  /api/me/mobile:
+    post:
+      operationId: changeNumber
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NumberChange'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NumberChange'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NumberChange'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeError'
+          description: ''
+  /api/me/mobile/code:
+    post:
+      operationId: sendNewNumberCode
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Number'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Number'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Number'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: No response body
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeError'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeError'
           description: ''
   /api/me/preferences:
     get:
@@ -3887,6 +4109,43 @@ components:
       - mobile
       - name
       - role
+    Address:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        label:
+          $ref: '#/components/schemas/LabelEnum'
+        barangay:
+          type: string
+          maxLength: 120
+        street:
+          type: string
+          maxLength: 200
+        landmark:
+          type: string
+          maxLength: 200
+        latitude:
+          type:
+          - number
+          - 'null'
+          format: double
+          maximum: 90
+          minimum: -90
+        longitude:
+          type:
+          - number
+          - 'null'
+          format: double
+          maximum: 180
+          minimum: -180
+        is_default:
+          type: boolean
+      required:
+      - barangay
+      - id
+      - street
     AdminArea:
       type: object
       properties:
@@ -4952,6 +5211,14 @@ components:
         cancel:
           type: boolean
           default: false
+    Delete:
+      type: object
+      properties:
+        confirm:
+          type: string
+          maxLength: 20
+      required:
+      - confirm
     Delivery:
       type: object
       properties:
@@ -5325,6 +5592,16 @@ components:
         * `business_permit` - Business permit
         * `dti` - DTI registration
         * `barangay_clearance` - Barangay clearance
+    LabelEnum:
+      enum:
+      - home
+      - work
+      - other
+      type: string
+      description: |-
+        * `home` - Home
+        * `work` - Work
+        * `other` - Other
     Line:
       type: object
       properties:
@@ -5737,6 +6014,26 @@ components:
       required:
       - next_before
       - results
+    Number:
+      type: object
+      properties:
+        mobile:
+          type: string
+          maxLength: 32
+      required:
+      - mobile
+    NumberChange:
+      type: object
+      properties:
+        mobile:
+          type: string
+          maxLength: 32
+        code:
+          type: string
+          maxLength: 10
+      required:
+      - code
+      - mobile
     Offer:
       type: object
       properties:
@@ -6277,6 +6574,39 @@ components:
       - shop
       - shop_name
       - total
+    PatchedAddress:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        label:
+          $ref: '#/components/schemas/LabelEnum'
+        barangay:
+          type: string
+          maxLength: 120
+        street:
+          type: string
+          maxLength: 200
+        landmark:
+          type: string
+          maxLength: 200
+        latitude:
+          type:
+          - number
+          - 'null'
+          format: double
+          maximum: 90
+          minimum: -90
+        longitude:
+          type:
+          - number
+          - 'null'
+          format: double
+          maximum: 180
+          minimum: -180
+        is_default:
+          type: boolean
     PatchedAreaInput:
       type: object
       properties:
@@ -6342,6 +6672,13 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+    PatchedName:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+          minLength: 2
     PatchedProduct:
       type: object
       description: A product with its options, for the shop page and the merchant.

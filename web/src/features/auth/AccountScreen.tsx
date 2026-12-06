@@ -1,6 +1,6 @@
 "use client";
 
-/** Account: who is signed in, and sign out. */
+/** Account: who is signed in, the editable profile (C7), and sign out. */
 import Link from "next/link";
 
 import { useMe, useSignOut } from "@/api/auth";
@@ -8,6 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ErrorState, LoadingState } from "@/components/ui/states";
+import { AddressesCard, DeleteAccountButton, NameForm, NumberForm } from "@/features/account/ProfileCards";
 import { PreferencesCard } from "@/features/customer/welcome/PreferencesCard";
 
 export function AccountScreen() {
@@ -26,16 +27,15 @@ export function AccountScreen() {
       <h1 className="text-2xl font-bold">Account</h1>
       {me.data ? (
         <>
+          <NameForm account={me.data} />
+          <NumberForm account={me.data} />
           <dl className="grid gap-2">
-            <div className="flex justify-between">
-              <dt className="text-muted">Mobile number</dt>
-              <dd className="font-bold">{me.data.mobile}</dd>
-            </div>
             <div className="flex justify-between">
               <dt className="text-muted">Account</dt>
               <dd className="font-bold capitalize">{me.data.role}</dd>
             </div>
           </dl>
+          {me.data.role === "customer" && <AddressesCard />}
           {me.data.role === "customer" && <PreferencesCard />}
           <Button
             variant="secondary"
@@ -44,6 +44,7 @@ export function AccountScreen() {
           >
             Sign out
           </Button>
+          {me.data.role === "customer" && <DeleteAccountButton />}
         </>
       ) : (
         <>

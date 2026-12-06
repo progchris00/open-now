@@ -126,8 +126,9 @@ def verify_code(raw_mobile: str, code: str) -> Account:
     return account
 
 
-def _use_code(mobile: str, code: str) -> Account | None:
-    """Spend the code and return the account it signs in, or None if wrong."""
+def spend_code(mobile: str, code: str) -> bool:
+    """Spend the newest unused code of the number if it matches (C7 reuses
+    this to prove a new number). Call inside a transaction."""
     now = timezone.now()
     phone_code = (
         PhoneCode.objects.select_for_update()
@@ -137,10 +138,17 @@ def _use_code(mobile: str, code: str) -> Account | None:
     if phone_code is None or not hmac.compare_digest(
         phone_code.code_hash, _hash(mobile, code)
     ):
-        return None
-
+        return False
     phone_code.used_at = now
     phone_code.save(update_fields=["used_at"])
+    return True
+
+
+def _use_code(mobile: str, code: str) -> Account | None:
+    """Spend the code and return the account it signs in, or None if wrong."""
+    now = timezone.now()
+    if not spend_code(mobile, code):
+        return None
     account = _account_for(mobile)
     if account.status != Account.Status.DISABLED:
         account.verified_at = now

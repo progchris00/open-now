@@ -103,3 +103,30 @@ class AdminRecoveryCode(models.Model):
 
     def __str__(self) -> str:
         return f"Recovery code of user {self.user_id}"
+
+
+class Address(models.Model):
+    """C7: a saved delivery address; checkout fills from the default one."""
+
+    class Label(models.TextChoices):
+        HOME = "home", "Home"
+        WORK = "work", "Work"
+        OTHER = "other", "Other"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="addresses"
+    )
+    label = models.CharField(max_length=10, choices=Label.choices, default=Label.HOME)
+    barangay = models.CharField(max_length=120)
+    street = models.CharField(max_length=200)
+    landmark = models.CharField(max_length=200, blank=True, default="")
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
+    is_default = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-is_default", "pk"]
+
+    def __str__(self) -> str:
+        return f"{self.get_label_display()} of {self.user}"
