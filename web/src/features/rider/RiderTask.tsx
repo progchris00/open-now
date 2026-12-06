@@ -18,13 +18,15 @@ import {
   useRiderTask,
   useTaskStep,
 } from "@/api/rider";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { OpenInMapApp } from "@/components/map/OpenInMapApp";
 import { TaskMap } from "@/components/map/TaskMap";
 import { Card } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { formatPeso } from "@/lib/money";
+
+import { Directions } from "./Directions";
 
 type Queued = ReadonlySet<Step["step"]>;
 
@@ -174,7 +176,7 @@ function ReturnCard({ order }: { order: Task }) {
  * pickup: take it, check the preview (Retake or Use this photo), upload.
  * Only then the deliver and collect screen.
  */
-function PickupPhotoStep({ order }: { order: Task }) {
+function PickupPhotoStep({ order, onSaved }: { order: Task; onSaved: () => void }) {
   const upload = usePickupPhoto();
   const [photo, setPhoto] = useState<File | null>(null);
   const preview = useMemo(() => (photo ? URL.createObjectURL(photo) : null), [photo]);
@@ -204,7 +206,7 @@ function PickupPhotoStep({ order }: { order: Task }) {
             </Button>
             <Button
               disabled={upload.isPending}
-              onClick={() => photo && upload.mutate({ id: order.id, photo })}
+              onClick={() => photo && upload.mutate({ id: order.id, photo }, { onSuccess: onSaved })}
             >
               {upload.isPending ? "Sending…" : "Use this photo"}
             </Button>
@@ -233,7 +235,7 @@ function PickupPhotoStep({ order }: { order: Task }) {
   );
 }
 
-function AtDoor({ order, queued }: { order: Task; queued: Queued }) {
+function AtDoor({ order, queued, announce }: { order: Task; queued: Queued; announce: boolean }) {
   const step = useTaskStep();
   const [other, setOther] = useState<string | null>(null);
   const [collectedNow, setCollected] = useState(false);
@@ -246,24 +248,23 @@ function AtDoor({ order, queued }: { order: Task; queued: Queued }) {
 
   return (
     <Card className="grid gap-3">
-      <h1 className="text-2xl font-bold">Deliver and collect</h1>
-      <div className="grid gap-2 md:flex md:items-start md:justify-between md:gap-4">
-        <div>
-          <p className="font-bold">
-            {order.customer_name} · {order.street}, {order.barangay}
-          </p>
-          <p className="text-muted">
-            Landmark: {order.landmark}
-            {order.delivery_note ? ` · ${order.delivery_note}` : ""}
-          </p>
-        </div>
-        <OpenInMapApp
-          lat={order.drop_lat}
-          lng={order.drop_lng}
-          label={order.customer_name || "Drop-off"}
-        />
+      <h1 className="text-2xl font-bold">Go to the customer</h1>
+      {(order.drop_lat == null || order.drop_lng == null) && order.customer_mobile && (
+        <a className={buttonVariants({ size: "lg" })} href={`tel:${order.customer_mobile}`}>
+          Call {order.customer_name || "the customer"}
+        </a>
+      )}
+      <Directions lat={order.drop_lat} lng={order.drop_lng} announce={announce} />
+      <div>
+        <p className="font-bold">
+          {order.customer_name} · {order.street}, {order.barangay}
+        </p>
+        <p className="text-muted">
+          Landmark: {order.landmark}
+          {order.delivery_note ? ` · ${order.delivery_note}` : ""}
+        </p>
       </div>
-      {order.customer_mobile && (
+      {!(order.drop_lat == null || order.drop_lng == null) && order.customer_mobile && (
         <a className="font-bold text-brand underline" href={`tel:${order.customer_mobile}`}>
           Call {order.customer_name || "the customer"}
         </a>
@@ -331,6 +332,7 @@ function AtDoor({ order, queued }: { order: Task; queued: Queued }) {
 }
 
 export function RiderTask() {
+  const [photoSaved, setPhotoSaved] = useState(false);
   const task = useRiderTask();
   const saved = useRiderQueue();
   if (task.isPending) return <LoadingState />;
@@ -367,9 +369,9 @@ export function RiderTask() {
       ) : order.status === "failed" ? (
         <ReturnCard order={order} />
       ) : order.has_pickup_photo === false ? (
-        <PickupPhotoStep order={order} />
+        <PickupPhotoStep order={order} onSaved={() => setPhotoSaved(true)} />
       ) : (
-        <AtDoor order={order} queued={queued} />
+        <AtDoor order={order} queued={queued} announce={photoSaved} />
       )}
       <Card className="grid gap-2">
         <h2 className="font-bold">Checklist</h2>

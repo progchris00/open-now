@@ -116,6 +116,8 @@ for (const viewport of [
     });
     await expect(rider.getByRole("img", { name: "Pickup photo preview" })).toBeVisible();
     await rider.getByRole("button", { name: "Use this photo" }).click();
+    await expect(rider.getByRole("heading", { name: "Go to the customer" })).toBeVisible();
+    await expect(rider.getByText("Photo saved. Start directions to the customer.")).toBeVisible();
     await rider.getByRole("button", { name: "I collected ₱1,000.00" }).click();
     await rider.getByRole("button", { name: "Mark Delivered" }).click();
     await expect(rider.getByText("No delivery right now.")).toBeVisible();
