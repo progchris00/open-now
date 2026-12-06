@@ -1,0 +1,73 @@
+from django.urls import path
+
+from . import discount_id_views as dv
+from . import profile_views as pv
+from .privacy_views import PrivacyView
+from .tier_views import MyTierView
+from .views import (
+    AdminConfirmAuthenticatorView,
+    AdminLoginView,
+    AdminNewAuthenticatorView,
+    AdminRecoveryView,
+    AdminRegenerateCodesView,
+    AdminSecurityView,
+    AdminVerifyView,
+    LogoutView,
+    MeView,
+    RequestCodeView,
+    VerifyCodeView,
+)
+
+urlpatterns = [
+    path("auth/code", RequestCodeView.as_view(), name="auth-code"),
+    path("auth/verify", VerifyCodeView.as_view(), name="auth-verify"),
+    path("auth/logout", LogoutView.as_view(), name="auth-logout"),
+    path("auth/me", MeView.as_view(), name="auth-me"),
+    path("admin/login", AdminLoginView.as_view(), name="admin-login"),
+    path("admin/mfa/verify", AdminVerifyView.as_view(), name="admin-mfa-verify"),
+    path("admin/mfa/recovery", AdminRecoveryView.as_view(), name="admin-mfa-recovery"),
+    path("admin/security", AdminSecurityView.as_view(), name="admin-security"),
+    path(
+        "admin/security/recovery-codes",
+        AdminRegenerateCodesView.as_view(),
+        name="admin-security-codes",
+    ),
+    path(
+        "admin/security/authenticator",
+        AdminNewAuthenticatorView.as_view(),
+        name="admin-security-authenticator",
+    ),
+    path(
+        "admin/security/authenticator/confirm",
+        AdminConfirmAuthenticatorView.as_view(),
+        name="admin-security-authenticator-confirm",
+    ),
+    path("me/addresses", pv.AddressListView.as_view(), name="addresses"),
+    path("me/tier", MyTierView.as_view(), name="my-tier"),
+    path("privacy", PrivacyView.as_view(), name="privacy"),
+    path("me/addresses/<int:id>", pv.AddressDetailView.as_view(), name="address"),
+    path("me/mobile/code", pv.NumberCodeView.as_view(), name="me-mobile-code"),
+    path("me/mobile", pv.NumberChangeView.as_view(), name="me-mobile"),
+    path("me/delete", pv.DeleteAccountView.as_view(), name="me-delete"),
+    path("me/discount-ids", dv.DiscountIdListView.as_view(), name="discount-ids"),
+    path(
+        "me/discount-ids/<int:id>",
+        dv.DiscountIdDetailView.as_view(),
+        name="discount-id",
+    ),
+    path(
+        "me/discount-ids/<int:id>/file",
+        dv.MyDiscountIdFileView.as_view(),
+        name="discount-id-file",
+    ),
+    path(
+        "merchant/orders/<int:id>/discount-id",
+        dv.ShopDiscountIdFileView.as_view(),
+        name="order-discount-id",
+    ),
+    path(
+        "admin/discount-ids/<int:id>/file",
+        dv.AdminDiscountIdFileView.as_view(),
+        name="admin-discount-id-file",
+    ),
+]

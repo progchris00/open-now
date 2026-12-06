@@ -1,7 +1,19 @@
 :80 {
 	encode zstd gzip
 
+	# Public product and shop photos (M3), straight from the shared volume.
+	handle /media/* {
+		root * /srv
+		header Cache-Control "public, max-age=86400"
+		file_server
+	}
+
 	handle /api/* {
+		# G1: refuse huge uploads at the edge; photos are compressed in the
+		# browser first and every stored image is far smaller.
+		request_body {
+			max_size 12MB
+		}
 		reverse_proxy api:8000
 	}
 

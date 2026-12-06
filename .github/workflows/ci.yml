@@ -38,6 +38,8 @@ jobs:
           enable-cache: true
       - name: Install backend dependencies
         run: uv sync --project backend --frozen
+      - name: Install GeoDjango system libraries
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gdal-bin
       - name: Start database services
         run: docker compose up --build --detach --wait db redis
       - name: Run Ruff
@@ -46,11 +48,69 @@ jobs:
           backend .github/workflows/scripts
       - name: Check Django settings
         run: uv run --project backend python backend/manage.py check
+      - name: Run order limit tests with coverage
+        run: >-
+          uv run --project backend pytest backend/orders/tests
+          --cov=backend/orders --cov-branch --cov-fail-under=80
       - name: Run pytest and Schemathesis with coverage
         run: >-
-          uv run --project backend pytest backend/core/tests
-          --cov=backend/core --cov=.github/workflows/scripts
+          uv run --project backend pytest
+          backend/core/tests backend/settings_store/tests backend/audit/tests
+          --cov=backend/core --cov=backend/audit
+          --cov=.github/workflows/scripts
           --cov-branch --cov-fail-under=80
+        env:
+          DJANGO_SETTINGS_MODULE: config.test_settings
+      - name: Run pricing tests with coverage
+        run: >-
+          uv run --project backend pytest backend/pricing/tests
+          --cov=backend/pricing --cov-branch --cov-fail-under=80
+      - name: Run SMS tests with coverage
+        run: >-
+          uv run --project backend pytest backend/sms/tests
+          --cov=backend/sms --cov-branch --cov-fail-under=80
+      - name: Run cash tests with coverage
+        run: >-
+          uv run --project backend pytest backend/cash/tests
+          --cov=backend/cash --cov-branch --cov-fail-under=80
+      - name: Run accounts tests with coverage
+        run: >-
+          uv run --project backend pytest backend/accounts/tests
+          --cov=backend/accounts --cov-branch --cov-fail-under=80
+      - name: Run catalog tests with coverage
+        run: >-
+          uv run --project backend pytest backend/catalog/tests
+          --cov=backend/catalog --cov-branch --cov-fail-under=80
+      - name: Run shops tests with coverage
+        run: >-
+          uv run --project backend pytest backend/shops/tests
+          --cov=backend/shops --cov-branch --cov-fail-under=80
+      - name: Run riders tests with coverage
+        run: >-
+          uv run --project backend pytest backend/riders/tests
+          --cov=backend/riders --cov-branch --cov-fail-under=80
+      - name: Run billing tests with coverage
+        run: >-
+          uv run --project backend pytest backend/billing/tests
+          --cov=backend/billing --cov-branch --cov-fail-under=80
+      - name: Run ops tests with coverage
+        run: >-
+          uv run --project backend pytest backend/ops/tests
+          --cov=backend/ops --cov-branch --cov-fail-under=80
+      - name: Run support tests with coverage
+        run: >-
+          uv run --project backend pytest backend/support/tests
+          --cov=backend/support --cov-branch --cov-fail-under=80
+      - name: Run backup job tests with coverage
+        run: >-
+          uv run --project backend pytest infra/tests
+          --cov=infra/backup --cov-branch --cov-fail-under=80
+      - name: Enforce audit package coverage
+        run: >-
+          uv run --project backend pytest backend/audit/tests
+          --cov=backend/audit --cov-branch --cov-fail-under=80
+        env:
+          DJANGO_SETTINGS_MODULE: config.test_settings
       - name: Show service logs after a failure
         if: failure()
         run: docker compose logs db redis
@@ -107,8 +167,6 @@ jobs:
         run: pnpm --dir e2e install --frozen-lockfile
       - name: Install Chromium
         run: pnpm --dir e2e exec playwright install --with-deps chromium
-      - name: Prepare optional static assets directory
-        run: mkdir -p web/public
       - name: Start OpenNow
         run: docker compose up --build --detach --wait
       - name: Run Playwright smoke tests

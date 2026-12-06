@@ -1,0 +1,357 @@
+"""Admin operations endpoints (S3-18.1, S3-20.1, S4-07.1). Admins only."""
+
+from decimal import Decimal
+
+from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import serializers
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from accounts.permissions import IsAdmin
+from audit.models import AuditLog
+from cash.models import CashRecord
+from catalog.models import Area
+from catalog.serializers import AreaSerializer
+from orders.customer_serializers import HistorySerializer, OrderItemSerializer
+from orders.models import Order
+
+from .reports import pilot_report
+from .services import (
+    cash_cases,
+    dashboard_items,
+    decide_cash_case,
+    find_orders,
+    pause_area,
+    shops_today,
+    tiles,
+)
+
+MONEY = {"max_digits": 10, "decimal_places": 2}
+
+
+class TilesSerializer(serializers.Serializer):
+    orders_today = serializers.IntegerField()
+    delivered_today = serializers.IntegerField()
+    open_orders = serializers.IntegerField()
+    riders_online = serializers.IntegerField()
+    paused_areas = serializers.IntegerField()
+
+
+class InboxItemSerializer(serializers.Serializer):
+    kind = serializers.CharField()
+    id = serializers.IntegerField()
+    title = serializers.CharField()
+    detail = serializers.CharField()
+    since = serializers.DateTimeField()
+
+
+class DashboardSerializer(serializers.Serializer):
+    tiles = TilesSerializer()
+    inbox = InboxItemSerializer(many=True)
+
+
+class OrderRowSerializer(serializers.ModelSerializer):
+    shop_name = serializers.CharField(source="shop.name")
+
+    class Meta:
+        model = Order
+        fields = ["id", "status", "shop_name", "total", "customer_mobile", "created_at"]
+
+
+class CashLineSerializer(serializers.Serializer):
+    type = serializers.CharField()
+    amount = serializers.DecimalField(**MONEY)
+    from_party = serializers.CharField()
+    to_party = serializers.CharField()
+    reason = serializers.CharField()
+    created_at = serializers.DateTimeField()
+
+
+class OfferLineSerializer(serializers.Serializer):
+    rider = serializers.IntegerField(source="rider_id")
+    result = serializers.CharField()
+    sent_at = serializers.DateTimeField()
+    answered_at = serializers.DateTimeField(allow_null=True)
+
+
+class AuditLineSerializer(serializers.Serializer):
+    what = serializers.CharField()
+    who = serializers.IntegerField(source="who_id", allow_null=True)
+    # AuditLog keeps the time in `when` (the timeline crashed on any audit row).
+    when = serializers.DateTimeField()
+    after = serializers.JSONField(allow_null=True)
+
+
+class OrderTimelineSerializer(serializers.ModelSerializer):
+    shop_name = serializers.CharField(source="shop.name")
+    items = OrderItemSerializer(many=True)
+    history = HistorySerializer(source="status_history", many=True)
+    cash = CashLineSerializer(source="cash_records", many=True)
+    offers = OfferLineSerializer(many=True)
+    audit = serializers.SerializerMethodField()
+    # R2: the rider's proof-of-pickup photo (opened at its own private URL).
+    has_pickup_photo = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Order
+        fields = [
+            "id",
+            "status",
+            "shop",
+            "shop_name",
+            "rider",
+            "items",
+            "items_total",
+            "delivery_fee",
+            "service_fee",
+            "discount",
+            "total",
+            "bill",
+            "change",
+            "customer_name",
+            "customer_mobile",
+            "barangay",
+            "street",
+            "landmark",
+            "needs_dispatch",
+            "cash_issue",
+            "has_pickup_photo",
+            "created_at",
+            "history",
+            "cash",
+            "offers",
+            "audit",
+        ]
+
+    def get_audit(self, order) -> list[dict]:
+        entries = AuditLog.objects.filter(
+            target_type="orders.order", target_id=str(order.pk)
+        ).order_by("pk")
+        return AuditLineSerializer(entries, many=True).data
+
+    def get_has_pickup_photo(self, order) -> bool:
+        from riders.models import PickupPhoto
+
+        return PickupPhoto.objects.filter(order=order).exists()
+
+
+class ShopTodaySerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    status = serializers.CharField()
+    answer = serializers.CharField(allow_null=True)
+    reason = serializers.CharField(allow_blank=True)
+    message = serializers.CharField(allow_blank=True)
+    is_open = serializers.BooleanField()
+
+
+class PauseSerializer(serializers.Serializer):
+    paused = serializers.BooleanField()
+    reason = serializers.CharField(max_length=300, allow_blank=True)
+
+    def validate(self, data):
+        if data["paused"] and not data["reason"].strip():
+            raise serializers.ValidationError({"reason": "Say why, for customers."})
+        return data
+
+
+class DashboardView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(operation_id="adminDashboard", responses={200: DashboardSerializer})
+    def get(self, request):
+        return Response(
+            DashboardSerializer({"tiles": tiles(), "inbox": dashboard_items()}).data
+        )
+
+
+class OrderSearchView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminFindOrders",
+        parameters=[OpenApiParameter("q", str, required=False)],
+        responses={200: OrderRowSerializer(many=True)},
+    )
+    def get(self, request):
+        orders = find_orders(request.query_params.get("q", ""))
+        return Response(OrderRowSerializer(orders, many=True).data)
+
+
+class OrderTimelineView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminOrderTimeline", responses={200: OrderTimelineSerializer}
+    )
+    def get(self, request, id: int):
+        order = get_object_or_404(
+            Order.objects.select_related("shop").prefetch_related(
+                "items", "status_history", "cash_records", "offers"
+            ),
+            pk=id,
+        )
+        return Response(OrderTimelineSerializer(order).data)
+
+
+class ShopsTodayView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminShopsToday",
+        parameters=[OpenApiParameter("area", int, required=False)],
+        responses={200: ShopTodaySerializer(many=True)},
+    )
+    def get(self, request):
+        area_id = request.query_params.get("area")
+        areas = (
+            Area.objects.filter(pk=area_id)
+            if area_id
+            else Area.objects.filter(active=True)
+        )
+        rows = [row for area in areas for row in shops_today(area)]
+        return Response(ShopTodaySerializer(rows, many=True).data)
+
+
+class AreaPauseView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminPauseArea",
+        request=PauseSerializer,
+        responses={200: AreaSerializer},
+    )
+    def post(self, request, id: int):
+        area = get_object_or_404(Area, pk=id)
+        body = PauseSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        area = pause_area(
+            area,
+            body.validated_data["paused"],
+            body.validated_data["reason"].strip(),
+            by=request.user,
+        )
+        return Response(AreaSerializer(area).data)
+
+
+class CashCaseSerializer(serializers.ModelSerializer):
+    shop_name = serializers.CharField(source="shop.name")
+    cash = CashLineSerializer(source="cash_records", many=True)
+
+    class Meta:
+        model = Order
+        fields = [
+            "id",
+            "status",
+            "shop_name",
+            "total",
+            "cash_issue",
+            "created_at",
+            "cash",
+        ]
+
+
+class CorrectionSerializer(serializers.Serializer):
+    amount = serializers.DecimalField(**MONEY, min_value=Decimal("0.01"))
+    from_party = serializers.ChoiceField(choices=CashRecord.Party.choices)
+    to_party = serializers.ChoiceField(choices=CashRecord.Party.choices)
+
+
+class DecisionSerializer(serializers.Serializer):
+    note = serializers.CharField(max_length=500)
+    correction = CorrectionSerializer(required=False)
+
+
+class CashCasesView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminCashCases", responses={200: CashCaseSerializer(many=True)}
+    )
+    def get(self, request):
+        return Response(CashCaseSerializer(cash_cases()[:200], many=True).data)
+
+
+class CashCaseDecisionView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminDecideCashCase",
+        request=DecisionSerializer,
+        responses={200: CashCaseSerializer},
+    )
+    def post(self, request, id: int):
+        order = get_object_or_404(Order, pk=id)
+        body = DecisionSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        decide_cash_case(
+            order,
+            body.validated_data["note"],
+            body.validated_data.get("correction"),
+            by=request.user,
+        )
+        return Response(CashCaseSerializer(Order.objects.get(pk=id)).data)
+
+
+class ReportQuerySerializer(serializers.Serializer):
+    start = serializers.DateField()
+    end = serializers.DateField()
+    area = serializers.IntegerField(required=False, min_value=1)
+
+    def validate(self, data):
+        if data["end"] < data["start"]:
+            raise serializers.ValidationError("The end comes before the start.")
+        return data
+
+
+class AverageSerializer(serializers.Serializer):
+    average_minutes = serializers.FloatField(allow_null=True)
+
+
+class AcceptanceSerializer(AverageSerializer):
+    share_in_time = serializers.FloatField(allow_null=True)
+
+
+class DeliverySerializer(AverageSerializer):
+    failed = serializers.IntegerField()
+
+
+class CashReportSerializer(serializers.Serializer):
+    delivered_with_matching_cash = serializers.IntegerField()
+    open_cash_problems = serializers.IntegerField()
+
+
+class UndoCountSerializer(serializers.Serializer):
+    shop_id = serializers.IntegerField()
+    shop = serializers.CharField()
+    count = serializers.IntegerField()
+
+
+class ReportSerializer(serializers.Serializer):
+    start = serializers.DateField()
+    end = serializers.DateField()
+    orders = serializers.IntegerField()
+    by_status = serializers.DictField(child=serializers.IntegerField())
+    acceptance = AcceptanceSerializer()
+    preparation = AverageSerializer()
+    delivery = DeliverySerializer()
+    cash = CashReportSerializer()
+    # M9: undone order steps per shop (spots shops gaming the timers).
+    undos = UndoCountSerializer(many=True)
+
+
+class ReportView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminReport",
+        parameters=[ReportQuerySerializer],
+        responses={200: ReportSerializer},
+    )
+    def get(self, request):
+        query = ReportQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        data = query.validated_data
+        report = pilot_report(data["start"], data["end"], data.get("area"))
+        return Response(ReportSerializer(report).data)

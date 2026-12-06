@@ -1,0 +1,120 @@
+"use client";
+
+/**
+ * AD1 Areas map: every area as a circle on the CARTO map. The area being
+ * edited has a center handle (drag to move) and an edge handle (drag to
+ * change the radius). Without map tiles the form's fields still work.
+ */
+import { useEffect, useRef, useState } from "react";
+
+import { type MapConfig, mapConfig } from "./config";
+import { mapLibreAreasDriver } from "./maplibre-driver";
+import type { MapPoint } from "./MapPin";
+
+export type AreaCircle = {
+  id: number | "new";
+  name: string;
+  center: MapPoint;
+  radiusKm: number;
+  active: boolean;
+};
+
+export type AreasCallbacks = {
+  onMove: (center: MapPoint) => void;
+  onResize: (radiusKm: number) => void;
+  onSelect: (id: number) => void;
+};
+
+export type AreasMountOptions = {
+  container: HTMLDivElement;
+  styleUrl: string;
+  rasterUrl: string;
+  callbacks: AreasCallbacks;
+  onReady: () => void;
+  onError: (message: string) => void;
+};
+
+export type AreasHandle = {
+  update: (circles: AreaCircle[], selected: AreaCircle["id"] | null) => void;
+  destroy: () => void;
+};
+
+export type AreasDriver = { mount: (options: AreasMountOptions) => AreasHandle };
+
+type AreasMapProps = AreasCallbacks & {
+  circles: AreaCircle[];
+  selected: AreaCircle["id"] | null;
+  driver?: AreasDriver;
+  config?: MapConfig;
+};
+
+export function AreasMap({ circles, selected, driver = mapLibreAreasDriver, config, ...callbacks }: AreasMapProps) {
+  const { styleUrl, rasterUrl } = config ?? mapConfig();
+  const configured = Boolean(styleUrl || rasterUrl);
+  const container = useRef<HTMLDivElement>(null);
+  const handle = useRef<AreasHandle | null>(null);
+  const latest = useRef(callbacks);
+  useEffect(() => {
+    latest.current = callbacks;
+  });
+  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+
+  useEffect(() => {
+    if (!configured || !container.current) return;
+    const mounted = driver.mount({
+      container: container.current,
+      styleUrl,
+      rasterUrl,
+      callbacks: {
+        onMove: (center) => latest.current.onMove(center),
+        onResize: (km) => latest.current.onResize(km),
+        onSelect: (id) => latest.current.onSelect(id),
+      },
+      onReady: () => setState("ready"),
+      onError: () => setState("error"),
+    });
+    handle.current = mounted;
+    return () => {
+      handle.current = null;
+      mounted.destroy();
+    };
+  }, [driver, configured, styleUrl, rasterUrl]);
+
+  const key = JSON.stringify([circles, selected]);
+  useEffect(() => {
+    handle.current?.update(circles, selected);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- circles by value
+  }, [key, state]);
+
+  return (
+    <section
+      aria-label="Areas map"
+      className="relative h-64 w-full overflow-hidden rounded-card border border-line bg-placeholder md:h-[28rem]"
+    >
+      <div className="absolute! inset-0!" ref={container} />
+      {!configured && (
+        <p className="absolute inset-0 m-0 grid place-content-center bg-canvas/95 p-4 text-center text-sm text-muted">
+          Map unavailable – use the latitude, longitude and radius fields.
+        </p>
+      )}
+      {configured && state === "error" && (
+        <p
+          role="alert"
+          className="absolute inset-0 m-0 grid place-content-center bg-canvas/95 p-4 text-center text-sm text-danger"
+        >
+          The map could not load. Use the latitude, longitude and radius fields.
+        </p>
+      )}
+      {configured && selected !== null && (
+        <p className="absolute top-2 left-2 z-10 m-0 rounded bg-white/90 px-2 py-1 text-xs text-ink">
+          Drag the middle pin to move the area, the edge pin to change its size.
+        </p>
+      )}
+      {configured && (
+        <p className="absolute bottom-1.5 left-1.5 z-10 m-0 rounded bg-white/90 px-1.5 py-0.5 text-[0.68rem] text-ink">
+          © CARTO, © OpenStreetMap contributors
+        </p>
+      )}
+    </section>
+  );
+}

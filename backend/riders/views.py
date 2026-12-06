@@ -1,0 +1,374 @@
+"""Rider endpoints (S3-07.1, S3-08.1) and the admin side (S3-19.1).
+
+Sign-up is open to a signed-in customer (who becomes the rider); the rest
+is for the rider's own record. Admin routes are for admins only, and every
+view of a private photo is audited.
+"""
+
+from django.http import Http404
+from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
+from rest_framework import serializers, status
+from rest_framework.parsers import MultiPartParser
+from rest_framework.permissions import BasePermission
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from accounts.models import Account
+from accounts.permissions import IsAdmin, IsRider, account_of
+from catalog.models import Area
+from core.private_files import private_file
+from settings_store.cache import get_setting
+
+from .models import Rider
+from .services import (
+    ADMIN_STATUSES,
+    PHOTO_FIELDS,
+    RiderError,
+    approve_rider,
+    finish_orientation,
+    go_offline,
+    go_online,
+    record_photo_view,
+    save_photo,
+    set_rider_status,
+    sign_up,
+)
+
+STATUS_FOR = {
+    "already_a_rider": status.HTTP_409_CONFLICT,
+    "invalid_photo": status.HTTP_400_BAD_REQUEST,
+    "photo_too_large": status.HTTP_400_BAD_REQUEST,
+    "not_ready": status.HTTP_409_CONFLICT,
+    "not_approved": status.HTTP_409_CONFLICT,
+}
+
+
+class RiderSerializer(serializers.ModelSerializer):
+    """The rider's own record. The photos themselves are never returned."""
+
+    area_name = serializers.CharField(source="area.name", read_only=True)
+    has_license = serializers.SerializerMethodField()
+    has_selfie = serializers.SerializerMethodField()
+    orientation_done = serializers.SerializerMethodField()
+    orientation_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Rider
+        fields = [
+            "id",
+            "name",
+            "area",
+            "area_name",
+            "status",
+            "online",
+            "cash_on_hand",
+            "has_license",
+            "has_selfie",
+            "orientation_done",
+            "orientation_url",
+        ]
+
+    def get_has_license(self, rider) -> bool:
+        return bool(rider.license_photo)
+
+    def get_has_selfie(self, rider) -> bool:
+        return bool(rider.selfie)
+
+    def get_orientation_done(self, rider) -> bool:
+        return rider.orientation_done_at is not None
+
+    def get_orientation_url(self, rider) -> str:
+        return str(get_setting("rider_orientation_url"))
+
+
+class AdminRiderSerializer(RiderSerializer):
+    mobile = serializers.CharField(source="user.account.mobile", read_only=True)
+
+    class Meta(RiderSerializer.Meta):
+        fields = [*RiderSerializer.Meta.fields, "mobile", "created_at"]
+
+
+class SignUpSerializer(serializers.Serializer):
+    area = serializers.PrimaryKeyRelatedField(queryset=Area.objects.filter(active=True))
+    # R0: customers see the rider's name.
+    name = serializers.CharField(max_length=120, min_length=2, trim_whitespace=True)
+
+
+class PhotoSerializer(serializers.Serializer):
+    photo = serializers.FileField()
+
+
+class OnlineSerializer(serializers.Serializer):
+    cash_on_hand = serializers.DecimalField(
+        max_digits=10, decimal_places=2, min_value=0
+    )
+
+
+class RiderStatusSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=[(s, s) for s in ADMIN_STATUSES])
+    reason = serializers.CharField(max_length=300)
+
+
+def refused(error: RiderError) -> Response:
+    return Response(
+        {"code": error.code, "detail": str(error)}, status=STATUS_FOR[error.code]
+    )
+
+
+def own_rider(user) -> Rider:
+    rider = Rider.objects.select_related("area").filter(user=user).first()
+    if rider is None:
+        raise Http404("You have not signed up as a rider.")
+    return rider
+
+
+class CanSignUp(BasePermission):
+    def has_permission(self, request, view) -> bool:
+        account = account_of(request.user)
+        return (
+            account is not None
+            and account.status == Account.Status.ACTIVE
+            and account.role in (Account.Role.CUSTOMER, Account.Role.RIDER)
+        )
+
+
+class SignUpView(APIView):
+    permission_classes = [CanSignUp]
+
+    @extend_schema(
+        operation_id="riderSignUp",
+        request=SignUpSerializer,
+        responses={201: RiderSerializer},
+    )
+    def post(self, request):
+        body = SignUpSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            rider = sign_up(
+                account_of(request.user),
+                body.validated_data["area"],
+                body.validated_data["name"],
+            )
+        except RiderError as error:
+            return refused(error)
+        return Response(RiderSerializer(rider).data, status=status.HTTP_201_CREATED)
+
+
+class MeView(APIView):
+    permission_classes = [IsRider]
+
+    @extend_schema(operation_id="getRiderMe", responses={200: RiderSerializer})
+    def get(self, request):
+        return Response(RiderSerializer(own_rider(request.user)).data)
+
+
+class PhotoView(APIView):
+    permission_classes = [IsRider]
+    parser_classes = [MultiPartParser]
+
+    @extend_schema(
+        operation_id="uploadRiderPhoto",
+        request={"multipart/form-data": PhotoSerializer},
+        responses={200: RiderSerializer},
+    )
+    def post(self, request, kind: str):
+        if kind not in PHOTO_FIELDS:
+            raise Http404("Unknown photo.")
+        rider = own_rider(request.user)
+        body = PhotoSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            rider = save_photo(rider, kind, body.validated_data["photo"])
+        except RiderError as error:
+            return refused(error)
+        return Response(RiderSerializer(rider).data)
+
+
+class OrientationView(APIView):
+    permission_classes = [IsRider]
+
+    @extend_schema(
+        operation_id="finishRiderOrientation",
+        request=None,
+        responses={200: RiderSerializer},
+    )
+    def post(self, request):
+        return Response(
+            RiderSerializer(finish_orientation(own_rider(request.user))).data
+        )
+
+
+class OnlineView(APIView):
+    permission_classes = [IsRider]
+
+    @extend_schema(
+        operation_id="riderGoOnline",
+        request=OnlineSerializer,
+        responses={
+            200: RiderSerializer,
+            409: OpenApiResponse(description="Not approved"),
+        },
+    )
+    def post(self, request):
+        body = OnlineSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            rider = go_online(
+                own_rider(request.user), body.validated_data["cash_on_hand"]
+            )
+        except RiderError as error:
+            return refused(error)
+        return Response(RiderSerializer(rider).data)
+
+
+class OfflineView(APIView):
+    permission_classes = [IsRider]
+
+    @extend_schema(
+        operation_id="riderGoOffline", request=None, responses={200: RiderSerializer}
+    )
+    def post(self, request):
+        return Response(RiderSerializer(go_offline(own_rider(request.user))).data)
+
+
+def admin_riders():
+    return Rider.objects.select_related("area", "user__account")
+
+
+class AdminRiderListView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminListRiders",
+        parameters=[OpenApiParameter("status", str, required=False)],
+        responses={200: AdminRiderSerializer(many=True)},
+    )
+    def get(self, request):
+        riders = admin_riders()
+        wanted = request.query_params.get("status")
+        if wanted:
+            riders = riders.filter(status=wanted)
+        riders = sorted(
+            riders[:500], key=lambda r: (r.status != Rider.Status.PENDING, r.created_at)
+        )
+        return Response(AdminRiderSerializer(riders, many=True).data)
+
+
+class AdminRiderPhotoView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminRiderPhoto",
+        responses={(200, "image/*"): OpenApiResponse(description="The photo")},
+    )
+    def get(self, request, id: int, kind: str):
+        if kind not in PHOTO_FIELDS:
+            raise Http404("Unknown photo.")
+        rider = get_object_or_404(Rider, pk=id)
+        photo = getattr(rider, PHOTO_FIELDS[kind])
+        if not photo:
+            raise Http404("No photo yet.")
+        record_photo_view(rider, kind, by=request.user)
+        return private_file(photo)
+
+
+class AdminApproveRiderView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminApproveRider",
+        request=None,
+        responses={
+            200: AdminRiderSerializer,
+            409: OpenApiResponse(description="Not ready"),
+        },
+    )
+    def post(self, request, id: int):
+        rider = get_object_or_404(admin_riders(), pk=id)
+        try:
+            approve_rider(rider, by=request.user)
+        except RiderError as error:
+            return refused(error)
+        return Response(AdminRiderSerializer(rider).data)
+
+
+class AdminRiderStatusView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminSetRiderStatus",
+        request=RiderStatusSerializer,
+        responses={200: AdminRiderSerializer},
+    )
+    def post(self, request, id: int):
+        rider = get_object_or_404(admin_riders(), pk=id)
+        body = RiderStatusSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        set_rider_status(
+            rider,
+            body.validated_data["status"],
+            body.validated_data["reason"],
+            by=request.user,
+        )
+        return Response(AdminRiderSerializer(rider).data)
+
+
+MONEY = {"max_digits": 10, "decimal_places": 2}
+
+
+class EarningsQuerySerializer(serializers.Serializer):
+    start = serializers.DateField(required=False)
+    to = serializers.DateField(required=False)
+
+    def get_fields(self):
+        fields = super().get_fields()
+        fields["from"] = fields.pop("start")
+        return fields
+
+
+class EarningsPeriodSerializer(serializers.Serializer):
+    deliveries = serializers.IntegerField()
+    fees = serializers.DecimalField(**MONEY)
+    return_fees = serializers.DecimalField(**MONEY)
+
+
+class EarnedOrderSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    delivered_at = serializers.DateTimeField()
+    shop_name = serializers.CharField()
+    fee = serializers.DecimalField(**MONEY)
+
+
+class EarningsSerializer(serializers.Serializer):
+    today = EarningsPeriodSerializer()
+    week = EarningsPeriodSerializer()
+    month = EarningsPeriodSerializer()
+    cash_on_hand = serializers.DecimalField(**MONEY)
+    orders = EarnedOrderSerializer(many=True)
+
+
+class EarningsView(APIView):
+    """R3: the rider's own earnings."""
+
+    permission_classes = [IsRider]
+
+    @extend_schema(
+        operation_id="riderEarnings",
+        parameters=[EarningsQuerySerializer],
+        responses={200: EarningsSerializer, 400: OpenApiResponse()},
+    )
+    def get(self, request):
+        from .earnings import EarningsError, earnings
+
+        query = EarningsQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        try:
+            body = earnings(
+                own_rider(request.user),
+                query.validated_data.get("from"),
+                query.validated_data.get("to"),
+            )
+        except EarningsError as error:
+            return Response({"detail": str(error)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(EarningsSerializer(body).data)

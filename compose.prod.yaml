@@ -1,0 +1,85 @@
+# Production settings on top of compose.yaml (GitHub issue #8):
+#
+#   docker compose -f compose.yaml -f compose.prod.yaml up --build --detach
+#
+# No development fallbacks: the secret key and database password must be
+# set, DEBUG is off, texts go to the SMS provider, and the database port is
+# not published.
+#
+# Images are tagged with OPENOW_RELEASE (set by infra/deploy/deploy.sh), so
+# the previous release's images stay on the server for rollback.sh (S1-03.2).
+x-backend-production: &backend-production
+  environment:
+    DJANGO_ENV: production
+    DJANGO_DEBUG: "false"
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    SMS_CONSOLE: "false"
+    # Error reports (S3-01.1); empty DSN = off.
+    SENTRY_DSN: ${SENTRY_DSN:-}
+    SENTRY_RELEASE: ${OPENOW_RELEASE:-}
+    SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
+
+services:
+  web:
+    image: openow-web:${OPENOW_RELEASE:-dev}
+    build:
+      args:
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
+        NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+        NEXT_PUBLIC_SENTRY_RELEASE: ${OPENOW_RELEASE:-}
+        NEXT_PUBLIC_SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
+        NEXT_PUBLIC_MAP_STYLE_URL: ${NEXT_PUBLIC_MAP_STYLE_URL:-}
+        NEXT_PUBLIC_MAP_RASTER_URL: ${NEXT_PUBLIC_MAP_RASTER_URL:-}
+  api:
+    <<: *backend-production
+    image: openow-api:${OPENOW_RELEASE:-dev}
+  worker:
+    <<: *backend-production
+    image: openow-api:${OPENOW_RELEASE:-dev}
+  beat:
+    <<: *backend-production
+    image: openow-api:${OPENOW_RELEASE:-dev}
+  db:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    ports: !reset []
+
+  # Encrypted database backups to Cloudflare R2 every 6 hours and a weekly
+  # restore check (S4-01.1); see infra/backup/README.md.
+  backup:
+    image: openow-backup:${OPENOW_RELEASE:-dev}
+    build:
+      context: ./infra/backup
+    command: ["loop"]
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:-opennow}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-opennow}
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:?Set BACKUP_PASSPHRASE}
+      BACKUP_REMOTE: ${BACKUP_REMOTE:-r2:openow-backups}
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:?Set R2_ACCESS_KEY_ID}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:?Set R2_SECRET_ACCESS_KEY}
+      RCLONE_CONFIG_R2_ENDPOINT: ${R2_ENDPOINT:?Set R2_ENDPOINT}
+      RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+
+  # Downtime alerts (S3-01.1): checks /api/health every minute; see
+  # docker/uptime-kuma/README.md. Its page is reached over an SSH tunnel.
+  uptime-kuma:
+    image: louislam/uptime-kuma:1.23.16
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - uptime_kuma:/app/data
+
+volumes:
+  uptime_kuma:

@@ -1,0 +1,508 @@
+/** Admin calls: shop and rider approvals (S3-19), dispatch (S3-10). */
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { api, unwrap } from "./client";
+import type { components } from "./schema";
+
+export type AdminShop = components["schemas"]["AdminShop"];
+export type ShopStatusChange = components["schemas"]["ShopStatus"];
+
+export function useAdminShops() {
+  return useQuery({
+    queryKey: ["admin-shops"],
+    queryFn: () => unwrap(api.GET("/api/admin/shops")),
+    refetchInterval: 30_000,
+  });
+}
+
+/** The private ID photo URL; the browser sends the admin's session. */
+export function idPhotoUrl(shopId: number): string {
+  return `/api/admin/shops/${shopId}/id-photo`;
+}
+
+export function useApproveShop() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) =>
+      unwrap(api.POST("/api/admin/shops/{id}/approve", { params: { path: { id } } })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-shops"] }),
+  });
+}
+
+export function useSetShopStatus() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: number; body: ShopStatusChange }) =>
+      unwrap(
+        api.POST("/api/admin/shops/{id}/status", { params: { path: { id } }, body }),
+      ),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-shops"] }),
+  });
+}
+
+export type AdminRider = components["schemas"]["AdminRider"];
+export type DispatchRow = components["schemas"]["DispatchRow"];
+
+export function useAdminRiders() {
+  return useQuery({
+    queryKey: ["admin-riders"],
+    queryFn: () => unwrap(api.GET("/api/admin/riders")),
+    refetchInterval: 30_000,
+  });
+}
+
+/** R2: the rider's proof-of-pickup photo (private, admin only). */
+export function pickupPhotoUrl(orderId: number): string {
+  return `/api/admin/orders/${orderId}/pickup-photo`;
+}
+
+export function riderPhotoUrl(riderId: number, kind: "license" | "selfie"): string {
+  return `/api/admin/riders/${riderId}/photos/${kind}`;
+}
+
+export function useApproveRider() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) =>
+      unwrap(api.POST("/api/admin/riders/{id}/approve", { params: { path: { id } } })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-riders"] }),
+  });
+}
+
+export function useDispatchList() {
+  return useQuery({
+    queryKey: ["admin-dispatch"],
+    queryFn: () => unwrap(api.GET("/api/admin/dispatch")),
+    refetchInterval: 15_000,
+  });
+}
+
+export function useAssignRider() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ order, rider }: { order: number; rider: number }) =>
+      unwrap(
+        api.POST("/api/admin/orders/{id}/assign", {
+          params: { path: { id: order } },
+          body: { rider },
+        }),
+      ),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-dispatch"] }),
+  });
+}
+
+export type Bill = components["schemas"]["Bill"];
+
+export function useAdminBills(month?: string) {
+  return useQuery({
+    queryKey: ["admin-bills", month ?? "all"],
+    queryFn: () => unwrap(api.GET("/api/admin/bills", { params: { query: month ? { month } : {} } })),
+  });
+}
+
+/** AD3: every shop's income for a month next to what it owes. */
+export type IncomeRow = components["schemas"]["IncomeRow"];
+
+export function useShopIncome(month: string) {
+  return useQuery({
+    queryKey: ["admin-bills", "income", month],
+    queryFn: () => unwrap(api.GET("/api/admin/bills/income", { params: { query: { month } } })),
+  });
+}
+
+export function useShopIncomeOrders(shopId: number | null, month: string) {
+  return useQuery({
+    queryKey: ["admin-bills", "income", month, shopId],
+    enabled: shopId !== null,
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/admin/bills/income/{shop_id}/orders", {
+          params: { path: { shop_id: shopId! }, query: { month } },
+        }),
+      ),
+  });
+}
+
+export function useRecordPayment() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      body,
+    }: {
+      id: number;
+      body: { amount: string; receipt_number: string; coordinator: string };
+    }) => unwrap(api.POST("/api/admin/bills/{id}/payments", { params: { path: { id } }, body })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-bills"] }),
+  });
+}
+
+export type Dashboard = components["schemas"]["Dashboard"];
+export type OrderTimeline = components["schemas"]["OrderTimeline"];
+export type ShopToday = components["schemas"]["ShopToday"];
+
+export function useDashboard() {
+  return useQuery({
+    queryKey: ["admin-dashboard"],
+    queryFn: () => unwrap(api.GET("/api/admin/dashboard")),
+    refetchInterval: 30_000,
+  });
+}
+
+export function useFindOrders(q: string) {
+  return useQuery({
+    queryKey: ["admin-orders", q],
+    queryFn: () => unwrap(api.GET("/api/admin/orders", { params: { query: { q } } })),
+  });
+}
+
+export function useOrderTimeline(id: number | null) {
+  return useQuery({
+    queryKey: ["admin-order", id],
+    queryFn: () =>
+      unwrap(api.GET("/api/admin/orders/{id}", { params: { path: { id: id ?? 0 } } })),
+    enabled: id !== null,
+  });
+}
+
+export function useShopsToday(area: number | null) {
+  return useQuery({
+    queryKey: ["admin-shops-today", area],
+    queryFn: () =>
+      unwrap(api.GET("/api/admin/shops-today", { params: { query: { area: area ?? 0 } } })),
+    enabled: area !== null,
+    refetchInterval: 60_000,
+  });
+}
+
+export function usePauseArea() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, paused, reason }: { id: number; paused: boolean; reason: string }) =>
+      unwrap(
+        api.POST("/api/admin/areas/{id}/pause", {
+          params: { path: { id } },
+          body: { paused, reason },
+        }),
+      ),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: ["areas"] });
+      void client.invalidateQueries({ queryKey: ["admin-dashboard"] });
+    },
+  });
+}
+
+export type CashCase = components["schemas"]["CashCase"];
+
+export function useCashCases() {
+  return useQuery({
+    queryKey: ["admin-cash-cases"],
+    queryFn: () => unwrap(api.GET("/api/admin/cash-cases")),
+  });
+}
+
+export function useDecideCashCase() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      note,
+      correction,
+    }: {
+      id: number;
+      note: string;
+      correction?: { amount: string; from_party: string; to_party: string };
+    }) =>
+      unwrap(
+        api.POST("/api/admin/cash-cases/{id}", {
+          params: { path: { id } },
+          body: { note, correction } as never,
+        }),
+      ),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-cash-cases"] }),
+  });
+}
+
+export type Setting = components["schemas"]["Setting"];
+export type AuditEntry = components["schemas"]["AuditLog"];
+export type Report = components["schemas"]["Report"];
+
+export function useSettings() {
+  return useQuery({
+    queryKey: ["admin-settings"],
+    queryFn: () => unwrap(api.GET("/api/admin/settings")),
+  });
+}
+
+export function useUpdateSetting() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ key, value }: { key: string; value: unknown }) =>
+      unwrap(
+        api.PATCH("/api/admin/settings/{key}", {
+          params: { path: { key } },
+          body: { value } as never,
+        }),
+      ),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["admin-settings"] }),
+  });
+}
+
+export function useAudit(targetId: string) {
+  return useQuery({
+    queryKey: ["admin-audit", targetId],
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/admin/audit", {
+          params: { query: targetId ? { target_id: targetId } : {} },
+        }),
+      ),
+  });
+}
+
+export function useReport(query: { start: string; end: string; area?: number }) {
+  return useQuery({
+    queryKey: ["admin-report", query],
+    queryFn: () => unwrap(api.GET("/api/admin/reports", { params: { query } })),
+  });
+}
+
+
+/** A2: recovery codes left, the authenticator and recent sign-ins. */
+export function useAdminSecurity() {
+  return useQuery({
+    queryKey: ["admin-security"],
+    queryFn: () => unwrap(api.GET("/api/admin/security")),
+  });
+}
+
+export function useRegenerateCodes() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) =>
+      unwrap(api.POST("/api/admin/security/recovery-codes", { body: { code } })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-security"] }),
+  });
+}
+
+export function useStartNewAuthenticator() {
+  return useMutation({
+    mutationFn: (code: string) =>
+      unwrap(api.POST("/api/admin/security/authenticator", { body: { code } })),
+  });
+}
+
+export function useConfirmNewAuthenticator() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) =>
+      unwrap(api.POST("/api/admin/security/authenticator/confirm", { body: { code } })),
+    onSuccess: (summary) => client.setQueryData(["admin-security"], summary),
+  });
+}
+
+/** A3: service areas (center, radius, barangays). */
+export type AdminArea = components["schemas"]["AdminArea"];
+export type AreaInput = components["schemas"]["AreaInput"];
+
+export function useAdminAreas() {
+  return useQuery({
+    queryKey: ["admin-areas"],
+    queryFn: () => unwrap(api.GET("/api/admin/areas")),
+  });
+}
+
+/** AD1: what moving or resizing an area would do, before saving. */
+export function useAreaPreview(id: number | undefined, at: { lat: number; lng: number; radius: number } | null) {
+  return useQuery({
+    queryKey: ["admin-area-preview", id, at],
+    enabled: Boolean(id && at),
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/admin/areas/{id}/preview", {
+          params: { path: { id: id! }, query: { lat: at!.lat, lng: at!.lng, radius_km: at!.radius } },
+        }),
+      ),
+  });
+}
+
+/** AD1: delete an unused area (the server refuses one in use). */
+export function useDeleteArea() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) =>
+      unwrap(api.DELETE("/api/admin/areas/{id}", { params: { path: { id }, query: { confirm: "DELETE" } } })),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: ["admin-areas"] });
+      void client.invalidateQueries({ queryKey: ["areas"] });
+    },
+  });
+}
+
+export function useSaveArea() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id?: number; body: Partial<AreaInput> }) =>
+      id
+        ? unwrap(api.PATCH("/api/admin/areas/{id}", { params: { path: { id } }, body: { confirm: false, ...body } }))
+        : unwrap(api.POST("/api/admin/areas", { body: body as AreaInput })),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: ["admin-areas"] });
+      void client.invalidateQueries({ queryKey: ["areas"] });
+    },
+  });
+}
+
+/** A6: a shop's staff (admins add managers and staff by mobile number). */
+export type ShopMember = components["schemas"]["Member"];
+
+export function useShopStaff(shopId: number | null) {
+  return useQuery({
+    queryKey: ["shop-staff", shopId],
+    queryFn: () =>
+      unwrap(api.GET("/api/admin/shops/{id}/staff", { params: { path: { id: shopId! } } })),
+    enabled: shopId !== null,
+  });
+}
+
+export function useAddStaff(shopId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { mobile: string; name: string; role: "manager" | "staff" }) =>
+      unwrap(api.POST("/api/admin/shops/{id}/staff", { params: { path: { id: shopId } }, body })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["shop-staff", shopId] }),
+  });
+}
+
+export function useChangeStaff(shopId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ member, active }: { member: number; active: boolean }) =>
+      unwrap(
+        api.PATCH("/api/admin/shops/{id}/staff/{member}", {
+          params: { path: { id: shopId, member } },
+          body: { active },
+        }),
+      ),
+    onSettled: () => client.invalidateQueries({ queryKey: ["shop-staff", shopId] }),
+  });
+}
+
+/** M6: a shop's documents, reviewed one by one. */
+export type AdminShopDocument = components["schemas"]["Document"];
+export const adminDocumentUrl = (id: number) => `/api/admin/documents/${id}/file`;
+
+export function useAdminShopDocuments(shopId: number) {
+  return useQuery({
+    queryKey: ["admin-shop-documents", shopId],
+    queryFn: () =>
+      unwrap(api.GET("/api/admin/shops/{id}/documents", { params: { path: { id: shopId } } })),
+  });
+}
+
+export function useReviewDocument(shopId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, approve, reason }: { id: number; approve: boolean; reason?: string }) =>
+      unwrap(
+        api.POST("/api/admin/documents/{id}/review", {
+          params: { path: { id } },
+          body: { approve, reason },
+        }),
+      ),
+    onSettled: () =>
+      client.invalidateQueries({ queryKey: ["admin-shop-documents", shopId] }),
+  });
+}
+
+export function useDecideShopName() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, approve }: { id: number; approve: boolean }) =>
+      unwrap(api.POST("/api/admin/shops/{id}/name", { params: { path: { id } }, body: { approve } })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-shops"] }),
+  });
+}
+
+/** P1: payment QRs waiting for approval (account name must match the owner). */
+export function adminPaymentQrUrl(id: number): string {
+  return `/api/admin/payment-qrs/${id}/file`;
+}
+
+export function usePendingPaymentQrs() {
+  return useQuery({
+    queryKey: ["admin-payment-qrs"],
+    queryFn: () => unwrap(api.GET("/api/admin/payment-qrs")),
+  });
+}
+
+export function useReviewPaymentQr() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, approve, reason }: { id: number; approve: boolean; reason?: string }) =>
+      unwrap(
+        api.POST("/api/admin/payment-qrs/{id}/review", {
+          params: { path: { id } },
+          body: { approve, reason: reason ?? "" },
+        }),
+      ),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-payment-qrs"] }),
+  });
+}
+
+/** AD2 Cash & payments: lists and day totals, worked out on the server. */
+export type MoneyPayment = components["schemas"]["PaymentRow"];
+export type MoneyReturn = components["schemas"]["ReturnRow"];
+export type MoneyTotals = components["schemas"]["Totals"];
+
+export function useMoneyPayments(page: number) {
+  return useQuery({
+    queryKey: ["admin-money", "payments", page],
+    queryFn: () => unwrap(api.GET("/api/admin/money/payments", { params: { query: { page } } })),
+  });
+}
+
+export function useMoneyReturns(page: number) {
+  return useQuery({
+    queryKey: ["admin-money", "returns", page],
+    queryFn: () => unwrap(api.GET("/api/admin/money/returns", { params: { query: { page } } })),
+  });
+}
+
+export function useMoneyTotals(date: string) {
+  return useQuery({
+    queryKey: ["admin-money", "totals", date],
+    queryFn: () => unwrap(api.GET("/api/admin/money/totals", { params: { query: { date } } })),
+  });
+}
+
+/** UI2: waiting work for the sidebar badges and the dashboard tiles. */
+export type AdminCounts = components["schemas"]["Counts"];
+
+export function useAdminCounts(enabled = true) {
+  return useQuery({
+    queryKey: ["admin-counts"],
+    enabled,
+    queryFn: () => unwrap(api.GET("/api/admin/counts")),
+    refetchInterval: 30_000,
+  });
+}
+
+/** UI2: every review; hide one with a reason. */
+export type AdminReview = components["schemas"]["AdminReview"];
+
+export function useAdminReviews(hidden: 0 | 1, page: number) {
+  return useQuery({
+    queryKey: ["admin-reviews", hidden, page],
+    queryFn: () => unwrap(api.GET("/api/admin/reviews", { params: { query: { hidden, page } } })),
+  });
+}
+
+export function useHideReview() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: number; reason: string }) =>
+      unwrap(api.POST("/api/admin/reviews/{id}/hide", { params: { path: { id } }, body: { reason } })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-reviews"] }),
+  });
+}

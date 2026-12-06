@@ -1,0 +1,170 @@
+"""Rider sign-up, photos, orientation, approval and going online.
+
+S3-07.1 sign-up with a license, a selfie and the orientation video;
+S3-08.1 going online with the cash on hand; S3-19.1 the admin side.
+"""
+
+from __future__ import annotations
+
+from decimal import Decimal
+
+from django.core.files.uploadedfile import UploadedFile
+from django.db import transaction
+from django.utils import timezone
+
+from accounts.models import Account
+from audit.log import record
+from catalog.models import Area
+from settings_store.cache import get_setting
+
+from .models import Rider
+
+RIDER_APPROVED_TEMPLATE = "rider_approved"
+PHOTO_FIELDS = {"license": "license_photo", "selfie": "selfie"}
+ADMIN_STATUSES = (Rider.Status.APPROVED, Rider.Status.PAUSED, Rider.Status.DISABLED)
+
+
+class RiderError(Exception):
+    """code: already_a_rider | invalid_photo | photo_too_large | not_ready |
+    not_approved"""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+def queue_sms(*, to: str, message: str, event_key: str, template: str) -> None:
+    # N1: the same news, in the app.
+    from notifications.services import from_sms
+
+    from_sms(to=to, message=message, event_key=event_key, template=template)
+    from sms.tasks import send_sms
+
+    transaction.on_commit(
+        lambda: send_sms.delay(
+            event_key=event_key, to=to, template=template, message=message
+        ),
+        robust=True,
+    )
+
+
+@transaction.atomic
+def sign_up(account: Account, area: Area, name: str = "") -> Rider:
+    if Rider.objects.filter(user=account.user).exists():
+        raise RiderError("already_a_rider", "You already signed up as a rider.")
+    rider = Rider.objects.create(
+        user=account.user, area=area, name=name.strip() or account.name
+    )
+    before = account.role
+    account.role = Account.Role.RIDER
+    account.save(update_fields=["role"])
+    record(
+        who=account.user,
+        what="account.role_changed",
+        target=account,
+        before={"role": before},
+        after={"role": account.role},
+    )
+    record(
+        who=account.user, what="rider.signed_up", target=rider, after={"area": area.pk}
+    )
+    return rider
+
+
+def save_photo(rider: Rider, kind: str, photo: UploadedFile) -> Rider:
+    from core.images import ImageError, compress
+
+    profile = "selfie" if kind == "selfie" else "document"
+    try:
+        photo, extension = compress(
+            photo, profile, max_mb=float(get_setting("id_photo_max_mb"))
+        )
+    except ImageError as error:
+        raise RiderError(error.code, str(error)) from error
+
+    field = getattr(rider, PHOTO_FIELDS[kind])
+    old = field.name if field else None
+    field.save(f"rider-{rider.pk}-{kind}{extension}", photo, save=True)
+    if old:
+        field.storage.delete(old)
+    record(who=rider.user, what=f"rider.{kind}_added", target=rider)
+    return rider
+
+
+def finish_orientation(rider: Rider) -> Rider:
+    if rider.orientation_done_at is None:
+        rider.orientation_done_at = timezone.now()
+        rider.save(update_fields=["orientation_done_at"])
+        record(who=rider.user, what="rider.orientation_done", target=rider)
+    return rider
+
+
+@transaction.atomic
+def approve_rider(rider: Rider, *, by) -> Rider:
+    if not (rider.license_photo and rider.selfie and rider.orientation_done_at):
+        raise RiderError(
+            "not_ready", "A rider needs a license, a selfie and the orientation."
+        )
+    before = rider.status
+    rider.status = Rider.Status.APPROVED
+    rider.save(update_fields=["status"])
+    record(
+        who=by,
+        what="rider.approved",
+        target=rider,
+        before={"status": before},
+        after={"status": rider.status},
+    )
+    queue_sms(
+        to=rider.user.account.mobile,
+        message="Openow: you are approved as a rider. Go online to get offers.",
+        event_key=f"rider_approved:{rider.pk}",
+        template=RIDER_APPROVED_TEMPLATE,
+    )
+    return rider
+
+
+@transaction.atomic
+def set_rider_status(rider: Rider, status: str, reason: str, *, by) -> Rider:
+    if status not in ADMIN_STATUSES:
+        raise ValueError(f"Unknown rider status {status!r}.")
+    before = rider.status
+    rider.status = status
+    if status != Rider.Status.APPROVED:
+        rider.online = False
+    rider.save(update_fields=["status", "online"])
+    record(
+        who=by,
+        what="rider.status_changed",
+        target=rider,
+        before={"status": before},
+        after={"status": status, "reason": reason},
+    )
+    return rider
+
+
+@transaction.atomic
+def go_online(rider: Rider, cash_on_hand: Decimal) -> Rider:
+    if rider.status != Rider.Status.APPROVED:
+        raise RiderError("not_approved", "Only approved riders can go online.")
+    rider.online = True
+    rider.cash_on_hand = cash_on_hand
+    rider.save(update_fields=["online", "cash_on_hand"])
+    record(
+        who=rider.user,
+        what="rider.online",
+        target=rider,
+        after={"cash_on_hand": str(cash_on_hand)},
+    )
+    return rider
+
+
+def go_offline(rider: Rider) -> Rider:
+    rider.online = False
+    rider.save(update_fields=["online"])
+    record(who=rider.user, what="rider.offline", target=rider)
+    return rider
+
+
+def record_photo_view(rider: Rider, kind: str, *, by) -> None:
+    record(who=by, what="rider.photo_viewed", target=rider, after={"photo": kind})
