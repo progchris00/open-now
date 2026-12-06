@@ -356,6 +356,53 @@ function AtDoor({ order, queued, announce }: { order: Task; queued: Queued; anno
   );
 }
 
+/** UI1: the six steps of a delivery, so the rider always sees where they are. */
+export const STEPS = [
+  "Go to the shop",
+  "Pay the shop",
+  "Pickup photo",
+  "Go to the customer",
+  "Collect",
+  "Delivered",
+] as const;
+
+/** Index of the current step (0-5) from the task. */
+export function currentStep(order: Pick<Task, "status" | "has_pickup_photo">, paid: boolean): number {
+  if (order.status === "ready") return paid ? 1 : 0;
+  if (order.has_pickup_photo === false) return 2;
+  return 3;
+}
+
+export function StepProgress({ current }: { current: number }) {
+  return (
+    <nav aria-label="Delivery steps" className="grid gap-2">
+      <p className="text-sm font-bold">
+        Step {current + 1} of {STEPS.length}: {STEPS[current]}
+      </p>
+      <ol className="grid grid-cols-6 gap-1">
+        {STEPS.map((label, index) => (
+          <li
+            key={label}
+            aria-current={index === current ? "step" : undefined}
+            className={
+              index < current
+                ? "h-2 rounded-full bg-brand"
+                : index === current
+                  ? "h-2 rounded-full bg-brand/60"
+                  : "h-2 rounded-full bg-line"
+            }
+          >
+            <span className="sr-only">
+              {label}
+              {index < current ? " (done)" : ""}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
 export function RiderTask() {
   const [photoSaved, setPhotoSaved] = useState(false);
   const task = useRiderTask();
@@ -379,9 +426,16 @@ export function RiderTask() {
   const queued: Queued = new Set(steps);
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
+    <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_22rem] md:items-start">
       <SavedTaps steps={steps} />
-      <RiderRoute order={order} />
+      {order.status !== "failed" && (
+        <div className="md:col-span-2">
+          <StepProgress current={currentStep(order, queued.has("pickup"))} />
+        </div>
+      )}
+      <div className="md:sticky md:top-24">
+        <RiderRoute order={order} />
+      </div>
       {order.status === "ready" ? (
         <AtShop order={order} queued={queued} />
       ) : order.status === "failed" ? (
