@@ -82,6 +82,15 @@ class Order(models.Model):
         max_length=25, choices=PaymentStatus.choices, default=PaymentStatus.UNPAID
     )
     online_amount = models.DecimalField(**MONEY, default=0)
+    # T3: a Balik Suki reward redeemed with this order (free, no discount,
+    # earns no points).
+    reward = models.ForeignKey(
+        "loyalty.Reward",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="orders",
+    )
     payment_provider = models.CharField(max_length=10, blank=True, default="")
     payment_reference = models.CharField(max_length=60, blank=True, default="")
     payment_proof = models.FileField(

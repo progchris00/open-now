@@ -97,6 +97,8 @@ class PlaceOrderSerializer(QuoteRequestSerializer):
     )
     # T2: above the cash limit, pay this part online first, the rest in cash.
     downpayment = serializers.BooleanField(required=False, default=False)
+    # T3: one Balik Suki reward per order.
+    reward_id = serializers.IntegerField(required=False, allow_null=True)
     name = serializers.CharField(max_length=120)
     barangay = serializers.CharField(max_length=120)
     street = serializers.CharField(max_length=200)

@@ -382,6 +382,7 @@ def place_order(
     senior_pwd: bool = False,
     delivery: Delivery | None = None,
     downpayment: bool = False,
+    reward_id: int | None = None,
 ) -> tuple[Order, bool]:
     """Place the order. Returns (order, created).
 
@@ -404,7 +405,9 @@ def place_order(
         lines=lines,
         distance_km=distance_km,
         bill=bill,
-        payment_method=payment_method + (":downpayment" if downpayment else ""),
+        payment_method=payment_method
+        + (":downpayment" if downpayment else "")
+        + (f":reward{reward_id}" if reward_id else ""),
         senior_pwd=senior_pwd,
         delivery=delivery,
     )
@@ -467,6 +470,8 @@ def place_order(
                 payment_method=payment_method,
                 downpayment=downpayment,
             )
+            if reward_id:
+                _redeem(order, reward_id, customer)
     except IntegrityError:
         # Another request with the same key committed first.
         winner = _existing_order(customer, idempotency_key)
@@ -664,3 +669,20 @@ def _downpayment_amount(total: Decimal) -> Decimal:
     from .cod_limits import downpayment
 
     return min(downpayment(total), total)
+
+
+def _redeem(order: Order, reward_id: int, customer) -> None:
+    """T3: hold the points for a Balik Suki reward (one per order)."""
+    from loyalty.models import Reward
+    from loyalty.services import hold_for
+
+    reward = (
+        Reward.objects.select_related("product", "shop")
+        .filter(pk=reward_id, shop=order.shop)
+        .first()
+    )
+    if reward is None:
+        raise PlacementError("This reward isn't available now.", field="reward")
+    hold_for(order, reward, customer)
+    order.reward = reward
+    order.save(update_fields=["reward"])

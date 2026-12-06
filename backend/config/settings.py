@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     "notifications.apps.NotificationsConfig",
     "reviews.apps.ReviewsConfig",
     "chat.apps.ChatConfig",
+    "loyalty.apps.LoyaltyConfig",
 ]
 
 MIDDLEWARE = [
@@ -186,6 +187,10 @@ CELERY_BEAT_SCHEDULE = {
     "online-payment-checks": {
         "task": "orders.tasks.online_payment_checks",
         "schedule": crontab(minute="*/2"),
+    },
+    "expire-suki-points": {
+        "task": "loyalty.tasks.expire_suki_points",
+        "schedule": crontab(minute=30, hour=2),
     },
     "recompute-tiers": {
         "task": "accounts.tasks.recompute_tiers",

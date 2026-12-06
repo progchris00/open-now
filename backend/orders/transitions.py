@@ -169,6 +169,15 @@ def transition(
         OrderStatusHistory.objects.create(
             order=order, status=to, changed_by=by, reason=reason
         )
+        if to in (
+            Order.Status.DELIVERED,
+            Order.Status.CANCELLED,
+            Order.Status.REJECTED,
+            Order.Status.FAILED,
+        ):
+            from loyalty.services import on_status
+
+            on_status(order, to)
         after = {"status": to}
         if reason:
             after["reason"] = reason

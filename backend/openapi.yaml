@@ -2355,6 +2355,23 @@ paths:
               schema:
                 $ref: '#/components/schemas/CodeError'
           description: ''
+  /api/me/points:
+    get:
+      operationId: getMyPoints
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MyPoints'
+          description: ''
   /api/me/preferences:
     get:
       operationId: getPreferences
@@ -2424,6 +2441,136 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MyTier'
+          description: ''
+  /api/merchant/balik-suki:
+    get:
+      operationId: getSukiProgram
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Program'
+          description: ''
+    put:
+      operationId: setSukiProgram
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Program'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Program'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Program'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Program'
+          description: ''
+  /api/merchant/balik-suki/rewards:
+    get:
+      operationId: listSukiRewards
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reward'
+          description: ''
+    post:
+      operationId: addSukiReward
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reward'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Reward'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Reward'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reward'
+          description: ''
+  /api/merchant/balik-suki/rewards/{id}:
+    patch:
+      operationId: updateSukiReward
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedReward'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedReward'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedReward'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reward'
+          description: ''
+  /api/merchant/balik-suki/stats:
+    get:
+      operationId: getSukiStats
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stats'
           description: ''
   /api/merchant/bills:
     get:
@@ -5046,6 +5193,28 @@ paths:
               schema:
                 $ref: '#/components/schemas/ShopReviews'
           description: ''
+  /api/shops/{id}/suki:
+    get:
+      operationId: getShopSuki
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - shops
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopSuki'
+          description: ''
 components:
   schemas:
     Acceptance:
@@ -7039,6 +7208,10 @@ components:
           type: string
           description: 'T1: a trust signal for the shop.'
           readOnly: true
+        reward_name:
+          type: string
+          description: 'T3: a free Balik Suki reward to add to the bag.'
+          readOnly: true
         customer_mobile:
           type:
           - string
@@ -7094,6 +7267,7 @@ components:
       - id
       - items
       - items_total
+      - reward_name
       - rider_paid
       - service_fee
       - total
@@ -7223,6 +7397,22 @@ components:
       - rider_rating
       - shop_rating
       - shop_reply
+    MyPoints:
+      type: object
+      properties:
+        shop_id:
+          type: integer
+        shop_name:
+          type: string
+        available:
+          type: integer
+        pending:
+          type: integer
+      required:
+      - available
+      - pending
+      - shop_id
+      - shop_name
     MyReview:
       type: object
       properties:
@@ -8243,6 +8433,45 @@ components:
         comment:
           type: string
           maxLength: 500
+    PatchedReward:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+        product_name:
+          type: string
+          readOnly: true
+        points:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        stock:
+          type:
+          - integer
+          - 'null'
+          maximum: 2147483647
+          minimum: 0
+        per_month:
+          type:
+          - integer
+          - 'null'
+          maximum: 2147483647
+          minimum: 0
+        starts_on:
+          type:
+          - string
+          - 'null'
+          format: date
+        ends_on:
+          type:
+          - string
+          - 'null'
+          format: date
+        active:
+          type: boolean
     PatchedSettingUpdate:
       type: object
       properties:
@@ -8436,6 +8665,10 @@ components:
         downpayment:
           type: boolean
           default: false
+        reward_id:
+          type:
+          - integer
+          - 'null'
         name:
           type: string
           maxLength: 120
@@ -8619,6 +8852,35 @@ components:
       - id
       - name
       - price_change
+    Program:
+      type: object
+      properties:
+        active:
+          type: boolean
+        peso_per_point:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        silver_multiplier:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+        gold_multiplier:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+        diamond_multiplier:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+        left_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+      required:
+      - left_at
     Progress:
       type: object
       properties:
@@ -9144,6 +9406,9 @@ components:
         resolution:
           type: string
           maxLength: 1000
+        refund:
+          type: boolean
+          default: false
       required:
       - resolution
     Review:
@@ -9184,6 +9449,50 @@ components:
           maxLength: 300
       required:
       - approve
+    Reward:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+        product_name:
+          type: string
+          readOnly: true
+        points:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        stock:
+          type:
+          - integer
+          - 'null'
+          maximum: 2147483647
+          minimum: 0
+        per_month:
+          type:
+          - integer
+          - 'null'
+          maximum: 2147483647
+          minimum: 0
+        starts_on:
+          type:
+          - string
+          - 'null'
+          format: date
+        ends_on:
+          type:
+          - string
+          - 'null'
+          format: date
+        active:
+          type: boolean
+      required:
+      - id
+      - points
+      - product
+      - product_name
     Rider:
       type: object
       description: The rider's own record. The photos themselves are never returned.
@@ -9484,6 +9793,31 @@ components:
         * `approved` - Approved
         * `paused` - Paused
         * `disabled` - Disabled
+    ShopSuki:
+      type: object
+      properties:
+        running:
+          type: boolean
+        peso_per_point:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        available:
+          type: integer
+        pending:
+          type: integer
+        rewards:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reward'
+      required:
+      - available
+      - pending
+      - peso_per_point
+      - rewards
+      - running
     ShopToday:
       type: object
       properties:
@@ -9575,6 +9909,19 @@ components:
           - 'null'
       required:
       - shop_id
+    Stats:
+      type: object
+      properties:
+        members:
+          type: integer
+        given:
+          type: integer
+        redeemed:
+          type: integer
+      required:
+      - given
+      - members
+      - redeemed
     Status9e6Enum:
       enum:
       - approved

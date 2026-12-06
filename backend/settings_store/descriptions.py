@@ -32,6 +32,11 @@ DESCRIPTIONS: dict[str, str] = {
     "cod_cap_gold": "Most a Gold customer may pay in cash (PHP).",
     "cod_cap_diamond": "Most a Diamond customer may pay in cash (PHP).",
     "downpayment_percent": "Percent paid online first above the cash limit.",
+    "suki_min_peso_per_point": "Balik Suki: fewest pesos of items per point.",
+    "suki_max_multiplier": "Balik Suki: the highest extra-points multiplier per tier.",
+    "suki_pending_hours": "Hours earned points wait (the complaint window) before use.",
+    "suki_points_expire_days": "Days before unused Balik Suki points expire.",
+    "suki_wind_down_days": "Days customers may still redeem after a shop leaves.",
     "online_payment_enabled": (
         "Lets customers pay online to the shop's own approved QR. Off: cash "
         "on delivery only. Openow never holds the money."

@@ -196,6 +196,11 @@ function OrderCard({ order }: { order: ShopOrder }) {
         {formatPeso(order.items_total ?? "0")} items · {order.customer_name || "Customer"},{" "}
         {order.barangay} <TierBadge tier={order.customer_tier} />
       </p>
+      {order.reward_name && (
+        <p className="rounded-control bg-brand-soft p-2 text-sm font-bold">
+          Free Balik Suki reward: {order.reward_name}
+        </p>
+      )}
       {order.discount_id && (
         <div className="grid gap-1 rounded-control border border-line p-2 text-sm">
           <span>
