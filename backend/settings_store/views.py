@@ -51,6 +51,7 @@ RULES = {
     "delivery_fee_round_to": {"type": int, "min": 0, "max": 20},
     "shop_staff_max": {"type": int, "min": 0, "max": 50},
     "shop_min_products": {"type": int, "min": 0, "max": 100},
+    "status_undo_minutes": {"type": int, "min": 0, "max": 15},
     "document_reminder_days": {"type": str},
     "document_grace_days": {"type": int, "min": 0, "max": 365},
     "first_order_autopause_minutes": {"type": int, "min": 0},

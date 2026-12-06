@@ -226,3 +226,40 @@ describe("Order came back (M7)", () => {
     await vi.waitFor(() => expect(actions).toContain("9:return-received"));
   });
 });
+
+describe("Undo a step (M9)", () => {
+  it("asks for a reason, then sends it", async () => {
+    let sent: unknown = null;
+    server.use(
+      http.get(`${API}/api/merchant/orders`, () => HttpResponse.json([order(12, "preparing")])),
+      http.post(`${API}/api/merchant/orders/12/undo`, async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json(order(12, "accepted"));
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<OrdersBoard />);
+
+    const card = (await screen.findByText("Order #12")).closest("article")!;
+    await user.click(within(card).getByRole("button", { name: "Undo last step" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Back to Accepted?" });
+    await user.click(within(dialog).getByRole("radio", { name: "Other" }));
+    const undo = within(dialog).getByRole("button", { name: "Undo" });
+    expect(undo.hasAttribute("disabled")).toBe(true);
+    await user.click(within(dialog).getByRole("radio", { name: "Tapped by mistake" }));
+    await user.click(undo);
+
+    await vi.waitFor(() => expect(sent).toEqual({ reason: "Tapped by mistake" }));
+  });
+
+  it("offers no undo once the rider paid", async () => {
+    server.use(
+      http.get(`${API}/api/merchant/orders`, () =>
+        HttpResponse.json([order(13, "ready", { rider_paid: true, cash_issue: "" })]),
+      ),
+    );
+    renderWithQuery(<OrdersBoard />);
+    const card = (await screen.findByText("Order #13")).closest("article")!;
+    expect(within(card).queryByRole("button", { name: "Undo last step" })).toBeNull();
+  });
+});

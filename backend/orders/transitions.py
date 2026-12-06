@@ -159,3 +159,51 @@ def transition(
         )
 
     return order, True
+
+
+# M9: a step tapped by mistake can be undone shortly after, with a reason.
+UNDO: dict[str, str] = {
+    Order.Status.PREPARING: Order.Status.ACCEPTED,
+    Order.Status.READY: Order.Status.PREPARING,
+}
+
+
+def undo_step(*, order_id: int, by, reason: str, now: datetime | None = None) -> Order:
+    """Move the order one step back. Raises TransitionError:
+    reason_required, undo_not_allowed, undo_too_late."""
+    reason = reason.strip()
+    if not reason:
+        raise TransitionError("reason_required", "Say why you undo this step.")
+    with transaction.atomic():
+        order = Order.objects.select_for_update().get(pk=order_id)
+        before = order.status
+        back = UNDO.get(before)
+        if back is None:
+            raise TransitionError(
+                "undo_not_allowed", f"An order that is {before} cannot be undone."
+            )
+        if order.rider_id is not None or order.cash_records.exists():
+            raise TransitionError(
+                "undo_not_allowed",
+                "A rider has the order or cash was recorded; it can't be undone.",
+            )
+        step = order.status_history.filter(status=before).last()
+        limit = timedelta(minutes=int(get_setting("status_undo_minutes")))
+        if step is None or (now or timezone.now()) - step.changed_at > limit:
+            raise TransitionError("undo_too_late", "The time to undo has passed.")
+        order.status = back
+        order.save(update_fields=["status"])
+        OrderStatusHistory.objects.create(
+            order=order, status=back, changed_by=by, reason=reason, undo=True
+        )
+        record(
+            who=by,
+            what="order.undone",
+            target=order,
+            before={"status": before},
+            after={"status": back, "reason": reason},
+        )
+        transaction.on_commit(
+            lambda: notify.order_status_changed(order.pk, back), robust=True
+        )
+    return order

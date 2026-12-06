@@ -103,6 +103,7 @@ describe("ReportsScreen (A8)", () => {
           preparation: { average_minutes: 14.5 },
           delivery: { average_minutes: 21.0, failed: 3 },
           cash: { delivered_with_matching_cash: 98, open_cash_problems: 1 },
+          undos: [],
         }),
       ),
     );

@@ -414,3 +414,18 @@ export function useCancelClosure() {
     onSettled: () => client.invalidateQueries({ queryKey: ["closures"] }),
   });
 }
+
+/** M9: undo the last order step (Preparing or Ready) with a reason. */
+export function useUndoStep() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: number; reason: string }) =>
+      unwrap(
+        api.POST("/api/merchant/orders/{id}/undo", {
+          params: { path: { id } },
+          body: { reason },
+        }),
+      ),
+    onSettled: () => client.invalidateQueries({ queryKey: ["shop-orders"] }),
+  });
+}

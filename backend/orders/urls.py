@@ -14,6 +14,7 @@ from .merchant_views import (
     MerchantOrderDetailView,
     MerchantOrderListView,
     ProposeChangeView,
+    UndoOrderStepView,
 )
 from .records_views import MerchantRecordsCsvView, MerchantRecordsView
 from .views import AcceptOrderView, PreparingOrderView, ReadyOrderView, RejectOrderView
@@ -55,6 +56,11 @@ urlpatterns = [
         "merchant/orders/<int:id>",
         MerchantOrderDetailView.as_view(),
         name="merchant-order",
+    ),
+    path(
+        "merchant/orders/<int:id>/undo",
+        UndoOrderStepView.as_view(),
+        name="merchant-order-undo",
     ),
     path(
         "merchant/orders/<int:id>/preparing",

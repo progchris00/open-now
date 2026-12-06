@@ -322,6 +322,12 @@ class CashReportSerializer(serializers.Serializer):
     open_cash_problems = serializers.IntegerField()
 
 
+class UndoCountSerializer(serializers.Serializer):
+    shop_id = serializers.IntegerField()
+    shop = serializers.CharField()
+    count = serializers.IntegerField()
+
+
 class ReportSerializer(serializers.Serializer):
     start = serializers.DateField()
     end = serializers.DateField()
@@ -331,6 +337,8 @@ class ReportSerializer(serializers.Serializer):
     preparation = AverageSerializer()
     delivery = DeliverySerializer()
     cash = CashReportSerializer()
+    # M9: undone order steps per shop (spots shops gaming the timers).
+    undos = UndoCountSerializer(many=True)
 
 
 class ReportView(APIView):

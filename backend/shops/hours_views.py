@@ -76,6 +76,10 @@ class CheckInRequestSerializer(serializers.Serializer):
     )
     message = serializers.CharField(max_length=200, required=False, allow_blank=True)
     days = serializers.IntegerField(min_value=1, max_value=30, required=False)
+    # M9: changing today's answer needs a reason (the first answer does not).
+    change_reason = serializers.CharField(
+        max_length=200, required=False, allow_blank=True
+    )
 
     def validate(self, data):
         answer = data["answer"]
@@ -215,10 +219,28 @@ class CheckInView(APIView):
         shop = own_shop_or_404(request.user)
         body = CheckInRequestSerializer(data=request.data)
         body.is_valid(raise_exception=True)
+        change_reason = body.validated_data.get("change_reason", "").strip()
+        # M9: a changed answer needs a reason; a locked day says it's locked.
+        changing = checkin_on(shop, local_now().date()) is not None
+        if changing and not change_reason and not checkin_locked(shop):
+            return Response(
+                {
+                    "code": "reason_required",
+                    "detail": "Say why you change today's answer.",
+                },
+                status=400,
+            )
         try:
             check_in(shop, body.to_answer(), by=request.user)
         except CheckInError as error:
             return Response({"code": error.code, "detail": str(error)}, status=409)
+        if changing:
+            record(
+                who=request.user,
+                what="shop.checkin_changed",
+                target=shop,
+                after={"reason": change_reason},
+            )
         return Response(CheckInSerializer(checkin_body(shop)).data)
 
 

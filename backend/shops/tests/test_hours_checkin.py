@@ -189,7 +189,11 @@ def test_answering_again_replaces_todays_answer(
     api(merchant).post(
         CHECKIN_URL, {"answer": "closed", "reason": "repairs"}, format="json"
     )
-    api(merchant).post(CHECKIN_URL, {"answer": "usual"}, format="json")
+    api(merchant).post(
+        CHECKIN_URL,
+        {"answer": "usual", "change_reason": "Tapped by mistake"},  # M9
+        format="json",
+    )
 
     today = DailyCheckIn.objects.get(shop=shop, date=local_now().date())
     assert today.answer == "usual"
