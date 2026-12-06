@@ -10,9 +10,12 @@ export function renderWithQuery(ui: ReactElement) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
-  return render(
+  const wrap = (element: ReactElement) => (
     <QueryClientProvider client={client}>
-      <ConfirmProvider>{ui}</ConfirmProvider>
-    </QueryClientProvider>,
+      <ConfirmProvider>{element}</ConfirmProvider>
+    </QueryClientProvider>
   );
+  const view = render(wrap(ui));
+  // rerender keeps the same query client and providers.
+  return { ...view, rerender: (next: ReactElement) => view.rerender(wrap(next)) };
 }

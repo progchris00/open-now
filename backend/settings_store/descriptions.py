@@ -37,6 +37,10 @@ DESCRIPTIONS: dict[str, str] = {
     "suki_pending_hours": "Hours earned points wait (the complaint window) before use.",
     "suki_points_expire_days": "Days before unused Balik Suki points expire.",
     "suki_wind_down_days": "Days customers may still redeem after a shop leaves.",
+    "in_app_directions_enabled": (
+        "Riders follow the route on Openow's own map (off: pins only)."
+    ),
+    "route_cache_seconds": "How long a rider's route is reused before asking again.",
     "area_radius_min_km": "Smallest radius (km) an admin can give an area.",
     "area_radius_max_km": "Largest radius (km) an admin can give an area.",
     "online_payment_enabled": (

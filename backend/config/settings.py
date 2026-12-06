@@ -250,6 +250,10 @@ SESSION_COOKIE_HTTPONLY = True
 E2E_SHOW_TEST_SHOPS = os.getenv("E2E_SHOW_TEST_SHOPS", "false").lower() == "true"
 # Cloudflare Turnstile (S2-02.1). Empty: the bot check is skipped.
 TURNSTILE_SECRET_KEY = os.getenv("TURNSTILE_SECRET_KEY", "")
+
+# RD1: our own OSRM for in-app directions (compose profile "routing").
+# Empty: riders get a straight line and the distance.
+OSRM_URL = os.getenv("OSRM_URL", "")
 # Admin APIs need a password + authenticator sign-in (S2-01.1).
 ADMIN_MFA_REQUIRED = os.getenv("ADMIN_MFA_REQUIRED", "true").lower() == "true"
 SESSION_COOKIE_SAMESITE = "Lax"

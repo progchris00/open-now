@@ -118,6 +118,9 @@ for (const viewport of [
     await expect(rider.getByRole("img", { name: "Pickup photo preview" })).toBeVisible();
     await rider.getByRole("button", { name: "Use this photo" }).click();
     await expect(rider.getByRole("heading", { name: "Go to the customer" })).toBeVisible();
+    // RD1: directions to the customer on our own map (no router in CI: a
+    // straight line from the shop).
+    await expect(rider.getByRole("region", { name: "Directions" })).toContainText("To the customer");
     await expect(rider.getByText("Photo saved. Start directions to the customer.")).toBeVisible();
     await rider.getByRole("button", { name: "I collected ₱1,000.00" }).click();
     await rider.getByRole("alertdialog").getByRole("button", { name: "Yes, collected" }).click();

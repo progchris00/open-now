@@ -6,7 +6,7 @@ import type { ErrorEvent, MapMouseEvent, StyleSpecification } from "maplibre-gl"
 import type { MapDriver, MapHandle, MapPoint } from "./MapPin";
 import type { AreaCircle, AreasDriver } from "./AreasMap";
 import { circleRing, eastOf, kmBetween } from "./circle";
-import type { PinsDriver } from "./TaskMap";
+import type { MapRoute, PinsDriver } from "./TaskMap";
 
 /** Shown on raster tiles; the CARTO vector style carries its own. */
 export const ATTRIBUTION =
@@ -153,7 +153,49 @@ export const mapLibrePinsDriver: PinsDriver = {
       pins.forEach((pin) => bounds.extend(lngLat(pin.point)));
       map.fitBounds(bounds, { padding: 48, maxZoom: 16, duration: 0 });
     }
-    map.once("load", onReady);
+    // RD1: the route line and the rider's own position.
+    let route: MapRoute | null = null;
+    let riderMarker: maplibregl.Marker | null = null;
+    let rider: MapPoint | null = null;
+    let framed = false;
+    const routeData = () => ({
+      type: "Feature" as const,
+      properties: { available: route?.available ?? false },
+      geometry: { type: "LineString" as const, coordinates: route?.line ?? [] },
+    });
+    const drawRoute = () => {
+      if (!map.isStyleLoaded?.()) return;
+      const source = map.getSource("route") as maplibregl.GeoJSONSource | undefined;
+      if (source) {
+        source.setData(routeData());
+        return;
+      }
+      map.addSource("route", { type: "geojson", data: routeData() });
+      map.addLayer({
+        id: "route",
+        type: "line",
+        source: "route",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": "#1d4ed8",
+          "line-width": 6,
+          "line-opacity": 0.85,
+          "line-dasharray": ["case", ["get", "available"], ["literal", [1, 0]], ["literal", [2, 2]]],
+        },
+      });
+    };
+    const frame = () => {
+      const bounds = new maplibregl.LngLatBounds();
+      pins.forEach((pin) => bounds.extend(lngLat(pin.point)));
+      route?.line.forEach((point) => bounds.extend(point));
+      if (rider) bounds.extend(lngLat(rider));
+      map.fitBounds(bounds, { padding: 48, maxZoom: 16, duration: 300 });
+    };
+    map.once("load", () => {
+      drawRoute();
+      onReady();
+    });
+    map.on("style.load", drawRoute);
     map.on("error", (event: ErrorEvent) => {
       if (!usingRaster && rasterUrl) {
         usingRaster = true;
@@ -163,8 +205,32 @@ export const mapLibrePinsDriver: PinsDriver = {
       onError(event.error?.message ?? "The map tiles could not load.");
     });
     return {
+      show(nextRoute, nextRider) {
+        route = nextRoute;
+        rider = nextRider;
+        drawRoute();
+        if (rider) {
+          if (!riderMarker) {
+            const dot = document.createElement("div");
+            dot.setAttribute("aria-label", "You");
+            dot.className = "size-4 rounded-full border-2 border-white bg-blue-700 shadow";
+            riderMarker = new maplibregl.Marker({ element: dot }).setLngLat(lngLat(rider)).addTo(map);
+          } else {
+            riderMarker.setLngLat(lngLat(rider));
+          }
+        }
+        if (!framed && route && route.line.length > 0) {
+          framed = true;
+          frame();
+        }
+      },
+      recenter() {
+        if (rider) map.flyTo({ center: lngLat(rider), zoom: 16 });
+        else frame();
+      },
       destroy() {
         markers.forEach((marker) => marker.remove());
+        riderMarker?.remove();
         map.remove();
       },
     };

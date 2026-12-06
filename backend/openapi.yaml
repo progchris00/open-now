@@ -5217,6 +5217,46 @@ paths:
           description: 'Refused: {code, detail}'
         '409':
           description: 'Refused: {code, detail}'
+  /api/rider/orders/{id}/route:
+    get:
+      operationId: riderRoute
+      description: 'RD1: the road to the shop or the customer, from our own router.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: lat
+        schema:
+          type: number
+          format: double
+      - in: query
+        name: lng
+        schema:
+          type: number
+          format: double
+      - in: query
+        name: to
+        schema:
+          type: string
+          enum:
+          - customer
+          - shop
+        required: true
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Route'
+          description: ''
   /api/rider/orientation:
     post:
       operationId: finishRiderOrientation
@@ -10138,6 +10178,35 @@ components:
         * `merchant` - Merchant
         * `rider` - Rider
         * `admin` - Admin
+    Route:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        available:
+          type: boolean
+        line:
+          type: array
+          items:
+            type: array
+            items:
+              type: number
+              format: double
+        distance_km:
+          type: string
+        minutes:
+          type:
+          - integer
+          - 'null'
+        reason:
+          type: string
+      required:
+      - available
+      - distance_km
+      - enabled
+      - line
+      - minutes
+      - reason
     SearchResults:
       type: object
       properties:

@@ -2743,6 +2743,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rider/orders/{id}/route": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description RD1: the road to the shop or the customer, from our own router. */
+        get: operations["riderRoute"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rider/orientation": {
         parameters: {
             query?: never;
@@ -4729,6 +4746,14 @@ export interface components {
          * @enum {string}
          */
         Role28dEnum: "customer" | "merchant" | "rider" | "admin";
+        Route: {
+            enabled: boolean;
+            available: boolean;
+            line: number[][];
+            distance_km: string;
+            minutes: number | null;
+            reason: string;
+        };
         SearchResults: {
             shops: components["schemas"]["ListedShop"][];
             products: components["schemas"]["FoundProduct"][];
@@ -10462,6 +10487,31 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    riderRoute: {
+        parameters: {
+            query: {
+                lat?: number;
+                lng?: number;
+                to: "customer" | "shop";
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Route"];
+                };
             };
         };
     };

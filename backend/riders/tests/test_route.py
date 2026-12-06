@@ -25,9 +25,13 @@ from catalog.tests.factories import make_user
 
 
 @pytest.fixture(autouse=True)
-def osrm(settings, set_settings):
-    settings.OSRM_URL = "http://osrm:5000"
+def osrm(set_settings):
+    from django.test import override_settings
+
     set_settings(in_app_directions_enabled=True, route_cache_seconds=60)
+    cache.clear()
+    with override_settings(OSRM_URL="http://osrm:5000"):
+        yield
     cache.clear()
 
 

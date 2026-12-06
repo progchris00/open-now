@@ -2,7 +2,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 
 import type { AreaCircle } from "../AreasMap";
 import { eastOf } from "../circle";
-import { mapLibreAreasDriver } from "../maplibre-driver";
+import { mapLibreAreasDriver, mapLibrePinsDriver } from "../maplibre-driver";
 
 type Handler = (event?: unknown) => void;
 
@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   styleLoaded: true,
   setStyle: vi.fn(),
   fitBounds: vi.fn(),
+  flyTo: vi.fn(),
   mapRemove: vi.fn(),
   throwOnCreate: false,
 }));
@@ -27,6 +28,10 @@ vi.mock("maplibre-gl", () => ({
     on(event: string, layerOrHandler: string | Handler, handler?: Handler) {
       if (typeof layerOrHandler === "string") mocks.handlers[`${event}:${layerOrHandler}`] = handler!;
       else mocks.handlers[event] = layerOrHandler;
+      return this;
+    }
+    once(event: string, handler: Handler) {
+      mocks.handlers[`once:${event}`] = handler;
       return this;
     }
     addControl() {
@@ -47,6 +52,7 @@ vi.mock("maplibre-gl", () => ({
     }
     setStyle = mocks.setStyle;
     fitBounds = mocks.fitBounds;
+    flyTo = mocks.flyTo;
     remove = mocks.mapRemove;
   },
   LngLatBounds: class {
@@ -193,4 +199,63 @@ test("destroy removes the map and handles", () => {
   handle.destroy();
   expect(mocks.mapRemove).toHaveBeenCalledOnce();
   expect(mocks.markers.every((marker) => marker.removed)).toBe(true);
+});
+
+function mountPins() {
+  const onReady = vi.fn();
+  const handle = mapLibrePinsDriver.mount({
+    container: document.createElement("div"),
+    pins: [
+      { point: { latitude: 11.7, longitude: 122.36 }, kind: "shop", label: "Shop" },
+      { point: { latitude: 11.71, longitude: 122.37 }, kind: "drop", label: "Drop-off" },
+    ],
+    styleUrl: "https://tiles.test/style.json",
+    rasterUrl: "https://tiles.test/{z}/{x}/{y}.png",
+    onReady,
+    onError: vi.fn(),
+  });
+  return { handle: handle as Required<typeof handle>, onReady };
+}
+
+const ROAD = { line: [[122.35, 11.69], [122.36, 11.7]] as [number, number][], available: true };
+
+test("RD1: the task map draws the route and the rider, framed once", () => {
+  const { handle, onReady } = mountPins();
+  mocks.handlers["once:load"]();
+  expect(onReady).toHaveBeenCalled();
+  expect(mocks.layers).toEqual(["route"]);
+  mocks.fitBounds.mockClear();
+  handle.show(ROAD, { latitude: 11.69, longitude: 122.35 });
+  const data = mocks.sources.route.data as { geometry: { coordinates: unknown[] }; properties: { available: boolean } };
+  expect(data.geometry.coordinates).toEqual(ROAD.line);
+  expect(data.properties.available).toBe(true);
+  expect(mocks.markers.at(-1)?.at).toEqual([122.35, 11.69]);
+  expect(mocks.fitBounds).toHaveBeenCalledOnce();
+  handle.show({ ...ROAD, available: false }, { latitude: 11.695, longitude: 122.355 });
+  expect(mocks.fitBounds).toHaveBeenCalledOnce();
+  expect(mocks.markers.at(-1)?.at).toEqual([122.355, 11.695]);
+});
+
+test("RD1: recenter flies to the rider, or frames the trip without one", () => {
+  const { handle } = mountPins();
+  mocks.handlers["once:load"]();
+  handle.show(ROAD, null);
+  mocks.fitBounds.mockClear();
+  handle.recenter();
+  expect(mocks.fitBounds).toHaveBeenCalledOnce();
+  handle.show(ROAD, { latitude: 11.69, longitude: 122.35 });
+  handle.recenter();
+  expect(mocks.flyTo).toHaveBeenCalledWith({ center: [122.35, 11.69], zoom: 16 });
+  handle.destroy();
+  expect(mocks.mapRemove).toHaveBeenCalled();
+});
+
+test("RD1: no style yet, the route waits for it", () => {
+  const { handle } = mountPins();
+  mocks.styleLoaded = false;
+  handle.show(ROAD, null);
+  expect(mocks.sources.route).toBeUndefined();
+  mocks.styleLoaded = true;
+  mocks.handlers["style.load"]();
+  expect(mocks.sources.route).toBeDefined();
 });
