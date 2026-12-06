@@ -925,6 +925,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPreferences"];
+        put: operations["savePreferences"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/preferences/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["skipPreferences"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/merchant/bills": {
         parameters: {
             query?: never;
@@ -2206,6 +2238,13 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        /**
+         * @description * `under_200` - Under ₱200
+         *     * `200_500` - ₱200–500
+         *     * `over_500` - Over ₱500
+         * @enum {string}
+         */
+        BudgetEnum: "under_200" | "200_500" | "over_500";
         Cancel: {
             reason?: string;
         };
@@ -2604,6 +2643,8 @@ export interface components {
             notice: string;
             /** Format: decimal */
             delivery_fee_estimate: string;
+            recommended: boolean;
+            reason: string;
         };
         Member: {
             readonly id: number;
@@ -2755,6 +2796,13 @@ export interface components {
             /** Format: decimal */
             cash_on_hand: string;
         };
+        Option: {
+            slug: string;
+            name: string;
+        };
+        Options: {
+            categories: components["schemas"]["Option"][];
+        };
         /** @description The customer's view of an order. */
         Order: {
             readonly id: number;
@@ -2826,6 +2874,13 @@ export interface components {
             detail: string;
             tries_left?: number;
         };
+        /**
+         * @description * `me` - Just me
+         *     * `family` - Family
+         *     * `group` - Office or group
+         * @enum {string}
+         */
+        OrderForEnum: "me" | "family" | "group";
         OrderItem: {
             readonly id: number;
             name: string;
@@ -3039,6 +3094,20 @@ export interface components {
          * @enum {string}
          */
         Postgis1a8Enum: "ok";
+        Preference: {
+            categories?: string[];
+            order_for?: components["schemas"]["OrderForEnum"] | components["schemas"]["BlankEnum"];
+            times?: components["schemas"]["TimesEnum"][];
+            budget?: components["schemas"]["BudgetEnum"] | components["schemas"]["BlankEnum"];
+        };
+        PreferenceState: {
+            categories?: string[];
+            order_for?: components["schemas"]["OrderForEnum"] | components["schemas"]["BlankEnum"];
+            times?: components["schemas"]["TimesEnum"][];
+            budget?: components["schemas"]["BudgetEnum"] | components["schemas"]["BlankEnum"];
+            ask: boolean;
+            options: components["schemas"]["Options"];
+        };
         /** @description A product with its options, for the shop page and the merchant. */
         Product: {
             readonly id: number;
@@ -3415,6 +3484,15 @@ export interface components {
             riders_online: number;
             paused_areas: number;
         };
+        /**
+         * @description * `breakfast` - breakfast
+         *     * `lunch` - lunch
+         *     * `merienda` - merienda
+         *     * `dinner` - dinner
+         *     * `late_night` - late_night
+         * @enum {string}
+         */
+        TimesEnum: "breakfast" | "lunch" | "merienda" | "dinner" | "late_night";
         /**
          * @description * `customer` - Customer
          *     * `rider` - Rider
@@ -5228,6 +5306,69 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Inquiry"];
+                };
+            };
+        };
+    };
+    getPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferenceState"];
+                };
+            };
+        };
+    };
+    savePreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["Preference"];
+                "application/x-www-form-urlencoded": components["schemas"]["Preference"];
+                "multipart/form-data": components["schemas"]["Preference"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferenceState"];
+                };
+            };
+        };
+    };
+    skipPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferenceState"];
                 };
             };
         };
@@ -7393,6 +7534,8 @@ export interface operations {
             query: {
                 /** @description Area id */
                 area: number;
+                /** @description 1: mark recommended shops */
+                for_me?: number;
             };
             header?: never;
             path?: never;

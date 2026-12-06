@@ -178,6 +178,10 @@ class Command(BaseCommand):
                 make_account("customer") for _ in range(max(1, options["customers"]))
             ]
             customer = customers[0]
+            # C6: the seeded customer always starts without survey answers.
+            from catalog.models import CustomerPreference
+
+            CustomerPreference.objects.filter(user__in=customers).delete()
             admin = make_account("admin")
             rider_user = make_account("rider")
             Rider.objects.create(

@@ -58,6 +58,9 @@ class ListedShopSerializer(serializers.Serializer):
     closes = serializers.CharField(allow_null=True)
     notice = serializers.CharField()
     delivery_fee_estimate = serializers.DecimalField(**MONEY)
+    # C6: with for_me=1, up to 8 shops are recommended (the list is the same).
+    recommended = serializers.BooleanField()
+    reason = serializers.CharField()
 
 
 class AreaShopsSerializer(serializers.Serializer):

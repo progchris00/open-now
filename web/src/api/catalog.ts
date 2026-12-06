@@ -1,5 +1,5 @@
 /** Catalog queries: areas, categories and the shops of an area (S1-09). */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, unwrap } from "./client";
 import type { components } from "./schema";
@@ -25,11 +25,16 @@ export function useCategories() {
   });
 }
 
-export function useAreaShops(areaId: number | null) {
+export function useAreaShops(areaId: number | null, forMe = false) {
   return useQuery({
-    queryKey: ["shops", areaId],
+    queryKey: ["shops", areaId, forMe],
     queryFn: () =>
-      unwrap(api.GET("/api/shops", { params: { query: { area: areaId ?? 0 } } })),
+      unwrap(
+        api.GET("/api/shops", {
+          // C6: signed-in customers also get "Recommended for you".
+          params: { query: { area: areaId ?? 0, ...(forMe ? { for_me: 1 } : {}) } },
+        }),
+      ),
     enabled: areaId !== null,
     refetchInterval: 60_000,
   });
@@ -74,5 +79,36 @@ export function useAreaBarangays(areaId: number | null) {
       unwrap(api.GET("/api/areas/{id}/barangays", { params: { path: { id: areaId! } } })),
     enabled: areaId !== null,
     staleTime: 5 * 60_000,
+  });
+}
+
+/** C6: the welcome survey answers (Account → Preferences). */
+export type Preferences = components["schemas"]["PreferenceState"];
+export type PreferenceAnswers = components["schemas"]["Preference"];
+
+export function usePreferences(enabled: boolean) {
+  return useQuery({
+    queryKey: ["preferences"],
+    queryFn: () => unwrap(api.GET("/api/me/preferences")),
+    enabled,
+  });
+}
+
+export function useSavePreferences() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: PreferenceAnswers) => unwrap(api.PUT("/api/me/preferences", { body })),
+    onSuccess: (state) => {
+      client.setQueryData(["preferences"], state);
+      void client.invalidateQueries({ queryKey: ["shops"] });
+    },
+  });
+}
+
+export function useSkipPreferences() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(api.POST("/api/me/preferences/skip")),
+    onSuccess: (state) => client.setQueryData(["preferences"], state),
   });
 }

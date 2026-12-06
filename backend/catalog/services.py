@@ -29,6 +29,9 @@ class ListedShop:
     opens: str | None
     closes: str | None
     notice: str
+    # C6: shown in "Recommended for you" (the full list never changes).
+    recommended: bool = False
+    reason: str = ""
 
 
 def lat_lng(point) -> tuple[float, float]:

@@ -1,5 +1,6 @@
 from django.urls import path
 
+from .preference_views import PreferencesView, SkipPreferencesView
 from .views import (
     AreaBarangaysView,
     AreaListView,
@@ -36,4 +37,6 @@ urlpatterns = [
         MerchantProductPhotoView.as_view(),
         name="merchant-product-photo",
     ),
+    path("me/preferences", PreferencesView.as_view(), name="preferences"),
+    path("me/preferences/skip", SkipPreferencesView.as_view(), name="preferences-skip"),
 ]

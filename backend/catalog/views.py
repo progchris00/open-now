@@ -117,7 +117,10 @@ class ShopListView(APIView):
     @extend_schema(
         operation_id="listAreaShops",
         parameters=[
-            OpenApiParameter("area", int, required=True, description="Area id")
+            OpenApiParameter("area", int, required=True, description="Area id"),
+            OpenApiParameter(
+                "for_me", int, required=False, description="1: mark recommended shops"
+            ),
         ],
         responses={
             200: AreaShopsSerializer,
@@ -129,7 +132,12 @@ class ShopListView(APIView):
         query = AreaQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
         area = get_object_or_404(Area, pk=query.validated_data["area"], active=True)
-        body = {"area": area, "shops": list_area_shops(area)}
+        shops = list_area_shops(area)
+        if request.query_params.get("for_me") == "1":
+            from .recommend import mark_recommended
+
+            shops = mark_recommended(request.user, shops)
+        body = {"area": area, "shops": shops}
         return Response(AreaShopsSerializer(body).data)
 
 
