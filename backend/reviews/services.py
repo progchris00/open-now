@@ -136,3 +136,63 @@ def short_name(order: Order) -> str:
     if not parts:
         return "Customer"
     return parts[0] if len(parts) == 1 else f"{parts[0]} {parts[-1][0]}."
+
+
+def add_item_reviews(review: Review, items: list[dict]) -> None:
+    """V1: items must be on the review's order; the T3 reward is never rated."""
+    from .models import ItemReview
+
+    lines = {line.pk: line for line in review.order.items.all()}
+    for entry in items:
+        line = lines[entry["order_item_id"]]
+        if line.product_id is None:
+            continue
+        ItemReview.objects.create(
+            review=review,
+            order_item=line,
+            product_id=line.product_id,
+            rating=entry["rating"],
+            comment=entry.get("comment", "").strip(),
+        )
+
+
+def product_summary(product) -> dict:
+    from .models import ItemReview
+
+    visible = ItemReview.objects.filter(product=product, review__hidden=False)
+    stats = visible.aggregate(average=Avg("rating"), count=Count("pk"))
+    enough = stats["count"] >= int(get_setting("review_min_count"))
+    return {
+        "average": one_decimal(stats["average"]) if enough else None,
+        "count": stats["count"] if enough else None,
+        "reviews": [
+            {
+                "id": row.pk,
+                "name": short_name(row.review.order),
+                "rating": row.rating,
+                "comment": row.comment,
+                "created_at": row.created_at,
+            }
+            for row in visible.select_related("review__order__customer__account")[:10]
+        ],
+    }
+
+
+def product_ratings(shop) -> list[dict]:
+    from .models import ItemReview
+
+    rows = (
+        ItemReview.objects.filter(product__shop=shop, review__hidden=False)
+        .values("product_id", "product__name")
+        .annotate(average=Avg("rating"), count=Count("pk"))
+        .order_by("product__name")
+    )
+    return [
+        {
+            "product_id": row["product_id"],
+            "name": row["product__name"],
+            "average": one_decimal(row["average"]),
+            "count": row["count"],
+        }
+        for row in rows
+    ]

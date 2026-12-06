@@ -3634,6 +3634,23 @@ paths:
           description: ''
         '404':
           description: No such product in your shop
+  /api/merchant/products/ratings:
+    get:
+      operationId: merchantProductRatings
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductRating'
+          description: ''
   /api/merchant/profile:
     patch:
       operationId: updateShopProfile
@@ -4544,13 +4561,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReviewInput'
+              $ref: '#/components/schemas/ReviewCreate'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/ReviewInput'
+              $ref: '#/components/schemas/ReviewCreate'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/ReviewInput'
+              $ref: '#/components/schemas/ReviewCreate'
         required: true
       security:
       - cookieAuth: []
@@ -4665,6 +4682,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Privacy'
+          description: ''
+  /api/products/{id}/reviews:
+    get:
+      operationId: listProductReviews
+      description: 'V1: shown on the item when a customer opens it (UI in a later
+        round).'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - products
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductReviews'
           description: ''
   /api/rider/earnings:
     get:
@@ -6963,6 +7004,41 @@ components:
       - mobile
       - name
       - shop
+    ItemRatingInput:
+      type: object
+      properties:
+        order_item_id:
+          type: integer
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        comment:
+          type: string
+          maxLength: 300
+      required:
+      - order_item_id
+      - rating
+    ItemReviewOut:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        rating:
+          type: integer
+        comment:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - comment
+      - created_at
+      - id
+      - name
+      - rating
     Kind419Enum:
       enum:
       - senior
@@ -8872,6 +8948,41 @@ components:
       - id
       - name
       - price_change
+    ProductRating:
+      type: object
+      properties:
+        product_id:
+          type: integer
+        name:
+          type: string
+        average:
+          type: string
+        count:
+          type: integer
+      required:
+      - average
+      - count
+      - name
+      - product_id
+    ProductReviews:
+      type: object
+      properties:
+        average:
+          type:
+          - string
+          - 'null'
+        count:
+          type:
+          - integer
+          - 'null'
+        reviews:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemReviewOut'
+      required:
+      - average
+      - count
+      - reviews
     Program:
       type: object
       properties:
@@ -9441,7 +9552,7 @@ components:
           maxLength: 300
       required:
       - approve
-    ReviewInput:
+    ReviewCreate:
       type: object
       properties:
         shop_rating:
@@ -9457,6 +9568,10 @@ components:
         comment:
           type: string
           maxLength: 500
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemRatingInput'
       required:
       - shop_rating
     ReviewQr:

@@ -1931,6 +1931,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/merchant/products/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["merchantProductRatings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/merchant/profile": {
         parameters: {
             query?: never;
@@ -2408,6 +2424,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getPrivacyNotice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/products/{id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description V1: shown on the item when a customer opens it (UI in a later round). */
+        get: operations["listProductReviews"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3468,6 +3501,19 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        ItemRatingInput: {
+            order_item_id: number;
+            rating: number;
+            comment?: string;
+        };
+        ItemReviewOut: {
+            id: number;
+            name: string;
+            rating: number;
+            comment: string;
+            /** Format: date-time */
+            created_at: string;
+        };
         /**
          * @description * `senior` - Senior citizen
          *     * `pwd` - PWD
@@ -4200,6 +4246,17 @@ export interface components {
             /** Format: decimal */
             price_change: string;
         };
+        ProductRating: {
+            product_id: number;
+            name: string;
+            average: string;
+            count: number;
+        };
+        ProductReviews: {
+            average: string | null;
+            count: number | null;
+            reviews: components["schemas"]["ItemReviewOut"][];
+        };
         Program: {
             active?: boolean;
             /** Format: decimal */
@@ -4419,10 +4476,11 @@ export interface components {
             approve: boolean;
             reason?: string;
         };
-        ReviewInput: {
+        ReviewCreate: {
             shop_rating: number;
             rider_rating?: number | null;
             comment?: string;
+            items?: components["schemas"]["ItemRatingInput"][];
         };
         ReviewQr: {
             approve: boolean;
@@ -8583,6 +8641,25 @@ export interface operations {
             };
         };
     };
+    merchantProductRatings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductRating"][];
+                };
+            };
+        };
+    };
     updateShopProfile: {
         parameters: {
             query?: never;
@@ -9499,9 +9576,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReviewInput"];
-                "application/x-www-form-urlencoded": components["schemas"]["ReviewInput"];
-                "multipart/form-data": components["schemas"]["ReviewInput"];
+                "application/json": components["schemas"]["ReviewCreate"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReviewCreate"];
+                "multipart/form-data": components["schemas"]["ReviewCreate"];
             };
         };
         responses: {
@@ -9625,6 +9702,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Privacy"];
+                };
+            };
+        };
+    };
+    listProductReviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductReviews"];
                 };
             };
         };

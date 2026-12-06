@@ -40,3 +40,21 @@ class Review(models.Model):
 
     def __str__(self) -> str:
         return f"Review of order {self.order_id}"
+
+
+class ItemReview(models.Model):
+    """V1: a rating for one item the customer really ordered."""
+
+    review = models.ForeignKey(Review, on_delete=models.CASCADE, related_name="items")
+    order_item = models.OneToOneField(
+        "orders.OrderItem", on_delete=models.CASCADE, related_name="item_review"
+    )
+    product = models.ForeignKey(
+        "catalog.Product", on_delete=models.CASCADE, related_name="item_reviews"
+    )
+    rating = models.PositiveSmallIntegerField(validators=RATING)
+    comment = models.CharField(max_length=300, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]

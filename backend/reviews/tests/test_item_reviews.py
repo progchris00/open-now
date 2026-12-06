@@ -53,7 +53,12 @@ def order_with(shop, product, user):
 def test_rate_an_item_on_the_order(api, shop, adobo) -> None:
     user = customer()
     order, item = order_with(shop, adobo, user)
-    reply = review(api, user, order, items=[{"order_item_id": item.pk, "rating": 4, "comment": "Tender"}])
+    reply = review(
+        api,
+        user,
+        order,
+        items=[{"order_item_id": item.pk, "rating": 4, "comment": "Tender"}],
+    )
     assert reply.status_code == 201, reply.content
     from reviews.models import ItemReview
 
@@ -65,7 +70,9 @@ def test_only_items_on_that_order(api, shop, adobo) -> None:
     user = customer()
     order, _ = order_with(shop, adobo, user)
     _, other_item = order_with(shop, adobo, customer())
-    reply = review(api, user, order, items=[{"order_item_id": other_item.pk, "rating": 5}])
+    reply = review(
+        api, user, order, items=[{"order_item_id": other_item.pk, "rating": 5}]
+    )
     assert reply.status_code == 400
 
 
@@ -78,7 +85,9 @@ def test_product_summary_needs_min_count_and_skips_hidden(api, shop, adobo) -> N
     review(api, first.customer, first, items=[{"order_item_id": item.pk, "rating": 5}])
     assert api().get(url).json()["average"] is None
     second, item2 = order_with(shop, adobo, customer())
-    review(api, second.customer, second, items=[{"order_item_id": item2.pk, "rating": 3}])
+    review(
+        api, second.customer, second, items=[{"order_item_id": item2.pk, "rating": 3}]
+    )
     data = api().get(url).json()
     assert data["average"] == "4.0" and data["count"] == 2
     assert data["reviews"][0]["name"] in ("Ana C.",)
@@ -89,8 +98,15 @@ def test_product_summary_needs_min_count_and_skips_hidden(api, shop, adobo) -> N
 def test_merchant_sees_product_ratings(api, shop, adobo) -> None:
     for rating in (5, 4):
         order, item = order_with(shop, adobo, customer())
-        review(api, order.customer, order, items=[{"order_item_id": item.pk, "rating": rating}])
+        review(
+            api,
+            order.customer,
+            order,
+            items=[{"order_item_id": item.pk, "rating": rating}],
+        )
     rows = api(shop.owner).get("/api/merchant/products/ratings").json()
-    assert rows == [{"product_id": adobo.pk, "name": "Chicken adobo", "average": "4.5", "count": 2}]
+    assert rows == [
+        {"product_id": adobo.pk, "name": "Chicken adobo", "average": "4.5", "count": 2}
+    ]
     other = make_shop(name="Other")
     assert api(other.owner).get("/api/merchant/products/ratings").json() == []
