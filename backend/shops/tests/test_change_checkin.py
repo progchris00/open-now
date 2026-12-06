@@ -2,12 +2,9 @@
 
 - Today's answer can be changed (any answer to any other) and every change is
   audited; customers see the new status at once.
-- Changes lock at checkin_change_until (an hour of the day, default 20):
-  after that today's answer stays (409 checkin_locked). The first answer of
-  the day is never locked.
+- Today's answer can be changed at any hour; there is no lock time.
 - Closing while the shop has accepted orders today is refused
-  (409 checkin_has_orders): finish them first. Reopening is always allowed
-  before the lock.
+  (409 checkin_has_orders): finish them first. Reopening is always allowed.
 """
 
 from __future__ import annotations
@@ -31,7 +28,6 @@ def at(hour: int, minute: int = 0) -> datetime:
 
 @pytest.fixture
 def shop(area, food, set_settings):
-    set_settings(checkin_change_until=20)
     return make_shop(
         area, food, owner=make_user("merchant"), hours=(time(8, 0), time(17, 0))
     )
@@ -61,18 +57,10 @@ def test_undo_closed_today(shop) -> None:
     assert orderable_shop(shop, now=at(9, 5))
 
 
-def test_changes_lock_at_the_set_hour(shop) -> None:
-    from shops.services import CheckInError
-
+def test_the_answer_can_change_late_at_night(shop) -> None:
     answer(shop, "usual", at(7, 0))
-
-    with pytest.raises(CheckInError) as locked:
-        answer(shop, "closed", at(20, 0), **CLOSED)
-    assert locked.value.code == "checkin_locked"
-
-
-def test_the_first_answer_of_the_day_is_never_locked(shop) -> None:
-    answer(shop, "usual", at(21, 0))
+    answer(shop, "closed", at(20, 0), **CLOSED)
+    answer(shop, "usual", at(23, 30))
 
     assert shop.checkins.get(date=MONDAY.date()).answer == "usual"
 
@@ -103,25 +91,21 @@ def test_closing_with_accepted_orders_is_refused(shop) -> None:
     assert refused.value.code == "checkin_has_orders"
 
 
-def test_the_api_says_until_when_and_refuses_with_409(api, shop, set_settings) -> None:
-    set_settings(checkin_change_until=24)
-    api(shop.owner).post("/api/merchant/checkin", {"answer": "usual"}, format="json")
-    set_settings(checkin_change_until=0)  # from now on, today is locked
+def test_the_api_has_no_lock(api, shop) -> None:
+    url = "/api/merchant/checkin"
+    api(shop.owner).post(url, {"answer": "usual"}, format="json")
 
-    today = api(shop.owner).get("/api/merchant/checkin").json()
-    assert today["change_until"] == "00:00"
-    assert today["locked"] is True
+    today = api(shop.owner).get(url).json()
+    assert "locked" not in today and "change_until" not in today
 
     reply = api(shop.owner).post(
-        "/api/merchant/checkin", {"answer": "usual"}, format="json"
+        url, {"answer": "usual", "change_reason": "Changed plans"}, format="json"
     )
-    assert reply.status_code == 409
-    assert reply.json()["code"] == "checkin_locked"
+    assert reply.status_code == 200, reply.content
 
 
 def test_changing_the_answer_needs_a_reason(api, shop, set_settings) -> None:
     """M9: a changed check-in answer needs a reason (the first does not)."""
-    set_settings(checkin_change_until=24)
     url = "/api/merchant/checkin"
     owner = api(shop.owner)
     assert owner.post(url, {"answer": "usual"}, format="json").status_code == 200

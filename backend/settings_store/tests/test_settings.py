@@ -103,7 +103,6 @@ def test_seeded_defaults_match_example_values(admin_client) -> None:
         "approval_target_days",
         "checkin_lead_minutes",
         "checkin_reminder_minutes",
-        "checkin_change_until",
         "product_photo_max_mb",
         "senior_pwd_discount_min_percent",
         "delivery_max_km",

@@ -341,14 +341,14 @@ describe("Change today's answer (M2)", () => {
       http.get(`${API}/api/merchant/checkin`, () => HttpResponse.json(checkIn(today))),
       http.post(`${API}/api/merchant/checkin`, async ({ request }) => {
         posts.push((await request.json()) as Record<string, unknown>);
-        return HttpResponse.json(checkIn({ answer: "usual", change_until: "20:00", locked: false }));
+        return HttpResponse.json(checkIn({ answer: "usual" }));
       }),
     );
     return posts;
   }
 
   it("reopens a shop closed today, until the lock time, with a reason (M9)", async () => {
-    const posts = serve({ answer: "closed", change_until: "20:00", locked: false });
+    const posts = serve({ answer: "closed" });
     const user = userEvent.setup();
     renderWithQuery(<CheckInCard />);
 
@@ -364,7 +364,7 @@ describe("Change today's answer (M2)", () => {
   });
 
   it("changes the answer", async () => {
-    serve({ answer: "usual", change_until: "20:00", locked: false });
+    serve({ answer: "usual" });
     const user = userEvent.setup();
     renderWithQuery(<CheckInCard />);
 
@@ -374,8 +374,14 @@ describe("Change today's answer (M2)", () => {
     expect(screen.getByRole("button", { name: /Open, different hours/ })).toBeTruthy();
   });
 
-  it("after the lock time the answer stays", async () => {
-    serve({ answer: "closed", change_until: "20:00", locked: true });
+  it("can change the answer at any hour; no lock text", async () => {
+    serve({ answer: "closed" });
+    renderWithQuery(<CheckInCard />);
+
+    expect(await screen.findByRole("button", { name: "Reopen today" })).toBeTruthy();
+    expect(screen.queryByText(/locked/)).toBeNull();
+    expect(screen.getByText("You can change this anytime.")).toBeTruthy();
+  });
     renderWithQuery(<CheckInCard />);
 
     expect(await screen.findByText(/Today's answer is locked after 20:00/)).toBeTruthy();
