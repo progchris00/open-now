@@ -475,3 +475,34 @@ export function useMoneyTotals(date: string) {
     queryFn: () => unwrap(api.GET("/api/admin/money/totals", { params: { query: { date } } })),
   });
 }
+
+/** UI2: waiting work for the sidebar badges and the dashboard tiles. */
+export type AdminCounts = components["schemas"]["Counts"];
+
+export function useAdminCounts(enabled = true) {
+  return useQuery({
+    queryKey: ["admin-counts"],
+    enabled,
+    queryFn: () => unwrap(api.GET("/api/admin/counts")),
+    refetchInterval: 30_000,
+  });
+}
+
+/** UI2: every review; hide one with a reason. */
+export type AdminReview = components["schemas"]["AdminReview"];
+
+export function useAdminReviews(hidden: 0 | 1, page: number) {
+  return useQuery({
+    queryKey: ["admin-reviews", hidden, page],
+    queryFn: () => unwrap(api.GET("/api/admin/reviews", { params: { query: { hidden, page } } })),
+  });
+}
+
+export function useHideReview() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: number; reason: string }) =>
+      unwrap(api.POST("/api/admin/reviews/{id}/hide", { params: { path: { id } }, body: { reason } })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-reviews"] }),
+  });
+}
