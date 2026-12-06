@@ -119,6 +119,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/bills/income": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description AD3: every shop's income for a month next to what it owes. */
+        get: operations["adminShopIncome"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/bills/income/{shop_id}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminShopIncomeOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/blocks": {
         parameters: {
             query?: never;
@@ -3558,6 +3591,57 @@ export interface components {
             /** Format: date-time */
             since: string;
         };
+        Income: {
+            /** Format: date */
+            month: string;
+            so_far: boolean;
+            rows: components["schemas"]["IncomeRow"][];
+            totals: components["schemas"]["IncomeTotals"];
+        };
+        IncomeOrder: {
+            readonly id: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: decimal */
+            items_total: string;
+            /** Format: decimal */
+            discount?: string;
+            /** Format: decimal */
+            service_fee: string;
+            payment_method?: components["schemas"]["PaymentMethodDd9Enum"];
+        };
+        IncomeRow: {
+            shop_id: number;
+            shop_name: string;
+            delivered_orders: number;
+            /** Format: decimal */
+            income: string;
+            /** Format: decimal */
+            discounts: string;
+            /** Format: decimal */
+            online_income: string;
+            /** Format: decimal */
+            cash_income: string;
+            /** Format: decimal */
+            fees_owed: string;
+            bill_id: number | null;
+            bill_status: string | null;
+            /** Format: date */
+            due_date: string | null;
+        };
+        IncomeTotals: {
+            delivered_orders: number;
+            /** Format: decimal */
+            income: string;
+            /** Format: decimal */
+            discounts: string;
+            /** Format: decimal */
+            online_income: string;
+            /** Format: decimal */
+            cash_income: string;
+            /** Format: decimal */
+            fees_owed: string;
+        };
         Inquiry: {
             readonly id: number;
             shop: number;
@@ -5214,6 +5298,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Bill"];
+                };
+            };
+        };
+    };
+    adminShopIncome: {
+        parameters: {
+            query?: {
+                export?: "csv";
+                month?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Income"];
+                };
+            };
+        };
+    };
+    adminShopIncomeOrders: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: never;
+            path: {
+                shop_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncomeOrder"][];
                 };
             };
         };

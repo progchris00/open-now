@@ -93,10 +93,33 @@ export function useAssignRider() {
 
 export type Bill = components["schemas"]["Bill"];
 
-export function useAdminBills() {
+export function useAdminBills(month?: string) {
   return useQuery({
-    queryKey: ["admin-bills"],
-    queryFn: () => unwrap(api.GET("/api/admin/bills")),
+    queryKey: ["admin-bills", month ?? "all"],
+    queryFn: () => unwrap(api.GET("/api/admin/bills", { params: { query: month ? { month } : {} } })),
+  });
+}
+
+/** AD3: every shop's income for a month next to what it owes. */
+export type IncomeRow = components["schemas"]["IncomeRow"];
+
+export function useShopIncome(month: string) {
+  return useQuery({
+    queryKey: ["admin-bills", "income", month],
+    queryFn: () => unwrap(api.GET("/api/admin/bills/income", { params: { query: { month } } })),
+  });
+}
+
+export function useShopIncomeOrders(shopId: number | null, month: string) {
+  return useQuery({
+    queryKey: ["admin-bills", "income", month, shopId],
+    enabled: shopId !== null,
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/admin/bills/income/{shop_id}/orders", {
+          params: { path: { shop_id: shopId! }, query: { month } },
+        }),
+      ),
   });
 }
 
