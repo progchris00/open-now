@@ -71,7 +71,20 @@ class MerchantShopSerializer(serializers.ModelSerializer):
             "photo_url",
             "senior_pwd_percent",
             "senior_pwd_min_percent",
+            "pending_name",
+            "has_storefront",
+            "latitude",
+            "longitude",
         ]
+
+    latitude = serializers.SerializerMethodField()
+    longitude = serializers.SerializerMethodField()
+
+    def get_latitude(self, shop) -> float:
+        return shop.location.y
+
+    def get_longitude(self, shop) -> float:
+        return shop.location.x
 
     @extend_schema_field(serializers.DecimalField(max_digits=5, decimal_places=2))
     def get_senior_pwd_min_percent(self, shop) -> str:

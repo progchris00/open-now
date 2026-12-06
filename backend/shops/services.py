@@ -202,14 +202,23 @@ def save_id_photo(shop: Shop, photo: UploadedFile) -> Shop:
     shop.id_photo.save(f"shop-{shop.pk}{extension}", photo, save=True)
     if old:
         shop.id_photo.storage.delete(old)
+    # M6: the ID is the owner_id document, reviewed by an admin.
+    from catalog.models import ShopDocument
+
+    ShopDocument.objects.create(shop=shop, kind="owner_id", file=shop.id_photo.name)
     record(who=shop.owner, what="shop.id_photo_added", target=shop)
     return shop
 
 
 @transaction.atomic
 def approve_shop(shop: Shop, *, by) -> Shop:
-    if not shop.id_photo:
-        raise ApprovalError("A shop needs its valid-ID photo before approval.")
+    from .documents import missing_for_approval
+
+    missing = missing_for_approval(shop)
+    if missing:
+        error = ApprovalError("Finish the shop's required profile items first.")
+        error.missing = missing
+        raise error
     before = shop.status
     shop.status = Shop.Status.APPROVED
     shop.save(update_fields=["status"])

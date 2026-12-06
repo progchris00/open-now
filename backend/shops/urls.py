@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import profile_views as pv
 from . import staff_views
 from .admin_views import (
     AdminApproveShopView,
@@ -56,5 +57,39 @@ urlpatterns = [
         "merchant/staff/<int:member>/disable",
         staff_views.MerchantDisableStaffView.as_view(),
         name="merchant-staff-disable",
+    ),
+    path("merchant/profile", pv.ProfileView.as_view(), name="merchant-profile"),
+    path(
+        "merchant/profile/progress",
+        pv.ProfileProgressView.as_view(),
+        name="merchant-profile-progress",
+    ),
+    path(
+        "merchant/documents", pv.MerchantDocumentsView.as_view(), name="merchant-docs"
+    ),
+    path(
+        "merchant/documents/<int:id>/file",
+        pv.MerchantDocumentFileView.as_view(),
+        name="merchant-doc-file",
+    ),
+    path(
+        "admin/shops/<int:id>/documents",
+        pv.AdminShopDocumentsView.as_view(),
+        name="admin-shop-docs",
+    ),
+    path(
+        "admin/documents/<int:id>/file",
+        pv.AdminDocumentFileView.as_view(),
+        name="admin-doc-file",
+    ),
+    path(
+        "admin/documents/<int:id>/review",
+        pv.AdminReviewDocumentView.as_view(),
+        name="admin-doc-review",
+    ),
+    path(
+        "admin/shops/<int:id>/name",
+        pv.AdminShopNameView.as_view(),
+        name="admin-shop-name",
     ),
 ]

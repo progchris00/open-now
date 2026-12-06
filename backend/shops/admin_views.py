@@ -45,6 +45,7 @@ class AdminShopSerializer(serializers.ModelSerializer):
             "uses_own_rider",
             "owner_mobile",
             "has_id_photo",
+            "pending_name",
             "created_at",
         ]
 
@@ -107,7 +108,7 @@ class AdminApproveShopView(APIView):
         request=None,
         responses={
             200: AdminShopSerializer,
-            409: OpenApiResponse(description="No ID photo"),
+            409: OpenApiResponse(description="Required profile items missing"),
         },
     )
     def post(self, request, id: int):
@@ -116,7 +117,11 @@ class AdminApproveShopView(APIView):
             approve_shop(shop, by=request.user)
         except ApprovalError as error:
             return Response(
-                {"code": "id_photo_missing", "detail": str(error)},
+                {
+                    "code": "profile_incomplete",
+                    "detail": str(error),
+                    "missing": getattr(error, "missing", []),
+                },
                 status=status.HTTP_409_CONFLICT,
             )
         return Response(AdminShopSerializer(shop).data)

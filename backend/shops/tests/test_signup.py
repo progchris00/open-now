@@ -202,6 +202,12 @@ def test_approval_sends_sms(set_settings, area, food, sent_sms) -> None:
     shop = make_shop(area, food, status="pending")
     shop.id_photo.save("id.jpg", ContentFile(JPEG), save=True)
     admin = make_user("admin")
+    from catalog.models import ShopDocument
+
+    for kind in ("owner_id", "dti"):
+        ShopDocument.objects.create(
+            shop=shop, kind=kind, file="x.jpg", status="approved"
+        )
 
     approve_shop(shop, by=admin)
 

@@ -13,6 +13,7 @@ const SHOP = {
   street: "", landmark: "", description: "", status: "approved" as const, uses_own_rider: false,
   has_id_photo: true, approval_target_days: 1, photo_url: "",
   senior_pwd_percent: "20.00", senior_pwd_min_percent: "20.00",
+  pending_name: "", has_storefront: true, latitude: 11.7, longitude: 122.37,
 };
 
 describe("Senior/PWD discount percent (M4)", () => {

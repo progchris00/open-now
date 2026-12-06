@@ -245,6 +245,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/documents/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminGetShopDocumentFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/documents/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminReviewShopDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/login": {
         parameters: {
             query?: never;
@@ -602,6 +634,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/shops/{id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminListShopDocuments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/shops/{id}/id-photo": {
         parameters: {
             query?: never;
@@ -612,6 +660,22 @@ export interface paths {
         get: operations["adminShopIdPhoto"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/shops/{id}/name": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminDecideShopName"];
         delete?: never;
         options?: never;
         head?: never;
@@ -893,6 +957,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/merchant/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listShopDocuments"];
+        put?: never;
+        post: operations["uploadShopDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/documents/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getShopDocumentFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/merchant/hours": {
         parameters: {
             query?: never;
@@ -1149,6 +1245,38 @@ export interface paths {
         post: operations["uploadProductPhoto"];
         /** @description Add, replace or remove a product's photo (M3). */
         delete: operations["removeProductPhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["updateShopProfile"];
+        trace?: never;
+    };
+    "/api/merchant/profile/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getShopProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1829,6 +1957,7 @@ export interface components {
             uses_own_rider?: boolean;
             owner_mobile: string;
             readonly has_id_photo: boolean;
+            pending_name?: string;
             /** Format: date-time */
             readonly created_at: string;
         };
@@ -2020,8 +2149,14 @@ export interface components {
             readonly id: number;
             slug: string;
             name: string;
-            kind?: components["schemas"]["KindEnum"];
+            kind?: components["schemas"]["CategoryKindEnum"];
         };
+        /**
+         * @description * `delivery` - Delivery
+         *     * `service` - Service (inquiries only)
+         * @enum {string}
+         */
+        CategoryKindEnum: "delivery" | "service";
         /** @description Today's answer (null until answered) and today's usual hours. */
         CheckIn: {
             /** Format: date */
@@ -2070,6 +2205,10 @@ export interface components {
          * @enum {string}
          */
         CodeEnum: "not_allowed" | "deadline_passed";
+        CodeError: {
+            code: string;
+            detail: string;
+        };
         CodeRequest: {
             mobile: string;
         };
@@ -2142,6 +2281,9 @@ export interface components {
             closes: string | null;
             closed: boolean;
         };
+        DecideName: {
+            approve: boolean;
+        };
         Decision: {
             note: string;
             correction?: components["schemas"]["Correction"];
@@ -2170,6 +2312,30 @@ export interface components {
             needs_dispatch?: boolean;
             /** Format: date-time */
             readonly created_at: string;
+        };
+        Document: {
+            readonly id: number;
+            kind: components["schemas"]["KindD01Enum"];
+            status?: components["schemas"]["DocumentStatusEnum"];
+            reason?: string;
+            /** Format: date */
+            expires_on?: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `pending` - Waiting for review
+         *     * `approved` - Approved
+         *     * `rejected` - Rejected
+         * @enum {string}
+         */
+        DocumentStatusEnum: "pending" | "approved" | "rejected";
+        DocumentUpload: {
+            kind: components["schemas"]["KindD01Enum"];
+            /** Format: uri */
+            file: string;
+            /** Format: date */
+            expires_on?: string | null;
         };
         EarnedOrder: {
             id: number;
@@ -2292,11 +2458,13 @@ export interface components {
             readonly created_at: string;
         };
         /**
-         * @description * `delivery` - Delivery
-         *     * `service` - Service (inquiries only)
+         * @description * `owner_id` - Owner's government ID
+         *     * `business_permit` - Business permit
+         *     * `dti` - DTI registration
+         *     * `barangay_clearance` - Barangay clearance
          * @enum {string}
          */
-        KindEnum: "delivery" | "service";
+        KindD01Enum: "owner_id" | "business_permit" | "dti" | "barangay_clearance";
         Line: {
             product_id: number;
             quantity: number;
@@ -2310,7 +2478,7 @@ export interface components {
             name: string;
             category: string;
             barangay: string;
-            landmark: string;
+            readonly landmark: string;
             description: string;
             photo_url: string;
             is_open: boolean;
@@ -2406,6 +2574,12 @@ export interface components {
             readonly senior_pwd_percent: string;
             /** Format: decimal */
             readonly senior_pwd_min_percent: string;
+            pending_name?: string;
+            has_storefront?: boolean;
+            /** Format: double */
+            readonly latitude: number;
+            /** Format: double */
+            readonly longitude: number;
         };
         NewAuthenticator: {
             secret: string;
@@ -2653,6 +2827,18 @@ export interface components {
             discount_eligible?: boolean;
             options?: components["schemas"]["ProductOption"][];
         };
+        PatchedProfile: {
+            name?: string;
+            description?: string;
+            barangay?: string;
+            street?: string;
+            landmark?: string;
+            has_storefront?: boolean;
+            /** Format: double */
+            latitude?: number;
+            /** Format: double */
+            longitude?: number;
+        };
         PatchedSettingUpdate: {
             value?: unknown;
         };
@@ -2736,6 +2922,19 @@ export interface components {
             name: string;
             /** Format: decimal */
             price_change: string;
+        };
+        Progress: {
+            percent: number;
+            done: number;
+            total: number;
+            items: components["schemas"]["ProgressItem"][];
+        };
+        ProgressItem: {
+            key: string;
+            label: string;
+            done: boolean;
+            required: boolean;
+            link: string;
         };
         ProposeChange: {
             item: number;
@@ -2868,6 +3067,10 @@ export interface components {
         Resolve: {
             resolution: string;
         };
+        Review: {
+            approve: boolean;
+            reason?: string;
+        };
         /** @description The rider's own record. The photos themselves are never returned. */
         Rider: {
             readonly id: number;
@@ -2927,8 +3130,8 @@ export interface components {
             category_kind: string;
             area: number;
             barangay: string;
-            street: string;
-            landmark: string;
+            readonly street: string;
+            readonly landmark: string;
             description: string;
             photo_url: string;
             is_open: boolean;
@@ -3534,6 +3737,62 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DispatchRow"][];
+                };
+            };
+        };
+    };
+    adminGetShopDocumentFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    adminReviewShopDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Review"];
+                "application/x-www-form-urlencoded": components["schemas"]["Review"];
+                "multipart/form-data": components["schemas"]["Review"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeError"];
                 };
             };
         };
@@ -4244,12 +4503,33 @@ export interface operations {
                     "application/json": components["schemas"]["AdminShop"];
                 };
             };
-            /** @description No ID photo */
+            /** @description Required profile items missing */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    adminListShopDocuments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"][];
+                };
             };
         };
     };
@@ -4277,6 +4557,33 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    adminDecideShopName: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideName"];
+                "application/x-www-form-urlencoded": components["schemas"]["DecideName"];
+                "multipart/form-data": components["schemas"]["DecideName"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantShop"];
+                };
             };
         };
     };
@@ -4812,6 +5119,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CheckIn"];
+                };
+            };
+        };
+    };
+    listShopDocuments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"][];
+                };
+            };
+        };
+    };
+    uploadShopDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["DocumentUpload"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeError"];
+                };
+            };
+        };
+    };
+    getShopDocumentFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
                 };
             };
         };
@@ -5415,6 +5793,50 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    updateShopProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedProfile"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedProfile"];
+                "multipart/form-data": components["schemas"]["PatchedProfile"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantShop"];
+                };
+            };
+        };
+    };
+    getShopProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Progress"];
+                };
             };
         };
     };

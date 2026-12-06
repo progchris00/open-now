@@ -441,6 +441,67 @@ paths:
                 items:
                   $ref: '#/components/schemas/DispatchRow'
           description: ''
+  /api/admin/documents/{id}/file:
+    get:
+      operationId: adminGetShopDocumentFile
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/admin/documents/{id}/review:
+    post:
+      operationId: adminReviewShopDocument
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Review'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Review'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeError'
+          description: ''
   /api/admin/login:
     post:
       operationId: adminLogin
@@ -1106,7 +1167,30 @@ paths:
                 $ref: '#/components/schemas/AdminShop'
           description: ''
         '409':
-          description: No ID photo
+          description: Required profile items missing
+  /api/admin/shops/{id}/documents:
+    get:
+      operationId: adminListShopDocuments
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Document'
+          description: ''
   /api/admin/shops/{id}/id-photo:
     get:
       operationId: adminShopIdPhoto
@@ -1126,6 +1210,39 @@ paths:
           description: The ID photo
         '404':
           description: No such shop or no photo yet
+  /api/admin/shops/{id}/name:
+    post:
+      operationId: adminDecideShopName
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecideName'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DecideName'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DecideName'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantShop'
+          description: ''
   /api/admin/shops/{id}/staff:
     get:
       operationId: adminListShopStaff
@@ -1649,6 +1766,71 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CheckIn'
+          description: ''
+  /api/merchant/documents:
+    get:
+      operationId: listShopDocuments
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Document'
+          description: ''
+    post:
+      operationId: uploadShopDocument
+      tags:
+      - merchant
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DocumentUpload'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeError'
+          description: ''
+  /api/merchant/documents/{id}/file:
+    get:
+      operationId: getShopDocumentFile
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/merchant/hours:
     get:
@@ -2176,6 +2358,47 @@ paths:
           description: ''
         '404':
           description: No such product in your shop
+  /api/merchant/profile:
+    patch:
+      operationId: updateShopProfile
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfile'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfile'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfile'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantShop'
+          description: ''
+  /api/merchant/profile/progress:
+    get:
+      operationId: getShopProgress
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Progress'
+          description: ''
   /api/merchant/records:
     get:
       operationId: merchantRecords
@@ -3612,6 +3835,9 @@ components:
         has_id_photo:
           type: boolean
           readOnly: true
+        pending_name:
+          type: string
+          maxLength: 120
         created_at:
           type: string
           format: date-time
@@ -4122,11 +4348,19 @@ components:
           type: string
           maxLength: 80
         kind:
-          $ref: '#/components/schemas/KindEnum'
+          $ref: '#/components/schemas/CategoryKindEnum'
       required:
       - id
       - name
       - slug
+    CategoryKindEnum:
+      enum:
+      - delivery
+      - service
+      type: string
+      description: |-
+        * `delivery` - Delivery
+        * `service` - Service (inquiries only)
     CheckIn:
       type: object
       description: Today's answer (null until answered) and today's usual hours.
@@ -4241,6 +4475,16 @@ components:
       description: |-
         * `not_allowed` - not_allowed
         * `deadline_passed` - deadline_passed
+    CodeError:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+      required:
+      - code
+      - detail
     CodeRequest:
       type: object
       properties:
@@ -4421,6 +4665,13 @@ components:
       - closes
       - day
       - opens
+    DecideName:
+      type: object
+      properties:
+        approve:
+          type: boolean
+      required:
+      - approve
     Decision:
       type: object
       properties:
@@ -4491,6 +4742,58 @@ components:
       - id
       - shop_name
       - total
+    Document:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/KindD01Enum'
+        status:
+          $ref: '#/components/schemas/DocumentStatusEnum'
+        reason:
+          type: string
+          maxLength: 300
+        expires_on:
+          type:
+          - string
+          - 'null'
+          format: date
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - kind
+    DocumentStatusEnum:
+      enum:
+      - pending
+      - approved
+      - rejected
+      type: string
+      description: |-
+        * `pending` - Waiting for review
+        * `approved` - Approved
+        * `rejected` - Rejected
+    DocumentUpload:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/KindD01Enum'
+        file:
+          type: string
+          format: uri
+        expires_on:
+          type:
+          - string
+          - 'null'
+          format: date
+      required:
+      - file
+      - kind
     EarnedOrder:
       type: object
       properties:
@@ -4756,14 +5059,18 @@ components:
       - mobile
       - name
       - shop
-    KindEnum:
+    KindD01Enum:
       enum:
-      - delivery
-      - service
+      - owner_id
+      - business_permit
+      - dti
+      - barangay_clearance
       type: string
       description: |-
-        * `delivery` - Delivery
-        * `service` - Service (inquiries only)
+        * `owner_id` - Owner's government ID
+        * `business_permit` - Business permit
+        * `dti` - DTI registration
+        * `barangay_clearance` - Barangay clearance
     Line:
       type: object
       properties:
@@ -4800,6 +5107,7 @@ components:
           type: string
         landmark:
           type: string
+          readOnly: true
         description:
           type: string
         photo_url:
@@ -5055,6 +5363,19 @@ components:
           format: decimal
           pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
           readOnly: true
+        pending_name:
+          type: string
+          maxLength: 120
+        has_storefront:
+          type: boolean
+        latitude:
+          type: number
+          format: double
+          readOnly: true
+        longitude:
+          type: number
+          format: double
+          readOnly: true
       required:
       - approval_target_days
       - area
@@ -5062,6 +5383,8 @@ components:
       - category
       - has_id_photo
       - id
+      - latitude
+      - longitude
       - name
       - photo_url
       - senior_pwd_min_percent
@@ -5716,6 +6039,36 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ProductOption'
+    PatchedProfile:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        description:
+          type: string
+          maxLength: 500
+        barangay:
+          type: string
+          maxLength: 120
+        street:
+          type: string
+          maxLength: 200
+        landmark:
+          type: string
+          maxLength: 200
+        has_storefront:
+          type: boolean
+        latitude:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        longitude:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
     PatchedSettingUpdate:
       type: object
       properties:
@@ -5917,6 +6270,43 @@ components:
       - id
       - name
       - price_change
+    Progress:
+      type: object
+      properties:
+        percent:
+          type: integer
+        done:
+          type: integer
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProgressItem'
+      required:
+      - done
+      - items
+      - percent
+      - total
+    ProgressItem:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        done:
+          type: boolean
+        required:
+          type: boolean
+        link:
+          type: string
+      required:
+      - done
+      - key
+      - label
+      - link
+      - required
     ProposeChange:
       type: object
       properties:
@@ -6263,6 +6653,16 @@ components:
           maxLength: 1000
       required:
       - resolution
+    Review:
+      type: object
+      properties:
+        approve:
+          type: boolean
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - approve
     Rider:
       type: object
       description: The rider's own record. The photos themselves are never returned.
@@ -6413,8 +6813,10 @@ components:
           type: string
         street:
           type: string
+          readOnly: true
         landmark:
           type: string
+          readOnly: true
         description:
           type: string
         photo_url:
