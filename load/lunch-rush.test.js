@@ -130,6 +130,24 @@ function cancel(orderId, csrf) {
   check(reply, { "order cancelled": (r) => r.status === 200 });
 }
 
+/** Z2 (L1): open the chat with the shop; the screen then polls it. */
+function openChat(csrf) {
+  const reply = http.post(
+    `${BASE_URL}/api/chat/conversations`,
+    JSON.stringify({ shop_id: Number(__ENV.SHOP_ID) }),
+    {
+      ...api("open chat"),
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": csrf,
+        Referer: `${BASE_URL}/shops/${__ENV.SHOP_ID}`,
+      },
+    },
+  );
+  check(reply, { "chat opened": (r) => r.status === 200 || r.status === 201 });
+  return reply.status < 300 ? reply.json("id") : null;
+}
+
 export default function lunchRush() {
   const { csrf } = customer();
   browse();
@@ -137,10 +155,21 @@ export default function lunchRush() {
 
   const orderId = placeOrder(csrf);
   if (orderId === null) return;
+  const chatId = openChat(csrf);
   for (let poll = 0; poll < 3; poll += 1) {
     sleep(2);
     const status = http.get(`${BASE_URL}/api/orders/${orderId}`, api("order status"));
     check(status, { "status answers 200": (r) => r.status === 200 });
+    // Z2: the bell's count and the open chat poll alongside (N1, L1).
+    const count = http.get(`${BASE_URL}/api/notifications/unread-count`, api("unread count"));
+    check(count, { "unread count answers 200": (r) => r.status === 200 });
+    if (chatId !== null) {
+      const thread = http.get(
+        `${BASE_URL}/api/chat/conversations/${chatId}/messages?after=0`,
+        api("chat poll"),
+      );
+      check(thread, { "chat poll answers 200": (r) => r.status === 200 });
+    }
   }
   cancel(orderId, csrf);
   sleep(1);

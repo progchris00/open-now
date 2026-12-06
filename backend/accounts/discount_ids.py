@@ -54,7 +54,15 @@ def upload_id(user, *, kind: str, name_on_id: str, upload) -> DiscountId:
         )
     except ImageError as error:
         raise DiscountIdError(error.code, str(error)) from error
-    row = DiscountId(user=user, kind=kind, name_on_id=name_on_id.strip())
+    from django.utils import timezone
+
+    # Upload is only reached with consent (the view refuses consent=false).
+    row = DiscountId(
+        user=user,
+        kind=kind,
+        name_on_id=name_on_id.strip(),
+        consented_at=timezone.now(),
+    )
     row.photo.save(f"id-{user.pk}{extension}", content, save=False)
     row.save()
     record(who=user, what="discount_id.uploaded", target=row)

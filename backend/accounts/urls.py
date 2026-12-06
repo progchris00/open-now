@@ -2,6 +2,7 @@ from django.urls import path
 
 from . import discount_id_views as dv
 from . import profile_views as pv
+from .privacy_views import PrivacyView
 from .tier_views import MyTierView
 from .views import (
     AdminConfirmAuthenticatorView,
@@ -43,6 +44,7 @@ urlpatterns = [
     ),
     path("me/addresses", pv.AddressListView.as_view(), name="addresses"),
     path("me/tier", MyTierView.as_view(), name="my-tier"),
+    path("privacy", PrivacyView.as_view(), name="privacy"),
     path("me/addresses/<int:id>", pv.AddressDetailView.as_view(), name="address"),
     path("me/mobile/code", pv.NumberCodeView.as_view(), name="me-mobile-code"),
     path("me/mobile", pv.NumberChangeView.as_view(), name="me-mobile"),

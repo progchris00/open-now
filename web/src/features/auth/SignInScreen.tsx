@@ -4,6 +4,7 @@
  * Sign in (S1-10.2). Phone: full width. Tablet: a centered 480 px card.
  * Desktop: the card beside a short welcome panel.
  */
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { Card } from "@/components/ui/card";
@@ -33,6 +34,13 @@ export function SignInScreen({ next }: { next?: string }) {
             router.replace(safeNext(next) ?? (customerModeOn() ? "/" : homeFor(account.role, account.shop_role)))
           }
         />
+        <p className="text-sm text-muted">
+          By signing in you agree to how we use your data:{" "}
+          <Link href="/privacy" className="text-brand underline">
+            privacy notice
+          </Link>
+          .
+        </p>
       </Card>
     </div>
   );
