@@ -155,14 +155,14 @@ def test_blocked_number_cannot_order(customer, area, food, set_settings) -> None
     assert refused.value.field == "blocked"
 
 
-def test_refused_at_the_door_is_held_for_review(customer, order) -> None:
-    from support.models import BlockedNumber
+def test_refused_at_the_door_is_a_strike(customer, order) -> None:
+    """T1: one refusal is a strike (a warning), not a block."""
+    from accounts.models import Strike
     from support.services import hold_after_refusal
 
     hold_after_refusal(order)
 
-    held = BlockedNumber.objects.get(mobile=customer.account.mobile)
-    assert held.active and "refused" in held.reason
+    assert Strike.objects.filter(reason="refused").exists()
 
 
 def test_unblock(api, customer, set_settings) -> None:
