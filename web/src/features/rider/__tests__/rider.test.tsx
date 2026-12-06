@@ -276,7 +276,7 @@ describe("Task map (R1)", () => {
     renderWithQuery(<RiderTask />);
 
     expect(await screen.findByRole("region", { name: "Task map" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Open in map app/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Directions in Google Maps" })).toBeTruthy();
   });
 });
 

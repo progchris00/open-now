@@ -5,6 +5,7 @@
  * orientation, the online switch and sign out.
  */
 import Link from "next/link";
+import { useState } from "react";
 
 import { useMe, useSignOut } from "@/api/auth";
 import { useRiderRating } from "@/api/reviews";
@@ -12,6 +13,8 @@ import { useGoOffline, useRiderMe } from "@/api/rider";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Field, Select } from "@/components/ui/field";
+import { MAP_APPS, type MapApp, readMapApp, saveMapApp } from "@/lib/directions";
 import { CustomerModeSwitch } from "@/features/shell/CustomerModeSwitch";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 
@@ -64,6 +67,9 @@ export function RiderAccount() {
           </Row>
         </dl>
       </Card>
+      <Card>
+        <MapAppChoice />
+      </Card>
       <Card className="grid gap-1 text-sm">
         <h2 className="mb-1 font-bold">Documents</h2>
         <p>License: {data.has_license ? "received" : "missing"}</p>
@@ -89,5 +95,28 @@ export function RiderAccount() {
         Sign out
       </Button>
     </div>
+  );
+}
+
+/** R4: which map app "Start directions" opens. */
+function MapAppChoice() {
+  const [app, setApp] = useState<MapApp>(() => readMapApp());
+  return (
+    <Field label="Directions open in">
+      <Select
+        value={app}
+        onChange={(event) => {
+          const value = event.target.value as MapApp;
+          setApp(value);
+          saveMapApp(value);
+        }}
+      >
+        {MAP_APPS.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </Select>
+    </Field>
   );
 }
