@@ -144,15 +144,6 @@ function HoursEditor({ initial }: { initial: Hours }) {
             )}
           </fieldset>
         ))}
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={draft.uses_own_rider}
-            onChange={(event) => setDraft({ ...draft, uses_own_rider: event.target.checked })}
-            className="size-4 accent-brand"
-          />
-          We deliver with our own rider (no pickup payment; the service fee still applies)
-        </label>
         {setHours.isError && (
           <p role="alert" className="text-danger">
             {errorMessage(setHours.error, "Hours could not be saved.")}

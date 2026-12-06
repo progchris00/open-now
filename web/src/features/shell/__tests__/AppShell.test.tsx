@@ -31,6 +31,7 @@ describe("AppShell", () => {
       "Store hours",
       "Monthly bill",
       "Records",
+      "Settings",
     ]);
     expect(NAV.rider.map((item) => item.label)).toEqual([
       "Home",

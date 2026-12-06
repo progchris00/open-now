@@ -1,0 +1,35 @@
+"use client";
+
+import { useSignOut } from "@/api/auth";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { MerchantGate } from "@/features/merchant/MerchantGate";
+import { OwnRiderCard } from "@/features/merchant/OwnRiderCard";
+import { SeniorPwdCard } from "@/features/merchant/SeniorPwdCard";
+import { CustomerModeSwitch } from "@/features/shell/CustomerModeSwitch";
+
+export default function Page() {
+  const signOut = useSignOut();
+  return (
+    <MerchantGate>
+      {(shop) => (
+        <div className="grid gap-6">
+          <h1 className="text-2xl font-bold">Settings</h1>
+          <Card>
+            <CustomerModeSwitch />
+          </Card>
+          <OwnRiderCard />
+          <SeniorPwdCard shop={shop} />
+          <Button
+            variant="ghost"
+            className="justify-self-start"
+            disabled={signOut.isPending}
+            onClick={() => signOut.mutate()}
+          >
+            Sign out
+          </Button>
+        </div>
+      )}
+    </MerchantGate>
+  );
+}

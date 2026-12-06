@@ -9,7 +9,10 @@ import CustomerLayout from "../(customer)/layout";
 import { makeQueryClient, Providers } from "../providers";
 
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+}));
 
 function ClientProbe() {
   const client = useQueryClient();
