@@ -138,14 +138,41 @@ class Quote:
     shop: Shop = field(compare=False)
     # C1: how far the pin (or the area center) is from the shop.
     distance_km: Decimal = Decimal("0")
+    pin: tuple[float, float] | None = field(default=None, compare=False)
 
     @property
     def far(self) -> bool:
         return self.distance_km > Decimal(str(get_setting("delivery_max_km")))
 
     @property
+    def undeliverable_reason(self) -> str:
+        """A3: why the pin can't get a delivery ("" when it can)."""
+        return undeliverable_reason(self.shop, self.pin, self.distance_km)
+
+    @property
+    def deliverable(self) -> bool:
+        return not self.undeliverable_reason
+
+    @property
     def shop_location(self) -> dict:
         return {"lat": self.shop.location.y, "lng": self.shop.location.x}
+
+
+def undeliverable_reason(
+    shop: Shop, pin: tuple[float, float] | None, distance: Decimal
+) -> str:
+    """A3: a pin must be inside the shop's service area and within
+    delivery_max_km of the shop. No pin: nothing to check yet."""
+    if pin is None:
+        return ""
+    from catalog.areas import contains, point
+
+    limit = Decimal(str(get_setting("delivery_max_km")))
+    if distance > limit:
+        return f"This pin is too far from the shop (more than {limit} km)."
+    if not contains(shop.area, point(*pin)):
+        return f"This pin is outside the {shop.area.name} service area."
+    return ""
 
 
 def price_order(
@@ -343,7 +370,9 @@ def quote(
     shop = priced[0].product.shop
     distance = delivery_km(shop, pin)
     totals = _price(priced, distance, bill=None, senior_pwd=senior_pwd)
-    return Quote(lines=tuple(priced), totals=totals, shop=shop, distance_km=distance)
+    return Quote(
+        lines=tuple(priced), totals=totals, shop=shop, distance_km=distance, pin=pin
+    )
 
 
 def place_order(

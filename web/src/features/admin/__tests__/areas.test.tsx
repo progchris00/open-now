@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/admin/areas" }));
 
 const KALIBO = {
   id: 1, name: "Kalibo", province: "Aklan", lat: 11.7, lng: 122.36, radius_km: "10.00",
-  active: true, paused: false, pause_reason: "", shops: 4, barangays: 16,
+  active: true, paused: false, pause_reason: "", shops: 4, barangays: ["Poblacion", "Andagao"],
 };
 
 let sent: { method: string; url: string; body: Record<string, unknown> }[] = [];

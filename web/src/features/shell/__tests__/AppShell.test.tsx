@@ -42,6 +42,7 @@ describe("AppShell", () => {
       "Approvals",
       "Orders",
       "Today's shops",
+      "Areas",
       "Money",
       "Monthly bills",
       "Complaints",

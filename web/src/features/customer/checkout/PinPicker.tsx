@@ -22,6 +22,8 @@ type PinPickerProps = {
   shopName: string;
   distanceKm?: string;
   far?: boolean;
+  /** A3: why this pin can't get a delivery (outside the area or too far). */
+  undeliverable?: string;
 };
 
 function km(value: string): string {
@@ -37,6 +39,7 @@ export function PinPicker({
   shopName,
   distanceKm,
   far,
+  undeliverable,
 }: PinPickerProps) {
   const [locating, setLocating] = useState(false);
   const [problem, setProblem] = useState("");
@@ -88,7 +91,11 @@ export function PinPicker({
           Pin is {km(distanceKm)} km from {shopName}.
         </p>
       )}
-      {pin && far && (
+      {pin && undeliverable ? (
+        <p role="alert" className="rounded-control bg-danger/10 p-2 text-sm text-danger">
+          {undeliverable} Move the pin to place the order.
+        </p>
+      ) : pin && far && (
         <p role="alert" className="rounded-control bg-warning-soft p-2 text-sm text-warning">
           This pin is far from the shop. Check it is right; the delivery fee is higher and the
           shop may call you.

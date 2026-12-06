@@ -76,6 +76,8 @@ class QuoteSerializer(serializers.Serializer):
     shop_location = PinSerializer()
     distance_km = serializers.DecimalField(max_digits=8, decimal_places=2)
     far = serializers.BooleanField()
+    deliverable = serializers.BooleanField()
+    undeliverable_reason = serializers.CharField()
 
 
 class PlaceOrderSerializer(QuoteRequestSerializer):

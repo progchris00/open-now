@@ -40,7 +40,6 @@ SHOP_URL = "/api/merchant/shop"
 PHOTO_URL = "/api/merchant/shop/id-photo"
 
 
-
 def shop_body(area, food, **extra):
     return {
         "name": "Lola's Kitchen",

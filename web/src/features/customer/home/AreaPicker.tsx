@@ -1,7 +1,14 @@
 "use client";
 
-/** C1a (phone) / C1b (desktop): pick a pilot area on the first visit. */
-import { useAreas } from "@/api/catalog";
+/**
+ * C1a (phone) / C1b (desktop): pick a pilot area on the first visit.
+ * A3: "Use my location" finds the area containing the phone; the list stays
+ * as the fallback.
+ */
+import { useState } from "react";
+
+import { locateArea, useAreas } from "@/api/catalog";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 
@@ -9,6 +16,32 @@ type AreaPickerProps = { onPick: (areaId: number) => void };
 
 export function AreaPicker({ onPick }: AreaPickerProps) {
   const areas = useAreas();
+  const [locating, setLocating] = useState(false);
+  const [note, setNote] = useState("");
+
+  const useLocation = () => {
+    if (!navigator.geolocation) {
+      setNote("This phone can't share its location. Pick your town below.");
+      return;
+    }
+    setLocating(true);
+    setNote("");
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        locateArea(coords.latitude, coords.longitude)
+          .then((area) => onPick(area.id))
+          .catch(() =>
+            setNote("Openow doesn't deliver there yet. Pick a town below if you're nearby."),
+          )
+          .finally(() => setLocating(false));
+      },
+      () => {
+        setLocating(false);
+        setNote("Location is off. Pick your town below.");
+      },
+      { enableHighAccuracy: false, timeout: 10_000 },
+    );
+  };
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_28rem] xl:items-start">
@@ -26,6 +59,14 @@ export function AreaPicker({ onPick }: AreaPickerProps) {
           </h1>
           <p className="text-muted">We remember it next time.</p>
         </div>
+        <Button variant="secondary" onClick={useLocation} disabled={locating}>
+          {locating ? "Finding you…" : "Use my location"}
+        </Button>
+        {note && (
+          <p role="status" className="text-sm text-muted">
+            {note}
+          </p>
+        )}
         {areas.isPending && <LoadingState label="Loading areas…" />}
         {areas.isError && (
           <ErrorState

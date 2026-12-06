@@ -1,7 +1,9 @@
 from django.urls import path
 
 from .views import (
+    AreaBarangaysView,
     AreaListView,
+    AreaLocateView,
     CategoryListView,
     MerchantProductDetailView,
     MerchantProductListView,
@@ -13,6 +15,10 @@ from .views import (
 
 urlpatterns = [
     path("areas", AreaListView.as_view(), name="areas"),
+    path("areas/locate", AreaLocateView.as_view(), name="area-locate"),
+    path(
+        "areas/<int:id>/barangays", AreaBarangaysView.as_view(), name="area-barangays"
+    ),
     path("categories", CategoryListView.as_view(), name="categories"),
     path("search", SearchView.as_view(), name="search"),
     path("shops", ShopListView.as_view(), name="shops"),

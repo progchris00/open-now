@@ -13,7 +13,21 @@ class AreaSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Area
-        fields = ["id", "name", "province", "paused", "pause_reason", "lat", "lng"]
+        fields = [
+            "id",
+            "name",
+            "province",
+            "paused",
+            "pause_reason",
+            "lat",
+            "lng",
+            "radius_km",
+        ]
+
+
+class BarangaySerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
 
 
 class CategorySerializer(serializers.ModelSerializer):

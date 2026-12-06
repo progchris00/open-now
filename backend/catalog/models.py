@@ -32,6 +32,9 @@ class Area(models.Model):
     name = models.CharField(max_length=120, unique=True)
     province = models.CharField(max_length=120)
     center = PointField(srid=4326, geography=True)
+    # A3: Openow works within this many km of the center. Areas never
+    # overlap, so a map point belongs to at most one area.
+    radius_km = models.DecimalField(max_digits=6, decimal_places=2, default=10)
     coordinator = models.CharField(max_length=120, blank=True, default="")
     active = models.BooleanField(default=True)
     paused = models.BooleanField(default=False)

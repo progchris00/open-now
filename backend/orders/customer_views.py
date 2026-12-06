@@ -46,6 +46,7 @@ from .services import (
     delivery_km,
     place_order,
     quote,
+    undeliverable_reason,
 )
 
 REFUSED = OpenApiResponse(response=PlacementErrorSerializer)
@@ -140,10 +141,15 @@ class OrderListView(APIView):
         lines = cart_lines(body.validated_data)
         try:
             shop = quote(lines).shop
+            pin = pin_of(body.validated_data)
+            distance = delivery_km(shop, pin)
+            reason = undeliverable_reason(shop, pin, distance)
+            if reason:
+                raise PlacementError(reason, field="pin")
             order, created = place_order(
                 customer=request.user,
                 lines=lines,
-                distance_km=delivery_km(shop, pin_of(body.validated_data)),
+                distance_km=distance,
                 bill=Decimal(body.validated_data["bill"]),
                 payment_method=get_setting("payment_method"),
                 idempotency_key=key,

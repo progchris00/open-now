@@ -96,7 +96,8 @@ def set_senior_pwd_percent(shop: Shop, percent: Decimal, *, by) -> Shop:
 
 
 class SignUpError(Exception):
-    """code: already_has_shop | invalid_photo | photo_too_large"""
+    """code: already_has_shop | invalid_photo | photo_too_large |
+    outside_service_area"""
 
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
@@ -111,7 +112,7 @@ class ApprovalError(Exception):
 class ShopDetails:
     name: str
     category: Category
-    area: Area
+    area: Area | None
     barangay: str
     street: str
     landmark: str
@@ -130,17 +131,37 @@ def queue_sms(*, to: str, message: str, event_key: str, template: str) -> None:
     )
 
 
+def _area_of(details: ShopDetails) -> Area:
+    """A3: the shop's area comes from its pin; a chosen area must contain it."""
+    from catalog.areas import area_for_point, contains, point
+
+    where = point(details.latitude, details.longitude)
+    if details.area is not None:
+        if contains(details.area, where):
+            return details.area
+    else:
+        found = area_for_point(details.latitude, details.longitude)
+        if found is not None:
+            return found
+    raise SignUpError(
+        "outside_service_area",
+        "Openow doesn't deliver there yet. Put the pin on your shop inside a "
+        "service area.",
+    )
+
+
 @transaction.atomic
 def sign_up(account: Account, details: ShopDetails) -> Shop:
     if Shop.objects.filter(owner=account.user).exists():
         raise SignUpError("already_has_shop", "You already have a shop.")
+    area = _area_of(details)
 
     shop = Shop.objects.create(
         senior_pwd_percent=default_senior_pwd_percent(),
         owner=account.user,
         name=details.name,
         category=details.category,
-        area=details.area,
+        area=area,
         barangay=details.barangay,
         street=details.street,
         landmark=details.landmark,

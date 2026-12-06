@@ -11,6 +11,14 @@ class Barangay(models.Model):
     name = models.CharField(max_length=120, unique=True)
     center_lat = models.DecimalField(max_digits=9, decimal_places=6)
     center_lng = models.DecimalField(max_digits=9, decimal_places=6)
+    # A3: the service area the barangay is in (None: outside every area).
+    area = models.ForeignKey(
+        "catalog.Area",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="barangays",
+    )
 
     class Meta:
         ordering = ["name"]

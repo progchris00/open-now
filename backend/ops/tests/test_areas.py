@@ -46,7 +46,13 @@ def test_area_for_point(lonely) -> None:
 def test_admin_lists_and_creates_areas(api, admin) -> None:
     reply = api(admin).post(
         AREAS,
-        {"name": "Ibajay", "province": "Aklan", "lat": 6.0, "lng": 126.0, "radius_km": 8},
+        {
+            "name": "Ibajay",
+            "province": "Aklan",
+            "lat": 6.0,
+            "lng": 126.0,
+            "radius_km": 8,
+        },
         format="json",
     )
     assert reply.status_code == 201, reply.content
@@ -59,7 +65,13 @@ def test_admin_lists_and_creates_areas(api, admin) -> None:
 def test_overlapping_areas_are_refused(api, admin, lonely) -> None:
     reply = api(admin).post(
         AREAS,
-        {"name": "Next door", "province": "X", "lat": 7.0, "lng": 125.0 + 8 * KM, "radius_km": 5},
+        {
+            "name": "Next door",
+            "province": "X",
+            "lat": 7.0,
+            "lng": 125.0 + 8 * KM,
+            "radius_km": 5,
+        },
         format="json",
     )
     assert reply.status_code == 400
@@ -100,7 +112,10 @@ def test_deactivating_with_open_orders_is_refused(api, admin, lonely) -> None:
 def test_admins_only(api, set_settings, lonely) -> None:
     merchant = make_user("merchant")
     assert api(merchant).get(AREAS).status_code == 403
-    assert api(merchant).patch(f"{AREAS}/{lonely.pk}", {}, format="json").status_code == 403
+    assert (
+        api(merchant).patch(f"{AREAS}/{lonely.pk}", {}, format="json").status_code
+        == 403
+    )
 
 
 def test_customers_find_their_area(api, lonely) -> None:
@@ -116,5 +131,7 @@ def test_barangays_of_an_area(api, lonely) -> None:
     Barangay.objects.create(
         name="Inside", center_lat=7.0, center_lng=125.0 + KM, area=lonely
     )
-    names = [row["name"] for row in api().get(f"/api/areas/{lonely.pk}/barangays").json()]
+    names = [
+        row["name"] for row in api().get(f"/api/areas/{lonely.pk}/barangays").json()
+    ]
     assert names == ["Inside"]

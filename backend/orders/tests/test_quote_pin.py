@@ -63,7 +63,9 @@ def test_a_pin_beyond_the_limit_is_not_deliverable(quote, shop) -> None:
     assert "far" in far["undeliverable_reason"].lower()
 
 
-def test_a_pin_outside_the_shops_area_is_not_deliverable(quote, shop, set_settings) -> None:
+def test_a_pin_outside_the_shops_area_is_not_deliverable(
+    quote, shop, set_settings
+) -> None:
     from catalog.models import Area
 
     Area.objects.filter(pk=shop.area_id).update(radius_km=2)

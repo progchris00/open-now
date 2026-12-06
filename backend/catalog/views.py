@@ -23,6 +23,7 @@ from .serializers import (
     AreaQuerySerializer,
     AreaSerializer,
     AreaShopsSerializer,
+    BarangaySerializer,
     CategorySerializer,
     PhotoErrorSerializer,
     PhotoUploadSerializer,
@@ -49,6 +50,54 @@ class AreaListView(APIView):
     def get(self, request):
         areas = Area.objects.filter(active=True)
         return Response(AreaSerializer(areas, many=True).data)
+
+
+class AreaLocateView(APIView):
+    """A3: the area containing a point (the customer's phone location)."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        operation_id="locateArea",
+        parameters=[
+            OpenApiParameter("lat", float, required=True),
+            OpenApiParameter("lng", float, required=True),
+        ],
+        responses={200: AreaSerializer, 404: OpenApiResponse(description="Not served")},
+    )
+    def get(self, request):
+        from .areas import area_for_point
+
+        try:
+            lat = float(request.query_params["lat"])
+            lng = float(request.query_params["lng"])
+        except KeyError, ValueError:
+            return Response(
+                {"detail": "Give lat and lng."}, status=status.HTTP_400_BAD_REQUEST
+            )
+        if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+            return Response(
+                {"detail": "Give lat and lng."}, status=status.HTTP_400_BAD_REQUEST
+            )
+        area = area_for_point(lat, lng)
+        if area is None:
+            raise Http404("Openow doesn't deliver there yet.")
+        return Response(AreaSerializer(area).data)
+
+
+class AreaBarangaysView(APIView):
+    """A3: the barangays inside an area, for the checkout select."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        operation_id="listAreaBarangays", responses={200: BarangaySerializer(many=True)}
+    )
+    def get(self, request, id: int):
+        area = get_object_or_404(Area, pk=id, active=True)
+        return Response(
+            BarangaySerializer(area.barangays.order_by("name"), many=True).data
+        )
 
 
 class CategoryListView(APIView):
