@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 from accounts.permissions import IsAdmin, IsMerchant
 from catalog.hours import local_now
 from catalog.services import require_role
+from orders.models import Order
 from shops.views import own_shop_or_404
 
 from .models import MonthlyBill
@@ -115,3 +116,130 @@ class AdminBillPaymentView(APIView):
         record_payment(bill, by=request.user, **body.validated_data)
         bill = MonthlyBill.objects.prefetch_related("payments").get(pk=id)
         return Response(BillSerializer(bill).data, status=status.HTTP_201_CREATED)
+
+
+def _month(request) -> date:
+    from .income import last_full_month
+
+    try:
+        return date.fromisoformat(request.query_params["month"]).replace(day=1)
+    except KeyError, ValueError:
+        return last_full_month()
+
+
+class IncomeRowSerializer(serializers.Serializer):
+    shop_id = serializers.IntegerField()
+    shop_name = serializers.CharField()
+    delivered_orders = serializers.IntegerField()
+    income = serializers.DecimalField(max_digits=12, decimal_places=2)
+    discounts = serializers.DecimalField(max_digits=12, decimal_places=2)
+    online_income = serializers.DecimalField(max_digits=12, decimal_places=2)
+    cash_income = serializers.DecimalField(max_digits=12, decimal_places=2)
+    fees_owed = serializers.DecimalField(max_digits=12, decimal_places=2)
+    bill_id = serializers.IntegerField(allow_null=True)
+    bill_status = serializers.CharField(allow_null=True)
+    due_date = serializers.DateField(allow_null=True)
+
+
+class IncomeTotalsSerializer(serializers.Serializer):
+    delivered_orders = serializers.IntegerField()
+    income = serializers.DecimalField(max_digits=14, decimal_places=2)
+    discounts = serializers.DecimalField(max_digits=14, decimal_places=2)
+    online_income = serializers.DecimalField(max_digits=14, decimal_places=2)
+    cash_income = serializers.DecimalField(max_digits=14, decimal_places=2)
+    fees_owed = serializers.DecimalField(max_digits=14, decimal_places=2)
+
+
+class IncomeSerializer(serializers.Serializer):
+    month = serializers.DateField()
+    so_far = serializers.BooleanField()
+    rows = IncomeRowSerializer(many=True)
+    totals = IncomeTotalsSerializer()
+
+
+CSV_HEADER = [
+    "Shop",
+    "Delivered orders",
+    "Income",
+    "Discounts",
+    "Online",
+    "Cash",
+    "Fees owed",
+    "Bill status",
+    "Due date",
+]
+
+
+class AdminIncomeView(APIView):
+    """AD3: every shop's income for a month next to what it owes."""
+
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminShopIncome",
+        parameters=[
+            OpenApiParameter("month", date, required=False),
+            OpenApiParameter("export", str, required=False, enum=["csv"]),
+        ],
+        responses={200: IncomeSerializer},
+    )
+    def get(self, request):
+        import csv
+
+        from django.http import HttpResponse
+
+        from .income import income_rows
+
+        month = _month(request)
+        data = IncomeSerializer(income_rows(month)).data
+        if request.query_params.get("export") != "csv":
+            return Response(data)
+        reply = HttpResponse(content_type="text/csv; charset=utf-8")
+        reply["Content-Disposition"] = (
+            f'attachment; filename="openow-income-{month:%Y-%m}.csv"'
+        )
+        writer = csv.writer(reply)
+        writer.writerow(CSV_HEADER)
+        for row in data["rows"]:
+            writer.writerow(
+                [
+                    row["shop_name"],
+                    row["delivered_orders"],
+                    row["income"],
+                    row["discounts"],
+                    row["online_income"],
+                    row["cash_income"],
+                    row["fees_owed"],
+                    row["bill_status"] or "",
+                    row["due_date"] or "",
+                ]
+            )
+        return reply
+
+
+class IncomeOrderSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Order
+        fields = [
+            "id",
+            "created_at",
+            "items_total",
+            "discount",
+            "service_fee",
+            "payment_method",
+        ]
+
+
+class AdminIncomeOrdersView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminShopIncomeOrders",
+        parameters=[OpenApiParameter("month", date, required=False)],
+        responses={200: IncomeOrderSerializer(many=True)},
+    )
+    def get(self, request, shop_id: int):
+        from .income import shop_orders
+
+        rows = shop_orders(_month(request), shop_id)[:1000]
+        return Response(IncomeOrderSerializer(rows, many=True).data)

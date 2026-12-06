@@ -37,13 +37,23 @@ def test_income_per_shop(api, admin, area, food) -> None:
     lola = make_shop(area, food, name="Lola's Kitchen")
     delivered_order(lola, at(3))
     discounted = delivered_order(lola, at(10))
-    Order.objects.filter(pk=discounted.pk).update(discount=Decimal("20.00"), payment_method="online")
+    Order.objects.filter(pk=discounted.pk).update(
+        discount=Decimal("20.00"),
+        total=Decimal("125.00"),
+        change=Decimal("75.00"),
+        payment_method="online",
+    )
     failed = delivered_order(lola, at(12))
     Order.objects.filter(pk=failed.pk).update(status="failed")
     delivered_order(lola, at(2, month=12))  # next month
     MonthlyBill.objects.create(
-        shop=lola, month=date(2026, 11, 1), subscription=Decimal("299"), delivered_orders=2,
-        fees=Decimal("10"), total=Decimal("309"), due_date=date(2026, 12, 7),
+        shop=lola,
+        month=date(2026, 11, 1),
+        subscription=Decimal("299"),
+        delivered_orders=2,
+        fees=Decimal("10"),
+        total=Decimal("309"),
+        due_date=date(2026, 12, 7),
     )
 
     data = api(admin).get(URL, {"month": NOV}).json()
@@ -64,7 +74,10 @@ def test_csv_export(api, admin, area, food) -> None:
     reply = api(admin).get(URL, {"month": NOV, "export": "csv"})
     assert reply["Content-Type"].startswith("text/csv")
     lines = reply.content.decode().splitlines()
-    assert lines[0].startswith("Shop,Delivered orders,Income,Discounts,Online,Cash,Fees owed,Bill status,Due date")
+    assert lines[0].startswith(
+        "Shop,Delivered orders,Income,Discounts,Online,Cash,"
+        "Fees owed,Bill status,Due date"
+    )
     assert any(line.startswith("Kape Tayo,1,100.00") for line in lines)
 
 
@@ -72,7 +85,9 @@ def test_orders_of_a_shop(api, admin, area, food) -> None:
     shop = make_shop(area, food)
     order = delivered_order(shop, at(5))
     rows = api(admin).get(f"{URL}/{shop.pk}/orders", {"month": NOV}).json()
-    assert [(r["id"], r["items_total"], r["service_fee"]) for r in rows] == [(order.pk, "100.00", "5.00")]
+    assert [(r["id"], r["items_total"], r["service_fee"]) for r in rows] == [
+        (order.pk, "100.00", "5.00")
+    ]
 
 
 def test_the_current_month_is_so_far(api, admin) -> None:

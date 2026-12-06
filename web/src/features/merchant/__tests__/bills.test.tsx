@@ -53,6 +53,17 @@ describe("Admin BillsScreen (A6)", () => {
     let body: unknown = null;
     server.use(
       http.get(`${API}/api/admin/bills`, () => HttpResponse.json([BILL])),
+      http.get(`${API}/api/admin/bills/income`, () =>
+        HttpResponse.json({
+          month: "2026-11-01", so_far: false,
+          rows: [{
+            shop_id: 7, shop_name: "Lola's Kitchen", delivered_orders: 3, income: "300.00", discounts: "0.00",
+            online_income: "0.00", cash_income: "300.00", fees_owed: "314.00", bill_id: 5, bill_status: "open",
+            due_date: "2026-12-07",
+          }],
+          totals: { delivered_orders: 3, income: "300.00", discounts: "0.00", online_income: "0.00", cash_income: "300.00", fees_owed: "314.00" },
+        }),
+      ),
       http.post(`${API}/api/admin/bills/5/payments`, async ({ request }) => {
         body = await request.json();
         return HttpResponse.json({ ...BILL, status: "paid" }, { status: 201 });
@@ -61,7 +72,7 @@ describe("Admin BillsScreen (A6)", () => {
     const user = userEvent.setup();
     renderWithQuery(<AdminBillsScreen />);
 
-    const row = (await screen.findByText("Lola's Kitchen")).closest("article")!;
+    const row = await screen.findByRole("row", { name: "Lola's Kitchen" });
     await user.click(within(row).getByRole("button", { name: "Record payment" }));
     const dialog = screen.getByRole("dialog", { name: "Payment for Lola's Kitchen" });
     await user.type(within(dialog).getByLabelText("Receipt number"), "OR-0001");

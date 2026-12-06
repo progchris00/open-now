@@ -1,9 +1,24 @@
 "use client";
 
-/** A6 Monthly bills (S4-05.2): every shop's bill and recording a cash payment. */
-import { useState } from "react";
+/**
+ * A6 Monthly bills (S4-05.2): every shop's bill and recording a cash payment.
+ *
+ * AD3: one row per shop for the chosen month (default the last full month):
+ * income from delivered orders (items after discounts, without delivery and
+ * service fees), discounts, online vs cash, what the shop owes Openow, and
+ * the bill's status. Sort, search, a totals row and CSV export; open a shop
+ * to check its orders one by one. All figures come from the server.
+ */
+import { useMemo, useState } from "react";
 
-import { type Bill, useAdminBills, useRecordPayment } from "@/api/admin";
+import {
+  type Bill,
+  type IncomeRow,
+  useAdminBills,
+  useRecordPayment,
+  useShopIncome,
+  useShopIncomeOrders,
+} from "@/api/admin";
 import { errorMessage } from "@/api/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -58,42 +73,197 @@ function PaymentDialog({ bill, onClose }: { bill: Bill; onClose: () => void }) {
   );
 }
 
+/** The first day of the last full month, as YYYY-MM-01. */
+export function lastFullMonth(now = new Date()): string {
+  const month = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  return `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}-01`;
+}
+
+const STATUS = {
+  open: { label: "Open", tone: "warning" },
+  paid: { label: "Paid", tone: "good" },
+  overdue: { label: "Overdue", tone: "danger" },
+} as const;
+
+type Sort = "income" | "fees_owed" | "name";
+
+function ShopOrders({ row, month, onClose }: { row: IncomeRow; month: string; onClose: () => void }) {
+  const orders = useShopIncomeOrders(row.shop_id, month);
+  return (
+    <Dialog title={`${row.shop_name} · ${formatMonth(month)}`} onClose={onClose}>
+      {orders.isPending && <LoadingState label="Loading orders…" />}
+      {orders.isError && (
+        <ErrorState message="Orders could not be loaded." onRetry={() => void orders.refetch()} />
+      )}
+      {orders.data && (
+        <div className="max-h-[60vh] overflow-auto">
+          <table className="w-full text-sm">
+            <thead className="text-left text-muted">
+              <tr>
+                <th className="py-1 pr-2">Order</th>
+                <th className="py-1 pr-2">Date</th>
+                <th className="py-1 pr-2 text-right">Items</th>
+                <th className="py-1 pr-2 text-right">Discount</th>
+                <th className="py-1 text-right">Openow fee</th>
+              </tr>
+            </thead>
+            <tbody>
+              {orders.data.map((order) => (
+                <tr key={order.id} className="border-t border-line">
+                  <td className="py-1 pr-2">#{order.id}</td>
+                  <td className="py-1 pr-2">{formatDay(order.created_at.slice(0, 10))}</td>
+                  <td className="py-1 pr-2 text-right">{formatPeso(order.items_total)}</td>
+                  <td className="py-1 pr-2 text-right">{formatPeso(order.discount ?? "0")}</td>
+                  <td className="py-1 text-right">{formatPeso(order.service_fee)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Dialog>
+  );
+}
+
 export function BillsScreen() {
-  const bills = useAdminBills();
+  const [month, setMonth] = useState(lastFullMonth);
+  const [sort, setSort] = useState<Sort>("income");
+  const [search, setSearch] = useState("");
   const [paying, setPaying] = useState<Bill | null>(null);
-  if (bills.isPending) return <LoadingState />;
-  if (bills.isError) {
-    return <ErrorState message="Bills could not be loaded." onRetry={() => void bills.refetch()} />;
-  }
+  const [opened, setOpened] = useState<IncomeRow | null>(null);
+  const income = useShopIncome(month);
+  const bills = useAdminBills(month);
+
+  const rows = useMemo(() => {
+    const wanted = search.trim().toLowerCase();
+    const found = (income.data?.rows ?? []).filter((row) => row.shop_name.toLowerCase().includes(wanted));
+    return found.sort((a, b) =>
+      sort === "name" ? a.shop_name.localeCompare(b.shop_name) : Number(b[sort]) - Number(a[sort]),
+    );
+  }, [income.data, search, sort]);
+
+  const billOf = (row: IncomeRow) => bills.data?.find((bill) => bill.id === row.bill_id);
+  const csv = `/api/admin/bills/income?month=${month}&export=csv`;
 
   return (
     <section aria-labelledby="bills-heading" className="grid gap-4">
-      <h1 id="bills-heading" className="text-2xl font-bold">
-        Monthly bills
-      </h1>
-      {bills.data.length === 0 && <EmptyState title="No bills yet." />}
-      <div className="grid gap-3 xl:grid-cols-2">
-        {bills.data.map((bill) => (
-          <article key={bill.id} className="grid gap-1 rounded-card border border-line bg-surface p-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-bold">{bill.shop_name}</h2>
-              <Badge tone={bill.status === "paid" ? "good" : "warning"}>{bill.status}</Badge>
-            </div>
-            <p className="text-sm text-muted">
-              {formatMonth(bill.month)} · {formatPeso(bill.total)} · due {formatDay(bill.due_date)}
-            </p>
-            {bill.status !== "paid" && (
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-bold">Balance {formatPeso(bill.balance)}</p>
-                <Button size="sm" onClick={() => setPaying(bill)}>
-                  Record payment
-                </Button>
-              </div>
-            )}
-          </article>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 id="bills-heading" className="text-2xl font-bold">
+          Monthly bills
+        </h1>
+        <a className="text-sm font-bold text-brand underline" href={csv} download>
+          Export CSV
+        </a>
       </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Field label="Month">
+          <Input
+            type="month"
+            value={month.slice(0, 7)}
+            onChange={(event) => event.target.value && setMonth(`${event.target.value}-01`)}
+          />
+        </Field>
+        <Field label="Search shop">
+          <Input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+        </Field>
+        <Field label="Sort by">
+          <select
+            className="h-11 rounded-control border border-field bg-surface px-3"
+            value={sort}
+            onChange={(event) => setSort(event.target.value as Sort)}
+          >
+            <option value="income">Income</option>
+            <option value="fees_owed">Amount owed</option>
+            <option value="name">Shop name</option>
+          </select>
+        </Field>
+      </div>
+      {income.data?.so_far && (
+        <p className="rounded-control bg-warning-soft p-2 text-sm text-warning">
+          This month is still running: the figures are so far.
+        </p>
+      )}
+      {income.isPending && <LoadingState label="Adding up the month…" />}
+      {income.isError && (
+        <ErrorState message="Bills could not be loaded." onRetry={() => void income.refetch()} />
+      )}
+      {income.data && income.data.rows.length === 0 && <EmptyState title="No delivered orders this month." />}
+      {income.data && income.data.rows.length > 0 && (
+        <div className="overflow-x-auto rounded-card border border-line bg-surface">
+          <table className="w-full min-w-[56rem] text-sm">
+            <caption className="sr-only">Shop income and bills for {formatMonth(month)}</caption>
+            <thead className="bg-canvas text-left">
+              <tr>
+                <th scope="col" className="p-2">Shop</th>
+                <th scope="col" className="p-2 text-right">Orders</th>
+                <th scope="col" className="p-2 text-right">Income</th>
+                <th scope="col" className="p-2 text-right">Discounts</th>
+                <th scope="col" className="p-2 text-right">Online</th>
+                <th scope="col" className="p-2 text-right">Cash</th>
+                <th scope="col" className="p-2 text-right">Owes Openow</th>
+                <th scope="col" className="p-2">Bill</th>
+                <th scope="col" className="p-2"><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => {
+                const status = row.bill_status ? STATUS[row.bill_status as keyof typeof STATUS] : null;
+                const bill = billOf(row);
+                return (
+                  <tr key={row.shop_id} aria-label={row.shop_name} className="border-t border-line">
+                    <th scope="row" className="p-2 text-left">
+                      <button type="button" className="font-bold text-brand underline" onClick={() => setOpened(row)}>
+                        {row.shop_name}
+                      </button>
+                    </th>
+                    <td className="p-2 text-right">{row.delivered_orders}</td>
+                    <td className="p-2 text-right font-bold">{formatPeso(row.income)}</td>
+                    <td className="p-2 text-right">{formatPeso(row.discounts)}</td>
+                    <td className="p-2 text-right">{formatPeso(row.online_income)}</td>
+                    <td className="p-2 text-right">{formatPeso(row.cash_income)}</td>
+                    <td className="p-2 text-right">{formatPeso(row.fees_owed)}</td>
+                    <td className="p-2">
+                      {status ? (
+                        <span className="grid gap-0.5">
+                          <Badge tone={status.tone}>{status.label}</Badge>
+                          {row.due_date && <span className="text-xs text-muted">due {formatDay(row.due_date)}</span>}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-muted">{income.data.so_far ? "Billed next month" : "No bill"}</span>
+                      )}
+                    </td>
+                    <td className="p-2">
+                      {bill && bill.status !== "paid" && (
+                        <Button size="sm" onClick={() => setPaying(bill)}>
+                          Record payment
+                        </Button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+            <tfoot className="border-t-2 border-line bg-canvas font-bold">
+              <tr aria-label="Totals">
+                <th scope="row" className="p-2 text-left">Totals</th>
+                <td className="p-2 text-right">{income.data.totals.delivered_orders}</td>
+                <td className="p-2 text-right">{formatPeso(income.data.totals.income)}</td>
+                <td className="p-2 text-right">{formatPeso(income.data.totals.discounts)}</td>
+                <td className="p-2 text-right">{formatPeso(income.data.totals.online_income)}</td>
+                <td className="p-2 text-right">{formatPeso(income.data.totals.cash_income)}</td>
+                <td className="p-2 text-right">{formatPeso(income.data.totals.fees_owed)}</td>
+                <td className="p-2" colSpan={2} />
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      )}
+      <p className="text-sm text-muted">
+        Income is the items total of delivered orders after discounts, without the delivery fee (the
+        rider&apos;s) and the service fee (Openow&apos;s). Failed and cancelled orders never count.
+      </p>
       {paying && <PaymentDialog bill={paying} onClose={() => setPaying(null)} />}
+      {opened && <ShopOrders row={opened} month={month} onClose={() => setOpened(null)} />}
     </section>
   );
 }

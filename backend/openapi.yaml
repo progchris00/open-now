@@ -282,6 +282,62 @@ paths:
               schema:
                 $ref: '#/components/schemas/Bill'
           description: ''
+  /api/admin/bills/income:
+    get:
+      operationId: adminShopIncome
+      description: 'AD3: every shop''s income for a month next to what it owes.'
+      parameters:
+      - in: query
+        name: export
+        schema:
+          type: string
+          enum:
+          - csv
+      - in: query
+        name: month
+        schema:
+          type: string
+          format: date
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Income'
+          description: ''
+  /api/admin/bills/income/{shop_id}/orders:
+    get:
+      operationId: adminShopIncomeOrders
+      parameters:
+      - in: query
+        name: month
+        schema:
+          type: string
+          format: date
+      - in: path
+        name: shop_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IncomeOrder'
+          description: ''
   /api/admin/blocks:
     get:
       operationId: adminBlocks
@@ -7104,6 +7160,140 @@ components:
       - kind
       - since
       - title
+    Income:
+      type: object
+      properties:
+        month:
+          type: string
+          format: date
+        so_far:
+          type: boolean
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/IncomeRow'
+        totals:
+          $ref: '#/components/schemas/IncomeTotals'
+      required:
+      - month
+      - rows
+      - so_far
+      - totals
+    IncomeOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        items_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        service_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodDd9Enum'
+      required:
+      - created_at
+      - id
+      - items_total
+      - service_fee
+    IncomeRow:
+      type: object
+      properties:
+        shop_id:
+          type: integer
+        shop_name:
+          type: string
+        delivered_orders:
+          type: integer
+        income:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        discounts:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        online_income:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        cash_income:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        fees_owed:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        bill_id:
+          type:
+          - integer
+          - 'null'
+        bill_status:
+          type:
+          - string
+          - 'null'
+        due_date:
+          type:
+          - string
+          - 'null'
+          format: date
+      required:
+      - bill_id
+      - bill_status
+      - cash_income
+      - delivered_orders
+      - discounts
+      - due_date
+      - fees_owed
+      - income
+      - online_income
+      - shop_id
+      - shop_name
+    IncomeTotals:
+      type: object
+      properties:
+        delivered_orders:
+          type: integer
+        income:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        discounts:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        online_income:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        cash_income:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        fees_owed:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+      required:
+      - cash_income
+      - delivered_orders
+      - discounts
+      - fees_owed
+      - income
+      - online_income
     Inquiry:
       type: object
       properties:
