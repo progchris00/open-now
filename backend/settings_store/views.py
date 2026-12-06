@@ -81,6 +81,8 @@ RULES = {
     "suki_pending_hours": {"type": int, "min": 0, "max": 168},
     "suki_points_expire_days": {"type": int, "min": 30, "max": 1095},
     "suki_wind_down_days": {"type": int, "min": 0, "max": 180},
+    "area_radius_min_km": {"type": (int, float), "min": 0.5, "max": 10},
+    "area_radius_max_km": {"type": (int, float), "min": 5, "max": 100},
     "document_reminder_days": {"type": str},
     "document_grace_days": {"type": int, "min": 0, "max": 365},
     "first_order_autopause_minutes": {"type": int, "min": 0},

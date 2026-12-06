@@ -25,6 +25,8 @@ KM = 1 / 109.3
 
 @pytest.fixture
 def admin(set_settings):
+    # AD1 bounds the radius; these tests shrink an area to 0.5 km.
+    set_settings(area_radius_min_km=0.5, area_radius_max_km=30)
     return make_user("admin")
 
 

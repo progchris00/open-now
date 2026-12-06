@@ -60,17 +60,26 @@ def test_delete_only_unused(api, admin, lonely) -> None:
 
     url = f"{AREAS}/{lonely.pk}"
     make_shop(lonely)
-    assert api(admin).delete(url, {"confirm": "DELETE"}, format="json").status_code == 409
+    assert (
+        api(admin).delete(url, {"confirm": "DELETE"}, format="json").status_code == 409
+    )
     from django.contrib.gis.geos import Point
 
     empty = make_area(center=Point(127.0, 5.0, srid=4326), radius_km=3)
     url = f"{AREAS}/{empty.pk}"
     assert api(admin).delete(url, {"confirm": "nope"}, format="json").status_code == 400
-    assert api(admin).delete(url, {"confirm": "DELETE"}, format="json").status_code == 204
+    assert (
+        api(admin).delete(url, {"confirm": "DELETE"}, format="json").status_code == 204
+    )
     assert not Area.objects.filter(pk=empty.pk).exists()
     assert AuditLog.objects.filter(what="area.deleted").exists()
 
 
 def test_admins_only(api, set_settings, lonely) -> None:
     rider = make_user("rider")
-    assert api(rider).delete(f"{AREAS}/{lonely.pk}", {"confirm": "DELETE"}, format="json").status_code == 403
+    assert (
+        api(rider)
+        .delete(f"{AREAS}/{lonely.pk}", {"confirm": "DELETE"}, format="json")
+        .status_code
+        == 403
+    )

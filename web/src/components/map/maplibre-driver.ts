@@ -4,6 +4,8 @@ import * as maplibregl from "maplibre-gl";
 import type { ErrorEvent, MapMouseEvent, StyleSpecification } from "maplibre-gl";
 
 import type { MapDriver, MapHandle, MapPoint } from "./MapPin";
+import type { AreaCircle, AreasDriver } from "./AreasMap";
+import { circleRing, eastOf, kmBetween } from "./circle";
 import type { PinsDriver } from "./TaskMap";
 
 /** Shown on raster tiles; the CARTO vector style carries its own. */
@@ -163,6 +165,153 @@ export const mapLibrePinsDriver: PinsDriver = {
     return {
       destroy() {
         markers.forEach((marker) => marker.remove());
+        map.remove();
+      },
+    };
+  },
+};
+
+/**
+ * AD1: areas as circles. The selected one gets a center handle and an edge
+ * handle; clicking another circle selects it.
+ */
+export const mapLibreAreasDriver: AreasDriver = {
+  mount({ container, styleUrl, rasterUrl, callbacks, onReady, onError }) {
+    let map: maplibregl.Map;
+    try {
+      maplibregl.setWorkerUrl(new URL(WORKER_URL, window.location.origin).href);
+      map = new maplibregl.Map({
+        container,
+        style: styleUrl || rasterStyle(rasterUrl),
+        center: [122.36, 11.7],
+        zoom: 9,
+        attributionControl: { compact: true },
+      });
+    } catch {
+      queueMicrotask(() => onError("This browser can't show the map."));
+      return { update: () => undefined, destroy: () => undefined };
+    }
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    let usingRaster = !styleUrl;
+    let circles: AreaCircle[] = [];
+    let selected: AreaCircle["id"] | null = null;
+    let fitted = false;
+    let middle: maplibregl.Marker | null = null;
+    let edge: maplibregl.Marker | null = null;
+    let dragging = false;
+
+    const data = () => ({
+      type: "FeatureCollection" as const,
+      features: circles.map((circle) => ({
+        type: "Feature" as const,
+        id: typeof circle.id === "number" ? circle.id : 0,
+        properties: {
+          id: typeof circle.id === "number" ? circle.id : 0,
+          selected: circle.id === selected,
+          active: circle.active,
+        },
+        geometry: { type: "Polygon" as const, coordinates: [circleRing(circle.center, circle.radiusKm)] },
+      })),
+    });
+
+    const addLayers = () => {
+      if (map.getSource("areas")) return;
+      map.addSource("areas", { type: "geojson", data: data() });
+      map.addLayer({
+        id: "areas-fill",
+        type: "fill",
+        source: "areas",
+        paint: {
+          "fill-color": ["case", ["get", "selected"], "#176b46", ["get", "active"], "#2f855a", "#9b2c2c"],
+          "fill-opacity": ["case", ["get", "selected"], 0.25, 0.12],
+        },
+      });
+      map.addLayer({
+        id: "areas-line",
+        type: "line",
+        source: "areas",
+        paint: { "line-color": "#176b46", "line-width": ["case", ["get", "selected"], 3, 1.5] },
+      });
+    };
+
+    const draw = () => {
+      const source = map.getSource("areas") as maplibregl.GeoJSONSource | undefined;
+      source?.setData(data());
+      const circle = circles.find((row) => row.id === selected);
+      if (!circle) {
+        middle?.remove();
+        edge?.remove();
+        middle = edge = null;
+        return;
+      }
+      if (!middle) {
+        middle = new maplibregl.Marker({ color: "#176b46", draggable: true }).setLngLat(lngLat(circle.center)).addTo(map);
+        middle.on("dragstart", () => (dragging = true));
+        middle.on("dragend", () => {
+          dragging = false;
+          const moved = middle!.getLngLat();
+          callbacks.onMove({ latitude: moved.lat, longitude: moved.lng });
+        });
+        edge = new maplibregl.Marker({ color: "#b7791f", draggable: true, scale: 0.7 }).addTo(map);
+        edge.on("dragstart", () => (dragging = true));
+        edge.on("dragend", () => {
+          dragging = false;
+          const at = edge!.getLngLat();
+          const current = circles.find((row) => row.id === selected);
+          if (!current) return;
+          const km = kmBetween(current.center, { latitude: at.lat, longitude: at.lng });
+          callbacks.onResize(Math.max(0.5, Math.round(km * 10) / 10));
+        });
+      }
+      if (!dragging) {
+        middle.setLngLat(lngLat(circle.center));
+        edge!.setLngLat(lngLat(eastOf(circle.center, circle.radiusKm)));
+      }
+    };
+
+    const fit = () => {
+      if (fitted || circles.length === 0) return;
+      const bounds = new maplibregl.LngLatBounds();
+      circles.forEach((circle) => circleRing(circle.center, circle.radiusKm, 8).forEach((p) => bounds.extend(p)));
+      map.fitBounds(bounds, { padding: 32, maxZoom: 13, duration: 0 });
+      fitted = true;
+    };
+
+    map.on("load", () => {
+      addLayers();
+      draw();
+      fit();
+      onReady();
+    });
+    map.on("style.load", () => {
+      addLayers();
+      draw();
+    });
+    map.on("click", "areas-fill", (event) => {
+      const id = Number(event.features?.[0]?.properties?.id);
+      if (id) callbacks.onSelect(id);
+    });
+    map.on("error", (event: ErrorEvent) => {
+      if (!usingRaster && rasterUrl) {
+        usingRaster = true;
+        map.setStyle(rasterStyle(rasterUrl));
+        return;
+      }
+      onError(event.error?.message ?? "The map tiles could not load.");
+    });
+
+    return {
+      update(next, nextSelected) {
+        circles = next;
+        selected = nextSelected;
+        if (map.isStyleLoaded()) {
+          draw();
+          fit();
+        }
+      },
+      destroy() {
+        middle?.remove();
+        edge?.remove();
         map.remove();
       },
     };
