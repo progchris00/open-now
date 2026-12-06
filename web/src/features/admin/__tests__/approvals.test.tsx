@@ -58,8 +58,8 @@ describe("ApprovalsScreen (A2)", () => {
 
     const waiting = await screen.findByRole("region", { name: "Waiting for approval (2)" });
     const first = within(waiting).getByText("Shop 1").closest("article")!;
-    const photo = within(first).getByRole("img", { name: "Valid ID of Shop 1" });
-    expect(photo.getAttribute("src")).toBe("/api/admin/shops/1/id-photo");
+    const photo = within(first).getByRole("button", { name: "Open Valid ID of Shop 1" });
+    expect(photo.querySelector("img")?.getAttribute("src")).toBe("/api/admin/shops/1/id-photo");
     expect(within(first).getByText("+639171234567")).toBeTruthy();
     const second = within(waiting).getByText("Shop 2").closest("article")!;
     expect(within(second).getByText("No ID photo yet.")).toBeTruthy();

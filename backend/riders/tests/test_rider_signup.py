@@ -22,6 +22,7 @@ from .conftest import make_user
 
 SIGNUP_URL = "/api/rider/signup"
 
+
 def _real(kind: str, size=(2400, 1800)) -> bytes:
     """A real, noisy photo (G1: IDs are opened and compressed by Pillow)."""
     from PIL import Image

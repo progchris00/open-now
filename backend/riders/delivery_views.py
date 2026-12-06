@@ -260,15 +260,18 @@ class PickupPhotoView(APIView):
         return Response({"has_pickup_photo": True})
 
 
-def pickup_photo_file(order: Order) -> FileResponse:
+def pickup_photo_file(order: Order, viewer) -> FileResponse:
+    """A5: the proof photo, private; every open is audited."""
+    from audit.log import record
+    from core.private_files import private_file
+
     from .models import PickupPhoto
 
     photo = PickupPhoto.objects.filter(order=order).first()
-    if photo is None:
+    if photo is None or not photo.image:
         raise Http404("No pickup photo yet.")
-    response = FileResponse(photo.image.open("rb"))
-    response["Cache-Control"] = "private, no-store"
-    return response
+    record(who=viewer, what="order.pickup_photo_viewed", target=order)
+    return private_file(photo.image)
 
 
 PHOTO_FILE = {
@@ -282,7 +285,7 @@ class AdminPickupPhotoView(APIView):
 
     @extend_schema(operation_id="adminPickupPhoto", responses=PHOTO_FILE)
     def get(self, request, id: int):
-        return pickup_photo_file(get_object_or_404(Order, pk=id))
+        return pickup_photo_file(get_object_or_404(Order, pk=id), request.user)
 
 
 class MerchantPickupPhotoView(APIView):
@@ -291,5 +294,5 @@ class MerchantPickupPhotoView(APIView):
     @extend_schema(operation_id="merchantPickupPhoto", responses=PHOTO_FILE)
     def get(self, request, id: int):
         return pickup_photo_file(
-            get_object_or_404(Order, pk=id, shop__owner=request.user)
+            get_object_or_404(Order, pk=id, shop__owner=request.user), request.user
         )

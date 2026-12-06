@@ -4,7 +4,7 @@ The ID photo is private: only admins can open it, through this API, and
 every view is audited.
 """
 
-from django.http import FileResponse, Http404
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import serializers, status
@@ -13,6 +13,7 @@ from rest_framework.views import APIView
 
 from accounts.permissions import IsAdmin
 from catalog.models import Shop
+from core.private_files import private_file
 
 from .services import (
     ADMIN_STATUSES,
@@ -95,9 +96,7 @@ class AdminShopIdPhotoView(APIView):
         if not shop.id_photo:
             raise Http404("No ID photo yet.")
         record_id_photo_view(shop, by=request.user)
-        response = FileResponse(shop.id_photo.open("rb"))
-        response["Cache-Control"] = "private, no-store"
-        return response
+        return private_file(shop.id_photo)
 
 
 class AdminApproveShopView(APIView):

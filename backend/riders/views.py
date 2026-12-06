@@ -5,7 +5,7 @@ is for the rider's own record. Admin routes are for admins only, and every
 view of a private photo is audited.
 """
 
-from django.http import FileResponse, Http404
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import serializers, status
@@ -17,6 +17,7 @@ from rest_framework.views import APIView
 from accounts.models import Account
 from accounts.permissions import IsAdmin, IsRider, account_of
 from catalog.models import Area
+from core.private_files import private_file
 from settings_store.cache import get_setting
 
 from .models import Rider
@@ -269,9 +270,7 @@ class AdminRiderPhotoView(APIView):
         if not photo:
             raise Http404("No photo yet.")
         record_photo_view(rider, kind, by=request.user)
-        response = FileResponse(photo.open("rb"))
-        response["Cache-Control"] = "private, no-store"
-        return response
+        return private_file(photo)
 
 
 class AdminApproveRiderView(APIView):

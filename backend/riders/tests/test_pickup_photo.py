@@ -195,7 +195,10 @@ def test_every_open_of_the_pickup_photo_is_audited(api, flow, set_settings) -> N
     assert reply.status_code == 200
     assert reply["X-Content-Type-Options"] == "nosniff"
     owner = flow["shop"].owner
-    assert api(owner).get(f"/api/merchant/orders/{order.pk}/pickup-photo").status_code == 200
+    assert (
+        api(owner).get(f"/api/merchant/orders/{order.pk}/pickup-photo").status_code
+        == 200
+    )
 
     viewers = set(
         AuditLog.objects.filter(

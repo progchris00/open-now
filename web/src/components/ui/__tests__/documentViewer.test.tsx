@@ -29,9 +29,10 @@ describe("DocumentViewer (A5)", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
     fireEvent.click(screen.getByRole("button", { name: "Rotate" }));
-    expect(picture.style.transform).toBe("scale(1.5) rotate(90deg)");
+    expect(picture.className).toContain("scale-150");
+    expect(picture.className).toContain("rotate-90");
     fireEvent.click(screen.getByRole("button", { name: "Zoom out" }));
-    expect(picture.style.transform).toBe("scale(1) rotate(90deg)");
+    expect(picture.className).toContain("scale-100");
   });
 
   it("Escape closes it", () => {

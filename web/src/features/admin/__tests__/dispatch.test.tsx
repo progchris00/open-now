@@ -90,7 +90,7 @@ describe("ApprovalsScreen riders (A2)", () => {
     renderWithQuery(<ApprovalsScreen />);
 
     const riders = await screen.findByRole("region", { name: "Riders waiting (1)" });
-    expect(within(riders).getByRole("img", { name: "Selfie of +639170000001" })).toBeTruthy();
+    expect(within(riders).getByRole("button", { name: "Open Selfie of +639170000001" })).toBeTruthy();
     await user.click(within(riders).getByRole("button", { name: "Approve rider" }));
 
     await vi.waitFor(() =>
