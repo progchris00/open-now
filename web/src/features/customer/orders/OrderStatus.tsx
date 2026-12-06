@@ -25,6 +25,7 @@ import { formatPeso } from "@/lib/money";
 import { ChangeBanner } from "./ChangeBanner";
 import { OrderCode } from "./OrderCode";
 import { DeliveredRecord, PayAtDoor } from "./PayAtDoor";
+import { ReviewCard } from "./ReviewCard";
 import { isStopped, STEPS, statusLabel } from "./status";
 
 function CancelOrder({ orderId }: { orderId: number }) {
@@ -102,7 +103,14 @@ export function OrderStatus({ orderId }: { orderId: number }) {
   // C3: every order waits for the texted code before the shop sees it.
   const awaitingConfirm = !data.confirmed_at && status === "new";
 
-  if (status === "delivered") return <DeliveredRecord order={data} />;
+  if (status === "delivered") {
+    return (
+      <div className="grid gap-4">
+        <DeliveredRecord order={data} />
+        <ReviewCard order={data} />
+      </div>
+    );
+  }
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem] xl:items-start">

@@ -56,6 +56,8 @@ RULES = {
     "survey_max_prompts": {"type": int, "min": 0, "max": 10},
     "saved_addresses_max": {"type": int, "min": 1, "max": 20},
     "discount_id_keep_days": {"type": int, "min": 7, "max": 365},
+    "review_window_days": {"type": int, "min": 1, "max": 60},
+    "review_min_count": {"type": int, "min": 1, "max": 50},
     "document_reminder_days": {"type": str},
     "document_grace_days": {"type": int, "min": 0, "max": 365},
     "first_order_autopause_minutes": {"type": int, "min": 0},

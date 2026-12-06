@@ -129,6 +129,11 @@ for (const viewport of [
     await expect(record).toContainText("Paid₱1,000.00");
     await expect(record).toContainText("Change₱401.00");
 
+    // Customer: C9 review of the delivered order.
+    await customer.getByRole("button", { name: "5 of 5" }).first().click();
+    await customer.getByRole("button", { name: "Send review" }).click();
+    await expect(customer.getByRole("heading", { name: "Your review" })).toBeVisible();
+
     await Promise.all(contexts.map((context) => context.close()));
   });
 }

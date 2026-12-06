@@ -440,6 +440,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/reviews/{id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminHideReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/riders": {
         parameters: {
             query?: never;
@@ -1559,6 +1575,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/merchant/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listMerchantReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/reviews/{id}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["replyToReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/merchant/shop": {
         parameters: {
             query?: never;
@@ -1735,6 +1783,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description C9: one tab of the Orders page, 20 a page (older with ?before=). */
         get: operations["listMyOrders"];
         put?: never;
         post: operations["placeOrder"];
@@ -1841,6 +1890,38 @@ export interface paths {
         put?: never;
         /** @description C3: text a new code (at most every otp_resend_seconds). */
         post: operations["resendMyOrderCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reviewOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["editOrderReview"];
+        trace?: never;
+    };
+    "/api/orders/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["myOrderCounts"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2090,6 +2171,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rider/rating": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMyRiderRating"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rider/signup": {
         parameters: {
             query?: never;
@@ -2162,6 +2259,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getShop"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shops/{id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listShopReviews"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2784,6 +2897,9 @@ export interface components {
             database: components["schemas"]["Postgis1a8Enum"];
             postgis: components["schemas"]["Postgis1a8Enum"];
         };
+        Hide: {
+            reason: string;
+        };
         History: {
             status: string;
             /** Format: date-time */
@@ -2955,6 +3071,25 @@ export interface components {
             /** Format: double */
             readonly longitude: number;
         };
+        /** @description C9: the customer's own review of the order. */
+        MyOrderReview: {
+            id: number;
+            shop_rating: number;
+            rider_rating: number | null;
+            comment: string;
+            shop_reply: string;
+        };
+        MyReview: {
+            readonly id: number;
+            shop_rating: number;
+            rider_rating?: number | null;
+            comment?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            edited_at?: string | null;
+            shop_reply?: string;
+        };
         NewAuthenticator: {
             secret: string;
             otpauth_url: string;
@@ -3068,6 +3203,7 @@ export interface components {
             readonly can_cancel: boolean;
             readonly rider: components["schemas"]["OrderRider"] | null;
             changes: components["schemas"]["OrderChange"][];
+            readonly review: components["schemas"]["MyOrderReview"] | null;
             history: components["schemas"]["History"][];
         };
         OrderCash: {
@@ -3097,6 +3233,9 @@ export interface components {
             code: string;
             detail: string;
             tries_left?: number;
+        };
+        OrderCounts: {
+            to_review: number;
         };
         /**
          * @description * `me` - Just me
@@ -3156,6 +3295,9 @@ export interface components {
             total: string;
             /** Format: date-time */
             readonly created_at: string;
+            /** @description C9: why a cancelled or rejected order ended. */
+            readonly reason: string;
+            readonly reviewed: boolean;
         };
         OrderTimeline: {
             readonly id: number;
@@ -3263,6 +3405,11 @@ export interface components {
             latitude?: number;
             /** Format: double */
             longitude?: number;
+        };
+        PatchedReviewInput: {
+            shop_rating?: number;
+            rider_rating?: number | null;
+            comment?: string;
         };
         PatchedSettingUpdate: {
             value?: unknown;
@@ -3386,6 +3533,15 @@ export interface components {
             replacement?: number | null;
             note?: string;
         };
+        PublicReview: {
+            readonly id: number;
+            readonly name: string;
+            shop_rating: number;
+            comment?: string;
+            shop_reply?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         Quote: {
             shop_id: number;
             lines: components["schemas"]["QuotedLine"][];
@@ -3421,6 +3577,10 @@ export interface components {
             quantity: number;
             /** Format: decimal */
             unit_price: string;
+        };
+        Rating: {
+            average: string | null;
+            count: number;
         };
         /**
          * @description * `holiday` - Holiday
@@ -3501,6 +3661,9 @@ export interface components {
         Reject: {
             reason: string;
         };
+        Reply: {
+            reply: string;
+        };
         Report: {
             /** Format: date */
             start: string;
@@ -3526,6 +3689,11 @@ export interface components {
         Review: {
             approve: boolean;
             reason?: string;
+        };
+        ReviewInput: {
+            shop_rating: number;
+            rider_rating?: number | null;
+            comment?: string;
         };
         /** @description The rider's own record. The photos themselves are never returned. */
         Rider: {
@@ -3604,6 +3772,11 @@ export interface components {
         ShopError: {
             code: string;
             detail: string;
+        };
+        ShopReviews: {
+            average: string | null;
+            count: number | null;
+            reviews: components["schemas"]["PublicReview"][];
         };
         ShopSignUp: {
             name: string;
@@ -4620,6 +4793,32 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Report"];
                 };
+            };
+        };
+    };
+    adminHideReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Hide"];
+                "application/x-www-form-urlencoded": components["schemas"]["Hide"];
+                "multipart/form-data": components["schemas"]["Hide"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -6954,6 +7153,60 @@ export interface operations {
             };
         };
     };
+    listMerchantReviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicReview"][];
+                };
+            };
+        };
+    };
+    replyToReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reply"];
+                "application/x-www-form-urlencoded": components["schemas"]["Reply"];
+                "multipart/form-data": components["schemas"]["Reply"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicReview"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeError"];
+                };
+            };
+        };
+    };
     getMerchantShop: {
         parameters: {
             query?: never;
@@ -7285,7 +7538,10 @@ export interface operations {
     };
     listMyOrders: {
         parameters: {
-            query?: never;
+            query?: {
+                before?: number;
+                group?: "active" | "cancelled" | "delivered" | "to_review";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -7612,6 +7868,95 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderCodeError"];
+                };
+            };
+        };
+    };
+    reviewOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReviewInput"];
+                "multipart/form-data": components["schemas"]["ReviewInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyReview"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeError"];
+                };
+            };
+        };
+    };
+    editOrderReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedReviewInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedReviewInput"];
+                "multipart/form-data": components["schemas"]["PatchedReviewInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyReview"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeError"];
+                };
+            };
+        };
+    };
+    myOrderCounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderCounts"];
                 };
             };
         };
@@ -8056,6 +8401,25 @@ export interface operations {
             };
         };
     };
+    getMyRiderRating: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rating"];
+                };
+            };
+        };
+    };
     riderSignUp: {
         parameters: {
             query?: never;
@@ -8200,6 +8564,27 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listShopReviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopReviews"];
+                };
             };
         };
     };

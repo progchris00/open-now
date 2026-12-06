@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "ops.apps.OpsConfig",
     "support.apps.SupportConfig",
     "notifications.apps.NotificationsConfig",
+    "reviews.apps.ReviewsConfig",
 ]
 
 MIDDLEWARE = [
