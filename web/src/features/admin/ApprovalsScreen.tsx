@@ -23,6 +23,7 @@ import { errorMessage } from "@/api/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { DocumentViewer } from "@/components/ui/document-viewer";
 import { Field, Input, Select } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 
@@ -72,12 +73,8 @@ function ShopCard({ shop }: { shop: AdminShop }) {
   return (
     <article className="grid gap-3 rounded-card border border-line bg-surface p-4 md:grid-cols-[10rem_minmax(0,1fr)]">
       {shop.has_id_photo ? (
-        // A private image streamed by the API; next/image cannot optimise it.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={idPhotoUrl(shop.id)}
-          alt={`Valid ID of ${shop.name}`}
-          className="h-28 w-full rounded-control bg-placeholder object-cover"
+        <DocumentViewer
+          documents={[{ src: idPhotoUrl(shop.id), label: `Valid ID of ${shop.name}` }]}
         />
       ) : (
         <p className="grid h-28 place-items-center rounded-control bg-placeholder text-sm text-ink">
@@ -131,13 +128,14 @@ function RiderCard({ rider }: { rider: AdminRider }) {
     <article className="grid gap-3 rounded-card border border-line bg-surface p-4 md:grid-cols-[10rem_10rem_minmax(0,1fr)]">
       {(["selfie", "license"] as const).map((kind) =>
         (kind === "selfie" ? rider.has_selfie : rider.has_license) ? (
-          // Private images streamed by the API; next/image cannot optimise them.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <DocumentViewer
             key={kind}
-            src={riderPhotoUrl(rider.id, kind)}
-            alt={`${kind === "selfie" ? "Selfie" : "License"} of ${rider.mobile}`}
-            className="h-28 w-full rounded-control bg-placeholder object-cover"
+            documents={[
+              {
+                src: riderPhotoUrl(rider.id, kind),
+                label: `${kind === "selfie" ? "Selfie" : "License"} of ${rider.mobile}`,
+              },
+            ]}
           />
         ) : (
           <p

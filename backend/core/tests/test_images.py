@@ -13,8 +13,10 @@ from core.images import PROFILES, ImageError, compress
 
 
 def upload(size=(3000, 2000), kind="JPEG", noisy=True, exif=None, mode="RGB"):
-    picture = Image.effect_noise(size, 80).convert(mode) if noisy else Image.new(
-        mode, size, 128
+    picture = (
+        Image.effect_noise(size, 80).convert(mode)
+        if noisy
+        else Image.new(mode, size, 128)
     )
     out = io.BytesIO()
     options = {"exif": exif} if exif else {}
