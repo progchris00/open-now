@@ -178,3 +178,28 @@ def test_old_proof_photos_are_deleted(flow, set_settings) -> None:
     photo.refresh_from_db()
     assert not photo.image
     assert not photo.image.storage.exists(name)
+
+
+def test_every_open_of_the_pickup_photo_is_audited(api, flow, set_settings) -> None:
+    """A5: admins and the shop opening the proof photo are audited."""
+    from audit.models import AuditLog
+    from catalog.tests.factories import make_user
+
+    from .conftest import take_pickup_photo
+
+    take_pickup_photo(flow)
+    order = flow["order"]
+    admin = make_user("admin")
+
+    reply = api(admin).get(f"/api/admin/orders/{order.pk}/pickup-photo")
+    assert reply.status_code == 200
+    assert reply["X-Content-Type-Options"] == "nosniff"
+    owner = flow["shop"].owner
+    assert api(owner).get(f"/api/merchant/orders/{order.pk}/pickup-photo").status_code == 200
+
+    viewers = set(
+        AuditLog.objects.filter(
+            what="order.pickup_photo_viewed", target_id=str(order.pk)
+        ).values_list("who_id", flat=True)
+    )
+    assert viewers == {admin.pk, owner.pk}

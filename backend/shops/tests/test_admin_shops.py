@@ -122,3 +122,12 @@ def test_only_admins(api, set_settings, pending, role) -> None:
     assert client.get("/api/admin/shops").status_code == 403
     assert client.get(f"/api/admin/shops/{pending.pk}/id-photo").status_code == 403
     assert client.post(f"/api/admin/shops/{pending.pk}/approve").status_code == 403
+
+
+def test_private_files_are_never_cached_or_sniffed(api, admin, pending) -> None:
+    """A5: private documents open inline, uncached, with no type sniffing."""
+    response = api(admin).get(f"/api/admin/shops/{pending.pk}/id-photo")
+
+    assert response["Cache-Control"] == "private, no-store"
+    assert response["X-Content-Type-Options"] == "nosniff"
+    assert response["Content-Disposition"].startswith("inline")
