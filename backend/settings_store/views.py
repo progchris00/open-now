@@ -16,7 +16,6 @@ from .models import Setting
 from .serializers import SettingSerializer, SettingUpdateSerializer
 
 RULES = {
-    "payment_method": {"type": str, "choices": ("cod",)},
     "service_fee_per_order": {"type": (int, float), "min": 0},
     "subscription_monthly": {"type": (int, float), "min": 0},
     "free_months": {"type": int, "min": 0},
@@ -58,6 +57,10 @@ RULES = {
     "discount_id_keep_days": {"type": int, "min": 7, "max": 365},
     "review_window_days": {"type": int, "min": 1, "max": 60},
     "review_min_count": {"type": int, "min": 1, "max": 50},
+    "online_payment_enabled": {"type": bool},
+    "online_pay_minutes": {"type": int, "min": 5, "max": 60},
+    "online_confirm_minutes": {"type": int, "min": 5, "max": 60},
+    "refund_due_hours": {"type": int, "min": 1, "max": 72},
     "document_reminder_days": {"type": str},
     "document_grace_days": {"type": int, "min": 0, "max": 365},
     "first_order_autopause_minutes": {"type": int, "min": 0},
@@ -139,7 +142,10 @@ def admin_setting(request, key: str) -> Response:
         )
 
     expected_type = rule["type"]
-    invalid_type = isinstance(value, bool) or not isinstance(value, expected_type)
+    if expected_type is bool:
+        invalid_type = not isinstance(value, bool)
+    else:
+        invalid_type = isinstance(value, bool) or not isinstance(value, expected_type)
     if isinstance(value, float) and not math.isfinite(value):
         invalid_type = True
     if invalid_type:
@@ -149,7 +155,7 @@ def admin_setting(request, key: str) -> Response:
         )
     if "choices" in rule and value not in rule["choices"]:
         return Response(
-            {"value": ["Payment method is locked to cash on delivery."]},
+            {"value": ["Choose one of the allowed values."]},
             status=status.HTTP_400_BAD_REQUEST,
         )
     if "min" in rule and value < rule["min"]:

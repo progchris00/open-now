@@ -60,6 +60,8 @@ class TaskSerializer(serializers.ModelSerializer):
     has_pickup_photo = serializers.SerializerMethodField()
     items = OrderItemSerializer(many=True)
     pickup_amount = serializers.SerializerMethodField()
+    # P1: what to collect at the door; online orders pay only the fee.
+    door_amount = serializers.SerializerMethodField()
     drop_lat = serializers.SerializerMethodField()
     drop_lng = serializers.SerializerMethodField()
 
@@ -76,6 +78,8 @@ class TaskSerializer(serializers.ModelSerializer):
             "shop_lng",
             "items",
             "pickup_amount",
+            "door_amount",
+            "payment_method",
             "delivery_fee",
             "total",
             "bill",
@@ -101,6 +105,11 @@ class TaskSerializer(serializers.ModelSerializer):
 
     def get_pickup_amount(self, order) -> str:
         return f"{pickup_amount(order):.2f}"
+
+    def get_door_amount(self, order) -> str:
+        from .dispatch import door_amount
+
+        return f"{door_amount(order):.2f}"
 
     def get_has_pickup_photo(self, order) -> bool:
         from .models import PickupPhoto

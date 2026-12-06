@@ -20,7 +20,7 @@ BACKEND_ROOT = Path(__file__).resolve().parents[2]
 # The settings the sample order is worked out with:
 # 535 items + (39 + 10/km x 2 km) delivery + 5 fee = 599.
 SAMPLE_SETTINGS = {
-    "payment_method": "cod",
+    "online_payment_enabled": True,
     "service_fee_per_order": 5,
     "delivery_base_fee": 39,
     "delivery_per_km": 10,
@@ -203,3 +203,14 @@ def api():
         return c
 
     return client
+
+
+@pytest.fixture
+def sent_sms(monkeypatch):
+    """P1: capture the texts the accounts app queues instead of sending them."""
+    sent: list[dict] = []
+
+    from accounts import services
+
+    monkeypatch.setattr(services, "queue_sms", lambda **kwargs: sent.append(kwargs))
+    return sent

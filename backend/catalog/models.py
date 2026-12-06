@@ -398,3 +398,45 @@ class DailyCheckIn(models.Model):
 
     def __str__(self) -> str:
         return f"{self.shop} {self.date}: {self.answer}"
+
+
+class PaymentQr(models.Model):
+    """P1: the shop's own GCash/Maya/bank QR. Customers pay the shop directly;
+    Openow never holds the money. A new QR is shown only after an admin
+    approves it; the old approved one stays live until then."""
+
+    class Provider(models.TextChoices):
+        GCASH = "gcash", "GCash"
+        MAYA = "maya", "Maya"
+        BANK = "bank", "Bank"
+        OTHER = "other", "Other"
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Waiting for approval"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+        REPLACED = "replaced", "Replaced"
+
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name="payment_qrs")
+    provider = models.CharField(max_length=10, choices=Provider.choices)
+    account_name = models.CharField(max_length=120)
+    number_last4 = models.CharField(max_length=4, blank=True, default="")
+    image = models.FileField(storage=private_storage, upload_to="payment-qrs/%Y/%m/")
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.PENDING
+    )
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    reason = models.CharField(max_length=300, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+    def __str__(self) -> str:
+        return f"{self.get_provider_display()} QR of {self.shop}"

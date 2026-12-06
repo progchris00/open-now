@@ -424,6 +424,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/payment-qrs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminListPaymentQrs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/payment-qrs/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminGetPaymentQrFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/payment-qrs/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminReviewPaymentQr"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/reports": {
         parameters: {
             query?: never;
@@ -1346,6 +1394,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/merchant/orders/{id}/payment-not-received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["onlinePaymentNotReceived"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/orders/{id}/payment-proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The shop sees the customer's screenshot (never proof on its own). */
+        get: operations["getOrderPaymentProof"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/orders/{id}/payment-received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirmOnlinePayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/merchant/orders/{id}/pickup-photo": {
         parameters: {
             query?: never;
@@ -1411,6 +1508,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/merchant/orders/{id}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["refundOnlinePayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/merchant/orders/{id}/reject": {
         parameters: {
             query?: never;
@@ -1455,6 +1568,55 @@ export interface paths {
         put?: never;
         /** @description M9: undo the last step tapped by mistake (within status_undo_minutes). */
         post: operations["undoOrderStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/payment-qrs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPaymentQrs"];
+        put?: never;
+        post: operations["uploadPaymentQr"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/payment-qrs/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPaymentQrFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/payment-qrs/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Text a code to the owner before a QR upload (re-check identity). */
+        post: operations["sendPaymentQrCode"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1873,6 +2035,42 @@ export interface paths {
         put?: never;
         /** @description C3: the customer confirms the order with the texted code. */
         post: operations["confirmMyOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["payMyOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{id}/payment-qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description The shop's approved QR, shown only on the customer's own order page
+         *     once the shop accepted it.
+         */
+        get: operations["getMyOrderPaymentQr"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2360,6 +2558,19 @@ export interface components {
             secret?: string;
             otpauth_url?: string;
         };
+        AdminQr: {
+            readonly id: number;
+            provider: components["schemas"]["ProviderEnum"];
+            account_name: string;
+            number_last4?: string;
+            status?: components["schemas"]["StatusB9eEnum"];
+            reason?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            shop_id: number;
+            shop_name: string;
+            owner_name: string;
+        };
         /** @description The rider's own record. The photos themselves are never returned. */
         AdminRider: {
             readonly id: number;
@@ -2661,6 +2872,8 @@ export interface components {
             pickup_amount: string;
             /** Format: decimal */
             total: string;
+            /** Format: decimal */
+            door_amount: string;
             cash_issue: string;
             /** Format: decimal */
             change: string;
@@ -3025,6 +3238,15 @@ export interface components {
             total: string;
             senior_pwd?: boolean;
             readonly discount_id: components["schemas"]["DiscountIdBrief"] | null;
+            payment_method?: components["schemas"]["PaymentMethodDd9Enum"];
+            payment_status?: components["schemas"]["PaymentStatusEnum"];
+            /** Format: decimal */
+            online_amount?: string;
+            payment_provider?: string;
+            payment_reference?: string;
+            readonly has_payment_proof: boolean;
+            /** Format: date-time */
+            refund_due_at?: string | null;
             needs_shop_call?: boolean;
             unusual?: boolean;
             /** Format: date-time */
@@ -3039,7 +3261,10 @@ export interface components {
             readonly created_at: string;
             /** Format: date-time */
             readonly accept_deadline: string;
-            /** @description The rider paid the shop at pickup (S3-11.1); the shop confirms it. */
+            /**
+             * @description The rider paid the shop at pickup (S3-11.1); the shop confirms it.
+             *     P1: an online order is already paid, so a rider taking it is enough.
+             */
             readonly rider_paid: boolean;
             cash_issue?: string;
             history: components["schemas"]["History"][];
@@ -3107,6 +3332,9 @@ export interface components {
             order: number;
             mobile: string;
             details: string;
+        };
+        Note: {
+            note?: string;
         };
         Notification: {
             readonly id: number;
@@ -3203,6 +3431,7 @@ export interface components {
             readonly can_cancel: boolean;
             readonly rider: components["schemas"]["OrderRider"] | null;
             changes: components["schemas"]["OrderChange"][];
+            readonly payment: components["schemas"]["OrderPayment"];
             readonly review: components["schemas"]["MyOrderReview"] | null;
             history: components["schemas"]["History"][];
         };
@@ -3254,6 +3483,21 @@ export interface components {
             quantity: number;
             /** Format: decimal */
             line_total: string;
+        };
+        /** @description P1: how this order is paid, and the shop's QR once it may be paid. */
+        OrderPayment: {
+            method: string;
+            status: string;
+            /** Format: decimal */
+            online_amount: string;
+            /** Format: decimal */
+            door_amount: string;
+            /** Format: date-time */
+            pay_by: string | null;
+            reference: string;
+            refund_reference: string;
+            qr_provider: string | null;
+            qr_account_name: string | null;
         };
         OrderRider: {
             name: string;
@@ -3418,12 +3662,50 @@ export interface components {
             paused: boolean;
             reason: string;
         };
+        Pay: {
+            reference: string;
+            /** Format: uri */
+            proof?: string;
+        };
         Payment: {
             /** Format: decimal */
             amount: string;
             receipt_number: string;
             coordinator: string;
         };
+        PaymentError: {
+            code: string;
+            detail: string;
+        };
+        /**
+         * @description * `cod` - Cash on delivery
+         *     * `online` - Online payment
+         * @enum {string}
+         */
+        PaymentMethodDd9Enum: "cod" | "online";
+        PaymentQr: {
+            readonly id: number;
+            provider: components["schemas"]["ProviderEnum"];
+            account_name: string;
+            number_last4?: string;
+            status?: components["schemas"]["StatusB9eEnum"];
+            reason?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        PaymentState: {
+            payment_status: string;
+        };
+        /**
+         * @description * `unpaid` - Unpaid
+         *     * `awaiting_confirmation` - Awaiting the shop's check
+         *     * `paid` - Paid
+         *     * `disputed` - Shop says not received
+         *     * `refund_due` - Refund due
+         *     * `refunded` - Refunded
+         * @enum {string}
+         */
+        PaymentStatusEnum: "unpaid" | "awaiting_confirmation" | "paid" | "disputed" | "refund_due" | "refunded";
         Photo: {
             /** Format: uri */
             photo: string;
@@ -3456,6 +3738,8 @@ export interface components {
             /** @default false */
             senior_pwd: boolean;
             discount_id?: number | null;
+            /** @default cod */
+            payment_method: components["schemas"]["PlaceOrderPaymentMethodEnum"];
             name: string;
             barangay: string;
             street: string;
@@ -3467,6 +3751,12 @@ export interface components {
             /** Format: decimal */
             expected_total?: string;
         };
+        /**
+         * @description * `cod` - cod
+         *     * `online` - online
+         * @enum {string}
+         */
+        PlaceOrderPaymentMethodEnum: "cod" | "online";
         PlacementError: {
             field: string;
             detail: string;
@@ -3533,6 +3823,14 @@ export interface components {
             replacement?: number | null;
             note?: string;
         };
+        /**
+         * @description * `gcash` - GCash
+         *     * `maya` - Maya
+         *     * `bank` - Bank
+         *     * `other` - Other
+         * @enum {string}
+         */
+        ProviderEnum: "gcash" | "maya" | "bank" | "other";
         PublicReview: {
             readonly id: number;
             readonly name: string;
@@ -3541,6 +3839,15 @@ export interface components {
             shop_reply?: string;
             /** Format: date-time */
             readonly created_at: string;
+        };
+        QrUpload: {
+            provider: components["schemas"]["ProviderEnum"];
+            account_name: string;
+            /** @default  */
+            number_last4: string;
+            /** Format: uri */
+            image: string;
+            code: string;
         };
         Quote: {
             shop_id: number;
@@ -3563,6 +3870,7 @@ export interface components {
             far: boolean;
             deliverable: boolean;
             undeliverable_reason: string;
+            readonly online_available: boolean;
         };
         QuoteRequest: {
             lines: components["schemas"]["Line"][];
@@ -3658,6 +3966,9 @@ export interface components {
         RecoveryCode: {
             code: string;
         };
+        Refund: {
+            reference: string;
+        };
         Reject: {
             reason: string;
         };
@@ -3694,6 +4005,10 @@ export interface components {
             shop_rating: number;
             rider_rating?: number | null;
             comment?: string;
+        };
+        ReviewQr: {
+            approve: boolean;
+            reason?: string;
         };
         /** @description The rider's own record. The photos themselves are never returned. */
         Rider: {
@@ -3835,6 +4150,14 @@ export interface components {
          * @enum {string}
          */
         Status9e6Enum: "approved" | "paused" | "disabled";
+        /**
+         * @description * `pending` - Waiting for approval
+         *     * `approved` - Approved
+         *     * `rejected` - Rejected
+         *     * `replaced` - Replaced
+         * @enum {string}
+         */
+        StatusB9eEnum: "pending" | "approved" | "rejected" | "replaced";
         Step: {
             id: number;
             status: string;
@@ -3842,6 +4165,8 @@ export interface components {
             pickup_amount: string;
             /** Format: decimal */
             total: string;
+            /** Format: decimal */
+            door_amount: string;
             cash_issue: string;
         };
         Task: {
@@ -3857,6 +4182,8 @@ export interface components {
             shop_lng: number;
             items: components["schemas"]["OrderItem"][];
             readonly pickup_amount: string;
+            readonly door_amount: string;
+            payment_method?: components["schemas"]["PaymentMethodDd9Enum"];
             /** Format: decimal */
             delivery_fee: string;
             /** Format: decimal */
@@ -4770,6 +5097,73 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    adminListPaymentQrs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminQr"][];
+                };
+            };
+        };
+    };
+    adminGetPaymentQrFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    adminReviewPaymentQr: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewQr"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReviewQr"];
+                "multipart/form-data": components["schemas"]["ReviewQr"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentQr"];
+                };
             };
         };
     };
@@ -6600,6 +6994,91 @@ export interface operations {
             };
         };
     };
+    onlinePaymentNotReceived: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["Note"];
+                "application/x-www-form-urlencoded": components["schemas"]["Note"];
+                "multipart/form-data": components["schemas"]["Note"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentState"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentError"];
+                };
+            };
+        };
+    };
+    getOrderPaymentProof: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    confirmOnlinePayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentState"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentError"];
+                };
+            };
+        };
+    };
     merchantPickupPhoto: {
         parameters: {
             query?: never;
@@ -6729,6 +7208,41 @@ export interface operations {
             };
         };
     };
+    refundOnlinePayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Refund"];
+                "application/x-www-form-urlencoded": components["schemas"]["Refund"];
+                "multipart/form-data": components["schemas"]["Refund"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentState"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentError"];
+                };
+            };
+        };
+    };
     merchant_orders_reject_create: {
         parameters: {
             query?: never;
@@ -6841,6 +7355,95 @@ export interface operations {
             };
             /** @description Too late or not allowed */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listPaymentQrs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentQr"][];
+                };
+            };
+        };
+    };
+    uploadPaymentQr: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["QrUpload"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentQr"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentError"];
+                };
+            };
+        };
+    };
+    getPaymentQrFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+        };
+    };
+    sendPaymentQrCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7816,6 +8419,60 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderCodeError"];
+                };
+            };
+        };
+    };
+    payMyOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Pay"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentState"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentError"];
+                };
+            };
+        };
+    };
+    getMyOrderPaymentQr: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
                 };
             };
         };

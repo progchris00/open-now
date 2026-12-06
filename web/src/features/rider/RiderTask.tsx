@@ -61,8 +61,10 @@ function AtShop({ order, queued }: { order: Task; queued: Queued }) {
         <OpenInMapApp lat={order.shop_lat} lng={order.shop_lng} label={order.shop_name} />
       </div>
       <p className="rounded-control bg-canvas p-3 text-lg">
-        Show <span className="font-bold">Order #{order.id}</span>. Pay the shop{" "}
-        {formatPeso(order.pickup_amount)}.
+        Show <span className="font-bold">Order #{order.id}</span>.{" "}
+        {order.payment_method === "online"
+          ? "It is paid online, so you pay the shop nothing."
+          : `Pay the shop ${formatPeso(order.pickup_amount)}.`}
       </p>
       {paid ? (
         <p className="font-bold text-brand">Paid. Waiting for the shop to confirm it got the cash.</p>
@@ -237,6 +239,8 @@ function AtDoor({ order, queued }: { order: Task; queued: Queued }) {
   const [collectedNow, setCollected] = useState(false);
   const collected = collectedNow || queued.has("collect");
   const delivered = queued.has("delivered");
+  // P1: online orders are paid to the shop; collect only the delivery fee.
+  const online = order.payment_method === "online";
   const collect = (amount: string) =>
     step.mutate({ id: order.id, step: "collect", amount }, { onSuccess: () => setCollected(true) });
 
@@ -264,11 +268,18 @@ function AtDoor({ order, queued }: { order: Task; queued: Queued }) {
           Call {order.customer_name || "the customer"}
         </a>
       )}
-      <p className="rounded-control bg-canvas p-3 text-lg">
-        Collect <span className="font-bold">{formatPeso(order.total)}</span>.{" "}
-        The customer said they will pay with {formatPeso(order.bill)}: Give{" "}
-        {formatPeso(order.change)} change.
-      </p>
+      {online ? (
+        <p className="rounded-control bg-canvas p-3 text-lg">
+          Paid online to the shop. Collect only the delivery fee:{" "}
+          <span className="font-bold">{formatPeso(order.door_amount)}</span>.
+        </p>
+      ) : (
+        <p className="rounded-control bg-canvas p-3 text-lg">
+          Collect <span className="font-bold">{formatPeso(order.total)}</span>.{" "}
+          The customer said they will pay with {formatPeso(order.bill)}: Give{" "}
+          {formatPeso(order.change)} change.
+        </p>
+      )}
       {order.senior_pwd && <p className="font-bold">Check the Senior or PWD ID.</p>}
       {collected ? (
         <Button
@@ -280,8 +291,12 @@ function AtDoor({ order, queued }: { order: Task; queued: Queued }) {
         </Button>
       ) : (
         <div className="grid gap-2">
-          <Button size="lg" disabled={step.isPending} onClick={() => collect(order.bill)}>
-            I collected {formatPeso(order.bill)}
+          <Button
+            size="lg"
+            disabled={step.isPending}
+            onClick={() => collect(online ? order.door_amount : order.bill)}
+          >
+            I collected {formatPeso(online ? order.door_amount : order.bill)}
           </Button>
           {other === null ? (
             <Button variant="ghost" onClick={() => setOther("")}>
@@ -360,7 +375,11 @@ export function RiderTask() {
         <h2 className="font-bold">Checklist</h2>
         <ol className="grid gap-1 text-sm">
           <li>1. At pickup, hand over {formatPeso(order.pickup_amount)}.</li>
-          <li>2. Collect {formatPeso(order.total)} at the door and give the change.</li>
+          <li>
+            {order.payment_method === "online"
+              ? `2. Collect ${formatPeso(order.door_amount)} at the door (paid online, fee only).`
+              : `2. Collect ${formatPeso(order.total)} at the door and give the change.`}
+          </li>
           <li>3. Mark it Delivered. You keep {formatPeso(order.delivery_fee ?? "0")}.</li>
         </ol>
       </Card>

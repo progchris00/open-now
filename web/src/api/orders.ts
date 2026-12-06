@@ -8,6 +8,8 @@ import {
 
 import { turnstileToken, withTurnstile } from "@/lib/turnstile";
 
+import { compressImage } from "@/lib/compress-image";
+
 import { api, unwrap } from "./client";
 import type { components } from "./schema";
 
@@ -104,5 +106,34 @@ export function useAnswerChange(orderId: number) {
           );
     },
     onSuccess: (order) => client.setQueryData(["my-order", orderId], order),
+  });
+}
+
+/** P1: pay an accepted online order to the shop's own QR. */
+export function orderQrUrl(orderId: number): string {
+  return `/api/orders/${orderId}/payment-qr`;
+}
+
+export function usePayOrder(orderId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ reference, proof }: { reference: string; proof?: File | null }) =>
+      unwrap(
+        api.POST("/api/orders/{id}/pay", {
+          params: { path: { id: orderId } },
+          body: {
+            reference,
+            ...(proof ? { proof: (await compressImage(proof, "proof")) as unknown as string } : {}),
+          },
+          bodySerializer: (values) => {
+            const form = new FormData();
+            for (const [key, value] of Object.entries(values)) {
+              form.append(key, (value as unknown) instanceof Blob ? (value as unknown as Blob) : String(value));
+            }
+            return form;
+          },
+        }),
+      ),
+    onSettled: () => client.invalidateQueries({ queryKey: ["my-order", orderId] }),
   });
 }

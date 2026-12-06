@@ -61,6 +61,8 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
   const shop = useCartStore((state) => state.shop);
   const clear = useCartStore((state) => state.clear);
   const [seniorPwd, setSeniorPwd] = useState(false);
+  // P1: cash on delivery, or online to the shop's own QR (required).
+  const [method, setMethod] = useState<"cod" | "online">("cod");
   // C8: the ID the discount is claimed with, and which required parts are missing.
   const [discountId, setDiscountId] = useState<number | null>(null);
   const [idMissing, setIdMissing] = useState(false);
@@ -125,7 +127,11 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
       : bill === "other"
         ? toCentavos(otherBill || "0")
         : Number(bill) * 100;
-  const billTooSmall = quote.data !== undefined && billCentavos < total;
+  const onlineOk = quote.data?.online_available === true;
+  const online = method === "online" && onlineOk;
+  const deliveryFee = quote.data ? toCentavos(quote.data.delivery_fee) : 0;
+  // Online pays the shop's part now; cash on delivery needs a bill.
+  const billTooSmall = !online && quote.data !== undefined && billCentavos < total;
 
   const submit = form.handleSubmit((details) => {
     setPinMissing(!pin);
@@ -149,7 +155,8 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
           lines: apiLines(items),
           senior_pwd: seniorPwd,
           ...(seniorPwd && discountId !== null ? { discount_id: discountId } : {}),
-          bill: fromCentavos(billCentavos),
+          bill: fromCentavos(online ? total : billCentavos),
+          payment_method: online ? "online" : "cod",
           ...(quote.data ? { expected_total: quote.data.total } : {}),
           pin: apiPin,
         },
@@ -286,6 +293,44 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
         )}
 
         <fieldset className="grid gap-2">
+          <legend className="mb-1 font-bold">Payment method</legend>
+          <label className="flex items-center gap-2">
+            <input
+              type="radio"
+              name="method"
+              checked={!online}
+              onChange={() => setMethod("cod")}
+              className="accent-brand"
+            />
+            Cash on delivery
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="radio"
+              name="method"
+              checked={online}
+              disabled={!onlineOk}
+              onChange={() => setMethod("online")}
+              className="accent-brand"
+            />
+            Online payment (GCash, Maya)
+          </label>
+          {quote.data && !onlineOk && (
+            <p className="text-sm text-muted">This shop doesn&apos;t accept online payment yet.</p>
+          )}
+          {online && (
+            <div className="grid gap-1 rounded-control border border-line p-3 text-sm">
+              <p>
+                After the shop accepts, you pay the shop directly with its own QR on your order
+                page. Openow never holds your money.
+              </p>
+              <p>Have {formatPeso(fromCentavos(deliveryFee))} in cash for the rider&apos;s delivery fee.</p>
+              <p>If the rider can&apos;t reach you, the shop keeps the payment.</p>
+            </div>
+          )}
+        </fieldset>
+
+        <fieldset className={online ? "hidden" : "grid gap-2"}>
           <legend className="mb-1 font-bold">Your bill</legend>
           <div className="flex flex-wrap gap-2">
             {[

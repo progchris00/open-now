@@ -87,7 +87,7 @@ def test_consistent_row_is_accepted(customer) -> None:
             },
             id="negative-total",
         ),
-        pytest.param({"payment_method": "gcash"}, id="not-cash"),
+        pytest.param({"payment_method": "gcash"}, id="unknown-method"),
     ],
 )
 def test_database_refuses_inconsistent_money(customer, overrides) -> None:

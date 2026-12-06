@@ -61,7 +61,10 @@ def test_seeded_defaults_match_example_values(admin_client) -> None:
     assert response.status_code == 200
     settings = _settings_by_key(response)
     assert set(settings) == {
-        "payment_method",
+        "online_payment_enabled",
+        "online_pay_minutes",
+        "online_confirm_minutes",
+        "refund_due_hours",
         "service_fee_per_order",
         "subscription_monthly",
         "free_months",
@@ -120,7 +123,7 @@ def test_seeded_defaults_match_example_values(admin_client) -> None:
         "idempotency_key_days",
     }
     assert settings["service_fee_per_order"]["value"] == 5
-    assert settings["payment_method"]["value"] == "cod"
+    assert settings["online_payment_enabled"]["value"] is True
 
 
 def test_every_seeded_setting_has_a_rule(admin_client) -> None:
@@ -201,18 +204,19 @@ def test_change_is_audited(admin_client) -> None:
         invalidate_settings_cache()
 
 
-def test_payment_method_is_locked_to_cod(admin_client) -> None:
+def test_online_payment_switch_takes_only_true_or_false(admin_client) -> None:
+    """P1: online_payment_enabled replaced the locked payment_method."""
     client, _ = admin_client
 
     response = client.patch(
-        "/api/admin/settings/payment_method",
+        "/api/admin/settings/online_payment_enabled",
         {"value": "online"},
         format="json",
     )
 
     assert response.status_code == 400
     settings = _settings_by_key(client.get("/api/admin/settings"))
-    assert settings["payment_method"]["value"] == "cod"
+    assert "payment_method" not in settings
 
 
 def test_settings_cached_and_invalidated(admin_client) -> None:

@@ -50,6 +50,10 @@ class MerchantOrderSerializer(serializers.ModelSerializer):
     customer_mobile = serializers.SerializerMethodField()
     rider_paid = serializers.SerializerMethodField()
     discount_id = serializers.SerializerMethodField()
+    has_payment_proof = serializers.SerializerMethodField()
+
+    def get_has_payment_proof(self, order) -> bool:
+        return bool(order.payment_proof)
 
     class Meta:
         model = Order
@@ -65,6 +69,13 @@ class MerchantOrderSerializer(serializers.ModelSerializer):
             "total",
             "senior_pwd",
             "discount_id",
+            "payment_method",
+            "payment_status",
+            "online_amount",
+            "payment_provider",
+            "payment_reference",
+            "has_payment_proof",
+            "refund_due_at",
             "needs_shop_call",
             "unusual",
             "confirmed_at",
@@ -96,7 +107,10 @@ class MerchantOrderSerializer(serializers.ModelSerializer):
         return accept_deadline(order)
 
     def get_rider_paid(self, order) -> bool:
-        """The rider paid the shop at pickup (S3-11.1); the shop confirms it."""
+        """The rider paid the shop at pickup (S3-11.1); the shop confirms it.
+        P1: an online order is already paid, so a rider taking it is enough."""
+        if order.payment_method == "online":
+            return order.rider_id is not None
         return CashRecord.objects.filter(
             order=order, type=CashRecord.Type.SHOP_PAYOUT
         ).exists()

@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { AlertSettings } from "@/features/merchant/AlertSettings";
 import { MerchantGate } from "@/features/merchant/MerchantGate";
 import { OwnRiderCard } from "@/features/merchant/OwnRiderCard";
+import { PaymentQrCard } from "@/features/merchant/PaymentQrCard";
 import { ReviewsCard } from "@/features/merchant/ReviewsCard";
 import { SeniorPwdCard } from "@/features/merchant/SeniorPwdCard";
 import { CustomerModeSwitch } from "@/features/shell/CustomerModeSwitch";
@@ -25,6 +26,7 @@ export default function Page() {
           </Card>
           <OwnRiderCard />
           <SeniorPwdCard shop={shop} />
+          <PaymentQrCard />
           <ReviewsCard />
           <Button
             variant="ghost"

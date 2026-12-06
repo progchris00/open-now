@@ -90,3 +90,16 @@ def rider_assigned_text(order_id: int) -> None:
     from .messages import rider_text
 
     rider_text(order_id)
+
+
+@shared_task
+def online_payment_checks() -> dict:
+    """Every few minutes (P1): cancel unpaid online orders, alert admins about
+    unconfirmed payments, pause shops with overdue refunds."""
+    from .payments import cancel_unpaid, check_refunds, check_unconfirmed
+
+    return {
+        "cancelled": cancel_unpaid(),
+        "unconfirmed": check_unconfirmed(),
+        "paused": check_refunds(),
+    }

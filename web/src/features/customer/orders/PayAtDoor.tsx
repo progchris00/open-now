@@ -20,7 +20,13 @@ import { discountLabel, formatPeso } from "@/lib/money";
 type Money = string | undefined;
 
 type PayAtDoorProps = {
-  order: { total?: Money; bill?: Money; change?: Money; rider?: { name?: string; mobile: string } | null };
+  order: {
+    total?: Money;
+    bill?: Money;
+    change?: Money;
+    rider?: { name?: string; mobile: string } | null;
+    payment?: { method: string; door_amount: string };
+  };
 };
 
 export function PayAtDoor({ order }: PayAtDoorProps) {
@@ -30,11 +36,22 @@ export function PayAtDoor({ order }: PayAtDoorProps) {
         <h2 id="pay-heading" className="font-bold">
           Pay at the door
         </h2>
-        <p className="text-5xl font-bold tabular-nums">{formatPeso(order.total ?? "0")}</p>
-        <p className="text-lg">You pay with {formatPeso(order.bill ?? "0")}</p>
-        <p className="text-lg font-bold text-brand">
-          Your change: {formatPeso(order.change ?? "0")}
-        </p>
+        {order.payment?.method === "online" ? (
+          <>
+            <p className="text-5xl font-bold tabular-nums">
+              {formatPeso(order.payment.door_amount)}
+            </p>
+            <p className="text-lg">The delivery fee, in cash. The order is paid online.</p>
+          </>
+        ) : (
+          <>
+            <p className="text-5xl font-bold tabular-nums">{formatPeso(order.total ?? "0")}</p>
+            <p className="text-lg">You pay with {formatPeso(order.bill ?? "0")}</p>
+            <p className="text-lg font-bold text-brand">
+              Your change: {formatPeso(order.change ?? "0")}
+            </p>
+          </>
+        )}
         <p className="text-sm text-muted">Cash only. Count your change before the rider leaves.</p>
         {order.rider?.name && (
           <p className="font-bold">{order.rider.name} is bringing your order.</p>

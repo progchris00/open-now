@@ -78,12 +78,23 @@ class QuoteSerializer(serializers.Serializer):
     far = serializers.BooleanField()
     deliverable = serializers.BooleanField()
     undeliverable_reason = serializers.CharField()
+    # P1: the shop has an approved QR and online payment is switched on.
+    online_available = serializers.SerializerMethodField()
+
+    def get_online_available(self, result) -> bool:
+        from .payments import online_available
+
+        return online_available(result.shop)
 
 
 class PlaceOrderSerializer(QuoteRequestSerializer):
     # C8: the pin is required to place an order (the quote may skip it).
     pin = PinSerializer()
     discount_id = serializers.IntegerField(required=False, allow_null=True)
+    # P1: cash on delivery, or online to the shop's own approved QR.
+    payment_method = serializers.ChoiceField(
+        choices=["cod", "online"], required=False, default="cod"
+    )
     name = serializers.CharField(max_length=120)
     barangay = serializers.CharField(max_length=120)
     street = serializers.CharField(max_length=200)
@@ -205,6 +216,20 @@ class MyOrderReviewSerializer(serializers.Serializer):
     shop_reply = serializers.CharField()
 
 
+class OrderPaymentSerializer(serializers.Serializer):
+    """P1: how this order is paid, and the shop's QR once it may be paid."""
+
+    method = serializers.CharField()
+    status = serializers.CharField()
+    online_amount = serializers.DecimalField(**MONEY)
+    door_amount = serializers.DecimalField(**MONEY)
+    pay_by = serializers.DateTimeField(allow_null=True)
+    reference = serializers.CharField()
+    refund_reference = serializers.CharField()
+    qr_provider = serializers.CharField(allow_null=True)
+    qr_account_name = serializers.CharField(allow_null=True)
+
+
 class OrderSerializer(serializers.ModelSerializer):
     """The customer's view of an order."""
 
@@ -215,6 +240,7 @@ class OrderSerializer(serializers.ModelSerializer):
     rider = serializers.SerializerMethodField()
     changes = OrderChangeSerializer(many=True)
     items = OrderItemSerializer(many=True)
+    payment = serializers.SerializerMethodField()
     review = serializers.SerializerMethodField()
     history = HistorySerializer(source="status_history", many=True)
 
@@ -248,9 +274,31 @@ class OrderSerializer(serializers.ModelSerializer):
             "can_cancel",
             "rider",
             "changes",
+            "payment",
             "review",
             "history",
         ]
+
+    @extend_schema_field(OrderPaymentSerializer)
+    def get_payment(self, order) -> dict:
+        from riders.dispatch import door_amount
+
+        from .payments import live_qrs
+
+        qr = None
+        if order.payment_method == "online" and order.status == "accepted":
+            qr = live_qrs(order.shop).first()
+        return {
+            "method": order.payment_method,
+            "status": order.payment_status,
+            "online_amount": order.online_amount,
+            "door_amount": door_amount(order),
+            "pay_by": order.payment_due_at,
+            "reference": order.payment_reference,
+            "refund_reference": order.refund_reference,
+            "qr_provider": qr.get_provider_display() if qr else None,
+            "qr_account_name": qr.account_name if qr else None,
+        }
 
     @extend_schema_field(MyOrderReviewSerializer(allow_null=True))
     def get_review(self, order) -> dict | None:

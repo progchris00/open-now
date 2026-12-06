@@ -18,7 +18,6 @@ from rest_framework.views import APIView
 from accounts.discount_ids import DiscountIdError, usable_id
 from accounts.permissions import CanOrder, account_of
 from core.turnstile import TURNSTILE_PARAMETER, requires_turnstile
-from settings_store.cache import get_setting
 
 from .cancel import CancelError, cancel_by_customer
 from .changes import ChangeError, approve_change, decline_change
@@ -195,7 +194,7 @@ class OrderListView(APIView):
                 lines=lines,
                 distance_km=distance,
                 bill=Decimal(body.validated_data["bill"]),
-                payment_method=get_setting("payment_method"),
+                payment_method=body.validated_data["payment_method"],
                 idempotency_key=key,
                 senior_pwd=body.validated_data["senior_pwd"],
                 delivery=body.delivery(account_of(request.user).mobile),

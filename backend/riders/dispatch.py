@@ -50,8 +50,17 @@ class OfferError(Exception):
 
 def pickup_amount(order: Order) -> Decimal:
     """What the rider pays the shop at pickup: the items (after any
-    discount) and the service fee. The rider keeps the delivery fee."""
+    discount) and the service fee. The rider keeps the delivery fee.
+    P1: nothing for an online order, the customer already paid the shop."""
+    if order.payment_method == Order.PaymentMethod.ONLINE:
+        return Decimal("0")
     return order.total - order.delivery_fee
+
+
+def door_amount(order: Order) -> Decimal:
+    """What the customer pays the rider at the door (P1: only the delivery
+    fee for an online order)."""
+    return order.total - order.online_amount
 
 
 def busy_rider_ids():

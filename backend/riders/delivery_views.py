@@ -27,7 +27,7 @@ from .delivery import (
     return_received,
     shop_received,
 )
-from .dispatch import pickup_amount
+from .dispatch import door_amount, pickup_amount
 from .views import own_rider
 
 MONEY = {"max_digits": 10, "decimal_places": 2}
@@ -39,6 +39,8 @@ class StepSerializer(serializers.Serializer):
     status = serializers.CharField()
     pickup_amount = serializers.DecimalField(**MONEY)
     total = serializers.DecimalField(**MONEY)
+    # P1: what the customer pays at the door (the fee only for online orders).
+    door_amount = serializers.DecimalField(**MONEY)
     cash_issue = serializers.CharField()
 
 
@@ -60,6 +62,7 @@ def step(order: Order, **extra) -> dict:
         "status": order.status,
         "pickup_amount": pickup_amount(order),
         "total": order.total,
+        "door_amount": door_amount(order),
         "cash_issue": order.cash_issue,
         **extra,
     }

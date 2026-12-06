@@ -81,17 +81,17 @@ def test_bill_equal_to_total_is_accepted(place) -> None:
 
 
 @pytest.mark.parametrize("method", ["gcash", "card", "COD", ""])
-def test_only_cod_accepted(new_orders, place, method) -> None:
+def test_only_cod_or_online_accepted(new_orders, place, method) -> None:
     refused(place, "payment_method", payment_method=method)
 
     assert new_orders() == 0
 
 
-def test_payment_method_read_from_settings(place, set_settings) -> None:
-    """The accepted method is the payment_method setting, not a literal."""
-    set_settings(payment_method="none")
+def test_online_refused_when_switched_off(place, set_settings) -> None:
+    """P1: online_payment_enabled is the admin's kill switch."""
+    set_settings(online_payment_enabled=False)
 
-    refused(place, "payment_method")
+    refused(place, "payment_method", payment_method="online")
 
 
 # --- The money comes from the server --------------------------------------------

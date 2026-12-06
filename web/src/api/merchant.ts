@@ -429,3 +429,78 @@ export function useUndoStep() {
     onSettled: () => client.invalidateQueries({ queryKey: ["shop-orders"] }),
   });
 }
+
+/** P1: the shop checks its own GCash/Maya app, or refunds. */
+export function usePaymentAction() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      action,
+      reference,
+    }: {
+      id: number;
+      action: "payment-received" | "payment-not-received" | "refund";
+      reference?: string;
+    }) => {
+      const path = { params: { path: { id } } };
+      if (action === "payment-received")
+        return unwrap(api.POST("/api/merchant/orders/{id}/payment-received", path));
+      if (action === "payment-not-received")
+        return unwrap(api.POST("/api/merchant/orders/{id}/payment-not-received", { ...path, body: {} }));
+      return unwrap(
+        api.POST("/api/merchant/orders/{id}/refund", { ...path, body: { reference: reference ?? "" } }),
+      );
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: ["shop-orders"] }),
+  });
+}
+
+export type PaymentQr = components["schemas"]["PaymentQr"];
+
+export function paymentQrUrl(id: number): string {
+  return `/api/merchant/payment-qrs/${id}/file`;
+}
+
+export function paymentProofUrl(orderId: number): string {
+  return `/api/merchant/orders/${orderId}/payment-proof`;
+}
+
+export function usePaymentQrs() {
+  return useQuery({
+    queryKey: ["payment-qrs"],
+    queryFn: () => unwrap(api.GET("/api/merchant/payment-qrs")),
+  });
+}
+
+export function useSendQrCode() {
+  return useMutation({
+    mutationFn: () => unwrap(api.POST("/api/merchant/payment-qrs/code")),
+  });
+}
+
+export function useUploadPaymentQr() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: {
+      provider: "gcash" | "maya" | "bank" | "other";
+      account_name: string;
+      number_last4: string;
+      image: File;
+      code: string;
+    }) =>
+      unwrap(
+        api.POST("/api/merchant/payment-qrs", {
+          body: { ...body, image: (await compressImage(body.image, "qr")) as unknown as string },
+          bodySerializer: (values) => {
+            const form = new FormData();
+            for (const [key, value] of Object.entries(values)) {
+              form.append(key, (value as unknown) instanceof Blob ? (value as unknown as Blob) : String(value));
+            }
+            return form;
+          },
+        }),
+      ),
+    onSettled: () => client.invalidateQueries({ queryKey: ["payment-qrs"] }),
+  });
+}
