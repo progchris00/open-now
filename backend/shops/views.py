@@ -39,6 +39,7 @@ STATUS_FOR = {
     "already_has_shop": status.HTTP_409_CONFLICT,
     "invalid_photo": status.HTTP_400_BAD_REQUEST,
     "photo_too_large": status.HTTP_400_BAD_REQUEST,
+    "outside_service_area": status.HTTP_400_BAD_REQUEST,
 }
 
 
@@ -83,7 +84,7 @@ class MerchantShopView(APIView):
     @extend_schema(
         operation_id="signUpShop",
         request=ShopSignUpSerializer,
-        responses={201: MerchantShopSerializer, 409: ERROR},
+        responses={201: MerchantShopSerializer, 400: ERROR, 409: ERROR},
     )
     def post(self, request):
         body = ShopSignUpSerializer(data=request.data)

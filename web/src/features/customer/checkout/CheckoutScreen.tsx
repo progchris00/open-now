@@ -178,6 +178,7 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
             shopName={shop.name}
             distanceKm={quote.data.distance_km}
             far={quote.data.far}
+            undeliverable={quote.data.undeliverable_reason}
           />
         )}
       </Card>
@@ -267,7 +268,9 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
         <Button
           type="submit"
           size="lg"
-          disabled={place.isPending || !quote.data || quote.isError}
+          disabled={
+            place.isPending || !quote.data || quote.isError || quote.data.deliverable === false
+          }
         >
           {place.isPending
             ? "Placing…"

@@ -277,3 +277,28 @@ export function useConfirmNewAuthenticator() {
     onSuccess: (summary) => client.setQueryData(["admin-security"], summary),
   });
 }
+
+/** A3: service areas (center, radius, barangays). */
+export type AdminArea = components["schemas"]["AdminArea"];
+export type AreaInput = components["schemas"]["AreaInput"];
+
+export function useAdminAreas() {
+  return useQuery({
+    queryKey: ["admin-areas"],
+    queryFn: () => unwrap(api.GET("/api/admin/areas")),
+  });
+}
+
+export function useSaveArea() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id?: number; body: Partial<AreaInput> }) =>
+      id
+        ? unwrap(api.PATCH("/api/admin/areas/{id}", { params: { path: { id } }, body: { confirm: false, ...body } }))
+        : unwrap(api.POST("/api/admin/areas", { body: body as AreaInput })),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: ["admin-areas"] });
+      void client.invalidateQueries({ queryKey: ["areas"] });
+    },
+  });
+}

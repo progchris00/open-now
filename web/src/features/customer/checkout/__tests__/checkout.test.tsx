@@ -32,6 +32,8 @@ function quote(overrides = {}) {
     shop_location: { lat: 11.7, lng: 122.36 },
     distance_km: "1.00",
     far: false,
+    deliverable: true,
+    undeliverable_reason: "",
     ...overrides,
   };
 }

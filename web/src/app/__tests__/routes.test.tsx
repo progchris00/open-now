@@ -24,6 +24,7 @@ import MerchantInquiriesPage from "../merchant/inquiries/page";
 import NotMinePage from "../(customer)/not-my-order/page";
 import AdminLoginPage from "../admin/login/page";
 import AdminReportsPage from "../admin/reports/page";
+import AdminAreasPage from "../admin/areas/page";
 import AdminSecurityPage from "../admin/security/page";
 import AdminSettingsPage from "../admin/settings/page";
 import AdminPage from "../admin/page";
@@ -86,6 +87,7 @@ describe("every route renders its loading state", () => {
     ["admin reports", AdminReportsPage],
     ["admin settings", AdminSettingsPage],
     ["admin security", AdminSecurityPage],
+    ["admin areas", AdminAreasPage],
     ["admin complaints", AdminComplaintsPage],
     ["merchant inquiries", MerchantInquiriesPage],
     ["merchant bill", MerchantBillPage],

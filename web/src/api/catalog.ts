@@ -60,3 +60,19 @@ export function useSearch(areaId: number | null, q: string, category: string) {
     staleTime: 30_000,
   });
 }
+
+/** A3: the area containing the phone's location (404: not served). */
+export async function locateArea(lat: number, lng: number) {
+  return unwrap(api.GET("/api/areas/locate", { params: { query: { lat, lng } } }));
+}
+
+/** A3: the barangays of an area, for the checkout select. */
+export function useAreaBarangays(areaId: number | null) {
+  return useQuery({
+    queryKey: ["area-barangays", areaId],
+    queryFn: () =>
+      unwrap(api.GET("/api/areas/{id}/barangays", { params: { path: { id: areaId! } } })),
+    enabled: areaId !== null,
+    staleTime: 5 * 60_000,
+  });
+}

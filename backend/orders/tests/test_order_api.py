@@ -344,3 +344,15 @@ def test_order_endpoints_are_in_the_contract(set_settings) -> None:
     assert schema[ORDERS_URL]["POST"] is not None
     assert schema[ORDERS_URL]["GET"] is not None
     assert schema["/api/orders/{id}"]["GET"] is not None
+
+
+def test_a_pin_outside_delivery_is_refused(api, signed_in, menu, set_settings) -> None:
+    """A3: an order to a pin beyond delivery_max_km is refused, not warned."""
+    set_settings(delivery_max_km=10)
+    shop = menu["adobo"].shop
+    far = {"lat": shop.location.y + 0.3, "lng": shop.location.x}
+
+    response = place(api, signed_in, menu, pin=far)
+
+    assert response.status_code == 400, response.content
+    assert response.json()["field"] == "pin"

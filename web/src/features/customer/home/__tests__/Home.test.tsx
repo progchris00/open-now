@@ -179,3 +179,45 @@ describe("Home (C1)", () => {
     expect(await screen.findByRole("heading", { name: "Where are you?" })).toBeTruthy();
   });
 });
+
+describe("Home area from the phone's location (A3)", () => {
+  it("Use my location picks the area that contains the phone", async () => {
+    server.use(
+      http.get(`${API}/api/areas/locate`, ({ request }) => {
+        const url = new URL(request.url);
+        expect(url.searchParams.get("lat")).toBe("11.7");
+        return HttpResponse.json(AREAS[1]);
+      }),
+    );
+    Object.defineProperty(navigator, "geolocation", {
+      configurable: true,
+      value: {
+        getCurrentPosition: (ok: (p: { coords: { latitude: number; longitude: number } }) => void) =>
+          ok({ coords: { latitude: 11.7, longitude: 122.36 } }),
+      },
+    });
+    renderWithQuery(<Home />);
+    await userEvent.click(await screen.findByRole("button", { name: "Use my location" }));
+
+    await waitFor(() => expect(useAreaStore.getState().areaId).toBe(2));
+  });
+
+  it("says when Openow does not serve the place yet", async () => {
+    server.use(
+      http.get(`${API}/api/areas/locate`, () =>
+        HttpResponse.json({ detail: "Not found." }, { status: 404 }),
+      ),
+    );
+    Object.defineProperty(navigator, "geolocation", {
+      configurable: true,
+      value: {
+        getCurrentPosition: (ok: (p: { coords: { latitude: number; longitude: number } }) => void) =>
+          ok({ coords: { latitude: 0, longitude: 0 } }),
+      },
+    });
+    renderWithQuery(<Home />);
+    await userEvent.click(await screen.findByRole("button", { name: "Use my location" }));
+
+    expect(await screen.findByText(/doesn't deliver there yet/)).toBeTruthy();
+  });
+});

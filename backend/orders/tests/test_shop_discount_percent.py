@@ -99,8 +99,8 @@ def test_a_new_shop_starts_at_the_default(set_settings) -> None:
             barangay="Poblacion",
             street="",
             landmark="",
-            latitude=11.7,
-            longitude=122.37,
+            latitude=area.center.y,
+            longitude=area.center.x,
         ),
     )
 

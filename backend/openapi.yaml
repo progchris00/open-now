@@ -3,6 +3,99 @@ info:
   title: OpenNow API
   version: 0.1.0
 paths:
+  /api/admin/areas:
+    get:
+      operationId: adminListAreas
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminArea'
+          description: ''
+    post:
+      operationId: adminCreateArea
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AreaInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AreaInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AreaInput'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminArea'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AreaError'
+          description: ''
+  /api/admin/areas/{id}:
+    patch:
+      operationId: adminUpdateArea
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAreaInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAreaInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAreaInput'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminArea'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AreaError'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AreaError'
+          description: ''
   /api/admin/areas/{id}/pause:
     post:
       operationId: adminPauseArea
@@ -1084,6 +1177,63 @@ paths:
                 items:
                   $ref: '#/components/schemas/Area'
           description: ''
+  /api/areas/{id}/barangays:
+    get:
+      operationId: listAreaBarangays
+      description: 'A3: the barangays inside an area, for the checkout select.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - areas
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Barangay'
+          description: ''
+  /api/areas/locate:
+    get:
+      operationId: locateArea
+      description: 'A3: the area containing a point (the customer''s phone location).'
+      parameters:
+      - in: query
+        name: lat
+        schema:
+          type: number
+          format: double
+        required: true
+      - in: query
+        name: lng
+        schema:
+          type: number
+          format: double
+        required: true
+      tags:
+      - areas
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Area'
+          description: ''
+        '404':
+          description: Not served
   /api/auth/code:
     post:
       operationId: requestSignInCode
@@ -2080,6 +2230,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MerchantShop'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopError'
           description: ''
         '409':
           content:
@@ -3092,6 +3248,53 @@ components:
         * `active` - Active
         * `paused` - Paused
         * `disabled` - Disabled
+    AdminArea:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        province:
+          type: string
+          maxLength: 120
+        lat:
+          type: number
+          format: double
+          readOnly: true
+        lng:
+          type: number
+          format: double
+          readOnly: true
+        radius_km:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        active:
+          type: boolean
+        paused:
+          type: boolean
+        pause_reason:
+          type: string
+          maxLength: 300
+        shops:
+          type: integer
+          readOnly: true
+        barangays:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - barangays
+      - id
+      - lat
+      - lng
+      - name
+      - province
+      - shops
     AdminCode:
       type: object
       properties:
@@ -3286,12 +3489,70 @@ components:
           type: number
           format: double
           readOnly: true
+        radius_km:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
       required:
       - id
       - lat
       - lng
       - name
       - province
+    AreaError:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+        shops:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - code
+      - detail
+    AreaInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        province:
+          type: string
+          maxLength: 120
+        lat:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        lng:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        radius_km:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        active:
+          type: boolean
+        confirm:
+          type: boolean
+          default: false
+        barangays:
+          type: array
+          items:
+            type: string
+            maxLength: 120
+      required:
+      - lat
+      - lng
+      - name
+      - province
+      - radius_km
     AreaShops:
       type: object
       properties:
@@ -3368,6 +3629,16 @@ components:
           format: double
       required:
       - average_minutes
+    Barangay:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+      required:
+      - id
+      - name
     Bill:
       type: object
       properties:
@@ -5088,6 +5359,39 @@ components:
       - shop
       - shop_name
       - total
+    PatchedAreaInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        province:
+          type: string
+          maxLength: 120
+        lat:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        lng:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        radius_km:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,2})?$
+        active:
+          type: boolean
+        confirm:
+          type: boolean
+          default: false
+        barangays:
+          type: array
+          items:
+            type: string
+            maxLength: 120
     PatchedDiscountPercent:
       type: object
       properties:
@@ -5381,7 +5685,12 @@ components:
           pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
         far:
           type: boolean
+        deliverable:
+          type: boolean
+        undeliverable_reason:
+          type: string
       required:
+      - deliverable
       - delivery_fee
       - discount
       - discount_percent
@@ -5393,6 +5702,7 @@ components:
       - shop_id
       - shop_location
       - total
+      - undeliverable_reason
     QuoteRequest:
       type: object
       properties:
@@ -5892,7 +6202,6 @@ components:
           maximum: 180
           minimum: -180
       required:
-      - area
       - barangay
       - category
       - landmark

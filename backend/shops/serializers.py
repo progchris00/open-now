@@ -12,7 +12,10 @@ class ShopSignUpSerializer(serializers.Serializer):
     category = serializers.SlugRelatedField(
         slug_field="slug", queryset=Category.objects.all()
     )
-    area = serializers.PrimaryKeyRelatedField(queryset=Area.objects.filter(active=True))
+    # A3: optional; the area is decided by the pin (and checked against this).
+    area = serializers.PrimaryKeyRelatedField(
+        queryset=Area.objects.filter(active=True), required=False
+    )
     barangay = serializers.CharField(max_length=120)
     street = serializers.CharField(max_length=200)
     landmark = serializers.CharField(max_length=200)
@@ -24,7 +27,7 @@ class ShopSignUpSerializer(serializers.Serializer):
         return ShopDetails(
             name=data["name"],
             category=data["category"],
-            area=data["area"],
+            area=data.get("area"),
             barangay=data["barangay"],
             street=data["street"],
             landmark=data["landmark"],

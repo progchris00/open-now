@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/api/admin/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminListAreas"];
+        put?: never;
+        post: operations["adminCreateArea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/areas/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["adminUpdateArea"];
+        trace?: never;
+    };
     "/api/admin/areas/{id}/pause": {
         parameters: {
             query?: never;
@@ -610,6 +642,40 @@ export interface paths {
             cookie?: never;
         };
         get: operations["listAreas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/areas/{id}/barangays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A3: the barangays inside an area, for the checkout select. */
+        get: operations["listAreaBarangays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/areas/locate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description A3: the area containing a point (the customer's phone location). */
+        get: operations["locateArea"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1627,6 +1693,22 @@ export interface components {
          * @enum {string}
          */
         AccountStatusEnum: "active" | "paused" | "disabled";
+        AdminArea: {
+            readonly id: number;
+            name: string;
+            province: string;
+            /** Format: double */
+            readonly lat: number;
+            /** Format: double */
+            readonly lng: number;
+            /** Format: decimal */
+            radius_km?: string;
+            active?: boolean;
+            paused?: boolean;
+            pause_reason?: string;
+            readonly shops: number;
+            readonly barangays: string[];
+        };
         AdminCode: {
             code: string;
         };
@@ -1704,6 +1786,29 @@ export interface components {
             readonly lat: number;
             /** Format: double */
             readonly lng: number;
+            /** Format: decimal */
+            radius_km?: string;
+        };
+        AreaError: {
+            code: string;
+            detail: string;
+            shops?: {
+                [key: string]: unknown;
+            }[];
+        };
+        AreaInput: {
+            name: string;
+            province: string;
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lng: number;
+            /** Format: decimal */
+            radius_km: string;
+            active?: boolean;
+            /** @default false */
+            confirm: boolean;
+            barangays?: string[];
         };
         AreaShops: {
             area: components["schemas"]["Area"];
@@ -1727,6 +1832,10 @@ export interface components {
         Average: {
             /** Format: double */
             average_minutes: number | null;
+        };
+        Barangay: {
+            id: number;
+            name: string;
         };
         Bill: {
             readonly id: number;
@@ -2399,6 +2508,20 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        PatchedAreaInput: {
+            name?: string;
+            province?: string;
+            /** Format: double */
+            lat?: number;
+            /** Format: double */
+            lng?: number;
+            /** Format: decimal */
+            radius_km?: string;
+            active?: boolean;
+            /** @default false */
+            confirm: boolean;
+            barangays?: string[];
+        };
         PatchedDiscountPercent: {
             /** Format: decimal */
             senior_pwd_percent?: string;
@@ -2523,6 +2646,8 @@ export interface components {
             /** Format: decimal */
             distance_km: string;
             far: boolean;
+            deliverable: boolean;
+            undeliverable_reason: string;
         };
         QuoteRequest: {
             lines: components["schemas"]["Line"][];
@@ -2701,7 +2826,7 @@ export interface components {
         ShopSignUp: {
             name: string;
             category: string;
-            area: number;
+            area?: number;
             barangay: string;
             street: string;
             landmark: string;
@@ -2855,6 +2980,101 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    adminListAreas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminArea"][];
+                };
+            };
+        };
+    };
+    adminCreateArea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AreaInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["AreaInput"];
+                "multipart/form-data": components["schemas"]["AreaInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminArea"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AreaError"];
+                };
+            };
+        };
+    };
+    adminUpdateArea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAreaInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAreaInput"];
+                "multipart/form-data": components["schemas"]["PatchedAreaInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminArea"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AreaError"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AreaError"];
+                };
+            };
+        };
+    };
     adminPauseArea: {
         parameters: {
             query?: never;
@@ -3981,6 +4201,56 @@ export interface operations {
             };
         };
     };
+    listAreaBarangays: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Barangay"][];
+                };
+            };
+        };
+    };
+    locateArea: {
+        parameters: {
+            query: {
+                lat: number;
+                lng: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Area"];
+                };
+            };
+            /** @description Not served */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     requestSignInCode: {
         parameters: {
             query?: never;
@@ -5050,6 +5320,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MerchantShop"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopError"];
                 };
             };
             409: {
