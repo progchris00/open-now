@@ -221,6 +221,40 @@ class ShopDocument(models.Model):
         return f"{self.kind} of {self.shop} ({self.status})"
 
 
+class CustomerPreference(models.Model):
+    """C6: the welcome survey answers, stored as codes. No sensitive
+    questions (religion, health, diet) and no free text (RA 10173)."""
+
+    class OrderFor(models.TextChoices):
+        ME = "me", "Just me"
+        FAMILY = "family", "Family"
+        GROUP = "group", "Office or group"
+
+    class Budget(models.TextChoices):
+        UNDER_200 = "under_200", "Under ₱200"
+        MID = "200_500", "₱200–500"
+        OVER_500 = "over_500", "Over ₱500"
+
+    TIMES = ("breakfast", "lunch", "merienda", "dinner", "late_night")
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="preference"
+    )
+    categories = models.JSONField(default=list, blank=True)
+    order_for = models.CharField(
+        max_length=10, choices=OrderFor.choices, blank=True, default=""
+    )
+    times = models.JSONField(default=list, blank=True)
+    budget = models.CharField(
+        max_length=10, choices=Budget.choices, blank=True, default=""
+    )
+    answered_at = models.DateTimeField(null=True, blank=True)
+    skipped = models.PositiveSmallIntegerField(default=0)
+
+    def __str__(self) -> str:
+        return f"Preferences of {self.user}"
+
+
 class StoreHours(models.Model):
     shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name="hours")
     day = models.PositiveSmallIntegerField()  # 0 = Monday ... 6 = Sunday

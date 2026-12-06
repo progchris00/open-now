@@ -8,6 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ErrorState, LoadingState } from "@/components/ui/states";
+import { PreferencesCard } from "@/features/customer/welcome/PreferencesCard";
 
 export function AccountScreen() {
   const me = useMe();
@@ -35,6 +36,7 @@ export function AccountScreen() {
               <dd className="font-bold capitalize">{me.data.role}</dd>
             </div>
           </dl>
+          {me.data.role === "customer" && <PreferencesCard />}
           <Button
             variant="secondary"
             disabled={signOut.isPending}

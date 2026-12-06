@@ -1711,6 +1711,61 @@ paths:
               schema:
                 $ref: '#/components/schemas/Inquiry'
           description: ''
+  /api/me/preferences:
+    get:
+      operationId: getPreferences
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreferenceState'
+          description: ''
+    put:
+      operationId: savePreferences
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Preference'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Preference'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Preference'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreferenceState'
+          description: ''
+  /api/me/preferences/skip:
+    post:
+      operationId: skipPreferences
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreferenceState'
+          description: ''
   /api/merchant/bills:
     get:
       operationId: getMerchantBills
@@ -3716,6 +3771,11 @@ paths:
           type: integer
         description: Area id
         required: true
+      - in: query
+        name: for_me
+        schema:
+          type: integer
+        description: '1: mark recommended shops'
       tags:
       - shops
       security:
@@ -4359,6 +4419,16 @@ components:
       - id
       - mobile
       - reason
+    BudgetEnum:
+      enum:
+      - under_200
+      - '200_500'
+      - over_500
+      type: string
+      description: |-
+        * `under_200` - Under ₱200
+        * `200_500` - ₱200–500
+        * `over_500` - Over ₱500
     Cancel:
       type: object
       properties:
@@ -5314,6 +5384,10 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        recommended:
+          type: boolean
+        reason:
+          type: string
       required:
       - barangay
       - can_order
@@ -5328,6 +5402,8 @@ components:
       - notice
       - opens
       - photo_url
+      - reason
+      - recommended
     Member:
       type: object
       properties:
@@ -5725,6 +5801,25 @@ components:
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
       required:
       - cash_on_hand
+    Option:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+      required:
+      - name
+      - slug
+    Options:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/Option'
+      required:
+      - categories
     Order:
       type: object
       description: The customer's view of an order.
@@ -5933,6 +6028,16 @@ components:
       required:
       - code
       - detail
+    OrderForEnum:
+      enum:
+      - me
+      - family
+      - group
+      type: string
+      description: |-
+        * `me` - Just me
+        * `family` - Family
+        * `group` - Office or group
     OrderItem:
       type: object
       properties:
@@ -6465,6 +6570,57 @@ components:
       - ok
       type: string
       description: '* `ok` - ok'
+    Preference:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            type: string
+            maxLength: 60
+          maxItems: 20
+        order_for:
+          oneOf:
+          - $ref: '#/components/schemas/OrderForEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        times:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimesEnum'
+          maxItems: 5
+        budget:
+          oneOf:
+          - $ref: '#/components/schemas/BudgetEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+    PreferenceState:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            type: string
+            maxLength: 60
+          maxItems: 20
+        order_for:
+          oneOf:
+          - $ref: '#/components/schemas/OrderForEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        times:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimesEnum'
+          maxItems: 5
+        budget:
+          oneOf:
+          - $ref: '#/components/schemas/BudgetEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        ask:
+          type: boolean
+        options:
+          $ref: '#/components/schemas/Options'
+      required:
+      - ask
+      - options
     Product:
       type: object
       description: A product with its options, for the shop page and the merchant.
@@ -7454,6 +7610,20 @@ components:
       - orders_today
       - paused_areas
       - riders_online
+    TimesEnum:
+      enum:
+      - breakfast
+      - lunch
+      - merienda
+      - dinner
+      - late_night
+      type: string
+      description: |-
+        * `breakfast` - breakfast
+        * `lunch` - lunch
+        * `merienda` - merienda
+        * `dinner` - dinner
+        * `late_night` - late_night
     ToEnum:
       enum:
       - customer

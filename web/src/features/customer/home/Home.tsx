@@ -11,12 +11,14 @@
  */
 import { useEffect, useState } from "react";
 
+import { useMe } from "@/api/auth";
 import { type ListedShop, useAreaShops, useCategories, useSearch } from "@/api/catalog";
 import { ApiError } from "@/api/client";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { useAreaReady, useAreaStore } from "@/features/customer/area/store";
+import { useSurveyDue, WelcomeSurvey } from "@/features/customer/welcome/WelcomeSurvey";
 import { cn } from "@/lib/cn";
 import { useDebounced } from "@/lib/use-debounced";
 
@@ -82,11 +84,35 @@ function ShopSection({
   );
 }
 
+/** C6: up to 8 shops picked for this customer, each with why. */
+function Recommended({ shops, names }: { shops: ListedShop[]; names: Record<string, string> }) {
+  const picked = shops.filter((shop) => shop.recommended);
+  if (picked.length === 0) return null;
+  return (
+    <section aria-labelledby="recommended-heading" className="grid gap-2">
+      <h2 id="recommended-heading" className="font-bold">
+        Recommended for you
+      </h2>
+      <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+        {picked.map((shop) => (
+          <div key={shop.id} className="grid w-64 shrink-0 gap-1">
+            <ShopCard shop={shop} categoryName={names[shop.category]} />
+            <p className="text-sm text-muted">{shop.reason}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function Home() {
   const ready = useAreaReady();
   const areaId = useAreaStore((state) => state.areaId);
   const setArea = useAreaStore((state) => state.setArea);
-  const shops = useAreaShops(ready ? areaId : null);
+  const me = useMe();
+  const signedIn = Boolean(me.data);
+  const surveyDue = useSurveyDue();
+  const shops = useAreaShops(ready ? areaId : null, signedIn);
   const categories = useCategories();
   const [category, setCategory] = useState(ALL);
   const [typed, setTyped] = useState("");
@@ -101,6 +127,7 @@ export function Home() {
 
   if (!ready) return <LoadingState />;
   if (areaId === null) return <AreaPicker onPick={setArea} />;
+  if (surveyDue) return <WelcomeSurvey />;
 
   const names = Object.fromEntries(
     (categories.data ?? []).map((item) => [item.slug, item.name]),
@@ -179,6 +206,7 @@ export function Home() {
         )}
         {!searching && (
           <>
+            {category === ALL && <Recommended shops={visible} names={names} />}
             {shops.data && visible.length === 0 && (
               <EmptyState title="No shops in this area yet." />
             )}

@@ -112,7 +112,7 @@ def test_history_weighs_more_after_three_orders(set_settings, town, bakery) -> N
     user = make_user("customer")
     regular = make_shop(town, food_category(), name="Regular")
     make_product(regular, "Adobo", "100.00")
-    chosen = make_shop(town, bakery, name="Chosen")
+    make_shop(town, bakery, name="Chosen")
     CustomerPreference.objects.create(user=user, categories=["bakery"])
     from orders.models import Order
 
