@@ -10,14 +10,16 @@
 import { useEffect, useRef, useState } from "react";
 
 import { errorMessage } from "@/api/client";
-import { type ShopOrder, useOrderAction, useShopOrders } from "@/api/merchant";
+import { type ShopOrder, useOrderAction, useShopOrders, useUndoStep } from "@/api/merchant";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { cn } from "@/lib/cn";
 import { formatPeso } from "@/lib/money";
+import { UNDO_REASONS } from "@/lib/undo-reasons";
 
 import { ItemRanOut, PendingChanges, pendingChanges } from "./ItemChange";
 
@@ -150,11 +152,38 @@ function OrderCard({ order }: { order: ShopOrder }) {
   const status = order.status ?? "new";
   const run = (name: "accept" | "preparing" | "ready", reason?: string) =>
     action.mutate({ id: order.id, action: name, reason });
+  const undo = useUndoStep();
+  const confirm = useConfirm();
+  // M9: a step tapped by mistake can be undone shortly after, with a reason
+  // (the server refuses once a rider paid or the time is up).
+  const canUndo = status === "preparing" || (status === "ready" && !order.rider_paid);
 
   return (
     <article className="grid gap-2 rounded-card border border-line bg-surface p-4">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-bold">Order #{order.id}</h3>
+        <h3 className="flex items-center gap-2 font-bold">
+          {canUndo && (
+            <button
+              type="button"
+              aria-label="Undo last step"
+              title="Undo last step"
+              disabled={undo.isPending}
+              className="rounded-control border border-line px-2 text-lg leading-none text-muted hover:bg-canvas"
+              onClick={async () => {
+                const answer = await confirm({
+                  title: status === "ready" ? "Back to Preparing?" : "Back to Accepted?",
+                  body: "Say why you undo this step.",
+                  confirmLabel: "Undo",
+                  reasons: UNDO_REASONS,
+                });
+                if (answer.ok && answer.reason) undo.mutate({ id: order.id, reason: answer.reason });
+              }}
+            >
+              <span aria-hidden>↶</span>
+            </button>
+          )}
+          <span>Order #{order.id}</span>
+        </h3>
         {status === "new" && <TimeLeft deadline={order.accept_deadline} />}
       </div>
       <ul className="text-sm">
@@ -186,6 +215,11 @@ function OrderCard({ order }: { order: ShopOrder }) {
               {order.customer_mobile}
             </a>
           )}
+        </p>
+      )}
+      {undo.isError && (
+        <p role="alert" className="text-sm text-danger">
+          {errorMessage(undo.error, "This step can't be undone any more.")}
         </p>
       )}
       {action.isError && (

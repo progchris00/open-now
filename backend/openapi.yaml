@@ -2268,6 +2268,44 @@ paths:
           description: ''
         '409':
           description: 'Refused: {code, detail}'
+  /api/merchant/orders/{id}/undo:
+    post:
+      operationId: undoOrderStep
+      description: 'M9: undo the last step tapped by mistake (within status_undo_minutes).'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Undo'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Undo'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Undo'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantOrder'
+          description: ''
+        '400':
+          description: No reason
+        '409':
+          description: Too late or not allowed
   /api/merchant/products:
     get:
       operationId: listMerchantProducts
@@ -4513,6 +4551,9 @@ components:
           type: integer
           maximum: 30
           minimum: 1
+        change_reason:
+          type: string
+          maxLength: 200
       required:
       - answer
     Closure:
@@ -6732,6 +6773,10 @@ components:
           $ref: '#/components/schemas/Delivery'
         cash:
           $ref: '#/components/schemas/CashReport'
+        undos:
+          type: array
+          items:
+            $ref: '#/components/schemas/UndoCount'
       required:
       - acceptance
       - by_status
@@ -6741,6 +6786,7 @@ components:
       - orders
       - preparation
       - start
+      - undos
     ResendCode:
       type: object
       properties:
@@ -7337,6 +7383,27 @@ components:
         * `refund` - Refund
         * `return_fee` - Return fee
         * `correction` - Correction
+    Undo:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 200
+      required:
+      - reason
+    UndoCount:
+      type: object
+      properties:
+        shop_id:
+          type: integer
+        shop:
+          type: string
+        count:
+          type: integer
+      required:
+      - count
+      - shop
+      - shop_id
     Verify:
       type: object
       properties:

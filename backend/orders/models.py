@@ -209,6 +209,8 @@ class OrderStatusHistory(models.Model):
     reason = models.CharField(
         max_length=REJECT_REASON_MAX_LENGTH, blank=True, default=""
     )
+    # M9: this row undid the step before it (reason says why).
+    undo = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["changed_at", "pk"]

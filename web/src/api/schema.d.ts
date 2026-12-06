@@ -1234,6 +1234,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/merchant/orders/{id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description M9: undo the last step tapped by mistake (within status_undo_minutes). */
+        post: operations["undoOrderStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/merchant/products": {
         parameters: {
             query?: never;
@@ -2222,6 +2239,7 @@ export interface components {
             reason?: components["schemas"]["ReasonB09Enum"] | components["schemas"]["BlankEnum"];
             message?: string;
             days?: number;
+            change_reason?: string;
         };
         Closure: {
             /** Format: date */
@@ -3108,6 +3126,7 @@ export interface components {
             preparation: components["schemas"]["Average"];
             delivery: components["schemas"]["Delivery"];
             cash: components["schemas"]["CashReport"];
+            undos: components["schemas"]["UndoCount"][];
         };
         ResendCode: {
             /** Format: date-time */
@@ -3346,6 +3365,14 @@ export interface components {
          * @enum {string}
          */
         Type1a8Enum: "customer_payment" | "change" | "shop_payout" | "delivery_payment" | "refund" | "return_fee" | "correction";
+        Undo: {
+            reason: string;
+        };
+        UndoCount: {
+            shop_id: number;
+            shop: string;
+            count: number;
+        };
         Verify: {
             mobile: string;
             code: string;
@@ -5742,6 +5769,47 @@ export interface operations {
                 };
             };
             /** @description Refused: {code, detail} */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    undoOrderStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Undo"];
+                "application/x-www-form-urlencoded": components["schemas"]["Undo"];
+                "multipart/form-data": components["schemas"]["Undo"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantOrder"];
+                };
+            };
+            /** @description No reason */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too late or not allowed */
             409: {
                 headers: {
                     [name: string]: unknown;

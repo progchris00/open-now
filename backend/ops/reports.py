@@ -63,7 +63,18 @@ def pilot_report(start: date, end: date, area_id: int | None = None) -> dict:
             } <= kinds:
                 matching += 1
 
+    from orders.models import OrderStatusHistory
+
+    undo_rows = Counter(
+        OrderStatusHistory.objects.filter(undo=True, order__in=orders).values_list(
+            "order__shop_id", "order__shop__name"
+        )
+    )
     return {
+        "undos": [
+            {"shop_id": shop_id, "shop": name, "count": count}
+            for (shop_id, name), count in sorted(undo_rows.items(), key=lambda r: -r[1])
+        ],
         "start": start,
         "end": end,
         "orders": sum(statuses.values()),

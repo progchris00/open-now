@@ -26,7 +26,7 @@ from .customer_serializers import (
 )
 from .models import Order
 from .permissions import IsOrderShopMember
-from .transitions import accept_deadline
+from .transitions import TransitionError, accept_deadline, undo_step
 
 # The statuses the shop still has to act on.
 AT_SHOP = (
@@ -165,3 +165,36 @@ class ProposeChangeView(APIView):
             code = 400 if error.code == "bad_replacement" else 409
             return Response({"code": error.code, "detail": str(error)}, status=code)
         return Response(OrderChangeSerializer(change).data, status=201)
+
+
+class UndoSerializer(serializers.Serializer):
+    reason = serializers.CharField(max_length=200)
+
+
+class UndoOrderStepView(APIView):
+    """M9: undo the last step tapped by mistake (within status_undo_minutes)."""
+
+    permission_classes = [IsOrderShopMember]
+
+    @extend_schema(
+        operation_id="undoOrderStep",
+        request=UndoSerializer,
+        responses={
+            200: MerchantOrderSerializer,
+            400: OpenApiResponse(description="No reason"),
+            409: OpenApiResponse(description="Too late or not allowed"),
+        },
+    )
+    def post(self, request, id: int):
+        get_object_or_404(shop_orders(request.user), pk=id)
+        body = UndoSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            undo_step(
+                order_id=id, by=request.user, reason=body.validated_data["reason"]
+            )
+        except TransitionError as error:
+            code = 400 if error.code == "reason_required" else 409
+            return Response({"code": error.code, "detail": str(error)}, status=code)
+        order = get_object_or_404(shop_orders(request.user), pk=id)
+        return Response(MerchantOrderSerializer(order).data)

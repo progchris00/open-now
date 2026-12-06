@@ -15,8 +15,10 @@ import {
 } from "@/api/merchant";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useConfirm } from "@/components/ui/confirm";
 import { Field, Input, Select } from "@/components/ui/field";
 import { ErrorState, LoadingState } from "@/components/ui/states";
+import { UNDO_REASONS } from "@/lib/undo-reasons";
 
 const REASONS = [
   ["holiday", "Holiday"],
@@ -36,6 +38,7 @@ function answered(today: CheckIn): string {
 export function CheckInCard({ onAnswered }: { onAnswered?: () => void } = {}) {
   const checkIn = useCheckIn();
   const answer = useAnswerCheckIn();
+  const confirm = useConfirm();
   const [mode, setMode] = useState<"ask" | "change" | "different" | "closed">("ask");
   const [opens, setOpens] = useState("08:00");
   const [closes, setCloses] = useState("12:00");
@@ -50,6 +53,19 @@ export function CheckInCard({ onAnswered }: { onAnswered?: () => void } = {}) {
     );
   }
   const today = checkIn.data;
+  // M9: changing today's answer asks why (the first answer does not).
+  const send = async (body: CheckInRequest, options?: { onSuccess?: () => void }) => {
+    if (today.answer) {
+      const why = await confirm({
+        title: "Why change today's answer?",
+        confirmLabel: "Change answer",
+        reasons: UNDO_REASONS,
+      });
+      if (!why.ok) return;
+      body = { ...body, change_reason: why.reason };
+    }
+    answer.mutate(body, options);
+  };
   const usual = today.usual_closed
     ? "usually closed today"
     : `${today.usual_opens}–${today.usual_closes}`;
@@ -73,7 +89,7 @@ export function CheckInCard({ onAnswered }: { onAnswered?: () => void } = {}) {
                     size="sm"
                     disabled={answer.isPending}
                     onClick={() =>
-                      answer.mutate({ answer: "usual" }, { onSuccess: onAnswered })
+                      send({ answer: "usual" }, { onSuccess: onAnswered })
                     }
                   >
                     Reopen today
@@ -88,7 +104,7 @@ export function CheckInCard({ onAnswered }: { onAnswered?: () => void } = {}) {
         </div>
       ) : mode === "ask" || mode === "change" ? (
         <div className="grid gap-2 md:grid-cols-3">
-          <Button size="lg" onClick={() => answer.mutate({ answer: "usual" }, { onSuccess: onAnswered })}>
+          <Button size="lg" onClick={() => send({ answer: "usual" }, { onSuccess: onAnswered })}>
             Yes, usual hours ({usual})
           </Button>
           <Button variant="secondary" size="lg" onClick={() => setMode("different")}>
@@ -103,7 +119,7 @@ export function CheckInCard({ onAnswered }: { onAnswered?: () => void } = {}) {
           className="grid gap-3 md:grid-cols-3 md:items-end"
           onSubmit={(event) => {
             event.preventDefault();
-            answer.mutate(
+            send(
               { answer: "different", opens, closes },
               {
                 onSuccess: () => {
@@ -127,7 +143,7 @@ export function CheckInCard({ onAnswered }: { onAnswered?: () => void } = {}) {
           className="grid gap-3"
           onSubmit={(event) => {
             event.preventDefault();
-            answer.mutate(
+            send(
               { answer: "closed", reason, message, days: Number(days) || 1 },
               {
                 onSuccess: () => {

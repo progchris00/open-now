@@ -85,6 +85,23 @@ export function ReportsScreen() {
         </div>
       )}
       {report.data && <p className="text-muted">{report.data.orders} orders in the period.</p>}
+      {report.data && (
+        <Card className="grid gap-2">
+          <h2 className="font-bold">Undone order steps</h2>
+          {report.data.undos.length === 0 ? (
+            <p className="text-muted">No shop undid a step in the period.</p>
+          ) : (
+            <ul aria-label="Undone order steps by shop" className="grid gap-1">
+              {report.data.undos.map((row) => (
+                <li key={row.shop_id} className="flex justify-between gap-2">
+                  <span>{row.shop}</span>
+                  <span className="font-bold">{row.count}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
     </section>
   );
 }

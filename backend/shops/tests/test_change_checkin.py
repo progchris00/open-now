@@ -117,3 +117,19 @@ def test_the_api_says_until_when_and_refuses_with_409(api, shop, set_settings) -
     )
     assert reply.status_code == 409
     assert reply.json()["code"] == "checkin_locked"
+
+
+def test_changing_the_answer_needs_a_reason(api, shop, set_settings) -> None:
+    """M9: a changed check-in answer needs a reason (the first does not)."""
+    set_settings(checkin_change_until=24)
+    url = "/api/merchant/checkin"
+    owner = api(shop.owner)
+    assert owner.post(url, {"answer": "usual"}, format="json").status_code == 200
+    refused = owner.post(url, {"answer": "closed", "reason": "repairs"}, format="json")
+    assert refused.status_code == 400
+    changed = owner.post(
+        url,
+        {"answer": "closed", "reason": "repairs", "change_reason": "Tapped by mistake"},
+        format="json",
+    )
+    assert changed.status_code == 200, changed.content

@@ -347,15 +347,20 @@ describe("Change today's answer (M2)", () => {
     return posts;
   }
 
-  it("reopens a shop closed today, until the lock time", async () => {
+  it("reopens a shop closed today, until the lock time, with a reason (M9)", async () => {
     const posts = serve({ answer: "closed", change_until: "20:00", locked: false });
     const user = userEvent.setup();
     renderWithQuery(<CheckInCard />);
 
     expect(await screen.findByText(/You can change this until 20:00/)).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Reopen today" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Why change today's answer?" });
+    await user.click(within(dialog).getByRole("radio", { name: "Customer asked" }));
+    await user.click(within(dialog).getByRole("button", { name: "Change answer" }));
 
-    await vi.waitFor(() => expect(posts).toEqual([{ answer: "usual" }]));
+    await vi.waitFor(() =>
+      expect(posts).toEqual([{ answer: "usual", change_reason: "Customer asked" }]),
+    );
   });
 
   it("changes the answer", async () => {
