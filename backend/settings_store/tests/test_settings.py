@@ -93,6 +93,8 @@ def test_seeded_defaults_match_example_values(admin_client) -> None:
         "survey_max_prompts",
         "saved_addresses_max",
         "discount_id_keep_days",
+        "review_window_days",
+        "review_min_count",
         "document_reminder_days",
         "document_grace_days",
         "first_order_autopause_minutes",
