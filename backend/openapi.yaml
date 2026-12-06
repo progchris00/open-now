@@ -781,6 +781,78 @@ paths:
           description: The proof-of-pickup photo
         '404':
           description: No such order or no photo yet
+  /api/admin/payment-qrs:
+    get:
+      operationId: adminListPaymentQrs
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminQr'
+          description: ''
+  /api/admin/payment-qrs/{id}/file:
+    get:
+      operationId: adminGetPaymentQrFile
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/admin/payment-qrs/{id}/review:
+    post:
+      operationId: adminReviewPaymentQr
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewQr'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewQr'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewQr'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentQr'
+          description: ''
   /api/admin/reports:
     get:
       operationId: adminReport
@@ -2524,6 +2596,94 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/merchant/orders/{id}/payment-not-received:
+    post:
+      operationId: onlinePaymentNotReceived
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Note'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Note'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Note'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentState'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentError'
+          description: ''
+  /api/merchant/orders/{id}/payment-proof:
+    get:
+      operationId: getOrderPaymentProof
+      description: The shop sees the customer's screenshot (never proof on its own).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/merchant/orders/{id}/payment-received:
+    post:
+      operationId: confirmOnlinePayment
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentState'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentError'
+          description: ''
   /api/merchant/orders/{id}/pickup-photo:
     get:
       operationId: merchantPickupPhoto
@@ -2627,6 +2787,45 @@ paths:
           description: ''
         '409':
           description: 'Refused: {code, detail}'
+  /api/merchant/orders/{id}/refund:
+    post:
+      operationId: refundOnlinePayment
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Refund'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Refund'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Refund'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentState'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentError'
+          description: ''
   /api/merchant/orders/{id}/reject:
     post:
       operationId: merchant_orders_reject_create
@@ -2733,6 +2932,83 @@ paths:
           description: No reason
         '409':
           description: Too late or not allowed
+  /api/merchant/payment-qrs:
+    get:
+      operationId: listPaymentQrs
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PaymentQr'
+          description: ''
+    post:
+      operationId: uploadPaymentQr
+      tags:
+      - merchant
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QrUpload'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentQr'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentError'
+          description: ''
+  /api/merchant/payment-qrs/{id}/file:
+    get:
+      operationId: getPaymentQrFile
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/merchant/payment-qrs/code:
+    post:
+      operationId: sendPaymentQrCode
+      description: Text a code to the owner before a QR upload (re-check identity).
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: No response body
   /api/merchant/products:
     get:
       operationId: listMerchantProducts
@@ -3681,6 +3957,64 @@ paths:
               schema:
                 $ref: '#/components/schemas/OrderCodeError'
           description: ''
+  /api/orders/{id}/pay:
+    post:
+      operationId: payMyOrder
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Pay'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentState'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentError'
+          description: ''
+  /api/orders/{id}/payment-qr:
+    get:
+      operationId: getMyOrderPaymentQr
+      description: |-
+        The shop's approved QR, shown only on the customer's own order page
+        once the shop accepted it.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orders
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/orders/{id}/resend-code:
     post:
       operationId: resendMyOrderCode
@@ -4591,6 +4925,43 @@ components:
           type: string
       required:
       - next
+    AdminQr:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        provider:
+          $ref: '#/components/schemas/ProviderEnum'
+        account_name:
+          type: string
+          maxLength: 120
+        number_last4:
+          type: string
+          maxLength: 4
+        status:
+          $ref: '#/components/schemas/StatusB9eEnum'
+        reason:
+          type: string
+          maxLength: 300
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        shop_id:
+          type: integer
+        shop_name:
+          type: string
+        owner_name:
+          type: string
+      required:
+      - account_name
+      - created_at
+      - id
+      - owner_name
+      - provider
+      - shop_id
+      - shop_name
     AdminRider:
       type: object
       description: The rider's own record. The photos themselves are never returned.
@@ -5370,6 +5741,10 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        door_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
         cash_issue:
           type: string
         change:
@@ -5379,6 +5754,7 @@ components:
       required:
       - cash_issue
       - change
+      - door_amount
       - id
       - pickup_amount
       - status
@@ -6208,6 +6584,28 @@ components:
           - $ref: '#/components/schemas/DiscountIdBrief'
           - type: 'null'
           readOnly: true
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodDd9Enum'
+        payment_status:
+          $ref: '#/components/schemas/PaymentStatusEnum'
+        online_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        payment_provider:
+          type: string
+          maxLength: 10
+        payment_reference:
+          type: string
+          maxLength: 60
+        has_payment_proof:
+          type: boolean
+          readOnly: true
+        refund_due_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
         needs_shop_call:
           type: boolean
         unusual:
@@ -6247,8 +6645,9 @@ components:
           readOnly: true
         rider_paid:
           type: boolean
-          description: The rider paid the shop at pickup (S3-11.1); the shop confirms
-            it.
+          description: |-
+            The rider paid the shop at pickup (S3-11.1); the shop confirms it.
+            P1: an online order is already paid, so a rider taking it is enough.
           readOnly: true
         cash_issue:
           type: string
@@ -6268,6 +6667,7 @@ components:
       - customer_mobile
       - delivery_fee
       - discount_id
+      - has_payment_proof
       - history
       - id
       - items
@@ -6449,6 +6849,12 @@ components:
       - details
       - mobile
       - order
+    Note:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 300
     Notification:
       type: object
       properties:
@@ -6701,6 +7107,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/OrderChange'
+        payment:
+          allOf:
+          - $ref: '#/components/schemas/OrderPayment'
+          readOnly: true
         review:
           oneOf:
           - $ref: '#/components/schemas/MyOrderReview'
@@ -6722,6 +7132,7 @@ components:
       - id
       - items
       - items_total
+      - payment
       - resend_after
       - review
       - rider
@@ -6865,6 +7276,50 @@ components:
       - options
       - quantity
       - unit_price
+    OrderPayment:
+      type: object
+      description: 'P1: how this order is paid, and the shop''s QR once it may be
+        paid.'
+      properties:
+        method:
+          type: string
+        status:
+          type: string
+        online_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        door_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        pay_by:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        reference:
+          type: string
+        refund_reference:
+          type: string
+        qr_provider:
+          type:
+          - string
+          - 'null'
+        qr_account_name:
+          type:
+          - string
+          - 'null'
+      required:
+      - door_amount
+      - method
+      - online_amount
+      - pay_by
+      - qr_account_name
+      - qr_provider
+      - reference
+      - refund_reference
+      - status
     OrderRider:
       type: object
       properties:
@@ -7275,6 +7730,17 @@ components:
       required:
       - paused
       - reason
+    Pay:
+      type: object
+      properties:
+        reference:
+          type: string
+          maxLength: 60
+        proof:
+          type: string
+          format: uri
+      required:
+      - reference
     Payment:
       type: object
       properties:
@@ -7292,6 +7758,75 @@ components:
       - amount
       - coordinator
       - receipt_number
+    PaymentError:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+      required:
+      - code
+      - detail
+    PaymentMethodDd9Enum:
+      enum:
+      - cod
+      - online
+      type: string
+      description: |-
+        * `cod` - Cash on delivery
+        * `online` - Online payment
+    PaymentQr:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        provider:
+          $ref: '#/components/schemas/ProviderEnum'
+        account_name:
+          type: string
+          maxLength: 120
+        number_last4:
+          type: string
+          maxLength: 4
+        status:
+          $ref: '#/components/schemas/StatusB9eEnum'
+        reason:
+          type: string
+          maxLength: 300
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - account_name
+      - created_at
+      - id
+      - provider
+    PaymentState:
+      type: object
+      properties:
+        payment_status:
+          type: string
+      required:
+      - payment_status
+    PaymentStatusEnum:
+      enum:
+      - unpaid
+      - awaiting_confirmation
+      - paid
+      - disputed
+      - refund_due
+      - refunded
+      type: string
+      description: |-
+        * `unpaid` - Unpaid
+        * `awaiting_confirmation` - Awaiting the shop's check
+        * `paid` - Paid
+        * `disputed` - Shop says not received
+        * `refund_due` - Refund due
+        * `refunded` - Refunded
     Photo:
       type: object
       properties:
@@ -7366,6 +7901,10 @@ components:
           type:
           - integer
           - 'null'
+        payment_method:
+          allOf:
+          - $ref: '#/components/schemas/PlaceOrderPaymentMethodEnum'
+          default: cod
         name:
           type: string
           maxLength: 120
@@ -7398,6 +7937,14 @@ components:
       - name
       - pin
       - street
+    PlaceOrderPaymentMethodEnum:
+      enum:
+      - cod
+      - online
+      type: string
+      description: |-
+        * `cod` - cod
+        * `online` - online
     PlacementError:
       type: object
       properties:
@@ -7588,6 +8135,18 @@ components:
           maxLength: 300
       required:
       - item
+    ProviderEnum:
+      enum:
+      - gcash
+      - maya
+      - bank
+      - other
+      type: string
+      description: |-
+        * `gcash` - GCash
+        * `maya` - Maya
+        * `bank` - Bank
+        * `other` - Other
     PublicReview:
       type: object
       properties:
@@ -7616,6 +8175,30 @@ components:
       - id
       - name
       - shop_rating
+    QrUpload:
+      type: object
+      properties:
+        provider:
+          $ref: '#/components/schemas/ProviderEnum'
+        account_name:
+          type: string
+          maxLength: 120
+          minLength: 2
+        number_last4:
+          type: string
+          default: ''
+          pattern: ^\d{0,4}$
+        image:
+          type: string
+          format: uri
+        code:
+          type: string
+          maxLength: 10
+      required:
+      - account_name
+      - code
+      - image
+      - provider
     Quote:
       type: object
       properties:
@@ -7661,6 +8244,9 @@ components:
           type: boolean
         undeliverable_reason:
           type: string
+        online_available:
+          type: boolean
+          readOnly: true
       required:
       - deliverable
       - delivery_fee
@@ -7670,6 +8256,7 @@ components:
       - far
       - items_total
       - lines
+      - online_available
       - service_fee
       - shop_id
       - shop_location
@@ -7916,6 +8503,14 @@ components:
           maxLength: 20
       required:
       - code
+    Refund:
+      type: object
+      properties:
+        reference:
+          type: string
+          maxLength: 60
+      required:
+      - reference
     Reject:
       type: object
       properties:
@@ -8015,6 +8610,16 @@ components:
           maxLength: 500
       required:
       - shop_rating
+    ReviewQr:
+      type: object
+      properties:
+        approve:
+          type: boolean
+        reason:
+          type: string
+          maxLength: 300
+      required:
+      - approve
     Rider:
       type: object
       description: The rider's own record. The photos themselves are never returned.
@@ -8395,6 +9000,18 @@ components:
         * `approved` - approved
         * `paused` - paused
         * `disabled` - disabled
+    StatusB9eEnum:
+      enum:
+      - pending
+      - approved
+      - rejected
+      - replaced
+      type: string
+      description: |-
+        * `pending` - Waiting for approval
+        * `approved` - Approved
+        * `rejected` - Rejected
+        * `replaced` - Replaced
     Step:
       type: object
       properties:
@@ -8410,10 +9027,15 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        door_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
         cash_issue:
           type: string
       required:
       - cash_issue
+      - door_amount
       - id
       - pickup_amount
       - status
@@ -8447,6 +9069,11 @@ components:
         pickup_amount:
           type: string
           readOnly: true
+        door_amount:
+          type: string
+          readOnly: true
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodDd9Enum'
         delivery_fee:
           type: string
           format: decimal
@@ -8503,6 +9130,7 @@ components:
       - bill
       - change
       - delivery_fee
+      - door_amount
       - drop_lat
       - drop_lng
       - has_pickup_photo

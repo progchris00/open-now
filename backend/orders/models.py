@@ -32,6 +32,12 @@ IDEMPOTENCY_KEY_MAX_LENGTH = 100
 REJECT_REASON_MAX_LENGTH = 500
 
 
+def _private_storage():
+    from django.core.files.storage import storages
+
+    return storages["private"]
+
+
 class Order(models.Model):
     class Status(models.TextChoices):
         NEW = "new", "New"
@@ -47,6 +53,16 @@ class Order(models.Model):
 
     class PaymentMethod(models.TextChoices):
         CASH_ON_DELIVERY = "cod", "Cash on delivery"
+        # P1: paid straight to the shop's own QR; Openow never holds money.
+        ONLINE = "online", "Online payment"
+
+    class PaymentStatus(models.TextChoices):
+        UNPAID = "unpaid", "Unpaid"
+        AWAITING = "awaiting_confirmation", "Awaiting the shop's check"
+        PAID = "paid", "Paid"
+        DISPUTED = "disputed", "Shop says not received"
+        REFUND_DUE = "refund_due", "Refund due"
+        REFUNDED = "refunded", "Refunded"
 
     customer = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="orders"
@@ -60,6 +76,21 @@ class Order(models.Model):
         choices=PaymentMethod.choices,
         default=PaymentMethod.CASH_ON_DELIVERY,
     )
+
+    # P1: online payment to the shop's QR.
+    payment_status = models.CharField(
+        max_length=25, choices=PaymentStatus.choices, default=PaymentStatus.UNPAID
+    )
+    online_amount = models.DecimalField(**MONEY, default=0)
+    payment_provider = models.CharField(max_length=10, blank=True, default="")
+    payment_reference = models.CharField(max_length=60, blank=True, default="")
+    payment_proof = models.FileField(
+        storage=_private_storage, upload_to="payment-proofs/%Y/%m/", blank=True
+    )
+    payment_due_at = models.DateTimeField(null=True, blank=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+    refund_due_at = models.DateTimeField(null=True, blank=True)
+    refund_reference = models.CharField(max_length=60, blank=True, default="")
 
     items_total = models.DecimalField(**MONEY)
     delivery_fee = models.DecimalField(**MONEY)
@@ -132,8 +163,14 @@ class Order(models.Model):
                 name="orders_order_one_order_per_key",
             ),
             models.CheckConstraint(
-                condition=Q(payment_method="cod"),
-                name="orders_order_cash_on_delivery_only",
+                condition=Q(payment_method__in=["cod", "online"]),
+                name="orders_order_cod_or_online",
+            ),
+            # P1: a payment reference is used once per shop and provider.
+            models.UniqueConstraint(
+                fields=["shop", "payment_provider", "payment_reference"],
+                condition=~Q(payment_reference=""),
+                name="orders_order_reference_once_per_shop",
             ),
             models.CheckConstraint(
                 condition=Q(items_total__gte=0)

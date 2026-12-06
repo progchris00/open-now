@@ -412,10 +412,7 @@ def place_order(
     if existing is not None:
         return _replay(existing, request_fingerprint)
 
-    if payment_method != get_setting("payment_method"):
-        raise PlacementError(
-            "Only cash on delivery is accepted.", field="payment_method"
-        )
+    _check_method(payment_method, lines)
     if distance_km < 0:
         raise PlacementError("Distance cannot be negative.", field="distance_km")
 
@@ -448,6 +445,7 @@ def place_order(
                 idempotency_key=idempotency_key,
                 request_fingerprint=request_fingerprint,
                 distance_km=distance_km,
+                payment_method=payment_method,
             )
     except IntegrityError:
         # Another request with the same key committed first.
@@ -457,6 +455,26 @@ def place_order(
         return _replay(winner, request_fingerprint)
 
     return order, True
+
+
+def _check_method(payment_method: str, lines: Sequence[CartLine]) -> None:
+    """P1: cash on delivery, or online to the shop's own approved QR."""
+    if payment_method == Order.PaymentMethod.CASH_ON_DELIVERY:
+        return
+    if payment_method != Order.PaymentMethod.ONLINE:
+        raise PlacementError(
+            "Choose cash on delivery or online payment.", field="payment_method"
+        )
+    from catalog.models import Product
+
+    from .payments import online_available
+
+    product = Product.objects.select_related("shop").filter(pk=lines[0].product_id)
+    shop = product.first().shop if product.exists() else None
+    if shop is None or not online_available(shop):
+        raise PlacementError(
+            "This shop doesn't accept online payment yet.", field="payment_method"
+        )
 
 
 def _refuse_blocked(customer) -> None:
@@ -507,11 +525,20 @@ def _create(
     request_fingerprint: str,
     unusual: bool = False,
     distance_km: Decimal | None = None,
+    payment_method: str = "cod",
 ) -> Order:
     from django.contrib.gis.geos import Point
 
+    from .payments import online_amount_for
+
+    shop = priced[0].product.shop
+    online = payment_method == Order.PaymentMethod.ONLINE
     order = Order.objects.create(
         customer=customer,
+        payment_method=payment_method,
+        online_amount=(
+            online_amount_for(shop, totals.total, totals.delivery_fee) if online else 0
+        ),
         shop=priced[0].product.shop,
         status=Order.Status.NEW,
         items_total=totals.items_total,

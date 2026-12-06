@@ -373,3 +373,29 @@ export function useDecideShopName() {
     onSettled: () => client.invalidateQueries({ queryKey: ["admin-shops"] }),
   });
 }
+
+/** P1: payment QRs waiting for approval (account name must match the owner). */
+export function adminPaymentQrUrl(id: number): string {
+  return `/api/admin/payment-qrs/${id}/file`;
+}
+
+export function usePendingPaymentQrs() {
+  return useQuery({
+    queryKey: ["admin-payment-qrs"],
+    queryFn: () => unwrap(api.GET("/api/admin/payment-qrs")),
+  });
+}
+
+export function useReviewPaymentQr() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, approve, reason }: { id: number; approve: boolean; reason?: string }) =>
+      unwrap(
+        api.POST("/api/admin/payment-qrs/{id}/review", {
+          params: { path: { id } },
+          body: { approve, reason: reason ?? "" },
+        }),
+      ),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-payment-qrs"] }),
+  });
+}

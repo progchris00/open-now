@@ -27,6 +27,7 @@ import { DocumentViewer } from "@/components/ui/document-viewer";
 import { Field, Input, Select } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 
+import { PaymentQrApprovals } from "./PaymentQrApprovals";
 import { ShopDocuments } from "./ShopDocuments";
 import { StaffPanel } from "./StaffPanel";
 
@@ -219,6 +220,7 @@ export function ApprovalsScreen() {
           ))}
         </section>
         <WaitingRiders />
+        <PaymentQrApprovals />
         <section aria-label={`All other shops (${others.length})`} className="grid gap-3">
           <h2 className="font-bold">All other shops ({others.length})</h2>
           {others.map((shop) => (

@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import payment_views as pv
 from .customer_views import (
     ApproveChangeView,
     CancelOrderView,
@@ -81,5 +82,46 @@ urlpatterns = [
         "merchant/orders/<int:id>/reject",
         RejectOrderView.as_view(),
         name="merchant-order-reject",
+    ),
+    # P1: online payment to the shop's own QR.
+    path("orders/<int:id>/pay", pv.PayView.as_view(), name="order-pay"),
+    path("orders/<int:id>/payment-qr", pv.OrderQrView.as_view(), name="order-qr"),
+    path(
+        "merchant/orders/<int:id>/payment-received",
+        pv.PaymentReceivedView.as_view(),
+        name="merchant-payment-received",
+    ),
+    path(
+        "merchant/orders/<int:id>/payment-not-received",
+        pv.PaymentNotReceivedView.as_view(),
+        name="merchant-payment-not-received",
+    ),
+    path(
+        "merchant/orders/<int:id>/refund",
+        pv.RefundView.as_view(),
+        name="merchant-refund",
+    ),
+    path(
+        "merchant/orders/<int:id>/payment-proof",
+        pv.PaymentProofView.as_view(),
+        name="merchant-payment-proof",
+    ),
+    path("merchant/payment-qrs", pv.QrListView.as_view(), name="payment-qrs"),
+    path("merchant/payment-qrs/code", pv.QrCodeView.as_view(), name="payment-qr-code"),
+    path(
+        "merchant/payment-qrs/<int:id>/file",
+        pv.QrFileView.as_view(),
+        name="payment-qr-file",
+    ),
+    path("admin/payment-qrs", pv.AdminQrListView.as_view(), name="admin-payment-qrs"),
+    path(
+        "admin/payment-qrs/<int:id>/file",
+        pv.AdminQrFileView.as_view(),
+        name="admin-payment-qr-file",
+    ),
+    path(
+        "admin/payment-qrs/<int:id>/review",
+        pv.AdminQrReviewView.as_view(),
+        name="admin-payment-qr-review",
     ),
 ]

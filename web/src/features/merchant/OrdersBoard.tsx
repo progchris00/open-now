@@ -26,6 +26,7 @@ import { orderDiscountIdUrl } from "@/api/account";
 import { DocumentViewer } from "@/components/ui/document-viewer";
 
 import { ItemRanOut, PendingChanges, pendingChanges } from "./ItemChange";
+import { OnlinePaymentPanel } from "./OnlinePaymentPanel";
 import { SoundUnlock } from "./SoundUnlock";
 
 const REJECT_REASONS = [
@@ -205,6 +206,7 @@ function OrderCard({ order }: { order: ShopOrder }) {
           />
         </div>
       )}
+      <OnlinePaymentPanel order={order} />
       {status === "accepted" && <PendingChanges order={order} />}
       {order.unusual && status === "new" && (
         <p className="rounded-control bg-warning-soft p-2 text-sm text-warning">
@@ -246,7 +248,11 @@ function OrderCard({ order }: { order: ShopOrder }) {
           <>
             <Button
               className="flex-1"
-              disabled={action.isPending || pendingChanges(order).length > 0}
+              disabled={
+                action.isPending ||
+                pendingChanges(order).length > 0 ||
+                (order.payment_method === "online" && order.payment_status !== "paid")
+              }
               onClick={() => run("preparing")}
             >
               Start preparing
@@ -283,7 +289,7 @@ function OrderCard({ order }: { order: ShopOrder }) {
               disabled={action.isPending}
               onClick={() => action.mutate({ id: order.id, action: "received" })}
             >
-              Cash received
+              {order.payment_method === "online" ? "Handed to the rider" : "Cash received"}
             </Button>
             <Button variant="secondary" onClick={() => setReporting(true)}>
               Cash problem

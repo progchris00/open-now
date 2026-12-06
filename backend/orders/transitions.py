@@ -141,8 +141,31 @@ def transition(
             from accounts.discount_ids import mark_rejected
 
             mark_rejected(order)
+        online = order.payment_method == Order.PaymentMethod.ONLINE
+        if (
+            to == Order.Status.PREPARING
+            and online
+            and order.payment_status != Order.PaymentStatus.PAID
+        ):
+            # P1: nothing is cooked before the shop sees the money in its app.
+            raise TransitionError(
+                "payment_pending",
+                "Check your GCash/Maya app and tap Payment received first.",
+            )
         order.status = to
-        order.save(update_fields=["status"])
+        fields = ["status"]
+        if to == Order.Status.ACCEPTED and online:
+            from .payments import start_timer
+
+            start_timer(order, now)
+            fields.append("payment_due_at")
+        order.save(update_fields=fields)
+        if to in (Order.Status.CANCELLED, Order.Status.REJECTED) and (
+            order.payment_status == Order.PaymentStatus.PAID
+        ):
+            from .payments import mark_refund_due
+
+            mark_refund_due(order)
         OrderStatusHistory.objects.create(
             order=order, status=to, changed_by=by, reason=reason
         )

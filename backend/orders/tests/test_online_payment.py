@@ -51,8 +51,21 @@ def approved_qr(shop, provider="gcash"):
 
 
 @pytest.fixture
-def online(set_settings, shop):
-    set_settings(online_payment_enabled=True, online_pay_minutes=15)
+def online(set_settings, shop, customer):
+    from uuid import uuid4
+
+    from accounts.models import Account
+
+    set_settings(
+        online_payment_enabled=True,
+        online_pay_minutes=15,
+        open_orders_new=5,
+        open_orders_regular=5,
+    )
+    # The sample customer signs in like a real one (CanOrder needs an account).
+    Account.objects.get_or_create(
+        user=customer, defaults={"mobile": "+639" + str(uuid4().int)[:9]}
+    )
     approved_qr(shop)
     return shop
 
@@ -90,7 +103,9 @@ def test_staff_cannot_upload(api, shop, set_settings) -> None:
     from shops.staff import add_staff
 
     staff = make_user("merchant")
-    add_staff(shop, staff.account.mobile, role="staff", by=shop.owner)
+    add_staff(
+        shop, mobile=staff.account.mobile, name="Staff", role="staff", by=shop.owner
+    )
     assert api(staff).post(f"{QR}/code").status_code == 403
 
 
@@ -229,7 +244,9 @@ def test_cancelling_a_paid_order_needs_a_refund(api, merchant, place, online) ->
 
     url = f"/api/merchant/orders/{order.pk}/refund"
     assert api(merchant).post(url, {"reference": ""}, format="json").status_code == 400
-    assert api(merchant).post(url, {"reference": "RF9"}, format="json").status_code == 200
+    assert (
+        api(merchant).post(url, {"reference": "RF9"}, format="json").status_code == 200
+    )
     assert Order.objects.get(pk=order.pk).payment_status == "refunded"
 
 

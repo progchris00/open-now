@@ -6,7 +6,20 @@ times are as named. Keep one entry per seeded setting
 """
 
 DESCRIPTIONS: dict[str, str] = {
-    "payment_method": "How customers pay. Locked to cash on delivery for Phase 1.",
+    "online_payment_enabled": (
+        "Lets customers pay online to the shop's own approved QR. Off: cash "
+        "on delivery only. Openow never holds the money."
+    ),
+    "online_pay_minutes": (
+        "Minutes a customer has to pay online after the shop accepts; not "
+        "paid in time cancels the order for free."
+    ),
+    "online_confirm_minutes": (
+        "Minutes the shop has to check an online payment before admins are alerted."
+    ),
+    "refund_due_hours": (
+        "Hours a shop has to refund a paid order it cancelled; overdue pauses the shop."
+    ),
     "service_fee_per_order": "Openow's fee added to every order, in pesos.",
     "subscription_monthly": "A shop's monthly fee after its free months, in pesos.",
     "free_months": (
@@ -101,8 +114,7 @@ DESCRIPTIONS: dict[str, str] = {
         "the home page)."
     ),
     "notification_keep_days": (
-        "Days read notifications are kept before they are deleted (unread "
-        "ones stay)."
+        "Days read notifications are kept before they are deleted (unread ones stay)."
     ),
     "status_undo_minutes": (
         "Minutes a shop has to undo an order step tapped by mistake (Preparing "

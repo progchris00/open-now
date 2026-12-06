@@ -25,7 +25,7 @@ from cash.services import record_cash
 from orders.models import Order
 from orders.transitions import TransitionError, transition
 
-from .dispatch import pickup_amount
+from .dispatch import door_amount, pickup_amount
 from .models import Rider
 
 Party = CashRecord.Party
@@ -106,6 +106,9 @@ def pay_shop(order_id: int, rider: Rider) -> Order:
     if order.status != Order.Status.READY:
         raise DeliveryError("wrong_status", "Pick up only an order that is Ready.")
     amount = pickup_amount(order)
+    if amount == 0:
+        # P1: an online order is already paid to the shop.
+        return order
     rider = Rider.objects.select_for_update().get(pk=rider.pk)
     if rider.cash_on_hand < amount:
         raise DeliveryError("not_enough_cash", "You don't have enough cash on hand.")
@@ -126,7 +129,7 @@ def shop_received(order_id: int, *, by) -> Order:
     order = _locked(order_id)
     if order.status == Order.Status.WITH_RIDER:
         return order
-    if not _has(order, Type.SHOP_PAYOUT):
+    if pickup_amount(order) > 0 and not _has(order, Type.SHOP_PAYOUT):
         raise DeliveryError("not_paid", "The rider has not paid for this order yet.")
     try:
         order, _ = transition(order_id=order.pk, to=Order.Status.WITH_RIDER, by=by)
@@ -148,16 +151,19 @@ def cash_issue(order_id: int, reason: str, *, by) -> Order:
 def collect(order_id: int, rider: Rider, amount_received: Decimal) -> Decimal:
     """Record the customer's cash and the change. Returns the change."""
     order = _riders_order(order_id, rider)
+    due = door_amount(order)
     paid = CashRecord.objects.filter(order=order, type=Type.CUSTOMER_PAYMENT).first()
     if paid is not None:
-        return paid.amount - order.total
+        return paid.amount - due
     if order.status != Order.Status.WITH_RIDER:
         raise DeliveryError("wrong_status", "Collect only after the shop hands over.")
     _require_pickup_photo(order)
-    if amount_received < order.total:
+    if amount_received < due:
         raise DeliveryError(
-            "short", f"The customer must pay ₱{order.total:,.2f}. Never mark it paid."
+            "short", f"The customer must pay ₱{due:,.2f}. Never mark it paid."
         )
+    if due == 0:
+        return Decimal("0")
     record_cash(
         order=order,
         type=Type.CUSTOMER_PAYMENT,
@@ -166,7 +172,7 @@ def collect(order_id: int, rider: Rider, amount_received: Decimal) -> Decimal:
         to_party=Party.RIDER,
         created_by=rider.user,
     )
-    change = amount_received - order.total
+    change = amount_received - due
     if change > 0:
         record_cash(
             order=order,
@@ -176,9 +182,7 @@ def collect(order_id: int, rider: Rider, amount_received: Decimal) -> Decimal:
             to_party=Party.CUSTOMER,
             created_by=rider.user,
         )
-    Rider.objects.filter(pk=rider.pk).update(
-        cash_on_hand=F("cash_on_hand") + order.total
-    )
+    Rider.objects.filter(pk=rider.pk).update(cash_on_hand=F("cash_on_hand") + due)
     return change
 
 
@@ -188,7 +192,7 @@ def deliver(order_id: int, rider: Rider) -> Order:
     if order.status == Order.Status.DELIVERED:
         return order
     _require_pickup_photo(order)
-    if not _has(order, Type.CUSTOMER_PAYMENT):
+    if door_amount(order) > 0 and not _has(order, Type.CUSTOMER_PAYMENT):
         raise DeliveryError("not_collected", "Collect the cash before Delivered.")
     try:
         order, _ = transition(
