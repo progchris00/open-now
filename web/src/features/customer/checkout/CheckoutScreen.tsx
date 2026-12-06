@@ -63,10 +63,18 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
   const [bill, setBill] = useState<string>("exact");
   const [otherBill, setOtherBill] = useState("");
   const [key] = useState(() => crypto.randomUUID());
-  const [pin, setPin] = useState<MapPoint | null>(null);
+  const [pickedPin, setPin] = useState<MapPoint | null>(null);
+  const addresses = useAddresses(Boolean(me.data));
+  const home = addresses.data?.find((row) => row.is_default);
+  const defaultPin: MapPoint | null =
+    home?.latitude != null && home.longitude != null
+      ? { latitude: home.latitude, longitude: home.longitude }
+      : null;
   // C2: the checked details wait here while the customer confirms them.
   const [confirming, setConfirming] = useState<Details | null>(null);
   const sending = useRef(false);
+  // C7: until the customer moves it, the pin comes from the default address.
+  const pin = pickedPin ?? defaultPin;
   const apiPin = pin ? { lat: pin.latitude, lng: pin.longitude } : undefined;
   const place = usePlaceOrder();
   const quote = useQuote(
@@ -74,7 +82,6 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
   );
   const form = useForm<Details>({ resolver: zodResolver(detailsSchema) });
   // C7: fill from the default saved address once; "Save this address" keeps a new one.
-  const addresses = useAddresses(Boolean(me.data));
   const saveAddress = useSaveAddress();
   const [keepAddress, setKeepAddress] = useState(false);
   const filled = useRef(false);
@@ -87,9 +94,6 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
     form.setValue("barangay", home.barangay);
     form.setValue("street", home.street);
     form.setValue("landmark", home.landmark ?? "");
-    if (home.latitude != null && home.longitude != null) {
-      setPin({ latitude: home.latitude, longitude: home.longitude });
-    }
   }, [addresses.data, me.data, form]);
 
   if (me.isPending) return <LoadingState />;
