@@ -247,6 +247,8 @@ class DayHours:
     opens: time | None
     closes: time | None
     closed: bool
+    opens2: time | None = None
+    closes2: time | None = None
 
 
 @transaction.atomic
@@ -265,6 +267,8 @@ def set_hours(shop: Shop, days: list[DayHours], uses_own_rider: bool, *, by) -> 
             day=d.day,
             opens=None if d.closed else d.opens,
             closes=None if d.closed else d.closes,
+            opens2=None if d.closed else d.opens2,
+            closes2=None if d.closed else d.closes2,
             closed=d.closed,
         )
         for d in days
@@ -277,7 +281,17 @@ def set_hours(shop: Shop, days: list[DayHours], uses_own_rider: bool, *, by) -> 
         target=shop,
         before=before,
         after={
-            "hours": [[d.day, str(d.opens), str(d.closes), d.closed] for d in days],
+            "hours": [
+                [
+                    d.day,
+                    str(d.opens),
+                    str(d.closes),
+                    str(d.opens2),
+                    str(d.closes2),
+                    d.closed,
+                ]
+                for d in days
+            ],
             "uses_own_rider": uses_own_rider,
         },
     )

@@ -1767,6 +1767,70 @@ paths:
               schema:
                 $ref: '#/components/schemas/CheckIn'
           description: ''
+  /api/merchant/closures:
+    get:
+      operationId: listClosures
+      description: 'M7: planned closures (Christmas, fiesta) on future dates.'
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Closure'
+          description: ''
+    post:
+      operationId: planClosures
+      description: 'M7: planned closures (Christmas, fiesta) on future dates.'
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanClosures'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PlanClosures'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlanClosures'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Closure'
+          description: ''
+  /api/merchant/closures/{day}:
+    delete:
+      operationId: cancelClosure
+      parameters:
+      - in: path
+        name: day
+        schema:
+          type: string
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/merchant/documents:
     get:
       operationId: listShopDocuments
@@ -4440,7 +4504,7 @@ components:
           format: time
         reason:
           oneOf:
-          - $ref: '#/components/schemas/CheckInRequestReasonEnum'
+          - $ref: '#/components/schemas/ReasonB09Enum'
           - $ref: '#/components/schemas/BlankEnum'
         message:
           type: string
@@ -4451,22 +4515,20 @@ components:
           minimum: 1
       required:
       - answer
-    CheckInRequestReasonEnum:
-      enum:
-      - holiday
-      - personal
-      - sick
-      - no_stock
-      - repairs
-      - other
-      type: string
-      description: |-
-        * `holiday` - Holiday
-        * `personal` - Personal
-        * `sick` - Sick
-        * `no_stock` - No stock
-        * `repairs` - Repairs
-        * `other` - Other
+    Closure:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        reason:
+          type: string
+        message:
+          type: string
+      required:
+      - date
+      - message
+      - reason
     CodeEnum:
       enum:
       - not_allowed
@@ -4654,6 +4716,16 @@ components:
           - 'null'
           format: time
         closes:
+          type:
+          - string
+          - 'null'
+          format: time
+        opens2:
+          type:
+          - string
+          - 'null'
+          format: time
+        closes2:
           type:
           - string
           - 'null'
@@ -6212,6 +6284,24 @@ components:
       required:
       - detail
       - field
+    PlanClosures:
+      type: object
+      properties:
+        dates:
+          type: array
+          items:
+            type: string
+            format: date
+          maxItems: 60
+          minItems: 1
+        reason:
+          $ref: '#/components/schemas/ReasonB09Enum'
+        message:
+          type: string
+          maxLength: 200
+      required:
+      - dates
+      - reason
     Postgis1a8Enum:
       enum:
       - ok
@@ -6420,6 +6510,22 @@ components:
       - product_id
       - quantity
       - unit_price
+    ReasonB09Enum:
+      enum:
+      - holiday
+      - personal
+      - sick
+      - no_stock
+      - repairs
+      - other
+      type: string
+      description: |-
+        * `holiday` - Holiday
+        * `personal` - Personal
+        * `sick` - Sick
+        * `no_stock` - No stock
+        * `repairs` - Repairs
+        * `other` - Other
     RecordCash:
       type: object
       properties:
@@ -6799,6 +6905,17 @@ components:
       type: object
       description: The public shop page.
       properties:
+        week:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeekDay'
+          readOnly: true
+        closures:
+          type: array
+          items:
+            type: string
+            format: date
+          readOnly: true
         id:
           type: integer
         name:
@@ -6850,6 +6967,7 @@ components:
       - category
       - category_kind
       - closes
+      - closures
       - delivery_fee_estimate
       - description
       - id
@@ -6861,6 +6979,7 @@ components:
       - photo_url
       - products
       - street
+      - week
     ShopError:
       type: object
       properties:
@@ -7230,6 +7349,40 @@ components:
       required:
       - code
       - mobile
+    WeekDay:
+      type: object
+      properties:
+        day:
+          type: integer
+        opens:
+          type:
+          - string
+          - 'null'
+          format: time
+        closes:
+          type:
+          - string
+          - 'null'
+          format: time
+        opens2:
+          type:
+          - string
+          - 'null'
+          format: time
+        closes2:
+          type:
+          - string
+          - 'null'
+          format: time
+        closed:
+          type: boolean
+      required:
+      - closed
+      - closes
+      - closes2
+      - day
+      - opens
+      - opens2
   securitySchemes:
     basicAuth:
       type: http

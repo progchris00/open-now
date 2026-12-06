@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from .models import Area, Category, Product
@@ -105,8 +106,60 @@ class ProductSerializer(serializers.Serializer):
         return data
 
 
+class WeekDaySerializer(serializers.Serializer):
+    day = serializers.IntegerField()
+    opens = serializers.TimeField(allow_null=True, format="%H:%M")
+    closes = serializers.TimeField(allow_null=True, format="%H:%M")
+    opens2 = serializers.TimeField(allow_null=True, format="%H:%M")
+    closes2 = serializers.TimeField(allow_null=True, format="%H:%M")
+    closed = serializers.BooleanField()
+
+
 class ShopDetailSerializer(serializers.Serializer):
     """The public shop page."""
+
+    # M7: the usual week and the planned closures in the next 30 days.
+    week = serializers.SerializerMethodField()
+    closures = serializers.SerializerMethodField()
+
+    @extend_schema_field(WeekDaySerializer(many=True))
+    def get_week(self, value) -> list:
+        rows = {h.day: h for h in value["listed"].shop.hours.all()}
+        return WeekDaySerializer(
+            [
+                rows.get(day)
+                or {
+                    "day": day,
+                    "opens": None,
+                    "closes": None,
+                    "opens2": None,
+                    "closes2": None,
+                    "closed": True,
+                }
+                for day in range(7)
+            ],
+            many=True,
+        ).data
+
+    @extend_schema_field(serializers.ListField(child=serializers.DateField()))
+    def get_closures(self, value) -> list:
+        from datetime import timedelta
+
+        from .hours import local_now
+        from .models import DailyCheckIn
+
+        today = local_now().date()
+        return [
+            str(day)
+            for day in value["listed"]
+            .shop.checkins.filter(
+                date__gt=today,
+                date__lte=today + timedelta(days=30),
+                answer=DailyCheckIn.Answer.CLOSED,
+            )
+            .order_by("date")
+            .values_list("date", flat=True)
+        ]
 
     id = serializers.IntegerField(source="listed.shop.pk")
     name = serializers.CharField(source="listed.shop.name")

@@ -3,14 +3,17 @@
 For the signed-in merchant's own shop only.
 """
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
+from django.db import transaction
+from django.http import Http404
 from drf_spectacular.utils import extend_schema
-from rest_framework import serializers
+from rest_framework import serializers, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.permissions import IsMerchant
+from audit.log import record
 from catalog.hours import checkin_on, local_now
 from catalog.models import DailyCheckIn
 from catalog.services import require_role
@@ -32,11 +35,25 @@ class DayHoursSerializer(serializers.Serializer):
     day = serializers.IntegerField(min_value=0, max_value=6)
     opens = serializers.TimeField(allow_null=True, format="%H:%M")
     closes = serializers.TimeField(allow_null=True, format="%H:%M")
+    # M7: an optional second range (split hours).
+    opens2 = serializers.TimeField(allow_null=True, required=False, format="%H:%M")
+    closes2 = serializers.TimeField(allow_null=True, required=False, format="%H:%M")
     closed = serializers.BooleanField()
 
     def validate(self, data):
-        if not data["closed"] and (data["opens"] is None or data["closes"] is None):
+        if data["closed"]:
+            return data
+        if data["opens"] is None or data["closes"] is None:
             raise serializers.ValidationError("An open day needs both times.")
+        opens2, closes2 = data.get("opens2"), data.get("closes2")
+        if (opens2 is None) != (closes2 is None):
+            raise serializers.ValidationError("A second range needs both times.")
+        if opens2 is not None and (
+            data["closes"] < data["opens"] or opens2 < data["closes"]
+        ):
+            raise serializers.ValidationError(
+                "The second range starts after the first one ends."
+            )
         return data
 
 
@@ -109,7 +126,14 @@ class CheckInSerializer(serializers.Serializer):
 def hours_body(shop) -> dict:
     return {
         "days": [
-            {"day": h.day, "opens": h.opens, "closes": h.closes, "closed": h.closed}
+            {
+                "day": h.day,
+                "opens": h.opens,
+                "closes": h.closes,
+                "opens2": h.opens2,
+                "closes2": h.closes2,
+                "closed": h.closed,
+            }
             for h in shop.hours.order_by("day")
         ],
         "uses_own_rider": shop.uses_own_rider,
@@ -196,3 +220,119 @@ class CheckInView(APIView):
         except CheckInError as error:
             return Response({"code": error.code, "detail": str(error)}, status=409)
         return Response(CheckInSerializer(checkin_body(shop)).data)
+
+
+class ClosureSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    reason = serializers.CharField()
+    message = serializers.CharField(allow_blank=True)
+
+
+class PlanClosuresSerializer(serializers.Serializer):
+    dates = serializers.ListField(
+        child=serializers.DateField(), min_length=1, max_length=60
+    )
+    reason = serializers.ChoiceField(choices=DailyCheckIn.Reason.choices)
+    message = serializers.CharField(max_length=200, required=False, allow_blank=True)
+
+    def validate_dates(self, dates):
+        today = local_now().date()
+        if any(day <= today or day > today + timedelta(days=365) for day in dates):
+            raise serializers.ValidationError(
+                "Plan closures for dates after today, within a year."
+            )
+        return sorted(set(dates))
+
+
+def planned(shop):
+    return shop.checkins.filter(
+        date__gt=local_now().date(), answer=DailyCheckIn.Answer.CLOSED
+    ).order_by("date")
+
+
+class ClosuresView(APIView):
+    """M7: planned closures (Christmas, fiesta) on future dates."""
+
+    permission_classes = [IsMerchant]
+
+    @extend_schema(
+        operation_id="listClosures", responses={200: ClosureSerializer(many=True)}
+    )
+    def get(self, request):
+        shop = own_shop_or_404(request.user)
+        return Response(
+            [
+                {
+                    "date": c.date,
+                    "reason": c.private_reason,
+                    "message": c.customer_message,
+                }
+                for c in planned(shop)
+            ]
+        )
+
+    @extend_schema(
+        operation_id="planClosures",
+        request=PlanClosuresSerializer,
+        responses={201: ClosureSerializer(many=True)},
+    )
+    def post(self, request):
+        require_role(request.user, "manager")
+        shop = own_shop_or_404(request.user)
+        body = PlanClosuresSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        data = body.validated_data
+        with transaction.atomic():
+            for day in data["dates"]:
+                DailyCheckIn.objects.update_or_create(
+                    shop=shop,
+                    date=day,
+                    defaults={
+                        "answer": DailyCheckIn.Answer.CLOSED,
+                        "opens": None,
+                        "closes": None,
+                        "private_reason": data["reason"],
+                        "customer_message": data.get("message", ""),
+                    },
+                )
+            record(
+                who=request.user,
+                what="shop.closures_planned",
+                target=shop,
+                after={"dates": [str(day) for day in data["dates"]]},
+            )
+        return Response(
+            [
+                {
+                    "date": c.date,
+                    "reason": c.private_reason,
+                    "message": c.customer_message,
+                }
+                for c in planned(shop)
+            ],
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class ClosureDetailView(APIView):
+    permission_classes = [IsMerchant]
+
+    @extend_schema(operation_id="cancelClosure", responses={204: None})
+    def delete(self, request, day: str):
+        require_role(request.user, "manager")
+        shop = own_shop_or_404(request.user)
+        try:
+            when = date.fromisoformat(day)
+        except ValueError:
+            raise Http404 from None
+        found = planned(shop).filter(date=when).first()
+        if found is None:
+            raise Http404
+        found.delete()
+        record(
+            who=request.user,
+            what="shop.closure_cancelled",
+            target=shop,
+            before={"date": day},
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)

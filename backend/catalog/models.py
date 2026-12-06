@@ -226,6 +226,11 @@ class StoreHours(models.Model):
     day = models.PositiveSmallIntegerField()  # 0 = Monday ... 6 = Sunday
     opens = models.TimeField(null=True, blank=True)
     closes = models.TimeField(null=True, blank=True)
+    # M7: an optional second range the same day (split hours, e.g. a break
+    # between 10:00 and 16:00). Starts after the first ends; only this last
+    # range may run past midnight.
+    opens2 = models.TimeField(null=True, blank=True)
+    closes2 = models.TimeField(null=True, blank=True)
     closed = models.BooleanField(default=False)
 
     class Meta:

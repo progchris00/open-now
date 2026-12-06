@@ -87,9 +87,7 @@ def test_second_range_may_run_past_midnight(api, merchant, shop) -> None:
     from catalog.hours import is_open
     from catalog.models import Shop
 
-    api(merchant).put(
-        HOURS, split_week(opens2="18:00", closes2="02:00"), format="json"
-    )
+    api(merchant).put(HOURS, split_week(opens2="18:00", closes2="02:00"), format="json")
     fresh = Shop.objects.prefetch_related("hours").get(pk=shop.pk)
     assert is_open(fresh, manila(23, 30))
 

@@ -385,3 +385,32 @@ export function useUploadDocument() {
 }
 
 export const merchantDocumentUrl = (id: number) => `/api/merchant/documents/${id}/file`;
+
+/** M7: planned closures (Christmas, fiesta) on future dates. */
+export type Closure = components["schemas"]["Closure"];
+export type ClosureReason = components["schemas"]["PlanClosures"]["reason"];
+
+export function useClosures() {
+  return useQuery({
+    queryKey: ["closures"],
+    queryFn: () => unwrap(api.GET("/api/merchant/closures")),
+  });
+}
+
+export function usePlanClosures() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { dates: string[]; reason: ClosureReason; message?: string }) =>
+      unwrap(api.POST("/api/merchant/closures", { body })),
+    onSuccess: (rows) => client.setQueryData(["closures"], rows),
+  });
+}
+
+export function useCancelClosure() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (day: string) =>
+      unwrap(api.DELETE("/api/merchant/closures/{day}", { params: { path: { day } } })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["closures"] }),
+  });
+}

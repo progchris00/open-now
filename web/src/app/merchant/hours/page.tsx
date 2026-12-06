@@ -1,5 +1,6 @@
 "use client";
 
+import { ClosuresCard } from "@/features/merchant/ClosuresCard";
 import { HoursForm } from "@/features/merchant/HoursForm";
 import { MerchantGate } from "@/features/merchant/MerchantGate";
 import { SeniorPwdCard } from "@/features/merchant/SeniorPwdCard";
@@ -14,6 +15,7 @@ export default function Page() {
           <ShopPhotoCard shop={shop} />
           <SeniorPwdCard shop={shop} />
           <HoursForm />
+          <ClosuresCard />
           <StaffCard />
         </div>
       )}

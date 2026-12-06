@@ -59,11 +59,27 @@ def effective_hours(shop: Shop, now: datetime | None = None) -> Hours:
     return hours_for_day(usual, answer)
 
 
+def second_range(shop: Shop, now: datetime | None = None) -> tuple[time, time] | None:
+    """M7: today's second range, when the shop opens on its usual hours."""
+    local = local_now(now)
+    checkin = checkin_on(shop, local.date())
+    if checkin and checkin.answer != DailyCheckIn.Answer.USUAL:
+        return None
+    row = next((h for h in shop.hours.all() if h.day == local.weekday()), None)
+    if row is None or row.closed or row.opens2 is None or row.closes2 is None:
+        return None
+    return (row.opens2, row.closes2)
+
+
 def is_open(shop: Shop, now: datetime | None = None) -> bool:
     opens, closes, closed = effective_hours(shop, now)
     if closed or opens is None or closes is None:
         return False
-    return open_between(opens, closes, local_now(now).time())
+    at = local_now(now).time()
+    if open_between(opens, closes, at):
+        return True
+    later = second_range(shop, now)
+    return later is not None and open_between(later[0], later[1], at)
 
 
 def closed_notice(shop: Shop, now: datetime | None = None) -> str:

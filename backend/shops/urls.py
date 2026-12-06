@@ -8,7 +8,7 @@ from .admin_views import (
     AdminShopListView,
     AdminShopStatusView,
 )
-from .hours_views import CheckInView, HoursView
+from .hours_views import CheckInView, ClosureDetailView, ClosuresView, HoursView
 from .views import IdPhotoView, MerchantShopView, ShopDiscountView, ShopPhotoView
 
 urlpatterns = [
@@ -91,5 +91,11 @@ urlpatterns = [
         "admin/shops/<int:id>/name",
         pv.AdminShopNameView.as_view(),
         name="admin-shop-name",
+    ),
+    path("merchant/closures", ClosuresView.as_view(), name="merchant-closures"),
+    path(
+        "merchant/closures/<str:day>",
+        ClosureDetailView.as_view(),
+        name="merchant-closure",
     ),
 ]
