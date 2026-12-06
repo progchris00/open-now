@@ -54,7 +54,9 @@ export function AreasMap({ circles, selected, driver = mapLibreAreasDriver, conf
   const container = useRef<HTMLDivElement>(null);
   const handle = useRef<AreasHandle | null>(null);
   const latest = useRef(callbacks);
-  latest.current = callbacks;
+  useEffect(() => {
+    latest.current = callbacks;
+  });
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
