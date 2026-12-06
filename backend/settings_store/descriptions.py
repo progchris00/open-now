@@ -27,6 +27,11 @@ DESCRIPTIONS: dict[str, str] = {
     "tier_min_order_value": "Smallest items total (PHP) of an order that counts.",
     "strike_days": "Days a strike lasts; each active strike drops the tier by one.",
     "strike_cod_off_days": "Days cash on delivery is off after a second active strike.",
+    "cod_cap_basic": "Most a Basic customer may pay in cash (PHP).",
+    "cod_cap_silver": "Most a Silver customer may pay in cash (PHP).",
+    "cod_cap_gold": "Most a Gold customer may pay in cash (PHP).",
+    "cod_cap_diamond": "Most a Diamond customer may pay in cash (PHP).",
+    "downpayment_percent": "Percent paid online first above the cash limit.",
     "online_payment_enabled": (
         "Lets customers pay online to the shop's own approved QR. Off: cash "
         "on delivery only. Openow never holds the money."

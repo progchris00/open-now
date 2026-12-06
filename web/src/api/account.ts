@@ -126,3 +126,12 @@ export function useDeleteDiscountId() {
     onSettled: () => client.invalidateQueries({ queryKey: ["discount-ids"] }),
   });
 }
+
+/** T2: how much this customer may pay in cash at a shop (shown before checkout). */
+export function useCodLimit(shopId: number | undefined) {
+  return useQuery({
+    queryKey: ["me", "cod-limit", shopId],
+    queryFn: () => unwrap(api.GET("/api/me/cod-limit", { params: { query: { shop_id: shopId ?? 0 } } })),
+    enabled: shopId !== undefined,
+  });
+}

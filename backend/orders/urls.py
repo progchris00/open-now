@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import limit_views
 from . import payment_views as pv
 from .customer_views import (
     ApproveChangeView,
@@ -21,6 +22,15 @@ from .records_views import MerchantRecordsCsvView, MerchantRecordsView
 from .views import AcceptOrderView, PreparingOrderView, ReadyOrderView, RejectOrderView
 
 urlpatterns = [
+    path("me/cod-limit", limit_views.CodLimitView.as_view(), name="cod-limit"),
+    path(
+        "merchant/order-rules", limit_views.OrderRulesView.as_view(), name="order-rules"
+    ),
+    path(
+        "admin/reports/refusals",
+        limit_views.RefusalsReportView.as_view(),
+        name="refusals-report",
+    ),
     path("orders/quote", QuoteView.as_view(), name="order-quote"),
     path("orders", OrderListView.as_view(), name="orders"),
     path("orders/<int:id>", OrderDetailView.as_view(), name="order"),

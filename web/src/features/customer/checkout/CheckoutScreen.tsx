@@ -10,7 +10,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { useAddresses, useSaveAddress } from "@/api/account";
+import { useAddresses, useSaveAddress, useCodLimit } from "@/api/account";
 import { DiscountIdPicker } from "@/features/account/DiscountIdPicker";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -62,7 +62,7 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
   const clear = useCartStore((state) => state.clear);
   const [seniorPwd, setSeniorPwd] = useState(false);
   // P1: cash on delivery, or online to the shop's own QR (required).
-  const [method, setMethod] = useState<"cod" | "online">("cod");
+  const [method, setMethod] = useState<"cod" | "online" | "downpayment">("cod");
   // C8: the ID the discount is claimed with, and which required parts are missing.
   const [discountId, setDiscountId] = useState<number | null>(null);
   const [idMissing, setIdMissing] = useState(false);
@@ -87,6 +87,7 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
   const quote = useQuote(
     items.length ? { lines: apiLines(items), senior_pwd: seniorPwd, pin: apiPin } : null,
   );
+  const limit = useCodLimit(quote.data?.shop_id);
   const form = useForm<Details>({ resolver: zodResolver(detailsSchema) });
   // C7: fill from the default saved address once; "Save this address" keeps a new one.
   const saveAddress = useSaveAddress();
@@ -128,7 +129,15 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
         ? toCentavos(otherBill || "0")
         : Number(bill) * 100;
   const onlineOk = quote.data?.online_available === true;
-  const online = method === "online" && onlineOk;
+  // T2: above the cash limit, pay online in full or a down payment first.
+  const codLimit = limit.data ? toCentavos(limit.data.cod_limit) : null;
+  const overLimit = codLimit !== null && quote.data !== undefined && total > codLimit;
+  const downpaymentCentavos = limit.data
+    ? Math.ceil((total * limit.data.downpayment_percent) / 100 / 100) * 100
+    : 0;
+  const downpayment = method === "downpayment" && onlineOk && overLimit;
+  const online = (method === "online" || downpayment) && onlineOk;
+  const cashBlocked = overLimit && !online;
   const deliveryFee = quote.data ? toCentavos(quote.data.delivery_fee) : 0;
   // Online pays the shop's part now; cash on delivery needs a bill.
   const billTooSmall = !online && quote.data !== undefined && billCentavos < total;
@@ -137,7 +146,7 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
     setPinMissing(!pin);
     setIdMissing(seniorPwd && discountId === null);
     if (!pin || (seniorPwd && discountId === null)) return;
-    if (billTooSmall) return;
+    if (billTooSmall || cashBlocked) return;
     place.reset();
     setConfirming(details);
   });
@@ -157,6 +166,7 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
           ...(seniorPwd && discountId !== null ? { discount_id: discountId } : {}),
           bill: fromCentavos(online ? total : billCentavos),
           payment_method: online ? "online" : "cod",
+          downpayment,
           ...(quote.data ? { expected_total: quote.data.total } : {}),
           pin: apiPin,
         },
@@ -294,6 +304,18 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
 
         <fieldset className="grid gap-2">
           <legend className="mb-1 font-bold">Payment method</legend>
+          {limit.data && (
+            <p role="note" className="text-sm text-muted">
+              {limit.data.message}
+            </p>
+          )}
+          {cashBlocked && (
+            <p role="alert" className="text-danger">
+              {onlineOk
+                ? `Orders above ${formatPeso(limit.data?.cod_limit ?? "0")} need online payment or a down payment.`
+                : `Orders above ${formatPeso(limit.data?.cod_limit ?? "0")} need online payment, and this shop doesn't take it yet.`}
+            </p>
+          )}
           <label className="flex items-center gap-2">
             <input
               type="radio"
@@ -308,13 +330,25 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
             <input
               type="radio"
               name="method"
-              checked={online}
+              checked={online && !downpayment}
               disabled={!onlineOk}
               onChange={() => setMethod("online")}
               className="accent-brand"
             />
             Online payment (GCash, Maya)
           </label>
+          {overLimit && onlineOk && (
+            <label className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="method"
+                checked={downpayment}
+                onChange={() => setMethod("downpayment")}
+                className="accent-brand"
+              />
+              Down payment of {formatPeso(fromCentavos(downpaymentCentavos))} online, the rest in cash
+            </label>
+          )}
           {quote.data && !onlineOk && (
             <p className="text-sm text-muted">This shop doesn&apos;t accept online payment yet.</p>
           )}

@@ -381,6 +381,7 @@ def place_order(
     idempotency_key: str,
     senior_pwd: bool = False,
     delivery: Delivery | None = None,
+    downpayment: bool = False,
 ) -> tuple[Order, bool]:
     """Place the order. Returns (order, created).
 
@@ -403,7 +404,7 @@ def place_order(
         lines=lines,
         distance_km=distance_km,
         bill=bill,
-        payment_method=payment_method,
+        payment_method=payment_method + (":downpayment" if downpayment else ""),
         senior_pwd=senior_pwd,
         delivery=delivery,
     )
@@ -432,6 +433,14 @@ def place_order(
         # X1/A6: owners and staff may order, but not from their own shop.
         raise PlacementError("You can't order from your own shop.", field="shop")
     totals = _price(priced, distance_km, bill=bill, senior_pwd=senior_pwd)
+    # T2: item caps, and the cash limit per tier and shop.
+    from . import cod_limits as limits
+
+    limits.check_quantities(priced)
+    downpayment = downpayment and payment_method == Order.PaymentMethod.ONLINE
+    limits.check(
+        customer, priced[0].product.shop, totals.total, payment_method, downpayment
+    )
     try:
         needs_shop_call = _check_limits(customer, totals.total)
         unusual = is_unusual(customer, priced)
@@ -456,6 +465,7 @@ def place_order(
                 request_fingerprint=request_fingerprint,
                 distance_km=distance_km,
                 payment_method=payment_method,
+                downpayment=downpayment,
             )
     except IntegrityError:
         # Another request with the same key committed first.
@@ -536,6 +546,7 @@ def _create(
     unusual: bool = False,
     distance_km: Decimal | None = None,
     payment_method: str = "cod",
+    downpayment: bool = False,
 ) -> Order:
     from django.contrib.gis.geos import Point
 
@@ -547,7 +558,11 @@ def _create(
         customer=customer,
         payment_method=payment_method,
         online_amount=(
-            online_amount_for(shop, totals.total, totals.delivery_fee) if online else 0
+            0
+            if not online
+            else _downpayment_amount(totals.total)
+            if downpayment
+            else online_amount_for(shop, totals.total, totals.delivery_fee)
         ),
         shop=priced[0].product.shop,
         status=Order.Status.NEW,
@@ -642,3 +657,10 @@ def start_accept_timer(order_id: int) -> None:
     from shops.services import schedule_first_order_check
 
     schedule_first_order_check(order_id)
+
+
+def _downpayment_amount(total: Decimal) -> Decimal:
+    """T2: the part paid to the shop's QR first; the rest is cash."""
+    from .cod_limits import downpayment
+
+    return min(downpayment(total), total)

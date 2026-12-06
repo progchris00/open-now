@@ -195,6 +195,7 @@ class OrderListView(APIView):
                 distance_km=distance,
                 bill=Decimal(body.validated_data["bill"]),
                 payment_method=body.validated_data["payment_method"],
+                downpayment=body.validated_data["downpayment"],
                 idempotency_key=key,
                 senior_pwd=body.validated_data["senior_pwd"],
                 delivery=body.delivery(account_of(request.user).mobile),
