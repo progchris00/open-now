@@ -6,7 +6,7 @@ the task only while the delivery is active (S1-11).
 """
 
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import OpenApiResponse, extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import serializers, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -259,3 +259,52 @@ class AdminAssignView(APIView):
         except OfferError as error:
             return refused(error)
         return Response(DispatchRowSerializer(order).data)
+
+
+class RouteSerializer(serializers.Serializer):
+    enabled = serializers.BooleanField()
+    available = serializers.BooleanField()
+    line = serializers.ListField(
+        child=serializers.ListField(child=serializers.FloatField())
+    )
+    distance_km = serializers.CharField()
+    minutes = serializers.IntegerField(allow_null=True)
+    reason = serializers.CharField(allow_blank=True)
+
+
+class RouteView(APIView):
+    """RD1: the road to the shop or the customer, from our own router."""
+
+    permission_classes = [IsRider]
+
+    @extend_schema(
+        operation_id="riderRoute",
+        parameters=[
+            OpenApiParameter("to", str, required=True, enum=["shop", "customer"]),
+            OpenApiParameter("lat", float, required=False),
+            OpenApiParameter("lng", float, required=False),
+        ],
+        responses={200: RouteSerializer},
+    )
+    def get(self, request, id: int):
+        from .dispatch import RIDER_BUSY
+        from .routing import route
+
+        rider = own_rider(request.user)
+        order = get_object_or_404(
+            Order.objects.filter(RIDER_BUSY).select_related("shop"), pk=id, rider=rider
+        )
+        to = request.query_params.get("to")
+        if to not in ("shop", "customer"):
+            return Response(
+                {"to": ["shop or customer"]}, status=status.HTTP_400_BAD_REQUEST
+            )
+        position = None
+        try:
+            lat = float(request.query_params["lat"])
+            lng = float(request.query_params["lng"])
+            if -90 <= lat <= 90 and -180 <= lng <= 180:
+                position = (lng, lat)
+        except KeyError, ValueError:
+            position = None
+        return Response(RouteSerializer(route(order, to, position)).data)

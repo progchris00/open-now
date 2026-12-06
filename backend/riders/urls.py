@@ -25,6 +25,11 @@ urlpatterns = [
     ),
     path("rider/task", task_views.CurrentTaskView.as_view(), name="rider-task"),
     path(
+        "rider/orders/<int:id>/route",
+        task_views.RouteView.as_view(),
+        name="rider-route",
+    ),
+    path(
         "rider/orders/<int:id>/pickup",
         delivery_views.PickupView.as_view(),
         name="rider-pickup",

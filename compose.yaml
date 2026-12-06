@@ -18,6 +18,8 @@ x-backend: &backend
     SMS_CONSOLE: ${SMS_CONSOLE:-true}
     # C4: the address in order texts, e.g. https://openow.online
     SITE_URL: ${SITE_URL:-http://localhost:8080}
+    # RD1: http://osrm:5000 with the "routing" profile; empty = straight lines.
+    OSRM_URL: ${OSRM_URL:-}
   depends_on:
     db:
       condition: service_healthy
@@ -85,6 +87,46 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql
 
+  # RD1: road routes for riders. Opt-in: --profile routing (docker/osrm).
+  osrm-download:
+    image: curlimages/curl:8.11.1
+    profiles: ["routing"]
+    user: "0"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        cd /data &&
+        if [ "$${0:-}" = refresh ]; then rm -f READY philippines.osm.pbf; fi &&
+        if [ ! -s philippines.osm.pbf ]; then
+        curl -fL --retry 3 -o philippines.osm.pbf.part "$$OSRM_PBF_URL" &&
+        mv philippines.osm.pbf.part philippines.osm.pbf; fi
+    environment:
+      OSRM_PBF_URL: ${OSRM_PBF_URL:-https://download.geofabrik.de/asia/philippines-latest.osm.pbf}
+    volumes:
+      - osrm_data:/data
+
+  osrm-prepare:
+    image: ghcr.io/project-osrm/osrm-backend:v5.27.1
+    profiles: ["routing"]
+    entrypoint: ["/bin/sh", "/prepare.sh"]
+    depends_on:
+      osrm-download:
+        condition: service_completed_successfully
+    volumes:
+      - osrm_data:/data
+      - ./docker/osrm/prepare.sh:/prepare.sh:ro
+
+  osrm:
+    image: ghcr.io/project-osrm/osrm-backend:v5.27.1
+    profiles: ["routing"]
+    command: ["osrm-routed", "--algorithm", "mld", "/data/philippines.osrm"]
+    restart: unless-stopped
+    depends_on:
+      osrm-prepare:
+        condition: service_completed_successfully
+    volumes:
+      - osrm_data:/data:ro
+
   redis:
     image: redis:8.2-alpine
     healthcheck:
@@ -107,6 +149,7 @@ services:
       - public_media:/srv/media:ro
 
 volumes:
+  osrm_data:
   postgres_data:
   private_media:
   public_media:

@@ -204,3 +204,29 @@ export function useRiderEarnings() {
     queryFn: () => unwrap(api.GET("/api/rider/earnings")),
   });
 }
+
+/** RD1: the road to the shop or the customer, from our own router. */
+export type RiderRoute = components["schemas"]["Route"];
+
+export function useRiderRoute(
+  orderId: number,
+  to: "shop" | "customer",
+  from: { latitude: number; longitude: number } | null,
+  enabled = true,
+) {
+  return useQuery({
+    enabled,
+    queryKey: ["rider-route", orderId, to, from?.latitude, from?.longitude],
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/rider/orders/{id}/route", {
+          params: {
+            path: { id: orderId },
+            query: { to, ...(from ? { lat: from.latitude, lng: from.longitude } : {}) },
+          },
+        }),
+      ),
+    staleTime: 60_000,
+    retry: 1,
+  });
+}

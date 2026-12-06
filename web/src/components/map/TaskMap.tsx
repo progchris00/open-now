@@ -2,9 +2,10 @@
 
 /**
  * R1 Task map: the shop pin and the customer's drop-off pin on the rider's
- * task, read-only. No route line: turn-by-turn stays in the phone's map
- * app (the Open in map app button). Without a drop-off pin the rider uses
- * the address and landmark.
+ * task. Without a drop-off pin the rider uses the address and landmark.
+ *
+ * RD1: with a route it also draws the road (or a dashed straight line when
+ * no route was found) and the rider's own position, with a Recenter button.
  */
 import { useEffect, useRef, useState } from "react";
 
@@ -23,19 +24,38 @@ export type PinsMountOptions = {
   onError: (message: string) => void;
 };
 
-export type PinsDriver = { mount: (options: PinsMountOptions) => { destroy: () => void } };
+/** RD1: [lng, lat] points; available=false draws a dashed straight line. */
+export type MapRoute = { line: [number, number][]; available: boolean };
+
+export type PinsHandle = {
+  destroy: () => void;
+  show?: (route: MapRoute | null, rider: MapPoint | null) => void;
+  recenter?: () => void;
+};
+
+export type PinsDriver = { mount: (options: PinsMountOptions) => PinsHandle };
 
 type TaskMapProps = {
   shop: MapPoint;
   dropOff: MapPoint | null;
   driver?: PinsDriver;
   config?: MapConfig;
+  route?: MapRoute | null;
+  rider?: MapPoint | null;
 };
 
-export function TaskMap({ shop, dropOff, driver = mapLibrePinsDriver, config }: TaskMapProps) {
+export function TaskMap({
+  shop,
+  dropOff,
+  driver = mapLibrePinsDriver,
+  config,
+  route = null,
+  rider = null,
+}: TaskMapProps) {
   const { styleUrl, rasterUrl } = config ?? mapConfig();
   const configured = Boolean(styleUrl || rasterUrl);
   const container = useRef<HTMLDivElement>(null);
+  const handle = useRef<PinsHandle | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const key = [shop.latitude, shop.longitude, dropOff?.latitude, dropOff?.longitude].join(",");
 
@@ -43,7 +63,7 @@ export function TaskMap({ shop, dropOff, driver = mapLibrePinsDriver, config }: 
     if (!configured || !container.current) return;
     const pins: TaskPin[] = [{ point: shop, kind: "shop", label: "Shop" }];
     if (dropOff) pins.push({ point: dropOff, kind: "drop", label: "Drop-off" });
-    const handle = driver.mount({
+    const mounted = driver.mount({
       container: container.current,
       pins,
       styleUrl,
@@ -51,9 +71,19 @@ export function TaskMap({ shop, dropOff, driver = mapLibrePinsDriver, config }: 
       onReady: () => setState("ready"),
       onError: () => setState("error"),
     });
-    return () => handle.destroy();
+    handle.current = mounted;
+    return () => {
+      handle.current = null;
+      mounted.destroy();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- pins by value
   }, [driver, configured, styleUrl, rasterUrl, key]);
+
+  const shown = JSON.stringify([route, rider]);
+  useEffect(() => {
+    handle.current?.show?.(route, rider);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- by value
+  }, [shown, state]);
 
   return (
     <div className="grid gap-1">
@@ -74,6 +104,15 @@ export function TaskMap({ shop, dropOff, driver = mapLibrePinsDriver, config }: 
           >
             The map could not load. Use the address and landmark.
           </p>
+        )}
+        {configured && route && state === "ready" && (
+          <button
+            type="button"
+            onClick={() => handle.current?.recenter?.()}
+            className="absolute right-2 bottom-2 z-10 min-h-12 rounded-full bg-surface px-4 font-bold text-brand shadow"
+          >
+            Recenter
+          </button>
         )}
         {configured && (
           <p className="absolute bottom-1.5 left-1.5 z-10 m-0 rounded bg-white/90 px-1.5 py-0.5 text-[0.68rem] text-ink">
