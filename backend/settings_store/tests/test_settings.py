@@ -88,6 +88,8 @@ def test_seeded_defaults_match_example_values(admin_client) -> None:
         "suki_wind_down_days",
         "area_radius_min_km",
         "area_radius_max_km",
+        "in_app_directions_enabled",
+        "route_cache_seconds",
         "service_fee_per_order",
         "subscription_monthly",
         "free_months",
