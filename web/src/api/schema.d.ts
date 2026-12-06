@@ -618,6 +618,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/shops/{id}/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminListShopStaff"];
+        put?: never;
+        post: operations["adminAddShopStaff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/shops/{id}/staff/{member}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["adminChangeShopStaff"];
+        trace?: never;
+    };
     "/api/admin/shops/{id}/status": {
         parameters: {
             query?: never;
@@ -1227,6 +1259,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/merchant/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["merchantListStaff"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/staff/{member}/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["merchantDisableStaff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/orders": {
         parameters: {
             query?: never;
@@ -1680,11 +1744,13 @@ export interface components {
             share_in_time: number | null;
         };
         Account: {
-            role?: components["schemas"]["RoleEnum"];
+            role?: components["schemas"]["Role28dEnum"];
             mobile: string;
             name?: string;
             status?: components["schemas"]["AccountStatusEnum"];
             readonly mfa_verified: boolean;
+            /** @description A6: owner | manager | staff at the shop they work at, else None. */
+            readonly shop_role: string | null;
         };
         /**
          * @description * `active` - Active
@@ -1693,6 +1759,11 @@ export interface components {
          * @enum {string}
          */
         AccountStatusEnum: "active" | "paused" | "disabled";
+        AddStaff: {
+            mobile: string;
+            name: string;
+            role: components["schemas"]["Role21fEnum"];
+        };
         AdminArea: {
             readonly id: number;
             name: string;
@@ -1766,11 +1837,13 @@ export interface components {
          *     many recovery codes are left.
          */
         AdminSignedIn: {
-            role?: components["schemas"]["RoleEnum"];
+            role?: components["schemas"]["Role28dEnum"];
             mobile: string;
             name?: string;
             status?: components["schemas"]["AccountStatusEnum"];
             readonly mfa_verified: boolean;
+            /** @description A6: owner | manager | staff at the shop they work at, else None. */
+            readonly shop_role: string | null;
             recovery_codes?: string[];
             recovery_codes_left?: number;
         };
@@ -2248,6 +2321,24 @@ export interface components {
             /** Format: decimal */
             delivery_fee_estimate: string;
         };
+        Member: {
+            readonly id: number;
+            /** @default  */
+            name: string;
+            /** @default  */
+            mobile: string;
+            role?: components["schemas"]["MemberRoleEnum"];
+            active?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `owner` - Owner
+         *     * `manager` - Manager
+         *     * `staff` - Staff
+         * @enum {string}
+         */
+        MemberRoleEnum: "owner" | "manager" | "staff";
         MerchantBills: {
             bills: components["schemas"]["Bill"][];
             this_month: components["schemas"]["ThisMonth"];
@@ -2540,6 +2631,10 @@ export interface components {
             confirm: boolean;
             barangays?: string[];
         };
+        PatchedChangeStaff: {
+            active?: boolean;
+            role?: components["schemas"]["Role21fEnum"];
+        };
         PatchedDiscountPercent: {
             /** Format: decimal */
             senior_pwd_percent?: string;
@@ -2793,13 +2888,19 @@ export interface components {
             reason: string;
         };
         /**
+         * @description * `manager` - manager
+         *     * `staff` - staff
+         * @enum {string}
+         */
+        Role21fEnum: "manager" | "staff";
+        /**
          * @description * `customer` - Customer
          *     * `merchant` - Merchant
          *     * `rider` - Rider
          *     * `admin` - Admin
          * @enum {string}
          */
-        RoleEnum: "customer" | "merchant" | "rider" | "admin";
+        Role28dEnum: "customer" | "merchant" | "rider" | "admin";
         SearchResults: {
             shops: components["schemas"]["ListedShop"][];
             products: components["schemas"]["FoundProduct"][];
@@ -2888,6 +2989,10 @@ export interface components {
         SignUp: {
             area: number;
             name: string;
+        };
+        StaffError: {
+            code: string;
+            detail: string;
         };
         /**
          * @description * `approved` - approved
@@ -4172,6 +4277,114 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    adminListShopStaff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Member"][];
+                };
+            };
+        };
+    };
+    adminAddShopStaff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddStaff"];
+                "application/x-www-form-urlencoded": components["schemas"]["AddStaff"];
+                "multipart/form-data": components["schemas"]["AddStaff"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Member"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffError"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffError"];
+                };
+            };
+        };
+    };
+    adminChangeShopStaff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                member: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedChangeStaff"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedChangeStaff"];
+                "multipart/form-data": components["schemas"]["PatchedChangeStaff"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Member"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffError"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffError"];
+                };
             };
         };
     };
@@ -5491,6 +5704,54 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    merchantListStaff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Member"][];
+                };
+            };
+        };
+    };
+    merchantDisableStaff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Member"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffError"];
+                };
             };
         };
     };

@@ -87,6 +87,10 @@ DESCRIPTIONS: dict[str, str] = {
         "Largest proof-of-pickup photo a rider can upload, in MB; it is kept "
         "privately and made smaller."
     ),
+    "shop_staff_max": (
+        "Most managers and staff (besides the owner) a shop may have; admins "
+        "add them."
+    ),
     "delivery_fee_round_to": (
         "Round every delivery fee up to this many pesos (1 = whole pesos, "
         "5 = nearest 5 up) so riders don't need centavos; 0 = no rounding."

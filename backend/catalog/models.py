@@ -125,8 +125,53 @@ class Shop(models.Model):
         """The public photo address (M3): the uploaded photo, else none."""
         return self.photo.url if self.photo else ""
 
+    def save(self, *args, **kwargs):
+        new = self._state.adding
+        super().save(*args, **kwargs)
+        if new:
+            # A6: the owner is the shop's first member.
+            ShopMember.objects.get_or_create(
+                shop=self, user=self.owner, defaults={"role": ShopMember.Role.OWNER}
+            )
+
     def __str__(self) -> str:
         return self.name
+
+
+class ShopMember(models.Model):
+    """A6: someone who works at a shop. Owners come with the shop; admins add
+    managers and staff. A person belongs to one shop at a time."""
+
+    class Role(models.TextChoices):
+        OWNER = "owner", "Owner"
+        MANAGER = "manager", "Manager"
+        STAFF = "staff", "Staff"
+
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name="members")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="shop_roles"
+    )
+    role = models.CharField(max_length=10, choices=Role.choices, default=Role.STAFF)
+    active = models.BooleanField(default=True)
+    added_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["shop", "user"], name="catalog_member_once"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user} {self.role} at {self.shop}"
 
 
 class StoreHours(models.Model):

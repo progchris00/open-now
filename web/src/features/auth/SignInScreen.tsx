@@ -29,7 +29,7 @@ export function SignInScreen({ next }: { next?: string }) {
         <h1 className="text-2xl font-bold">Sign in</h1>
         <CodeForm
           onSignedIn={(account) =>
-            router.replace(safeNext(next) ?? homeFor(account.role))
+            router.replace(safeNext(next) ?? homeFor(account.role, account.shop_role))
           }
         />
       </Card>

@@ -1126,6 +1126,122 @@ paths:
           description: The ID photo
         '404':
           description: No such shop or no photo yet
+  /api/admin/shops/{id}/staff:
+    get:
+      operationId: adminListShopStaff
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Member'
+          description: ''
+    post:
+      operationId: adminAddShopStaff
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddStaff'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AddStaff'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddStaff'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffError'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffError'
+          description: ''
+  /api/admin/shops/{id}/staff/{member}:
+    patch:
+      operationId: adminChangeShopStaff
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: member
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedChangeStaff'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedChangeStaff'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedChangeStaff'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffError'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffError'
+          description: ''
   /api/admin/shops/{id}/status:
     post:
       operationId: adminSetShopStatus
@@ -2353,6 +2469,50 @@ paths:
           description: ''
         '404':
           description: No response body
+  /api/merchant/staff:
+    get:
+      operationId: merchantListStaff
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Member'
+          description: ''
+  /api/merchant/staff/{member}/disable:
+    post:
+      operationId: merchantDisableStaff
+      parameters:
+      - in: path
+        name: member
+        schema:
+          type: integer
+        required: true
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffError'
+          description: ''
   /api/orders:
     get:
       operationId: listMyOrders
@@ -3223,7 +3383,7 @@ components:
       type: object
       properties:
         role:
-          $ref: '#/components/schemas/RoleEnum'
+          $ref: '#/components/schemas/Role28dEnum'
         mobile:
           type: string
           maxLength: 13
@@ -3235,9 +3395,17 @@ components:
         mfa_verified:
           type: boolean
           readOnly: true
+        shop_role:
+          type:
+          - string
+          - 'null'
+          description: 'A6: owner | manager | staff at the shop they work at, else
+            None.'
+          readOnly: true
       required:
       - mfa_verified
       - mobile
+      - shop_role
     AccountStatusEnum:
       enum:
       - active
@@ -3248,6 +3416,21 @@ components:
         * `active` - Active
         * `paused` - Paused
         * `disabled` - Disabled
+    AddStaff:
+      type: object
+      properties:
+        mobile:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 120
+        role:
+          $ref: '#/components/schemas/Role21fEnum'
+      required:
+      - mobile
+      - name
+      - role
     AdminArea:
       type: object
       properties:
@@ -3450,7 +3633,7 @@ components:
         many recovery codes are left.
       properties:
         role:
-          $ref: '#/components/schemas/RoleEnum'
+          $ref: '#/components/schemas/Role28dEnum'
         mobile:
           type: string
           maxLength: 13
@@ -3462,6 +3645,13 @@ components:
         mfa_verified:
           type: boolean
           readOnly: true
+        shop_role:
+          type:
+          - string
+          - 'null'
+          description: 'A6: owner | manager | staff at the shop they work at, else
+            None.'
+          readOnly: true
         recovery_codes:
           type: array
           items:
@@ -3471,6 +3661,7 @@ components:
       required:
       - mfa_verified
       - mobile
+      - shop_role
     AnswerEnum:
       enum:
       - usual
@@ -4645,6 +4836,39 @@ components:
       - notice
       - opens
       - photo_url
+    Member:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          default: ''
+        mobile:
+          type: string
+          default: ''
+        role:
+          $ref: '#/components/schemas/MemberRoleEnum'
+        active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+    MemberRoleEnum:
+      enum:
+      - owner
+      - manager
+      - staff
+      type: string
+      description: |-
+        * `owner` - Owner
+        * `manager` - Manager
+        * `staff` - Staff
     MerchantBills:
       type: object
       properties:
@@ -5446,6 +5670,13 @@ components:
           items:
             type: string
             maxLength: 120
+    PatchedChangeStaff:
+      type: object
+      properties:
+        active:
+          type: boolean
+        role:
+          $ref: '#/components/schemas/Role21fEnum'
     PatchedDiscountPercent:
       type: object
       properties:
@@ -6086,7 +6317,15 @@ components:
       required:
       - reason
       - status
-    RoleEnum:
+    Role21fEnum:
+      enum:
+      - manager
+      - staff
+      type: string
+      description: |-
+        * `manager` - manager
+        * `staff` - staff
+    Role28dEnum:
       enum:
       - customer
       - merchant
@@ -6350,6 +6589,16 @@ components:
       required:
       - area
       - name
+    StaffError:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+      required:
+      - code
+      - detail
     Status9e6Enum:
       enum:
       - approved

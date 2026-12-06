@@ -44,7 +44,19 @@ class IsCustomer(_HasRole):
 
 
 class IsMerchant(_HasRole):
+    """Merchants, and (A6) anyone working at a shop as manager or staff."""
+
     role = Account.Role.MERCHANT
+
+    def has_permission(self, request, view) -> bool:
+        if super().has_permission(request, view):
+            return True
+        account = account_of(request.user)
+        if account is None or account.status != Account.Status.ACTIVE:
+            return False
+        from catalog.models import ShopMember
+
+        return ShopMember.objects.filter(user=request.user, active=True).exists()
 
 
 class IsRider(_HasRole):
