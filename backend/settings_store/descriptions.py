@@ -181,10 +181,6 @@ DESCRIPTIONS: dict[str, str] = {
         "Largest product or shop photo a merchant can upload, in MB. Photos "
         "are resized to at most 1200 px."
     ),
-    "checkin_change_until": (
-        "Hour of the day (0-24, Manila) until which a shop can change today's "
-        "check-in answer; after it the answer stays."
-    ),
     "checkin_reminder_minutes": (
         "Minutes before opening time when a shop that has not checked in gets a"
         " reminder text."

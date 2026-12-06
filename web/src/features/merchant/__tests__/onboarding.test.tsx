@@ -347,12 +347,12 @@ describe("Change today's answer (M2)", () => {
     return posts;
   }
 
-  it("reopens a shop closed today, until the lock time, with a reason (M9)", async () => {
+  it("reopens a shop closed today with a reason (M9)", async () => {
     const posts = serve({ answer: "closed" });
     const user = userEvent.setup();
     renderWithQuery(<CheckInCard />);
 
-    expect(await screen.findByText(/You can change this until 20:00/)).toBeTruthy();
+    expect(await screen.findByText("You can change this anytime.")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Reopen today" }));
     const dialog = await screen.findByRole("alertdialog", { name: "Why change today's answer?" });
     await user.click(within(dialog).getByRole("radio", { name: "Customer asked" }));
@@ -381,11 +381,5 @@ describe("Change today's answer (M2)", () => {
     expect(await screen.findByRole("button", { name: "Reopen today" })).toBeTruthy();
     expect(screen.queryByText(/locked/)).toBeNull();
     expect(screen.getByText("You can change this anytime.")).toBeTruthy();
-  });
-    renderWithQuery(<CheckInCard />);
-
-    expect(await screen.findByText(/Today's answer is locked after 20:00/)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Reopen today" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Change answer" })).toBeNull();
   });
 });

@@ -76,13 +76,8 @@ export function CheckInCard({ onAnswered }: { onAnswered?: () => void } = {}) {
       {today.answer && mode === "ask" ? (
         <div className="grid gap-2">
           <p className="font-bold">{answered(today)}</p>
-          {today.locked ? (
-            <p className="text-sm text-muted">
-              Today&apos;s answer is locked after {today.change_until}.
-            </p>
-          ) : (
-            <>
-              <p className="text-sm text-muted">You can change this until {today.change_until}.</p>
+          <>
+              <p className="text-sm text-muted">You can change this anytime.</p>
               <div className="flex flex-wrap gap-2">
                 {today.answer === "closed" && (
                   <Button
@@ -99,8 +94,7 @@ export function CheckInCard({ onAnswered }: { onAnswered?: () => void } = {}) {
                   Change answer
                 </Button>
               </div>
-            </>
-          )}
+          </>
         </div>
       ) : mode === "ask" || mode === "change" ? (
         <div className="grid gap-2 md:grid-cols-3">
