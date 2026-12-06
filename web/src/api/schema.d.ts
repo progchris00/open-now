@@ -379,6 +379,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/money/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminMoneyPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/money/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminMoneyReturns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/money/totals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminMoneyTotals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/orders": {
         parameters: {
             query?: never;
@@ -4135,6 +4183,10 @@ export interface components {
          * @enum {string}
          */
         PaymentMethodDd9Enum: "cod" | "online";
+        PaymentPage: {
+            results: components["schemas"]["PaymentRow"][];
+            next_page: number | null;
+        };
         PaymentQr: {
             readonly id: number;
             provider: components["schemas"]["ProviderEnum"];
@@ -4144,6 +4196,21 @@ export interface components {
             reason?: string;
             /** Format: date-time */
             readonly created_at: string;
+        };
+        PaymentRow: {
+            id: number;
+            shop_name: string;
+            /** Format: decimal */
+            total: string;
+            status: string;
+            payment_status: string;
+            problem: components["schemas"]["ProblemEnum"];
+            /** Format: date-time */
+            payment_due_at: string | null;
+            /** Format: date-time */
+            refund_due_at: string | null;
+            /** Format: date-time */
+            created_at: string;
         };
         PaymentState: {
             payment_status: string;
@@ -4250,6 +4317,13 @@ export interface components {
         Privacy: {
             sections: components["schemas"]["Section"][];
         };
+        /**
+         * @description * `late_check` - late_check
+         *     * `not_received` - not_received
+         *     * `refund_due` - refund_due
+         * @enum {string}
+         */
+        ProblemEnum: "late_check" | "not_received" | "refund_due";
         /** @description A product with its options, for the shop page and the merchant. */
         Product: {
             readonly id: number;
@@ -4496,6 +4570,20 @@ export interface components {
             resolution: string;
             /** @default false */
             refund: boolean;
+        };
+        ReturnPage: {
+            results: components["schemas"]["ReturnRow"][];
+            next_page: number | null;
+        };
+        ReturnRow: {
+            id: number;
+            shop_name: string;
+            /** Format: decimal */
+            items_total: string;
+            /** Format: decimal */
+            return_fee: string;
+            /** Format: date-time */
+            created_at: string;
         };
         Review: {
             approve: boolean;
@@ -4807,6 +4895,21 @@ export interface components {
          * @enum {string}
          */
         ToPartyEnum: "customer" | "rider" | "shop" | "platform" | "coordinator";
+        Totals: {
+            /** Format: date */
+            date: string;
+            /** Format: decimal */
+            cash_collected: string;
+            /** Format: decimal */
+            paid_to_shops: string;
+            /** Format: decimal */
+            delivery_fees: string;
+            /** Format: decimal */
+            return_fees: string;
+            /** Format: decimal */
+            openow_fees: string;
+            delivered_orders: number;
+        };
         /**
          * @description * `customer_payment` - Customer payment
          *     * `change` - Change
@@ -5590,6 +5693,69 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SignInError"];
+                };
+            };
+        };
+    };
+    adminMoneyPayments: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentPage"];
+                };
+            };
+        };
+    };
+    adminMoneyReturns: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnPage"];
+                };
+            };
+        };
+    };
+    adminMoneyTotals: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Totals"];
                 };
             };
         };

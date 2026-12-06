@@ -426,3 +426,29 @@ export function useReviewPaymentQr() {
     onSettled: () => client.invalidateQueries({ queryKey: ["admin-payment-qrs"] }),
   });
 }
+
+/** AD2 Cash & payments: lists and day totals, worked out on the server. */
+export type MoneyPayment = components["schemas"]["PaymentRow"];
+export type MoneyReturn = components["schemas"]["ReturnRow"];
+export type MoneyTotals = components["schemas"]["Totals"];
+
+export function useMoneyPayments(page: number) {
+  return useQuery({
+    queryKey: ["admin-money", "payments", page],
+    queryFn: () => unwrap(api.GET("/api/admin/money/payments", { params: { query: { page } } })),
+  });
+}
+
+export function useMoneyReturns(page: number) {
+  return useQuery({
+    queryKey: ["admin-money", "returns", page],
+    queryFn: () => unwrap(api.GET("/api/admin/money/returns", { params: { query: { page } } })),
+  });
+}
+
+export function useMoneyTotals(date: string) {
+  return useQuery({
+    queryKey: ["admin-money", "totals", date],
+    queryFn: () => unwrap(api.GET("/api/admin/money/totals", { params: { query: { date } } })),
+  });
+}

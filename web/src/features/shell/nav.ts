@@ -42,7 +42,7 @@ export const NAV: Record<Role, NavItem[]> = {
     { label: "Orders", href: "/admin/orders" },
     { label: "Today's shops", href: "/admin/shops-today" },
     { label: "Areas", href: "/admin/areas" },
-    { label: "Money", href: "/admin/money" },
+    { label: "Cash & payments", href: "/admin/money" },
     { label: "Monthly bills", href: "/admin/bills" },
     { label: "Complaints", href: "/admin/complaints" },
     { label: "Reports", href: "/admin/reports" },
