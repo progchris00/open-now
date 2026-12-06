@@ -104,9 +104,9 @@ export function MoneyScreen() {
   }
   return (
     <section aria-labelledby="money-heading" className="grid gap-4">
-      <h1 id="money-heading" className="text-2xl font-bold">
+      <h2 id="money-heading" className="text-xl font-bold">
         Cash problems
-      </h1>
+      </h2>
       {cases.data.length === 0 && <EmptyState title="No cash problems." />}
       <div className="grid gap-3 xl:grid-cols-2">
         {cases.data.map((item) => (

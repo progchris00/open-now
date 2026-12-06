@@ -749,6 +749,66 @@ paths:
               schema:
                 $ref: '#/components/schemas/SignInError'
           description: ''
+  /api/admin/money/payments:
+    get:
+      operationId: adminMoneyPayments
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentPage'
+          description: ''
+  /api/admin/money/returns:
+    get:
+      operationId: adminMoneyReturns
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnPage'
+          description: ''
+  /api/admin/money/totals:
+    get:
+      operationId: adminMoneyTotals
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Totals'
+          description: ''
   /api/admin/orders:
     get:
       operationId: adminFindOrders
@@ -8688,6 +8748,20 @@ components:
       description: |-
         * `cod` - Cash on delivery
         * `online` - Online payment
+    PaymentPage:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentRow'
+        next_page:
+          type:
+          - integer
+          - 'null'
+      required:
+      - next_page
+      - results
     PaymentQr:
       type: object
       properties:
@@ -8716,6 +8790,46 @@ components:
       - created_at
       - id
       - provider
+    PaymentRow:
+      type: object
+      properties:
+        id:
+          type: integer
+        shop_name:
+          type: string
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        status:
+          type: string
+        payment_status:
+          type: string
+        problem:
+          $ref: '#/components/schemas/ProblemEnum'
+        payment_due_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        refund_due_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - id
+      - payment_due_at
+      - payment_status
+      - problem
+      - refund_due_at
+      - shop_name
+      - status
+      - total
     PaymentState:
       type: object
       properties:
@@ -8973,6 +9087,16 @@ components:
             $ref: '#/components/schemas/Section'
       required:
       - sections
+    ProblemEnum:
+      enum:
+      - late_check
+      - not_received
+      - refund_due
+      type: string
+      description: |-
+        * `late_check` - late_check
+        * `not_received` - not_received
+        * `refund_due` - refund_due
     Product:
       type: object
       description: A product with its options, for the shop page and the merchant.
@@ -9626,6 +9750,44 @@ components:
           default: false
       required:
       - resolution
+    ReturnPage:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReturnRow'
+        next_page:
+          type:
+          - integer
+          - 'null'
+      required:
+      - next_page
+      - results
+    ReturnRow:
+      type: object
+      properties:
+        id:
+          type: integer
+        shop_name:
+          type: string
+        items_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        return_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - id
+      - items_total
+      - return_fee
+      - shop_name
     Review:
       type: object
       properties:
@@ -10417,6 +10579,42 @@ components:
         * `shop` - Shop
         * `platform` - Platform
         * `coordinator` - Area coordinator
+    Totals:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        cash_collected:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        paid_to_shops:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        delivery_fees:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        return_fees:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        openow_fees:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        delivered_orders:
+          type: integer
+      required:
+      - cash_collected
+      - date
+      - delivered_orders
+      - delivery_fees
+      - openow_fees
+      - paid_to_shops
+      - return_fees
     Type1a8Enum:
       enum:
       - customer_payment

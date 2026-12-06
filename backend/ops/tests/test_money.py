@@ -38,27 +38,53 @@ def record(order, type_, amount, from_party, to_party):
     from cash.models import CashRecord
 
     return CashRecord.objects.create(
-        order=order, type=type_, amount=Decimal(amount), from_party=from_party, to_party=to_party
+        order=order,
+        type=type_,
+        amount=Decimal(amount),
+        from_party=from_party,
+        to_party=to_party,
     )
 
 
 def test_payments_needing_an_admin(api, admin, shop) -> None:
     now = timezone.now()
-    late = make_order(shop, status="new", payment_method="online", payment_status="awaiting_confirmation", payment_due_at=now - timedelta(minutes=5))
-    make_order(shop, status="new", payment_method="online", payment_status="awaiting_confirmation", payment_due_at=now + timedelta(minutes=5))
-    disputed = make_order(shop, status="new", payment_method="online", payment_status="disputed")
-    refund = make_order(shop, status="cancelled", payment_method="online", payment_status="refund_due")
+    late = make_order(
+        shop,
+        status="new",
+        payment_method="online",
+        payment_status="awaiting_confirmation",
+        payment_due_at=now - timedelta(minutes=5),
+    )
+    make_order(
+        shop,
+        status="new",
+        payment_method="online",
+        payment_status="awaiting_confirmation",
+        payment_due_at=now + timedelta(minutes=5),
+    )
+    disputed = make_order(
+        shop, status="new", payment_method="online", payment_status="disputed"
+    )
+    refund = make_order(
+        shop, status="cancelled", payment_method="online", payment_status="refund_due"
+    )
     make_order(shop, status="delivered", payment_method="online", payment_status="paid")
 
     rows = api(admin).get(f"{URL}/payments").json()
     ids = {row["id"]: row["problem"] for row in rows["results"]}
-    assert ids == {late.pk: "late_check", disputed.pk: "not_received", refund.pk: "refund_due"}
+    assert ids == {
+        late.pk: "late_check",
+        disputed.pk: "not_received",
+        refund.pk: "refund_due",
+    }
     assert rows["results"][0]["shop_name"] == "Lola's Kitchen"
 
 
 def test_payments_are_paged_by_fifty(api, admin, shop) -> None:
     for _ in range(51):
-        make_order(shop, status="new", payment_method="online", payment_status="disputed")
+        make_order(
+            shop, status="new", payment_method="online", payment_status="disputed"
+        )
     first = api(admin).get(f"{URL}/payments").json()
     assert len(first["results"]) == 50 and first["next_page"] == 2
     second = api(admin).get(f"{URL}/payments", {"page": 2}).json()
@@ -91,7 +117,10 @@ def test_totals_equal_the_records(api, admin, shop) -> None:
     assert data["openow_fees"] == "5.00"
     assert data["delivered_orders"] == 1
     yesterday = (timezone.localdate() - timedelta(days=1)).isoformat()
-    assert api(admin).get(f"{URL}/totals", {"date": yesterday}).json()["cash_collected"] == "0.00"
+    assert (
+        api(admin).get(f"{URL}/totals", {"date": yesterday}).json()["cash_collected"]
+        == "0.00"
+    )
 
 
 def test_admins_only(api, shop) -> None:

@@ -1,8 +1,8 @@
 "use client";
 
 import { AdminGate } from "@/features/admin/AdminGate";
-import { MoneyScreen } from "@/features/admin/MoneyScreen";
+import { CashPaymentsScreen } from "@/features/admin/CashPaymentsScreen";
 
 export default function Page() {
-  return <AdminGate>{() => <MoneyScreen />}</AdminGate>;
+  return <AdminGate>{() => <CashPaymentsScreen />}</AdminGate>;
 }
