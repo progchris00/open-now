@@ -49,6 +49,8 @@ class NotMineSerializer(serializers.Serializer):
 
 class ResolveSerializer(serializers.Serializer):
     resolution = serializers.CharField(max_length=1000)
+    # T3: a refund reverses the order's Balik Suki points.
+    refund = serializers.BooleanField(required=False, default=False)
 
 
 class BlockSerializer(serializers.ModelSerializer):
@@ -152,7 +154,12 @@ class AdminResolveView(APIView):
         complaint = get_object_or_404(Complaint, pk=id)
         body = ResolveSerializer(data=request.data)
         body.is_valid(raise_exception=True)
-        resolve(complaint, body.validated_data["resolution"], by=request.user)
+        resolve(
+            complaint,
+            body.validated_data["resolution"],
+            by=request.user,
+            refund=body.validated_data["refund"],
+        )
         return Response(ComplaintSerializer(complaint).data)
 
 

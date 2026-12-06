@@ -40,7 +40,10 @@ def suki(set_settings, shop, customer):
         user=customer, defaults={"mobile": "+639" + str(uuid4().int)[:9]}
     )
     return Program.objects.create(
-        shop=shop, active=True, peso_per_point=Decimal("10"), gold_multiplier=Decimal("2")
+        shop=shop,
+        active=True,
+        peso_per_point=Decimal("10"),
+        gold_multiplier=Decimal("2"),
     )
 
 
@@ -57,7 +60,10 @@ def give(shop, customer, points):
     from loyalty.models import PointsEntry
 
     PointsEntry.objects.create(
-        shop=shop, customer=customer, kind="adjust", points=points,
+        shop=shop,
+        customer=customer,
+        kind="adjust",
+        points=points,
         available_at=timezone.now() - timedelta(days=1),
     )
 
@@ -147,7 +153,10 @@ def test_expiry(suki, shop, customer) -> None:
     from loyalty.services import balance, expire_points
 
     PointsEntry.objects.create(
-        shop=shop, customer=customer, kind="earn", points=40,
+        shop=shop,
+        customer=customer,
+        kind="earn",
+        points=40,
         available_at=timezone.now() - timedelta(days=400),
     )
     give(shop, customer, 10)
@@ -188,12 +197,14 @@ def test_program_settings_within_bounds(suki, api, merchant) -> None:
     bad = api(merchant).put(url, {"active": True, "peso_per_point": "5"}, format="json")
     assert bad.status_code == 400
     ok = api(merchant).put(
-        url, {"active": True, "peso_per_point": "20", "gold_multiplier": "1.5"},
+        url,
+        {"active": True, "peso_per_point": "20", "gold_multiplier": "1.5"},
         format="json",
     )
     assert ok.status_code == 200, ok.content
     too_much = api(merchant).put(
-        url, {"active": True, "peso_per_point": "20", "gold_multiplier": "3"},
+        url,
+        {"active": True, "peso_per_point": "20", "gold_multiplier": "3"},
         format="json",
     )
     assert too_much.status_code == 400

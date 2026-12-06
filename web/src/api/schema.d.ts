@@ -1248,6 +1248,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMyPoints"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/preferences": {
         parameters: {
             query?: never;
@@ -1288,6 +1304,70 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getMyTier"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/balik-suki": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSukiProgram"];
+        put: operations["setSukiProgram"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/balik-suki/rewards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSukiRewards"];
+        put?: never;
+        post: operations["addSukiReward"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/balik-suki/rewards/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["updateSukiReward"];
+        trace?: never;
+    };
+    "/api/merchant/balik-suki/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSukiStats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2659,6 +2739,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/shops/{id}/suki": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getShopSuki"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3468,6 +3564,8 @@ export interface components {
             customer_name?: string;
             /** @description T1: a trust signal for the shop. */
             readonly customer_tier: string;
+            /** @description T3: a free Balik Suki reward to add to the bag. */
+            readonly reward_name: string;
             readonly customer_mobile: string | null;
             barangay?: string;
             street?: string;
@@ -3529,6 +3627,12 @@ export interface components {
             rider_rating: number | null;
             comment: string;
             shop_reply: string;
+        };
+        MyPoints: {
+            shop_id: number;
+            shop_name: string;
+            available: number;
+            pending: number;
         };
         MyReview: {
             readonly id: number;
@@ -3912,6 +4016,19 @@ export interface components {
             rider_rating?: number | null;
             comment?: string;
         };
+        PatchedReward: {
+            readonly id?: number;
+            product?: number;
+            readonly product_name?: string;
+            points?: number;
+            stock?: number | null;
+            per_month?: number | null;
+            /** Format: date */
+            starts_on?: string | null;
+            /** Format: date */
+            ends_on?: string | null;
+            active?: boolean;
+        };
         PatchedSettingUpdate: {
             value?: unknown;
         };
@@ -3999,6 +4116,7 @@ export interface components {
             payment_method: components["schemas"]["PlaceOrderPaymentMethodEnum"];
             /** @default false */
             downpayment: boolean;
+            reward_id?: number | null;
             name: string;
             barangay: string;
             street: string;
@@ -4064,6 +4182,19 @@ export interface components {
             name: string;
             /** Format: decimal */
             price_change: string;
+        };
+        Program: {
+            active?: boolean;
+            /** Format: decimal */
+            peso_per_point?: string;
+            /** Format: decimal */
+            silver_multiplier?: string;
+            /** Format: decimal */
+            gold_multiplier?: string;
+            /** Format: decimal */
+            diamond_multiplier?: string;
+            /** Format: date-time */
+            readonly left_at: string | null;
         };
         Progress: {
             percent: number;
@@ -4264,6 +4395,8 @@ export interface components {
         };
         Resolve: {
             resolution: string;
+            /** @default false */
+            refund: boolean;
         };
         Review: {
             approve: boolean;
@@ -4277,6 +4410,19 @@ export interface components {
         ReviewQr: {
             approve: boolean;
             reason?: string;
+        };
+        Reward: {
+            readonly id: number;
+            product: number;
+            readonly product_name: string;
+            points: number;
+            stock?: number | null;
+            per_month?: number | null;
+            /** Format: date */
+            starts_on?: string | null;
+            /** Format: date */
+            ends_on?: string | null;
+            active?: boolean;
         };
         /** @description The rider's own record. The photos themselves are never returned. */
         Rider: {
@@ -4385,6 +4531,14 @@ export interface components {
          * @enum {string}
          */
         ShopStatusEnum: "pending" | "approved" | "paused" | "disabled";
+        ShopSuki: {
+            running: boolean;
+            /** Format: decimal */
+            peso_per_point: string | null;
+            available: number;
+            pending: number;
+            rewards: components["schemas"]["Reward"][];
+        };
         ShopToday: {
             id: number;
             name: string;
@@ -4421,6 +4575,11 @@ export interface components {
         Start: {
             shop_id: number;
             order_id?: number | null;
+        };
+        Stats: {
+            members: number;
+            given: number;
+            redeemed: number;
         };
         /**
          * @description * `approved` - approved
@@ -7008,6 +7167,25 @@ export interface operations {
             };
         };
     };
+    getMyPoints: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPoints"][];
+                };
+            };
+        };
+    };
     getPreferences: {
         parameters: {
             query?: never;
@@ -7086,6 +7264,140 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyTier"];
+                };
+            };
+        };
+    };
+    getSukiProgram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Program"];
+                };
+            };
+        };
+    };
+    setSukiProgram: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["Program"];
+                "application/x-www-form-urlencoded": components["schemas"]["Program"];
+                "multipart/form-data": components["schemas"]["Program"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Program"];
+                };
+            };
+        };
+    };
+    listSukiRewards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reward"][];
+                };
+            };
+        };
+    };
+    addSukiReward: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reward"];
+                "application/x-www-form-urlencoded": components["schemas"]["Reward"];
+                "multipart/form-data": components["schemas"]["Reward"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reward"];
+                };
+            };
+        };
+    };
+    updateSukiReward: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedReward"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedReward"];
+                "multipart/form-data": components["schemas"]["PatchedReward"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reward"];
+                };
+            };
+        };
+    };
+    getSukiStats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Stats"];
                 };
             };
         };
@@ -9867,6 +10179,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ShopReviews"];
+                };
+            };
+        };
+    };
+    getShopSuki: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopSuki"];
                 };
             };
         };

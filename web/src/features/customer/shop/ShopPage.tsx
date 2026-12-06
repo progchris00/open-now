@@ -7,6 +7,7 @@
  * on the right (C2a web).
  */
 import { MessageShop } from "@/features/chat/MessageShop";
+import { SukiPanel } from "@/features/suki/SukiPanel";
 import { useState } from "react";
 
 import { type Product, useShop } from "@/api/catalog";
@@ -136,6 +137,7 @@ export function ShopPage({ shopId }: { shopId: number }) {
         ))}
         {/* L1: chat replaces the inquiry form (signed-in customers only). */}
         <MessageShop shopId={data.id} shopName={data.name} />
+        <SukiPanel shopId={data.id} shopName={data.name} />
       </div>
 
       <aside

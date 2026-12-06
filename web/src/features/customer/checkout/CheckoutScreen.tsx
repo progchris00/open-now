@@ -58,6 +58,7 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
   const router = useRouter();
   const me = useMe();
   const items = useCartStore((state) => state.items);
+  const reward = useCartStore((state) => state.reward);
   const shop = useCartStore((state) => state.shop);
   const clear = useCartStore((state) => state.clear);
   const [seniorPwd, setSeniorPwd] = useState(false);
@@ -167,6 +168,7 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
           bill: fromCentavos(online ? total : billCentavos),
           payment_method: online ? "online" : "cod",
           downpayment,
+          ...(reward ? { reward_id: reward.id } : {}),
           ...(quote.data ? { expected_total: quote.data.total } : {}),
           pin: apiPin,
         },
@@ -299,6 +301,12 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
         {pinMissing && (
           <p role="alert" className="text-danger">
             Put the pin on your house on the map.
+          </p>
+        )}
+
+        {reward && (
+          <p role="note" className="rounded-control bg-canvas p-3">
+            Balik Suki reward: {reward.name}, free ({reward.points} points).
           </p>
         )}
 

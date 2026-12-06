@@ -54,7 +54,14 @@ def report_not_mine(order: Order, *, mobile: str, details: str) -> Complaint:
     return complaint
 
 
-def resolve(complaint: Complaint, resolution: str, *, by) -> Complaint:
+def resolve(
+    complaint: Complaint, resolution: str, *, by, refund: bool = False
+) -> Complaint:
+    if refund:
+        # T3: a refund takes back the Balik Suki points of that order.
+        from loyalty.services import reverse
+
+        reverse(complaint.order)
     complaint.status = Complaint.Status.RESOLVED
     complaint.resolution = resolution
     complaint.save(update_fields=["status", "resolution"])

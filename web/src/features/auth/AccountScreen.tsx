@@ -11,6 +11,7 @@ import { ErrorState, LoadingState } from "@/components/ui/states";
 import { AddressesCard, DeleteAccountButton, NameForm, NumberForm } from "@/features/account/ProfileCards";
 import { DiscountIdsCard } from "@/features/account/DiscountIdsCard";
 import { TierCard } from "@/features/account/TierCard";
+import { MyPointsCard } from "@/features/suki/MyPointsCard";
 import { PreferencesCard } from "@/features/customer/welcome/PreferencesCard";
 
 export function AccountScreen() {
@@ -39,6 +40,7 @@ export function AccountScreen() {
           </dl>
           {me.data.role === "customer" && <AddressesCard />}
           {me.data.role === "customer" && <TierCard />}
+          {me.data.role === "customer" && <MyPointsCard />}
           {me.data.role === "customer" && <DiscountIdsCard />}
           {me.data.role === "customer" && <PreferencesCard />}
           <Button

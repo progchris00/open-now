@@ -403,3 +403,18 @@ describe("Cash limit (T2)", () => {
     expect(await screen.findByText(/need online payment, and this shop doesn't take it yet/)).toBeTruthy();
   });
 });
+
+describe("Balik Suki at checkout (T3)", () => {
+  it("shows the reward and sends reward_id", async () => {
+    useCartStore.getState().setReward({ id: 7, name: "Lola's Kitchen" }, { id: 3, name: "Chicken adobo", points: 50 });
+    const user = userEvent.setup();
+    renderCheckout();
+    expect(await screen.findByText(/Balik Suki reward: Chicken adobo, free/)).toBeTruthy();
+    await fillDetails(user);
+    await user.click(screen.getByRole("radio", { name: "₱1,000" }));
+    await user.click(screen.getByRole("button", { name: /Place order/ }));
+    await user.click(await screen.findByRole("button", { name: "Confirm and place" }));
+    await vi.waitFor(() => expect(placed[0]?.body).toMatchObject({ reward_id: 3 }));
+    expect(useCartStore.getState().reward).toBeNull();
+  });
+});

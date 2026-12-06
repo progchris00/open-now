@@ -52,6 +52,11 @@ class MerchantOrderSerializer(serializers.ModelSerializer):
     discount_id = serializers.SerializerMethodField()
     has_payment_proof = serializers.SerializerMethodField()
     customer_tier = serializers.SerializerMethodField()
+    reward_name = serializers.SerializerMethodField()
+
+    def get_reward_name(self, order) -> str:
+        """T3: a free Balik Suki reward to add to the bag."""
+        return order.reward.product.name if order.reward_id else ""
 
     def get_customer_tier(self, order) -> str:
         """T1: a trust signal for the shop."""
@@ -89,6 +94,7 @@ class MerchantOrderSerializer(serializers.ModelSerializer):
             "confirmed_at",
             "customer_name",
             "customer_tier",
+            "reward_name",
             "customer_mobile",
             "barangay",
             "street",

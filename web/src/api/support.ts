@@ -56,11 +56,12 @@ export function useAdminComplaints() {
 export function useResolveComplaint() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, resolution }: { id: number; resolution: string }) =>
+    mutationFn: ({ id, resolution, refund = false }: { id: number; resolution: string; refund?: boolean }) =>
       unwrap(
         api.POST("/api/admin/complaints/{id}/resolve", {
           params: { path: { id } },
-          body: { resolution },
+          // T3: a refund also takes back the order's Balik Suki points.
+          body: { resolution, refund },
         }),
       ),
     onSettled: () => client.invalidateQueries({ queryKey: ["admin-complaints"] }),
