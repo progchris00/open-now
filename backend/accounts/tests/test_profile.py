@@ -41,7 +41,10 @@ def customer(set_settings):
 
 
 def test_edit_name(api, customer) -> None:
-    assert api(customer).patch("/api/auth/me", {"name": "A"}, format="json").status_code == 400
+    assert (
+        api(customer).patch("/api/auth/me", {"name": "A"}, format="json").status_code
+        == 400
+    )
     reply = api(customer).patch("/api/auth/me", {"name": "Ana Cruz"}, format="json")
     assert reply.status_code == 200, reply.content
     customer.account.refresh_from_db()
@@ -62,7 +65,9 @@ def test_addresses_with_one_default(api, customer) -> None:
 def test_address_limit(api, customer, set_settings) -> None:
     set_settings(saved_addresses_max=2)
     for _ in range(2):
-        assert api(customer).post(ADDRESSES, address(), format="json").status_code == 201
+        assert (
+            api(customer).post(ADDRESSES, address(), format="json").status_code == 201
+        )
     reply = api(customer).post(ADDRESSES, address(), format="json")
     assert reply.status_code == 409
     assert reply.json()["code"] == "address_limit"
@@ -80,12 +85,21 @@ def test_change_number_with_a_code(api, customer, sent_sms, mobile) -> None:
     from accounts.models import Account
 
     Account.objects.filter(pk=customer.account.pk).update(verified_at=timezone.now())
-    assert api(customer).post("/api/me/mobile/code", {"mobile": mobile}, format="json").status_code == 200
+    assert (
+        api(customer)
+        .post("/api/me/mobile/code", {"mobile": mobile}, format="json")
+        .status_code
+        == 200
+    )
     code = sent_sms[-1]["code"]
 
-    wrong = api(customer).post("/api/me/mobile", {"mobile": mobile, "code": "000000"}, format="json")
+    wrong = api(customer).post(
+        "/api/me/mobile", {"mobile": mobile, "code": "000000"}, format="json"
+    )
     assert wrong.status_code == 400
-    reply = api(customer).post("/api/me/mobile", {"mobile": mobile, "code": code}, format="json")
+    reply = api(customer).post(
+        "/api/me/mobile", {"mobile": mobile, "code": code}, format="json"
+    )
     assert reply.status_code == 200, reply.content
     customer.account.refresh_from_db()
     assert customer.account.mobile == "+63" + mobile[1:]
@@ -123,9 +137,16 @@ def test_delete_my_account(api, customer, set_settings) -> None:
     CustomerPreference.objects.create(user=customer, categories=["food"])
     order = make_order(make_shop(), status="delivered")
     Order.objects.filter(pk=order.pk).update(customer=customer, customer_name="Ana")
-    BlockedNumber.objects.create(mobile=number, reason="Fake orders", blocked_by=make_user("admin"))
+    BlockedNumber.objects.create(
+        mobile=number, reason="Fake orders", blocked_by=make_user("admin")
+    )
 
-    assert api(customer).post("/api/me/delete", {"confirm": "nope"}, format="json").status_code == 400
+    assert (
+        api(customer)
+        .post("/api/me/delete", {"confirm": "nope"}, format="json")
+        .status_code
+        == 400
+    )
     reply = api(customer).post("/api/me/delete", {"confirm": "DELETE"}, format="json")
     assert reply.status_code == 204, reply.content
 

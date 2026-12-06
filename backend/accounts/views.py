@@ -115,6 +115,10 @@ class LogoutView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+class NameSerializer(serializers.Serializer):
+    name = serializers.CharField(min_length=2, max_length=80)
+
+
 @method_decorator(ensure_csrf_cookie, name="dispatch")
 class MeView(APIView):
     """Who is signed in. Also sets the CSRF cookie the web app sends back."""
@@ -132,6 +136,22 @@ class MeView(APIView):
         account = account_of(request.user)
         if account is None:
             return Response(status=status.HTTP_403_FORBIDDEN)
+        return Response(AccountSerializer(account, context={"request": request}).data)
+
+    @extend_schema(
+        operation_id="updateMe",
+        request=NameSerializer,
+        responses={200: AccountSerializer},
+    )
+    def patch(self, request):
+        """C7: the person's name (2-80 characters)."""
+        account = account_of(request.user)
+        if account is None:
+            return Response(status=status.HTTP_403_FORBIDDEN)
+        body = NameSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        account.name = body.validated_data["name"]
+        account.save(update_fields=["name"])
         return Response(AccountSerializer(account, context={"request": request}).data)
 
 

@@ -826,7 +826,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** @description C7: the person's name (2-80 characters). */
+        patch: operations["updateMe"];
         trace?: never;
     };
     "/api/auth/verify": {
@@ -919,6 +920,86 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["sendInquiry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAddresses"];
+        put?: never;
+        post: operations["addAddress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/addresses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteAddress"];
+        options?: never;
+        head?: never;
+        patch: operations["updateAddress"];
+        trace?: never;
+    };
+    "/api/me/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["deleteMyAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/mobile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["changeNumber"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/mobile/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sendNewNumberCode"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2039,6 +2120,18 @@ export interface components {
             name: string;
             role: components["schemas"]["Role21fEnum"];
         };
+        Address: {
+            readonly id: number;
+            label?: components["schemas"]["LabelEnum"];
+            barangay: string;
+            street: string;
+            landmark?: string;
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
+            is_default?: boolean;
+        };
         AdminArea: {
             readonly id: number;
             name: string;
@@ -2451,6 +2544,9 @@ export interface components {
             /** @default false */
             cancel: boolean;
         };
+        Delete: {
+            confirm: string;
+        };
         Delivery: {
             /** Format: double */
             average_minutes: number | null;
@@ -2620,6 +2716,13 @@ export interface components {
          * @enum {string}
          */
         KindD01Enum: "owner_id" | "business_permit" | "dti" | "barangay_clearance";
+        /**
+         * @description * `home` - Home
+         *     * `work` - Work
+         *     * `other` - Other
+         * @enum {string}
+         */
+        LabelEnum: "home" | "work" | "other";
         Line: {
             product_id: number;
             quantity: number;
@@ -2770,6 +2873,13 @@ export interface components {
         NotificationPage: {
             results: components["schemas"]["Notification"][];
             next_before: number | null;
+        };
+        Number: {
+            mobile: string;
+        };
+        NumberChange: {
+            mobile: string;
+            code: string;
         };
         Offer: {
             id: number;
@@ -2971,6 +3081,18 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        PatchedAddress: {
+            readonly id?: number;
+            label?: components["schemas"]["LabelEnum"];
+            barangay?: string;
+            street?: string;
+            landmark?: string;
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
+            is_default?: boolean;
+        };
         PatchedAreaInput: {
             name?: string;
             province?: string;
@@ -2998,6 +3120,9 @@ export interface components {
         PatchedDiscountPercent: {
             /** Format: decimal */
             senior_pwd_percent?: string;
+        };
+        PatchedName: {
+            name?: string;
         };
         /** @description A product with its options, for the shop page and the merchant. */
         PatchedProduct: {
@@ -5137,6 +5262,31 @@ export interface operations {
             };
         };
     };
+    updateMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedName"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedName"];
+                "multipart/form-data": components["schemas"]["PatchedName"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+        };
+    };
     verifySignInCode: {
         parameters: {
             query?: never;
@@ -5306,6 +5456,217 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Inquiry"];
+                };
+            };
+        };
+    };
+    listAddresses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Address"][];
+                };
+            };
+        };
+    };
+    addAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Address"];
+                "application/x-www-form-urlencoded": components["schemas"]["Address"];
+                "multipart/form-data": components["schemas"]["Address"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Address"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeError"];
+                };
+            };
+        };
+    };
+    deleteAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAddress"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAddress"];
+                "multipart/form-data": components["schemas"]["PatchedAddress"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Address"];
+                };
+            };
+        };
+    };
+    deleteMyAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Delete"];
+                "application/x-www-form-urlencoded": components["schemas"]["Delete"];
+                "multipart/form-data": components["schemas"]["Delete"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeError"];
+                };
+            };
+        };
+    };
+    changeNumber: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NumberChange"];
+                "application/x-www-form-urlencoded": components["schemas"]["NumberChange"];
+                "multipart/form-data": components["schemas"]["NumberChange"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeError"];
+                };
+            };
+        };
+    };
+    sendNewNumberCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Number"];
+                "application/x-www-form-urlencoded": components["schemas"]["Number"];
+                "multipart/form-data": components["schemas"]["Number"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeError"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeError"];
                 };
             };
         };

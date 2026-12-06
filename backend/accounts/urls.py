@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import profile_views as pv
 from .views import (
     AdminConfirmAuthenticatorView,
     AdminLoginView,
@@ -38,4 +39,9 @@ urlpatterns = [
         AdminConfirmAuthenticatorView.as_view(),
         name="admin-security-authenticator-confirm",
     ),
+    path("me/addresses", pv.AddressListView.as_view(), name="addresses"),
+    path("me/addresses/<int:id>", pv.AddressDetailView.as_view(), name="address"),
+    path("me/mobile/code", pv.NumberCodeView.as_view(), name="me-mobile-code"),
+    path("me/mobile", pv.NumberChangeView.as_view(), name="me-mobile"),
+    path("me/delete", pv.DeleteAccountView.as_view(), name="me-delete"),
 ]

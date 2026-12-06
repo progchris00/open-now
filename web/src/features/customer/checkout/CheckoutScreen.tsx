@@ -8,7 +8,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { useAddresses, useSaveAddress } from "@/api/account";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -71,6 +73,24 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
     items.length ? { lines: apiLines(items), senior_pwd: seniorPwd, pin: apiPin } : null,
   );
   const form = useForm<Details>({ resolver: zodResolver(detailsSchema) });
+  // C7: fill from the default saved address once; "Save this address" keeps a new one.
+  const addresses = useAddresses(Boolean(me.data));
+  const saveAddress = useSaveAddress();
+  const [keepAddress, setKeepAddress] = useState(false);
+  const filled = useRef(false);
+  useEffect(() => {
+    if (filled.current || !addresses.data) return;
+    filled.current = true;
+    const home = addresses.data.find((row) => row.is_default);
+    if (me.data?.name && !form.getValues("name")) form.setValue("name", me.data.name);
+    if (!home) return;
+    form.setValue("barangay", home.barangay);
+    form.setValue("street", home.street);
+    form.setValue("landmark", home.landmark ?? "");
+    if (home.latitude != null && home.longitude != null) {
+      setPin({ latitude: home.latitude, longitude: home.longitude });
+    }
+  }, [addresses.data, me.data, form]);
 
   if (me.isPending) return <LoadingState />;
   if (!me.data) {
@@ -123,6 +143,17 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
       },
       {
         onSuccess: (order) => {
+          if (keepAddress) {
+            saveAddress.mutate({
+              body: {
+                label: "home",
+                barangay: details.barangay,
+                street: details.street,
+                landmark: details.landmark ?? "",
+                ...(pin ? { latitude: pin.latitude, longitude: pin.longitude } : {}),
+              },
+            });
+          }
           clear();
           router.push(`/orders/${order.id}`);
         },
@@ -164,6 +195,14 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
         >
           <Input aria-invalid={Boolean(errors.landmark)} {...form.register("landmark")} />
         </Field>
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={keepAddress}
+            onChange={(event) => setKeepAddress(event.target.checked)}
+          />
+          Save this address
+        </label>
         <Field label="Note for the rider (optional)">
           <Textarea rows={2} {...form.register("note")} />
         </Field>
