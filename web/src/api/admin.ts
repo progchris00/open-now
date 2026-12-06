@@ -289,6 +289,33 @@ export function useAdminAreas() {
   });
 }
 
+/** AD1: what moving or resizing an area would do, before saving. */
+export function useAreaPreview(id: number | undefined, at: { lat: number; lng: number; radius: number } | null) {
+  return useQuery({
+    queryKey: ["admin-area-preview", id, at],
+    enabled: Boolean(id && at),
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/admin/areas/{id}/preview", {
+          params: { path: { id: id! }, query: { lat: at!.lat, lng: at!.lng, radius_km: at!.radius } },
+        }),
+      ),
+  });
+}
+
+/** AD1: delete an unused area (the server refuses one in use). */
+export function useDeleteArea() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) =>
+      unwrap(api.DELETE("/api/admin/areas/{id}", { params: { path: { id }, query: { confirm: "DELETE" } } })),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: ["admin-areas"] });
+      void client.invalidateQueries({ queryKey: ["areas"] });
+    },
+  });
+}
+
 export function useSaveArea() {
   const client = useQueryClient();
   return useMutation({

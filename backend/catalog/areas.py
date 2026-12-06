@@ -161,3 +161,35 @@ def update_area(area: Area, changes: dict, *, by, confirm: bool = False) -> Area
         who=by, what="area.updated", target=area, before=before, after=_snapshot(area)
     )
     return area
+
+
+def preview(area: Area, lat: float, lng: float, radius_km) -> dict:
+    """AD1: before saving a moved or resized area."""
+    outside = _shops_outside(area, point(lat, lng), Decimal(str(radius_km)))
+    return {
+        "shops_outside": len(outside),
+        "shops": [{"id": shop.pk, "name": shop.name} for shop in outside],
+        "riders": area.riders.count(),
+    }
+
+
+@transaction.atomic
+def delete_area(area: Area, *, by) -> None:
+    """AD1: only an area nothing uses; otherwise deactivate it."""
+    from orders.models import Order
+
+    if (
+        area.shops.exists()
+        or area.riders.exists()
+        or Order.objects.filter(shop__area=area).exists()
+    ):
+        raise AreaError(
+            "area_in_use",
+            "Shops, riders or orders use this area. Deactivate it instead.",
+        )
+    before = _snapshot(area)
+    from pricing.models import Barangay
+
+    Barangay.objects.filter(area=area).update(area=None)
+    record(who=by, what="area.deleted", target=area, before=before)
+    area.delete()

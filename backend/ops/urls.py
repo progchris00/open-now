@@ -16,6 +16,11 @@ urlpatterns = [
         name="admin-area",
     ),
     path(
+        "admin/areas/<int:id>/preview",
+        area_views.AdminAreaPreviewView.as_view(),
+        name="admin-area-preview",
+    ),
+    path(
         "admin/areas/<int:id>/pause",
         views.AreaPauseView.as_view(),
         name="admin-area-pause",

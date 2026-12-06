@@ -86,6 +86,8 @@ def test_seeded_defaults_match_example_values(admin_client) -> None:
         "suki_pending_hours",
         "suki_points_expire_days",
         "suki_wind_down_days",
+        "area_radius_min_km",
+        "area_radius_max_km",
         "service_fee_per_order",
         "subscription_monthly",
         "free_months",

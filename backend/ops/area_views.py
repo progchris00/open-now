@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import OpenApiResponse, extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import serializers, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.permissions import IsAdmin
-from catalog.areas import AreaError, create_area, update_area
+from catalog.areas import AreaError, create_area, delete_area, preview, update_area
 from catalog.models import Area
 from pricing.models import Barangay
 
@@ -86,6 +86,18 @@ class AreaInputSerializer(serializers.Serializer):
         child=serializers.CharField(max_length=120), required=False
     )
 
+    def validate_radius_km(self, value):
+        """AD1: within the admin's bounds (settings)."""
+        from decimal import Decimal
+
+        from settings_store.cache import get_setting
+
+        low = Decimal(str(get_setting("area_radius_min_km")))
+        high = Decimal(str(get_setting("area_radius_max_km")))
+        if not low <= value <= high:
+            raise serializers.ValidationError(f"Between {low} and {high} km.")
+        return value
+
 
 class AreaErrorSerializer(serializers.Serializer):
     code = serializers.CharField()
@@ -95,6 +107,8 @@ class AreaErrorSerializer(serializers.Serializer):
 
 def refused(error: AreaError) -> Response:
     code = status.HTTP_400_BAD_REQUEST if error.code == "areas_overlap" else 409
+    if error.code == "area_in_use":
+        code = 409
     return Response(
         {"code": error.code, "detail": str(error), "shops": error.shops}, status=code
     )
@@ -148,7 +162,7 @@ class AdminAreaListView(APIView):
         return Response(AdminAreaSerializer(area).data, status=status.HTTP_201_CREATED)
 
 
-class AdminAreaDetailView(APIView):
+class _AdminAreaDetailView(APIView):
     permission_classes = [IsAdmin]
 
     @extend_schema(
@@ -174,3 +188,66 @@ class AdminAreaDetailView(APIView):
         if names is not None:
             set_barangays(area, names)
         return Response(AdminAreaSerializer(area).data)
+
+
+class PreviewSerializer(serializers.Serializer):
+    shops_outside = serializers.IntegerField()
+    shops = serializers.ListField(child=serializers.DictField())
+    riders = serializers.IntegerField()
+
+
+class DeleteAreaSerializer(serializers.Serializer):
+    confirm = serializers.CharField()
+
+    def validate_confirm(self, value):
+        if value != "DELETE":
+            raise serializers.ValidationError('Type "DELETE" to confirm.')
+        return value
+
+
+class AdminAreaPreviewView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminPreviewArea",
+        parameters=[
+            OpenApiParameter("lat", float, required=True),
+            OpenApiParameter("lng", float, required=True),
+            OpenApiParameter("radius_km", float, required=True),
+        ],
+        responses={200: PreviewSerializer},
+    )
+    def get(self, request, id: int):
+        area = get_object_or_404(Area, pk=id)
+        try:
+            lat = float(request.query_params["lat"])
+            lng = float(request.query_params["lng"])
+            radius = float(request.query_params["radius_km"])
+        except KeyError, ValueError:
+            return Response(
+                {"detail": "lat, lng and radius_km are needed."}, status=400
+            )
+        return Response(preview(area, lat, lng, radius))
+
+
+class AdminAreaDeleteMixin:
+    @extend_schema(
+        operation_id="adminDeleteArea",
+        parameters=[OpenApiParameter("confirm", str, required=True)],
+        request=None,
+        responses={204: None, 409: AreaErrorSerializer},
+    )
+    def delete(self, request, id: int):
+        area = get_object_or_404(Area, pk=id)
+        # Type-to-confirm: "DELETE", as ?confirm= (browsers) or in the body.
+        word = request.query_params.get("confirm") or request.data.get("confirm", "")
+        DeleteAreaSerializer(data={"confirm": word}).is_valid(raise_exception=True)
+        try:
+            delete_area(area, by=request.user)
+        except AreaError as error:
+            return refused(error)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class AdminAreaDetailView(AdminAreaDeleteMixin, _AdminAreaDetailView):
+    """PATCH to change, DELETE an unused area (AD1)."""

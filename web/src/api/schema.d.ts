@@ -30,9 +30,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /** @description PATCH to change, DELETE an unused area (AD1). */
+        delete: operations["adminDeleteArea"];
         options?: never;
         head?: never;
+        /** @description PATCH to change, DELETE an unused area (AD1). */
         patch: operations["adminUpdateArea"];
         trace?: never;
     };
@@ -46,6 +48,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["adminPauseArea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/areas/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminPreviewArea"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4222,6 +4240,13 @@ export interface components {
             ask: boolean;
             options: components["schemas"]["Options"];
         };
+        Preview: {
+            shops_outside: number;
+            shops: {
+                [key: string]: unknown;
+            }[];
+            riders: number;
+        };
         Privacy: {
             sections: components["schemas"]["Section"][];
         };
@@ -4888,6 +4913,36 @@ export interface operations {
             };
         };
     };
+    adminDeleteArea: {
+        parameters: {
+            query: {
+                confirm: string;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AreaError"];
+                };
+            };
+        };
+    };
     adminUpdateArea: {
         parameters: {
             query?: never;
@@ -4954,6 +5009,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Area"];
+                };
+            };
+        };
+    };
+    adminPreviewArea: {
+        parameters: {
+            query: {
+                lat: number;
+                lng: number;
+                radius_km: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preview"];
                 };
             };
         };
