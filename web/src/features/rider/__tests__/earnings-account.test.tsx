@@ -87,6 +87,7 @@ describe("Rider account (R3)", () => {
     expect(screen.getByText(/License: received/)).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: "Go offline" }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Go offline" }));
     await user.click(screen.getByRole("button", { name: "Sign out" }));
 
     await vi.waitFor(() => expect(calls).toEqual(["offline", "logout"]));

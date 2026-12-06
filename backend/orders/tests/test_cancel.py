@@ -16,6 +16,8 @@ from __future__ import annotations
 
 from datetime import timedelta
 
+REASON = {"reason": "Changed my mind"}
+
 
 def cancel_url(order_id: int) -> str:
     return f"/api/orders/{order_id}/cancel"
@@ -92,7 +94,7 @@ def test_customer_cancels_an_accepted_order(api, new_order) -> None:
     move(new_order, "accepted")
 
     response = customer_client(api, new_order).post(
-        cancel_url(new_order.pk), {}, format="json"
+        cancel_url(new_order.pk), REASON, format="json"
     )
     assert response.status_code == 200
 
@@ -101,7 +103,7 @@ def test_too_late_once_preparing(api, new_order) -> None:
     move(new_order, "accepted", "preparing")
 
     response = customer_client(api, new_order).post(
-        cancel_url(new_order.pk), {}, format="json"
+        cancel_url(new_order.pk), REASON, format="json"
     )
 
     assert response.status_code == 409
@@ -117,12 +119,16 @@ def test_free_cancel_when_no_rider_for_too_long(api, new_order, set_settings) ->
     move(new_order, "accepted", "preparing", "ready")
     client = customer_client(api, new_order)
 
-    assert client.post(cancel_url(new_order.pk), {}, format="json").status_code == 409
+    assert (
+        client.post(cancel_url(new_order.pk), REASON, format="json").status_code == 409
+    )
 
     OrderStatusHistory.objects.filter(order=new_order, status="ready").update(
         changed_at=timezone.now() - timedelta(minutes=31)
     )
-    assert client.post(cancel_url(new_order.pk), {}, format="json").status_code == 200
+    assert (
+        client.post(cancel_url(new_order.pk), REASON, format="json").status_code == 200
+    )
 
 
 def test_never_once_a_rider_has_it(api, new_order, set_settings) -> None:
@@ -143,7 +149,7 @@ def test_never_once_a_rider_has_it(api, new_order, set_settings) -> None:
     )
 
     response = customer_client(api, new_order).post(
-        cancel_url(new_order.pk), {}, format="json"
+        cancel_url(new_order.pk), REASON, format="json"
     )
     assert response.status_code == 409
 
@@ -152,7 +158,7 @@ def test_someone_elses_order_is_404(api, new_order) -> None:
     from catalog.tests.factories import make_user
 
     response = api(make_user("customer")).post(
-        cancel_url(new_order.pk), {}, format="json"
+        cancel_url(new_order.pk), REASON, format="json"
     )
     assert response.status_code == 404
 

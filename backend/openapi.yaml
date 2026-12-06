@@ -4273,6 +4273,7 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/Cancel'
+        required: true
       security:
       - cookieAuth: []
       - basicAuth: []
@@ -5915,6 +5916,8 @@ components:
         reason:
           type: string
           maxLength: 300
+      required:
+      - reason
     CashCase:
       type: object
       properties:

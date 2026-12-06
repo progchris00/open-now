@@ -332,7 +332,8 @@ class OrderSerializer(serializers.ModelSerializer):
 
 
 class CancelSerializer(serializers.Serializer):
-    reason = serializers.CharField(max_length=300, required=False, allow_blank=True)
+    # Q1: cancelling needs a reason (confirm with reason).
+    reason = serializers.CharField(max_length=300)
 
 
 IDEMPOTENCY_HEADER_HELP = (

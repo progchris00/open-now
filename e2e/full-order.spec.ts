@@ -95,6 +95,7 @@ for (const viewport of [
     await rider.goto("/rider/tasks");
     await expect(rider.getByText("Pay the shop ₱540.00")).toBeVisible();
     await rider.getByRole("button", { name: "I paid the shop" }).click();
+    await rider.getByRole("alertdialog").getByRole("button", { name: "Yes, I paid" }).click();
     await expect(rider.getByText(/Paid. Waiting for the shop/)).toBeVisible();
 
     // Shop: the cash arrived.
@@ -119,7 +120,9 @@ for (const viewport of [
     await expect(rider.getByRole("heading", { name: "Go to the customer" })).toBeVisible();
     await expect(rider.getByText("Photo saved. Start directions to the customer.")).toBeVisible();
     await rider.getByRole("button", { name: "I collected ₱1,000.00" }).click();
+    await rider.getByRole("alertdialog").getByRole("button", { name: "Yes, collected" }).click();
     await rider.getByRole("button", { name: "Mark Delivered" }).click();
+    await rider.getByRole("alertdialog").getByRole("button", { name: "Yes, delivered" }).click();
     await expect(rider.getByText("No delivery right now.")).toBeVisible();
     await rider.goto("/rider");
     await expect(rider.getByText("₱1,059.00")).toBeVisible();

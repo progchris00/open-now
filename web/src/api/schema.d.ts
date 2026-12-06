@@ -3021,7 +3021,7 @@ export interface components {
          */
         BudgetEnum: "under_200" | "200_500" | "over_500";
         Cancel: {
-            reason?: string;
+            reason: string;
         };
         CashCase: {
             readonly id: number;
@@ -9190,7 +9190,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["Cancel"];
                 "application/x-www-form-urlencoded": components["schemas"]["Cancel"];

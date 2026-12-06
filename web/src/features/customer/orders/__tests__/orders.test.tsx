@@ -167,7 +167,7 @@ describe("Cancel (S3-05.2)", () => {
     renderWithQuery(<OrderStatus orderId={42} />);
 
     await user.click(await screen.findByRole("button", { name: "Cancel order" }));
-    await user.type(screen.getByLabelText("Why are you cancelling? (optional)"), "Changed my mind");
+    await user.type(screen.getByLabelText("Why are you cancelling?"), "Changed my mind");
     await user.click(screen.getByRole("button", { name: "Yes, cancel it" }));
 
     await vi.waitFor(() => expect(body).toEqual({ reason: "Changed my mind" }));
