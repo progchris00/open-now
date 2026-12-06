@@ -75,6 +75,13 @@ def test_missing_id_photo_is_404(api, admin, area, food) -> None:
 
 
 def test_approve(api, admin, pending, sent_sms) -> None:
+    from catalog.models import ShopDocument
+
+    # M6: approval needs the owner ID and a business document approved.
+    for kind in ("owner_id", "dti"):
+        ShopDocument.objects.create(
+            shop=pending, kind=kind, file="x.jpg", status="approved"
+        )
     response = api(admin).post(f"/api/admin/shops/{pending.pk}/approve")
 
     assert response.status_code == 200, response.content
