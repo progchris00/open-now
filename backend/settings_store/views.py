@@ -52,6 +52,7 @@ RULES = {
     "shop_staff_max": {"type": int, "min": 0, "max": 50},
     "shop_min_products": {"type": int, "min": 0, "max": 100},
     "status_undo_minutes": {"type": int, "min": 0, "max": 15},
+    "notification_keep_days": {"type": int, "min": 1, "max": 365},
     "document_reminder_days": {"type": str},
     "document_grace_days": {"type": int, "min": 0, "max": 365},
     "first_order_autopause_minutes": {"type": int, "min": 0},

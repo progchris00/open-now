@@ -3,6 +3,7 @@
 import { useSignOut } from "@/api/auth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { AlertSettings } from "@/features/merchant/AlertSettings";
 import { MerchantGate } from "@/features/merchant/MerchantGate";
 import { OwnRiderCard } from "@/features/merchant/OwnRiderCard";
 import { SeniorPwdCard } from "@/features/merchant/SeniorPwdCard";
@@ -17,6 +18,9 @@ export default function Page() {
           <h1 className="text-2xl font-bold">Settings</h1>
           <Card>
             <CustomerModeSwitch />
+          </Card>
+          <Card>
+            <AlertSettings />
           </Card>
           <OwnRiderCard />
           <SeniorPwdCard shop={shop} />

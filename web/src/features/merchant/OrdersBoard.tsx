@@ -19,9 +19,11 @@ import { Field, Input } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { cn } from "@/lib/cn";
 import { formatPeso } from "@/lib/money";
+import { alertNewOrder } from "@/lib/order-alert";
 import { UNDO_REASONS } from "@/lib/undo-reasons";
 
 import { ItemRanOut, PendingChanges, pendingChanges } from "./ItemChange";
+import { SoundUnlock } from "./SoundUnlock";
 
 const REJECT_REASONS = [
   "Too busy right now",
@@ -43,19 +45,6 @@ function useMinutesLeft(deadline: string): number {
     return () => clearInterval(timer);
   }, []);
   return Math.max(0, Math.ceil((new Date(deadline).getTime() - now) / 60_000));
-}
-
-function beep() {
-  try {
-    const context = new AudioContext();
-    const tone = context.createOscillator();
-    tone.connect(context.destination);
-    tone.frequency.value = 880;
-    tone.start();
-    tone.stop(context.currentTime + 0.4);
-  } catch {
-    // No sound where the browser blocks audio; the SMS still alerts the shop.
-  }
 }
 
 function TimeLeft({ deadline }: { deadline: string }) {
@@ -321,7 +310,7 @@ export function OrdersBoard() {
 
   const fresh = (orders.data ?? []).filter((order) => order.status === "new").length;
   useEffect(() => {
-    if (newCount.current !== null && fresh > newCount.current) beep();
+    if (newCount.current !== null && fresh > newCount.current) alertNewOrder(fresh);
     newCount.current = fresh;
   }, [fresh]);
 
@@ -334,6 +323,7 @@ export function OrdersBoard() {
   return (
     <div className="grid gap-4">
       <h1 className="text-2xl font-bold">Orders</h1>
+      <SoundUnlock />
       <div role="tablist" aria-label="Order columns" className="flex gap-2 xl:hidden">
         {COLUMNS.map((column) => (
           <button

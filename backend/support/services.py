@@ -104,6 +104,14 @@ def send_inquiry(shop: Shop, *, name: str, mobile: str, message: str) -> Inquiry
         f"Openow: new inquiry for {shop.name} from {name} ({mobile}). "
         "Open the app to reply."
     )
+    from notifications.services import from_sms
+
+    from_sms(
+        to=owner,
+        message=text,
+        event_key=f"inquiry:{inquiry.pk}",
+        template=INQUIRY_TEMPLATE,
+    )
     transaction.on_commit(
         lambda: send_sms.delay(
             event_key=f"inquiry:{inquiry.pk}",

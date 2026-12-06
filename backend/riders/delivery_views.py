@@ -299,5 +299,6 @@ class MerchantPickupPhotoView(APIView):
                 pk=id,
                 shop__members__user=request.user,
                 shop__members__active=True,
-            ), request.user
+            ),
+            request.user,
         )

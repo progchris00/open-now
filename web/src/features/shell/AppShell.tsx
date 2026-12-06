@@ -12,6 +12,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { Bell } from "@/features/notifications/Bell";
 import { cn } from "@/lib/cn";
 
 import { isCurrent, NAV, type Role } from "./nav";
@@ -74,6 +75,7 @@ export function AppShell({ role, header, children }: AppShellProps) {
         <div className="mx-auto flex max-w-[90rem] items-center gap-3 px-4 py-3 xl:gap-4 xl:px-8">
           <Logo />
           <div className="flex min-w-0 flex-1 items-center gap-3">{header}</div>
+          <Bell />
           {!side && (
             <nav aria-label="Main" className="hidden items-center gap-1 xl:flex">
               <NavLinks role={role} variant="top" />

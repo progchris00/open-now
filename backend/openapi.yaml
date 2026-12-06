@@ -2838,6 +2838,77 @@ paths:
               schema:
                 $ref: '#/components/schemas/StaffError'
           description: ''
+  /api/notifications:
+    get:
+      operationId: listNotifications
+      parameters:
+      - in: query
+        name: before
+        schema:
+          type: integer
+      tags:
+      - notifications
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPage'
+          description: ''
+  /api/notifications/{id}/read:
+    post:
+      operationId: readNotification
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - notifications
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unread'
+          description: ''
+  /api/notifications/read-all:
+    post:
+      operationId: readAllNotifications
+      tags:
+      - notifications
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unread'
+          description: ''
+  /api/notifications/unread-count:
+    get:
+      operationId: countUnreadNotifications
+      tags:
+      - notifications
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unread'
+          description: ''
   /api/orders:
     get:
       operationId: listMyOrders
@@ -5544,6 +5615,52 @@ components:
       - details
       - mobile
       - order
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          type: string
+          maxLength: 40
+        title:
+          type: string
+          maxLength: 120
+        body:
+          type: string
+          maxLength: 500
+        link:
+          type: string
+          maxLength: 200
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        read_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - created_at
+      - id
+      - kind
+      - title
+    NotificationPage:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+        next_before:
+          type:
+          - integer
+          - 'null'
+      required:
+      - next_before
+      - results
     Offer:
       type: object
       properties:
@@ -7404,6 +7521,13 @@ components:
       - count
       - shop
       - shop_id
+    Unread:
+      type: object
+      properties:
+        unread:
+          type: integer
+      required:
+      - unread
     Verify:
       type: object
       properties:
