@@ -1,5 +1,7 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+
+import { renderWithQuery } from "@/test/render";
 
 import { AppShell } from "../AppShell";
 import { NAV } from "../nav";
@@ -56,7 +58,7 @@ describe("AppShell", () => {
 
   it("customer: top navigation on desktop and bottom navigation on phones", () => {
     pathname = "/";
-    render(
+    renderWithQuery(
       <AppShell role="customer">
         <p>Page body</p>
       </AppShell>,
@@ -74,7 +76,7 @@ describe("AppShell", () => {
 
   it("marks the current page", () => {
     pathname = "/orders/12";
-    render(
+    renderWithQuery(
       <AppShell role="customer">
         <p>Order</p>
       </AppShell>,
@@ -91,7 +93,7 @@ describe("AppShell", () => {
 
   it("merchant, rider and admin get side navigation on desktop", () => {
     pathname = "/merchant/orders";
-    render(
+    renderWithQuery(
       <AppShell role="merchant">
         <p>Board</p>
       </AppShell>,
@@ -106,7 +108,7 @@ describe("AppShell", () => {
 
   it("renders the header slot for search, area and cart", () => {
     pathname = "/";
-    render(
+    renderWithQuery(
       <AppShell role="customer" header={<button type="button">Cart (2)</button>}>
         <p>Home</p>
       </AppShell>,
@@ -118,7 +120,7 @@ describe("AppShell", () => {
 
   it("always offers a skip link to the page content", () => {
     pathname = "/admin";
-    render(
+    renderWithQuery(
       <AppShell role="admin">
         <p>Dashboard</p>
       </AppShell>,

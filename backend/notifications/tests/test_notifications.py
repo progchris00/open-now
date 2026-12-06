@@ -106,7 +106,9 @@ def test_paging_with_before(api, set_settings) -> None:
     user = make_user("customer")
     notes = [notify(user, kind="x", title=str(n), body="") for n in range(25)]
     page = api(user).get(LIST).json()
-    assert len(page["results"]) == 20 and page["next_before"] == page["results"][-1]["id"]
+    assert (
+        len(page["results"]) == 20 and page["next_before"] == page["results"][-1]["id"]
+    )
     rest = api(user).get(LIST, {"before": page["next_before"]}).json()
     assert len(rest["results"]) == 5 and rest["next_before"] is None
     assert rest["results"][-1]["id"] == notes[0].pk

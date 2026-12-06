@@ -34,6 +34,10 @@ class RiderError(Exception):
 
 
 def queue_sms(*, to: str, message: str, event_key: str, template: str) -> None:
+    # N1: the same news, in the app.
+    from notifications.services import from_sms
+
+    from_sms(to=to, message=message, event_key=event_key, template=template)
     from sms.tasks import send_sms
 
     transaction.on_commit(

@@ -87,6 +87,10 @@ DESCRIPTIONS: dict[str, str] = {
         "Largest proof-of-pickup photo a rider can upload, in MB; it is kept "
         "privately and made smaller."
     ),
+    "notification_keep_days": (
+        "Days read notifications are kept before they are deleted (unread "
+        "ones stay)."
+    ),
     "status_undo_minutes": (
         "Minutes a shop has to undo an order step tapped by mistake (Preparing "
         "or Ready), with a reason. 0 turns undo off."

@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     "billing.apps.BillingConfig",
     "ops.apps.OpsConfig",
     "support.apps.SupportConfig",
+    "notifications.apps.NotificationsConfig",
 ]
 
 MIDDLEWARE = [
@@ -176,6 +177,10 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_ENABLE_UTC = True
 # Timed jobs (Manila time). Monthly bills on the 1st; the unpaid pause daily.
 CELERY_BEAT_SCHEDULE = {
+    "delete-old-notifications": {
+        "task": "notifications.tasks.delete_old_notifications",
+        "schedule": crontab(minute=45, hour=3),
+    },
     "shop-document-expiry": {
         "task": "shops.tasks.check_document_expiry",
         "schedule": crontab(minute=30, hour=8),

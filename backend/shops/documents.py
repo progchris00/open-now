@@ -165,6 +165,15 @@ def review_document(
     doc.reviewed_by = by
     doc.reviewed_at = timezone.now()
     doc.save(update_fields=["status", "reason", "reviewed_by", "reviewed_at"])
+    from notifications.services import notify
+
+    notify(
+        doc.shop.owner,
+        kind="document_reviewed",
+        title=f"{doc.get_kind_display()} {doc.get_status_display().lower()}",
+        body=doc.reason or "Thank you, it is approved.",
+        link="/merchant/profile#documents",
+    )
     record(
         who=by,
         what="shop.document_reviewed",
