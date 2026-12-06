@@ -25,6 +25,11 @@ SAMPLE_SETTINGS = {
     "delivery_base_fee": 39,
     "delivery_per_km": 10,
     "accept_minutes": 5,
+    # T2: these tests are about money, not the cash limit (test_large_orders.py).
+    "cod_cap_basic": 100_000_000,
+    "cod_cap_silver": 100_000_000,
+    "cod_cap_gold": 100_000_000,
+    "cod_cap_diamond": 100_000_000,
 }
 SAMPLE_DISTANCE_KM = "2"
 

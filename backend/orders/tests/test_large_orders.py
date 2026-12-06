@@ -16,8 +16,17 @@ from decimal import Decimal
 
 import pytest
 
-from orders.services import PlacementError
-from orders.tests.test_online_payment import approved_qr
+
+def approved_qr(shop):
+    from orders.tests.test_online_payment import approved_qr as make
+
+    return make(shop)
+
+
+def refused_order():
+    from orders.services import PlacementError
+
+    return pytest.raises(PlacementError)
 
 
 @pytest.fixture
@@ -42,7 +51,7 @@ def caps(set_settings, customer):
 
 
 def test_cod_above_the_tier_limit_is_refused(caps, place) -> None:
-    with pytest.raises(PlacementError) as refused:
+    with refused_order() as refused:
         place()  # 599 > 500 for Basic
     assert "₱500" in str(refused.value)
     assert "doesn't take it yet" in str(refused.value)
@@ -60,7 +69,7 @@ def test_down_payment_to_the_shops_qr(caps, place, shop) -> None:
     approved_qr(shop)
     order, _ = place(payment_method="online", downpayment=True)
     assert order.online_amount == Decimal("300.00")  # 50% of 599, rounded up
-    with pytest.raises(PlacementError) as refused:
+    with refused_order() as refused:
         place()
     assert "down payment" in str(refused.value)
 
@@ -71,7 +80,9 @@ def test_full_online_payment_is_fine(caps, place, shop) -> None:
     assert created and order.online_amount > Decimal("500")
 
 
-def test_shop_rules_are_stricter_only(caps, place, shop, customer, api, merchant) -> None:
+def test_shop_rules_are_stricter_only(
+    caps, place, shop, customer, api, merchant
+) -> None:
     from accounts.models import Account
 
     Account.objects.filter(user=customer).update(tier="diamond")
@@ -80,7 +91,7 @@ def test_shop_rules_are_stricter_only(caps, place, shop, customer, api, merchant
     assert too_high.status_code == 400
     reply = api(merchant).patch(url, {"max_cod_total": "550"}, format="json")
     assert reply.status_code == 200, reply.content
-    with pytest.raises(PlacementError):
+    with refused_order():
         place()
 
 
@@ -90,7 +101,7 @@ def test_max_per_item(caps, place, menu, customer) -> None:
     Account.objects.filter(user=customer).update(tier="silver")
     menu["rice"].max_per_order = 2
     menu["rice"].save()
-    with pytest.raises(PlacementError) as refused:
+    with refused_order() as refused:
         place()  # 3 rice
     assert refused.value.field == "items"
 
@@ -115,4 +126,6 @@ def test_refusals_report(caps, api) -> None:
     data = api(make_user("admin")).get("/api/admin/reports/refusals").json()
     row = next(r for r in data["by_shop"] if r["name"] == "Refused shop")
     assert row["count"] == 2
-    assert api(make_user("customer")).get("/api/admin/reports/refusals").status_code == 403
+    assert (
+        api(make_user("customer")).get("/api/admin/reports/refusals").status_code == 403
+    )

@@ -99,6 +99,13 @@ class Shop(models.Model):
         max_length=10, choices=Status.choices, default=Status.PENDING
     )
     uses_own_rider = models.BooleanField(default=False)
+    # T2: the shop's own stricter rules (never above the admin's limits).
+    max_cod_total = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True
+    )
+    online_required_above = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True
+    )
     # The owner's valid ID (S2-03.1). Private; only admins may open it.
     # M4: this shop's Senior/PWD discount on eligible items, in percent;
     # never below senior_pwd_discount_min_percent (checked when set).
@@ -300,6 +307,8 @@ class Product(models.Model):
     shop = models.ForeignKey(Shop, on_delete=models.PROTECT, related_name="products")
     name = models.CharField(max_length=200)
     price = models.DecimalField(**MONEY)
+    # T2: the most of this item one order may have (None = no limit).
+    max_per_order = models.PositiveIntegerField(null=True, blank=True)
     section = models.CharField(max_length=80, blank=True, default="")
     description = models.CharField(max_length=500, blank=True, default="")
     photo_url = models.URLField(max_length=500, blank=True, default="")

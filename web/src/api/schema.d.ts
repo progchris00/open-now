@@ -505,6 +505,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/reports/refusals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Refused (failed) and cancelled orders in the last 30 days. */
+        get: operations["adminRefusalsReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/reviews/{id}/hide": {
         parameters: {
             query?: never;
@@ -1119,6 +1136,22 @@ export interface paths {
         patch: operations["updateAddress"];
         trace?: never;
     };
+    "/api/me/cod-limit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getMyCodLimit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/delete": {
         parameters: {
             query?: never;
@@ -1423,6 +1456,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/merchant/order-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getOrderRules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["setOrderRules"];
         trace?: never;
     };
     "/api/merchant/orders": {
@@ -2984,6 +3033,14 @@ export interface components {
             reason: string;
             message: string;
         };
+        CodLimit: {
+            tier: string;
+            /** Format: decimal */
+            cod_limit: string;
+            downpayment_percent: number;
+            online_available: boolean;
+            message: string;
+        };
         /**
          * @description * `not_allowed` - not_allowed
          *     * `deadline_passed` - deadline_passed
@@ -3066,6 +3123,10 @@ export interface components {
             amount: string;
             from_party: components["schemas"]["FromPartyEnum"];
             to_party: components["schemas"]["ToPartyEnum"];
+        };
+        CountRow: {
+            name: string;
+            count: number;
         };
         CurrentOffer: {
             offer: components["schemas"]["Offer"] | null;
@@ -3696,6 +3757,12 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        OrderRules: {
+            /** Format: decimal */
+            max_cod_total?: string | null;
+            /** Format: decimal */
+            online_required_above?: string | null;
+        };
         OrderShop: {
             id: number;
             name: string;
@@ -3807,6 +3874,12 @@ export interface components {
         PatchedName: {
             name?: string;
         };
+        PatchedOrderRules: {
+            /** Format: decimal */
+            max_cod_total?: string | null;
+            /** Format: decimal */
+            online_required_above?: string | null;
+        };
         /** @description A product with its options, for the shop page and the merchant. */
         PatchedProduct: {
             readonly id?: number;
@@ -3819,6 +3892,7 @@ export interface components {
             photo_url?: string;
             available?: boolean;
             discount_eligible?: boolean;
+            max_per_order?: number | null;
             options?: components["schemas"]["ProductOption"][];
         };
         PatchedProfile: {
@@ -3923,6 +3997,8 @@ export interface components {
             discount_id?: number | null;
             /** @default cod */
             payment_method: components["schemas"]["PlaceOrderPaymentMethodEnum"];
+            /** @default false */
+            downpayment: boolean;
             name: string;
             barangay: string;
             street: string;
@@ -3980,6 +4056,7 @@ export interface components {
             photo_url?: string;
             available?: boolean;
             discount_eligible?: boolean;
+            max_per_order?: number | null;
             options?: components["schemas"]["ProductOption"][];
         };
         ProductOption: {
@@ -4154,6 +4231,11 @@ export interface components {
         };
         Refund: {
             reference: string;
+        };
+        Refusals: {
+            by_customer: components["schemas"]["CountRow"][];
+            by_shop: components["schemas"]["CountRow"][];
+            by_area: components["schemas"]["CountRow"][];
         };
         Reject: {
             reason: string;
@@ -5418,6 +5500,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Report"];
+                };
+            };
+        };
+    };
+    adminRefusalsReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Refusals"];
                 };
             };
         };
@@ -6691,6 +6792,27 @@ export interface operations {
             };
         };
     };
+    getMyCodLimit: {
+        parameters: {
+            query: {
+                shop_id: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodLimit"];
+                };
+            };
+        };
+    };
     deleteMyAccount: {
         parameters: {
             query?: never;
@@ -7270,6 +7392,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Inquiry"][];
+                };
+            };
+        };
+    };
+    getOrderRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderRules"];
+                };
+            };
+        };
+    };
+    setOrderRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedOrderRules"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedOrderRules"];
+                "multipart/form-data": components["schemas"]["PatchedOrderRules"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderRules"];
                 };
             };
         };

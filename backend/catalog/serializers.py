@@ -91,6 +91,10 @@ class ProductSerializer(serializers.Serializer):
     photo_url = serializers.URLField(max_length=500, required=False, allow_blank=True)
     available = serializers.BooleanField(required=False)
     discount_eligible = serializers.BooleanField(required=False)
+    # T2: the most of this item one order may have.
+    max_per_order = serializers.IntegerField(
+        min_value=1, max_value=999, required=False, allow_null=True
+    )
     options = ProductOptionSerializer(many=True, required=False)
 
     def to_representation(self, instance):

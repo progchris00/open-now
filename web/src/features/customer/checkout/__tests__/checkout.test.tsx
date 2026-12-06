@@ -362,3 +362,44 @@ describe("Required parts (C8)", () => {
     expect(await screen.findByText(/Put the pin on your house/)).toBeTruthy();
   });
 });
+
+describe("Cash limit (T2)", () => {
+  function limit(cod_limit: string, online_available = true) {
+    server.use(
+      http.get(`${API}/api/me/cod-limit`, () =>
+        HttpResponse.json({
+          tier: "basic",
+          cod_limit,
+          downpayment_percent: 50,
+          online_available,
+          message: `As a Basic customer you can pay up to ₱${cod_limit} in cash.`,
+        }),
+      ),
+    );
+  }
+
+  it("shows the limit before checkout", async () => {
+    limit("1000");
+    renderCheckout();
+    expect(await screen.findByText("As a Basic customer you can pay up to ₱1000 in cash.")).toBeTruthy();
+    expect(screen.queryByText(/need online payment/)).toBeNull();
+  });
+
+  it("above the limit, offers a down payment and sends it", async () => {
+    limit("500");
+    server.use(
+      http.post(`${API}/api/orders/quote`, () => HttpResponse.json({ ...quote(), online_available: true })),
+    );
+    renderCheckout();
+    expect(await screen.findByText(/need online payment or a down payment/)).toBeTruthy();
+    const user = userEvent.setup();
+    await user.click(screen.getByLabelText(/Down payment of ₱295.00 online/));
+    expect(screen.queryByText(/need online payment or a down payment/)).toBeNull();
+  });
+
+  it("says when the shop has no QR", async () => {
+    limit("500", false);
+    renderCheckout();
+    expect(await screen.findByText(/need online payment, and this shop doesn't take it yet/)).toBeTruthy();
+  });
+});

@@ -908,6 +908,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/Report'
           description: ''
+  /api/admin/reports/refusals:
+    get:
+      operationId: adminRefusalsReport
+      description: Refused (failed) and cancelled orders in the last 30 days.
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refusals'
+          description: ''
   /api/admin/reviews/{id}/hide:
     post:
       operationId: adminHideReview
@@ -2143,6 +2159,27 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/me/cod-limit:
+    get:
+      operationId: getMyCodLimit
+      parameters:
+      - in: query
+        name: shop_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodLimit'
+          description: ''
   /api/me/delete:
     post:
       operationId: deleteMyAccount
@@ -2676,6 +2713,46 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Inquiry'
+          description: ''
+  /api/merchant/order-rules:
+    get:
+      operationId: getOrderRules
+      tags:
+      - merchant
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderRules'
+          description: ''
+    patch:
+      operationId: setOrderRules
+      tags:
+      - merchant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOrderRules'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedOrderRules'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOrderRules'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderRules'
           description: ''
   /api/merchant/orders:
     get:
@@ -5955,6 +6032,27 @@ components:
       - date
       - message
       - reason
+    CodLimit:
+      type: object
+      properties:
+        tier:
+          type: string
+        cod_limit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        downpayment_percent:
+          type: integer
+        online_available:
+          type: boolean
+        message:
+          type: string
+      required:
+      - cod_limit
+      - downpayment_percent
+      - message
+      - online_available
+      - tier
     CodeEnum:
       enum:
       - not_allowed
@@ -6148,6 +6246,16 @@ components:
       - amount
       - from_party
       - to_party
+    CountRow:
+      type: object
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+      required:
+      - count
+      - name
     CurrentOffer:
       type: object
       properties:
@@ -7740,6 +7848,21 @@ components:
       - id
       - shop_name
       - total
+    OrderRules:
+      type: object
+      properties:
+        max_cod_total:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        online_required_above:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
     OrderShop:
       type: object
       properties:
@@ -8021,6 +8144,21 @@ components:
           type: string
           maxLength: 80
           minLength: 2
+    PatchedOrderRules:
+      type: object
+      properties:
+        max_cod_total:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        online_required_above:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
     PatchedProduct:
       type: object
       description: A product with its options, for the shop page and the merchant.
@@ -8049,6 +8187,12 @@ components:
           type: boolean
         discount_eligible:
           type: boolean
+        max_per_order:
+          type:
+          - integer
+          - 'null'
+          maximum: 999
+          minimum: 1
         options:
           type: array
           items:
@@ -8289,6 +8433,9 @@ components:
           allOf:
           - $ref: '#/components/schemas/PlaceOrderPaymentMethodEnum'
           default: cod
+        downpayment:
+          type: boolean
+          default: false
         name:
           type: string
           maxLength: 120
@@ -8441,6 +8588,12 @@ components:
           type: boolean
         discount_eligible:
           type: boolean
+        max_per_order:
+          type:
+          - integer
+          - 'null'
+          maximum: 999
+          minimum: 1
         options:
           type: array
           items:
@@ -8903,6 +9056,25 @@ components:
           maxLength: 60
       required:
       - reference
+    Refusals:
+      type: object
+      properties:
+        by_customer:
+          type: array
+          items:
+            $ref: '#/components/schemas/CountRow'
+        by_shop:
+          type: array
+          items:
+            $ref: '#/components/schemas/CountRow'
+        by_area:
+          type: array
+          items:
+            $ref: '#/components/schemas/CountRow'
+      required:
+      - by_area
+      - by_customer
+      - by_shop
     Reject:
       type: object
       properties:

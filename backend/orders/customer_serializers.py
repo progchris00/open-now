@@ -95,6 +95,8 @@ class PlaceOrderSerializer(QuoteRequestSerializer):
     payment_method = serializers.ChoiceField(
         choices=["cod", "online"], required=False, default="cod"
     )
+    # T2: above the cash limit, pay this part online first, the rest in cash.
+    downpayment = serializers.BooleanField(required=False, default=False)
     name = serializers.CharField(max_length=120)
     barangay = serializers.CharField(max_length=120)
     street = serializers.CharField(max_length=200)
