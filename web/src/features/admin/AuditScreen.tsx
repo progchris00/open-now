@@ -120,7 +120,13 @@ export function AuditScreen() {
           </Button>
         </form>
       </header>
-      <div className="max-h-[70vh] overflow-y-auto">
+      {/* Scrolls inside the panel; focusable so a keyboard can scroll it too. */}
+      <div
+        role="region"
+        aria-label="Change list"
+        tabIndex={0}
+        className="max-h-[70vh] overflow-y-auto focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus"
+      >
         {audit.isPending && <LoadingState label="Loading changes…" />}
         {audit.isError && <ErrorState message="The audit log could not be loaded." />}
         {audit.data?.length === 0 && (
