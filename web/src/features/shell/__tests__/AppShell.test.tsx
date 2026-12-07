@@ -10,6 +10,7 @@ import { NAV } from "../nav";
 let pathname = "/";
 vi.mock("next/navigation", () => ({
   usePathname: () => pathname,
+  useRouter: () => ({ push: vi.fn() }),
 }));
 
 function navLabels(nav: HTMLElement): string[] {
