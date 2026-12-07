@@ -26,13 +26,13 @@ describe("Admin confirmations (Q1)", () => {
     );
     const user = userEvent.setup();
     renderWithQuery(<SettingsScreen />);
-    const row = (await screen.findByText("accept_minutes")).closest("tr")!;
-    const input = within(row).getByLabelText("Value of accept_minutes");
+    const row = (await screen.findByText("accept_minutes")).closest("li")!;
+    const input = within(row).getByLabelText("Time for a shop to accept");
     await user.clear(input);
     await user.type(input, "15");
     await user.click(within(row).getByRole("button", { name: "Save" }));
     const dialog = screen.getByRole("alertdialog");
-    expect(within(dialog).getByText(/5 → 15/)).toBeTruthy();
+    expect(within(dialog).getByText(/5 min → 15 min/)).toBeTruthy();
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
     expect(patched).toBe(false);
   });
