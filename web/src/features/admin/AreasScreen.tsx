@@ -29,6 +29,8 @@ import { useConfirm } from "@/components/ui/confirm";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 
+import { PageHeader } from "./ui/PageHeader";
+
 type Draft = {
   name: string;
   province: string;
@@ -103,23 +105,23 @@ function ChangePreview({ area, draft }: { area: AdminArea; draft: Draft }) {
   const preview = useAreaPreview(area.id, at);
   if (!moved) return null;
   return (
-    <div aria-label="Change preview" className="grid gap-1 rounded-control bg-canvas p-3 text-sm">
-      <p>
-        <span className="text-muted">Before:</span> {Number(area.radius_km)} km around {round(area.lat, 5)},{" "}
+    <ul aria-label="Change preview" className="grid gap-1.5 rounded-control border border-line bg-canvas p-3 text-sm">
+      <li>
+        <span className="text-label text-muted">Before:</span> {Number(area.radius_km)} km around {round(area.lat, 5)},{" "}
         {round(area.lng, 5)}
-      </p>
-      <p>
-        <span className="text-muted">After:</span> {Number(draft.radius)} km around {draft.lat}, {draft.lng}
-      </p>
+      </li>
+      <li>
+        <span className="text-label text-muted">After:</span> {Number(draft.radius)} km around {draft.lat}, {draft.lng}
+      </li>
       {preview.data && (
-        <p className={preview.data.shops_outside > 0 ? "font-bold text-warning" : "text-muted"}>
+        <li className={preview.data.shops_outside > 0 ? "font-bold text-warning" : "text-muted"}>
           {preview.data.shops_outside === 0
             ? "Every shop stays inside."
             : `${preview.data.shops_outside} ${preview.data.shops_outside === 1 ? "shop" : "shops"} would be outside and paused.`}{" "}
           {preview.data.riders} {preview.data.riders === 1 ? "rider works" : "riders work"} in this area.
-        </p>
+        </li>
       )}
-    </div>
+    </ul>
   );
 }
 
@@ -324,19 +326,22 @@ function AreaRow({ area, selected, onEdit }: { area: AdminArea; selected: boolea
     <article
       aria-label={area.name}
       aria-current={selected || undefined}
-      className={`grid gap-2 rounded-card border bg-surface p-4 ${selected ? "border-brand" : "border-line"}`}
+      className={`grid gap-2 rounded-card border bg-surface p-4 xl:p-5 ${selected ? "border-brand ring-2 ring-brand-soft" : "border-line"}`}
     >
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="font-bold">
-          {area.name} <span className="font-normal text-muted">· {area.province}</span>
+      <div className="flex items-start justify-between gap-2">
+        <h2 className="text-heading">
+          {area.name} <span className="text-base font-normal text-muted">· {area.province}</span>
         </h2>
-        <Badge tone={!area.active ? "danger" : area.paused ? "warning" : "good"}>
+        <Badge tone={!area.active ? "danger" : area.paused ? "warning" : "good"} dot>
           {!area.active ? "Off" : area.paused ? "Paused" : "Working"}
         </Badge>
       </div>
-      <p className="text-sm text-muted">
-        {Number(area.radius_km)} km radius · {area.shops} shops ·{" "}
-        {(area.barangays ?? []).length} barangays
+      <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted tabular-nums">
+        <span>{Number(area.radius_km)} km radius</span>
+        <span aria-hidden="true">·</span>
+        <span>{area.shops} shops</span>
+        <span aria-hidden="true">·</span>
+        <span>{(area.barangays ?? []).length} barangays</span>
       </p>
       {!selected && (
         <Button variant="secondary" size="sm" className="justify-self-start" onClick={onEdit}>
@@ -371,21 +376,19 @@ export function AreasScreen({ mapDriver, mapConfig }: ScreenProps = {}) {
   if (draftCircle) circles.push(draftCircle);
 
   return (
-    <section aria-labelledby="areas-heading" className="grid gap-4">
-      <div className="flex items-center justify-between gap-2">
-        <h1 id="areas-heading" className="text-2xl font-bold">
-          Service areas
-        </h1>
-        {!editing && (
-          <Button onClick={() => setEditing({ id: "new", draft: EMPTY })}>Add area</Button>
-        )}
-      </div>
-      <p className="text-muted">
-        Shops get their area from their map pin, and customers&apos; pins must be inside the
-        shop&apos;s area. Areas can&apos;t overlap.
-      </p>
+    <section aria-labelledby="areas-heading" className="grid gap-6">
+      <PageHeader
+        title={<span id="areas-heading">Service areas</span>}
+        description={
+          <>
+            Shops get their area from their map pin, and customers&apos; pins must be inside the shop&apos;s area.
+            Areas can&apos;t overlap.
+          </>
+        }
+        actions={!editing && <Button onClick={() => setEditing({ id: "new", draft: EMPTY })}>Add area</Button>}
+      />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className="lg:sticky lg:top-4 lg:self-start">
+        <div className="lg:sticky lg:top-24 lg:self-start">
           <AreasMap
             circles={circles}
             selected={draftCircle ? draftCircle.id : null}
@@ -405,7 +408,7 @@ export function AreasScreen({ mapDriver, mapConfig }: ScreenProps = {}) {
         <div className="grid content-start gap-3">
           {editing && (
             <Card>
-              <h2 className="mb-3 font-bold">{area ? `Edit ${area.name}` : "New area"}</h2>
+              <h2 className="mb-3 text-heading">{area ? `Edit ${area.name}` : "New area"}</h2>
               <AreaForm
                 key={String(editing.id)}
                 area={area}
