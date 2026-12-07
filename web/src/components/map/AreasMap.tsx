@@ -106,12 +106,12 @@ export function AreasMap({ circles, selected, driver = mapLibreAreasDriver, conf
         </p>
       )}
       {configured && selected !== null && (
-        <p className="absolute top-2 left-2 z-10 m-0 rounded bg-white/90 px-2 py-1 text-xs text-ink">
+        <p className="absolute top-2 left-2 z-10 m-0 rounded bg-surface/90 px-2 py-1 text-xs text-ink">
           Drag the middle pin to move the area, the edge pin to change its size.
         </p>
       )}
       {configured && (
-        <p className="absolute bottom-1.5 left-1.5 z-10 m-0 rounded bg-white/90 px-1.5 py-0.5 text-[0.68rem] text-ink">
+        <p className="absolute bottom-1.5 left-1.5 z-10 m-0 rounded bg-surface/90 px-1.5 py-0.5 text-[0.68rem] text-ink">
           © CARTO, © OpenStreetMap contributors
         </p>
       )}

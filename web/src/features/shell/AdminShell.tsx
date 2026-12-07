@@ -20,6 +20,7 @@ import { cn } from "@/lib/cn";
 import { CommandMenu, useCommandShortcut } from "./CommandMenu";
 import { isCurrent, NAV, type NavItem } from "./nav";
 import { ShortcutsSheet, useShortcuts } from "./Shortcuts";
+import { ThemeButton, useTheme } from "./theme";
 
 /* The rail choice lives in localStorage; read it without a hydration mismatch. */
 const SIDEBAR_KEY = "openow-admin-sidebar";
@@ -63,7 +64,7 @@ function Count({ value, className }: { value: number; className?: string }) {
   return (
     <span
       className={cn(
-        "grid min-w-5 place-items-center rounded-full bg-danger px-1.5 text-xs leading-5 font-bold text-surface tabular-nums",
+        "grid min-w-5 place-items-center rounded-full bg-danger px-1.5 text-xs leading-5 font-bold text-on-fill tabular-nums",
         className,
       )}
     >
@@ -83,12 +84,12 @@ function Mark({ collapsed = false, onNight = true }: { collapsed?: boolean; onNi
       aria-label={collapsed ? "Openow admin home" : undefined}
       className="flex shrink-0 items-center gap-2.5 rounded-control"
     >
-      <span aria-hidden="true" className="relative grid size-9 place-items-center rounded-control bg-brand text-lg font-extrabold text-surface">
+      <span aria-hidden="true" className="relative grid size-9 place-items-center rounded-control bg-brand text-lg font-extrabold text-on-fill">
         o
         <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-focus" />
       </span>
       {!collapsed && (
-        <span className={cn("text-lg font-extrabold tracking-tight", onNight ? "text-surface" : "text-ink")}>
+        <span className={cn("text-lg font-extrabold tracking-tight", onNight ? "text-on-night" : "text-ink")}>
           openow<span className={onNight ? "text-night-muted" : "text-muted"}>.online</span>
           <span className="sr-only"> admin home</span>
         </span>
@@ -125,8 +126,8 @@ function SideLinks({ collapsed, counts }: { collapsed: boolean; counts?: AdminCo
         aria-current={current ? "page" : undefined}
         title={collapsed ? item.label : undefined}
         className={cn(
-          "relative flex min-h-10 items-center gap-3 rounded-control px-3 py-2 text-sm font-bold text-surface/85 hover:bg-night-line hover:text-surface",
-          current && "bg-brand text-surface before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-focus hover:bg-brand",
+          "relative flex min-h-10 items-center gap-3 rounded-control px-3 py-2 text-sm font-bold text-on-night/85 hover:bg-night-line hover:text-on-night",
+          current && "bg-brand text-on-fill before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-focus hover:bg-brand",
           collapsed && "justify-center px-0",
         )}
       >
@@ -158,7 +159,7 @@ function Account({ collapsed = false, onNight = true }: { collapsed?: boolean; o
   return (
     <section
       aria-label="Signed in"
-      className={cn("flex items-center gap-3", collapsed && "flex-col", onNight ? "text-surface" : "text-ink")}
+      className={cn("flex items-center gap-3", collapsed && "flex-col", onNight ? "text-on-night" : "text-ink")}
     >
       <span
         aria-hidden="true"
@@ -180,7 +181,7 @@ function Account({ collapsed = false, onNight = true }: { collapsed?: boolean; o
         onClick={() => signOut.mutate(undefined, { onSuccess: () => router.push("/admin/login") })}
         className={cn(
           "grid size-9 shrink-0 place-items-center rounded-control",
-          onNight ? "text-night-muted hover:bg-night-line hover:text-surface" : "text-muted hover:bg-canvas hover:text-ink",
+          onNight ? "text-night-muted hover:bg-night-line hover:text-on-night" : "text-muted hover:bg-canvas hover:text-ink",
         )}
       >
         <LogOut aria-hidden="true" className="size-5" />
@@ -305,6 +306,7 @@ function AdminConsole({ children }: { children: ReactNode }) {
   const [keysOpen, setKeysOpen] = useState(false);
   useCommandShortcut(() => setMenuOpen(true));
   useShortcuts(() => setKeysOpen(true));
+  const theme = useTheme();
 
   return (
     <div className="min-h-screen bg-canvas pb-20 xl:pb-0">
@@ -320,7 +322,7 @@ function AdminConsole({ children }: { children: ReactNode }) {
           collapsed ? "xl:grid-cols-[4.5rem_minmax(0,1fr)]" : "xl:grid-cols-[16rem_minmax(0,1fr)]",
         )}
       >
-        <aside className="hidden bg-night text-surface xl:sticky xl:top-0 xl:flex xl:h-screen xl:flex-col">
+        <aside className="hidden bg-night text-on-night xl:sticky xl:top-0 xl:flex xl:h-screen xl:flex-col">
           <div className={cn("flex h-16 items-center border-b border-night-line px-4", collapsed && "justify-center px-0")}>
             <Mark collapsed={collapsed} />
           </div>
@@ -335,7 +337,7 @@ function AdminConsole({ children }: { children: ReactNode }) {
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               onClick={() => writeCollapsed(!collapsed)}
-              className="flex min-h-9 items-center gap-2 rounded-control px-2 text-xs font-bold text-night-muted hover:bg-night-line hover:text-surface"
+              className="flex min-h-9 items-center gap-2 rounded-control px-2 text-xs font-bold text-night-muted hover:bg-night-line hover:text-on-night"
             >
               {collapsed ? (
                 <PanelLeftOpen aria-hidden="true" className="size-5" />
@@ -354,7 +356,7 @@ function AdminConsole({ children }: { children: ReactNode }) {
             <div className="flex h-16 items-center gap-3 px-4 xl:px-8">
               <div className="flex items-center gap-2 xl:hidden">
                 <Mark onNight={false} collapsed />
-                <span className="rounded-full bg-night px-2 py-0.5 text-xs font-bold text-surface">Admin</span>
+                <span className="rounded-full bg-night px-2 py-0.5 text-xs font-bold text-on-night">Admin</span>
               </div>
               <Breadcrumb />
               <div className="flex-1" />
@@ -376,6 +378,7 @@ function AdminConsole({ children }: { children: ReactNode }) {
               >
                 <Keyboard aria-hidden="true" className="size-5" />
               </button>
+              <ThemeButton theme={theme.theme} onNext={theme.next} />
               <Bell />
             </div>
           </header>

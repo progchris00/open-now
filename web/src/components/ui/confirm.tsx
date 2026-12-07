@@ -90,7 +90,7 @@ function ConfirmDialog({ pending, onDone }: { pending: Pending; onDone: (r: Conf
         aria-label="Close"
         tabIndex={-1}
         onClick={() => onDone({ ok: false })}
-        className="absolute inset-0 bg-ink/40"
+        className="absolute inset-0 bg-scrim/40"
       />
       <div
         role="alertdialog"
@@ -188,7 +188,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
         {toast && (
           <div
             role="status"
-            className="pointer-events-auto flex items-center gap-4 rounded-card bg-ink px-4 py-3 text-white shadow-lg"
+            className="pointer-events-auto flex items-center gap-4 rounded-card bg-ink px-4 py-3 text-on-fill shadow-lg"
           >
             <span>{toast.message}</span>
             <button

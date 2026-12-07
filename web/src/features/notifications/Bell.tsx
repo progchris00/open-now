@@ -22,7 +22,7 @@ export function Bell() {
         <path d="M10 20a2 2 0 0 0 4 0" />
       </svg>
       {count > 0 && (
-        <span className="absolute -top-0.5 -right-0.5 grid min-w-5 place-items-center rounded-full bg-danger px-1 text-xs font-bold text-surface">
+        <span className="absolute -top-0.5 -right-0.5 grid min-w-5 place-items-center rounded-full bg-danger px-1 text-xs font-bold text-on-fill">
           {count > 99 ? "99+" : count}
         </span>
       )}

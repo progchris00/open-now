@@ -31,11 +31,11 @@ function NightPanel() {
   return (
     <aside
       aria-label="About the admin console"
-      className="relative hidden overflow-hidden bg-night p-10 text-surface lg:flex lg:flex-col lg:justify-between xl:p-14"
+      className="relative hidden overflow-hidden bg-night p-10 text-on-night lg:flex lg:flex-col lg:justify-between xl:p-14"
     >
       <span aria-hidden="true" className="pointer-events-none absolute -right-24 -bottom-24 size-96 rounded-full bg-brand/40 blur-3xl" />
       <p className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight">
-        <span aria-hidden="true" className="relative grid size-9 place-items-center rounded-control bg-brand text-lg font-extrabold">
+        <span aria-hidden="true" className="relative grid size-9 place-items-center rounded-control bg-brand text-lg font-extrabold text-on-fill">
           o
           <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-focus" />
         </span>
@@ -44,11 +44,11 @@ function NightPanel() {
         </span>
       </p>
       <div className="relative grid max-w-md gap-6">
-        <p className="text-display text-surface">Run the day from one place.</p>
+        <p className="text-display text-on-night">Run the day from one place.</p>
         <ul className="grid gap-4">
           {PROMISES.map(({ icon: Icon, text }) => (
             <li key={text} className="flex items-start gap-3 text-night-muted">
-              <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-control bg-night-line text-surface">
+              <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-control bg-night-line text-on-night">
                 <Icon className="size-4" />
               </span>
               <span className="pt-1">{text}</span>
@@ -215,7 +215,7 @@ export function AdminLogin() {
       <main id="content" className="grid place-items-center px-4 py-10 md:px-8">
         <div className="grid w-full gap-6 md:max-w-[28rem]">
           <p className="flex items-center gap-2 text-base font-extrabold tracking-tight lg:hidden">
-            <span aria-hidden="true" className="relative grid size-8 place-items-center rounded-control bg-brand text-surface">
+            <span aria-hidden="true" className="relative grid size-8 place-items-center rounded-control bg-brand text-on-fill">
               o
               <span className="absolute top-1 right-1 size-1.5 rounded-full bg-focus" />
             </span>

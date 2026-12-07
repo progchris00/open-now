@@ -324,7 +324,7 @@ export function SettingsScreen() {
               className={cn(
                 "inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-bold transition-colors",
                 active
-                  ? "border-brand bg-brand text-surface"
+                  ? "border-brand bg-brand text-on-fill"
                   : "border-line bg-surface text-ink hover:border-field hover:bg-canvas",
               )}
             >

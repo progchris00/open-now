@@ -30,6 +30,13 @@
   /* UI3-2: neutral status. info on white 6.84:1; on info-soft 5.80:1. */
   --color-info: #1f5f8b;
   --color-info-soft: #e2eef6;
+  /* UI3-12: text on a strong fill (brand, danger, ink) and on the night
+     ground. Both are white in light; in dark, fills get lighter so their
+     text turns dark, while the night ground stays dark. */
+  --color-on-fill: #ffffff;
+  --color-on-night: #ffffff;
+  /* UI3-12: the veil behind dialogs. */
+  --color-scrim: #17211b;
 
   --radius-control: 0.6rem;
   --radius-card: 1.25rem;
@@ -69,5 +76,37 @@
 
   :focus-visible {
     @apply outline-3 outline-offset-2 outline-focus;
+  }
+
+  /* UI3-12: the admin console's dark theme (AdminShell puts .dark on html
+     while it is open). Every colour token has a dark value; contrast is
+     4.5:1 or more for text and 3:1 for field borders and focus. */
+  html.dark {
+    color-scheme: dark;
+    --color-ink: #e4ece7;
+    --color-muted: #9fb0a6;
+    --color-surface: #141d18;
+    --color-canvas: #0c130f;
+    --color-line: #26332c;
+    --color-field: #6a7d72;
+    --color-brand: #5cc492;
+    --color-brand-strong: #a6e3c4;
+    --color-brand-soft: #173a2a;
+    --color-focus: #74bd9b;
+    --color-danger: #f2948a;
+    --color-danger-soft: #3b1c19;
+    --color-warning: #e9b65a;
+    --color-warning-soft: #352a12;
+    --color-placeholder: #26302b;
+    --color-night: #08261a;
+    --color-night-muted: #9fc9b3;
+    --color-night-line: rgb(255 255 255 / 0.08);
+    --color-info: #8cc3ea;
+    --color-info-soft: #16293a;
+    --color-on-fill: #0c130f;
+    --color-on-night: #ffffff;
+    --color-scrim: #000000;
+    --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
   }
 }
