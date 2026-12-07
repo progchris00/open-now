@@ -10,11 +10,14 @@
  * 4. Day totals from the cash records, added up on the server.
  *
  * A report, not a wallet: Openow holds no customer money.
+ *
+ * UI3-6: one page header; each tab shows how many wait in it; lists sit in
+ * one card with hairlines; day totals are figure tiles.
  */
 import Link from "next/link";
 import { useState } from "react";
 
-import { useMoneyPayments, useMoneyReturns, useMoneyTotals } from "@/api/admin";
+import { useCashCases, useMoneyPayments, useMoneyReturns, useMoneyTotals } from "@/api/admin";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
@@ -23,6 +26,8 @@ import { cn } from "@/lib/cn";
 import { formatPeso } from "@/lib/money";
 
 import { MoneyScreen } from "./MoneyScreen";
+import { PageHeader } from "./ui/PageHeader";
+import { StatTile } from "./ui/StatTile";
 
 const TABS = [
   ["cash", "Cash problems"],
@@ -66,12 +71,12 @@ function PaymentsTab() {
   if (rows.data.results.length === 0) return <EmptyState title="No online payment needs you." />;
   return (
     <div className="grid gap-3">
-      <ul className="grid gap-2">
+      <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
         {rows.data.results.map((row) => {
           const problem = PROBLEM[row.problem];
           return (
-            <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-line bg-surface p-3">
-              <div className="grid">
+            <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+              <div className="grid gap-0.5">
                 <span className="font-bold">
                   Order #{row.id} · {row.shop_name}
                 </span>
@@ -81,7 +86,9 @@ function PaymentsTab() {
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <Badge tone={problem.tone}>{problem.label}</Badge>
+                <Badge tone={problem.tone} dot>
+                  {problem.label}
+                </Badge>
                 <Link className="text-sm font-bold text-brand underline" href={`/admin/orders?id=${row.id}`}>
                   Open order
                 </Link>
@@ -105,10 +112,10 @@ function ReturnsTab() {
   if (rows.data.results.length === 0) return <EmptyState title="No items waiting to go back to a shop." />;
   return (
     <div className="grid gap-3">
-      <ul className="grid gap-2">
+      <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
         {rows.data.results.map((row) => (
-          <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-line bg-surface p-3">
-            <div className="grid">
+          <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+            <div className="grid gap-0.5">
               <span className="font-bold">
                 Order #{row.id} · {row.shop_name}
               </span>
@@ -116,7 +123,7 @@ function ReturnsTab() {
                 Items {formatPeso(row.items_total)} · failed {when(row.created_at)}
               </span>
             </div>
-            <span className="text-sm">Return fee {formatPeso(row.return_fee)}</span>
+            <span className="text-sm font-bold tabular-nums">Return fee {formatPeso(row.return_fee)}</span>
           </li>
         ))}
       </ul>
@@ -142,7 +149,7 @@ function TotalsTab() {
   ];
   return (
     <div className="grid gap-3">
-      <Field label="Day">
+      <Field label="Day" className="max-w-xs">
         <Input type="date" value={date} max={today()} onChange={(event) => setDate(event.target.value || today())} />
       </Field>
       {totals.isPending && <LoadingState label="Adding up…" />}
@@ -151,18 +158,12 @@ function TotalsTab() {
       )}
       {totals.data && (
         <>
-          <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
             {tiles.map(([label, key]) => (
-              <div key={key} className="rounded-card border border-line bg-surface p-4">
-                <dt className="text-sm text-muted">{label}</dt>
-                <dd className="text-2xl font-bold">{formatPeso(totals.data[key])}</dd>
-              </div>
+              <StatTile key={key} label={label} value={formatPeso(totals.data[key])} />
             ))}
-            <div className="rounded-card border border-line bg-surface p-4">
-              <dt className="text-sm text-muted">Delivered orders</dt>
-              <dd className="text-2xl font-bold">{totals.data.delivered_orders}</dd>
-            </div>
-          </dl>
+            <StatTile label="Delivered orders" value={totals.data.delivered_orders} />
+          </div>
           <p className="text-sm text-muted">
             From the cash records of the day. Openow holds no customer money; this is a report only.
           </p>
@@ -172,36 +173,64 @@ function TotalsTab() {
   );
 }
 
+function TabCount({ tab }: { tab: Tab }) {
+  const cases = useCashCases();
+  const payments = useMoneyPayments(1);
+  const returns = useMoneyReturns(1);
+  let count: string | null = null;
+  if (tab === "cash" && cases.data) count = String(cases.data.length);
+  if (tab === "payments" && payments.data)
+    count = `${payments.data.results.length}${payments.data.next_page ? "+" : ""}`;
+  if (tab === "returns" && returns.data)
+    count = `${returns.data.results.length}${returns.data.next_page ? "+" : ""}`;
+  if (count === null) return null;
+  // The list itself says how many; the count is a visual hint on the tab.
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "rounded-full px-1.5 text-xs tabular-nums",
+        count === "0" ? "bg-canvas text-muted" : "bg-warning-soft text-warning",
+      )}
+    >
+      {count}
+    </span>
+  );
+}
+
 export function CashPaymentsScreen() {
   const [tab, setTab] = useState<Tab>("cash");
   return (
-    <section aria-labelledby="cash-payments-heading" className="grid gap-4">
-      <h1 id="cash-payments-heading" className="text-2xl font-bold">
-        Cash &amp; payments
-      </h1>
-      <div role="tablist" aria-label="Money views" className="-mx-4 flex gap-2 overflow-x-auto px-4">
-        {TABS.map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={tab === value}
-            onClick={() => setTab(value)}
-            className={cn(
-              "shrink-0 rounded-full border px-3 py-1.5 text-sm font-bold",
-              tab === value ? "border-brand bg-brand text-surface" : "border-line bg-surface",
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+    <div className="grid gap-6">
+      <PageHeader
+        title="Cash & payments"
+        description="The daily money check: cash problems, online payments that need you, returns and the day's totals."
+      >
+        <div role="tablist" aria-label="Money views" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+          {TABS.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={tab === value}
+              onClick={() => setTab(value)}
+              className={cn(
+                "inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-bold",
+                tab === value ? "border-brand bg-brand text-surface" : "border-line bg-surface hover:bg-canvas",
+              )}
+            >
+              {label}
+              <TabCount tab={value} />
+            </button>
+          ))}
+        </div>
+      </PageHeader>
       <div role="tabpanel" aria-label={TABS.find(([value]) => value === tab)![1]}>
         {tab === "cash" && <MoneyScreen />}
         {tab === "payments" && <PaymentsTab />}
         {tab === "returns" && <ReturnsTab />}
         {tab === "totals" && <TotalsTab />}
       </div>
-    </section>
+    </div>
   );
 }
