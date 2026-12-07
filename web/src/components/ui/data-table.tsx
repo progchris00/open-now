@@ -88,7 +88,7 @@ export function DataTable<Row>({
         <div className="overflow-x-auto rounded-card border border-line bg-surface">
           <table className="w-full text-sm">
             <caption className="sr-only">{caption}</caption>
-            <thead className="bg-canvas text-left">
+            <thead className="bg-canvas text-left text-label text-muted">
               <tr>
                 {columns.map((column) => {
                   const active = sort?.key === column.key;
@@ -97,7 +97,7 @@ export function DataTable<Row>({
                       key={column.key}
                       scope="col"
                       aria-sort={active ? (sort!.down ? "descending" : "ascending") : undefined}
-                      className={cn("p-2", column.align === "right" && "text-right")}
+                      className={cn("px-3 py-3", column.align === "right" && "text-right")}
                     >
                       {column.sortBy ? (
                         <button
@@ -118,9 +118,9 @@ export function DataTable<Row>({
             </thead>
             <tbody>
               {visible.map((row) => (
-                <tr key={rowKey(row)} aria-label={rowLabel?.(row)} className="border-t border-line align-top">
+                <tr key={rowKey(row)} aria-label={rowLabel?.(row)} className="border-t border-line align-top hover:bg-canvas/60">
                   {columns.map((column) => (
-                    <td key={column.key} className={cn("p-2", column.align === "right" && "text-right")}>
+                    <td key={column.key} className={cn("px-3 py-3", column.align === "right" && "text-right")}>
                       {column.cell(row)}
                     </td>
                   ))}

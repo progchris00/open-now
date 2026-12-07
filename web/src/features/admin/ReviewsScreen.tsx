@@ -4,6 +4,8 @@
  * UI2 Reviews: every review with the shop and the customer's short name.
  * An admin hides abuse, spam or personal details with a reason (audited);
  * hidden reviews stay listed under their own tab with the reason.
+ * UI3-8: one page header with the Shown/Hidden tabs; stars in the brand
+ * colour (the spoken "4 of 5" stays); the hidden reason as a badge.
  */
 import { useState } from "react";
 
@@ -14,6 +16,8 @@ import { useConfirm } from "@/components/ui/confirm";
 import { type Column, DataTable } from "@/components/ui/data-table";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { cn } from "@/lib/cn";
+
+import { PageHeader } from "./ui/PageHeader";
 
 const REASONS = ["Abuse or insults", "Spam", "Personal information", "Not about this order", "Other"];
 
@@ -42,7 +46,11 @@ export function ReviewsScreen() {
     {
       key: "rating",
       header: "Rating",
-      cell: (r) => <span aria-label={`${r.shop_rating} of 5`}>{stars(r.shop_rating)}</span>,
+      cell: (r) => (
+        <span aria-label={`${r.shop_rating} of 5`} className="text-base tracking-wider whitespace-nowrap text-warning">
+          {stars(r.shop_rating)}
+        </span>
+      ),
       sortBy: (r) => r.shop_rating,
     },
     {
@@ -55,7 +63,11 @@ export function ReviewsScreen() {
             {r.name} · order #{r.order_id}
           </span>
           {r.shop_reply && <span className="text-xs">Shop: {r.shop_reply}</span>}
-          {r.hidden && <span className="text-xs text-danger">Hidden: {r.hidden_reason}</span>}
+          {r.hidden && (
+            <span className="justify-self-start rounded-full bg-danger-soft px-2 py-0.5 text-xs font-bold text-danger">
+              Hidden: {r.hidden_reason}
+            </span>
+          )}
         </span>
       ),
     },
@@ -78,35 +90,37 @@ export function ReviewsScreen() {
   ];
 
   return (
-    <section aria-labelledby="reviews-heading" className="grid gap-4">
-      <h1 id="reviews-heading" className="text-2xl font-bold">
-        Reviews
-      </h1>
-      <div role="tablist" aria-label="Review views" className="flex gap-2">
-        {(
-          [
-            [0, "Shown"],
-            [1, "Hidden"],
-          ] as const
-        ).map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={hidden === value}
-            onClick={() => {
-              setHidden(value);
-              setPage(1);
-            }}
-            className={cn(
-              "rounded-full border px-3 py-1.5 text-sm font-bold",
-              hidden === value ? "border-brand bg-brand text-surface" : "border-line bg-surface",
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+    <section aria-labelledby="reviews-heading" className="grid gap-6">
+      <PageHeader
+        title={<span id="reviews-heading">Reviews</span>}
+        description="Every customer review. Hide abuse, spam or personal details with a reason; the audit log keeps who and why."
+      >
+        <div role="tablist" aria-label="Review views" className="flex gap-2">
+          {(
+            [
+              [0, "Shown"],
+              [1, "Hidden"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={hidden === value}
+              onClick={() => {
+                setHidden(value);
+                setPage(1);
+              }}
+              className={cn(
+                "rounded-full border px-3.5 py-1.5 text-sm font-bold",
+                hidden === value ? "border-brand bg-brand text-surface" : "border-line bg-surface hover:bg-canvas",
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </PageHeader>
       {hide.isError && (
         <p role="alert" className="text-danger">
           {errorMessage(hide.error, "The review could not be hidden.")}
