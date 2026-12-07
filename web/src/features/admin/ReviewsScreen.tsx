@@ -113,7 +113,7 @@ export function ReviewsScreen() {
               }}
               className={cn(
                 "rounded-full border px-3.5 py-1.5 text-sm font-bold",
-                hidden === value ? "border-brand bg-brand text-surface" : "border-line bg-surface hover:bg-canvas",
+                hidden === value ? "border-brand bg-brand text-on-fill" : "border-line bg-surface hover:bg-canvas",
               )}
             >
               {label}

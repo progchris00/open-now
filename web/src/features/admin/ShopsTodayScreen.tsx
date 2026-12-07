@@ -70,7 +70,7 @@ function PauseButton({ area }: { area: Area }) {
                   onClick={() => setReason(preset)}
                   className={cn(
                     "rounded-full border px-3 py-1 text-sm font-bold",
-                    reason === preset ? "border-brand bg-brand text-surface" : "border-line bg-surface hover:bg-canvas",
+                    reason === preset ? "border-brand bg-brand text-on-fill" : "border-line bg-surface hover:bg-canvas",
                   )}
                 >
                   {preset}
@@ -126,7 +126,7 @@ export function ShopsTodayScreen() {
               onClick={() => setPicked(item.id)}
               className={cn(
                 "inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-bold",
-                item.id === areaId ? "border-brand bg-brand text-surface" : "border-line bg-surface hover:bg-canvas",
+                item.id === areaId ? "border-brand bg-brand text-on-fill" : "border-line bg-surface hover:bg-canvas",
               )}
             >
               {item.name}
@@ -134,7 +134,7 @@ export function ShopsTodayScreen() {
                 <span
                   className={cn(
                     "inline-flex items-center gap-1 rounded-full px-1.5 text-xs",
-                    item.id === areaId ? "bg-surface/20 text-surface" : "bg-warning-soft text-warning",
+                    item.id === areaId ? "bg-on-fill/20 text-on-fill" : "bg-warning-soft text-warning",
                   )}
                 >
                   <CirclePause aria-hidden="true" className="size-3" />

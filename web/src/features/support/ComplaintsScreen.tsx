@@ -180,7 +180,7 @@ export function ComplaintsScreen() {
               onClick={() => setFilter(value)}
               className={cn(
                 "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-bold",
-                filter === value ? "border-brand bg-brand text-surface" : "border-line bg-surface hover:bg-canvas",
+                filter === value ? "border-brand bg-brand text-on-fill" : "border-line bg-surface hover:bg-canvas",
               )}
             >
               {label}
@@ -188,7 +188,7 @@ export function ComplaintsScreen() {
                 <span
                   className={cn(
                     "rounded-full px-1.5 text-xs tabular-nums",
-                    filter === value ? "bg-surface/20" : value === "open" && counts.open > 0 ? "bg-warning-soft text-warning" : "bg-canvas text-muted",
+                    filter === value ? "bg-on-fill/20" : value === "open" && counts.open > 0 ? "bg-warning-soft text-warning" : "bg-canvas text-muted",
                   )}
                 >
                   {counts[value]}

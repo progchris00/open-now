@@ -42,7 +42,7 @@ export function Dialog({ title, onClose, children, className }: DialogProps) {
         aria-label="Close"
         tabIndex={-1}
         onClick={onClose}
-        className="absolute inset-0 bg-ink/40"
+        className="absolute inset-0 bg-scrim/40"
       />
       <div
         ref={panel}

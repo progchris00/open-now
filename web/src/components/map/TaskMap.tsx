@@ -115,7 +115,7 @@ export function TaskMap({
           </button>
         )}
         {configured && (
-          <p className="absolute bottom-1.5 left-1.5 z-10 m-0 rounded bg-white/90 px-1.5 py-0.5 text-[0.68rem] text-ink">
+          <p className="absolute bottom-1.5 left-1.5 z-10 m-0 rounded bg-surface/90 px-1.5 py-0.5 text-[0.68rem] text-ink">
             © CARTO, © OpenStreetMap contributors
           </p>
         )}

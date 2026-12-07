@@ -93,7 +93,7 @@ export function ReportsScreen() {
                 }}
                 className={cn(
                   "h-11 rounded-full border px-3.5 text-sm font-bold",
-                  preset === value ? "border-brand bg-brand text-surface" : "border-line bg-surface hover:bg-canvas",
+                  preset === value ? "border-brand bg-brand text-on-fill" : "border-line bg-surface hover:bg-canvas",
                 )}
               >
                 {label}

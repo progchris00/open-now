@@ -117,7 +117,7 @@ function StatusDialog({ shop, onClose }: { shop: AdminShop; onClose: () => void 
               onClick={() => setReason(preset)}
               className={cn(
                 "rounded-full border px-3 py-1 text-sm font-bold",
-                reason === preset ? "border-brand bg-brand text-surface" : "border-line bg-surface hover:bg-canvas",
+                reason === preset ? "border-brand bg-brand text-on-fill" : "border-line bg-surface hover:bg-canvas",
               )}
             >
               {preset}

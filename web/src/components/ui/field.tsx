@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 
 /* UI3-4: font-normal, so a value does not inherit the bold of its wrapping label. */
 const control =
-  "w-full rounded-control border border-field bg-white px-3 py-2.5 font-normal text-ink placeholder:text-muted aria-invalid:border-danger disabled:bg-canvas";
+  "w-full rounded-control border border-field bg-surface px-3 py-2.5 font-normal text-ink placeholder:text-muted aria-invalid:border-danger disabled:bg-canvas";
 
 /** React 19: `ref` is a plain prop, so a caller can focus the input. */
 export function Input({ className, ...props }: ComponentProps<"input">) {
@@ -47,7 +47,7 @@ export function UnitInput({ prefix, suffix, className, boxClassName, ...props }:
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-control border border-field bg-white focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus has-[input[aria-invalid=true]]:border-danger",
+        "inline-flex items-center rounded-control border border-field bg-surface focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus has-[input[aria-invalid=true]]:border-danger",
         boxClassName,
       )}
     >

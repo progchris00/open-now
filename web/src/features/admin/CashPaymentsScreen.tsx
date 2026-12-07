@@ -216,7 +216,7 @@ export function CashPaymentsScreen() {
               onClick={() => setTab(value)}
               className={cn(
                 "inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-bold",
-                tab === value ? "border-brand bg-brand text-surface" : "border-line bg-surface hover:bg-canvas",
+                tab === value ? "border-brand bg-brand text-on-fill" : "border-line bg-surface hover:bg-canvas",
               )}
             >
               {label}
