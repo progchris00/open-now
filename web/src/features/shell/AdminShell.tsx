@@ -72,17 +72,24 @@ function Count({ value, className }: { value: number; className?: string }) {
   );
 }
 
-/** The openow.online mark: brand tile with "o" and the focus dot. */
+/** The openow.online mark: brand tile with "o" and the focus dot. With the
+ * wordmark showing, the wordmark is the link's name (so what you see is what
+ * a voice user says); as an icon alone it carries an aria-label. */
 function Mark({ collapsed = false, onNight = true }: { collapsed?: boolean; onNight?: boolean }) {
   return (
-    <Link href="/admin" aria-label="Openow admin home" className="flex shrink-0 items-center gap-2.5 rounded-control">
+    <Link
+      href="/admin"
+      aria-label={collapsed ? "Openow admin home" : undefined}
+      className="flex shrink-0 items-center gap-2.5 rounded-control"
+    >
       <span aria-hidden="true" className="relative grid size-9 place-items-center rounded-control bg-brand text-lg font-extrabold text-surface">
         o
         <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-focus" />
       </span>
       {!collapsed && (
-        <span aria-hidden="true" className={cn("text-lg font-extrabold tracking-tight", onNight ? "text-surface" : "text-ink")}>
+        <span className={cn("text-lg font-extrabold tracking-tight", onNight ? "text-surface" : "text-ink")}>
           openow<span className={onNight ? "text-night-muted" : "text-muted"}>.online</span>
+          <span className="sr-only"> admin home</span>
         </span>
       )}
     </Link>
