@@ -5,7 +5,7 @@
  *
  * Phone: one column, bottom navigation. Desktop (xl, 1280 px+): customers get
  * top navigation; merchants, riders and admins get side navigation with the
- * page beside it, never a stretched phone screen. Layout follows the
+ * page beside it, never a stretched phone screen. Admins get AdminShell (UI3-2). Layout follows the
  * openow-sample-layout skeletons; the look comes from the design tokens.
  */
 import { Bike, House, UserRound, Wallet } from "lucide-react";
@@ -13,10 +13,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { type AdminCounts, useAdminCounts } from "@/api/admin";
 import { Bell } from "@/features/notifications/Bell";
 import { cn } from "@/lib/cn";
 
+import { AdminShell } from "./AdminShell";
 import { isCurrent, NAV, type Role } from "./nav";
 
 type AppShellProps = {
@@ -37,13 +37,11 @@ const RIDER_ICONS: Record<string, typeof House> = {
 };
 const linkCurrent = "bg-canvas text-ink";
 
-type NavProps = { role: Role; variant: "top" | "side" | "bottom"; counts?: AdminCounts };
+type NavProps = { role: Role; variant: "top" | "side" | "bottom" };
 
-function NavLinks({ role, variant, counts }: NavProps) {
+function NavLinks({ role, variant }: NavProps) {
   const pathname = usePathname();
   return NAV[role].map((item, index) => {
-    const waiting = item.badge && counts ? counts[item.badge] : 0;
-    // UI2: a group heading above the first item of each admin group.
     const heading =
       variant === "side" && item.group && item.group !== NAV[role][index - 1]?.group ? item.group : null;
     const current = isCurrent(item, pathname, role);
@@ -63,12 +61,6 @@ function NavLinks({ role, variant, counts }: NavProps) {
       >
         {Icon && <Icon aria-hidden="true" className="size-6" />}
         {item.label}
-        {waiting > 0 && (
-          <span className="ml-auto rounded-full bg-danger px-1.5 text-xs text-surface">
-            {waiting}
-            <span className="sr-only"> waiting</span>
-          </span>
-        )}
       </Link>
     );
     if (!heading) return link;
@@ -94,8 +86,9 @@ function Logo() {
 }
 
 export function AppShell({ role, header, children }: AppShellProps) {
+  // UI3-2: admins get their own console shell.
+  if (role === "admin") return <AdminShell>{children}</AdminShell>;
   const side = role !== "customer";
-  const counts = useAdminCounts(role === "admin").data;
   return (
     <div className="min-h-screen bg-canvas pb-20 xl:pb-0">
       <a
@@ -128,7 +121,7 @@ export function AppShell({ role, header, children }: AppShellProps) {
             aria-label="Main"
             className="hidden self-start rounded-card border border-line bg-surface p-3 xl:sticky xl:top-24 xl:flex xl:flex-col xl:gap-1"
           >
-            <NavLinks role={role} variant="side" counts={counts} />
+            <NavLinks role={role} variant="side" />
           </nav>
         )}
         <main id="content" className="min-w-0">
@@ -140,7 +133,7 @@ export function AppShell({ role, header, children }: AppShellProps) {
         aria-label="Main (phone)"
         className="fixed inset-x-0 bottom-0 z-30 flex gap-1 overflow-x-auto border-t border-line bg-surface px-2 py-2 xl:hidden"
       >
-        <NavLinks role={role} variant="bottom" counts={counts} />
+        <NavLinks role={role} variant="bottom" />
       </nav>
     </div>
   );

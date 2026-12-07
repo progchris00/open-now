@@ -22,9 +22,37 @@
   --color-warning: #8a5a00;
   --color-warning-soft: #fbefd5;
   --color-placeholder: #d9dfdb;
+  /* UI3-2: the admin sidebar's dark anchor. white on night 12.75:1;
+     night-muted on night 6.97:1. */
+  --color-night: #0b3a26;
+  --color-night-muted: #9fc9b3;
+  --color-night-line: rgb(255 255 255 / 0.1);
+  /* UI3-2: neutral status. info on white 6.84:1; on info-soft 5.80:1. */
+  --color-info: #1f5f8b;
+  --color-info-soft: #e2eef6;
 
   --radius-control: 0.6rem;
   --radius-card: 1.25rem;
+
+  /* UI3-2: shadows only on things that float. */
+  --shadow-raised: 0 1px 2px rgb(23 33 27 / 0.06), 0 1px 1px rgb(23 33 27 / 0.04);
+  --shadow-overlay: 0 12px 32px rgb(23 33 27 / 0.16), 0 2px 6px rgb(23 33 27 / 0.08);
+
+  /* UI3-2: type roles (text-display, text-title, text-heading, text-label). */
+  --text-display: 2.25rem;
+  --text-display--line-height: 2.5rem;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 700;
+  --text-title: 1.75rem;
+  --text-title--line-height: 2.125rem;
+  --text-title--letter-spacing: -0.015em;
+  --text-title--font-weight: 700;
+  --text-heading: 1.125rem;
+  --text-heading--line-height: 1.625rem;
+  --text-heading--font-weight: 700;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.125rem;
+  --text-label--font-weight: 700;
 
   --font-sans: Arial, Helvetica, sans-serif;
 }

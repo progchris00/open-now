@@ -158,9 +158,10 @@ function SettingRow({ row }: { row: Row }) {
 
   return (
     <li
+      id={`setting-${setting.key}`}
       data-setting={setting.key}
       className={cn(
-        "grid gap-3 px-5 py-4 transition-colors md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-6 xl:px-6",
+        "grid scroll-mt-24 gap-3 px-5 py-4 transition-colors md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-6 xl:px-6",
         dirty && "bg-warning-soft/60",
         problem && "bg-danger-soft/40",
       )}
@@ -215,8 +216,24 @@ function useSlashToFocus(target: RefObject<HTMLInputElement | null>) {
   }, [target]);
 }
 
+/** UI3-2: the command menu links to /admin/settings#setting-<key>; once the
+ * rows exist, bring that row into view. */
+function useScrollToHashedRow(ready: boolean) {
+  useEffect(() => {
+    if (!ready) return;
+    const show = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      if (id.startsWith("setting-")) document.getElementById(id)?.scrollIntoView?.({ block: "center" });
+    };
+    show();
+    window.addEventListener("hashchange", show);
+    return () => window.removeEventListener("hashchange", show);
+  }, [ready]);
+}
+
 export function SettingsScreen() {
   const settings = useSettings();
+  useScrollToHashedRow(Boolean(settings.data));
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<GroupId | "all">("all");
   const searchRef = useRef<HTMLInputElement>(null);
