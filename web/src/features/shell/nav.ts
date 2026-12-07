@@ -3,6 +3,22 @@
  * Paths are the routes each story adds; a link to a page that is not built
  * yet shows the app's not-found page.
  */
+import type { LucideIcon } from "lucide-react";
+import {
+  CalendarCheck,
+  ChartColumn,
+  ClipboardList,
+  LayoutDashboard,
+  MapPin,
+  MessageSquareWarning,
+  ReceiptText,
+  Settings,
+  ShieldCheck,
+  Star,
+  UserCheck,
+  Wallet,
+} from "lucide-react";
+
 export type Role = "customer" | "merchant" | "rider" | "admin";
 
 export type NavItem = {
@@ -14,6 +30,10 @@ export type NavItem = {
   group?: string;
   /** UI2: a waiting count from /api/admin/counts shown as a badge. */
   badge?: "approvals" | "needs_rider" | "complaints" | "payments" | "bills_overdue";
+  /** UI3-2: the icon in the admin sidebar, phone bar and command menu. */
+  icon?: LucideIcon;
+  /** UI3-2: a short label for the admin phone bar; only these items are on it. */
+  phone?: string;
 };
 
 export const NAV: Record<Role, NavItem[]> = {
@@ -41,18 +61,18 @@ export const NAV: Record<Role, NavItem[]> = {
     { label: "Account", href: "/rider/account" },
   ],
   admin: [
-    { label: "Dashboard", href: "/admin", group: "Today" },
-    { label: "Orders", href: "/admin/orders", group: "Today", badge: "needs_rider" },
-    { label: "Today's shops", href: "/admin/shops-today", group: "Today" },
-    { label: "Approvals", href: "/admin/approvals", group: "People", badge: "approvals" },
-    { label: "Cash & payments", href: "/admin/money", group: "Money", badge: "payments" },
-    { label: "Monthly bills", href: "/admin/bills", group: "Money", badge: "bills_overdue" },
-    { label: "Areas", href: "/admin/areas", group: "Places" },
-    { label: "Complaints", href: "/admin/complaints", group: "Trust", badge: "complaints" },
-    { label: "Reviews", href: "/admin/reviews", group: "Trust" },
-    { label: "Reports", href: "/admin/reports", group: "System" },
-    { label: "Settings", href: "/admin/settings", group: "System" },
-    { label: "Security", href: "/admin/security", group: "System" },
+    { label: "Dashboard", href: "/admin", group: "Today", icon: LayoutDashboard, phone: "Dashboard" },
+    { label: "Orders", href: "/admin/orders", group: "Today", badge: "needs_rider", icon: ClipboardList, phone: "Orders" },
+    { label: "Today's shops", href: "/admin/shops-today", group: "Today", icon: CalendarCheck },
+    { label: "Approvals", href: "/admin/approvals", group: "People", badge: "approvals", icon: UserCheck, phone: "Approvals" },
+    { label: "Cash & payments", href: "/admin/money", group: "Money", badge: "payments", icon: Wallet, phone: "Money" },
+    { label: "Monthly bills", href: "/admin/bills", group: "Money", badge: "bills_overdue", icon: ReceiptText },
+    { label: "Areas", href: "/admin/areas", group: "Places", icon: MapPin },
+    { label: "Complaints", href: "/admin/complaints", group: "Trust", badge: "complaints", icon: MessageSquareWarning },
+    { label: "Reviews", href: "/admin/reviews", group: "Trust", icon: Star },
+    { label: "Reports", href: "/admin/reports", group: "System", icon: ChartColumn },
+    { label: "Settings", href: "/admin/settings", group: "System", icon: Settings },
+    { label: "Security", href: "/admin/security", group: "System", icon: ShieldCheck },
   ],
 };
 

@@ -11,7 +11,11 @@ import { renderWithQuery } from "@/test/render";
 import { DashboardScreen } from "../DashboardScreen";
 import { ReviewsScreen } from "../ReviewsScreen";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/admin", useSearchParams: () => new URLSearchParams() }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/admin",
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ push: vi.fn() }),
+}));
 
 const COUNTS = { approvals: 2, needs_rider: 1, complaints: 0, payments: 3, bills_overdue: 0 };
 const REVIEW = {

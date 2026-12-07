@@ -188,6 +188,11 @@ function humanize(key: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+/** UI3-2: every known setting, for the command menu. */
+export function knownSettings(): { key: string; label: string; group: GroupId }[] {
+  return Object.entries(ENTRIES).map(([key, entry]) => ({ key, ...entry }));
+}
+
 export function describeKey(key: string): Entry {
   return ENTRIES[key] ?? { group: "other", label: humanize(key) };
 }
