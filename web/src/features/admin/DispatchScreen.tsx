@@ -3,8 +3,11 @@
 /**
  * A3 Orders and dispatch (S3-10.2): orders without a rider, the ones no
  * rider accepted first, and assigning an approved rider of the order's
- * area by hand. Desktop: a two-column grid of cards.
+ * area by hand.
+ * UI3-4: a "Needs a rider" card section; each order shows how long it has
+ * waited, and the rider picker lists online riders first.
  */
+import { Bike, Clock } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -18,26 +21,42 @@ import { errorMessage } from "@/api/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, Select } from "@/components/ui/field";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { ErrorState, LoadingState } from "@/components/ui/states";
 import { formatPeso } from "@/lib/money";
 
-function OrderRow({ order, riders }: { order: DispatchRow; riders: AdminRider[] }) {
+import { orderStatus, waited } from "./ui/status";
+
+function OrderRow({ order, riders, now }: { order: DispatchRow; riders: AdminRider[]; now: number }) {
   const assign = useAssignRider();
   const [rider, setRider] = useState("");
-  const options = riders.filter((r) => r.status === "approved" && r.area === order.area);
+  const options = riders
+    .filter((r) => r.status === "approved" && r.area === order.area)
+    .sort((a, b) => Number(Boolean(b.online)) - Number(Boolean(a.online)));
+  const status = orderStatus(order.status);
 
   return (
-    <article className="grid gap-2 rounded-card border border-line bg-surface p-4">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="font-bold">Order #{order.id}</h3>
+    <article className="grid gap-3 rounded-card border border-line bg-surface p-4 xl:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="grid gap-0.5">
+          <h3 className="text-heading">Order #{order.id}</h3>
+          <p className="text-sm text-muted">
+            {order.shop_name} → {order.barangay || "customer"} ·{" "}
+            <span className="font-bold text-ink tabular-nums">{formatPeso(order.total ?? "0")}</span>
+          </p>
+        </div>
         {order.needs_dispatch ? (
-          <Badge tone="danger">No rider accepted</Badge>
+          <Badge tone="danger" dot>
+            No rider accepted
+          </Badge>
         ) : (
-          <Badge tone="warning">{order.status}</Badge>
+          <Badge tone={status.tone} dot>
+            {status.label}
+          </Badge>
         )}
       </div>
-      <p className="text-sm text-muted">
-        {order.shop_name} → {order.barangay} · {formatPeso(order.total ?? "0")}
+      <p className="flex items-center gap-1.5 text-sm font-bold text-warning">
+        <Clock aria-hidden="true" className="size-4" />
+        Waiting {waited(order.created_at, now)}
       </p>
       <form
         className="flex items-end gap-2"
@@ -46,7 +65,7 @@ function OrderRow({ order, riders }: { order: DispatchRow; riders: AdminRider[] 
           if (rider) assign.mutate({ order: order.id, rider: Number(rider) });
         }}
       >
-        <Field label="Rider" className="flex-1">
+        <Field label="Rider" className="min-w-0 flex-1">
           <Select value={rider} onChange={(event) => setRider(event.target.value)}>
             <option value="">Choose…</option>
             {options.map((r) => (
@@ -61,6 +80,9 @@ function OrderRow({ order, riders }: { order: DispatchRow; riders: AdminRider[] 
           Assign
         </Button>
       </form>
+      {options.length === 0 && (
+        <p className="text-sm text-muted">No approved rider in this area yet.</p>
+      )}
       {assign.isError && (
         <p role="alert" className="text-sm text-danger">
           {errorMessage(assign.error, "The rider could not be assigned.")}
@@ -73,6 +95,8 @@ function OrderRow({ order, riders }: { order: DispatchRow; riders: AdminRider[] 
 export function DispatchScreen() {
   const orders = useDispatchList();
   const riders = useAdminRiders();
+  // Read the clock once per render pass for the "Waiting" ages.
+  const [now] = useState(() => Date.now());
 
   if (orders.isPending || riders.isPending) return <LoadingState />;
   if (orders.isError || riders.isError) {
@@ -88,16 +112,22 @@ export function DispatchScreen() {
   }
 
   return (
-    <section aria-labelledby="dispatch-heading" className="grid gap-4">
-      <h1 id="dispatch-heading" className="text-2xl font-bold">
-        Orders and dispatch
-      </h1>
-      {orders.data.length === 0 && <EmptyState title="Every order has a rider." />}
-      <div className="grid gap-3 xl:grid-cols-2">
-        {orders.data.map((order) => (
-          <OrderRow key={order.id} order={order} riders={riders.data} />
-        ))}
-      </div>
+    <section aria-labelledby="dispatch-heading" className="grid gap-3">
+      <h2 id="dispatch-heading" className="flex items-center gap-2 text-heading">
+        <Bike aria-hidden="true" className="size-5 text-brand" />
+        Needs a rider <span className="text-muted tabular-nums">({orders.data.length})</span>
+      </h2>
+      {orders.data.length === 0 ? (
+        <p role="status" className="rounded-card border border-line bg-surface px-5 py-6 text-muted">
+          Every order has a rider.
+        </p>
+      ) : (
+        <div className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+          {orders.data.map((order) => (
+            <OrderRow key={order.id} order={order} riders={riders.data} now={now} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

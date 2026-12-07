@@ -8,8 +8,9 @@ import type {
 
 import { cn } from "@/lib/cn";
 
+/* UI3-4: font-normal, so a value does not inherit the bold of its wrapping label. */
 const control =
-  "w-full rounded-control border border-field bg-white px-3 py-2.5 text-ink placeholder:text-muted aria-invalid:border-danger disabled:bg-canvas";
+  "w-full rounded-control border border-field bg-white px-3 py-2.5 font-normal text-ink placeholder:text-muted aria-invalid:border-danger disabled:bg-canvas";
 
 /** React 19: `ref` is a plain prop, so a caller can focus the input. */
 export function Input({ className, ...props }: ComponentProps<"input">) {
@@ -57,7 +58,7 @@ export function UnitInput({ prefix, suffix, className, boxClassName, ...props }:
       )}
       <input
         className={cn(
-          "w-full min-w-0 bg-transparent px-3 py-2.5 text-ink tabular-nums placeholder:text-muted focus-visible:outline-none",
+          "w-full min-w-0 bg-transparent px-3 py-2.5 font-normal text-ink tabular-nums placeholder:text-muted focus-visible:outline-none",
           prefix && "pl-1.5",
           suffix && "pr-1.5",
           className,
