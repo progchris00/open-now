@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 
-import { describeKey, formatValue } from "./settings/catalog";
+import { auditAction, describeKey, formatValue } from "./settings/catalog";
 
 const SETTING_CHANGED = "setting.value";
 
@@ -21,12 +21,6 @@ function short(value: unknown): string {
   return value === null || value === undefined ? "" : JSON.stringify(value);
 }
 
-/** "order.accepted" → "Order accepted". */
-function action(what: string): string {
-  if (what === SETTING_CHANGED) return "Setting changed";
-  const words = what.replaceAll(/[._]/g, " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -37,7 +31,7 @@ function Entry({ entry }: { entry: AuditEntry }) {
   return (
     <li className="grid gap-1.5 px-4 py-3 text-sm">
       <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-        <span className="font-bold">{action(entry.what)}</span>
+        <span className="font-bold">{auditAction(entry.what)}</span>
         <time dateTime={entry.when} className="text-xs text-muted tabular-nums">
           {when(entry.when)}
         </time>
