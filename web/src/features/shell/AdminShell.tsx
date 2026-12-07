@@ -288,7 +288,15 @@ function MoreSheet({ counts, onClose }: { counts?: AdminCounts; onClose: () => v
   );
 }
 
+/** UI3-10: the sign-in page stands alone (its own split layout); every
+ * other admin page gets the console. */
 export function AdminShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  if (pathname === "/admin/login") return <>{children}</>;
+  return <AdminConsole>{children}</AdminConsole>;
+}
+
+function AdminConsole({ children }: { children: ReactNode }) {
   const counts = useAdminCounts().data;
   const collapsed = useCollapsed();
   const [menuOpen, setMenuOpen] = useState(false);
