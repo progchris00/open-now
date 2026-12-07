@@ -11,7 +11,8 @@
   --color-surface: #ffffff;
   --color-canvas: #edf3ee;
   --color-line: #d5dfd7;
-  --color-field: #aebbb1;
+  /* UI3-1: was #aebbb1 (2.0:1); input borders need 3:1 on surface and canvas. */
+  --color-field: #7f8e85;
   --color-brand: #176b46;
   --color-brand-strong: #0f4d32;
   --color-brand-soft: #dcefe4;
