@@ -111,7 +111,7 @@ function CaseCard({ item }: { item: CashCase }) {
 
 export function MoneyScreen() {
   const cases = useCashCases();
-  if (cases.isPending) return <LoadingState />;
+  if (cases.isPending) return <LoadingState skeleton />;
   if (cases.isError) {
     return <ErrorState message="Cash problems could not be loaded." onRetry={() => void cases.refetch()} />;
   }

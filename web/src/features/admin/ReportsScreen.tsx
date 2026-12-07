@@ -132,7 +132,7 @@ export function ReportsScreen() {
           </Field>
         </div>
       </PageHeader>
-      {report.isPending && <LoadingState />}
+      {report.isPending && <LoadingState skeleton />}
       {report.isError && <ErrorState message="The report could not be made." onRetry={() => void report.refetch()} />}
       {data && (
         <>

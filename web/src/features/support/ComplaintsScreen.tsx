@@ -200,10 +200,16 @@ export function ComplaintsScreen() {
       </PageHeader>
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem] xl:items-start">
         <section aria-labelledby="complaints-heading" className="grid gap-3">
-          {complaints.isPending && <LoadingState />}
+          {complaints.isPending && <LoadingState skeleton />}
           {complaints.isError && <ErrorState message="Complaints could not be loaded." />}
           {complaints.data && shown.length === 0 && (
-            <EmptyState title={filter === "open" ? "No open complaints." : "No complaints."} />
+            <EmptyState title={filter === "open" ? "No open complaints." : "No complaints."}>
+              {filter !== "all" && rows.length > 0 && (
+                <Button variant="secondary" size="sm" onClick={() => setFilter("all")}>
+                  Show all complaints
+                </Button>
+              )}
+            </EmptyState>
           )}
           {shown.map((complaint) => (
             <ComplaintCard key={complaint.id} complaint={complaint} now={now} />

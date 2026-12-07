@@ -98,7 +98,7 @@ export function DispatchScreen() {
   // Read the clock once per render pass for the "Waiting" ages.
   const [now] = useState(() => Date.now());
 
-  if (orders.isPending || riders.isPending) return <LoadingState />;
+  if (orders.isPending || riders.isPending) return <LoadingState skeleton />;
   if (orders.isError || riders.isError) {
     return (
       <ErrorState

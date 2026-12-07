@@ -6,7 +6,7 @@
  * (breadcrumb, command menu, bell). Phone: a bottom bar with the four busiest
  * pages and More, a sheet with every page and its waiting count.
  */
-import { Ellipsis, LogOut, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+import { Ellipsis, Keyboard, LogOut, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useState, useSyncExternalStore } from "react";
@@ -19,6 +19,7 @@ import { cn } from "@/lib/cn";
 
 import { CommandMenu, useCommandShortcut } from "./CommandMenu";
 import { isCurrent, NAV, type NavItem } from "./nav";
+import { ShortcutsSheet, useShortcuts } from "./Shortcuts";
 
 /* The rail choice lives in localStorage; read it without a hydration mismatch. */
 const SIDEBAR_KEY = "openow-admin-sidebar";
@@ -301,7 +302,9 @@ function AdminConsole({ children }: { children: ReactNode }) {
   const collapsed = useCollapsed();
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [keysOpen, setKeysOpen] = useState(false);
   useCommandShortcut(() => setMenuOpen(true));
+  useShortcuts(() => setKeysOpen(true));
 
   return (
     <div className="min-h-screen bg-canvas pb-20 xl:pb-0">
@@ -364,6 +367,15 @@ function AdminConsole({ children }: { children: ReactNode }) {
                 <span className="sr-only md:not-sr-only md:flex-1 md:text-left">Search</span>
                 <kbd className="hidden rounded border border-line bg-surface px-1.5 text-xs md:inline">Ctrl K</kbd>
               </button>
+              <button
+                type="button"
+                aria-label="Keyboard shortcuts"
+                title="Keyboard shortcuts (?)"
+                onClick={() => setKeysOpen(true)}
+                className="hidden size-10 place-items-center rounded-control text-muted hover:bg-canvas hover:text-ink md:grid"
+              >
+                <Keyboard aria-hidden="true" className="size-5" />
+              </button>
               <Bell />
             </div>
           </header>
@@ -376,6 +388,7 @@ function AdminConsole({ children }: { children: ReactNode }) {
       <PhoneBar counts={counts} onMore={() => setMoreOpen(true)} />
       {moreOpen && <MoreSheet counts={counts} onClose={() => setMoreOpen(false)} />}
       {menuOpen && <CommandMenu onClose={() => setMenuOpen(false)} />}
+      {keysOpen && <ShortcutsSheet onClose={() => setKeysOpen(false)} />}
     </div>
   );
 }

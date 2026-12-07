@@ -211,7 +211,7 @@ export function DashboardScreen() {
   // Read the clock once, when the page opens, for the greeting and "2 h ago".
   const [now] = useState(() => Date.now());
 
-  if (dashboard.isPending) return <LoadingState />;
+  if (dashboard.isPending) return <LoadingState skeleton />;
   if (dashboard.isError) {
     return <ErrorState message="The dashboard could not be loaded." onRetry={() => void dashboard.refetch()} />;
   }
