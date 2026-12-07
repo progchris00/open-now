@@ -5,6 +5,8 @@
  * reported, with the order's cash records, decided with a note and an
  * optional correcting record (never an edit). Desktop: two columns.
  */
+import { CircleAlert } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { type CashCase, useCashCases, useDecideCashCase } from "@/api/admin";
@@ -25,18 +27,29 @@ function CaseCard({ item }: { item: CashCase }) {
   const [to, setTo] = useState("shop");
 
   return (
-    <article className="grid gap-2 rounded-card border border-line bg-surface p-4">
-      <h2 className="font-bold">
-        Order #{item.id} · {item.shop_name}
+    <article className="grid gap-3 rounded-card border border-line bg-surface p-4 xl:p-5">
+      <h2 className="text-heading">
+        <Link href={`/admin/orders?id=${item.id}`} className="text-brand underline-offset-2 hover:underline">
+          Order #{item.id}
+        </Link>{" "}
+        · {item.shop_name}
       </h2>
-      <p className="text-danger">{item.cash_issue}</p>
-      <ul className="text-sm text-muted">
-        {item.cash.map((line, index) => (
-          <li key={index}>
-            {line.type} · {line.from_party} → {line.to_party} · {formatPeso(line.amount)}
-          </li>
-        ))}
-      </ul>
+      <p className="flex items-start gap-2 rounded-control bg-danger-soft px-3 py-2 font-bold text-danger">
+        <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        {item.cash_issue}
+      </p>
+      {item.cash.length > 0 && (
+        <ul aria-label="Cash records" className="grid gap-1 text-sm text-muted">
+          {item.cash.map((line, index) => (
+            <li key={index} className="flex flex-wrap items-baseline justify-between gap-x-3">
+              <span>
+                <code className="font-mono text-xs">{line.type}</code> · {line.from_party} → {line.to_party}
+              </span>
+              <span className="font-bold text-ink tabular-nums">{formatPeso(line.amount)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       <form
         className="grid gap-2"
         onSubmit={(event) => {
@@ -104,7 +117,7 @@ export function MoneyScreen() {
   }
   return (
     <section aria-labelledby="money-heading" className="grid gap-4">
-      <h2 id="money-heading" className="text-xl font-bold">
+      <h2 id="money-heading" className="sr-only">
         Cash problems
       </h2>
       {cases.data.length === 0 && <EmptyState title="No cash problems." />}

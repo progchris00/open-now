@@ -8,7 +8,11 @@
  * service fees), discounts, online vs cash, what the shop owes Openow, and
  * the bill's status. Sort, search, a totals row and CSV export; open a shop
  * to check its orders one by one. All figures come from the server.
+ *
+ * UI3-6: one page header with the month and filters, a month summary in
+ * figure tiles, and a calmer table (sticky head, tabular figures).
  */
+import { Download } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import {
@@ -21,11 +25,14 @@ import {
 } from "@/api/admin";
 import { errorMessage } from "@/api/client";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { formatDay, formatMonth, formatPeso } from "@/lib/money";
+
+import { PageHeader } from "./ui/PageHeader";
+import { StatTile } from "./ui/StatTile";
 
 function PaymentDialog({ bill, onClose }: { bill: Bill; onClose: () => void }) {
   const pay = useRecordPayment();
@@ -143,43 +150,63 @@ export function BillsScreen() {
   }, [income.data, search, sort]);
 
   const billOf = (row: IncomeRow) => bills.data?.find((bill) => bill.id === row.bill_id);
+  const allRows = income.data?.rows ?? [];
+  const overdue = allRows.filter((row) => row.bill_status === "overdue").length;
+  const paid = allRows.filter((row) => row.bill_status === "paid").length;
+  const billed = allRows.filter((row) => row.bill_status).length;
   const csv = `/api/admin/bills/income?month=${month}&export=csv`;
 
   return (
-    <section aria-labelledby="bills-heading" className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 id="bills-heading" className="text-2xl font-bold">
-          Monthly bills
-        </h1>
-        <a className="text-sm font-bold text-brand underline" href={csv} download>
-          Export CSV
-        </a>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Field label="Month">
-          <Input
-            type="month"
-            value={month.slice(0, 7)}
-            onChange={(event) => event.target.value && setMonth(`${event.target.value}-01`)}
+    <section aria-labelledby="bills-heading" className="grid gap-6">
+      <PageHeader
+        title={<span id="bills-heading">Monthly bills</span>}
+        description={`What each shop earned in ${formatMonth(month)} and what it owes Openow.`}
+        actions={
+          <a className={buttonVariants({ variant: "secondary", size: "sm" })} href={csv} download>
+            <Download aria-hidden="true" className="size-4" />
+            Export CSV
+          </a>
+        }
+      >
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Field label="Month">
+            <Input
+              type="month"
+              value={month.slice(0, 7)}
+              onChange={(event) => event.target.value && setMonth(`${event.target.value}-01`)}
+            />
+          </Field>
+          <Field label="Search shop">
+            <Input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+          </Field>
+          <Field label="Sort by">
+            <select
+              className="h-11 rounded-control border border-field bg-surface px-3 font-normal"
+              value={sort}
+              onChange={(event) => setSort(event.target.value as Sort)}
+            >
+              <option value="income">Income</option>
+              <option value="fees_owed">Amount owed</option>
+              <option value="name">Shop name</option>
+            </select>
+          </Field>
+        </div>
+      </PageHeader>
+      {income.data && income.data.rows.length > 0 && (
+        <div role="group" aria-label="Month summary" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <StatTile label="Shop income" value={formatPeso(income.data.totals.income)} hint={`${income.data.totals.delivered_orders} delivered orders`} />
+          <StatTile label="Owes Openow" value={formatPeso(income.data.totals.fees_owed)} hint={`Openow fees for ${formatMonth(month)}`} />
+          <StatTile
+            label="Bills overdue"
+            value={overdue}
+            tone={overdue > 0 ? "warning" : "default"}
+            hint={overdue > 0 ? "Record a payment or follow up" : "None overdue"}
           />
-        </Field>
-        <Field label="Search shop">
-          <Input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
-        </Field>
-        <Field label="Sort by">
-          <select
-            className="h-11 rounded-control border border-field bg-surface px-3"
-            value={sort}
-            onChange={(event) => setSort(event.target.value as Sort)}
-          >
-            <option value="income">Income</option>
-            <option value="fees_owed">Amount owed</option>
-            <option value="name">Shop name</option>
-          </select>
-        </Field>
-      </div>
+          <StatTile label="Bills paid" value={paid} hint={`of ${billed} billed`} />
+        </div>
+      )}
       {income.data?.so_far && (
-        <p className="rounded-control bg-warning-soft p-2 text-sm text-warning">
+        <p className="rounded-control bg-warning-soft px-3 py-2 text-sm font-bold text-warning">
           This month is still running: the figures are so far.
         </p>
       )}
@@ -192,17 +219,17 @@ export function BillsScreen() {
         <div className="overflow-x-auto rounded-card border border-line bg-surface">
           <table className="w-full min-w-[56rem] text-sm">
             <caption className="sr-only">Shop income and bills for {formatMonth(month)}</caption>
-            <thead className="bg-canvas text-left">
+            <thead className="sticky top-0 bg-canvas text-left text-label text-muted">
               <tr>
-                <th scope="col" className="p-2">Shop</th>
-                <th scope="col" className="p-2 text-right">Orders</th>
-                <th scope="col" className="p-2 text-right">Income</th>
-                <th scope="col" className="p-2 text-right">Discounts</th>
-                <th scope="col" className="p-2 text-right">Online</th>
-                <th scope="col" className="p-2 text-right">Cash</th>
-                <th scope="col" className="p-2 text-right">Owes Openow</th>
-                <th scope="col" className="p-2">Bill</th>
-                <th scope="col" className="p-2"><span className="sr-only">Actions</span></th>
+                <th scope="col" className="px-3 py-3">Shop</th>
+                <th scope="col" className="px-3 py-3 text-right">Orders</th>
+                <th scope="col" className="px-3 py-3 text-right">Income</th>
+                <th scope="col" className="px-3 py-3 text-right">Discounts</th>
+                <th scope="col" className="px-3 py-3 text-right">Online</th>
+                <th scope="col" className="px-3 py-3 text-right">Cash</th>
+                <th scope="col" className="px-3 py-3 text-right">Owes Openow</th>
+                <th scope="col" className="px-3 py-3">Bill</th>
+                <th scope="col" className="px-3 py-3"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody>
@@ -210,29 +237,31 @@ export function BillsScreen() {
                 const status = row.bill_status ? STATUS[row.bill_status as keyof typeof STATUS] : null;
                 const bill = billOf(row);
                 return (
-                  <tr key={row.shop_id} aria-label={row.shop_name} className="border-t border-line">
-                    <th scope="row" className="p-2 text-left">
+                  <tr key={row.shop_id} aria-label={row.shop_name} className="border-t border-line tabular-nums hover:bg-canvas/60">
+                    <th scope="row" className="px-3 py-3 text-left">
                       <button type="button" className="font-bold text-brand underline" onClick={() => setOpened(row)}>
                         {row.shop_name}
                       </button>
                     </th>
-                    <td className="p-2 text-right">{row.delivered_orders}</td>
-                    <td className="p-2 text-right font-bold">{formatPeso(row.income)}</td>
-                    <td className="p-2 text-right">{formatPeso(row.discounts)}</td>
-                    <td className="p-2 text-right">{formatPeso(row.online_income)}</td>
-                    <td className="p-2 text-right">{formatPeso(row.cash_income)}</td>
-                    <td className="p-2 text-right">{formatPeso(row.fees_owed)}</td>
-                    <td className="p-2">
+                    <td className="px-3 py-3 text-right">{row.delivered_orders}</td>
+                    <td className="px-3 py-3 text-right font-bold">{formatPeso(row.income)}</td>
+                    <td className="px-3 py-3 text-right">{formatPeso(row.discounts)}</td>
+                    <td className="px-3 py-3 text-right">{formatPeso(row.online_income)}</td>
+                    <td className="px-3 py-3 text-right">{formatPeso(row.cash_income)}</td>
+                    <td className="px-3 py-3 text-right">{formatPeso(row.fees_owed)}</td>
+                    <td className="px-3 py-3">
                       {status ? (
                         <span className="grid gap-0.5">
-                          <Badge tone={status.tone}>{status.label}</Badge>
+                          <Badge tone={status.tone} dot className="justify-self-start">
+                            {status.label}
+                          </Badge>
                           {row.due_date && <span className="text-xs text-muted">due {formatDay(row.due_date)}</span>}
                         </span>
                       ) : (
                         <span className="text-xs text-muted">{income.data.so_far ? "Billed next month" : "No bill"}</span>
                       )}
                     </td>
-                    <td className="p-2">
+                    <td className="px-3 py-3">
                       {bill && bill.status !== "paid" && (
                         <Button size="sm" onClick={() => setPaying(bill)}>
                           Record payment
@@ -243,16 +272,16 @@ export function BillsScreen() {
                 );
               })}
             </tbody>
-            <tfoot className="border-t-2 border-line bg-canvas font-bold">
+            <tfoot className="border-t-2 border-line bg-canvas font-bold tabular-nums">
               <tr aria-label="Totals">
-                <th scope="row" className="p-2 text-left">Totals</th>
-                <td className="p-2 text-right">{income.data.totals.delivered_orders}</td>
-                <td className="p-2 text-right">{formatPeso(income.data.totals.income)}</td>
-                <td className="p-2 text-right">{formatPeso(income.data.totals.discounts)}</td>
-                <td className="p-2 text-right">{formatPeso(income.data.totals.online_income)}</td>
-                <td className="p-2 text-right">{formatPeso(income.data.totals.cash_income)}</td>
-                <td className="p-2 text-right">{formatPeso(income.data.totals.fees_owed)}</td>
-                <td className="p-2" colSpan={2} />
+                <th scope="row" className="px-3 py-3 text-left">Totals</th>
+                <td className="px-3 py-3 text-right">{income.data.totals.delivered_orders}</td>
+                <td className="px-3 py-3 text-right">{formatPeso(income.data.totals.income)}</td>
+                <td className="px-3 py-3 text-right">{formatPeso(income.data.totals.discounts)}</td>
+                <td className="px-3 py-3 text-right">{formatPeso(income.data.totals.online_income)}</td>
+                <td className="px-3 py-3 text-right">{formatPeso(income.data.totals.cash_income)}</td>
+                <td className="px-3 py-3 text-right">{formatPeso(income.data.totals.fees_owed)}</td>
+                <td className="px-3 py-3" colSpan={2} />
               </tr>
             </tfoot>
           </table>
