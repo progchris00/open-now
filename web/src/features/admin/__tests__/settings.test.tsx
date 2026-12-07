@@ -212,6 +212,8 @@ describe("AuditScreen (A9)", () => {
     expect(screen.getByText(/Delivery base fee/)).toBeTruthy();
     expect(screen.getByText("₱49")).toBeTruthy();
     expect(screen.getByText("₱59")).toBeTruthy();
+    // The list scrolls inside the panel, so keyboard users must be able to reach it (axe scrollable-region-focusable).
+    expect(screen.getByRole("region", { name: "Change list" }).getAttribute("tabindex")).toBe("0");
   });
 
   it("lists entries and filters by target", async () => {
