@@ -166,6 +166,23 @@ async function fillDetails(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("CheckoutScreen (C3a, C4a)", () => {
+  it("opens and places an order over HTTP when randomUUID is unavailable", async () => {
+    vi.stubGlobal("crypto", { getRandomValues: crypto.getRandomValues.bind(crypto) });
+    try {
+      const user = userEvent.setup();
+      renderCheckout();
+      await fillDetails(user);
+      await user.click(screen.getByRole("button", { name: /Place order/ }));
+      await user.click(await screen.findByRole("button", { name: "Confirm and place" }));
+
+      await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/orders/42"));
+      expect(placed).toHaveLength(1);
+      expect(placed[0].key).toMatch(/^[0-9a-f]{32}$/);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("places the order with the details, the bill and one Idempotency-Key", async () => {
     const user = userEvent.setup();
     renderCheckout();
