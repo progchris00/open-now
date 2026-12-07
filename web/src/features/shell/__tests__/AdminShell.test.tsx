@@ -47,6 +47,10 @@ describe("admin shell (UI3-2)", () => {
     expect(settings.getAttribute("aria-current")).toBe("page");
     expect(settings.querySelector("svg")).toBeTruthy();
     expect(within(side).getByRole("link", { name: "Dashboard" }).getAttribute("aria-current")).toBeNull();
+    // The visible wordmark is part of the link's name (axe label-content-name-mismatch).
+    const home = screen.getAllByRole("link", { name: /admin home/ })[0];
+    expect(home.textContent).toContain("openow.online");
+    expect(home.getAttribute("aria-label")).toBeNull();
 
     const account = screen.getByRole("region", { name: "Signed in" });
     expect(await within(account).findByText("Ana Reyes")).toBeTruthy();
