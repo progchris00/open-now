@@ -261,7 +261,7 @@ describe("ReportsScreen (A8)", () => {
 
     expect(await screen.findByText("4.2 min")).toBeTruthy();
     expect(screen.getByText("93% in time")).toBeTruthy();
-    expect(screen.getByText("98 of 100 delivered")).toBeTruthy();
+    expect(screen.getByText("98 of 100")).toBeTruthy();
   });
 });
 
