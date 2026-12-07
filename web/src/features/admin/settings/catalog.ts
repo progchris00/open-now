@@ -210,3 +210,10 @@ export function formatValue(key: string, value: unknown): string {
   const unit = unitOf(key);
   return `${unit.prefix ?? ""}${text}${unit.suffix ? ` ${unit.suffix}` : ""}`;
 }
+
+/** UI3-3: an audit action in words. "order.accepted" → "Order accepted". */
+export function auditAction(what: string): string {
+  if (what === "setting.value") return "Setting changed";
+  const words = what.replaceAll(/[._]/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}

@@ -141,6 +141,6 @@ describe("admin shell and dashboard (UI2)", () => {
     expect(payments.getAttribute("href")).toBe("/admin/money");
     expect(within(payments).getByText("3")).toBeTruthy();
     expect(await screen.findByText("Admin Ana")).toBeTruthy();
-    expect(screen.getByText(/area updated/)).toBeTruthy();
+    expect(screen.getByText(/area updated/i)).toBeTruthy();
   });
 });
