@@ -48,6 +48,14 @@ function billChoices(totalCentavos: number): number[] {
   return COMMON_BILLS.filter((bill) => bill * 100 > totalCentavos);
 }
 
+function newOrderKey(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  // Phones on a local HTTP origin lack randomUUID; getRandomValues works there.
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
 type CheckoutScreenProps = {
   /** Tests swap the map; the page uses MapLibre with CARTO tiles (C1). */
   mapDriver?: MapDriver;
@@ -70,7 +78,7 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
   const [pinMissing, setPinMissing] = useState(false);
   const [bill, setBill] = useState<string>("exact");
   const [otherBill, setOtherBill] = useState("");
-  const [key] = useState(() => crypto.randomUUID());
+  const [key] = useState(newOrderKey);
   const [pickedPin, setPin] = useState<MapPoint | null>(null);
   const addresses = useAddresses(Boolean(me.data));
   const home = addresses.data?.find((row) => row.is_default);
