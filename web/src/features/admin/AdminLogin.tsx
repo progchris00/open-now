@@ -6,7 +6,10 @@
  * shows the setup key (and a link that opens the authenticator app) before
  * asking for the code. Phone: full width. Tablet and desktop: a centered
  * card.
+ * UI3-10: its own page outside the console: a night panel about the
+ * console beside the form (desktop), and the step the admin is on.
  */
+import { KeyRound, ScrollText, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -16,8 +19,47 @@ import { RecoveryCodes } from "./RecoveryCodes";
 import { type AdminLoginStep, useAdminLogin, useAdminRecovery, useAdminVerify } from "@/api/auth";
 import { errorMessage } from "@/api/client";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
+
+const PROMISES = [
+  { icon: KeyRound, text: "Password, then a code from your authenticator app." },
+  { icon: ScrollText, text: "Every change you make is kept in the audit log." },
+  { icon: ShieldCheck, text: "Recovery codes get you in if you lose your phone." },
+];
+
+function NightPanel() {
+  return (
+    <aside
+      aria-label="About the admin console"
+      className="relative hidden overflow-hidden bg-night p-10 text-surface lg:flex lg:flex-col lg:justify-between xl:p-14"
+    >
+      <span aria-hidden="true" className="pointer-events-none absolute -right-24 -bottom-24 size-96 rounded-full bg-brand/40 blur-3xl" />
+      <p className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight">
+        <span aria-hidden="true" className="relative grid size-9 place-items-center rounded-control bg-brand text-lg font-extrabold">
+          o
+          <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-focus" />
+        </span>
+        <span>
+          openow<span className="text-night-muted">.online</span>
+        </span>
+      </p>
+      <div className="relative grid max-w-md gap-6">
+        <p className="text-display text-surface">Run the day from one place.</p>
+        <ul className="grid gap-4">
+          {PROMISES.map(({ icon: Icon, text }) => (
+            <li key={text} className="flex items-start gap-3 text-night-muted">
+              <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-control bg-night-line text-surface">
+                <Icon className="size-4" />
+              </span>
+              <span className="pt-1">{text}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="relative text-sm text-night-muted">Openow admin console · for Openow staff only</p>
+    </aside>
+  );
+}
 
 function PasswordStep({ onDone }: { onDone: (step: AdminLoginStep) => void }) {
   const login = useAdminLogin();
@@ -168,9 +210,30 @@ function CodeStep({ step }: { step: AdminLoginStep }) {
 export function AdminLogin() {
   const [step, setStep] = useState<AdminLoginStep | null>(null);
   return (
-    <Card className="mx-auto grid w-full gap-4 md:max-w-[30rem]">
-      <h1 className="text-2xl font-bold">Admin sign-in</h1>
-      {step ? <CodeStep step={step} /> : <PasswordStep onDone={setStep} />}
-    </Card>
+    <div className="grid min-h-screen bg-canvas lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <NightPanel />
+      <main id="content" className="grid place-items-center px-4 py-10 md:px-8">
+        <div className="grid w-full gap-6 md:max-w-[28rem]">
+          <p className="flex items-center gap-2 text-base font-extrabold tracking-tight lg:hidden">
+            <span aria-hidden="true" className="relative grid size-8 place-items-center rounded-control bg-brand text-surface">
+              o
+              <span className="absolute top-1 right-1 size-1.5 rounded-full bg-focus" />
+            </span>
+            <span>
+              openow<span className="text-muted">.online</span>
+            </span>
+          </p>
+          <div className="grid gap-1">
+            <p className="text-label text-muted">
+              {step ? "Step 2 of 2: authenticator code" : "Step 1 of 2: password"}
+            </p>
+            <h1 className="text-title">Admin sign-in</h1>
+          </div>
+          <div className="grid gap-4 rounded-card border border-line bg-surface p-5 shadow-raised md:p-7">
+            {step ? <CodeStep step={step} /> : <PasswordStep onDone={setStep} />}
+          </div>
+        </div>
+      </main>
+    </div>
   );
 }
