@@ -102,7 +102,7 @@ export function ShopsTodayScreen() {
   const shops = useShopsToday(areaId);
   const area = areas.data?.find((item) => item.id === areaId);
 
-  if (areas.isPending) return <LoadingState />;
+  if (areas.isPending) return <LoadingState skeleton />;
   if (areas.isError) return <ErrorState message="Areas could not be loaded." />;
 
   const rows = shops.data ?? [];
@@ -164,7 +164,7 @@ export function ShopsTodayScreen() {
           />
         </div>
       )}
-      {shops.isPending && <LoadingState />}
+      {shops.isPending && <LoadingState skeleton />}
       {shops.data?.length === 0 && <EmptyState title="No shops in this area." />}
       {shops.data && shops.data.length > 0 && (
         <div className="overflow-x-auto rounded-card border border-line bg-surface">

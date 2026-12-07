@@ -173,7 +173,7 @@ function NewAuthenticator() {
 
 export function SecurityScreen() {
   const security = useAdminSecurity();
-  if (security.isPending) return <LoadingState />;
+  if (security.isPending) return <LoadingState skeleton />;
   if (security.isError) {
     return (
       <ErrorState message="Security could not be loaded." onRetry={() => void security.refetch()} />

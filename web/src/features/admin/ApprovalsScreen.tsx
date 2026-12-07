@@ -343,7 +343,7 @@ export function ApprovalsScreen() {
   const shops = useAdminShops();
   const riders = useAdminRiders();
   const qrs = usePendingPaymentQrs();
-  if (shops.isPending) return <LoadingState />;
+  if (shops.isPending) return <LoadingState skeleton />;
   if (shops.isError) {
     return <ErrorState message="Shops could not be loaded." onRetry={() => void shops.refetch()} />;
   }

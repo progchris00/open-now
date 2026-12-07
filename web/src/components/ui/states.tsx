@@ -2,7 +2,23 @@ import type { ReactNode } from "react";
 
 import { Button } from "./button";
 
-export function LoadingState({ label = "Loading…" }: { label?: string }) {
+/** UI3-11: `skeleton` shows placeholder bars where the content will land
+ * (the label is still read out); without it, the label alone. */
+export function LoadingState({ label = "Loading…", skeleton = false }: { label?: string; skeleton?: boolean }) {
+  if (skeleton) {
+    return (
+      <div role="status" aria-busy="true" aria-label={label} className="grid gap-3 py-2">
+        <span className="sr-only">{label}</span>
+        {[0, 1, 2].map((row) => (
+          <div key={row} data-skeleton className="grid gap-2.5 rounded-card border border-line bg-surface p-5">
+            <span className="h-4 w-1/3 animate-pulse rounded-full bg-canvas motion-reduce:animate-none" />
+            <span className="h-3 w-2/3 animate-pulse rounded-full bg-canvas motion-reduce:animate-none" />
+            <span className="h-3 w-1/2 animate-pulse rounded-full bg-canvas motion-reduce:animate-none" />
+          </div>
+        ))}
+      </div>
+    );
+  }
   return (
     <p className="py-8 text-center text-muted" role="status" aria-busy="true">
       {label}
