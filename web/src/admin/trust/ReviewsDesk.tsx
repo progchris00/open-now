@@ -22,7 +22,7 @@ export const REASONS = ["Abuse or insults", "Spam", "Personal information", "Not
 
 function Stars({ value, label }: { value: number; label: string }) {
   return (
-    <span aria-label={`${label} ${value} of 5`} className="whitespace-nowrap">
+    <span role="img" aria-label={`${label} ${value} of 5`} className="whitespace-nowrap">
       <span aria-hidden="true" className="text-ad-green">
         {"★".repeat(value)}
       </span>
