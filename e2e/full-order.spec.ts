@@ -128,7 +128,9 @@ for (const viewport of [
     await rider.getByRole("alertdialog").getByRole("button", { name: "Yes, delivered" }).click();
     await expect(rider.getByText("No delivery right now.")).toBeVisible();
     await rider.goto("/rider");
-    await expect(rider.getByText("₱1,059.00")).toBeVisible();
+    // UI1: cash on hand shows in the online line and, once earnings load,
+    // in the Today summary too; either proves the money moved.
+    await expect(rider.getByText("₱1,059.00").first()).toBeVisible();
 
     // Customer: the Delivered record.
     await customer.reload();
