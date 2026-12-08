@@ -21,6 +21,7 @@ import {
   useSaveArea,
 } from "@/api/admin";
 import { ApiError, errorMessage } from "@/api/client";
+import { cn } from "@/lib/cn";
 import { type AreaCircle, type AreasDriver, AreasMap } from "@/components/map/AreasMap";
 import type { MapConfig } from "@/components/map/config";
 
@@ -437,9 +438,11 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
         </div>
         {!editing && <Button onClick={() => setEditing({ id: "new", draft: EMPTY })}>Add area</Button>}
       </header>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className="lg:sticky lg:top-24 lg:self-start">
+      {/* UI5-6: the map first, full width; the form and the list below it. */}
+      <div className="grid gap-6">
+        <div>
           <AreasMap
+            className="h-[40vh] min-h-64 md:h-[55vh] md:min-h-[24rem]"
             circles={circles}
             selected={draftCircle ? draftCircle.id : null}
             driver={mapDriver}
@@ -455,9 +458,9 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
             onResize={(km) => editing && setDraft({ ...editing.draft, radius: round(km, 1) })}
           />
         </div>
-        <div className="grid content-start gap-3">
+        <div className={cn("grid content-start gap-6", editing && "lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]")}>
           {editing && (
-            <div className="rounded-xl border border-ad-line bg-ad-surface p-4">
+            <div className="rounded-xl border border-ad-line bg-ad-surface p-4 lg:order-2 lg:self-start">
               <h2 className="mb-3 text-[19px] font-bold">{area ? `Edit ${area.name}` : "New area"}</h2>
               <AreaForm
                 key={String(editing.id)}
@@ -468,6 +471,7 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
               />
             </div>
           )}
+          <div className={cn("grid content-start gap-3", !editing && "md:grid-cols-2 xl:grid-cols-3")}>
           {areas.isPending && <Skeleton label="Loading areas" lines={5} />}
           {areas.isError && (
             <ErrorState message="Areas could not be loaded." onRetry={() => void areas.refetch()} />
@@ -476,6 +480,7 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
           {areas.data?.map((row) => (
             <AreaRow key={row.id} area={row} selected={row.id === editing?.id} onEdit={() => edit(row)} />
           ))}
+          </div>
         </div>
       </div>
     </section>

@@ -5,6 +5,7 @@
  * edited has a center handle (drag to move) and an edge handle (drag to
  * change the radius). Without map tiles the form's fields still work.
  */
+import { cn } from "@/lib/cn";
 import { useEffect, useRef, useState } from "react";
 
 import { type MapConfig, mapConfig } from "./config";
@@ -42,13 +43,15 @@ export type AreasHandle = {
 export type AreasDriver = { mount: (options: AreasMountOptions) => AreasHandle };
 
 type AreasMapProps = AreasCallbacks & {
+  /** UI5-6: the frame's size (the admin areas page makes it tall and wide). */
+  className?: string;
   circles: AreaCircle[];
   selected: AreaCircle["id"] | null;
   driver?: AreasDriver;
   config?: MapConfig;
 };
 
-export function AreasMap({ circles, selected, driver = mapLibreAreasDriver, config, ...callbacks }: AreasMapProps) {
+export function AreasMap({ circles, selected, driver = mapLibreAreasDriver, config, className, ...callbacks }: AreasMapProps) {
   const { styleUrl, rasterUrl } = config ?? mapConfig();
   const configured = Boolean(styleUrl || rasterUrl);
   const container = useRef<HTMLDivElement>(null);
@@ -95,7 +98,7 @@ export function AreasMap({ circles, selected, driver = mapLibreAreasDriver, conf
   return (
     <section
       aria-label="Areas map"
-      className="relative h-64 w-full overflow-hidden rounded-card border border-line bg-placeholder md:h-[28rem]"
+      className={cn("relative h-64 w-full overflow-hidden rounded-card border border-line bg-placeholder md:h-[28rem]", className)}
     >
       <div className="absolute! inset-0!" ref={container} />
       {!configured && (
