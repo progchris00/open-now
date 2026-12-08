@@ -17,6 +17,7 @@ import { adButton } from "../ui/button";
 import { DayBars } from "../ui/DayBars";
 import { Field, Input, Select } from "../ui/field";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
+import { PageHeader } from "../ui/page-header";
 
 export const MAX_DAYS = 366;
 
@@ -79,9 +80,17 @@ export function ReportsDesk() {
 
   return (
     <div className="grid gap-6">
-      <header className="grid gap-3">
-        <h1 className="text-[30px] leading-tight font-bold">Reports</h1>
-        <div className="flex flex-wrap items-end gap-3">
+      <PageHeader
+        title="Reports"
+        description="How orders went over a period: speed, endings and cash, per day."
+        actions={
+          !range.problem && (
+            <a className={adButton({ variant: "secondary" })} href={dailyCsvUrl(query)} download>
+              Download CSV
+            </a>
+          )
+        }
+      >
           <Field label="From">
             <Input type="date" value={range.start} onChange={(e) => go("start", e.target.value)} />
           </Field>
@@ -98,18 +107,13 @@ export function ReportsDesk() {
               ))}
             </Select>
           </Field>
-          {!range.problem && (
-            <a className={adButton({ variant: "secondary" })} href={dailyCsvUrl(query)} download>
-              Download CSV
-            </a>
-          )}
-        </div>
-        {range.problem && (
+      </PageHeader>
+      {range.problem && (
           <p role="alert" className="text-ad-red">
             {range.problem}
           </p>
         )}
-      </header>
+
       {range.problem ? null : report.isPending ? (
         <Skeleton label="Loading the report" lines={8} />
       ) : report.isError ? (

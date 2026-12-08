@@ -19,6 +19,7 @@ import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
 import { Tabs } from "../ui/tabs";
 import { useToast } from "../ui/toast";
+import { PageHeader } from "../ui/page-header";
 
 type Row = {
   id: number; name: string; status: string; answer: string | null; reason: string; message: string; is_open: boolean;
@@ -164,9 +165,11 @@ export function ShopsTodayDesk() {
 
   return (
     <div className="grid gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="grid gap-2">
-          <h1 className="text-[30px] leading-tight font-bold">Today&apos;s shops</h1>
+      <PageHeader
+        title="Today's shops"
+        description="Who checked in, who is open now, and who hasn't answered."
+        actions={area && <PauseArea area={area} />}
+      >
           <label className="flex items-center gap-2 text-ad-muted">
             Area
             <Select className="w-auto" value={String(areaId ?? "")} onChange={(e) => go({ area: e.target.value })}>
@@ -178,9 +181,7 @@ export function ShopsTodayDesk() {
               ))}
             </Select>
           </label>
-        </div>
-        {area && <PauseArea area={area} />}
-      </header>
+      </PageHeader>
       {area?.paused && (
         <p role="status" className="rounded-xl bg-ad-red-soft px-4 py-3 font-semibold text-ad-red">
           Ordering in {area.name} is paused. Customers see: “{area.pause_reason}”

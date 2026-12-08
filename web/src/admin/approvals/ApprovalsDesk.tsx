@@ -37,6 +37,7 @@ import { useAdminConfirm } from "../ui/confirm";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { Tabs } from "../ui/tabs";
 import { useToast } from "../ui/toast";
+import { PageHeader } from "../ui/page-header";
 
 type Tab = "shops" | "riders" | "qrs" | "all";
 
@@ -428,10 +429,7 @@ export function ApprovalsDesk() {
 
   return (
     <div className="grid gap-6">
-      <header className="grid gap-1">
-        <h1 className="text-[30px] leading-tight font-bold">Approvals</h1>
-        <p className="text-ad-muted">New shops and riders, payment QRs, and any shop&apos;s status. Press j or k for the next one.</p>
-      </header>
+      <PageHeader title={<>Approvals</>} description={<>New shops and riders, payment QRs, and any shop&apos;s status. Press j or k for the next one.</>} />
       <Tabs
         label="Approvals"
         value={tab}

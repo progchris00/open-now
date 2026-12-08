@@ -36,6 +36,7 @@ import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
 import { Tabs } from "../ui/tabs";
 import { useToast } from "../ui/toast";
+import { PageHeader } from "../ui/page-header";
 
 const TONE: Record<string, Tone> = { good: "green", warning: "amber", danger: "red", info: "blue", neutral: "neutral" };
 
@@ -353,10 +354,7 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
 
   return (
     <div className="grid gap-6">
-      <header className="grid gap-1">
-        <h1 className="text-[30px] leading-tight font-bold">Orders</h1>
-        <p className="text-ad-muted">Give waiting orders a rider, and look up any order&apos;s history.</p>
-      </header>
+      <PageHeader title={<>Orders</>} description={<>Give waiting orders a rider, and look up any order&apos;s history.</>} />
       <Tabs
         label="Orders"
         value={tab}

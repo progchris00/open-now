@@ -32,6 +32,7 @@ import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
 import { Tabs } from "../ui/tabs";
 import { useToast } from "../ui/toast";
+import { PageHeader } from "../ui/page-header";
 
 type Tab = "cash" | "payments" | "returns" | "totals";
 
@@ -318,10 +319,7 @@ export function CashDesk() {
   const payments = useMoneyPayments(1);
   return (
     <div className="grid gap-6">
-      <header className="grid gap-1">
-        <h1 className="text-[30px] leading-tight font-bold">Cash &amp; payments</h1>
-        <p className="text-ad-muted">The daily money check: cash problems, online payments that need you, returns and the day&apos;s totals.</p>
-      </header>
+      <PageHeader title={<>Cash &amp; payments</>} description={<>The daily money check: cash problems, online payments that need you, returns and the day&apos;s totals.</>} />
       <Tabs
         label="Money views"
         value={tab}

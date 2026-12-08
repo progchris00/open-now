@@ -25,6 +25,7 @@ import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
 import { Tabs } from "../ui/tabs";
 import { useToast } from "../ui/toast";
+import { PageHeader } from "../ui/page-header";
 
 export const TYPES: Record<string, string> = {
   wrong_item: "Wrong item",
@@ -234,10 +235,7 @@ export function ComplaintsDesk() {
 
   return (
     <div className="grid gap-6">
-      <header className="grid gap-1">
-        <h1 className="text-[30px] leading-tight font-bold">Complaints</h1>
-        <p className="text-ad-muted">What customers reported about their orders, and numbers blocked for abuse.</p>
-      </header>
+      <PageHeader title={<>Complaints</>} description={<>What customers reported about their orders, and numbers blocked for abuse.</>} />
       <Tabs
         label="Complaints"
         value={tab}

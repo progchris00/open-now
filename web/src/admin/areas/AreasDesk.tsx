@@ -30,6 +30,7 @@ import { Button } from "../ui/button";
 import { useAdminConfirm as useConfirm } from "../ui/confirm";
 import { Field, Input, Textarea } from "../ui/field";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
+import { PageHeader } from "../ui/page-header";
 
 type Draft = {
   name: string;
@@ -426,18 +427,17 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
 
   return (
     <section aria-labelledby="areas-heading" className="grid gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="grid gap-1">
-          <h1 id="areas-heading" className="text-[30px] leading-tight font-bold">
-            Service areas
-          </h1>
-          <p className="max-w-2xl text-ad-muted">
-            Shops get their area from their map pin, and customers&apos; pins must be inside the shop&apos;s area.
-            Areas can&apos;t overlap.
-          </p>
-        </div>
-        {!editing && <Button onClick={() => setEditing({ id: "new", draft: EMPTY })}>Add area</Button>}
-      </header>
+      <PageHeader
+        id="areas-heading"
+        title="Service areas"
+        description={
+          <>
+            Shops get their area from their map pin, and customers&apos; pins must be inside the shop&apos;s area. Areas
+            can&apos;t overlap.
+          </>
+        }
+        actions={!editing && <Button onClick={() => setEditing({ id: "new", draft: EMPTY })}>Add area</Button>}
+      />
       {/* UI5-6: the map first, full width; the form and the list below it. */}
       <div className="grid gap-6">
         <div>
