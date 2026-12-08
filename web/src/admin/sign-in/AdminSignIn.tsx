@@ -12,7 +12,7 @@ import { useState } from "react";
 import { type AdminLoginStep, useAdminLogin, useAdminRecovery, useAdminVerify } from "@/api/auth";
 import { ApiError } from "@/api/client";
 import { AuthenticatorQr } from "@/features/admin/AuthenticatorQr";
-import { RecoveryCodes } from "@/features/admin/RecoveryCodes";
+import { RecoveryCodesPanel as RecoveryCodes } from "../security/RecoveryCodesPanel";
 
 import { Button, adButton } from "../ui/button";
 import { Field, Input } from "../ui/field";
