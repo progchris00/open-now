@@ -1,8 +1,9 @@
 "use client";
 
+import { ApprovalsDesk } from "@/admin/approvals/ApprovalsDesk";
 import { AdminGate } from "@/features/admin/AdminGate";
-import { ApprovalsScreen } from "@/features/admin/ApprovalsScreen";
 
+/** UI4-5 Approvals. */
 export default function Page() {
-  return <AdminGate>{() => <ApprovalsScreen />}</AdminGate>;
+  return <AdminGate>{() => <ApprovalsDesk />}</AdminGate>;
 }

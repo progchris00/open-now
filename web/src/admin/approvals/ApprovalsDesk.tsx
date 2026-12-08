@@ -1,0 +1,405 @@
+"use client";
+
+/**
+ * UI4-5 Approvals. A queue on the left and the chosen applicant on the
+ * right, documents beside the details. Tabs: Shops waiting, Riders waiting,
+ * Payment QRs, All shops. j / k move through the queue; after a decision
+ * the next one opens. The chosen one lives in the URL (?open=shop-3).
+ */
+import { Check, X } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect } from "react";
+
+import {
+  type AdminRider,
+  type AdminShop,
+  idPhotoUrl,
+  riderPhotoUrl,
+  useAdminRiders,
+  useAdminShops,
+  useApproveRider,
+  useApproveShop,
+  usePendingPaymentQrs,
+  useSetShopStatus,
+} from "@/api/admin";
+import { errorMessage } from "@/api/client";
+import { DocumentViewer } from "@/components/ui/document-viewer";
+import { PaymentQrApprovals } from "@/features/admin/PaymentQrApprovals";
+import { ShopDocuments } from "@/features/admin/ShopDocuments";
+import { StaffPanel } from "@/features/admin/StaffPanel";
+import { cn } from "@/lib/cn";
+
+import { useOpenParam } from "../shell/useOpen";
+import { Badge, type Tone } from "../ui/badge";
+import { Button } from "../ui/button";
+import { useAdminConfirm } from "../ui/confirm";
+import { EmptyState, ErrorState, Skeleton } from "../ui/states";
+import { Tabs } from "../ui/tabs";
+import { useToast } from "../ui/toast";
+
+type Tab = "shops" | "riders" | "qrs" | "all";
+
+const SHOP_STATUS: Record<string, [string, Tone]> = {
+  pending: ["Waiting", "amber"],
+  approved: ["Approved", "green"],
+  paused: ["Paused", "amber"],
+  disabled: ["Disabled", "red"],
+};
+
+export const STATUS_REASONS = ["Unpaid bill", "Documents expired", "Customer complaints", "Owner asked to pause", "Other"];
+
+export const CHECKS = [
+  ["has_license", "License photo"],
+  ["has_selfie", "Selfie"],
+  ["orientation_done", "Orientation"],
+] as const;
+
+export function missingFor(rider: AdminRider): string[] {
+  return CHECKS.filter(([key]) => !rider[key]).map(([, label]) => label.toLowerCase());
+}
+
+type Item = { key: string; title: string; detail: string };
+
+/** The next key after `current`, wrapping; null when the list is empty. */
+export function step(keys: string[], current: string | null, by: 1 | -1): string | null {
+  if (keys.length === 0) return null;
+  const index = current ? keys.indexOf(current) : -1;
+  if (index === -1) return keys[0];
+  return keys[(index + by + keys.length) % keys.length];
+}
+
+function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
+  return (
+    <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)]">
+      {rows.map(([label, value]) => (
+        <div key={label} className="contents">
+          <dt className="text-ad-muted">{label}</dt>
+          <dd className="font-medium">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function NoFile({ label }: { label: string }) {
+  return (
+    <p className="grid h-40 place-items-center rounded-xl border border-dashed border-ad-field bg-ad-raised p-3 text-center text-ad-muted">
+      {label}
+    </p>
+  );
+}
+
+function ShopDetail({ shop, onDecided }: { shop: AdminShop; onDecided: () => void }) {
+  const approve = useApproveShop();
+  const setStatus = useSetShopStatus();
+  const adminConfirm = useAdminConfirm();
+  const toast = useToast();
+  const waiting = shop.status === "pending";
+  const [label, tone] = SHOP_STATUS[shop.status ?? "pending"] ?? [shop.status ?? "", "neutral"];
+
+  const changeStatus = async (status: "paused" | "disabled" | "approved") => {
+    const words = { paused: "Pause", disabled: "Disable", approved: "Restore" }[status];
+    const answer = await adminConfirm({
+      title: `${words} ${shop.name}?`,
+      confirmLabel: `${words} shop`,
+      danger: status !== "approved",
+      change: { before: label, after: SHOP_STATUS[status][0] },
+      reasons: STATUS_REASONS,
+    });
+    if (!answer.ok || !answer.reason) return;
+    setStatus.mutate(
+      { id: shop.id, body: { status, reason: answer.reason } },
+      { onSuccess: () => toast(`${shop.name}: ${SHOP_STATUS[status][0].toLowerCase()}`) },
+    );
+  };
+
+  return (
+    <article aria-labelledby={`shop-${shop.id}`} className="grid gap-5">
+      <header className="flex flex-wrap items-start justify-between gap-2">
+        <div className="grid gap-1">
+          <h2 id={`shop-${shop.id}`} className="text-[24px] font-bold">
+            {shop.name}
+          </h2>
+          {shop.pending_name && <p className="text-ad-muted">Asked to rename to “{shop.pending_name}”</p>}
+        </div>
+        <Badge tone={tone}>{label}</Badge>
+      </header>
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <section aria-label="Documents" className="grid content-start gap-2">
+          {shop.has_id_photo ? (
+            <DocumentViewer documents={[{ src: idPhotoUrl(shop.id), label: `Valid ID of ${shop.name}` }]} thumbClassName="h-40 w-full" />
+          ) : (
+            <NoFile label="No ID photo yet. Approving needs one." />
+          )}
+        </section>
+        <Facts
+          rows={[
+            ["Category", shop.category],
+            ["Area", `${shop.area_name}, ${shop.barangay}`],
+            ...(shop.landmark ? ([["Landmark", shop.landmark]] as [string, string][]) : []),
+            [
+              "Owner",
+              <a key="tel" href={`tel:${shop.owner_mobile}`} className="text-ad-blue underline-offset-2 hover:underline">
+                {shop.owner_mobile}
+              </a>,
+            ],
+            ["Delivery", shop.uses_own_rider ? "Own rider" : "Openow riders"],
+          ]}
+        />
+      </div>
+      {(approve.isError || setStatus.isError) && (
+        <p role="alert" className="text-ad-red">
+          {errorMessage(approve.error ?? setStatus.error, "The change could not be saved.")}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {waiting && (
+          <Button
+            disabled={!shop.has_id_photo || approve.isPending}
+            onClick={async () => {
+              const answer = await adminConfirm({
+                title: `Approve ${shop.name}?`,
+                body: "The shop goes live for customers in its area.",
+                confirmLabel: "Approve shop",
+                change: { before: "Waiting", after: "Approved" },
+              });
+              if (!answer.ok) return;
+              approve.mutate(shop.id, {
+                onSuccess: () => {
+                  toast(`${shop.name} approved`);
+                  onDecided();
+                },
+              });
+            }}
+          >
+            Approve shop
+          </Button>
+        )}
+        {shop.status !== "paused" && (
+          <Button variant="secondary" onClick={() => void changeStatus("paused")}>
+            Pause
+          </Button>
+        )}
+        {shop.status !== "disabled" && (
+          <Button variant="secondary" onClick={() => void changeStatus("disabled")}>
+            Disable
+          </Button>
+        )}
+        {(shop.status === "paused" || shop.status === "disabled") && (
+          <Button variant="secondary" onClick={() => void changeStatus("approved")}>
+            Restore
+          </Button>
+        )}
+      </div>
+      <ShopDocuments shop={shop} />
+      {!waiting && (
+        <details className="rounded-xl border border-ad-line p-3">
+          <summary className="cursor-pointer font-semibold">Staff</summary>
+          <div className="pt-3">
+            <StaffPanel shopId={shop.id} shopName={shop.name} />
+          </div>
+        </details>
+      )}
+    </article>
+  );
+}
+
+function RiderDetail({ rider, onDecided }: { rider: AdminRider; onDecided: () => void }) {
+  const approve = useApproveRider();
+  const confirm = useAdminConfirm();
+  const toast = useToast();
+  const missing = missingFor(rider);
+  const name = rider.name || rider.mobile;
+  return (
+    <article aria-labelledby={`rider-${rider.id}`} className="grid gap-5">
+      <h2 id={`rider-${rider.id}`} className="text-[24px] font-bold">
+        {rider.name || "No name yet"}
+      </h2>
+      <section aria-label="Documents" className="grid gap-3 sm:grid-cols-2">
+        {(["selfie", "license"] as const).map((kind) =>
+          (kind === "selfie" ? rider.has_selfie : rider.has_license) ? (
+            <DocumentViewer
+              key={kind}
+              documents={[{ src: riderPhotoUrl(rider.id, kind), label: `${kind === "selfie" ? "Selfie" : "License"} of ${name}` }]}
+              thumbClassName="h-40 w-full"
+            />
+          ) : (
+            <NoFile key={kind} label={`No ${kind} yet.`} />
+          ),
+        )}
+      </section>
+      <Facts
+        rows={[
+          [
+            "Mobile",
+            <a key="tel" href={`tel:${rider.mobile}`} className="text-ad-blue underline-offset-2 hover:underline">
+              {rider.mobile}
+            </a>,
+          ],
+          ["Area", rider.area_name],
+        ]}
+      />
+      <ul aria-label="Checklist" className="grid gap-1">
+        {CHECKS.map(([key, label]) => (
+          <li key={key} className={cn("flex items-center gap-2", !rider[key] && "font-semibold text-ad-amber-ink")}>
+            {rider[key] ? <Check aria-hidden="true" className="size-4 text-ad-green" /> : <X aria-hidden="true" className="size-4" />}
+            {label}
+            {rider[key] ? " done" : " missing"}
+          </li>
+        ))}
+      </ul>
+      {approve.isError && (
+        <p role="alert" className="text-ad-red">
+          {errorMessage(approve.error, "The rider could not be approved.")}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          disabled={missing.length > 0 || approve.isPending}
+          onClick={async () => {
+            const answer = await confirm({
+              title: `Approve ${name}?`,
+              body: "They can go online and take deliveries.",
+              confirmLabel: "Approve rider",
+              change: { before: "Waiting", after: "Approved" },
+            });
+            if (!answer.ok) return;
+            approve.mutate(rider.id, {
+              onSuccess: () => {
+                toast(`${name} approved`);
+                onDecided();
+              },
+            });
+          }}
+        >
+          Approve rider
+        </Button>
+        {missing.length > 0 && <p className="text-ad-muted">Waiting for: {missing.join(", ")}</p>}
+      </div>
+    </article>
+  );
+}
+
+function Queue({ label, items, open, onOpen }: { label: string; items: Item[]; open: string | null; onOpen: (key: string) => void }) {
+  return (
+    <ul aria-label={label} className="grid content-start gap-1">
+      {items.map((item) => (
+        <li key={item.key}>
+          <button
+            type="button"
+            aria-current={open === item.key ? "true" : undefined}
+            onClick={() => onOpen(item.key)}
+            className={cn(
+              "grid w-full gap-0.5 rounded-lg px-3 py-2 text-left hover:bg-ad-raised",
+              open === item.key && "bg-ad-green-soft hover:bg-ad-green-soft",
+            )}
+          >
+            <span className="font-semibold">{item.title}</span>
+            <span className="text-sm text-ad-muted">{item.detail}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ApprovalsDesk() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const [open, setOpen] = useOpenParam();
+  const shops = useAdminShops();
+  const riders = useAdminRiders();
+  const qrs = usePendingPaymentQrs();
+  const raw = params.get("tab");
+  const tab: Tab = raw === "riders" || raw === "qrs" || raw === "all" ? raw : "shops";
+
+  const waitingShops = (shops.data ?? []).filter((s) => s.status === "pending");
+  const otherShops = (shops.data ?? []).filter((s) => s.status !== "pending");
+  const waitingRiders = (riders.data ?? []).filter((r) => r.status === "pending");
+
+  const items: Item[] =
+    tab === "riders"
+      ? waitingRiders.map((r) => ({
+          key: `rider-${r.id}`,
+          title: r.name || r.mobile,
+          detail: missingFor(r).length ? `${r.area_name}, waiting for ${missingFor(r).join(", ")}` : `${r.area_name}, ready to approve`,
+        }))
+      : (tab === "all" ? otherShops : waitingShops).map((s) => ({
+          key: `shop-${s.id}`,
+          title: s.name,
+          detail: `${s.category}, ${s.area_name}${tab === "all" ? `, ${SHOP_STATUS[s.status ?? ""]?.[0] ?? s.status}` : ""}`,
+        }));
+  const keys = items.map((item) => item.key);
+  const current = open && keys.includes(open) ? open : (keys[0] ?? null);
+
+  useEffect(() => {
+    if (tab === "qrs") return;
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (event.ctrlKey || event.metaKey || event.altKey || (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      if (event.key !== "j" && event.key !== "k") return;
+      const next = step(keys, current, event.key === "j" ? 1 : -1);
+      if (next) setOpen(next);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [tab, keys, current, setOpen]);
+
+  const setTab = (next: Tab) => {
+    const query = new URLSearchParams();
+    query.set("tab", next);
+    router.replace(`${pathname}?${query.toString()}`, { scroll: false });
+  };
+
+  /** After a decision the item leaves the queue: open the one after it. */
+  const next = () => {
+    const after = keys[keys.indexOf(current ?? "") + 1] ?? keys.find((key) => key !== current) ?? null;
+    setOpen(after && after !== current ? after : null);
+  };
+
+  const shop = current?.startsWith("shop-") ? shops.data?.find((s) => `shop-${s.id}` === current) : undefined;
+  const rider = current?.startsWith("rider-") ? riders.data?.find((r) => `rider-${r.id}` === current) : undefined;
+  const loading = tab === "riders" ? riders.isPending : shops.isPending;
+  const failed = tab === "riders" ? riders.isError : shops.isError;
+
+  return (
+    <div className="grid gap-6">
+      <header className="grid gap-1">
+        <h1 className="text-[30px] leading-tight font-bold">Approvals</h1>
+        <p className="text-ad-muted">New shops and riders, payment QRs, and any shop&apos;s status. Press j or k for the next one.</p>
+      </header>
+      <Tabs
+        label="Approvals"
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { value: "shops", label: "Shops waiting", count: waitingShops.length },
+          { value: "riders", label: "Riders waiting", count: waitingRiders.length },
+          { value: "qrs", label: "Payment QRs", count: qrs.data?.length },
+          { value: "all", label: "All shops" },
+        ]}
+      />
+      {tab === "qrs" ? (
+        <PaymentQrApprovals />
+      ) : loading ? (
+        <Skeleton label="Loading approvals" lines={6} />
+      ) : failed ? (
+        <ErrorState
+          message={tab === "riders" ? "Riders could not be loaded." : "Shops could not be loaded."}
+          onRetry={() => void (tab === "riders" ? riders.refetch() : shops.refetch())}
+        />
+      ) : items.length === 0 ? (
+        <EmptyState title={tab === "all" ? "No other shops yet." : "Nothing is waiting."} />
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+          <Queue label={tab === "riders" ? "Riders waiting" : tab === "all" ? "All shops" : "Shops waiting"} items={items} open={current} onOpen={setOpen} />
+          <div className="rounded-xl border border-ad-line bg-ad-surface p-5">
+            {shop && <ShopDetail key={shop.id} shop={shop} onDecided={next} />}
+            {rider && <RiderDetail key={rider.id} rider={rider} onDecided={next} />}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
