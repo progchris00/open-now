@@ -103,20 +103,23 @@ body {
 }
 
 .brand-icon {
-  width: 43px;
-  height: 43px;
+  width: 170px;
+  height: auto;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  /* Logo placeholder */
+  img {
+    object-fit: cover;
+    width: 100%;
+  }
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 19px;
+  gap: 10px;
 }
 
 .icon-button {
@@ -135,26 +138,22 @@ body {
 }
 
 .notification-button {
-  /* Notification icon placeholder */
-}
-
-.notification-dot {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-
-  width: 11px;
-  height: 11px;
-
-  background: var(--color-accent);
-  border-radius: 50%;
+  img {
+    width: 32px;
+    height: auto;
+  }
 }
 
 .profile-button {
   background: #ffffff;
   border-radius: 50%;
+  width: 32px;
+  height: 32px;
 
-  /* Profile icon placeholder */
+  img {
+    width: 40px;
+    height: auto;
+  }
 }
 
 /* Selected Location */
@@ -162,7 +161,7 @@ body {
 .selected-location {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 4px;
 
   width: fit-content;
   max-width: 100%;
@@ -179,11 +178,9 @@ body {
 }
 
 .location-pin {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   flex-shrink: 0;
-
-  /* Location icon placeholder */
 }
 
 .location-name {
@@ -193,11 +190,9 @@ body {
 }
 
 .dropdown-icon {
-  width: 18px;
-  height: 18px;
+  width: 21px;
+  height: 21px;
   flex-shrink: 0;
-
-  /* Chevron down placeholder */
 }
 
 /* Search Bar */
@@ -219,11 +214,9 @@ body {
 }
 
 .search-icon {
-  width: 25px;
-  height: 25px;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
-
-  /* Search icon placeholder */
 }
 
 .search-bar input {
@@ -302,14 +295,17 @@ body {
 }
 
 .category-icon {
-  width: 29px;
-  height: 29px;
+  width: 24px;
+  height: 24px;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  /* Category icon placeholder */
+  img {
+    width: 100%;
+    height: auto;
+  }
 }
 
 /* ==========================================
@@ -337,7 +333,7 @@ body {
   z-index: 2;
 
   width: 55%;
-  padding: 15px 0 15px 23px;
+  padding: 15px 0 15px 26px;
 
   color: #ffffff;
 }
@@ -361,12 +357,12 @@ body {
 
 .promo-button {
   height: 36px;
-  padding: 0 16px;
+  padding: 0 13px 0 16px;
 
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 6px;
 
   border: none;
   border-radius: 50px;
@@ -385,13 +381,16 @@ body {
   width: 17px;
   height: 17px;
 
-  /* Arrow icon placeholder */
+  img {
+    width: 100%;
+    height: auto;
+  }
 }
 
 .promo-image {
   position: absolute;
-  top: 0;
-  right: 0;
+  top: 32px;
+  right: -8px;
 
   width: 55%;
   height: 100%;
@@ -400,7 +399,10 @@ body {
   align-items: center;
   justify-content: center;
 
-  /* Insert promotional food illustration here */
+  img {
+    width: 100%;
+    height: auto;
+  }
 }
 
 /* Carousel Indicators */
@@ -461,7 +463,7 @@ body {
 
 .see-all {
   color: #d94e29;
-  font-size: 14px;
+  font-size: 12 px;
   font-weight: 600;
 
   text-decoration: none;
@@ -512,7 +514,10 @@ body {
 
   border-radius: 17px;
 
-  /* Insert restaurant logo asset here */
+  img {
+    width: 100%;
+    height: auto;
+  }
 }
 
 /* Restaurant Details */
@@ -584,8 +589,14 @@ body {
   width: 17px;
   height: 17px;
   flex-shrink: 0;
+}
 
-  /* Clock / delivery icons placeholders */
+.delivery-icon {
+  img {
+    width: 105%;
+    height: auto;
+    transform: translateY(2px);
+  }
 }
 
 /* Open Status */
@@ -651,7 +662,10 @@ body {
   align-items: center;
   justify-content: center;
 
-  /* Navigation icon placeholder */
+  img {
+    width: 24px;
+    height: auto;
+  }
 }
 
 .nav-item.active .nav-icon {
