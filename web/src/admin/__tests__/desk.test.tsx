@@ -109,3 +109,26 @@ describe("desk (UI4-3)", () => {
     expect(await screen.findByRole("heading", { name: "Recent activity" })).toBeTruthy();
   });
 });
+
+describe("live dots on the areas plan (UI5-1)", () => {
+  it("orders link to their drawer, coloured by rider; the key counts them", async () => {
+    server.use(
+      http.get(`${API}/api/admin/live-map`, () =>
+        HttpResponse.json({
+          orders: [
+            { id: 41, status: "ready", shop: "Kape", shop_lat: 11.7, shop_lng: 122.36, drop_lat: 11.701, drop_lng: 122.368, has_rider: false },
+            { id: 42, status: "with_rider", shop: "Inasal", shop_lat: 11.71, shop_lng: 122.37, drop_lat: null, drop_lng: null, has_rider: true },
+          ],
+          riders: [{ id: 3, name: "Pedro", lat: 11.7, lng: 122.36, seen_at: "2026-12-09T01:00:00Z" }],
+          riders_online: 2,
+        }),
+      ),
+    );
+    render();
+    const dot = await screen.findByRole("link", { name: "Order #41, Kape, needs a rider" });
+    expect(dot.getAttribute("href")).toBe("/admin/orders?open=order-41");
+    expect(screen.getByText("Needs a rider (1)")).toBeTruthy();
+    expect(screen.getByText("Order with rider (1)")).toBeTruthy();
+    expect(screen.getByText("Rider (2 online)")).toBeTruthy();
+  });
+});

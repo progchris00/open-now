@@ -8,6 +8,7 @@ import { renderWithQuery } from "@/test/render";
 
 import { AdminRoot } from "../AdminRoot";
 import { minutes, percent, rangeOf, ReportsDesk } from "../reports/ReportsDesk";
+import { barHeights } from "../ui/DayBars";
 
 const router = { push: vi.fn(), replace: vi.fn() };
 const nav = vi.hoisted(() => ({ search: "" }));
@@ -102,5 +103,29 @@ describe("reports (UI4-9)", () => {
     server.use(http.get(`${API}/api/admin/reports`, () => HttpResponse.json({}, { status: 500 })));
     render();
     expect(await screen.findByText("The report could not be loaded.", {}, { timeout: 4000 })).toBeTruthy();
+  });
+});
+
+describe("orders per day and CSV (UI5-1)", () => {
+  it("bars from the daily rows, a table for screen readers, a CSV link for the range", async () => {
+    nav.search = "start=2026-12-01&end=2026-12-03&area=1";
+    server.use(
+      http.get(`${API}/api/admin/reports/daily`, () =>
+        HttpResponse.json([
+          { day: "2026-12-01", orders: 2, delivered: 2, cancelled: 0, sales: "290.00" },
+          { day: "2026-12-02", orders: 0, delivered: 0, cancelled: 0, sales: "0.00" },
+          { day: "2026-12-03", orders: 4, delivered: 3, cancelled: 1, sales: "435.00" },
+        ]),
+      ),
+    );
+    renderWithQuery(<AdminRoot><ReportsDesk /></AdminRoot>);
+    const section = await screen.findByRole("region", { name: "Orders per day" });
+    const table = await within(section).findByRole("table", { name: "2026-12-01 to 2026-12-03" });
+    expect(within(table).getAllByRole("row")).toHaveLength(4);
+    expect(within(section).getByText(/Busiest: Dec 3/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Download CSV" }).getAttribute("href")).toBe(
+      "/api/admin/reports/daily.csv?start=2026-12-01&end=2026-12-03&area=1",
+    );
+    expect(barHeights([{ orders: 0 }, { orders: 1 }, { orders: 4 }], 100)).toEqual([0, 25, 100]);
   });
 });

@@ -8,7 +8,7 @@ import { renderWithQuery } from "@/test/render";
 
 import { AdminRoot } from "../AdminRoot";
 import { AreasDesk } from "../areas/AreasDesk";
-import { filterRows, ShopsTodayDesk } from "../areas/ShopsTodayDesk";
+import { filterRows, mapLink, ShopsTodayDesk } from "../areas/ShopsTodayDesk";
 
 const router = { push: vi.fn(), replace: vi.fn() };
 const nav = vi.hoisted(() => ({ search: "" }));
@@ -23,7 +23,7 @@ const AREAS = [
   { id: 2, name: "Banga", province: "Aklan", lat: 11.64, lng: 122.33, radius_km: "3.00", paused: true, pause_reason: "Power outage" },
 ];
 const ROWS = [
-  { id: 1, name: "Kape Kalibo", status: "approved", answer: "usual", reason: "", message: "", is_open: true },
+  { id: 1, name: "Kape Kalibo", status: "approved", answer: "usual", reason: "", message: "", is_open: true, lat: 11.7, lng: 122.36, phone: "+639171110000" },
   { id: 2, name: "Inasal Haus", status: "approved", answer: null, reason: "", message: "", is_open: false },
   { id: 3, name: "Bakery", status: "approved", answer: "closed", reason: "Sick", message: "Back tomorrow", is_open: false },
 ];
@@ -129,5 +129,19 @@ describe("areas page in the admin design (UI4-6)", () => {
     expect(within(kalibo).getByText("Working").className).toContain("text-ad-green");
     expect(within(screen.getByRole("article", { name: "Banga" })).getByText("Off").className).toContain("text-ad-red");
     expect(screen.getByRole("heading", { level: 1, name: "Service areas" })).toBeTruthy();
+  });
+});
+
+describe("map and call (UI5-1)", () => {
+  it("call and map links per shop; no number says so", async () => {
+    nav.search = "show=all";
+    render();
+    const row = (await screen.findByText("Kape Kalibo")).closest("tr")!;
+    expect(within(row).getByRole("link", { name: "Call Kape Kalibo, +639171110000" }).getAttribute("href")).toBe("tel:+639171110000");
+    expect(within(row).getByRole("link", { name: "Map of Kape Kalibo" }).getAttribute("href")).toBe(
+      "https://www.google.com/maps/search/?api=1&query=11.7,122.36",
+    );
+    expect(within(screen.getByText("Inasal Haus").closest("tr")!).getByText("No number")).toBeTruthy();
+    expect(mapLink({})).toBeNull();
   });
 });
