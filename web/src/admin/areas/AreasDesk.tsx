@@ -49,6 +49,23 @@ const EMPTY: Draft = {
 const money = (value: string | null | undefined) => (value == null ? "" : String(Number(value)));
 const orNull = (value: string) => (value.trim() === "" ? null : Number(value));
 
+/** DRF field errors ({radius_km: ["..."]}) mapped onto the form's fields. */
+const SERVER_FIELD: Record<string, keyof Draft> = {
+  name: "name", province: "province", lat: "lat", lng: "lng", radius_km: "radius", barangays: "barangays",
+  delivery_base_fee: "base", delivery_per_km: "perKm", delivery_min_fee: "minFee",
+};
+
+function serverProblems(error: unknown): Partial<Record<keyof Draft, string>> {
+  if (!(error instanceof ApiError) || error.status !== 400 || !error.body || typeof error.body !== "object") return {};
+  const out: Partial<Record<keyof Draft, string>> = {};
+  for (const [key, value] of Object.entries(error.body as Record<string, unknown>)) {
+    const field = SERVER_FIELD[key];
+    const text = Array.isArray(value) ? value.find((v) => typeof v === "string") : undefined;
+    if (field && text) out[field] = text;
+  }
+  return out;
+}
+
 function draftOf(area: AdminArea): Draft {
   return {
     name: area.name,
@@ -67,12 +84,40 @@ type Outside = { id: number; name: string }[];
 
 const round = (value: number, places: number) => String(Number(value.toFixed(places)));
 
-/** The draft's circle, or null while its numbers are incomplete. */
+type Problems = Partial<Record<keyof Draft, string>>;
+
+const isNumber = (text: string) => text.trim() !== "" && Number.isFinite(Number(text));
+
+/**
+ * UI5-2: what is wrong with the draft, per field. A latitude past 90 (say,
+ * the longitude typed in the wrong box) made the map throw and the page
+ * crash; now the map skips it and the field says so.
+ */
+export function checkDraft(draft: Draft): Problems {
+  const problems: Problems = {};
+  if (draft.lat !== "" && !(isNumber(draft.lat) && Math.abs(Number(draft.lat)) <= 90)) {
+    problems.lat = "Latitude is between -90 and 90.";
+  }
+  if (draft.lng !== "" && !(isNumber(draft.lng) && Math.abs(Number(draft.lng)) <= 180)) {
+    problems.lng = "Longitude is between -180 and 180.";
+  }
+  if (draft.radius !== "") {
+    if (!isNumber(draft.radius) || Number(draft.radius) <= 0) problems.radius = "More than 0 km.";
+    else if (!/^\d+(\.\d{1,2})?$/.test(draft.radius.trim())) problems.radius = "Up to 2 decimal places.";
+  }
+  for (const key of ["base", "perKm", "minFee"] as const) {
+    if (draft[key].trim() !== "" && !(isNumber(draft[key]) && Number(draft[key]) >= 0)) problems[key] = "Enter an amount.";
+  }
+  return problems;
+}
+
+/** The draft's circle, or null while its numbers are incomplete or out of range. */
 function circleOf(draft: Draft, id: AreaCircle["id"]): AreaCircle | null {
   const latitude = Number(draft.lat);
   const longitude = Number(draft.lng);
   const radiusKm = Number(draft.radius);
-  if (draft.lat === "" || draft.lng === "" || !Number.isFinite(latitude + longitude) || !(radiusKm > 0)) {
+  const problems = checkDraft(draft);
+  if (draft.lat === "" || draft.lng === "" || problems.lat || problems.lng || !Number.isFinite(latitude + longitude) || !(radiusKm > 0)) {
     return null;
   }
   return { id, name: draft.name || "New area", center: { latitude, longitude }, radiusKm, active: true };
@@ -211,8 +256,12 @@ type FormProps = {
 function AreaForm({ area, draft, setDraft, onDone }: FormProps) {
   const save = useSaveArea();
   const [outside, setOutside] = useState<Outside | null>(null);
+  const [tried, setTried] = useState(false);
   const set = (key: keyof Draft) => (event: { target: { value: string } }) =>
     setDraft({ ...draft, [key]: event.target.value });
+  const local = checkDraft(draft);
+  const server = serverProblems(save.error);
+  const problem = (key: keyof Draft) => local[key] ?? (tried ? server[key] : undefined);
 
   const send = (confirm: boolean) => {
     const body = {
@@ -246,35 +295,37 @@ function AreaForm({ area, draft, setDraft, onDone }: FormProps) {
       className="grid gap-3"
       onSubmit={(event) => {
         event.preventDefault();
+        if (Object.keys(local).length > 0) return;
+        setTried(true);
         send(false);
       }}
     >
       <div className="grid gap-3 md:grid-cols-2">
-        <Field label="Name">
+        <Field label="Name" error={problem("name")}>
           <Input required value={draft.name} onChange={set("name")} />
         </Field>
-        <Field label="Province">
+        <Field label="Province" error={problem("province")}>
           <Input required value={draft.province} onChange={set("province")} />
         </Field>
-        <Field label="Center latitude">
+        <Field label="Center latitude" error={problem("lat")}>
           <Input required inputMode="decimal" value={draft.lat} onChange={set("lat")} />
         </Field>
-        <Field label="Center longitude">
+        <Field label="Center longitude" error={problem("lng")}>
           <Input required inputMode="decimal" value={draft.lng} onChange={set("lng")} />
         </Field>
-        <Field label="Radius (km)" hint="Openow works within this distance of the center.">
+        <Field label="Radius (km)" error={problem("radius")} hint="Openow works within this distance of the center.">
           <Input required inputMode="decimal" value={draft.radius} onChange={set("radius")} />
         </Field>
-        <Field label="Barangays" hint="One per line. Customers pick from these at checkout.">
+        <Field label="Barangays" error={problem("barangays")} hint="One per line. Customers pick from these at checkout.">
           <Textarea rows={4} value={draft.barangays} onChange={set("barangays")} />
         </Field>
-        <Field label="Delivery base fee (₱)" hint="Empty: the global setting.">
+        <Field label="Delivery base fee (₱)" error={problem("base")} hint="Empty: the global setting.">
           <Input inputMode="decimal" value={draft.base} onChange={set("base")} />
         </Field>
-        <Field label="Delivery fee per km (₱)" hint="Empty: the global setting.">
+        <Field label="Delivery fee per km (₱)" error={problem("perKm")} hint="Empty: the global setting.">
           <Input inputMode="decimal" value={draft.perKm} onChange={set("perKm")} />
         </Field>
-        <Field label="Minimum delivery fee (₱)" hint="Optional.">
+        <Field label="Minimum delivery fee (₱)" error={problem("minFee")} hint="Optional.">
           <Input inputMode="decimal" value={draft.minFee} onChange={set("minFee")} />
         </Field>
       </div>
@@ -302,7 +353,7 @@ function AreaForm({ area, draft, setDraft, onDone }: FormProps) {
         </div>
       )}
       {area && <ChangePreview area={area} draft={draft} />}
-      {save.isError && !outside && (
+      {save.isError && !outside && Object.keys(server).length === 0 && (
         <p role="alert" className="text-ad-red">
           {errorMessage(save.error, "The area could not be saved.")}
         </p>

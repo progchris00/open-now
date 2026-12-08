@@ -82,7 +82,13 @@ export function AreasMap({ circles, selected, driver = mapLibreAreasDriver, conf
 
   const key = JSON.stringify([circles, selected]);
   useEffect(() => {
-    handle.current?.update(circles, selected);
+    // UI5-2: a bad circle must never take the page down with it.
+    try {
+      handle.current?.update(circles, selected);
+    } catch {
+      // Reported after the effect, like the driver's own onError.
+      queueMicrotask(() => setState("error"));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- circles by value
   }, [key, state]);
 
