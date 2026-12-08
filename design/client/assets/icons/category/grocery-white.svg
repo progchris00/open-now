@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" color="#FFFFFF" role="img" aria-label="grocery icon">
+<g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 8h5l4 22h22l5-16H12"/>
+  <path d="M15 24h22M13 18h25"/>
+  <circle cx="18" cy="37" r="2.5" fill="currentColor" stroke="none"/>
+  <circle cx="34" cy="37" r="2.5" fill="currentColor" stroke="none"/>
+</g>
+</svg>
