@@ -15,6 +15,14 @@ const ago = (minutes: number) => new Date(now - minutes * 60_000).toISOString();
 function serve(inbox: unknown[], tiles = TILES) {
   server.use(
     http.get(`${API}/api/admin/dashboard`, () => HttpResponse.json({ tiles, inbox })),
+    http.get(`${API}/api/admin/live-map`, () => HttpResponse.json({ orders: [], riders: [], riders_online: 0 })),
+    http.get(`${API}/api/admin/stats`, () =>
+      HttpResponse.json({
+        orders: 24, orders_last_week: 20, sales: "0.00", sales_last_week: "0.00", cancelled_share: null, delivery_minutes: null,
+        per_hour: Array(24).fill(0), per_hour_last_week: Array(24).fill(0), top_shops: [], riders_online: 1,
+        cash_with_riders: "0.00", bills_due: "0.00", bills_collected_this_month: "0.00",
+      }),
+    ),
     http.get(`${API}/api/admin/areas`, () =>
       HttpResponse.json([
         { id: 1, name: "Kalibo", province: "Aklan", lat: 11.7, lng: 122.37, radius_km: "5.00" },
@@ -60,11 +68,12 @@ describe("desk helpers (UI4-3)", () => {
 });
 
 describe("desk (UI4-3)", () => {
-  it("today in one line, with paused areas in red; no stat tiles", async () => {
+  it("today in one line, with paused areas in red; then the numbers", async () => {
     render();
     const line = await screen.findByText(/Today:/);
     expect(line.textContent).toBe("Today: 24 orders, 21 delivered, 3 on the way. 1 rider online. 1 area is paused.");
-    expect(screen.getByRole("heading", { level: 1, name: "Desk" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Dashboard" })).toBeTruthy();
+    expect(await screen.findByLabelText("Today so far")).toBeTruthy();
   });
 
   it("next up: oldest first, capped, each with its action", async () => {
