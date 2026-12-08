@@ -18,6 +18,7 @@ import { useAdminConfirm } from "../ui/confirm";
 import { OtpInput } from "../ui/otp";
 import { ErrorState, Skeleton } from "../ui/states";
 import { useToast } from "../ui/toast";
+import { PageHeader } from "../ui/page-header";
 import { RecoveryCodesPanel } from "./RecoveryCodesPanel";
 
 export const ALL_CODES = 10;
@@ -135,10 +136,7 @@ export function SecurityDesk() {
   const low = data.recovery_codes_left <= LOW;
   return (
     <div className="grid gap-8">
-      <header className="grid gap-1">
-        <h1 className="text-[30px] leading-tight font-bold">Security</h1>
-        <p className="text-ad-muted">Your recovery codes, your authenticator app and the last times you signed in.</p>
-      </header>
+      <PageHeader title={<>Security</>} description={<>Your recovery codes, your authenticator app and the last times you signed in.</>} />
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <section aria-labelledby="codes" className="grid gap-4 rounded-xl border border-ad-line bg-ad-surface p-5">
           <div className="flex items-start justify-between gap-2">

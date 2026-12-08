@@ -14,6 +14,7 @@ import { cn } from "@/lib/cn";
 
 import { adButton } from "../ui/button";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
+import { PageHeader } from "../ui/page-header";
 import { layout, projector } from "../sign-in/AreaPlan";
 import { StatsBlock } from "./Stats";
 
@@ -222,10 +223,9 @@ export function Desk() {
   const now = dashboard.dataUpdatedAt || 0;
   return (
     <div className="grid gap-8">
-      <header className="grid gap-2">
-        <h1 className="text-[30px] leading-tight font-bold">Dashboard</h1>
+      <PageHeader title="Dashboard" description="Today at a glance, and what needs you now.">
         {dashboard.data && <Today tiles={dashboard.data.tiles} />}
-      </header>
+      </PageHeader>
       <StatsBlock />
       {dashboard.isPending && <Skeleton label="Loading the desk" lines={6} />}
       {dashboard.isError && (

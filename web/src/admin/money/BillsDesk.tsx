@@ -25,6 +25,7 @@ import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
 import { Tabs } from "../ui/tabs";
 import { useToast } from "../ui/toast";
+import { PageHeader } from "../ui/page-header";
 
 const STATUS: Record<string, [string, Tone]> = {
   open: ["Open", "blue"],
@@ -221,22 +222,21 @@ export function BillsDesk() {
 
   return (
     <section aria-labelledby="bills-heading" className="grid gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="grid gap-2">
-          <h1 id="bills-heading" className="text-[30px] leading-tight font-bold">
-            Monthly bills
-          </h1>
-          <div className="flex flex-wrap items-end gap-3">
-            <Field label="Month">
-              <Input type="month" value={month.slice(0, 7)} onChange={(e) => e.target.value && go({ month: e.target.value })} />
-            </Field>
-          </div>
-        </div>
-        <a className={adButton({ variant: "secondary", size: "sm" })} href={`/api/admin/bills/income?month=${month}&export=csv`} download>
-          <Download aria-hidden="true" className="size-4" />
-          Export CSV
-        </a>
-      </header>
+      <PageHeader
+        id="bills-heading"
+        title="Monthly bills"
+        description="What each shop earned and owes Openow for the month, and payments recorded."
+        actions={
+          <a className={adButton({ variant: "secondary", size: "sm" })} href={`/api/admin/bills/income?month=${month}&export=csv`} download>
+            <Download aria-hidden="true" className="size-4" />
+            Export CSV
+          </a>
+        }
+      >
+        <Field label="Month">
+          <Input type="month" value={month.slice(0, 7)} onChange={(e) => e.target.value && go({ month: e.target.value })} />
+        </Field>
+      </PageHeader>
       {income.data?.so_far && (
         <p role="status" className="rounded-xl bg-ad-blue-soft px-4 py-2 text-ad-blue">
           {formatMonth(month)} is still running: the figures are so far.

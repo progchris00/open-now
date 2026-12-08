@@ -17,6 +17,7 @@ import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
 import { Tabs } from "../ui/tabs";
 import { useToast } from "../ui/toast";
+import { PageHeader } from "../ui/page-header";
 
 export const REASONS = ["Abuse or insults", "Spam", "Personal information", "Not about this order", "Other"];
 
@@ -98,10 +99,7 @@ export function ReviewsDesk() {
 
   return (
     <div className="grid gap-6">
-      <header className="grid gap-1">
-        <h1 className="text-[30px] leading-tight font-bold">Reviews</h1>
-        <p className="text-ad-muted">Every customer review. Hide abuse, spam or personal details with a reason.</p>
-      </header>
+      <PageHeader title={<>Reviews</>} description={<>Every customer review. Hide abuse, spam or personal details with a reason.</>} />
       <Tabs
         label="Reviews"
         value={hidden ? "hidden" : "shown"}

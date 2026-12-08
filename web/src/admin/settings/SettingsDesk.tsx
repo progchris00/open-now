@@ -24,6 +24,7 @@ import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
 import { Tabs } from "../ui/tabs";
 import { useToast } from "../ui/toast";
+import { PageHeader } from "../ui/page-header";
 
 /** Value → text in the box; lists of numbers become "7, 3, 1". */
 export function toText(value: unknown): string {
@@ -276,10 +277,7 @@ export function SettingsDesk() {
   const tab = params.get("tab") === "audit" ? "audit" : "settings";
   return (
     <div className="grid gap-6">
-      <header className="grid gap-1">
-        <h1 className="text-[30px] leading-tight font-bold">Settings</h1>
-        <p className="text-ad-muted">The rules Openow runs on. Every change is recorded in the audit log.</p>
-      </header>
+      <PageHeader title={<>Settings</>} description={<>The rules Openow runs on. Every change is recorded in the audit log.</>} />
       <Tabs
         label="Settings"
         value={tab}
