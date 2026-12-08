@@ -542,3 +542,14 @@ export function dailyCsvUrl(query: { start: string; end: string; area?: number }
   if (query.area) params.set("area", String(query.area));
   return `/api/admin/reports/daily.csv?${params}`;
 }
+
+/** UI5-3: today's numbers beside the same stretch of last week. */
+export type AdminStats = components["schemas"]["AdminStats"];
+export function useAdminStats() {
+  return useQuery({
+    queryKey: ["admin-stats"],
+    queryFn: () => unwrap(api.GET("/api/admin/stats")),
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
+  });
+}

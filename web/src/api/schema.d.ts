@@ -1025,6 +1025,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/areas": {
         parameters: {
             query?: never;
@@ -3160,6 +3176,28 @@ export interface components {
             recovery_codes?: string[];
             recovery_codes_left?: number;
         };
+        AdminStats: {
+            orders: number;
+            orders_last_week: number;
+            /** Format: decimal */
+            sales: string;
+            /** Format: decimal */
+            sales_last_week: string;
+            /** Format: double */
+            cancelled_share: number | null;
+            /** Format: double */
+            delivery_minutes: number | null;
+            per_hour: number[];
+            per_hour_last_week: number[];
+            top_shops: components["schemas"]["TopShop"][];
+            riders_online: number;
+            /** Format: decimal */
+            cash_with_riders: string;
+            /** Format: decimal */
+            bills_due: string;
+            /** Format: decimal */
+            bills_collected_this_month: string;
+        };
         /**
          * @description * `usual` - Yes, usual hours
          *     * `different` - Open, different hours
@@ -5154,6 +5192,11 @@ export interface components {
          * @enum {string}
          */
         ToPartyEnum: "customer" | "rider" | "shop" | "platform" | "coordinator";
+        TopShop: {
+            id: number;
+            name: string;
+            orders: number;
+        };
         Totals: {
             /** Format: date */
             date: string;
@@ -7056,6 +7099,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminShop"];
+                };
+            };
+        };
+    };
+    adminStats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStats"];
                 };
             };
         };

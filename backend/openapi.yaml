@@ -1861,6 +1861,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminShop'
           description: ''
+  /api/admin/stats:
+    get:
+      operationId: adminStats
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminStats'
+          description: ''
   /api/areas:
     get:
       operationId: listAreas
@@ -6051,6 +6066,71 @@ components:
       - mfa_verified
       - mobile
       - shop_role
+    AdminStats:
+      type: object
+      properties:
+        orders:
+          type: integer
+        orders_last_week:
+          type: integer
+        sales:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        sales_last_week:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        cancelled_share:
+          type:
+          - number
+          - 'null'
+          format: double
+        delivery_minutes:
+          type:
+          - number
+          - 'null'
+          format: double
+        per_hour:
+          type: array
+          items:
+            type: integer
+        per_hour_last_week:
+          type: array
+          items:
+            type: integer
+        top_shops:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopShop'
+        riders_online:
+          type: integer
+        cash_with_riders:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        bills_due:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        bills_collected_this_month:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - bills_collected_this_month
+      - bills_due
+      - cancelled_share
+      - cash_with_riders
+      - delivery_minutes
+      - orders
+      - orders_last_week
+      - per_hour
+      - per_hour_last_week
+      - riders_online
+      - sales
+      - sales_last_week
+      - top_shops
     AnswerEnum:
       enum:
       - usual
@@ -11143,6 +11223,19 @@ components:
         * `shop` - Shop
         * `platform` - Platform
         * `coordinator` - Area coordinator
+    TopShop:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        orders:
+          type: integer
+      required:
+      - id
+      - name
+      - orders
     Totals:
       type: object
       properties:

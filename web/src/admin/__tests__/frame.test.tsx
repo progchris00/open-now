@@ -75,7 +75,7 @@ describe("frame (UI4-2)", () => {
     expect(within(full).queryByText("Open complaints")).toBeNull();
     const [pages] = screen.getAllByRole("navigation", { name: "Admin pages" });
     expect(within(pages).getByRole("link", { name: "Orders" }).getAttribute("aria-current")).toBe("page");
-    expect(within(pages).getByRole("link", { name: "Desk" }).getAttribute("aria-current")).toBeNull();
+    expect(within(pages).getByRole("link", { name: "Dashboard" }).getAttribute("aria-current")).toBeNull();
     expect(screen.getByRole("button", { name: "Menu, 46 waiting" })).toBeTruthy();
   });
 

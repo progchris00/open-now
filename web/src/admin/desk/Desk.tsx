@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 import { adButton } from "../ui/button";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { layout, projector } from "../sign-in/AreaPlan";
+import { StatsBlock } from "./Stats";
 
 type Inbox = { kind: string; id: number; title: string; detail: string; since: string };
 
@@ -222,9 +223,10 @@ export function Desk() {
   return (
     <div className="grid gap-8">
       <header className="grid gap-2">
-        <h1 className="text-[30px] leading-tight font-bold">Desk</h1>
+        <h1 className="text-[30px] leading-tight font-bold">Dashboard</h1>
         {dashboard.data && <Today tiles={dashboard.data.tiles} />}
       </header>
+      <StatsBlock />
       {dashboard.isPending && <Skeleton label="Loading the desk" lines={6} />}
       {dashboard.isError && (
         <ErrorState message="The desk could not be loaded." onRetry={() => void dashboard.refetch()} />
