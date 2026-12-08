@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* UI4: the admin console's typeface (files load only where it is used). */
+@import "@fontsource-variable/public-sans";
 
 /*
  * Design tokens (S1-06). These are the only place colours, radii and fonts
@@ -64,6 +66,32 @@
   --font-sans: Arial, Helvetica, sans-serif;
 }
 
+/*
+ * UI4: utilities for the admin console (bg-ad-surface, text-ad-muted...).
+ * The values exist only inside [data-admin] (src/admin/admin.css), so these
+ * classes do nothing on customer, merchant or rider screens.
+ */
+@theme inline {
+  --color-ad-bg: var(--ad-bg);
+  --color-ad-surface: var(--ad-surface);
+  --color-ad-raised: var(--ad-raised);
+  --color-ad-ink: var(--ad-ink);
+  --color-ad-muted: var(--ad-muted);
+  --color-ad-line: var(--ad-line);
+  --color-ad-field: var(--ad-field);
+  --color-ad-green: var(--ad-green);
+  --color-ad-green-soft: var(--ad-green-soft);
+  --color-ad-amber: var(--ad-amber);
+  --color-ad-amber-ink: var(--ad-amber-ink);
+  --color-ad-amber-soft: var(--ad-amber-soft);
+  --color-ad-red: var(--ad-red);
+  --color-ad-red-soft: var(--ad-red-soft);
+  --color-ad-blue: var(--ad-blue);
+  --color-ad-blue-soft: var(--ad-blue-soft);
+  --color-ad-focus: var(--ad-focus);
+  --color-ad-on-fill: var(--ad-on-fill);
+}
+
 @layer base {
   html,
   body {
@@ -110,3 +138,88 @@
     --shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
   }
 }
+
+/* ===== UI4 admin console: start (keep in step with src/admin/tokens.ts) ===== */
+/*
+ * UI4 "Town desk": the admin console's colours and type. Everything is
+ * scoped to [data-admin], so customer, merchant and rider screens never
+ * see these values. Keep in step with tokens.ts (a test checks).
+ */
+
+[data-admin] {
+  --ad-bg: #f3f5f4;
+  --ad-surface: #ffffff;
+  --ad-raised: #f8faf9;
+  --ad-ink: #1d2622;
+  --ad-muted: #56635d;
+  --ad-line: #d6ddd9;
+  --ad-field: #7a8781;
+  --ad-green: #176b46;
+  --ad-green-soft: #ddefe5;
+  --ad-amber: #c98a0b;
+  --ad-amber-ink: #7a5300;
+  --ad-amber-soft: #fbf0d6;
+  --ad-red: #b3261e;
+  --ad-red-soft: #f9e3e1;
+  --ad-blue: #1f5fbf;
+  --ad-blue-soft: #e1eaf8;
+  --ad-focus: #1f5fbf;
+  --ad-on-fill: #ffffff;
+
+  color-scheme: light;
+  font-family: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ad-ink);
+  background: var(--ad-bg);
+}
+
+[data-admin][data-theme="dark"] {
+  --ad-bg: #151a18;
+  --ad-surface: #1c2320;
+  --ad-raised: #222a27;
+  --ad-ink: #e4e9e6;
+  --ad-muted: #a3b0aa;
+  --ad-line: #2e3834;
+  --ad-field: #76847e;
+  --ad-green: #4fb88a;
+  --ad-green-soft: #1c3a2d;
+  --ad-amber: #e8b547;
+  --ad-amber-ink: #e8b547;
+  --ad-amber-soft: #3a2e12;
+  --ad-red: #f2847c;
+  --ad-red-soft: #3d1f1c;
+  --ad-blue: #7fa8f0;
+  --ad-blue-soft: #1c2a40;
+  --ad-focus: #7fa8f0;
+  --ad-on-fill: #151a18;
+
+  color-scheme: dark;
+}
+
+[data-admin] :focus-visible {
+  outline: 3px solid var(--ad-focus);
+  outline-offset: 2px;
+}
+
+/* Money and counts line up. */
+[data-admin] .ad-num {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-admin] *,
+  [data-admin] *::before,
+  [data-admin] *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes ad-slide {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+/* ===== UI4 admin console: end ===== */
