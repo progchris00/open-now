@@ -17,7 +17,8 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
 }
 
 export function Select({ className, ...props }: ComponentProps<"select">) {
-  return <select className={cn(control, "pr-8", className)} {...props} />;
+  // UI5-5: our own chevron with room on the right, and a usable minimum width.
+  return <select className={cn(control, "ad-select min-w-44 appearance-none pr-10", className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: ComponentProps<"textarea">) {

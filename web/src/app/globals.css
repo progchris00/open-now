@@ -221,6 +221,14 @@
   outline-offset: -1px;
 }
 
+/* UI5-5: the select's chevron sits 12 px in from the right edge. */
+[data-admin] .ad-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2356635d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1.1rem;
+}
+
 /* Money and counts line up. */
 [data-admin] .ad-num {
   font-variant-numeric: tabular-nums;
