@@ -1,8 +1,9 @@
 "use client";
 
+import { ReportsDesk } from "@/admin/reports/ReportsDesk";
 import { AdminGate } from "@/features/admin/AdminGate";
-import { ReportsScreen } from "@/features/admin/ReportsScreen";
 
+/** UI4-9 Reports. */
 export default function Page() {
-  return <AdminGate>{() => <ReportsScreen />}</AdminGate>;
+  return <AdminGate>{() => <ReportsDesk />}</AdminGate>;
 }
