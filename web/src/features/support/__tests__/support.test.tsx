@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -6,7 +6,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { API, server } from "@/test/msw";
 import { renderWithQuery } from "@/test/render";
 
-import { ComplaintsScreen } from "../ComplaintsScreen";
 import { InquiryForm } from "../InquiryForm";
 import { InquiriesInbox } from "../InquiriesInbox";
 import { NotMineForm } from "../NotMineForm";
@@ -98,34 +97,5 @@ describe("InquiriesInbox (merchant)", () => {
 
     expect(await screen.findByText("Open Sunday?")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Call Juan" }).getAttribute("href")).toBe("tel:+639171234567");
-  });
-});
-
-describe("ComplaintsScreen (A7)", () => {
-  it("resolves a complaint and blocks a number", async () => {
-    server.use(
-      http.get(`${API}/api/admin/complaints`, () =>
-        HttpResponse.json([
-          { id: 5, order: 42, type: "not_my_order", details: "Not me", status: "open", resolution: "", created_at: "2026-11-30T09:00:00+08:00" },
-        ]),
-      ),
-      http.get(`${API}/api/admin/blocks`, () => HttpResponse.json([])),
-    );
-    const user = userEvent.setup();
-    renderWithQuery(<ComplaintsScreen />);
-
-    const card = (await screen.findByText("Not me")).closest("article")!;
-    await user.type(within(card).getByLabelText("Resolution"), "Order cancelled");
-    await user.click(within(card).getByRole("button", { name: "Resolve" }));
-    await user.type(screen.getByLabelText("Number to block"), "09171234567");
-    await user.type(screen.getByLabelText("Why"), "Pranks");
-    await user.click(screen.getByRole("button", { name: "Block" }));
-
-    await vi.waitFor(() =>
-      expect(posts.map((p) => p.url)).toEqual([
-        "/api/admin/complaints/5/resolve",
-        "/api/admin/blocks",
-      ]),
-    );
   });
 });

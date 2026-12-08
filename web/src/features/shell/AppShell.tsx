@@ -5,7 +5,7 @@
  *
  * Phone: one column, bottom navigation. Desktop (xl, 1280 px+): customers get
  * top navigation; merchants, riders and admins get side navigation with the
- * page beside it, never a stretched phone screen. Admins get AdminShell (UI3-2). Layout follows the
+ * page beside it, never a stretched phone screen. Admin pages use their own frame (src/admin/shell). Layout follows the
  * openow-sample-layout skeletons; the look comes from the design tokens.
  */
 import { Bike, House, UserRound, Wallet } from "lucide-react";
@@ -16,7 +16,6 @@ import type { ReactNode } from "react";
 import { Bell } from "@/features/notifications/Bell";
 import { cn } from "@/lib/cn";
 
-import { AdminShell } from "./AdminShell";
 import { isCurrent, NAV, type Role } from "./nav";
 
 type AppShellProps = {
@@ -86,8 +85,6 @@ function Logo() {
 }
 
 export function AppShell({ role, header, children }: AppShellProps) {
-  // UI3-2: admins get their own console shell.
-  if (role === "admin") return <AdminShell>{children}</AdminShell>;
   const side = role !== "customer";
   return (
     <div className="min-h-screen bg-canvas pb-20 xl:pb-0">
