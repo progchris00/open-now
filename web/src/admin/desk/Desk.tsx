@@ -159,7 +159,7 @@ function Activity() {
         <h2 id="activity" className="text-[19px] font-bold">
           Recent activity
         </h2>
-        <Link href="/admin/settings" className="text-sm font-semibold text-ad-green hover:underline">
+        <Link href="/admin/settings?tab=audit" className="text-sm font-semibold text-ad-green hover:underline">
           Full audit log
         </Link>
       </div>
