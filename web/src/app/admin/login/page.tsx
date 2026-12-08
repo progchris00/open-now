@@ -1,6 +1,15 @@
-import { AdminLogin } from "@/features/admin/AdminLogin";
+import { Suspense } from "react";
 
-/** A0 Admin sign-in: password, then the authenticator code (S2-01.2). */
+import { AdminRoot } from "@/admin/AdminRoot";
+import { AdminSignIn } from "@/admin/sign-in/AdminSignIn";
+
+/** UI4-1 Admin sign-in: password, then the authenticator code. */
 export default function Page() {
-  return <AdminLogin />;
+  return (
+    <AdminRoot>
+      <Suspense>
+        <AdminSignIn />
+      </Suspense>
+    </AdminRoot>
+  );
 }

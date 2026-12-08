@@ -222,4 +222,12 @@
     opacity: 0;
   }
 }
+@keyframes ad-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
 /* ===== UI4 admin console: end ===== */
