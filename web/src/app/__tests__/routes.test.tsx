@@ -50,6 +50,7 @@ const notFound = vi.fn(() => {
 vi.mock("next/navigation", () => ({
   usePathname: () => "/",
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
   notFound: () => notFound(),
 }));
 
@@ -100,7 +101,7 @@ describe("every route renders its loading state", () => {
 
   it("the admin sign-in page shows its form", () => {
     render(withQuery(<AdminLoginPage />));
-    expect(screen.getByRole("heading", { name: "Admin sign-in" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Sign in to the desk" })).toBeTruthy();
   });
 
   it("the not-my-order page shows its form", () => {
