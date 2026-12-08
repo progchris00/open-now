@@ -137,11 +137,19 @@ describe("every route renders its loading state", () => {
   it.each([
     ["merchant", MerchantLayout],
     ["rider", RiderLayout],
-    ["admin", AdminLayout],
   ])("%s layout wraps the page in the role shell", (_name, Layout) => {
     render(withQuery(<Layout><p>Inside</p></Layout>));
 
     expect(screen.getByText("Inside")).toBeTruthy();
     expect(screen.getByRole("navigation", { name: "Main" })).toBeTruthy();
+  });
+
+  it("admin layout wraps the page in the admin console's own frame (UI4-2)", () => {
+    const { container } = render(withQuery(<AdminLayout><p>Inside</p></AdminLayout>));
+
+    expect(screen.getByText("Inside")).toBeTruthy();
+    expect(container.querySelector("[data-admin]")).toBeTruthy();
+    expect(screen.getAllByRole("navigation", { name: "Admin pages" }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
   });
 });
