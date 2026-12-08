@@ -15,7 +15,7 @@ import { AuthenticatorQr } from "@/features/admin/AuthenticatorQr";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
-import { Field, Input } from "../ui/field";
+import { OtpInput } from "../ui/otp";
 import { ErrorState, Skeleton } from "../ui/states";
 import { useToast } from "../ui/toast";
 import { RecoveryCodesPanel } from "./RecoveryCodesPanel";
@@ -27,19 +27,7 @@ const when = (iso: string) =>
   new Date(iso).toLocaleString("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium", timeStyle: "short" });
 
 function CodeField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  return (
-    <Field label={label}>
-      <Input
-        required
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        maxLength={6}
-        className="ad-num w-40 text-lg tracking-[0.3em]"
-        value={value}
-        onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))}
-      />
-    </Field>
-  );
+  return <OtpInput label={label} value={value} onChange={onChange} />;
 }
 
 function NewCodes({ left }: { left: number }) {

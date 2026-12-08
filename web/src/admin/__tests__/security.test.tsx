@@ -62,7 +62,7 @@ describe("security (UI4-11)", () => {
     render();
     const button = await screen.findByRole("button", { name: "Make new recovery codes" });
     expect((button as HTMLButtonElement).disabled).toBe(true);
-    await user.type(screen.getByLabelText("Current authenticator code"), "12a3456");
+    await user.type(within(screen.getByRole("group", { name: "Current authenticator code" })).getByLabelText("Digit 1 of 6"), "12a3456");
     await user.click(button);
     const dialog = screen.getByRole("alertdialog", { name: "Make 10 new recovery codes?" });
     expect(within(dialog).getByText("Your 2 old codes stop working right away.")).toBeTruthy();
@@ -75,7 +75,7 @@ describe("security (UI4-11)", () => {
   it("a wrong code says so", async () => {
     const user = userEvent.setup();
     render();
-    await user.type(await screen.findByLabelText("Current authenticator code"), "000000");
+    await user.type(within(await screen.findByRole("group", { name: "Current authenticator code" })).getByLabelText("Digit 1 of 6"), "000000");
     await user.click(screen.getByRole("button", { name: "Make new recovery codes" }));
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Make new codes" }));
     expect((await screen.findByRole("alert")).textContent).toBe("That code did not work.");
@@ -84,10 +84,10 @@ describe("security (UI4-11)", () => {
   it("new authenticator: current code, then the QR and key, then the new code", async () => {
     const user = userEvent.setup();
     render();
-    await user.type(await screen.findByLabelText("Code from your current app"), "111111");
+    await user.type(within(await screen.findByRole("group", { name: "Code from your current app" })).getByLabelText("Digit 1 of 6"), "111111");
     await user.click(screen.getByRole("button", { name: "Set up a new authenticator app" }));
     expect(await screen.findByText("JBSWY3DPEHPK3PXP")).toBeTruthy();
-    await user.type(screen.getByLabelText("Code from the new app"), "222222");
+    await user.type(within(screen.getByRole("group", { name: "Code from the new app" })).getByLabelText("Digit 1 of 6"), "222222");
     await user.click(screen.getByRole("button", { name: "Switch to the new app" }));
     expect(await screen.findByText("The new authenticator app is on. The old one no longer works.")).toBeTruthy();
     expect(posts).toEqual([

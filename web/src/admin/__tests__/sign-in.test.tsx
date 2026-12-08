@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,6 +9,7 @@ import { renderWithQuery } from "@/test/render";
 import { AdminRoot } from "../AdminRoot";
 import { layout } from "../sign-in/AreaPlan";
 import { AdminSignIn, safeNext } from "../sign-in/AdminSignIn";
+import { SLIDE_MS } from "../sign-in/Slideshow";
 
 const replace = vi.fn();
 const nav = vi.hoisted(() => ({ search: "" }));
@@ -64,18 +65,35 @@ describe("admin sign-in (UI4-1)", () => {
     expect(screen.getByLabelText("Password").getAttribute("type")).toBe("text");
   });
 
-  it("draws only the public, running areas", async () => {
+  it("the left side is a slideshow about Openow, with keyboard controls", async () => {
+    const user = userEvent.setup();
     render();
-    const plan = await screen.findByRole("img", { name: /Openow service areas/ });
-    expect(plan.getAttribute("aria-label")).toBe("Openow service areas: Kalibo, Numancia");
-    expect(within(screen.getByRole("complementary", { name: "Where Openow delivers" })).getByText("Delivering in Kalibo, Numancia.")).toBeTruthy();
+    const show = screen.getByRole("region", { name: "About Openow" });
+    const current = () => within(show).getAllByRole("group", { hidden: true }).find((g) => g.getAttribute("aria-hidden") === "false")!;
+    expect(current().getAttribute("aria-label")).toBe("1 of 4: Shops from your own town");
+    await user.click(within(show).getByRole("button", { name: "Next slide" }));
+    expect(current().getAttribute("aria-label")).toBe("2 of 4: Riders who know the barangays");
+    await user.click(within(show).getByRole("button", { name: "Previous slide" }));
+    await user.click(within(show).getByRole("button", { name: "Previous slide" }));
+    expect(current().getAttribute("aria-label")).toMatch(/^4 of 4/);
+    await user.click(within(show).getByRole("button", { name: /Show slide 3/ }));
+    expect(within(show).getByRole("button", { name: /Show slide 3/ }).getAttribute("aria-current")).toBe("true");
   });
 
-  it("still works when the areas can't load", async () => {
-    server.use(http.get(`${API}/api/areas`, () => HttpResponse.json({}, { status: 500 })));
-    render();
-    expect(await screen.findByText("Delivering across Aklan.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
+  it("the slideshow moves on by itself, and stops while hovered", async () => {
+    vi.useFakeTimers();
+    try {
+      render();
+      const show = screen.getByRole("region", { name: "About Openow" });
+      const label = () => within(show).getAllByRole("group", { hidden: true }).find((g) => g.getAttribute("aria-hidden") === "false")!.getAttribute("aria-label");
+      await act(async () => void vi.advanceTimersByTime(SLIDE_MS));
+      expect(label()).toMatch(/^2 of 4/);
+      fireEvent.mouseEnter(show);
+      await act(async () => void vi.advanceTimersByTime(SLIDE_MS * 3));
+      expect(label()).toMatch(/^2 of 4/);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("one message for a wrong number or password (no hint which)", async () => {
@@ -112,7 +130,7 @@ describe("admin sign-in (UI4-1)", () => {
     await user.type(screen.getByLabelText("Mobile number"), "09171234567");
     await user.type(screen.getByLabelText("Password"), "secret pass");
     await user.dblClick(screen.getByRole("button", { name: "Continue" }));
-    await screen.findByLabelText("6-digit code from your authenticator app");
+    await screen.findByRole("group", { name: "6-digit code from your authenticator app" });
     expect(logins).toBe(1);
   });
 
@@ -126,11 +144,12 @@ describe("admin sign-in (UI4-1)", () => {
     render();
     await password(user);
     expect(await screen.findByRole("heading", { level: 1, name: "Enter your authenticator code" })).toBeTruthy();
-    const code = screen.getByLabelText("6-digit code from your authenticator app");
-    expect(code.getAttribute("autocomplete")).toBe("one-time-code");
-    await user.type(code, "12ab3456");
-    expect((code as HTMLInputElement).value).toBe("123456");
-    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    const group = screen.getByRole("group", { name: "6-digit code from your authenticator app" });
+    const boxes = within(group).getAllByRole("textbox") as HTMLInputElement[];
+    expect(boxes).toHaveLength(6);
+    expect(boxes[0].getAttribute("autocomplete")).toBe("one-time-code");
+    await user.type(boxes[0], "12ab3456");
+    expect(boxes.map((b) => b.value).join("")).toBe("123456");
     await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/admin/orders?open=order-41"));
   });
 
@@ -143,8 +162,7 @@ describe("admin sign-in (UI4-1)", () => {
     const user = userEvent.setup();
     render();
     await password(user);
-    await user.type(await screen.findByLabelText("6-digit code from your authenticator app"), "000000");
-    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    await user.type(await screen.findByLabelText("Digit 1 of 6"), "000000");
     expect((await screen.findByRole("alert")).textContent).toBe("That code didn't work. Codes change every 30 seconds.");
     await user.click(screen.getByRole("button", { name: "Use a recovery code instead" }));
     await user.type(screen.getByLabelText("Recovery code"), "abcd-0001");
