@@ -1,8 +1,9 @@
 "use client";
 
+import { CashDesk } from "@/admin/money/CashDesk";
 import { AdminGate } from "@/features/admin/AdminGate";
-import { CashPaymentsScreen } from "@/features/admin/CashPaymentsScreen";
 
+/** UI4-7 Cash & payments. */
 export default function Page() {
-  return <AdminGate>{() => <CashPaymentsScreen />}</AdminGate>;
+  return <AdminGate>{() => <CashDesk />}</AdminGate>;
 }
