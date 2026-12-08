@@ -29,7 +29,7 @@ export type AdminPage = {
 };
 
 export const PAGES: AdminPage[] = [
-  { label: "Desk", href: "/admin", group: "Today", icon: LayoutDashboard, key: "d" },
+  { label: "Dashboard", href: "/admin", group: "Today", icon: LayoutDashboard, key: "d" },
   { label: "Orders", href: "/admin/orders", group: "Today", icon: ClipboardList, key: "o" },
   { label: "Today's shops", href: "/admin/shops-today", group: "Today", icon: CalendarCheck, key: "t" },
   { label: "Approvals", href: "/admin/approvals", group: "People and places", icon: UserCheck, key: "a" },
