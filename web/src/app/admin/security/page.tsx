@@ -1,9 +1,9 @@
 "use client";
 
+import { SecurityDesk } from "@/admin/security/SecurityDesk";
 import { AdminGate } from "@/features/admin/AdminGate";
-import { SecurityScreen } from "@/features/admin/SecurityScreen";
 
-/** A2 Security: recovery codes, the authenticator app, recent sign-ins. */
+/** UI4-11 Security. */
 export default function Page() {
-  return <AdminGate>{() => <SecurityScreen />}</AdminGate>;
+  return <AdminGate>{() => <SecurityDesk />}</AdminGate>;
 }
