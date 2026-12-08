@@ -1,0 +1,188 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { API, server } from "@/test/msw";
+import { renderWithQuery } from "@/test/render";
+
+import { AdminRoot } from "../AdminRoot";
+import { orderKey, OrdersDesk, ridersFor, stepsOf } from "../orders/OrdersDesk";
+
+const router = { push: vi.fn(), replace: vi.fn() };
+const nav = vi.hoisted(() => ({ search: "" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/admin/orders",
+  useRouter: () => router,
+  useSearchParams: () => new URLSearchParams(nav.search),
+}));
+
+const RIDERS = [
+  { id: 1, name: "Juan", area: 1, area_name: "Kalibo", status: "approved", online: false, cash_on_hand: "900.00", mobile: "+639170000001" },
+  { id: 2, name: "Maria", area: 1, area_name: "Kalibo", status: "approved", online: true, cash_on_hand: "200.00", mobile: "+639170000002" },
+  { id: 3, name: "Pedro", area: 1, area_name: "Kalibo", status: "approved", online: true, cash_on_hand: "800.00", mobile: "+639170000003" },
+  { id: 4, name: "Away", area: 2, area_name: "Numancia", status: "approved", online: true, cash_on_hand: "0", mobile: "+639170000004" },
+  { id: 5, name: "New", area: 1, area_name: "Kalibo", status: "pending", online: true, cash_on_hand: "0", mobile: "+639170000005" },
+];
+const DISPATCH = [
+  { id: 41, status: "ready", shop_name: "Kape Kalibo", area: 1, barangay: "Poblacion", total: "250.00", needs_dispatch: true, created_at: new Date(Date.now() - 25 * 60_000).toISOString() },
+  { id: 42, status: "accepted", shop_name: "Inasal Haus", area: 1, barangay: "Andagao", total: "120.00", needs_dispatch: false, created_at: new Date().toISOString() },
+];
+const T = "2026-12-08T11:00:00+08:00";
+const TIMELINE = {
+  id: 41, status: "ready", shop: 1, shop_name: "Kape Kalibo", rider: null,
+  items: [{ id: 1, name: "Iced coffee", options: ["Large"], note: "Less ice", unit_price: "100.00", quantity: 2, line_total: "200.00" }],
+  items_total: "200.00", delivery_fee: "40.00", service_fee: "10.00", discount: "0", total: "250.00", bill: "500.00", change: "250.00",
+  customer_name: "Lea", customer_mobile: "+639171112222", barangay: "Poblacion", landmark: "Near the church",
+  needs_dispatch: true, cash_issue: "", has_pickup_photo: false, created_at: T,
+  history: [{ status: "accepted", changed_at: "2026-12-08T11:01:00+08:00", reason: "" }],
+  cash: [{ amount: "250.00", type: "order_payment", from_party: "customer", to_party: "rider", reason: "", created_at: "2026-12-08T11:30:00+08:00" }],
+  offers: [{ rider: 9, result: "timeout", sent_at: "2026-12-08T11:05:00+08:00", answered_at: null }],
+  audit: {},
+};
+let assigns: unknown[] = [];
+
+beforeEach(() => {
+  router.replace.mockReset();
+  nav.search = "";
+  assigns = [];
+  server.use(
+    http.get(`${API}/api/admin/dispatch`, () => HttpResponse.json(DISPATCH)),
+    http.get(`${API}/api/admin/riders`, () => HttpResponse.json(RIDERS)),
+    http.get(`${API}/api/admin/orders`, ({ request }) => {
+      const q = new URL(request.url).searchParams.get("q") ?? "";
+      const rows = [
+        { id: 41, status: "ready", shop_name: "Kape Kalibo", customer_mobile: "+639171112222", total: "250.00" },
+        { id: 7, status: "delivered", shop_name: "Inasal Haus", customer_mobile: "+639173334444", total: "99.00" },
+      ];
+      return HttpResponse.json(rows.filter((r) => !q || String(r.id).includes(q) || r.shop_name.includes(q)));
+    }),
+    http.get(`${API}/api/admin/orders/41`, () => HttpResponse.json(TIMELINE)),
+    http.post(`${API}/api/admin/orders/41/assign`, async ({ request }) => {
+      assigns.push(await request.json());
+      return HttpResponse.json({ ...DISPATCH[0] });
+    }),
+  );
+});
+
+function render(initialId: number | null = null) {
+  return renderWithQuery(
+    <AdminRoot>
+      <OrdersDesk initialId={initialId} />
+    </AdminRoot>,
+  );
+}
+
+describe("orders helpers (UI4-4)", () => {
+  it("riders for an order: approved, same area, online first, then most cash", () => {
+    expect(ridersFor({ area: 1 }, RIDERS as never).map((r) => r.name)).toEqual(["Pedro", "Maria", "Juan"]);
+  });
+
+  it("reads order-N only", () => {
+    expect(orderKey("order-41")).toBe(41);
+    expect(orderKey("case-41")).toBeNull();
+    expect(orderKey(null)).toBeNull();
+  });
+
+  it("one timeline, oldest first, in words", () => {
+    const steps = stepsOf(TIMELINE as never);
+    expect(steps.map((s) => s.kind)).toEqual(["status", "offer", "cash"]);
+    expect(steps[1].title).toBe("Offer to rider 9: timeout");
+    expect(steps[2].title).toBe("₱250.00 order payment");
+    expect(steps[2].detail).toBe("customer to rider");
+  });
+});
+
+describe("orders page (UI4-4)", () => {
+  it("needs a rider first: count on the tab, waiting time, no-rider-accepted in amber", async () => {
+    render();
+    const table = await screen.findByRole("table", { name: "Orders that need a rider" });
+    expect(within(screen.getByRole("tab", { name: /Needs a rider/ })).getByText("2")).toBeTruthy();
+    const row = within(table).getByRole("row", { name: "Order #41" });
+    expect(row.textContent).toContain("25 min");
+    expect(within(row).getByText("No rider accepted").className).toContain("text-ad-amber-ink");
+    expect(within(table).getByRole("row", { name: "Order #42" }).textContent).toContain("Accepted");
+  });
+
+  it("a row opens its drawer through the URL; the tab does too", async () => {
+    const user = userEvent.setup();
+    render();
+    await user.click(await screen.findByRole("button", { name: "#41" }));
+    expect(router.replace).toHaveBeenCalledWith("/admin/orders?open=order-41", { scroll: false });
+    await user.click(screen.getByRole("tab", { name: "All orders" }));
+    expect(router.replace).toHaveBeenLastCalledWith("/admin/orders?tab=all", { scroll: false });
+  });
+
+  it("the drawer: items, money, landmark, call link, timeline", async () => {
+    nav.search = "open=order-41";
+    render();
+    const drawer = await screen.findByRole("dialog", { name: "Order #41" });
+    expect(await within(drawer).findByText("Iced coffee")).toBeTruthy();
+    expect(within(drawer).getByText("(Large)")).toBeTruthy();
+    expect(within(drawer).getByText("Note: Less ice")).toBeTruthy();
+    expect(within(drawer).getByText("Landmark: Near the church")).toBeTruthy();
+    expect(within(drawer).getByRole("link", { name: "Call +639171112222" }).getAttribute("href")).toBe("tel:+639171112222");
+    expect(within(drawer).getByText("Offer to rider 9: timeout")).toBeTruthy();
+    expect(within(drawer).queryByText("Discount")).toBeNull();
+  });
+
+  it("the old ?id= link still opens the order", async () => {
+    render(41);
+    expect(await screen.findByRole("dialog", { name: "Order #41" })).toBeTruthy();
+  });
+
+  it("assign: confirm shows before and after, sends once, toasts", async () => {
+    nav.search = "open=order-41";
+    const user = userEvent.setup();
+    render();
+    const drawer = await screen.findByRole("dialog", { name: "Order #41" });
+    const select = await within(drawer).findByLabelText("Rider");
+    const options = within(select).getAllByRole("option").map((o) => o.textContent);
+    expect(options).toEqual([
+      "Choose a rider",
+      "Pedro, online, ₱800 on hand",
+      "Maria, online, ₱200 on hand",
+      "Juan, offline, ₱900 on hand",
+    ]);
+    await user.selectOptions(select, "1");
+    await user.click(within(drawer).getByRole("button", { name: "Assign rider" }));
+    const dialog = screen.getByRole("alertdialog", { name: "Assign Juan to order #41?" });
+    expect(within(dialog).getByText("No rider")).toBeTruthy();
+    expect(within(dialog).getByText("Juan is offline right now.")).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Assign rider" }));
+    expect(await screen.findByText("Rider assigned to order #41")).toBeTruthy();
+    expect(assigns).toEqual([{ rider: 1 }]);
+  });
+
+  it("two admins at once: the server's reason, and the list refreshes", async () => {
+    nav.search = "open=order-41";
+    server.use(
+      http.post(`${API}/api/admin/orders/41/assign`, () =>
+        HttpResponse.json({ code: "taken", detail: "This order already has a rider." }, { status: 409 }),
+      ),
+    );
+    const user = userEvent.setup();
+    render();
+    const drawer = await screen.findByRole("dialog", { name: "Order #41" });
+    await user.selectOptions(await within(drawer).findByLabelText("Rider"), "3");
+    await user.click(within(drawer).getByRole("button", { name: "Assign rider" }));
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Assign rider" }));
+    expect((await within(drawer).findByRole("alert")).textContent).toBe("This order already has a rider. The list is refreshed.");
+  });
+
+  it("all orders: search and an empty result", async () => {
+    nav.search = "tab=all";
+    const user = userEvent.setup();
+    render();
+    const table = await screen.findByRole("table", { name: "Orders" });
+    expect(within(table).getAllByRole("row")).toHaveLength(3);
+    await user.type(screen.getByLabelText("Find an order"), "zzz");
+    expect(await screen.findByText("No orders match “zzz”.")).toBeTruthy();
+  });
+
+  it("dispatch down: a retry", async () => {
+    server.use(http.get(`${API}/api/admin/dispatch`, () => HttpResponse.json({}, { status: 500 })));
+    render();
+    expect(await screen.findByText("Orders that need a rider could not be loaded.", {}, { timeout: 4000 })).toBeTruthy();
+  });
+});
