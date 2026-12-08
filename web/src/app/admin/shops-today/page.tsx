@@ -1,8 +1,9 @@
 "use client";
 
+import { ShopsTodayDesk } from "@/admin/areas/ShopsTodayDesk";
 import { AdminGate } from "@/features/admin/AdminGate";
-import { ShopsTodayScreen } from "@/features/admin/ShopsTodayScreen";
 
+/** UI4-6 Today's shops. */
 export default function Page() {
-  return <AdminGate>{() => <ShopsTodayScreen />}</AdminGate>;
+  return <AdminGate>{() => <ShopsTodayDesk />}</AdminGate>;
 }
