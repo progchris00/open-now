@@ -3,11 +3,12 @@
 /**
  * /admin/orders behind the admin gate. A client component, because the gate
  * takes a render function and server pages may not pass functions to client
- * components (F1).
+ * components (F1). UI4-4: the rebuilt orders page.
  */
+import { OrdersDesk } from "@/admin/orders/OrdersDesk";
+
 import { AdminGate } from "./AdminGate";
-import { OrdersScreen } from "./OrdersScreen";
 
 export function OrdersPage({ initialId }: { initialId: number | null }) {
-  return <AdminGate>{() => <OrdersScreen initialId={initialId} />}</AdminGate>;
+  return <AdminGate>{() => <OrdersDesk initialId={initialId} />}</AdminGate>;
 }
