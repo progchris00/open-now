@@ -1,8 +1,9 @@
 "use client";
 
+import { ReviewsDesk } from "@/admin/trust/ReviewsDesk";
 import { AdminGate } from "@/features/admin/AdminGate";
-import { ReviewsScreen } from "@/features/admin/ReviewsScreen";
 
+/** UI4-8 Reviews. */
 export default function Page() {
-  return <AdminGate>{() => <ReviewsScreen />}</AdminGate>;
+  return <AdminGate>{() => <ReviewsDesk />}</AdminGate>;
 }
