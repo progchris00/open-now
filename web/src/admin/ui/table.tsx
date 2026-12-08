@@ -4,6 +4,8 @@
  * UI4: the one admin table. Sort by a column, search, pages, a sticky
  * header, and a row that opens its detail drawer (the first cell is the
  * button, so it works by keyboard). Wide tables scroll inside their frame.
+ * UI4-12: under 640 px each row stacks into label / value lines (CSS only,
+ * so screen readers still get a table).
  */
 import { type ReactNode, useMemo, useState } from "react";
 
@@ -95,9 +97,9 @@ export function Table<Row>({
         typeof empty === "string" ? <EmptyState title={empty} /> : empty
       ) : (
         <div className="max-h-[70vh] overflow-auto rounded-xl border border-ad-line bg-ad-surface">
-          <table className="w-full border-collapse text-[15px]">
+          <table className="w-full border-collapse text-[15px] max-sm:block">
             <caption className="sr-only">{caption}</caption>
-            <thead className="sticky top-0 z-10 bg-ad-raised text-left text-sm text-ad-muted">
+            <thead className="sticky top-0 z-10 bg-ad-raised text-left text-sm text-ad-muted max-sm:sr-only">
               <tr>
                 {columns.map((column) => {
                   const active = sort?.key === column.key;
@@ -129,7 +131,7 @@ export function Table<Row>({
                 })}
               </tr>
             </thead>
-            <tbody>
+            <tbody className="max-sm:block">
               {visible.map((row) => {
                 const key = rowKey(row);
                 return (
@@ -137,7 +139,7 @@ export function Table<Row>({
                     key={key}
                     aria-label={rowLabel(row)}
                     className={cn(
-                      "border-b border-ad-line last:border-0",
+                      "border-b border-ad-line last:border-0 max-sm:grid max-sm:gap-1 max-sm:p-3",
                       onOpen && "hover:bg-ad-raised",
                       openKey === key && "bg-ad-green-soft",
                     )}
@@ -145,10 +147,14 @@ export function Table<Row>({
                     {columns.map((column, index) => (
                       <td
                         key={column.key}
+                        data-label={index === 0 ? undefined : column.header}
                         className={cn(
                           "px-3 py-2.5 align-top",
+                          "max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)] max-sm:gap-2 max-sm:p-0 max-sm:text-left",
+                          index > 0 && "max-sm:before:text-sm max-sm:before:text-ad-muted max-sm:before:content-[attr(data-label)]",
                           column.align === "right" && "ad-num text-right",
                           column.wide && "hidden md:table-cell",
+                          index === 0 && "max-sm:block max-sm:text-base",
                         )}
                       >
                         {index === 0 && onOpen ? (
