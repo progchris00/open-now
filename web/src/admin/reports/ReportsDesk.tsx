@@ -8,11 +8,13 @@
  */
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import { useReport } from "@/api/admin";
+import { dailyCsvUrl, useDailyReport, useReport } from "@/api/admin";
 import { useAreas } from "@/api/catalog";
 import { orderStatus } from "@/features/admin/ui/status";
 import { cn } from "@/lib/cn";
 
+import { adButton } from "../ui/button";
+import { DayBars } from "../ui/DayBars";
 import { Field, Input, Select } from "../ui/field";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 
@@ -63,7 +65,9 @@ export function ReportsDesk() {
   const range = rangeOf(params.get("start"), params.get("end"));
   const area = Number(params.get("area")) || undefined;
   const areas = useAreas();
-  const report = useReport({ start: range.start, end: range.end, ...(area ? { area } : {}) });
+  const query = { start: range.start, end: range.end, ...(area ? { area } : {}) };
+  const report = useReport(query);
+  const daily = useDailyReport(query);
   const go = (key: string, value: string) => {
     const query = new URLSearchParams(params.toString());
     if (value) query.set(key, value);
@@ -94,6 +98,11 @@ export function ReportsDesk() {
               ))}
             </Select>
           </Field>
+          {!range.problem && (
+            <a className={adButton({ variant: "secondary" })} href={dailyCsvUrl(query)} download>
+              Download CSV
+            </a>
+          )}
         </div>
         {range.problem && (
           <p role="alert" className="text-ad-red">
@@ -109,6 +118,18 @@ export function ReportsDesk() {
         <EmptyState title={`No orders between ${range.start} and ${range.end}.`} />
       ) : data ? (
         <div className="grid gap-8 lg:grid-cols-2">
+          <section aria-labelledby="per-day" className="grid content-start gap-3 lg:col-span-2">
+            <h2 id="per-day" className="text-[19px] font-bold">
+              Orders per day
+            </h2>
+            {daily.data ? (
+              <DayBars rows={daily.data} caption={`${range.start} to ${range.end}`} />
+            ) : daily.isError ? (
+              <p className="text-ad-muted">The daily numbers could not be loaded.</p>
+            ) : (
+              <Skeleton label="Loading orders per day" lines={3} />
+            )}
+          </section>
           <section aria-labelledby="ended" className="grid content-start gap-3">
             <h2 id="ended" className="text-[19px] font-bold">
               How {data.orders} orders ended

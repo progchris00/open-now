@@ -506,3 +506,39 @@ export function useHideReview() {
     onSettled: () => client.invalidateQueries({ queryKey: ["admin-reviews"] }),
   });
 }
+
+/** UI5-1: hold (pause), restore or reject (disable) a rider, with a reason. */
+export function useSetRiderStatus() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status, reason }: { id: number; status: "approved" | "paused" | "disabled"; reason: string }) =>
+      unwrap(api.POST("/api/admin/riders/{id}/status", { params: { path: { id } }, body: { status, reason } })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-riders"] }),
+  });
+}
+
+/** UI5-1: open orders and fresh rider positions; paused while the tab is hidden. */
+export type LiveMap = components["schemas"]["LiveMap"];
+export function useLiveMap() {
+  return useQuery({
+    queryKey: ["admin-live-map"],
+    queryFn: () => unwrap(api.GET("/api/admin/live-map")),
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
+  });
+}
+
+/** UI5-1: one row per day for the report chart. */
+export type DailyRow = components["schemas"]["DailyRow"];
+export function useDailyReport(query: { start: string; end: string; area?: number }) {
+  return useQuery({
+    queryKey: ["admin-report-daily", query],
+    queryFn: () => unwrap(api.GET("/api/admin/reports/daily", { params: { query } })),
+  });
+}
+
+export function dailyCsvUrl(query: { start: string; end: string; area?: number }): string {
+  const params = new URLSearchParams({ start: query.start, end: query.end });
+  if (query.area) params.set("area", String(query.area));
+  return `/api/admin/reports/daily.csv?${params}`;
+}

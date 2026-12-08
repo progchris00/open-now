@@ -7,7 +7,7 @@ import { API, server } from "@/test/msw";
 import { renderWithQuery } from "@/test/render";
 
 import { AdminRoot } from "../AdminRoot";
-import { orderKey, OrdersDesk, ridersFor, stepsOf } from "../orders/OrdersDesk";
+import { LOW_CASH, orderKey, OrdersDesk, ridersFor, ridersLeft, stepsOf } from "../orders/OrdersDesk";
 
 const router = { push: vi.fn(), replace: vi.fn() };
 const nav = vi.hoisted(() => ({ search: "" }));
@@ -141,7 +141,7 @@ describe("orders page (UI4-4)", () => {
     expect(options).toEqual([
       "Choose a rider",
       "Pedro, online, ₱800 on hand",
-      "Maria, online, ₱200 on hand",
+      "Maria, online, ₱200 on hand (low cash)",
       "Juan, offline, ₱900 on hand",
     ]);
     await user.selectOptions(select, "1");
@@ -184,5 +184,35 @@ describe("orders page (UI4-4)", () => {
     server.use(http.get(`${API}/api/admin/dispatch`, () => HttpResponse.json({}, { status: 500 })));
     render();
     expect(await screen.findByText("Orders that need a rider could not be loaded.", {}, { timeout: 4000 })).toBeTruthy();
+  });
+});
+
+describe("rider cash and hold (UI5-1)", () => {
+  it("left online after a hold counts others in the area", () => {
+    expect(ridersLeft({ id: 2, area: 1 }, RIDERS as never)).toBe(1);
+    expect(ridersLeft({ id: 4, area: 2 }, RIDERS as never)).toBe(0);
+    expect(LOW_CASH).toBe(500);
+  });
+
+  it("low cash warns; hold confirms with who is left and sends paused + reason", async () => {
+    nav.search = "open=order-41";
+    const sent: unknown[] = [];
+    server.use(
+      http.post(`${API}/api/admin/riders/2/status`, async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json({ ...RIDERS[1], status: "paused", online: false });
+      }),
+    );
+    const user = userEvent.setup();
+    render();
+    const drawer = await screen.findByRole("dialog", { name: "Order #41" });
+    await user.selectOptions(await within(drawer).findByLabelText("Rider"), "2");
+    expect(within(drawer).getByText(/Maria has ₱200 on hand and may not have change/)).toBeTruthy();
+    await user.click(within(drawer).getByRole("button", { name: "Hold rider" }));
+    const dialog = screen.getByRole("alertdialog", { name: "Hold Maria?" });
+    expect(within(dialog).getByText(/1 other rider is online in this area\./)).toBeTruthy();
+    await user.click(within(dialog).getByLabelText("Not enough cash for change"));
+    await user.click(within(dialog).getByRole("button", { name: "Hold rider" }));
+    await vi.waitFor(() => expect(sent).toEqual([{ status: "paused", reason: "Not enough cash for change" }]));
   });
 });

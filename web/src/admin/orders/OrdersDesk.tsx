@@ -17,6 +17,7 @@ import {
   pickupPhotoUrl,
   useAdminRiders,
   useAssignRider,
+  useSetRiderStatus,
   useDispatchList,
   useFindOrders,
   useOrderTimeline,
@@ -54,6 +55,16 @@ export function ridersFor(order: Pick<DispatchRow, "area">, riders: AdminRider[]
     );
 }
 
+/** UI5-1: at or under this, a rider may not have change for a big bill. */
+export const LOW_CASH = 500;
+
+export const HOLD_REASONS = ["Not enough cash for change", "Asked to stop for today", "Customer complaint", "Other"];
+
+/** Other approved riders online in the same area: who is left after a hold. */
+export function ridersLeft(rider: Pick<AdminRider, "id" | "area">, riders: AdminRider[]): number {
+  return riders.filter((r) => r.id !== rider.id && r.area === rider.area && r.status === "approved" && r.online).length;
+}
+
 export function orderKey(open: string | null): number | null {
   const match = open?.match(/^order-(\d+)$/);
   return match ? Number(match[1]) : null;
@@ -61,6 +72,45 @@ export function orderKey(open: string | null): number | null {
 
 function riderName(rider: AdminRider): string {
   return rider.name || rider.mobile;
+}
+
+function HoldRider({ rider, riders }: { rider: AdminRider; riders: AdminRider[] }) {
+  const hold = useSetRiderStatus();
+  const confirm = useAdminConfirm();
+  const toast = useToast();
+  const left = ridersLeft(rider, riders);
+  return (
+    <>
+      <Button
+        variant="secondary"
+        disabled={hold.isPending}
+        onClick={async () => {
+          const answer = await confirm({
+            title: `Hold ${riderName(rider)}?`,
+            body: `They go offline and get no offers until you restore them. ${
+              left === 0 ? "No other rider is online in this area." : `${left} other ${left === 1 ? "rider is" : "riders are"} online in this area.`
+            }`,
+            confirmLabel: "Hold rider",
+            danger: left === 0,
+            change: { before: rider.online ? "Online" : "Offline", after: "On hold" },
+            reasons: HOLD_REASONS,
+          });
+          if (!answer.ok || !answer.reason) return;
+          hold.mutate(
+            { id: rider.id, status: "paused", reason: answer.reason },
+            { onSuccess: () => toast(`${riderName(rider)} is on hold`) },
+          );
+        }}
+      >
+        Hold rider
+      </Button>
+      {hold.isError && (
+        <p role="alert" className="text-ad-red">
+          {errorMessage(hold.error, "The rider could not be put on hold.")}
+        </p>
+      )}
+    </>
+  );
 }
 
 function AssignRider({ order, riders }: { order: DispatchRow; riders: AdminRider[] }) {
@@ -104,13 +154,23 @@ function AssignRider({ order, riders }: { order: DispatchRow; riders: AdminRider
               {options.map((r) => (
                 <option key={r.id} value={String(r.id)}>
                   {riderName(r)}, {r.online ? "online" : "offline"}, ₱{Number(r.cash_on_hand ?? 0).toLocaleString("en-PH")} on hand
+                  {Number(r.cash_on_hand ?? 0) <= LOW_CASH ? " (low cash)" : ""}
                 </option>
               ))}
             </Select>
           </Field>
-          <Button type="submit" disabled={!chosen || assign.isPending}>
-            {assign.isPending ? "Assigning…" : "Assign rider"}
-          </Button>
+          {chosen && Number(chosen.cash_on_hand ?? 0) <= LOW_CASH && (
+            <p className="rounded-lg bg-ad-surface p-2 text-sm text-ad-amber-ink">
+              {riderName(chosen)} has ₱{Number(chosen.cash_on_hand ?? 0).toLocaleString("en-PH")} on hand and may not have change
+              for this ₱{Number(order.total).toLocaleString("en-PH")} order.
+            </p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" disabled={!chosen || assign.isPending}>
+              {assign.isPending ? "Assigning…" : "Assign rider"}
+            </Button>
+            {chosen && <HoldRider rider={chosen} riders={riders} />}
+          </div>
         </form>
       )}
       {assign.isError && (

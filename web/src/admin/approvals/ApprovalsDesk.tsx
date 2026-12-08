@@ -20,6 +20,7 @@ import {
   useApproveRider,
   useApproveShop,
   usePendingPaymentQrs,
+  useSetRiderStatus,
   useSetShopStatus,
 } from "@/api/admin";
 import { errorMessage } from "@/api/client";
@@ -47,6 +48,9 @@ const SHOP_STATUS: Record<string, [string, Tone]> = {
 };
 
 export const STATUS_REASONS = ["Unpaid bill", "Documents expired", "Customer complaints", "Owner asked to pause", "Other"];
+
+/** UI5-1: why an applicant is turned down (sent with the audit entry). */
+export const REJECT_REASONS = ["ID photo unreadable or not valid", "Outside our areas", "Duplicate sign-up", "Failed orientation", "Other"];
 
 export const CHECKS = [
   ["has_license", "License photo"],
@@ -175,12 +179,41 @@ function ShopDetail({ shop, onDecided }: { shop: AdminShop; onDecided: () => voi
             Approve shop
           </Button>
         )}
+        {waiting && (
+          <Button
+            variant="danger"
+            disabled={setStatus.isPending}
+            onClick={async () => {
+              const answer = await adminConfirm({
+                title: `Reject ${shop.name}?`,
+                body: "The shop is not approved and stays hidden. You can restore it later from this page.",
+                confirmLabel: "Reject shop",
+                danger: true,
+                change: { before: "Waiting", after: "Rejected" },
+                reasons: REJECT_REASONS,
+                typeToConfirm: "REJECT",
+              });
+              if (!answer.ok || !answer.reason) return;
+              setStatus.mutate(
+                { id: shop.id, body: { status: "disabled", reason: `Rejected: ${answer.reason}` } },
+                {
+                  onSuccess: () => {
+                    toast(`${shop.name} rejected`);
+                    onDecided();
+                  },
+                },
+              );
+            }}
+          >
+            Reject
+          </Button>
+        )}
         {shop.status !== "paused" && (
           <Button variant="secondary" onClick={() => void changeStatus("paused")}>
             Pause
           </Button>
         )}
-        {shop.status !== "disabled" && (
+        {!waiting && shop.status !== "disabled" && (
           <Button variant="secondary" onClick={() => void changeStatus("disabled")}>
             Disable
           </Button>
@@ -206,6 +239,7 @@ function ShopDetail({ shop, onDecided }: { shop: AdminShop; onDecided: () => voi
 
 function RiderDetail({ rider, onDecided }: { rider: AdminRider; onDecided: () => void }) {
   const approve = useApproveRider();
+  const reject = useSetRiderStatus();
   const confirm = useAdminConfirm();
   const toast = useToast();
   const missing = missingFor(rider);
@@ -248,9 +282,11 @@ function RiderDetail({ rider, onDecided }: { rider: AdminRider; onDecided: () =>
           </li>
         ))}
       </ul>
-      {approve.isError && (
+      {(approve.isError || reject.isError) && (
         <p role="alert" className="text-ad-red">
-          {errorMessage(approve.error, "The rider could not be approved.")}
+          {approve.isError
+            ? errorMessage(approve.error, "The rider could not be approved.")
+            : errorMessage(reject.error, "The rider could not be rejected.")}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-3">
@@ -273,6 +309,33 @@ function RiderDetail({ rider, onDecided }: { rider: AdminRider; onDecided: () =>
           }}
         >
           Approve rider
+        </Button>
+        <Button
+          variant="danger"
+          disabled={reject.isPending}
+          onClick={async () => {
+            const answer = await confirm({
+              title: `Reject ${name}?`,
+              body: "They can't go online. You can restore them later.",
+              confirmLabel: "Reject rider",
+              danger: true,
+              change: { before: "Waiting", after: "Rejected" },
+              reasons: REJECT_REASONS,
+              typeToConfirm: "REJECT",
+            });
+            if (!answer.ok || !answer.reason) return;
+            reject.mutate(
+              { id: rider.id, status: "disabled", reason: `Rejected: ${answer.reason}` },
+              {
+                onSuccess: () => {
+                  toast(`${name} rejected`);
+                  onDecided();
+                },
+              },
+            );
+          }}
+        >
+          Reject
         </Button>
         {missing.length > 0 && <p className="text-ad-muted">Waiting for: {missing.join(", ")}</p>}
       </div>

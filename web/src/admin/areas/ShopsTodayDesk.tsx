@@ -12,7 +12,7 @@ import { type Area, useAreas } from "@/api/catalog";
 import { errorMessage } from "@/api/client";
 
 import { Badge, type Tone } from "../ui/badge";
-import { Button } from "../ui/button";
+import { adButton, Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { Select } from "../ui/field";
 import { ErrorState, Skeleton } from "../ui/states";
@@ -20,7 +20,14 @@ import { type Column, Table } from "../ui/table";
 import { Tabs } from "../ui/tabs";
 import { useToast } from "../ui/toast";
 
-type Row = { id: number; name: string; status: string; answer: string | null; reason: string; message: string; is_open: boolean };
+type Row = {
+  id: number; name: string; status: string; answer: string | null; reason: string; message: string; is_open: boolean;
+  lat?: number; lng?: number; phone?: string;
+};
+
+/** UI5-1: a maps link for the shop's pin (opens the phone's map app). */
+export const mapLink = (r: Pick<Row, "lat" | "lng">) =>
+  r.lat === undefined || r.lng === undefined ? null : `https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}`;
 export type Filter = "silent" | "open" | "closed" | "all";
 
 const ANSWERS: Record<string, [string, Tone]> = {
@@ -127,6 +134,29 @@ export function ShopsTodayDesk() {
       },
     },
     { key: "open", header: "Now", cell: (r) => <Badge tone={r.is_open ? "green" : "neutral"}>{r.is_open ? "Open" : "Closed"}</Badge> },
+    {
+      key: "reach",
+      header: "Reach",
+      cell: (r) => {
+        const map = mapLink(r);
+        return (
+          <span className="flex flex-wrap items-center gap-2">
+            {r.phone ? (
+              <a className={adButton({ variant: "secondary", size: "sm" })} href={`tel:${r.phone}`} aria-label={`Call ${r.name}, ${r.phone}`}>
+                Call <span className="ad-num text-ad-muted">{r.phone}</span>
+              </a>
+            ) : (
+              <span className="text-sm text-ad-muted">No number</span>
+            )}
+            {map && (
+              <a className={adButton({ variant: "quiet", size: "sm" })} href={map} target="_blank" rel="noreferrer" aria-label={`Map of ${r.name}`}>
+                Map
+              </a>
+            )}
+          </span>
+        );
+      },
+    },
   ];
 
   if (areas.isPending) return <Skeleton label="Loading areas" lines={5} />;

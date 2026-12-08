@@ -46,6 +46,10 @@ beforeEach(() => {
       posts.push({ url: `status-${params.id}`, body: await request.json() });
       return HttpResponse.json(shop(Number(params.id), "paused"));
     }),
+    http.post(`${API}/api/admin/riders/:id/status`, async ({ params, request }) => {
+      posts.push({ url: `rider-status-${params.id}`, body: await request.json() });
+      return HttpResponse.json({ ...RIDERS[0], status: "disabled" });
+    }),
     http.post(`${API}/api/admin/riders/:id/approve`, ({ params }) => {
       posts.push({ url: `approve-rider-${params.id}`, body: null });
       return HttpResponse.json(RIDERS[0]);
@@ -174,5 +178,34 @@ describe("approvals (UI4-5)", () => {
     server.use(http.get(`${API}/api/admin/shops`, () => HttpResponse.json({}, { status: 500 })));
     render();
     expect(await screen.findByText("Shops could not be loaded.", {}, { timeout: 4000 })).toBeTruthy();
+  });
+});
+
+describe("reject an applicant (UI5-1)", () => {
+  it("a waiting shop: reason and REJECT typed, sent as disabled", async () => {
+    const user = userEvent.setup();
+    render();
+    await user.click(await screen.findByRole("button", { name: "Reject" }));
+    const dialog = screen.getByRole("alertdialog", { name: "Reject Shop 1?" });
+    const go = within(dialog).getByRole("button", { name: "Reject shop" }) as HTMLButtonElement;
+    await user.click(within(dialog).getByLabelText("Duplicate sign-up"));
+    expect(go.disabled).toBe(true);
+    await user.type(within(dialog).getByLabelText("Type REJECT to confirm"), "REJECT");
+    await user.click(go);
+    expect(await screen.findByText("Shop 1 rejected")).toBeTruthy();
+    expect(posts).toEqual([{ url: "status-1", body: { status: "disabled", reason: "Rejected: Duplicate sign-up" } }]);
+  });
+
+  it("a waiting rider can be rejected too", async () => {
+    nav.search = "tab=riders&open=rider-7";
+    const user = userEvent.setup();
+    render();
+    await user.click(await screen.findByRole("button", { name: "Reject" }));
+    const dialog = screen.getByRole("alertdialog", { name: "Reject Juan?" });
+    await user.click(within(dialog).getByLabelText("Failed orientation"));
+    await user.type(within(dialog).getByLabelText("Type REJECT to confirm"), "REJECT");
+    await user.click(within(dialog).getByRole("button", { name: "Reject rider" }));
+    expect(await screen.findByText("Juan rejected")).toBeTruthy();
+    expect(posts).toEqual([{ url: "rider-status-7", body: { status: "disabled", reason: "Rejected: Failed orientation" } }]);
   });
 });
