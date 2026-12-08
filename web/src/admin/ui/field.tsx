@@ -1,0 +1,65 @@
+import {
+  type ComponentProps,
+  cloneElement,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+  useId,
+} from "react";
+
+import { cn } from "@/lib/cn";
+
+const control =
+  "w-full rounded-lg border border-ad-field bg-ad-surface px-3 py-2.5 text-ad-ink placeholder:text-ad-muted aria-invalid:border-ad-red disabled:opacity-60";
+
+export function Input({ className, ...props }: ComponentProps<"input">) {
+  return <input className={cn(control, className)} {...props} />;
+}
+
+export function Select({ className, ...props }: ComponentProps<"select">) {
+  return <select className={cn(control, "pr-8", className)} {...props} />;
+}
+
+export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
+  return <textarea className={cn(control, className)} {...props} />;
+}
+
+type FieldProps = {
+  label: string;
+  hint?: ReactNode;
+  error?: string | null;
+  className?: string;
+  children: ReactElement<{ id?: string; "aria-describedby"?: string; "aria-invalid"?: boolean }>;
+};
+
+/** A label, the control, an optional hint and an error, all linked. */
+export function Field({ label, hint, error, className, children }: FieldProps) {
+  const id = useId();
+  const hintId = hint ? `${id}-hint` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  const control = isValidElement(children)
+    ? cloneElement(children, {
+        id: children.props.id ?? id,
+        "aria-describedby": [hintId, errorId].filter(Boolean).join(" ") || undefined,
+        "aria-invalid": error ? true : undefined,
+      })
+    : children;
+  return (
+    <div className={cn("grid gap-1.5", className)}>
+      <label htmlFor={children.props.id ?? id} className="text-sm font-semibold">
+        {label}
+      </label>
+      {control}
+      {hint && (
+        <p id={hintId} className="text-sm text-ad-muted">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={errorId} role="alert" className="text-sm text-ad-red">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
