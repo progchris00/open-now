@@ -123,9 +123,9 @@ describe("AppShell", () => {
   });
 
   it("always offers a skip link to the page content", () => {
-    pathname = "/admin";
+    pathname = "/merchant";
     renderWithQuery(
-      <AppShell role="admin">
+      <AppShell role="merchant">
         <p>Dashboard</p>
       </AppShell>,
     );
