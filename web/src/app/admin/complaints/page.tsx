@@ -1,8 +1,9 @@
 "use client";
 
+import { ComplaintsDesk } from "@/admin/trust/ComplaintsDesk";
 import { AdminGate } from "@/features/admin/AdminGate";
-import { ComplaintsScreen } from "@/features/support/ComplaintsScreen";
 
+/** UI4-8 Complaints and blocked numbers. */
 export default function Page() {
-  return <AdminGate>{() => <ComplaintsScreen />}</AdminGate>;
+  return <AdminGate>{() => <ComplaintsDesk />}</AdminGate>;
 }
