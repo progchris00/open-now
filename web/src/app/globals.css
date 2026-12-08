@@ -167,7 +167,8 @@
   --ad-on-fill: #ffffff;
 
   color-scheme: light;
-  font-family: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-admin-body, "Public Sans Variable"), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss01";
   font-size: 15px;
   line-height: 1.5;
   color: var(--ad-ink);
@@ -200,6 +201,14 @@
 [data-admin] :focus-visible {
   outline: 3px solid var(--ad-focus);
   outline-offset: 2px;
+}
+
+/* UI5-0: Poppins for page and section titles only; Inter everywhere else. */
+[data-admin] h1,
+[data-admin] h2,
+[data-admin] .ad-display {
+  font-family: var(--font-admin-heading, var(--font-admin-body)), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.01em;
 }
 
 /* Money and counts line up. */

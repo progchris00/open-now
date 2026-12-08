@@ -1,5 +1,5 @@
 import { cleanup } from "@testing-library/react";
-import { afterAll, afterEach, beforeAll } from "vitest";
+import { afterAll, afterEach, beforeAll, vi } from "vitest";
 
 import { server } from "./msw";
 
@@ -41,3 +41,13 @@ afterEach(() => {
 });
 
 afterAll(() => server.close());
+
+// UI5-0: next/font only works inside the Next compiler; tests get the class names.
+vi.mock("next/font/google", () => {
+  const font = (name: string) => (options: { variable?: string }) => ({
+    className: `font-${name}`,
+    variable: options.variable ? `var-${options.variable.slice(2)}` : "",
+    style: { fontFamily: name },
+  });
+  return { Inter: font("inter"), Poppins: font("poppins") };
+});
