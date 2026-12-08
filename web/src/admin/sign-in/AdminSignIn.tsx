@@ -16,7 +16,8 @@ import { RecoveryCodesPanel as RecoveryCodes } from "../security/RecoveryCodesPa
 
 import { Button, adButton } from "../ui/button";
 import { Field, Input } from "../ui/field";
-import { AreaPlan } from "./AreaPlan";
+import { OtpInput } from "../ui/otp";
+import { Slideshow } from "./Slideshow";
 
 /** Only an admin page; anything else (another site, //host) goes to the desk. */
 export function safeNext(next: string | null): string {
@@ -142,6 +143,7 @@ function CodeStep({ step, next }: { step: AdminLoginStep; next: string }) {
         onSubmit={(event) => {
           event.preventDefault();
           if (sending.isPending) return;
+          if (!useRecovery && code.length !== 6) return;
           sending.mutate(code.trim(), { onSuccess: signedIn });
         }}
       >
@@ -150,17 +152,16 @@ function CodeStep({ step, next }: { step: AdminLoginStep; next: string }) {
             <Input required autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} />
           </Field>
         ) : (
-          <Field label="6-digit code from your authenticator app">
-            <Input
-              required
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              className="ad-num text-xl tracking-[0.3em]"
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-            />
-          </Field>
+          <OtpInput
+            label="6-digit code from your authenticator app"
+            value={code}
+            onChange={setCode}
+            invalid={sending.isError}
+            disabled={sending.isPending}
+            onComplete={(full) => {
+              if (!sending.isPending) sending.mutate(full, { onSuccess: signedIn });
+            }}
+          />
         )}
         {sending.isError && (
           <p role="alert" className="rounded-lg bg-ad-red-soft px-3 py-2 text-ad-red">
@@ -191,8 +192,8 @@ export function AdminSignIn() {
   const [step, setStep] = useState<AdminLoginStep | null>(null);
   return (
     <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <aside aria-label="Where Openow delivers" className="hidden border-r border-ad-line bg-ad-surface p-12 lg:block">
-        <AreaPlan />
+      <aside aria-label="About Openow" className="hidden h-screen border-r border-ad-line bg-ad-surface p-10 lg:sticky lg:top-0 lg:block xl:p-14">
+        <Slideshow />
       </aside>
       <main id="content" className="grid place-items-center px-4 py-10 md:px-10">
         <div className="grid w-full max-w-[26rem] gap-8">
