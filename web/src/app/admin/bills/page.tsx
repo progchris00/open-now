@@ -1,8 +1,9 @@
 "use client";
 
+import { BillsDesk } from "@/admin/money/BillsDesk";
 import { AdminGate } from "@/features/admin/AdminGate";
-import { BillsScreen } from "@/features/admin/BillsScreen";
 
+/** UI4-7 Monthly bills. */
 export default function Page() {
-  return <AdminGate>{() => <BillsScreen />}</AdminGate>;
+  return <AdminGate>{() => <BillsDesk />}</AdminGate>;
 }

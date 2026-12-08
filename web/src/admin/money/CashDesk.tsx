@@ -1,0 +1,342 @@
+"use client";
+
+/**
+ * UI4-7 Cash & payments: the daily money check. Tabs (in the URL): Cash
+ * problems, Online payments, Returns, Day totals. A cash problem opens in
+ * the drawer (?open=case-41) with the order's cash records and the
+ * decision: a note, and an optional correcting record (never an edit).
+ * Totals come from the server only; nothing is added up here.
+ */
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+
+import {
+  type CashCase,
+  useCashCases,
+  useDecideCashCase,
+  useMoneyPayments,
+  useMoneyReturns,
+  useMoneyTotals,
+} from "@/api/admin";
+import { errorMessage } from "@/api/client";
+
+import { useOpenParam } from "../shell/useOpen";
+import { Badge, type Tone } from "../ui/badge";
+import { Button } from "../ui/button";
+import { useAdminConfirm } from "../ui/confirm";
+import { Drawer } from "../ui/drawer";
+import { Field, Input, Select, Textarea } from "../ui/field";
+import { Money } from "../ui/money";
+import { ErrorState, Skeleton } from "../ui/states";
+import { type Column, Table } from "../ui/table";
+import { Tabs } from "../ui/tabs";
+import { useToast } from "../ui/toast";
+
+type Tab = "cash" | "payments" | "returns" | "totals";
+
+const PROBLEM: Record<string, [string, Tone]> = {
+  late_check: ["Shop hasn't checked", "amber"],
+  not_received: ["Shop says not received", "red"],
+  refund_due: ["Refund due", "red"],
+};
+
+export const PARTIES = ["customer", "rider", "shop", "platform", "coordinator"];
+
+const when = (value: string) => new Date(value).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" });
+
+export function localToday(now = new Date()): string {
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
+
+export function caseKey(open: string | null): number | null {
+  const match = open?.match(/^case-(\d+)$/);
+  return match ? Number(match[1]) : null;
+}
+
+function Pager({ page, next, onPage }: { page: number; next: number | null; onPage: (page: number) => void }) {
+  if (page === 1 && next === null) return null;
+  return (
+    <div className="flex items-center gap-2">
+      <Button variant="secondary" size="sm" disabled={page === 1} onClick={() => onPage(page - 1)}>
+        Newer
+      </Button>
+      <span className="ad-num text-sm text-ad-muted">Page {page}</span>
+      <Button variant="secondary" size="sm" disabled={next === null} onClick={() => next && onPage(next)}>
+        Older
+      </Button>
+    </div>
+  );
+}
+
+function CaseDecision({ item, onDone }: { item: CashCase; onDone: () => void }) {
+  const decide = useDecideCashCase();
+  const confirm = useAdminConfirm();
+  const toast = useToast();
+  const [note, setNote] = useState("");
+  const [correct, setCorrect] = useState(false);
+  const [amount, setAmount] = useState("");
+  const [from, setFrom] = useState("rider");
+  const [to, setTo] = useState("shop");
+  const amountOk = !correct || (Number(amount) > 0 && /^\d+(\.\d{1,2})?$/.test(amount.trim()));
+  const partiesOk = !correct || from !== to;
+
+  return (
+    <form
+      className="grid gap-3"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        if (decide.isPending || !amountOk || !partiesOk) return;
+        const correction = correct ? { amount: Number(amount).toFixed(2), from_party: from, to_party: to } : undefined;
+        const answer = await confirm({
+          title: `Close the cash problem on order #${item.id}?`,
+          confirmLabel: "Close the case",
+          body: correction
+            ? `A correcting record of ₱${correction.amount} from ${from} to ${to} is added. Records are never edited.`
+            : "No money record is added.",
+        });
+        if (!answer.ok) return;
+        decide.mutate(
+          { id: item.id, note: note.trim(), correction },
+          {
+            onSuccess: () => {
+              toast(`Case on order #${item.id} closed`);
+              onDone();
+            },
+          },
+        );
+      }}
+    >
+      <Field label="Decision note" hint="What you found and decided. Kept in the audit log.">
+        <Textarea required rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
+      </Field>
+      <label className="flex min-h-9 items-center gap-2">
+        <input type="checkbox" checked={correct} onChange={(e) => setCorrect(e.target.checked)} />
+        Add a correcting record
+      </label>
+      {correct && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Field label="Amount (₱)" error={amount && !amountOk ? "A peso amount above zero, like 120 or 120.50." : null}>
+            <Input inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} />
+          </Field>
+          <Field label="From">
+            <Select value={from} onChange={(e) => setFrom(e.target.value)}>
+              {PARTIES.map((party) => (
+                <option key={party}>{party}</option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="To" error={partiesOk ? null : "From and To must differ."}>
+            <Select value={to} onChange={(e) => setTo(e.target.value)}>
+              {PARTIES.map((party) => (
+                <option key={party}>{party}</option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+      )}
+      {decide.isError && (
+        <p role="alert" className="text-ad-red">
+          {errorMessage(decide.error, "The case could not be closed.")}
+        </p>
+      )}
+      <Button type="submit" disabled={decide.isPending || !amountOk || !partiesOk}>
+        {decide.isPending ? "Closing…" : "Close the case"}
+      </Button>
+    </form>
+  );
+}
+
+function CashProblems() {
+  const cases = useCashCases();
+  const [open, setOpen] = useOpenParam();
+  const openId = caseKey(open);
+  const columns: Column<CashCase>[] = [
+    { key: "id", header: "Order", cell: (c) => `#${c.id}`, sortBy: (c) => c.id },
+    { key: "shop", header: "Shop", cell: (c) => c.shop_name, sortBy: (c) => c.shop_name },
+    { key: "issue", header: "Problem", cell: (c) => <span className="text-ad-red">{c.cash_issue}</span> },
+    { key: "when", header: "Order placed", cell: (c) => when(c.created_at), sortBy: (c) => c.created_at, wide: true },
+    { key: "total", header: "Total", cell: (c) => <Money value={c.total} />, align: "right", sortBy: (c) => Number(c.total) },
+  ];
+  if (cases.isPending) return <Skeleton label="Loading cash problems" lines={5} />;
+  if (cases.isError) return <ErrorState message="Cash problems could not be loaded." onRetry={() => void cases.refetch()} />;
+  const item = cases.data.find((c) => c.id === openId);
+  return (
+    <>
+      <Table
+        caption="Cash problems"
+        rows={cases.data}
+        columns={columns}
+        rowKey={(c) => c.id}
+        rowLabel={(c) => `Order #${c.id}`}
+        onOpen={(c) => setOpen(`case-${c.id}`)}
+        openKey={openId}
+        empty="No cash problems. Every shop has confirmed its cash."
+      />
+      {openId !== null && (
+        <Drawer title={`Cash problem, order #${openId}`} onClose={() => setOpen(null)}>
+          {item ? (
+            <div className="grid gap-5">
+              <p className="font-semibold">{item.shop_name}</p>
+              <p role="alert" className="rounded-lg bg-ad-red-soft px-3 py-2 font-semibold text-ad-red">
+                {item.cash_issue}
+              </p>
+              <section aria-labelledby="records" className="grid gap-2">
+                <h3 id="records" className="font-bold">
+                  Cash records
+                </h3>
+                {item.cash.length === 0 ? (
+                  <p className="text-ad-muted">No cash records yet.</p>
+                ) : (
+                  <ul className="grid gap-1">
+                    {item.cash.map((line, index) => (
+                      <li key={index} className="flex justify-between gap-4">
+                        <span>
+                          {line.type.replace(/_/g, " ")}: {line.from_party} to {line.to_party}
+                        </span>
+                        <Money value={line.amount} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <Link href={`/admin/orders?open=order-${item.id}`} className="text-ad-blue underline-offset-2 hover:underline">
+                  Open the order
+                </Link>
+              </section>
+              <CaseDecision item={item} onDone={() => setOpen(null)} />
+            </div>
+          ) : (
+            <p className="text-ad-muted">This case is closed or doesn&apos;t exist.</p>
+          )}
+        </Drawer>
+      )}
+    </>
+  );
+}
+
+function Payments() {
+  const [page, setPage] = useState(1);
+  const rows = useMoneyPayments(page);
+  if (rows.isPending) return <Skeleton label="Loading payments" lines={5} />;
+  if (rows.isError) return <ErrorState message="Payments could not be loaded." onRetry={() => void rows.refetch()} />;
+  type Row = (typeof rows.data.results)[number];
+  const columns: Column<Row>[] = [
+    { key: "id", header: "Order", cell: (r) => <Link href={`/admin/orders?open=order-${r.id}`} className="font-semibold text-ad-blue hover:underline">#{r.id}</Link> },
+    { key: "shop", header: "Shop", cell: (r) => r.shop_name },
+    {
+      key: "problem",
+      header: "Needs",
+      cell: (r) => (
+        <span className="grid gap-0.5">
+          <Badge tone={PROBLEM[r.problem]?.[1] ?? "neutral"}>{PROBLEM[r.problem]?.[0] ?? r.problem}</Badge>
+          {r.problem === "refund_due" && r.refund_due_at && <span className="text-sm text-ad-muted">Refund by {when(r.refund_due_at)}</span>}
+        </span>
+      ),
+    },
+    { key: "when", header: "Paid", cell: (r) => when(r.created_at), wide: true },
+    { key: "total", header: "Total", cell: (r) => <Money value={r.total} />, align: "right" },
+  ];
+  return (
+    <div className="grid gap-3">
+      <Table caption="Online payments that need you" rows={rows.data.results} columns={columns} rowKey={(r) => r.id} rowLabel={(r) => `Order #${r.id}`} pageSize={100} empty="No online payment needs you." />
+      <Pager page={page} next={rows.data.next_page} onPage={setPage} />
+    </div>
+  );
+}
+
+function Returns() {
+  const [page, setPage] = useState(1);
+  const rows = useMoneyReturns(page);
+  if (rows.isPending) return <Skeleton label="Loading returns" lines={5} />;
+  if (rows.isError) return <ErrorState message="Returns could not be loaded." onRetry={() => void rows.refetch()} />;
+  type Row = (typeof rows.data.results)[number];
+  const columns: Column<Row>[] = [
+    { key: "id", header: "Order", cell: (r) => <Link href={`/admin/orders?open=order-${r.id}`} className="font-semibold text-ad-blue hover:underline">#{r.id}</Link> },
+    { key: "shop", header: "Back to", cell: (r) => r.shop_name },
+    { key: "when", header: "Failed", cell: (r) => when(r.created_at), wide: true },
+    { key: "items", header: "Items", cell: (r) => <Money value={r.items_total} />, align: "right" },
+    { key: "fee", header: "Return fee", cell: (r) => <Money value={r.return_fee} />, align: "right" },
+  ];
+  return (
+    <div className="grid gap-3">
+      <Table caption="Items going back to shops" rows={rows.data.results} columns={columns} rowKey={(r) => r.id} rowLabel={(r) => `Order #${r.id}`} pageSize={100} empty="No items waiting to go back to a shop." />
+      <Pager page={page} next={rows.data.next_page} onPage={setPage} />
+    </div>
+  );
+}
+
+export const LEDGER = [
+  ["Cash collected by riders", "cash_collected"],
+  ["Paid to shops", "paid_to_shops"],
+  ["Delivery fees", "delivery_fees"],
+  ["Return fees", "return_fees"],
+  ["Openow fees", "openow_fees"],
+] as const;
+
+function Totals() {
+  const [date, setDate] = useState(() => localToday());
+  const totals = useMoneyTotals(date);
+  return (
+    <div className="grid max-w-xl gap-4">
+      <div className="max-w-xs">
+        <Field label="Day">
+          <Input type="date" value={date} max={localToday()} onChange={(e) => setDate(e.target.value || localToday())} />
+        </Field>
+      </div>
+      {totals.isPending && <Skeleton label="Loading the day's totals" lines={6} />}
+      {totals.isError && <ErrorState message="Totals could not be loaded." onRetry={() => void totals.refetch()} />}
+      {totals.data && (
+        <>
+          <dl className="divide-y divide-ad-line rounded-xl border border-ad-line bg-ad-surface">
+            {LEDGER.map(([label, key]) => (
+              <div key={key} className="flex justify-between gap-4 px-4 py-2.5">
+                <dt>{label}</dt>
+                <dd className="font-semibold">
+                  <Money value={totals.data[key]} />
+                </dd>
+              </div>
+            ))}
+            <div className="flex justify-between gap-4 px-4 py-2.5">
+              <dt>Delivered orders</dt>
+              <dd className="ad-num font-semibold">{totals.data.delivered_orders}</dd>
+            </div>
+          </dl>
+          <p className="text-sm text-ad-muted">From the day&apos;s cash records. Openow holds no customer money; this is a report only.</p>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function CashDesk() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const raw = params.get("tab");
+  const tab: Tab = raw === "payments" || raw === "returns" || raw === "totals" ? raw : "cash";
+  const cases = useCashCases();
+  const payments = useMoneyPayments(1);
+  return (
+    <div className="grid gap-6">
+      <header className="grid gap-1">
+        <h1 className="text-[30px] leading-tight font-bold">Cash &amp; payments</h1>
+        <p className="text-ad-muted">The daily money check: cash problems, online payments that need you, returns and the day&apos;s totals.</p>
+      </header>
+      <Tabs
+        label="Money views"
+        value={tab}
+        onChange={(next) => router.replace(`${pathname}?tab=${next}`, { scroll: false })}
+        tabs={[
+          { value: "cash", label: "Cash problems", count: cases.data?.length },
+          { value: "payments", label: "Online payments", count: payments.data?.results.length },
+          { value: "returns", label: "Returns" },
+          { value: "totals", label: "Day totals" },
+        ]}
+      />
+      {tab === "cash" && <CashProblems />}
+      {tab === "payments" && <Payments />}
+      {tab === "returns" && <Returns />}
+      {tab === "totals" && <Totals />}
+    </div>
+  );
+}
