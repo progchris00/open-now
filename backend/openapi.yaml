@@ -686,6 +686,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/CodeError'
           description: ''
+  /api/admin/live-map:
+    get:
+      operationId: adminLiveMap
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiveMap'
+          description: ''
   /api/admin/login:
     post:
       operationId: adminLogin
@@ -1107,6 +1122,74 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Report'
+          description: ''
+  /api/admin/reports/daily:
+    get:
+      operationId: adminReportDaily
+      parameters:
+      - in: query
+        name: area
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DailyRow'
+          description: ''
+  /api/admin/reports/daily.csv:
+    get:
+      operationId: adminReportDailyCsv
+      parameters:
+      - in: query
+        name: area
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
           description: ''
   /api/admin/reports/refusals:
     get:
@@ -6833,6 +6916,28 @@ components:
           - type: 'null'
       required:
       - order
+    DailyRow:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        orders:
+          type: integer
+        delivered:
+          type: integer
+        cancelled:
+          type: integer
+        sales:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - cancelled
+      - day
+      - delivered
+      - orders
+      - sales
     Dashboard:
       type: object
       properties:
@@ -7620,6 +7725,81 @@ components:
       - photo_url
       - reason
       - recommended
+    LiveMap:
+      type: object
+      properties:
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/LiveOrder'
+        riders:
+          type: array
+          items:
+            $ref: '#/components/schemas/LiveRider'
+        riders_online:
+          type: integer
+      required:
+      - orders
+      - riders
+      - riders_online
+    LiveOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+        shop:
+          type: string
+        shop_lat:
+          type: number
+          format: double
+        shop_lng:
+          type: number
+          format: double
+        drop_lat:
+          type:
+          - number
+          - 'null'
+          format: double
+        drop_lng:
+          type:
+          - number
+          - 'null'
+          format: double
+        has_rider:
+          type: boolean
+      required:
+      - drop_lat
+      - drop_lng
+      - has_rider
+      - id
+      - shop
+      - shop_lat
+      - shop_lng
+      - status
+    LiveRider:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        lat:
+          type: number
+          format: double
+        lng:
+          type: number
+          format: double
+        seen_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - lat
+      - lng
+      - name
+      - seen_at
     Member:
       type: object
       properties:
@@ -10601,12 +10781,23 @@ components:
           type: string
         is_open:
           type: boolean
+        lat:
+          type: number
+          format: double
+        lng:
+          type: number
+          format: double
+        phone:
+          type: string
       required:
       - answer
       - id
       - is_open
+      - lat
+      - lng
       - message
       - name
+      - phone
       - reason
       - status
     SideEnum:

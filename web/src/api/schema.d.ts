@@ -378,6 +378,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/live-map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminLiveMap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/login": {
         parameters: {
             query?: never;
@@ -613,6 +629,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["adminReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reports/daily": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminReportDaily"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/reports/daily.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminReportDailyCsv"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3452,6 +3500,15 @@ export interface components {
         CurrentTask: {
             order: components["schemas"]["Task"] | null;
         };
+        DailyRow: {
+            /** Format: date */
+            day: string;
+            orders: number;
+            delivered: number;
+            cancelled: number;
+            /** Format: decimal */
+            sales: string;
+        };
         Dashboard: {
             tiles: components["schemas"]["Tiles"];
             inbox: components["schemas"]["InboxItem"][];
@@ -3786,6 +3843,35 @@ export interface components {
             delivery_fee_estimate: string;
             recommended: boolean;
             reason: string;
+        };
+        LiveMap: {
+            orders: components["schemas"]["LiveOrder"][];
+            riders: components["schemas"]["LiveRider"][];
+            riders_online: number;
+        };
+        LiveOrder: {
+            id: number;
+            status: string;
+            shop: string;
+            /** Format: double */
+            shop_lat: number;
+            /** Format: double */
+            shop_lng: number;
+            /** Format: double */
+            drop_lat: number | null;
+            /** Format: double */
+            drop_lng: number | null;
+            has_rider: boolean;
+        };
+        LiveRider: {
+            id: number;
+            name: string;
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lng: number;
+            /** Format: date-time */
+            seen_at: string;
         };
         Member: {
             readonly id: number;
@@ -4907,6 +4993,11 @@ export interface components {
             reason: string;
             message: string;
             is_open: boolean;
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lng: number;
+            phone: string;
         };
         /**
          * @description * `customer` - Customer
@@ -5782,6 +5873,25 @@ export interface operations {
             };
         };
     };
+    adminLiveMap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveMap"];
+                };
+            };
+        };
+    };
     adminLogin: {
         parameters: {
             query?: never;
@@ -6216,6 +6326,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Report"];
+                };
+            };
+        };
+    };
+    adminReportDaily: {
+        parameters: {
+            query: {
+                area?: number;
+                end: string;
+                start: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyRow"][];
+                };
+            };
+        };
+    };
+    adminReportDailyCsv: {
+        parameters: {
+            query: {
+                area?: number;
+                end: string;
+                start: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
                 };
             };
         };

@@ -129,6 +129,7 @@ def shops_today(area: Area) -> list[dict]:
     for shop in (
         Shop.objects.filter(area=area)
         .exclude(status=Shop.Status.DISABLED)
+        .select_related("owner__account")
         .prefetch_related("hours")
     ):
         checkin = checkin_on(shop, today)
@@ -141,6 +142,11 @@ def shops_today(area: Area) -> list[dict]:
                 "reason": checkin.private_reason if checkin else "",
                 "message": checkin.customer_message if checkin else "",
                 "is_open": is_open(shop),
+                # UI5-1: Map and Call on the admin's Today's shops.
+                "lat": shop.location.y,
+                "lng": shop.location.x,
+                "phone": getattr(getattr(shop.owner, "account", None), "mobile", "")
+                or "",
             }
         )
     return rows

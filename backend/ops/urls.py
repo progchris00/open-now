@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import admin_ui_views, area_views, money_views, views
+from . import admin_ui_views, area_views, live_views, money_views, views
 
 urlpatterns = [
     path("admin/dashboard", views.DashboardView.as_view(), name="admin-dashboard"),
@@ -51,4 +51,15 @@ urlpatterns = [
         name="admin-cash-case",
     ),
     path("admin/reports", views.ReportView.as_view(), name="admin-reports"),
+    path(
+        "admin/reports/daily",
+        live_views.DailyReportView.as_view(),
+        name="admin-reports-daily",
+    ),
+    path(
+        "admin/reports/daily.csv",
+        live_views.DailyReportCsvView.as_view(),
+        name="admin-reports-daily-csv",
+    ),
+    path("admin/live-map", live_views.LiveMapView.as_view(), name="admin-live-map"),
 ]
