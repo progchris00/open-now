@@ -13,9 +13,10 @@ const SIZE = 480;
 const PAD = 36;
 const KM_PER_DEG = 111;
 
-/** Fits every circle into the square, keeping distances true. */
-export function layout(spots: Spot[]) {
-  if (spots.length === 0) return [];
+/** Fits every circle into the square, keeping distances true; returns where a
+ * point lands (UI5-1: order and rider dots use the same projection). */
+export function projector(spots: Spot[]) {
+  if (spots.length === 0) return null;
   const cos = Math.cos((spots[0].lat * Math.PI) / 180);
   const xs = spots.flatMap((s) => [s.lng * cos * KM_PER_DEG - s.km, s.lng * cos * KM_PER_DEG + s.km]);
   const ys = spots.flatMap((s) => [s.lat * KM_PER_DEG - s.km, s.lat * KM_PER_DEG + s.km]);
@@ -23,12 +24,19 @@ export function layout(spots: Spot[]) {
   const scale = (SIZE - PAD * 2) / Math.max(maxX - minX, maxY - minY, 1);
   const offsetX = (SIZE - (maxX - minX) * scale) / 2;
   const offsetY = (SIZE - (maxY - minY) * scale) / 2;
-  return spots.map((s) => ({
-    ...s,
-    x: offsetX + (s.lng * cos * KM_PER_DEG - minX) * scale,
-    y: offsetY + (maxY - s.lat * KM_PER_DEG) * scale,
-    r: Math.max(s.km * scale, 6),
-  }));
+  return {
+    scale,
+    at: (lat: number, lng: number) => ({
+      x: offsetX + (lng * cos * KM_PER_DEG - minX) * scale,
+      y: offsetY + (maxY - lat * KM_PER_DEG) * scale,
+    }),
+  };
+}
+
+export function layout(spots: Spot[]) {
+  const project = projector(spots);
+  if (!project) return [];
+  return spots.map((s) => ({ ...s, ...project.at(s.lat, s.lng), r: Math.max(s.km * project.scale, 6) }));
 }
 
 export function AreaPlan() {
