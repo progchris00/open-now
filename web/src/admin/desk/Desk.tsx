@@ -120,7 +120,7 @@ function Areas() {
         </Link>
       </div>
       <figure className="grid gap-2 rounded-xl border border-ad-line bg-ad-surface p-3">
-        <svg viewBox="0 0 480 480" role="img" aria-label={`Areas: ${areas.data.map((a) => `${a.name}${a.paused ? " (paused)" : ""}`).join(", ")}`} className="w-full">
+        <svg viewBox="0 0 480 480" role="group" aria-label={`Areas: ${areas.data.map((a) => `${a.name}${a.paused ? " (paused)" : ""}`).join(", ")}`} className="w-full">
           {spots.map((s) => (
             <g key={s.id}>
               <circle

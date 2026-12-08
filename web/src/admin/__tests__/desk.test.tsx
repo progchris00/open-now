@@ -95,7 +95,7 @@ describe("desk (UI4-3)", () => {
 
   it("areas plan names paused areas; recent activity says who did what", async () => {
     render();
-    expect((await screen.findByRole("img", { name: /Areas:/ })).getAttribute("aria-label")).toBe("Areas: Kalibo, Banga (paused)");
+    expect((await screen.findByRole("group", { name: /Areas:/ })).getAttribute("aria-label")).toBe("Areas: Kalibo, Banga (paused)");
     expect(screen.getByText("Paused")).toBeTruthy();
     expect(await screen.findByText(/^Ana: /)).toBeTruthy();
     expect(screen.getByText(/area #2, 5 min ago/)).toBeTruthy();
