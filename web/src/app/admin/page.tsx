@@ -1,8 +1,9 @@
 "use client";
 
+import { Desk } from "@/admin/desk/Desk";
 import { AdminGate } from "@/features/admin/AdminGate";
-import { DashboardScreen } from "@/features/admin/DashboardScreen";
 
+/** UI4-3 The desk. */
 export default function Page() {
-  return <AdminGate>{() => <DashboardScreen />}</AdminGate>;
+  return <AdminGate>{() => <Desk />}</AdminGate>;
 }
