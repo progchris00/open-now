@@ -144,6 +144,9 @@ class ShopTodaySerializer(serializers.Serializer):
     reason = serializers.CharField(allow_blank=True)
     message = serializers.CharField(allow_blank=True)
     is_open = serializers.BooleanField()
+    lat = serializers.FloatField()
+    lng = serializers.FloatField()
+    phone = serializers.CharField(allow_blank=True)
 
 
 class PauseSerializer(serializers.Serializer):
