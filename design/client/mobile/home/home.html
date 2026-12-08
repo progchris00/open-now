@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenNow - Home</title>
+    <link rel="stylesheet" href="home.css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <main class="home-screen">
+      <!-- ================= HEADER ================= -->
+
+      <header class="main-header">
+        <div class="header-top">
+          <div class="brand">
+            <div class="brand-icon">
+              <!-- OpenNow logo icon -->
+            </div>
+            <span>OpenNow</span>
+          </div>
+
+          <div class="header-actions">
+            <button
+              class="icon-button notification-button"
+              aria-label="Notifications"
+            >
+              <!-- Notification icon -->
+              <span class="notification-dot"></span>
+            </button>
+
+            <button class="icon-button profile-button" aria-label="Profile">
+              <!-- Profile icon -->
+            </button>
+          </div>
+        </div>
+
+        <!-- Selected Location -->
+        <button class="selected-location">
+          <span class="location-pin">
+            <!-- Location pin icon -->
+          </span>
+
+          <span class="location-name"> Barangay Poblacion, San Jose </span>
+
+          <span class="dropdown-icon">
+            <!-- Chevron down icon -->
+          </span>
+        </button>
+
+        <!-- Search -->
+        <div class="search-bar">
+          <div class="search-icon">
+            <!-- Search icon -->
+          </div>
+
+          <input
+            type="text"
+            placeholder="Search shops, food, or services"
+            aria-label="Search shops, food, or services"
+          />
+        </div>
+      </header>
+
+      <!-- ================= MAIN CONTENT ================= -->
+
+      <div class="home-content">
+        <!-- Category Navigation -->
+        <section class="categories">
+          <button class="category-item active">
+            <div class="category-icon">
+              <!-- Food icon -->
+            </div>
+            <span>Food</span>
+          </button>
+
+          <button class="category-item">
+            <div class="category-icon">
+              <!-- Grocery cart icon -->
+            </div>
+            <span>Grocery</span>
+          </button>
+
+          <button class="category-item">
+            <div class="category-icon">
+              <!-- Shopping bag icon -->
+            </div>
+            <span>Shops</span>
+          </button>
+
+          <button class="category-item">
+            <div class="category-icon">
+              <!-- Services grid icon -->
+            </div>
+            <span>Services</span>
+          </button>
+
+          <button class="category-item">
+            <div class="category-icon">
+              <!-- More icon -->
+            </div>
+            <span>More</span>
+          </button>
+        </section>
+
+        <!-- ================= PROMOTIONAL BANNER ================= -->
+
+        <section class="promo-banner">
+          <div class="promo-content">
+            <h1>Hungry?</h1>
+
+            <p>
+              Discover local<br />
+              food and get it<br />
+              delivered to you!
+            </p>
+
+            <button class="promo-button">
+              <span>Order Now</span>
+
+              <span class="promo-arrow">
+                <!-- Arrow right icon -->
+              </span>
+            </button>
+          </div>
+
+          <div class="promo-image">
+            <!-- Insert food delivery illustration here -->
+          </div>
+
+          <!-- Carousel Indicators -->
+          <div class="carousel-indicators">
+            <span class="indicator"></span>
+            <span class="indicator active"></span>
+            <span class="indicator"></span>
+          </div>
+        </section>
+
+        <!-- ================= RESTAURANTS ================= -->
+
+        <section class="restaurants-section">
+          <div class="section-header">
+            <h2>Open now, delivers to you</h2>
+
+            <a href="#" class="see-all">See all</a>
+          </div>
+
+          <div class="restaurant-list">
+            <!-- Restaurant 1 -->
+            <article class="restaurant-card">
+              <div class="restaurant-logo">
+                <!-- Kanto Eats logo -->
+              </div>
+
+              <div class="restaurant-details">
+                <h3>Kanto Eats</h3>
+
+                <p class="restaurant-category">Filipino • Rice Meals</p>
+
+                <div class="restaurant-meta">
+                  <span class="rating">
+                    <span class="star-icon">
+                      <!-- Star icon -->
+                    </span>
+                    4.8 <span class="review-count">(120)</span>
+                  </span>
+
+                  <span class="delivery-time">
+                    <span class="clock-icon">
+                      <!-- Clock icon -->
+                    </span>
+                    20–30 min
+                  </span>
+
+                  <span class="delivery-fee">
+                    <span class="delivery-icon">
+                      <!-- Delivery vehicle icon -->
+                    </span>
+                    ₱35
+                  </span>
+                </div>
+              </div>
+
+              <span class="status-badge">Open</span>
+            </article>
+
+            <!-- Restaurant 2 -->
+            <article class="restaurant-card">
+              <div class="restaurant-logo">
+                <!-- Brew & Bites logo -->
+              </div>
+
+              <div class="restaurant-details">
+                <h3>Brew &amp; Bites</h3>
+
+                <p class="restaurant-category">Coffee • Snacks</p>
+
+                <div class="restaurant-meta">
+                  <span class="rating">
+                    <span class="star-icon">
+                      <!-- Star icon -->
+                    </span>
+                    4.7 <span class="review-count">(98)</span>
+                  </span>
+
+                  <span class="delivery-time">
+                    <span class="clock-icon">
+                      <!-- Clock icon -->
+                    </span>
+                    25–35 min
+                  </span>
+
+                  <span class="delivery-fee">
+                    <span class="delivery-icon">
+                      <!-- Delivery vehicle icon -->
+                    </span>
+                    ₱40
+                  </span>
+                </div>
+              </div>
+
+              <span class="status-badge">Open</span>
+            </article>
+
+            <!-- Restaurant 3 -->
+            <article class="restaurant-card">
+              <div class="restaurant-logo">
+                <!-- Casa Grill logo -->
+              </div>
+
+              <div class="restaurant-details">
+                <h3>Casa Grill</h3>
+
+                <p class="restaurant-category">Grilled • Filipino</p>
+
+                <div class="restaurant-meta">
+                  <span class="rating">
+                    <span class="star-icon">
+                      <!-- Star icon -->
+                    </span>
+                    4.6 <span class="review-count">(76)</span>
+                  </span>
+
+                  <span class="delivery-time">
+                    <span class="clock-icon">
+                      <!-- Clock icon -->
+                    </span>
+                    30–40 min
+                  </span>
+
+                  <span class="delivery-fee">
+                    <span class="delivery-icon">
+                      <!-- Delivery vehicle icon -->
+                    </span>
+                    ₱45
+                  </span>
+                </div>
+              </div>
+
+              <span class="status-badge">Open</span>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= BOTTOM NAVIGATION ================= -->
+
+      <nav class="bottom-navigation">
+        <a href="#" class="nav-item active">
+          <div class="nav-icon">
+            <!-- Home icon -->
+          </div>
+
+          <span>Home</span>
+        </a>
+
+        <a href="#" class="nav-item">
+          <div class="nav-icon">
+            <!-- Orders / Receipt icon -->
+          </div>
+
+          <span>Orders</span>
+        </a>
+
+        <a href="#" class="nav-item">
+          <div class="nav-icon">
+            <!-- Account / User icon -->
+          </div>
+
+          <span>Account</span>
+        </a>
+      </nav>
+    </main>
+  </body>
+</html>
