@@ -8,7 +8,7 @@ type Handler = (event?: unknown) => void;
 
 const mocks = vi.hoisted(() => ({
   handlers: {} as Record<string, Handler>,
-  markers: [] as { handlers: Record<string, () => void>; at: [number, number] | null; removed: boolean }[],
+  markers: [] as { handlers: Record<string, () => void>; at: [number, number] | null; removed: boolean; placedBeforeAdd?: boolean }[],
   sources: {} as Record<string, { data: unknown; setData: (data: unknown) => void }>,
   layers: [] as string[],
   styleLoaded: true,
@@ -67,7 +67,7 @@ vi.mock("maplibre-gl", () => ({
   },
   NavigationControl: class {},
   Marker: class {
-    state = { handlers: {} as Record<string, () => void>, at: null as [number, number] | null, removed: false };
+    state = { handlers: {} as Record<string, () => void>, at: null as [number, number] | null, removed: false, placedBeforeAdd: false };
     constructor() {
       mocks.markers.push(this.state);
     }
@@ -79,6 +79,7 @@ vi.mock("maplibre-gl", () => ({
       return { lng: this.state.at![0], lat: this.state.at![1] };
     }
     addTo() {
+      this.state.placedBeforeAdd = this.state.at !== null;
       return this;
     }
     on(event: string, handler: () => void) {
@@ -180,12 +181,17 @@ test("waits for the style before drawing, and redraws after a style change", () 
   expect(features()).toHaveLength(1);
 });
 
-test("falls back to raster tiles, then reports the error", () => {
+test("falls back to raster tiles, then OpenStreetMap, then reports the error", () => {
   const { onError } = mount();
   mocks.handlers.error({ error: new Error("style failed") });
   expect(mocks.setStyle).toHaveBeenCalledOnce();
   mocks.handlers.error({ error: new Error("tiles failed") });
-  expect(onError).toHaveBeenCalledWith("tiles failed");
+  // UI9-4: a last-resort public tile source before giving up.
+  expect(mocks.setStyle).toHaveBeenCalledTimes(2);
+  expect(JSON.stringify(mocks.setStyle.mock.calls[1][0])).toContain("tile.openstreetmap.org");
+  expect(onError).not.toHaveBeenCalled();
+  mocks.handlers.error({ error: new Error("osm failed") });
+  expect(onError).toHaveBeenCalledWith("osm failed");
 });
 
 test("no WebGL: says so, and the handle is harmless", async () => {
@@ -335,4 +341,36 @@ test("UI10-10: the map follows its box's size and stops watching when removed", 
   handle.destroy();
   expect(watched[0].off).toHaveBeenCalledOnce();
   vi.unstubAllGlobals();
+});
+
+test("UI9-4 picker: both pins have a place before they join the map", () => {
+  const { handle } = mount();
+  mocks.handlers.load();
+  handle.update([KALIBO], 1);
+  expect(mocks.markers).toHaveLength(2);
+  expect(mocks.markers.every((m) => m.placedBeforeAdd)).toBe(true);
+});
+
+test("UI9-4 picker: a click on the map moves the area being edited, only while editing", () => {
+  const { handle, callbacks } = mount();
+  mocks.handlers.load();
+  handle.update([KALIBO], null);
+  mocks.handlers.click({ lngLat: { lat: 11.8, lng: 122.4 } });
+  expect(callbacks.onMove).not.toHaveBeenCalled();
+  handle.update([KALIBO], 1);
+  mocks.handlers.click({ lngLat: { lat: 11.8, lng: 122.4 } });
+  expect(callbacks.onMove).toHaveBeenCalledWith({ latitude: 11.8, longitude: 122.4 });
+});
+
+test("UI9-4 picker: the fields follow the pins while dragging, not only at the end", () => {
+  const { handle, callbacks } = mount();
+  mocks.handlers.load();
+  handle.update([KALIBO], 1);
+  const [middle, edge] = mocks.markers;
+  middle.at = [122.5, 11.75];
+  middle.handlers.drag();
+  expect(callbacks.onMove).toHaveBeenLastCalledWith({ latitude: 11.75, longitude: 122.5 });
+  edge.at = [122.45, 11.7];
+  edge.handlers.drag();
+  expect(callbacks.onResize).toHaveBeenCalled();
 });

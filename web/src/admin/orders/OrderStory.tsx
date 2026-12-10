@@ -189,7 +189,8 @@ export function Receipt({ order }: { order: OrderTimeline }) {
   const deliveredAt = order.history.find((r) => r.status === "delivered")?.changed_at;
   const link = typeof window === "undefined" ? `/admin/orders?open=order-${order.id}` : `${window.location.origin}/admin/orders?open=order-${order.id}`;
   return (
-    <div className="grid content-start gap-3">
+    // The grey backdrop makes the white slip read as paper inside the white modal.
+    <div className="grid content-start gap-3 rounded-xl bg-ad-raised p-4">
       <section
         aria-label="Receipt"
         data-receipt=""
