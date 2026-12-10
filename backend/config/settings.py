@@ -229,6 +229,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "core.prune_idempotency_keys",
         "schedule": crontab(minute=15, hour=3),
     },
+    "end-rider-holds": {
+        "task": "riders.tasks.end_holds",
+        "schedule": crontab(minute="*/5"),
+    },
     "pause-unpaid-stores": {
         "task": "billing.tasks.pause_unpaid_stores",
         "schedule": crontab(minute=0, hour=6),

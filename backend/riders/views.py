@@ -86,7 +86,7 @@ class AdminRiderSerializer(RiderSerializer):
     mobile = serializers.CharField(source="user.account.mobile", read_only=True)
 
     class Meta(RiderSerializer.Meta):
-        fields = [*RiderSerializer.Meta.fields, "mobile", "created_at"]
+        fields = [*RiderSerializer.Meta.fields, "mobile", "created_at", "paused_until"]
 
 
 class SignUpSerializer(serializers.Serializer):
@@ -108,6 +108,10 @@ class OnlineSerializer(serializers.Serializer):
 class RiderStatusSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=[(s, s) for s in ADMIN_STATUSES])
     reason = serializers.CharField(max_length=300)
+    # UI10-4: how long a pause lasts; omitted or "none" = until restored.
+    hold = serializers.ChoiceField(
+        choices=["30m", "1h", "2h", "eod", "none"], required=False
+    )
 
 
 def refused(error: RiderError) -> Response:
@@ -310,6 +314,7 @@ class AdminRiderStatusView(APIView):
             body.validated_data["status"],
             body.validated_data["reason"],
             by=request.user,
+            hold=body.validated_data.get("hold"),
         )
         return Response(AdminRiderSerializer(rider).data)
 

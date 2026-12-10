@@ -3386,6 +3386,8 @@ export interface components {
             readonly mobile: string;
             /** Format: date-time */
             readonly created_at: string;
+            /** Format: date-time */
+            paused_until?: string | null;
         };
         AdminShop: {
             readonly id: number;
@@ -4107,6 +4109,15 @@ export interface components {
             changed_at: string;
             reason: string;
         };
+        /**
+         * @description * `30m` - 30m
+         *     * `1h` - 1h
+         *     * `2h` - 2h
+         *     * `eod` - eod
+         *     * `none` - none
+         * @enum {string}
+         */
+        HoldEnum: "30m" | "1h" | "2h" | "eod" | "none";
         Hours: {
             days: components["schemas"]["DayHours"][];
             uses_own_rider: boolean;
@@ -5316,6 +5327,7 @@ export interface components {
         RiderStatus: {
             status: components["schemas"]["Status9e6Enum"];
             reason: string;
+            hold?: components["schemas"]["HoldEnum"];
         };
         /**
          * @description * `manager` - manager

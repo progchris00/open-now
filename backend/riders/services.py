@@ -6,6 +6,7 @@ S3-08.1 going online with the cash on hand; S3-19.1 the admin side.
 
 from __future__ import annotations
 
+from datetime import timedelta
 from decimal import Decimal
 
 from django.core.files.uploadedfile import UploadedFile
@@ -124,21 +125,42 @@ def approve_rider(rider: Rider, *, by) -> Rider:
     return rider
 
 
+HOLDS = {"30m": 30, "1h": 60, "2h": 120}
+
+
+def hold_end(hold: str | None):
+    """UI10-4: when a hold of this length ends (None = until restored)."""
+    from catalog.hours import local_now
+
+    if hold in HOLDS:
+        return timezone.now() + timedelta(minutes=HOLDS[hold])
+    if hold == "eod":
+        return local_now().replace(hour=23, minute=59, second=0, microsecond=0)
+    return None
+
+
 @transaction.atomic
-def set_rider_status(rider: Rider, status: str, reason: str, *, by) -> Rider:
+def set_rider_status(
+    rider: Rider, status: str, reason: str, *, by, hold: str | None = None
+) -> Rider:
     if status not in ADMIN_STATUSES:
         raise ValueError(f"Unknown rider status {status!r}.")
     before = rider.status
     rider.status = status
     if status != Rider.Status.APPROVED:
         rider.online = False
-    rider.save(update_fields=["status", "online"])
+    rider.paused_until = hold_end(hold) if status == Rider.Status.PAUSED else None
+    rider.save(update_fields=["status", "online", "paused_until"])
     record(
         who=by,
         what="rider.status_changed",
         target=rider,
         before={"status": before},
-        after={"status": status, "reason": reason},
+        after={
+            "status": status,
+            "reason": reason,
+            "until": rider.paused_until.isoformat() if rider.paused_until else None,
+        },
     )
     return rider
 

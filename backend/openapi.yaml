@@ -6448,6 +6448,11 @@ components:
           type: string
           format: date-time
           readOnly: true
+        paused_until:
+          type:
+          - string
+          - 'null'
+          format: date-time
       required:
       - area
       - area_name
@@ -8227,6 +8232,20 @@ components:
       - changed_at
       - reason
       - status
+    HoldEnum:
+      enum:
+      - 30m
+      - 1h
+      - 2h
+      - eod
+      - none
+      type: string
+      description: |-
+        * `30m` - 30m
+        * `1h` - 1h
+        * `2h` - 2h
+        * `eod` - eod
+        * `none` - none
     Hours:
       type: object
       properties:
@@ -11384,6 +11403,8 @@ components:
         reason:
           type: string
           maxLength: 300
+        hold:
+          $ref: '#/components/schemas/HoldEnum'
       required:
       - reason
       - status
