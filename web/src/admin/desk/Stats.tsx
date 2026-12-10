@@ -148,25 +148,28 @@ export function HourChart({ today, lastWeek, now = new Date().getHours() }: { to
         </span>
         {today.some(Boolean) && <span>Busiest so far: {busiest}:00–{busiest + 1}:00</span>}
       </figcaption>
-      <table className="sr-only">
-        <caption>Orders per hour, today and the same day last week</caption>
-        <thead>
-          <tr>
-            <th scope="col">Hour</th>
-            <th scope="col">Today</th>
-            <th scope="col">Last week</th>
-          </tr>
-        </thead>
-        <tbody>
-          {today.map((n, h) => (
-            <tr key={h}>
-              <th scope="row">{`${h}:00`}</th>
-              <td>{n}</td>
-              <td>{lastWeek[h] ?? 0}</td>
+      {/* UI7-7: tables ignore sr-only's 1px width, so the wrapper hides it. */}
+      <div className="sr-only">
+        <table>
+          <caption>Orders per hour, today and the same day last week</caption>
+          <thead>
+            <tr>
+              <th scope="col">Hour</th>
+              <th scope="col">Today</th>
+              <th scope="col">Last week</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {today.map((n, h) => (
+              <tr key={h}>
+                <th scope="row">{`${h}:00`}</th>
+                <td>{n}</td>
+                <td>{lastWeek[h] ?? 0}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }

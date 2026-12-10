@@ -49,7 +49,7 @@ export function OtpInput({ label, value, onChange, onComplete, invalid, disabled
       <span id={labelId} className="text-sm font-semibold">
         {label}
       </span>
-      <div className="flex gap-2">
+      <div className="flex gap-1.5 sm:gap-2">
         {digits.map((digit, index) => (
           <input
             key={index}
@@ -63,7 +63,7 @@ export function OtpInput({ label, value, onChange, onComplete, invalid, disabled
             disabled={disabled}
             aria-invalid={invalid || undefined}
             className={cn(
-              "ad-num size-12 rounded-lg border border-ad-field bg-ad-surface text-center text-xl font-semibold text-ad-ink sm:size-13",
+              "ad-num size-10 rounded-lg border border-ad-field bg-ad-surface text-center text-xl font-semibold text-ad-ink min-[400px]:size-12 sm:size-13",
               "aria-invalid:border-ad-red disabled:opacity-60",
             )}
             value={digit}
