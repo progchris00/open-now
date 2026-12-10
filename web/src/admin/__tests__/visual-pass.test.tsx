@@ -9,9 +9,9 @@ const CONFIG = { styleUrl: "https://tiles.test/style.json", rasterUrl: "" };
 const driver = { mount: () => ({ update: () => undefined, destroy: () => undefined }) };
 
 describe("visual pass (UI10-10)", () => {
-  it("the map shows one attribution (MapLibre's), not a second overlapping one", () => {
+  it("the map shows our one attribution line (MapLibre's own is turned off in the driver)", () => {
     render(<AreasMap circles={[]} selected={null} driver={driver} config={CONFIG} />);
-    expect(screen.queryByText("© CARTO, © OpenStreetMap contributors")).toBeNull();
+    expect(screen.getAllByText("© CARTO, © OpenStreetMap contributors")).toHaveLength(1);
   });
 
   it("hour labels sit outside the stretched chart, so they are never squashed", () => {

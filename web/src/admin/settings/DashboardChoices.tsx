@@ -310,7 +310,7 @@ function Editor({ figures: savedFigures, cash: savedCash }: { figures: string[];
       <p role="status" aria-label="Reorder" aria-live="assertive" className="sr-only">
         {said}
       </p>
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 xl:grid-cols-2">
         <Checklist
           title="Dashboard figures"
           hint={`Choose ${fMin} to ${fMax}, in the order you want them.`}

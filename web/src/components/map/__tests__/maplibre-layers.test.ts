@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   fitBounds: vi.fn(),
   flyTo: vi.fn(),
   mapRemove: vi.fn(),
+  resize: vi.fn(),
   throwOnCreate: false,
   options: {} as Record<string, unknown>,
   coarse: false,
@@ -57,6 +58,7 @@ vi.mock("maplibre-gl", () => ({
     fitBounds = mocks.fitBounds;
     flyTo = mocks.flyTo;
     remove = mocks.mapRemove;
+    resize = mocks.resize;
   },
   LngLatBounds: class {
     extend() {
@@ -304,5 +306,33 @@ test("UI7-2 read-only: the wheel scrolls the page, one finger scrolls on phones"
   mountReadOnly();
   expect(mocks.options).toMatchObject({ scrollZoom: false, dragPan: false, touchZoomRotate: true });
   mocks.coarse = false;
+  vi.unstubAllGlobals();
+});
+
+test("UI10-10: MapLibre's own attribution is off (ours is shown once)", () => {
+  mount();
+  expect(mocks.options).toMatchObject({ attributionControl: false });
+});
+
+test("UI10-10: the map follows its box's size and stops watching when removed", () => {
+  const watched: { cb: () => void; off: ReturnType<typeof vi.fn> }[] = [];
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      off = vi.fn();
+      constructor(cb: () => void) {
+        watched.push({ cb, off: this.off });
+      }
+      observe() {}
+      disconnect() {
+        this.off();
+      }
+    },
+  );
+  const { handle } = mount();
+  watched[0].cb();
+  expect(mocks.resize).toHaveBeenCalledOnce();
+  handle.destroy();
+  expect(watched[0].off).toHaveBeenCalledOnce();
   vi.unstubAllGlobals();
 });
