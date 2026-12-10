@@ -36,7 +36,7 @@ const driver: AreasDriver = {
   },
 };
 
-function serve(areas: unknown = AREAS, orders: unknown[] = ORDERS) {
+function serve(areas: object[] | "error" = AREAS, orders: object[] = ORDERS) {
   server.use(
     http.get(`${API}/api/admin/areas`, () =>
       areas === "error" ? HttpResponse.json({}, { status: 500 }) : HttpResponse.json(areas),
