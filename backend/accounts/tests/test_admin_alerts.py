@@ -11,7 +11,10 @@ from .conftest import make_user
 
 PASSWORD = "correct horse battery staple"
 LAPTOP = "Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"
-PHONE = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36"
+PHONE = (
+    "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 "
+    "Chrome/131.0 Mobile Safari/537.36"
+)
 
 
 @pytest.fixture
@@ -35,7 +38,9 @@ def admin(set_settings):
     user = make_user("admin")
     user.set_password(PASSWORD)
     user.save(update_fields=["password"])
-    AdminAuthenticator.objects.create(user=user, secret=new_secret(), confirmed_at=timezone.now())
+    AdminAuthenticator.objects.create(
+        user=user, secret=new_secret(), confirmed_at=timezone.now()
+    )
     return user
 
 
@@ -48,10 +53,17 @@ def browser(ua: str):
 def sign_in(client, user, offset: int) -> None:
     from accounts.totp import totp
 
-    client.post("/api/admin/login", {"mobile": user.account.mobile, "password": PASSWORD}, format="json")
+    client.post(
+        "/api/admin/login",
+        {"mobile": user.account.mobile, "password": PASSWORD},
+        format="json",
+    )
     user.admin_authenticator.refresh_from_db()
     code = totp(user.admin_authenticator.secret, int(time.time()) // 30 + offset)
-    assert client.post("/api/admin/mfa/verify", {"code": code}, format="json").status_code == 200
+    assert (
+        client.post("/api/admin/mfa/verify", {"code": code}, format="json").status_code
+        == 200
+    )
 
 
 def test_text_on_a_new_device_only(admin, texts) -> None:
@@ -67,7 +79,11 @@ def test_text_on_a_new_device_only(admin, texts) -> None:
 def test_text_after_five_failed_tries_once(admin, texts) -> None:
     client = browser(LAPTOP)
     for _ in range(7):
-        client.post("/api/admin/login", {"mobile": admin.account.mobile, "password": "nope"}, format="json")
+        client.post(
+            "/api/admin/login",
+            {"mobile": admin.account.mobile, "password": "nope"},
+            format="json",
+        )
     failed = [t for t in texts if "failed" in t["message"]]
     assert len(failed) == 1
 
@@ -77,7 +93,12 @@ def test_switches_turn_texts_off(admin, texts) -> None:
     sign_in(client, admin, -1)
     url = "/api/admin/security/alerts"
     assert client.get(url).json() == {"new_device": True, "failed_tries": True}
-    assert client.put(url, {"new_device": False, "failed_tries": True}, format="json").status_code == 200
+    assert (
+        client.put(
+            url, {"new_device": False, "failed_tries": True}, format="json"
+        ).status_code
+        == 200
+    )
     sign_in(browser(PHONE), admin, 0)
     assert not [t for t in texts if "new sign-in" in t["message"]]
 
@@ -91,8 +112,16 @@ def test_old_number_is_told_when_it_changes(admin, texts, sent_sms, mobile) -> N
     client = APIClient()
     client.force_authenticate(admin)
     code = totp(admin.admin_authenticator.secret, int(time.time()) // 30)
-    client.post("/api/me/mobile/code", {"mobile": mobile, "authenticator_code": code}, format="json")
-    client.post("/api/me/mobile", {"mobile": mobile, "code": sent_sms[-1]["code"]}, format="json")
+    client.post(
+        "/api/me/mobile/code",
+        {"mobile": mobile, "authenticator_code": code},
+        format="json",
+    )
+    client.post(
+        "/api/me/mobile",
+        {"mobile": mobile, "code": sent_sms[-1]["code"]},
+        format="json",
+    )
     told = [t for t in texts if t["to"] == old]
     assert told and "changed" in told[0]["message"]
 

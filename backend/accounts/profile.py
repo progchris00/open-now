@@ -95,6 +95,11 @@ def change_number(
             account.save(update_fields=["mobile"])
             account.user.username = mobile
             account.user.save(update_fields=["username"])
+            if account.role == Account.Role.ADMIN:
+                # UI8-8: the old number always hears about it.
+                from .admin_alerts import number_changed
+
+                number_changed(before, mobile)
             record(
                 who=account.user,
                 what="account.mobile_changed",
