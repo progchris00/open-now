@@ -71,6 +71,9 @@ beforeEach(() => {
       const rows = all.filter((r) => (view !== "needs_rider" || r.needs_rider) && (!q || String(r.id).includes(q) || r.shop_name.includes(q)));
       return HttpResponse.json({ count: rows.length, page: 1, page_size: 50, views: { needs_rider: 1, in_progress: 1, delivered: 1, ended: 0 }, results: rows });
     }),
+    http.get(`${API}/api/admin/preferences/orders-table`, () =>
+      HttpResponse.json({ columns: ["id", "placed", "shop", "location", "customer", "status", "total"].map((key) => ({ key })) }),
+    ),
     http.get(`${API}/api/admin/areas`, () => HttpResponse.json([{ id: 1, name: "Kalibo", province: "Aklan", lat: 1, lng: 1, radius_km: "5.00" }])),
     http.get(`${API}/api/admin/orders/41`, () => HttpResponse.json(TIMELINE)),
     http.post(`${API}/api/admin/orders/41/assign`, async ({ request }) => {
@@ -159,17 +162,19 @@ describe("orders page (UI4-4)", () => {
     expect(router.replace).toHaveBeenLastCalledWith("/admin/orders", { scroll: false });
   });
 
-  it("columns can be hidden and the choice is remembered", async () => {
-    const user = userEvent.setup();
-    const { unmount } = render();
-    await screen.findByRole("table", { name: "Orders" });
-    await user.click(screen.getByRole("button", { name: "Columns" }));
-    await user.click(screen.getByRole("checkbox", { name: "Total" }));
-    expect(within(screen.getByRole("table", { name: "Orders" })).queryByRole("columnheader", { name: "Total" })).toBeNull();
-    unmount();
+  it("UI11-5: columns come from Settings: order, names and added columns", async () => {
+    server.use(
+      http.get(`${API}/api/admin/preferences/orders-table`, () =>
+        HttpResponse.json({ columns: [{ key: "id" }, { key: "status", label: "State of order" }, { key: "customer" }, { key: "rider" }] }),
+      ),
+    );
     render();
     const table = await screen.findByRole("table", { name: "Orders" });
-    expect(within(table).queryByRole("columnheader", { name: "Total" })).toBeNull();
+    await vi.waitFor(() =>
+      expect(within(table).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Order", "State of order", "Customer", "Rider"]),
+    );
+    expect(screen.queryByRole("button", { name: "Columns" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Choose columns in Settings" }).getAttribute("href")).toBe("/admin/settings?section=orders-table");
   });
 
   it("a row opens its drawer through the URL", async () => {
