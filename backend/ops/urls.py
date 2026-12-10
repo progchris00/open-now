@@ -7,6 +7,7 @@ from . import (
     glance,
     live_views,
     money_views,
+    order_browse,
     preferences,
     search,
     stats,
@@ -17,6 +18,11 @@ from . import (
 urlpatterns = [
     path("admin/dashboard", views.DashboardView.as_view(), name="admin-dashboard"),
     path("admin/orders", views.OrderSearchView.as_view(), name="admin-orders"),
+    path(
+        "admin/orders/browse",
+        order_browse.OrderBrowseView.as_view(),
+        name="admin-orders-browse",
+    ),
     path(
         "admin/orders/<int:id>", views.OrderTimelineView.as_view(), name="admin-order"
     ),

@@ -1223,6 +1223,66 @@ paths:
           description: The proof-of-pickup photo
         '404':
           description: No such order or no photo yet
+  /api/admin/orders/browse:
+    get:
+      operationId: adminBrowseOrders
+      parameters:
+      - in: query
+        name: area
+        schema:
+          type: string
+      - in: query
+        name: from
+        schema:
+          type: string
+      - in: query
+        name: page
+        schema:
+          type: string
+      - in: query
+        name: page_size
+        schema:
+          type: string
+      - in: query
+        name: payment
+        schema:
+          type: string
+      - in: query
+        name: problem
+        schema:
+          type: string
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: shop
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      - in: query
+        name: to
+        schema:
+          type: string
+      - in: query
+        name: view
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Browse'
+          description: ''
   /api/admin/payment-qrs:
     get:
       operationId: adminListPaymentQrs
@@ -7135,6 +7195,84 @@ components:
           maxLength: 1000
       required:
       - body
+    Browse:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+        views:
+          $ref: '#/components/schemas/BrowseViews'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/BrowseRow'
+      required:
+      - count
+      - page
+      - page_size
+      - results
+      - views
+    BrowseRow:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        shop_name:
+          type: string
+        area:
+          type: string
+        barangay:
+          type: string
+          maxLength: 120
+        customer_name:
+          type: string
+          maxLength: 120
+        customer_mobile:
+          type: string
+          maxLength: 13
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodDd9Enum'
+        needs_rider:
+          type: boolean
+          readOnly: true
+      required:
+      - area
+      - created_at
+      - id
+      - needs_rider
+      - shop_name
+      - total
+    BrowseViews:
+      type: object
+      properties:
+        needs_rider:
+          type: integer
+        in_progress:
+          type: integer
+        delivered:
+          type: integer
+        ended:
+          type: integer
+      required:
+      - delivered
+      - ended
+      - in_progress
+      - needs_rider
     BudgetEnum:
       enum:
       - under_200

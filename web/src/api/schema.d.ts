@@ -670,6 +670,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/orders/browse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminBrowseOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/payment-qrs": {
         parameters: {
             query?: never;
@@ -3648,6 +3664,34 @@ export interface components {
         };
         Body: {
             body: string;
+        };
+        Browse: {
+            count: number;
+            page: number;
+            page_size: number;
+            views: components["schemas"]["BrowseViews"];
+            results: components["schemas"]["BrowseRow"][];
+        };
+        BrowseRow: {
+            readonly id: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            status?: components["schemas"]["OrderStatusEnum"];
+            shop_name: string;
+            area: string;
+            barangay?: string;
+            customer_name?: string;
+            customer_mobile?: string;
+            /** Format: decimal */
+            total: string;
+            payment_method?: components["schemas"]["PaymentMethodDd9Enum"];
+            readonly needs_rider: boolean;
+        };
+        BrowseViews: {
+            needs_rider: number;
+            in_progress: number;
+            delivered: number;
+            ended: number;
         };
         /**
          * @description * `under_200` - Under ₱200
@@ -7005,6 +7049,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    adminBrowseOrders: {
+        parameters: {
+            query?: {
+                area?: string;
+                from?: string;
+                page?: string;
+                page_size?: string;
+                payment?: string;
+                problem?: string;
+                q?: string;
+                shop?: string;
+                status?: string;
+                to?: string;
+                view?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Browse"];
+                };
             };
         };
     };

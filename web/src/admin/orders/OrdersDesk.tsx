@@ -1,25 +1,28 @@
 "use client";
 
 /**
- * UI4-4 Orders and dispatch. Two tabs: Needs a rider (the dispatch list,
- * orders no rider accepted first) and All orders (search by number, shop or
- * customer number). A row opens the order in the drawer (?open=order-41):
- * money, cash problem, pickup photo, one timeline, and Assign rider while
- * it has none. The tab lives in the URL too (?tab=needs-rider).
+ * UI4-4 / UI9-2 Orders and dispatch: one table, filtered on the server
+ * (search, status, date, area, payment, problem) with quick views as chips
+ * ("Needs a rider" with its count). Filters live in the address, so a view
+ * can be shared. A row opens the order (?open=order-41) with Assign rider
+ * while it has none.
  */
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   type AdminRider,
+  type BrowseRow,
   type DispatchRow,
   type OrderTimeline,
   pickupPhotoUrl,
   useAdminRiders,
   useAssignRider,
   useSetRiderStatus,
+  useAdminAreas,
+  useBrowseOrders,
   useDispatchList,
-  useFindOrders,
   useOrderTimeline,
 } from "@/api/admin";
 import { ApiError, errorMessage } from "@/api/client";
@@ -34,9 +37,10 @@ import { Field, Input, Select } from "../ui/field";
 import { Money } from "../ui/money";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
-import { Tabs } from "../ui/tabs";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
+import { formatPhone } from "../ui/phone";
+import { cn } from "@/lib/cn";
 
 const TONE: Record<string, Tone> = { good: "green", warning: "amber", danger: "red", info: "blue", neutral: "neutral" };
 
@@ -332,99 +336,307 @@ function OrderDetail({ id, dispatch, riders }: { id: number; dispatch?: Dispatch
   );
 }
 
-type Tab = "needs-rider" | "all";
+/** UI9-2: quick views over the one orders table ("Needs a rider" is a chip). */
+const VIEWS = [
+  { value: "", label: "All" },
+  { value: "needs_rider", label: "Needs a rider" },
+  { value: "in_progress", label: "In progress" },
+  { value: "delivered", label: "Delivered" },
+  { value: "ended", label: "Cancelled or failed" },
+] as const;
+
+const STATUS_OPTIONS = [
+  ["new", "New"],
+  ["accepted", "Accepted"],
+  ["preparing", "Preparing"],
+  ["ready", "Ready"],
+  ["with_rider", "With rider"],
+  ["delivered", "Delivered"],
+  ["cancelled", "Cancelled"],
+  ["rejected", "Rejected"],
+  ["failed", "Failed delivery"],
+] as const;
+
+const DATES = [
+  ["", "Any time"],
+  ["today", "Today"],
+  ["yesterday", "Yesterday"],
+  ["7d", "Last 7 days"],
+  ["month", "This month"],
+] as const;
+
+const manilaDay = (t: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(t);
+
+/** A date preset as Manila from/to days. */
+export function dateRange(preset: string, now = Date.now()): { from?: string; to?: string } {
+  const day = 86_400_000;
+  if (preset === "today") return { from: manilaDay(now), to: manilaDay(now) };
+  if (preset === "yesterday") return { from: manilaDay(now - day), to: manilaDay(now - day) };
+  if (preset === "7d") return { from: manilaDay(now - 6 * day), to: manilaDay(now) };
+  if (preset === "month") return { from: `${manilaDay(now).slice(0, 7)}-01`, to: manilaDay(now) };
+  return {};
+}
+
+const COLUMN_KEY = "openow.admin.order-columns";
+const OPTIONAL = ["placed", "location", "total"] as const;
+type Optional = (typeof OPTIONAL)[number];
+const OPTIONAL_LABEL: Record<Optional, string> = { placed: "Placed", location: "Location", total: "Total" };
+
+function savedHidden(): Optional[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(COLUMN_KEY) ?? "[]");
+    return Array.isArray(raw) ? raw.filter((k): k is Optional => (OPTIONAL as readonly string[]).includes(k)) : [];
+  } catch {
+    return [];
+  }
+}
+
+const placed = (iso: string) =>
+  new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(
+    new Date(iso),
+  );
+
+function useDebounced(value: string, ms = 300) {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), ms);
+    return () => clearTimeout(timer);
+  }, [value, ms]);
+  return settled;
+}
 
 export function OrdersDesk({ initialId = null }: { initialId?: number | null }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const [open, setOpen] = useOpenParam();
-  const tab: Tab = params.get("tab") === "all" ? "all" : "needs-rider";
   const [q, setQ] = useState("");
+  const [hidden, setHiddenState] = useState<Optional[]>(savedHidden);
+  const [columnsOpen, setColumnsOpen] = useState(false);
   const dispatch = useDispatchList();
   const riders = useAdminRiders();
-  const found = useFindOrders(q);
+  const areas = useAdminAreas();
   const openId = orderKey(open) ?? (open === null ? initialId : null);
-  const now = dispatch.dataUpdatedAt;
+  const [now] = useState(() => Date.now());
 
-  const setTab = (next: Tab) => {
+  // The old left-nav link (?tab=needs-rider) lands on the Needs-a-rider view.
+  const view = params.get("view") ?? (params.get("tab") === "needs-rider" ? "needs_rider" : "");
+  const preset = params.get("date") ?? "";
+  const filters = {
+    q: useDebounced(q.trim()),
+    view,
+    status: params.get("status") ?? "",
+    area: params.get("area") ?? "",
+    payment: params.get("payment") ?? "",
+    problem: params.get("problem") ?? "",
+    page: params.get("page") ?? "",
+    ...dateRange(preset, now),
+  };
+  const browse = useBrowseOrders(filters);
+  const filtering = Boolean(filters.status || filters.area || filters.payment || filters.problem || preset);
+
+  const setParam = (key: string, value: string) => {
     const query = new URLSearchParams(params.toString());
-    query.set("tab", next);
-    router.replace(`${pathname}?${query.toString()}`, { scroll: false });
+    if (value) query.set(key, value);
+    else query.delete(key);
+    query.delete("tab");
+    if (key !== "page") query.delete("page");
+    const text = query.toString();
+    router.replace(text ? `${pathname}?${text}` : pathname, { scroll: false });
+  };
+  const clearFilters = () => {
+    setQ("");
+    router.replace(view ? `${pathname}?view=${view}` : pathname, { scroll: false });
+  };
+  const setHidden = (next: Optional[]) => {
+    setHiddenState(next);
+    try {
+      localStorage.setItem(COLUMN_KEY, JSON.stringify(next));
+    } catch {
+      // Private mode: kept for this tab only.
+    }
   };
 
-  const dispatchColumns: Column<DispatchRow>[] = [
+  const columns: Column<BrowseRow>[] = [
     { key: "id", header: "Order", cell: (o) => `#${o.id}`, sortBy: (o) => o.id },
+    ...(hidden.includes("placed")
+      ? []
+      : [{ key: "placed", header: "Placed", cell: (o: BrowseRow) => <span className="ad-num whitespace-nowrap">{placed(o.created_at)}</span>, sortBy: (o: BrowseRow) => o.created_at }]),
+    ...(view === "needs_rider"
+      ? [{ key: "waited", header: "Waiting", cell: (o: BrowseRow) => <span className="ad-num font-semibold text-ad-amber-ink">{waited(o.created_at, now)}</span> }]
+      : []),
     { key: "shop", header: "Shop", cell: (o) => o.shop_name, sortBy: (o) => o.shop_name },
-    { key: "to", header: "To", cell: (o) => o.barangay || "Customer", wide: true },
-    { key: "waited", header: "Waiting", cell: (o) => <span className="ad-num font-semibold text-ad-amber-ink">{waited(o.created_at, now)}</span>, sortBy: (o) => o.created_at },
-    { key: "state", header: "State", cell: (o) => <StatusBadge status={o.status} noRider={o.needs_dispatch} /> },
-    { key: "total", header: "Total", cell: (o) => <Money value={o.total} />, align: "right", sortBy: (o) => Number(o.total) },
+    ...(hidden.includes("location")
+      ? []
+      : [{ key: "location", header: "Location", cell: (o: BrowseRow) => <span>{o.barangay || "–"}<span className="block text-xs text-ad-muted">{o.area}</span></span> }]),
+    {
+      key: "customer",
+      header: "Customer",
+      wide: true,
+      cell: (o) => (
+        <span className="grid">
+          <span className={cn(!o.customer_name && "text-ad-muted")}>{o.customer_name || "No name"}</span>
+          <span className="ad-num text-xs text-ad-muted">{formatPhone(o.customer_mobile)}</span>
+        </span>
+      ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      cell: (o) => (o.needs_rider ? <Badge tone="amber">Needs a rider</Badge> : <StatusBadge status={o.status} />),
+    },
+    ...(hidden.includes("total")
+      ? []
+      : [{ key: "total", header: "Total", cell: (o: BrowseRow) => <span className="text-ad-muted"><Money value={o.total} /></span>, align: "right" as const, sortBy: (o: BrowseRow) => Number(o.total) }]),
   ];
-  type Found = NonNullable<typeof found.data>[number];
-  const foundColumns: Column<Found>[] = [
-    { key: "id", header: "Order", cell: (o) => `#${o.id}`, sortBy: (o) => o.id },
-    { key: "shop", header: "Shop", cell: (o) => o.shop_name, sortBy: (o) => o.shop_name },
-    { key: "customer", header: "Customer", cell: (o) => o.customer_mobile, wide: true },
-    { key: "state", header: "State", cell: (o) => <StatusBadge status={o.status} /> },
-    { key: "total", header: "Total", cell: (o) => <Money value={o.total} />, align: "right", sortBy: (o) => Number(o.total ?? 0) },
-  ];
+  const data = browse.data;
+  const page = data?.page ?? 1;
+  const pages = data ? Math.max(1, Math.ceil(data.count / data.page_size)) : 1;
 
   const dispatchRow = dispatch.data?.find((o) => o.id === openId);
 
   return (
     <div className="grid gap-6">
-      <PageHeader title={<>Orders</>} description={<>Give waiting orders a rider, and look up any order&apos;s history.</>} />
-      <Tabs
-        label="Orders"
-        value={tab}
-        onChange={setTab}
-        tabs={[
-          { value: "needs-rider", label: "Needs a rider", count: dispatch.data?.length },
-          { value: "all", label: "All orders" },
-        ]}
-      />
-      {tab === "needs-rider" ? (
-        dispatch.isPending ? (
-          <Skeleton label="Loading orders that need a rider" lines={5} />
-        ) : dispatch.isError ? (
-          <ErrorState message="Orders that need a rider could not be loaded." onRetry={() => void dispatch.refetch()} />
-        ) : (
-          <Table
-            caption="Orders that need a rider"
-            rows={dispatch.data}
-            columns={dispatchColumns}
-            rowKey={(o) => o.id}
-            rowLabel={(o) => `Order #${o.id}`}
-            onOpen={(o) => setOpen(`order-${o.id}`)}
-            openKey={openId}
-            empty="Every order has a rider."
+      <PageHeader title="Orders" description="Every order, its rider and its story. Give waiting orders a rider." />
+      <nav aria-label="Order views" className="flex flex-wrap gap-2">
+        {VIEWS.map((v) => {
+          const count = v.value && data ? data.views[v.value as keyof typeof data.views] : undefined;
+          const current = view === v.value;
+          return (
+            <Link
+              key={v.label}
+              href={v.value ? `${pathname}?view=${v.value}` : pathname}
+              aria-current={current ? "page" : undefined}
+              className={cn(
+                "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold",
+                current ? "border-ad-green bg-ad-green-soft text-ad-green" : "border-ad-line text-ad-muted hover:text-ad-ink",
+              )}
+            >
+              {v.label}
+              {count !== undefined && count > 0 && " "}
+              {count !== undefined && count > 0 && (
+                <span className={cn("ad-num rounded-full px-1.5 text-xs", v.value === "needs_rider" ? "bg-ad-amber-soft text-ad-amber-ink" : "bg-ad-raised")}>
+                  {count}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="min-w-56 flex-1 basis-64">
+          <Field label="Find an order">
+            <Input type="search" placeholder="Order #, customer name or phone, shop" value={q} onChange={(e) => setQ(e.target.value)} />
+          </Field>
+        </div>
+        <Field label="Status">
+          <Select value={filters.status} onChange={(e) => setParam("status", e.target.value)}>
+            <option value="">Any status</option>
+            {STATUS_OPTIONS.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Date">
+          <Select value={preset} onChange={(e) => setParam("date", e.target.value)}>
+            {DATES.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Area">
+          <Select value={filters.area} onChange={(e) => setParam("area", e.target.value)}>
+            <option value="">Every area</option>
+            {(areas.data ?? []).map((a) => (
+              <option key={a.id} value={String(a.id)}>
+                {a.name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Payment">
+          <Select value={filters.payment} onChange={(e) => setParam("payment", e.target.value)}>
+            <option value="">Any payment</option>
+            <option value="cod">Cash on delivery</option>
+            <option value="online">Online</option>
+          </Select>
+        </Field>
+        <label className="flex min-h-10 items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={filters.problem === "1"}
+            onChange={(e) => setParam("problem", e.target.checked ? "1" : "")}
+            className="size-4 accent-[var(--ad-green)]"
           />
-        )
-      ) : (
-        <div className="grid gap-3">
-          <div className="max-w-md">
-            <Field label="Find an order">
-              <Input type="search" placeholder="Order number, shop or customer number" value={q} onChange={(e) => setQ(e.target.value)} />
-            </Field>
-          </div>
-          {found.isPending ? (
-            <Skeleton label="Searching orders" lines={5} />
-          ) : found.isError ? (
-            <ErrorState message="Orders could not be loaded." onRetry={() => void found.refetch()} />
-          ) : (
-            <Table
-              caption="Orders"
-              rows={found.data}
-              columns={foundColumns}
-              rowKey={(o) => o.id}
-              rowLabel={(o) => `Order #${o.id}`}
-              onOpen={(o) => setOpen(`order-${o.id}`)}
-              openKey={openId}
-              empty={q ? `No orders match “${q}”.` : "No orders yet."}
-            />
+          Has a problem
+        </label>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <span className="text-ad-muted">
+          {data ? `${data.count.toLocaleString("en-PH")} ${data.count === 1 ? "order" : "orders"}` : " "}
+          {(filtering || q) && (
+            <>
+              {" · "}
+              <button type="button" onClick={clearFilters} className="font-semibold text-ad-green hover:underline">
+                Clear filters
+              </button>
+            </>
+          )}
+        </span>
+        <div className="relative">
+          <Button variant="secondary" size="sm" aria-expanded={columnsOpen} onClick={() => setColumnsOpen((v) => !v)}>
+            Columns
+          </Button>
+          {columnsOpen && (
+            <fieldset aria-label="Show columns" className="absolute right-0 z-20 mt-1 grid w-44 gap-1 rounded-lg border border-ad-line bg-ad-surface p-2 shadow-lg">
+              {OPTIONAL.map((key) => (
+                <label key={key} className="flex items-center gap-2 rounded px-1 py-1 hover:bg-ad-raised">
+                  <input
+                    type="checkbox"
+                    checked={!hidden.includes(key)}
+                    onChange={() => setHidden(hidden.includes(key) ? hidden.filter((k) => k !== key) : [...hidden, key])}
+                    className="size-4 accent-[var(--ad-green)]"
+                  />
+                  {OPTIONAL_LABEL[key]}
+                </label>
+              ))}
+            </fieldset>
           )}
         </div>
+      </div>
+      {browse.isPending ? (
+        <Skeleton label="Loading orders" lines={6} />
+      ) : browse.isError ? (
+        <ErrorState message="Orders could not be loaded." onRetry={() => void browse.refetch()} />
+      ) : (
+        <Table
+          caption="Orders"
+          rows={browse.data.results}
+          columns={columns}
+          rowKey={(o) => o.id}
+          rowLabel={(o) => `Order #${o.id}`}
+          onOpen={(o) => setOpen(`order-${o.id}`)}
+          openKey={openId}
+          pageSize={50}
+          empty={view === "needs_rider" && !filtering && !q ? "Every order has a rider." : "No orders match these filters."}
+        />
+      )}
+      {pages > 1 && (
+        <nav aria-label="Pages" className="flex items-center justify-end gap-2 text-sm">
+          <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => setParam("page", String(page - 1))}>
+            Previous
+          </Button>
+          <span className="ad-num text-ad-muted">
+            Page {page} of {pages}
+          </span>
+          <Button variant="secondary" size="sm" disabled={page >= pages} onClick={() => setParam("page", String(page + 1))}>
+            Next
+          </Button>
+        </nav>
       )}
       {openId !== null && (
         <Drawer title={`Order #${openId}`} onClose={() => setOpen(null)}>
