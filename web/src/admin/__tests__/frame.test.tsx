@@ -32,6 +32,10 @@ beforeEach(() => {
   server.use(
     http.get(`${API}/api/auth/me`, () => HttpResponse.json(ADMIN)),
     http.get(`${API}/api/admin/counts`, () => HttpResponse.json(COUNTS)),
+    http.get(`${API}/api/admin/search`, () => HttpResponse.json({ groups: [] })),
+    http.get(`${API}/api/admin/preferences/search`, () =>
+      HttpResponse.json({ types: ["order", "shop", "rider", "customer", "area", "page", "setting"] }),
+    ),
   );
 });
 
@@ -128,11 +132,11 @@ describe("frame (UI4-2)", () => {
 });
 
 describe("quick search and keys (UI4-2)", () => {
-  it("results: pages by name or group, and an order number", () => {
+  it("local results: pages by name or group, settings by label, nothing for an empty box", () => {
     expect(results("money").map((r) => r.label)).toEqual(["Cash & payments", "Monthly bills"]);
-    expect(results("#41")[0]).toEqual({ label: "Order #41", href: "/admin/orders?open=order-41", hint: "Open order" });
-    expect(results("41")[0].label).toBe("Order #41");
-    expect(results("zzz")).toEqual([]);
+    expect(results("")).toEqual([]);
+    expect(results("zzzz")).toEqual([]);
+    expect(results("delivery base").some((r) => r.group === "setting")).toBe(true);
   });
 
   it("Ctrl K opens it; arrows and Enter go; Esc closes and focus returns", async () => {
@@ -141,15 +145,18 @@ describe("quick search and keys (UI4-2)", () => {
     const searchButton = screen.getByRole("button", { name: /Search/ });
     searchButton.focus();
     await user.keyboard("{Control>}k{/Control}");
-    const input = screen.getByRole("combobox", { name: "Search pages or type an order number" });
+    const input = screen.getByRole("combobox", { name: "Search Openow" });
     expect(document.activeElement).toBe(input);
+    expect(screen.queryAllByRole("option")).toHaveLength(0);
     await user.type(input, "bill");
+    await screen.findByRole("option", { name: /Monthly bills/ });
     await user.keyboard("{Enter}");
     expect(router.push).toHaveBeenCalledWith("/admin/bills");
     expect(screen.queryByRole("dialog", { name: "Quick search" })).toBeNull();
 
     await user.keyboard("/");
-    await user.type(screen.getByRole("combobox"), "s");
+    await user.type(screen.getByRole("combobox"), "se");
+    await screen.findAllByRole("option");
     await user.keyboard("{ArrowDown}");
     const options = screen.getAllByRole("option");
     expect(options[1].getAttribute("aria-selected")).toBe("true");
