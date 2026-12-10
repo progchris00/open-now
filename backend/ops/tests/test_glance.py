@@ -15,6 +15,9 @@ MANILA = ZoneInfo("Asia/Manila")
 
 @pytest.fixture
 def admin(set_settings):
+    from django.core.cache import cache
+
+    cache.clear()  # the glance is cached for 60 s
     return make_user("admin")
 
 
