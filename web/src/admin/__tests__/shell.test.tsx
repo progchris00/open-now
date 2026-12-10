@@ -140,3 +140,21 @@ describe("top bar and profile menu (UI7-1)", () => {
     await vi.waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin/login"));
   });
 });
+
+describe("sidebar logo (UI7-8)", () => {
+  it("the wordmark on wide screens, the round mark on the icon rail, and both follow the theme", async () => {
+    const user = userEvent.setup();
+    render();
+    const home = screen.getAllByRole("link", { name: "Openow admin, go to the dashboard" })[0];
+    expect(home.getAttribute("href")).toBe("/admin");
+    const src = () => Array.from(home.querySelectorAll("img")).map((img) => img.getAttribute("src") ?? "");
+    expect(src().some((s) => s.includes("openow-logo-light"))).toBe(true);
+    expect(src().some((s) => s.includes("openow-mark-light"))).toBe(true);
+    await user.click(await screen.findByRole("button", { name: /Profile menu/ }));
+    await user.click(screen.getByRole("radio", { name: "Dark" }));
+    expect(src().some((s) => s.includes("openow-logo-dark"))).toBe(true);
+    expect(src().some((s) => s.includes("openow-mark-dark"))).toBe(true);
+    // Decorative images: the link carries the name.
+    expect(Array.from(home.querySelectorAll("img")).every((img) => img.getAttribute("alt") === "")).toBe(true);
+  });
+});
