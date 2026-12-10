@@ -108,8 +108,7 @@ describe("desk (UI4-3)", () => {
     render();
     expect(await screen.findByText("Areas: Kalibo, Banga (paused).")).toBeTruthy();
     expect(screen.getByText("Paused")).toBeTruthy();
-    expect(await screen.findByText(/^Ana: /)).toBeTruthy();
-    expect(screen.getByText(/area #2, 5 min ago/)).toBeTruthy();
+    expect(await screen.findByText("Area updated, area #2")).toBeTruthy();
   });
 
   it("dashboard down: a retry; the rest still loads", async () => {
