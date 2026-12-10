@@ -782,3 +782,18 @@ export function useOwnerReset() {
     onSuccess: () => client.invalidateQueries({ queryKey: ["admin-team"] }),
   });
 }
+
+/** UI9-2: the orders list, filtered on the server and paged. */
+export type BrowseRow = components["schemas"]["BrowseRow"];
+export type OrderFilters = Partial<
+  Record<"q" | "status" | "view" | "from" | "to" | "area" | "shop" | "payment" | "problem" | "page", string>
+>;
+export function useBrowseOrders(filters: OrderFilters) {
+  const query = Object.fromEntries(Object.entries(filters).filter(([, v]) => v)) as OrderFilters;
+  return useQuery({
+    queryKey: ["admin-orders-browse", query],
+    queryFn: () => unwrap(api.GET("/api/admin/orders/browse", { params: { query } })),
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
+  });
+}
