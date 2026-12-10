@@ -14,13 +14,20 @@ let figures: Record<string, unknown>[] = [];
 let created: unknown[] = [];
 let previews: unknown[] = [];
 let deleted: string[] = [];
+let patched: unknown[] = [];
 
 beforeEach(() => {
   figures = [{ id: 7, name: "Kalibo sales", panel: "figures", measure: "sales", filters: { area: [1] }, period: "today", compare: "last_week", warn_above: null, warn_below: null }];
   created = [];
   previews = [];
   deleted = [];
+  patched = [];
   server.use(
+    http.patch(`${API}/api/admin/figures/:id`, async ({ request, params }) => {
+      const body = await request.json();
+      patched.push({ id: String(params.id), body });
+      return HttpResponse.json({ ...figures[0], ...(body as object) });
+    }),
     http.get(`${API}/api/admin/preferences/dashboard`, () =>
       HttpResponse.json({ figures: ["orders", "sales"], cash: ["bills_due"] }),
     ),
@@ -84,7 +91,7 @@ describe("figure builder (UI8-5)", () => {
     await user.click(within(drawer).getByRole("button", { name: "Save figure" }));
     await vi.waitFor(() =>
       expect(created).toEqual([
-        { name: "Kalibo online sales", panel: "figures", measure: "sales", filters: { area: [1], payment_method: "online" }, period: "this_week", compare: "previous" },
+        { name: "Kalibo online sales", panel: "figures", measure: "sales", filters: { area: [1], payment_method: "online" }, period: "this_week", compare: "previous", warn_above: null, warn_below: null },
       ]),
     );
     expect(previews.length).toBeGreaterThan(0);
@@ -97,5 +104,34 @@ describe("figure builder (UI8-5)", () => {
     const drawer = screen.getByRole("dialog", { name: "New figure" });
     const options = within(within(drawer).getByLabelText("Measure")).getAllByRole("option").map((o) => o.getAttribute("value"));
     expect(options).toEqual(["sales", "cash_with_riders", "bills_collected", "bills_open", "refunds"]);
+  });
+});
+
+describe("edit and warn levels (UI10-3)", () => {
+  it("edit opens the builder filled in and sends only what changed", async () => {
+    const user = userEvent.setup();
+    render();
+    const list = await screen.findByRole("group", { name: /Dashboard figures/ });
+    await user.click(await within(list).findByRole("button", { name: "Edit Kalibo sales" }));
+    const drawer = screen.getByRole("dialog", { name: "Edit figure" });
+    expect((within(drawer).getByLabelText("Name") as HTMLInputElement).value).toBe("Kalibo sales");
+    expect((await within(drawer).findByRole("checkbox", { name: "Kalibo" }) as HTMLInputElement).checked).toBe(true);
+    await user.selectOptions(within(drawer).getByLabelText("Period"), "this_month");
+    await user.click(within(drawer).getByRole("button", { name: "Save changes" }));
+    await vi.waitFor(() => expect(patched).toEqual([{ id: "7", body: { period: "this_month" } }]));
+  });
+
+  it("warn when above or below: sent with the figure, preview turns amber", async () => {
+    const user = userEvent.setup();
+    render();
+    await user.click(await screen.findByRole("button", { name: "New dashboard figure" }));
+    const drawer = screen.getByRole("dialog", { name: "New figure" });
+    await user.type(within(drawer).getByLabelText("Name"), "Big sales");
+    await user.selectOptions(within(drawer).getByLabelText("Warn when"), "above");
+    await user.type(within(drawer).getByLabelText("Warning level"), "5000");
+    const preview = await within(drawer).findByText("₱8,240.00");
+    expect(preview.className).toContain("text-ad-amber-ink");
+    await user.click(within(drawer).getByRole("button", { name: "Save figure" }));
+    await vi.waitFor(() => expect(created.at(-1)).toMatchObject({ warn_above: "5000", warn_below: null }));
   });
 });

@@ -734,3 +734,16 @@ export function useSetAdminAlerts() {
 export function useAdminTeam() {
   return useQuery({ queryKey: ["admin-team"], queryFn: () => unwrap(api.GET("/api/admin/team")) });
 }
+
+/** UI10-3: change one of your figures (only the fields that changed). */
+export function useUpdateFigure() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: number; body: Partial<AdminFigure> }) =>
+      unwrap(api.PATCH("/api/admin/figures/{id}", { params: { path: { id } }, body })),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["admin-figures"] });
+      void client.invalidateQueries({ queryKey: ["admin-figure-values"] });
+    },
+  });
+}
