@@ -8,7 +8,7 @@
  */
 import { Menu, Search } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 import { useAdminCounts } from "@/api/admin";
 import { useMe } from "@/api/auth";
@@ -42,7 +42,12 @@ function Frame({ children }: { children: ReactNode }) {
   const { theme } = useAdminTheme();
   const [search, setSearch] = useState(false);
   const [menu, setMenu] = useState(false);
-  const openSearch = useCallback(() => setSearch(true), []);
+  const searchButton = useRef<HTMLButtonElement>(null);
+  // UI11-1: opened by keyboard (Ctrl K, /): focus returns with a visible ring.
+  const openSearch = useCallback(() => {
+    searchButton.current?.removeAttribute("data-pointer");
+    setSearch(true);
+  }, []);
   const closeSearch = useCallback(() => setSearch(false), []);
   useAdminKeys(openSearch);
   useLegacyDark(theme === "dark");
@@ -72,8 +77,14 @@ function Frame({ children }: { children: ReactNode }) {
           {/* UI7-1: search on the right, then the profile circle. */}
           <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
             <button
+              ref={searchButton}
               type="button"
-              onClick={openSearch}
+              // UI11-1: opened with the mouse, focus comes back here without a ring.
+              onClick={(event) => {
+                setSearch(true);
+                if (event.detail > 0) event.currentTarget.setAttribute("data-pointer", "");
+              }}
+              onKeyDown={(event) => event.currentTarget.removeAttribute("data-pointer")}
               className="flex min-h-10 items-center gap-2 rounded-lg border border-ad-line bg-ad-surface px-3 text-ad-muted hover:text-ad-ink sm:w-full sm:max-w-xl"
             >
               <Search aria-hidden="true" className="size-4" />

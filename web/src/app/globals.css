@@ -273,6 +273,12 @@
     stroke-dashoffset: 0;
   }
 }
+/* UI11-1: a button opened with the mouse gets focus back without a ring;
+   keyboard use clears data-pointer, so keyboard users still see focus. */
+[data-admin] [data-pointer]:focus-visible {
+  outline: none;
+}
+
 /* UI9-3: the receipt slip's torn bottom edge, and printing only the receipt. */
 [data-admin] [data-receipt] {
   mask:
