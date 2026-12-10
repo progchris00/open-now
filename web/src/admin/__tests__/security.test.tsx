@@ -12,6 +12,7 @@ import { SecurityDesk } from "../security/SecurityDesk";
 
 const CODES = Array.from({ length: 10 }, (_, i) => `abcd-00${String(i).padStart(2, "0")}`);
 let posts: { url: string; body: unknown }[] = [];
+let alerts = { new_device: true, failed_tries: true };
 
 function serve(left = 2) {
   server.use(
@@ -54,6 +55,18 @@ function serve(left = 2) {
         ? HttpResponse.json({ code: "wrong_password", detail: "Your current password is not right." }, { status: 400 })
         : HttpResponse.json({ changed: true });
     }),
+    http.get(`${API}/api/admin/security/alerts`, () => HttpResponse.json(alerts)),
+    http.put(`${API}/api/admin/security/alerts`, async ({ request }) => {
+      alerts = (await request.json()) as typeof alerts;
+      posts.push({ url: "alerts", body: alerts });
+      return HttpResponse.json(alerts);
+    }),
+    http.get(`${API}/api/admin/team`, () =>
+      HttpResponse.json([
+        { name: "Ana Reyes", mobile: "+639171234567", status: "active", authenticator_on: true, last_sign_in: "2026-12-10T09:00:00+08:00", you: true },
+        { name: "", mobile: "+639181112222", status: "active", authenticator_on: false, last_sign_in: null, you: false },
+      ]),
+    ),
     http.post(`${API}/api/admin/security/recovery-codes`, async ({ request }) => {
       const body = (await request.json()) as { code: string };
       posts.push({ url: "codes", body });
@@ -72,10 +85,11 @@ function serve(left = 2) {
 
 beforeEach(() => {
   posts = [];
+  alerts = { new_device: true, failed_tries: true };
   serve();
 });
 
-const render = (tab?: "overview" | "two-step" | "sessions" | "password" | "history") =>
+const render = (tab?: "overview" | "two-step" | "sessions" | "password" | "history" | "alerts" | "team") =>
   renderWithQuery(<AdminRoot><SecurityDesk initialTab={tab ?? "two-step"} /></AdminRoot>);
 
 describe("security (UI4-11)", () => {
@@ -152,7 +166,7 @@ describe("security sections (UI8-6)", () => {
     const user = userEvent.setup();
     render("overview");
     const tabs = await screen.findByRole("tablist", { name: "Security" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Overview", "Two-step sign-in", "Sessions", "Password", "Sign-in history"]);
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Overview", "Two-step sign-in", "Sessions", "Password", "Sign-in history", "Alerts", "Admin team"]);
     await user.click(within(tabs).getByRole("tab", { name: "Two-step sign-in" }));
     expect(screen.getByRole("heading", { name: "Recovery codes" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Authenticator app" })).toBeTruthy();
@@ -211,6 +225,29 @@ describe("sessions, history and password (UI8-7)", () => {
     await user.type(within(form).getByLabelText("Current password"), "old one");
     await user.click(within(form).getByRole("button", { name: "Change password" }));
     expect(await screen.findByText("Password changed. Your other devices were signed out.")).toBeTruthy();
+  });
+});
+
+describe("alerts and admin team (UI8-8)", () => {
+  it("alerts: two switches, on by default, saved when flipped", async () => {
+    const user = userEvent.setup();
+    render("alerts");
+    const device = await screen.findByRole("switch", { name: /New device signs in/ });
+    expect((device as HTMLInputElement).checked).toBe(true);
+    await user.click(device);
+    await vi.waitFor(() => expect(posts).toEqual([{ url: "alerts", body: { new_device: false, failed_tries: true } }]));
+    expect(screen.getByText(/old number always gets a text/)).toBeTruthy();
+  });
+
+  it("admin team: who has access, you marked, missing authenticator in amber", async () => {
+    render("team");
+    const table = await screen.findByRole("table", { name: "Admin team" });
+    const rows = within(table).getAllByRole("row").slice(1);
+    expect(within(rows[0]).getByText("You")).toBeTruthy();
+    expect(within(rows[0]).getByText("On")).toBeTruthy();
+    expect(within(rows[1]).getByText("No name yet")).toBeTruthy();
+    expect(within(rows[1]).getByText("Not set up").className).toContain("text-ad-amber-ink");
+    expect(within(rows[1]).getByText("Never")).toBeTruthy();
   });
 });
 

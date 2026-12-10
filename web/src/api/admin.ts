@@ -716,3 +716,21 @@ export function useChangePassword() {
     onSuccess: () => client.invalidateQueries({ queryKey: ["admin-sessions"] }),
   });
 }
+
+/** UI8-8: security texts and the admin team. */
+export type AdminAlerts = components["schemas"]["Alerts"];
+export function useAdminAlerts() {
+  return useQuery({ queryKey: ["admin-alerts"], queryFn: () => unwrap(api.GET("/api/admin/security/alerts")) });
+}
+
+export function useSetAdminAlerts() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: AdminAlerts) => unwrap(api.PUT("/api/admin/security/alerts", { body })),
+    onSuccess: (data) => client.setQueryData(["admin-alerts"], data),
+  });
+}
+
+export function useAdminTeam() {
+  return useQuery({ queryKey: ["admin-team"], queryFn: () => unwrap(api.GET("/api/admin/team")) });
+}

@@ -929,6 +929,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/security/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminAlerts"];
+        put: operations["adminSetAlerts"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/security/authenticator": {
         parameters: {
             query?: never;
@@ -1243,6 +1259,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["adminStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description UI8-8: everyone with admin access, read-only. */
+        get: operations["adminTeam"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3421,6 +3454,10 @@ export interface components {
             /** Format: decimal */
             refunds_this_month: string;
         };
+        Alerts: {
+            new_device: boolean;
+            failed_tries: boolean;
+        };
         /**
          * @description * `usual` - Yes, usual hours
          *     * `different` - Open, different hours
@@ -5535,6 +5572,15 @@ export interface components {
             readonly drop_lng: number | null;
             readonly has_pickup_photo: boolean;
         };
+        TeamMember: {
+            name: string;
+            mobile: string;
+            status: string;
+            authenticator_on: boolean;
+            /** Format: date-time */
+            last_sign_in: string | null;
+            you: boolean;
+        };
         ThisMonth: {
             /** Format: date */
             month: string;
@@ -7285,6 +7331,50 @@ export interface operations {
             };
         };
     };
+    adminAlerts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Alerts"];
+                };
+            };
+        };
+    };
+    adminSetAlerts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Alerts"];
+                "application/x-www-form-urlencoded": components["schemas"]["Alerts"];
+                "multipart/form-data": components["schemas"]["Alerts"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Alerts"];
+                };
+            };
+        };
+    };
     adminStartNewAuthenticator: {
         parameters: {
             query?: never;
@@ -7952,6 +8042,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminStats"];
+                };
+            };
+        };
+    };
+    adminTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamMember"][];
                 };
             };
         };

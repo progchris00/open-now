@@ -21,6 +21,7 @@ from settings_store.cache import get_setting
 from .admin_auth import REFUSED as ADMIN_REFUSED
 from .admin_auth import AdminSignInError, start_login
 from .admin_auth import verify_code as verify_admin_code
+from .models import Account
 from .permissions import account_of
 from .phone import InvalidMobile, normalize_mobile
 from .serializers import (
@@ -498,3 +499,82 @@ class AdminPasswordView(APIView):
         except AdminSignInError as error:
             return admin_refused(error)
         return Response({"changed": True})
+
+
+class AlertsSerializer(serializers.Serializer):
+    new_device = serializers.BooleanField()
+    failed_tries = serializers.BooleanField()
+
+
+class TeamMemberSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    mobile = serializers.CharField()
+    status = serializers.CharField()
+    authenticator_on = serializers.BooleanField()
+    last_sign_in = serializers.DateTimeField(allow_null=True)
+    you = serializers.BooleanField()
+
+
+class AdminAlertsView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(operation_id="adminAlerts", responses={200: AlertsSerializer})
+    def get(self, request):
+        from .admin_alerts import alerts_for
+
+        return Response(alerts_for(request.user))
+
+    @extend_schema(
+        operation_id="adminSetAlerts",
+        request=AlertsSerializer,
+        responses={200: AlertsSerializer},
+    )
+    def put(self, request):
+        from .admin_alerts import save_alerts
+
+        body = AlertsSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        return Response(save_alerts(request.user, body.validated_data))
+
+
+class AdminTeamView(APIView):
+    """UI8-8: everyone with admin access, read-only."""
+
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminTeam", responses={200: TeamMemberSerializer(many=True)}
+    )
+    def get(self, request):
+        from django.db.models import Max
+
+        from .models import AdminAuthenticator, AdminSignInAttempt
+
+        admins = list(
+            Account.objects.filter(role=Account.Role.ADMIN).order_by("name", "mobile")
+        )
+        on = set(
+            AdminAuthenticator.objects.filter(
+                user_id__in=[a.user_id for a in admins], confirmed_at__isnull=False
+            ).values_list("user_id", flat=True)
+        )
+        last = dict(
+            AdminSignInAttempt.objects.filter(
+                mobile__in=[a.mobile for a in admins], ok=True
+            )
+            .values("mobile")
+            .annotate(at=Max("when"))
+            .values_list("mobile", "at")
+        )
+        rows = [
+            {
+                "name": a.name or "",
+                "mobile": a.mobile,
+                "status": a.status,
+                "authenticator_on": a.user_id in on,
+                "last_sign_in": last.get(a.mobile),
+                "you": a.user_id == request.user.pk,
+            }
+            for a in admins
+        ]
+        return Response(TeamMemberSerializer(rows, many=True).data)

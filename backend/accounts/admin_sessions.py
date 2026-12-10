@@ -78,11 +78,21 @@ def masked(ip: str | None) -> str:
     return ".".join(ip.split(".")[:3]) + ".x"
 
 
-def attempt(request, mobile: str, *, ok: bool, reason: str = "", user=None) -> None:
+def attempt(
+    request, mobile: str, *, ok: bool, reason: str = "", user=None
+) -> AdminSignInAttempt:
+    from .admin_alerts import after_failure, after_sign_in
+
     agent, ip = _client(request)
-    AdminSignInAttempt.objects.create(
+    row = AdminSignInAttempt.objects.create(
         mobile=mobile, user=user, ok=ok, reason=reason, user_agent=agent, ip=ip
     )
+    # UI8-8: security texts (new device, repeated failures).
+    if ok and user is not None:
+        after_sign_in(user, row)
+    elif not ok:
+        after_failure(row)
+    return row
 
 
 def started(request, user) -> None:

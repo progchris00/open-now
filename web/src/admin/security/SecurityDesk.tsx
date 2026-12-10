@@ -11,7 +11,10 @@ import { useState } from "react";
 
 import {
   type AdminSecurity,
+  useAdminAlerts,
   useAdminSessions,
+  useAdminTeam,
+  useSetAdminAlerts,
   useChangePassword,
   useEndOtherSessions,
   useEndSession,
@@ -26,6 +29,7 @@ import { Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { Field, Input } from "../ui/field";
 import { OtpInput } from "../ui/otp";
+import { formatPhone } from "../ui/phone";
 import { ErrorState, Skeleton } from "../ui/states";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
@@ -139,7 +143,7 @@ function NewAuthenticator() {
   );
 }
 
-type Tab = "overview" | "two-step" | "sessions" | "password" | "history";
+type Tab = "overview" | "two-step" | "sessions" | "password" | "history" | "alerts" | "team";
 
 function Checklist({ data, go }: { data: AdminSecurity; go: (tab: Tab) => void }) {
   const sessions = useAdminSessions();
@@ -417,6 +421,96 @@ function History() {
   );
 }
 
+function Alerts() {
+  const alerts = useAdminAlerts();
+  const save = useSetAdminAlerts();
+  const toast = useToast();
+  if (alerts.isPending) return <Skeleton label="Loading alerts" lines={2} />;
+  if (alerts.isError) return <ErrorState message="Alerts could not be loaded." onRetry={() => void alerts.refetch()} />;
+  const value = alerts.data;
+  const items: { key: keyof typeof value; title: string; detail: string }[] = [
+    { key: "new_device", title: "New device signs in", detail: "A text when your account signs in on a browser or phone it hasn't used before." },
+    { key: "failed_tries", title: "Repeated failed sign-ins", detail: "A text after 5 failed tries within 15 minutes." },
+  ];
+  return (
+    <section aria-labelledby="alerts" className="grid gap-3">
+      <h2 id="alerts" className="text-[19px] font-bold">
+        Security texts
+      </h2>
+      <ul className="divide-y divide-ad-line rounded-xl border border-ad-line bg-ad-surface">
+        {items.map((item) => (
+          <li key={item.key} className="px-4 py-3">
+            <label className="flex items-start gap-3">
+              <input
+                type="checkbox"
+                role="switch"
+                aria-checked={value[item.key]}
+                checked={value[item.key]}
+                disabled={save.isPending}
+                onChange={(e) =>
+                  save.mutate({ ...value, [item.key]: e.target.checked }, { onSuccess: () => toast("Alerts saved.") })
+                }
+                className="mt-1 size-5 accent-ad-green"
+              />
+              <span className="grid">
+                <span className="font-semibold">{item.title}</span>
+                <span className="text-sm text-ad-muted">{item.detail}</span>
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <p className="text-sm text-ad-muted">If your sign-in number changes, the old number always gets a text. That can&apos;t be turned off.</p>
+    </section>
+  );
+}
+
+function Team() {
+  const team = useAdminTeam();
+  if (team.isPending) return <Skeleton label="Loading the admin team" lines={3} />;
+  if (team.isError) return <ErrorState message="The admin team could not be loaded." onRetry={() => void team.refetch()} />;
+  return (
+    <section aria-labelledby="team" className="grid gap-3">
+      <h2 id="team" className="text-[19px] font-bold">
+        Admin team
+      </h2>
+      <div className="overflow-x-auto rounded-xl border border-ad-line bg-ad-surface">
+        <table aria-label="Admin team" className="w-full text-left text-[15px]">
+          <thead className="bg-ad-raised text-sm text-ad-muted">
+            <tr>
+              <th scope="col" className="px-4 py-2">Name</th>
+              <th scope="col" className="px-4 py-2">Mobile</th>
+              <th scope="col" className="px-4 py-2">Authenticator</th>
+              <th scope="col" className="px-4 py-2">Last sign-in</th>
+            </tr>
+          </thead>
+          <tbody>
+            {team.data.map((m) => (
+              <tr key={m.mobile} className="border-t border-ad-line">
+                <td className="px-4 py-2.5">
+                  <span className="flex items-center gap-2">
+                    {m.name || <span className="text-ad-muted">No name yet</span>}
+                    {m.you && <Badge tone="green">You</Badge>}
+                  </span>
+                </td>
+                <td className="ad-num px-4 py-2.5">{formatPhone(m.mobile)}</td>
+                <td className="px-4 py-2.5">
+                  {m.authenticator_on ? <Badge tone="green">On</Badge> : <Badge tone="amber">Not set up</Badge>}
+                </td>
+                <td className="ad-num px-4 py-2.5 whitespace-nowrap">{m.last_sign_in ? when(m.last_sign_in) : "Never"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-sm text-ad-muted">
+        Someone lost their authenticator and every recovery code? The tech lead resets it with reset_admin_mfa, and it is recorded in the
+        audit log.
+      </p>
+    </section>
+  );
+}
+
 /** UI8-6 Security, organised: an overview checklist, two-step sign-in, and the history. */
 export function SecurityDesk({ initialTab = "overview" }: { initialTab?: Tab }) {
   const security = useAdminSecurity();
@@ -434,6 +528,8 @@ export function SecurityDesk({ initialTab = "overview" }: { initialTab?: Tab }) 
           { value: "sessions", label: "Sessions" },
           { value: "password", label: "Password" },
           { value: "history", label: "Sign-in history" },
+          { value: "alerts", label: "Alerts" },
+          { value: "team", label: "Admin team" },
         ]}
       />
       {security.isPending && <Skeleton label="Loading security" lines={6} />}
@@ -447,8 +543,12 @@ export function SecurityDesk({ initialTab = "overview" }: { initialTab?: Tab }) 
           <Sessions />
         ) : tab === "password" ? (
           <PasswordForm />
-        ) : (
+        ) : tab === "history" ? (
           <History />
+        ) : tab === "alerts" ? (
+          <Alerts />
+        ) : (
+          <Team />
         ))}
     </div>
   );

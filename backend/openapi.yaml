@@ -1665,6 +1665,47 @@ paths:
               schema:
                 $ref: '#/components/schemas/Security'
           description: ''
+  /api/admin/security/alerts:
+    get:
+      operationId: adminAlerts
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Alerts'
+          description: ''
+    put:
+      operationId: adminSetAlerts
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Alerts'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Alerts'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Alerts'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Alerts'
+          description: ''
   /api/admin/security/authenticator:
     post:
       operationId: adminStartNewAuthenticator
@@ -2294,6 +2335,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminStats'
+          description: ''
+  /api/admin/team:
+    get:
+      operationId: adminTeam
+      description: 'UI8-8: everyone with admin access, read-only.'
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TeamMember'
           description: ''
   /api/areas:
     get:
@@ -6588,6 +6647,16 @@ components:
       - sales_last_week
       - top_shops
       - waiting_for_rider
+    Alerts:
+      type: object
+      properties:
+        new_device:
+          type: boolean
+        failed_tries:
+          type: boolean
+      required:
+      - failed_tries
+      - new_device
     AnswerEnum:
       enum:
       - usual
@@ -11982,6 +12051,31 @@ components:
       - shop_name
       - shop_street
       - total
+    TeamMember:
+      type: object
+      properties:
+        name:
+          type: string
+        mobile:
+          type: string
+        status:
+          type: string
+        authenticator_on:
+          type: boolean
+        last_sign_in:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        you:
+          type: boolean
+      required:
+      - authenticator_on
+      - last_sign_in
+      - mobile
+      - name
+      - status
+      - you
     ThisMonth:
       type: object
       properties:
