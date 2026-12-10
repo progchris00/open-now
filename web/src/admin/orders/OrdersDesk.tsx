@@ -32,9 +32,10 @@ import { useOpenParam } from "../shell/useOpen";
 import { Badge, type Tone } from "../ui/badge";
 import { Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
-import { Drawer } from "../ui/drawer";
+import { Modal } from "../ui/modal";
 import { Field, Input, Select } from "../ui/field";
 import { Money } from "../ui/money";
+import { CustomerTimeline, Receipt } from "./OrderStory";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
 import { useToast } from "../ui/toast";
@@ -236,74 +237,28 @@ function OrderDetail({ id, dispatch, riders }: { id: number; dispatch?: Dispatch
   if (order.isPending) return <Skeleton label="Loading the order" lines={6} />;
   if (order.isError) return <ErrorState message={`Order #${id} could not be loaded.`} onRetry={() => void order.refetch()} />;
   const data = order.data;
-  const money: [string, string | undefined][] = [
-    ["Items", data.items_total],
-    ["Delivery", data.delivery_fee],
-    ["Service fee", data.service_fee],
-    ["Discount", data.discount && Number(data.discount) > 0 ? `-${data.discount}` : undefined],
-    ["Cash given", data.bill],
-    ["Change", data.change],
-  ];
   return (
     <div className="grid gap-5">
-      <div className="grid gap-1">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <StatusBadge status={data.status} />
-        <p className="font-semibold">
-          {data.shop_name} to {data.customer_name || "the customer"}, {data.barangay}
-        </p>
-        {data.landmark && <p className="text-sm text-ad-muted">Landmark: {data.landmark}</p>}
+        <span className="font-semibold">
+          {data.shop_name} → {data.customer_name || "the customer"}, {data.barangay}
+        </span>
         <a href={`tel:${data.customer_mobile}`} className="text-ad-blue underline-offset-2 hover:underline">
           Call {data.customer_mobile}
         </a>
       </div>
+      {data.landmark && <p className="-mt-3 text-sm text-ad-muted">Landmark: {data.landmark}</p>}
       {data.cash_issue && (
         <p role="alert" className="rounded-lg bg-ad-red-soft px-3 py-2 font-semibold text-ad-red">
           Cash problem: {data.cash_issue}
         </p>
       )}
       {dispatch && <AssignRider order={dispatch} riders={riders} />}
-      {data.items.length > 0 && (
-        <section aria-labelledby="items" className="grid gap-2">
-          <h3 id="items" className="font-bold">
-            Items
-          </h3>
-          <ul className="grid gap-1">
-            {data.items.map((item) => (
-              <li key={item.id} className="flex justify-between gap-4">
-                <span>
-                  <span className="ad-num">{item.quantity} ×</span> {item.name}
-                  {item.options.length > 0 && <span className="text-sm text-ad-muted"> ({item.options.join(", ")})</span>}
-                  {item.note && <span className="block text-sm text-ad-muted">Note: {item.note}</span>}
-                </span>
-                <Money value={item.line_total} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <section aria-labelledby="money" className="grid gap-2">
-        <h3 id="money" className="font-bold">
-          Money
-        </h3>
-        <dl className="grid gap-1">
-          {money
-            .filter(([, value]) => value !== undefined && value !== null)
-            .map(([label, value]) => (
-              <div key={label} className="flex justify-between gap-4">
-                <dt className="text-ad-muted">{label}</dt>
-                <dd>
-                  <Money value={value} />
-                </dd>
-              </div>
-            ))}
-          <div className="flex justify-between gap-4 border-t border-ad-line pt-1 font-bold">
-            <dt>Total</dt>
-            <dd>
-              <Money value={data.total} />
-            </dd>
-          </div>
-        </dl>
-      </section>
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+        <CustomerTimeline order={data} />
+        <Receipt order={data} />
+      </div>
       {data.has_pickup_photo && (
         <a className="grid w-fit gap-1" href={pickupPhotoUrl(data.id)} target="_blank" rel="noreferrer">
           {/* eslint-disable-next-line @next/next/no-img-element -- private, authenticated */}
@@ -311,11 +266,9 @@ function OrderDetail({ id, dispatch, riders }: { id: number; dispatch?: Dispatch
           <span className="text-sm text-ad-blue underline">Open the pickup photo</span>
         </a>
       )}
-      <section aria-labelledby="timeline" className="grid gap-2">
-        <h3 id="timeline" className="font-bold">
-          Timeline
-        </h3>
-        <ol className="grid gap-3">
+      <details className="rounded-lg border border-ad-line px-3 py-2">
+        <summary className="cursor-pointer font-semibold">Full log: offers to riders and cash</summary>
+        <ol className="mt-3 grid gap-3">
           {stepsOf(data).map((step, index) => (
             <li key={index} className="grid grid-cols-[12px_minmax(0,1fr)] gap-3">
               <span aria-hidden="true" className={`mt-1.5 size-2.5 rounded-full ${DOT[step.kind]}`} />
@@ -331,7 +284,7 @@ function OrderDetail({ id, dispatch, riders }: { id: number; dispatch?: Dispatch
             </li>
           ))}
         </ol>
-      </section>
+      </details>
     </div>
   );
 }
@@ -639,9 +592,9 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
         </nav>
       )}
       {openId !== null && (
-        <Drawer title={`Order #${openId}`} onClose={() => setOpen(null)}>
+        <Modal title={`Order #${openId}`} onClose={() => setOpen(null)}>
           <OrderDetail id={openId} dispatch={dispatchRow} riders={riders.data ?? []} />
-        </Drawer>
+        </Modal>
       )}
     </div>
   );

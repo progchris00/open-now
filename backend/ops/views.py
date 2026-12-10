@@ -13,7 +13,7 @@ from audit.models import AuditLog
 from cash.models import CashRecord
 from catalog.models import Area
 from catalog.serializers import AreaSerializer
-from orders.customer_serializers import HistorySerializer, OrderItemSerializer
+from orders.customer_serializers import OrderItemSerializer
 from orders.models import Order
 
 from .reports import pilot_report
@@ -83,10 +83,44 @@ class AuditLineSerializer(serializers.Serializer):
     after = serializers.JSONField(allow_null=True)
 
 
+ROLE_WORDS = {
+    "merchant": "shop",
+    "customer": "customer",
+    "rider": "rider",
+    "admin": "admin",
+}
+
+
+class AdminHistorySerializer(serializers.Serializer):
+    """UI9-3: one step, with who did it (shop, customer, rider, admin, system)."""
+
+    status = serializers.CharField()
+    changed_at = serializers.DateTimeField()
+    reason = serializers.CharField()
+    undo = serializers.BooleanField()
+    by_role = serializers.SerializerMethodField()
+    by_name = serializers.SerializerMethodField()
+
+    def _account(self, row):
+        user = row.changed_by
+        return getattr(user, "account", None) if user else None
+
+    def get_by_role(self, row) -> str:
+        account = self._account(row)
+        return ROLE_WORDS.get(account.role, "admin") if account else "system"
+
+    def get_by_name(self, row) -> str:
+        account = self._account(row)
+        return (account.name or account.mobile) if account else ""
+
+
 class OrderTimelineSerializer(serializers.ModelSerializer):
     shop_name = serializers.CharField(source="shop.name")
+    shop_barangay = serializers.CharField(source="shop.barangay")
+    area_name = serializers.CharField(source="shop.area.name")
+    rider_name = serializers.SerializerMethodField()
     items = OrderItemSerializer(many=True)
-    history = HistorySerializer(source="status_history", many=True)
+    history = AdminHistorySerializer(source="status_history", many=True)
     cash = CashLineSerializer(source="cash_records", many=True)
     offers = OfferLineSerializer(many=True)
     audit = serializers.SerializerMethodField()
@@ -114,6 +148,13 @@ class OrderTimelineSerializer(serializers.ModelSerializer):
             "barangay",
             "street",
             "landmark",
+            "delivery_note",
+            "shop_barangay",
+            "area_name",
+            "rider_name",
+            "payment_method",
+            "payment_status",
+            "payment_reference",
             "needs_dispatch",
             "cash_issue",
             "has_pickup_photo",
@@ -123,6 +164,10 @@ class OrderTimelineSerializer(serializers.ModelSerializer):
             "offers",
             "audit",
         ]
+
+    def get_rider_name(self, order) -> str:
+        rider = order.rider
+        return (rider.name or f"Rider {rider.pk}") if rider else ""
 
     def get_audit(self, order) -> list[dict]:
         entries = AuditLog.objects.filter(
@@ -190,8 +235,10 @@ class OrderTimelineView(APIView):
     )
     def get(self, request, id: int):
         order = get_object_or_404(
-            Order.objects.select_related("shop").prefetch_related(
-                "items", "status_history", "cash_records", "offers"
+            Order.objects.select_related(
+                "shop", "shop__area", "rider"
+            ).prefetch_related(
+                "items", "status_history__changed_by__account", "cash_records", "offers"
             ),
             pk=id,
         )
