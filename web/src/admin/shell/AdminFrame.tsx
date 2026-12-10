@@ -14,6 +14,7 @@ import { useAdminCounts } from "@/api/admin";
 import { useMe } from "@/api/auth";
 
 import { AdminRoot, useAdminTheme } from "../AdminRoot";
+import { AdminLogo } from "./AdminLogo";
 import { ProfileMenu } from "./ProfileMenu";
 import { IconButton } from "../ui/button";
 import { Drawer } from "../ui/drawer";
@@ -53,12 +54,9 @@ function Frame({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <aside className="sticky top-0 hidden h-screen overflow-y-auto border-r border-ad-line bg-ad-surface px-3 py-4 md:block">
-        <p className="mb-6 px-2 text-lg font-bold text-ad-green">
-          <span className="lg:hidden" aria-label="Openow admin">
-            o
-          </span>
-          <span className="hidden lg:inline">Openow admin</span>
-        </p>
+        <div className="mb-6">
+          <AdminLogo />
+        </div>
         <div className="hidden lg:block">
           <WorkRail counts={counts.data} failed={counts.isError} />
         </div>
@@ -68,7 +66,9 @@ function Frame({ children }: { children: ReactNode }) {
       </aside>
       <div className="grid min-w-0 grid-rows-[auto_1fr]">
         <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-ad-line bg-ad-bg/95 px-4 py-2 backdrop-blur md:px-6">
-          <span className="font-bold text-ad-green md:hidden">Openow admin</span>
+          <span className="md:hidden">
+            <AdminLogo variant="bar" />
+          </span>
           {/* UI7-1: search on the right, then the profile circle. */}
           <div className="ml-auto flex items-center gap-2">
             <button
