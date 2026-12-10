@@ -16,11 +16,11 @@ import {
   type BrowseRow,
   type DispatchRow,
   type OrderTimeline,
-  pickupPhotoUrl,
   useAdminRiders,
   useAssignRider,
   useSetRiderStatus,
   useAdminAreas,
+  useMarkDelivered,
   useBrowseOrders,
   useDispatchList,
   useOrderTimeline,
@@ -30,7 +30,7 @@ import { orderStatus, waited, when } from "@/features/admin/ui/status";
 
 import { useOpenParam } from "../shell/useOpen";
 import { Badge, type Tone } from "../ui/badge";
-import { Button } from "../ui/button";
+import { adButton, Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { Modal } from "../ui/modal";
 import { Field, Input, Select } from "../ui/field";
@@ -230,61 +230,113 @@ export function stepsOf(order: OrderTimeline): Step[] {
   ].sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
 }
 
-const DOT: Record<Step["kind"], string> = { status: "bg-ad-green", offer: "bg-ad-blue", cash: "bg-ad-amber" };
 
 function OrderDetail({ id, dispatch, riders }: { id: number; dispatch?: DispatchRow; riders: AdminRider[] }) {
   const order = useOrderTimeline(id);
   if (order.isPending) return <Skeleton label="Loading the order" lines={6} />;
   if (order.isError) return <ErrorState message={`Order #${id} could not be loaded.`} onRetry={() => void order.refetch()} />;
   const data = order.data;
+  const first = data.history[0];
+  const doneAt = data.history.find((r) => r.status === "delivered");
+  const total = first && doneAt ? Math.round((new Date(doneAt.changed_at).getTime() - new Date(first.changed_at).getTime()) / 60_000) : null;
+  const canOverride = data.status === "with_rider" && !data.has_delivery_photo;
   return (
     <div className="grid gap-5">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <StatusBadge status={data.status} />
-        <span className="font-semibold">
-          {data.shop_name} → {data.customer_name || "the customer"}, {data.barangay}
-        </span>
-        <a href={`tel:${data.customer_mobile}`} className="text-ad-blue underline-offset-2 hover:underline">
-          Call {data.customer_mobile}
-        </a>
-      </div>
-      {data.landmark && <p className="-mt-3 text-sm text-ad-muted">Landmark: {data.landmark}</p>}
-      {data.cash_issue && (
-        <p role="alert" className="rounded-lg bg-ad-red-soft px-3 py-2 font-semibold text-ad-red">
-          Cash problem: {data.cash_issue}
-        </p>
+      {/* UI11-4: one summary line, quick actions, then only what needs doing. */}
+      <section aria-label="Summary" className="grid gap-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <StatusBadge status={data.status} />
+          <span className="font-semibold">
+            {data.shop_name} → {data.customer_name || "the customer"}
+          </span>
+          <span className="ad-num text-sm text-ad-muted">
+            {formatPhone(data.customer_mobile)} · {data.barangay || "–"}, {data.area_name}
+          </span>
+          {total !== null && <span className="ml-auto text-sm font-semibold text-ad-green">{total} min order to door</span>}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <a href={`tel:${data.customer_mobile}`} className={adButton({ variant: "secondary", size: "sm" })}>
+            Call {data.customer_mobile}
+          </a>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => void navigator.clipboard?.writeText(`${window.location.origin}/admin/orders?open=order-${data.id}`)}
+          >
+            Copy link
+          </Button>
+        </div>
+      </section>
+      {(data.cash_issue || dispatch || canOverride) && (
+        <section aria-label="Needs attention" className="grid gap-3 rounded-xl border border-ad-amber/40 bg-ad-amber-soft/50 p-3">
+          {data.cash_issue && (
+            <p role="alert" className="font-semibold text-ad-red">
+              Cash problem: {data.cash_issue}
+            </p>
+          )}
+          {dispatch && <AssignRider order={dispatch} riders={riders} />}
+          {canOverride && <MarkDelivered id={data.id} />}
+        </section>
       )}
-      {dispatch && <AssignRider order={dispatch} riders={riders} />}
       <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
         <CustomerTimeline order={data} />
         <Receipt order={data} />
       </div>
-      {data.has_pickup_photo && (
-        <a className="grid w-fit gap-1" href={pickupPhotoUrl(data.id)} target="_blank" rel="noreferrer">
-          {/* eslint-disable-next-line @next/next/no-img-element -- private, authenticated */}
-          <img src={pickupPhotoUrl(data.id)} alt={`Pickup photo of order ${data.id}`} className="h-32 rounded-lg border border-ad-line object-cover" />
-          <span className="text-sm text-ad-blue underline">Open the pickup photo</span>
-        </a>
+      <div className="grid gap-4 border-t border-ad-line pt-4 text-sm sm:grid-cols-2">
+        <section aria-label="Delivery details" className="grid content-start gap-1">
+          <h3 className="font-bold">Delivery</h3>
+          <p>
+            {[data.street, data.barangay].filter(Boolean).join(", ") || "–"}
+          </p>
+          {data.landmark && <p className="text-ad-muted">Landmark: {data.landmark}</p>}
+          {data.delivery_note && <p className="text-ad-muted">Note: {data.delivery_note}</p>}
+        </section>
+        <section aria-label="Payment details" className="grid content-start gap-1">
+          <h3 className="font-bold">Payment</h3>
+          <p>{data.payment_method === "online" ? "Online payment" : "Cash on delivery"}</p>
+          {data.payment_method === "online" && (
+            <p className="text-ad-muted">
+              {data.payment_status}
+              {data.payment_reference ? ` · Ref ${data.payment_reference}` : ""}
+            </p>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/** UI11-3/4: an admin marks a with-rider order delivered without the photo, with a reason. */
+function MarkDelivered({ id }: { id: number }) {
+  const mark = useMarkDelivered();
+  const confirm = useAdminConfirm();
+  const toast = useToast();
+  return (
+    <div className="grid gap-1">
+      <p className="text-sm">No delivery photo yet. If the rider can&apos;t take one, you can mark it delivered.</p>
+      <div>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={mark.isPending}
+          onClick={async () => {
+            const answer = await confirm({
+              title: "Mark delivered without a photo?",
+              body: "Only once the customer has the order and the cash is recorded.",
+              confirmLabel: "Mark delivered",
+              reasons: ["Rider's camera does not work", "No signal at the door", "Customer confirmed by phone"],
+            });
+            if (answer.ok && answer.reason) mark.mutate({ id, reason: answer.reason }, { onSuccess: () => toast("Marked delivered") });
+          }}
+        >
+          Mark delivered
+        </Button>
+      </div>
+      {mark.isError && (
+        <p role="alert" className="text-sm text-ad-red">
+          {errorMessage(mark.error, "It could not be marked delivered.")}
+        </p>
       )}
-      <details className="rounded-lg border border-ad-line px-3 py-2">
-        <summary className="cursor-pointer font-semibold">Full log: offers to riders and cash</summary>
-        <ol className="mt-3 grid gap-3">
-          {stepsOf(data).map((step, index) => (
-            <li key={index} className="grid grid-cols-[12px_minmax(0,1fr)] gap-3">
-              <span aria-hidden="true" className={`mt-1.5 size-2.5 rounded-full ${DOT[step.kind]}`} />
-              <span className="grid">
-                <span className="flex flex-wrap justify-between gap-x-3">
-                  <span className="font-semibold">{step.title}</span>
-                  <time dateTime={step.at} className="ad-num text-sm text-ad-muted">
-                    {when(step.at)}
-                  </time>
-                </span>
-                {step.detail && <span className="text-sm text-ad-muted">{step.detail}</span>}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </details>
     </div>
   );
 }

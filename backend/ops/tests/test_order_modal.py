@@ -55,7 +55,9 @@ def test_detail_carries_discount_and_proof_photos(api, admin, area, food) -> Non
     from riders.models import DeliveryPhoto, PickupPhoto, Rider
 
     order = make_order(make_shop(area, food), status="delivered")
-    card = DiscountId.objects.create(user=order.customer, kind="senior", name_on_id="Juan Dela Cruz")
+    card = DiscountId.objects.create(
+        user=order.customer, kind="senior", name_on_id="Juan Dela Cruz"
+    )
     Order.objects.filter(pk=order.pk).update(senior_pwd=True, discount_id_used=card)
     rider = Rider.objects.create(user=make_user("rider"), area=area, status="approved")
     for model in (PickupPhoto, DeliveryPhoto):
@@ -64,12 +66,20 @@ def test_detail_carries_discount_and_proof_photos(api, admin, area, food) -> Non
 
     body = api(admin).get(f"/api/admin/orders/{order.pk}").json()
     assert body["senior_pwd"] is True
-    assert body["discount_card"] == {"id": card.pk, "kind": "senior", "name_on_id": "Juan Dela Cruz"}
+    assert body["discount_card"] == {
+        "id": card.pk,
+        "kind": "senior",
+        "name_on_id": "Juan Dela Cruz",
+    }
     assert body["has_pickup_photo"] is True and body["pickup_photo_at"]
     assert body["has_delivery_photo"] is True and body["delivery_photo_at"]
 
 
 def test_no_discount_no_photos(api, admin, area, food) -> None:
-    body = api(admin).get(f"/api/admin/orders/{make_order(make_shop(area, food)).pk}").json()
+    body = (
+        api(admin)
+        .get(f"/api/admin/orders/{make_order(make_shop(area, food)).pk}")
+        .json()
+    )
     assert body["discount_card"] is None
     assert body["has_delivery_photo"] is False and body["delivery_photo_at"] is None

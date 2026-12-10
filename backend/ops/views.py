@@ -1,5 +1,6 @@
 """Admin operations endpoints (S3-18.1, S3-20.1, S4-07.1). Admins only."""
 
+from datetime import datetime
 from decimal import Decimal
 
 from django.shortcuts import get_object_or_404
@@ -126,6 +127,10 @@ class OrderTimelineSerializer(serializers.ModelSerializer):
     audit = serializers.SerializerMethodField()
     # R2: the rider's proof-of-pickup photo (opened at its own private URL).
     has_pickup_photo = serializers.SerializerMethodField()
+    pickup_photo_at = serializers.SerializerMethodField()
+    has_delivery_photo = serializers.SerializerMethodField()
+    delivery_photo_at = serializers.SerializerMethodField()
+    discount_card = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -158,6 +163,11 @@ class OrderTimelineSerializer(serializers.ModelSerializer):
             "needs_dispatch",
             "cash_issue",
             "has_pickup_photo",
+            "pickup_photo_at",
+            "has_delivery_photo",
+            "delivery_photo_at",
+            "senior_pwd",
+            "discount_card",
             "created_at",
             "history",
             "cash",
@@ -179,6 +189,32 @@ class OrderTimelineSerializer(serializers.ModelSerializer):
         from riders.models import PickupPhoto
 
         return PickupPhoto.objects.filter(order=order).exists()
+
+    # UI11-4: proof photos and the Senior/PWD card, shown under their steps.
+    def _photo_at(self, order, model):
+        photo = model.objects.filter(order=order).exclude(image="").first()
+        return photo.taken_at if photo else None
+
+    def get_pickup_photo_at(self, order) -> datetime | None:
+        from riders.models import PickupPhoto
+
+        return self._photo_at(order, PickupPhoto)
+
+    def get_has_delivery_photo(self, order) -> bool:
+        from riders.models import DeliveryPhoto
+
+        return self._photo_at(order, DeliveryPhoto) is not None
+
+    def get_delivery_photo_at(self, order) -> datetime | None:
+        from riders.models import DeliveryPhoto
+
+        return self._photo_at(order, DeliveryPhoto)
+
+    def get_discount_card(self, order) -> dict | None:
+        card = order.discount_id_used
+        if card is None:
+            return None
+        return {"id": card.pk, "kind": card.kind, "name_on_id": card.name_on_id}
 
 
 class ShopTodaySerializer(serializers.Serializer):
