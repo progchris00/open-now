@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 
 import "./globals.css";
+import { Hydrated } from "@/components/Hydrated";
+
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
@@ -20,6 +22,7 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <Providers>{children}</Providers>
+        <Hydrated />
       </body>
     </html>
   );
