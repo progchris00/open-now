@@ -704,6 +704,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/CodeError'
           description: ''
+  /api/admin/glance:
+    get:
+      operationId: adminGlance
+      summary: Riders, customers who ordered and shops over time
+      parameters:
+      - in: query
+        name: period
+        schema:
+          type: string
+          enum:
+          - day
+          - hour
+          - month
+          - week
+        description: hour (24), day (30, default), week (12) or month (12).
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Glance'
+          description: ''
   /api/admin/live-map:
     get:
       operationId: adminLiveMap
@@ -7430,6 +7457,40 @@ components:
         * `shop` - Shop
         * `platform` - Platform
         * `coordinator` - Area coordinator
+    Glance:
+      type: object
+      properties:
+        period:
+          $ref: '#/components/schemas/PeriodEnum'
+        as_of:
+          type: string
+          format: date-time
+        labels:
+          type: array
+          items:
+            type: string
+        riders:
+          type: array
+          items:
+            type: integer
+        customers:
+          type: array
+          items:
+            type: integer
+        shops:
+          type: array
+          items:
+            type: integer
+        customers_total:
+          type: integer
+      required:
+      - as_of
+      - customers
+      - customers_total
+      - labels
+      - period
+      - riders
+      - shops
     HealthError:
       type: object
       properties:
@@ -9491,6 +9552,18 @@ components:
         * `disputed` - Shop says not received
         * `refund_due` - Refund due
         * `refunded` - Refunded
+    PeriodEnum:
+      enum:
+      - hour
+      - day
+      - week
+      - month
+      type: string
+      description: |-
+        * `hour` - hour
+        * `day` - day
+        * `week` - week
+        * `month` - month
     Photo:
       type: object
       properties:

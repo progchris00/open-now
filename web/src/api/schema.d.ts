@@ -378,6 +378,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/glance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Riders, customers who ordered and shops over time */
+        get: operations["adminGlance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/live-map": {
         parameters: {
             query?: never;
@@ -3716,6 +3733,16 @@ export interface components {
          * @enum {string}
          */
         FromPartyEnum: "customer" | "rider" | "shop" | "platform" | "coordinator";
+        Glance: {
+            period: components["schemas"]["PeriodEnum"];
+            /** Format: date-time */
+            as_of: string;
+            labels: string[];
+            riders: number[];
+            customers: number[];
+            shops: number[];
+            customers_total: number;
+        };
         HealthError: {
             status: components["schemas"]["HealthErrorStatusEnum"];
             database: components["schemas"]["HealthErrorDatabaseEnum"];
@@ -4513,6 +4540,14 @@ export interface components {
          * @enum {string}
          */
         PaymentStatusEnum: "unpaid" | "awaiting_confirmation" | "paid" | "disputed" | "refund_due" | "refunded";
+        /**
+         * @description * `hour` - hour
+         *     * `day` - day
+         *     * `week` - week
+         *     * `month` - month
+         * @enum {string}
+         */
+        PeriodEnum: "hour" | "day" | "week" | "month";
         Photo: {
             /** Format: uri */
             photo: string;
@@ -5920,6 +5955,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CodeError"];
+                };
+            };
+        };
+    };
+    adminGlance: {
+        parameters: {
+            query?: {
+                /** @description hour (24), day (30, default), week (12) or month (12). */
+                period?: "day" | "hour" | "month" | "week";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Glance"];
                 };
             };
         };
