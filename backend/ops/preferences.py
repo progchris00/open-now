@@ -163,3 +163,94 @@ class SearchPreferenceView(APIView):
         }
         pref.save(update_fields=["dashboard", "updated_at"])
         return Response({"types": search_types_for(request.user)})
+
+
+# UI11-5: the orders table's columns, per admin (order, and an optional name).
+ORDER_COLUMNS = [
+    "id",
+    "placed",
+    "shop",
+    "location",
+    "customer",
+    "status",
+    "total",
+    "area",
+    "payment",
+    "rider",
+    "items",
+    "discount",
+    "waiting",
+    "delivered_at",
+]
+DEFAULT_ORDER_COLUMNS = [
+    "id",
+    "placed",
+    "shop",
+    "location",
+    "customer",
+    "status",
+    "total",
+]
+
+
+def orders_table_for(user) -> list[dict]:
+    pref = AdminPreference.objects.filter(user=user).first()
+    saved = (pref.dashboard if pref else {}).get("orders_table")
+    rows = []
+    seen: set[str] = set()
+    for item in saved if isinstance(saved, list) else []:
+        key = item.get("key") if isinstance(item, dict) else None
+        if key in ORDER_COLUMNS and key not in seen:
+            seen.add(key)
+            row = {"key": key}
+            if isinstance(item.get("label"), str) and item["label"].strip():
+                row["label"] = item["label"].strip()
+            rows.append(row)
+    if not rows or rows[0]["key"] != "id" or "status" not in seen:
+        return [{"key": k} for k in DEFAULT_ORDER_COLUMNS]
+    return rows
+
+
+class OrderColumnSerializer(serializers.Serializer):
+    key = serializers.ChoiceField(choices=ORDER_COLUMNS)
+    label = serializers.CharField(min_length=2, max_length=24, required=False)
+
+
+class OrdersTableSerializer(serializers.Serializer):
+    columns = OrderColumnSerializer(many=True)
+
+    def validate_columns(self, columns):
+        keys = [c["key"] for c in columns]
+        if len(set(keys)) != len(keys):
+            raise serializers.ValidationError("Each column only once.")
+        if not keys or keys[0] != "id":
+            raise serializers.ValidationError("Order # stays first.")
+        if "status" not in keys:
+            raise serializers.ValidationError("Status can't be hidden.")
+        return columns
+
+
+class OrdersTablePreferenceView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminOrdersTablePreference", responses=OrdersTableSerializer
+    )
+    def get(self, request):
+        return Response({"columns": orders_table_for(request.user)})
+
+    @extend_schema(
+        operation_id="adminSetOrdersTablePreference",
+        request=OrdersTableSerializer,
+        responses=OrdersTableSerializer,
+    )
+    def put(self, request):
+        body = OrdersTableSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        pref, _ = AdminPreference.objects.get_or_create(user=request.user)
+        pref.dashboard = {
+            **pref.dashboard,
+            "orders_table": [dict(c) for c in body.validated_data["columns"]],
+        }
+        pref.save(update_fields=["dashboard", "updated_at"])
+        return Response({"columns": orders_table_for(request.user)})

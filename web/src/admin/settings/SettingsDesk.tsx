@@ -24,6 +24,7 @@ import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
 import { DashboardChoices } from "./DashboardChoices";
+import { OrdersTableChoices } from "./OrdersTableChoices";
 import { SearchChoices } from "./SearchChoices";
 
 export { changedKeys } from "../audit/AuditDesk";
@@ -156,6 +157,7 @@ type Section = { id: string; label: string; summary: string; personal?: boolean 
 const PERSONAL: Section[] = [
   { id: "dashboard", label: "Dashboard", summary: "What your dashboard shows.", personal: true },
   { id: "search", label: "Search", summary: "What the search at the top looks through.", personal: true },
+  { id: "orders-table", label: "Orders table", summary: "The columns on the Orders page.", personal: true },
 ];
 
 const sectionHref = (id: string) => `/admin/settings?section=${id}`;
@@ -273,6 +275,8 @@ function Panes() {
           <DashboardChoices />
         ) : active === "search" ? (
           <SearchChoices />
+        ) : active === "orders-table" ? (
+          <OrdersTableChoices />
         ) : (
           <GroupPanel section={section} rows={settings.data.filter((s) => describeKey(s.key).group === active)} />
         )}
