@@ -91,6 +91,8 @@ export function AreasMap({
     latest.current = callbacks;
   });
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  // UI9-4: Try again remounts the map.
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!configured || !container.current) return;
@@ -113,7 +115,7 @@ export function AreasMap({
       handle.current = null;
       mounted.destroy();
     };
-  }, [driver, configured, styleUrl, rasterUrl, readOnly]);
+  }, [driver, configured, styleUrl, rasterUrl, readOnly, attempt]);
 
   const key = JSON.stringify([circles, selected]);
   useEffect(() => {
@@ -150,16 +152,26 @@ export function AreasMap({
         </p>
       )}
       {configured && state === "error" && (
-        <p
+        <div
           role="alert"
-          className="absolute inset-0 m-0 grid place-content-center bg-canvas/95 p-4 text-center text-sm text-danger"
+          className="absolute inset-0 z-20 grid place-content-center justify-items-center gap-2 bg-canvas/95 p-4 text-center text-sm text-danger"
         >
-          {fallback ?? `The map could not load. ${HINT[0].toUpperCase()}${HINT.slice(1)}`}
-        </p>
+          <p className="m-0">{fallback ?? `The map could not load. ${HINT[0].toUpperCase()}${HINT.slice(1)}`}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setState("loading");
+              setAttempt((n) => n + 1);
+            }}
+            className="rounded-control border border-line bg-surface px-3 py-1.5 font-semibold text-ink hover:bg-canvas"
+          >
+            Try again
+          </button>
+        </div>
       )}
       {configured && !readOnly && selected !== null && (
         <p className="absolute top-2 left-2 z-10 m-0 rounded bg-surface/90 px-2 py-1 text-xs text-ink">
-          Drag the middle pin to move the area, the edge pin to change its size.
+          Click the map to place the centre, or drag the middle pin. Drag the edge pin to change the size.
         </p>
       )}
       {configured && (

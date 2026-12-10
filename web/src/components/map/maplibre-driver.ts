@@ -28,6 +28,9 @@ export function rasterStyle(tilesUrl: string): StyleSpecification {
   };
 }
 
+/** UI9-4: OpenStreetMap's public tiles, only if CARTO fails (low use, attributed). */
+export const OSM_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+
 const lngLat = (point: MapPoint): [number, number] => [point.longitude, point.latitude];
 
 /** The worker copied into public/ by scripts/copy-map-worker.mjs. */
@@ -360,22 +363,34 @@ export const mapLibreAreasDriver: AreasDriver = {
         return;
       }
       if (!middle) {
+        // UI9-4: both pins get their place before joining the map (a pin
+        // added without one could throw, which showed "the map could not load").
         middle = new maplibregl.Marker({ color: "#176b46", draggable: true }).setLngLat(lngLat(circle.center)).addTo(map);
-        middle.on("dragstart", () => (dragging = true));
-        middle.on("dragend", () => {
-          dragging = false;
+        const moveTo = () => {
           const moved = middle!.getLngLat();
           callbacks.onMove({ latitude: moved.lat, longitude: moved.lng });
-        });
-        edge = new maplibregl.Marker({ color: "#b7791f", draggable: true, scale: 0.7 }).addTo(map);
-        edge.on("dragstart", () => (dragging = true));
-        edge.on("dragend", () => {
+        };
+        middle.on("dragstart", () => (dragging = true));
+        middle.on("drag", moveTo); // the fields follow while dragging
+        middle.on("dragend", () => {
           dragging = false;
+          moveTo();
+        });
+        edge = new maplibregl.Marker({ color: "#b7791f", draggable: true, scale: 0.7 })
+          .setLngLat(lngLat(eastOf(circle.center, circle.radiusKm)))
+          .addTo(map);
+        const resizeTo = () => {
           const at = edge!.getLngLat();
           const current = circles.find((row) => row.id === selected);
           if (!current) return;
           const km = kmBetween(current.center, { latitude: at.lat, longitude: at.lng });
           callbacks.onResize(Math.max(0.5, Math.round(km * 10) / 10));
+        };
+        edge.on("dragstart", () => (dragging = true));
+        edge.on("drag", resizeTo);
+        edge.on("dragend", () => {
+          dragging = false;
+          resizeTo();
         });
       }
       if (!dragging) {
@@ -407,13 +422,28 @@ export const mapLibreAreasDriver: AreasDriver = {
       if (typeof id === "string") callbacks.onSpot?.(id);
     });
     map.on("click", "areas-fill", (event) => {
+      if (selected !== null) return; // while editing, a click places the centre
       const id = Number(event.features?.[0]?.properties?.id);
       if (id) callbacks.onSelect(id);
     });
+    // UI9-4 picker: while an area is being edited, a click anywhere puts its
+    // centre there (the latitude and longitude fields follow).
+    map.on("click", (event: MapMouseEvent) => {
+      if (selected === null) return;
+      callbacks.onMove({ latitude: event.lngLat.lat, longitude: event.lngLat.lng });
+    });
+    let usingOsm = false;
     map.on("error", (event: ErrorEvent) => {
       if (!usingRaster && rasterUrl) {
         usingRaster = true;
         map.setStyle(rasterStyle(rasterUrl));
+        return;
+      }
+      // UI9-4: a last-resort public tile source before giving up.
+      if (!usingOsm) {
+        usingOsm = true;
+        usingRaster = true;
+        map.setStyle(rasterStyle(OSM_TILES));
         return;
       }
       onError(event.error?.message ?? "The map tiles could not load.");

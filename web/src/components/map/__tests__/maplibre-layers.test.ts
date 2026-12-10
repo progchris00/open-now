@@ -67,7 +67,7 @@ vi.mock("maplibre-gl", () => ({
   },
   NavigationControl: class {},
   Marker: class {
-    state = { handlers: {} as Record<string, () => void>, at: null as [number, number] | null, removed: false };
+    state = { handlers: {} as Record<string, () => void>, at: null as [number, number] | null, removed: false, placedBeforeAdd: false };
     constructor() {
       mocks.markers.push(this.state);
     }

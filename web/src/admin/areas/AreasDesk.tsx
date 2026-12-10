@@ -26,6 +26,8 @@ import { type AreaCircle, type AreasDriver, AreasMap } from "@/components/map/Ar
 import type { MapConfig } from "@/components/map/config";
 
 import { Badge } from "../ui/badge";
+import { kmBetween } from "@/components/map/circle";
+
 import { Button } from "../ui/button";
 import { useAdminConfirm as useConfirm } from "../ui/confirm";
 import { Field, Input, Textarea } from "../ui/field";
@@ -253,9 +255,32 @@ type FormProps = {
   draft: Draft;
   setDraft: (draft: Draft) => void;
   onDone: () => void;
+  /** UI9-4: the other areas this draft would overlap, to warn before Save. */
+  clashes?: string[];
 };
 
-function AreaForm({ area, draft, setDraft, onDone }: FormProps) {
+/** UI9-4: areas whose circle the given one would overlap (the server refuses overlaps). */
+export function overlaps(circle: AreaCircle, all: AreaCircle[]): AreaCircle[] {
+  return all.filter(
+    (other) => other.id !== circle.id && kmBetween(circle.center, other.center) < circle.radiusKm + other.radiusKm,
+  );
+}
+
+function AreaForm({ area, draft, setDraft, onDone, clashes = [] }: FormProps) {
+  const [locating, setLocating] = useState<string | null>(null);
+  const useMyLocation = () => {
+    const geo = globalThis.navigator?.geolocation;
+    if (!geo) return setLocating("This browser can't share its location.");
+    setLocating("Finding you…");
+    geo.getCurrentPosition(
+      (found) => {
+        setLocating(`Placed here (within about ${Math.round(found.coords.accuracy)} m).`);
+        setDraft({ ...draft, lat: found.coords.latitude.toFixed(6), lng: found.coords.longitude.toFixed(6) });
+      },
+      () => setLocating("Location is off. Allow it in the browser, or click the map."),
+      { enableHighAccuracy: true, timeout: 15_000 },
+    );
+  };
   const save = useSaveArea();
   const [outside, setOutside] = useState<Outside | null>(null);
   const [tried, setTried] = useState(false);
@@ -315,6 +340,17 @@ function AreaForm({ area, draft, setDraft, onDone }: FormProps) {
         <Field label="Center longitude" error={problem("lng")}>
           <Input required inputMode="decimal" value={draft.lng} onChange={set("lng")} />
         </Field>
+        <div className="flex flex-wrap items-center gap-2 md:col-span-2">
+          <Button variant="secondary" size="sm" onClick={useMyLocation}>
+            Use my location
+          </Button>
+          <span className="text-sm text-ad-muted">{locating ?? "Or click the map to place the centre."}</span>
+        </div>
+        {clashes.length > 0 && (
+          <p role="alert" className="rounded-lg bg-ad-red-soft px-3 py-2 text-sm text-ad-red md:col-span-2">
+            This would overlap {clashes.join(", ")}. Areas can&apos;t overlap: move it or make it smaller.
+          </p>
+        )}
         <Field label="Radius (km)" error={problem("radius")} hint="Openow works within this distance of the center.">
           <Input required inputMode="decimal" value={draft.radius} onChange={set("radius")} />
         </Field>
@@ -468,6 +504,7 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
                 draft={editing.draft}
                 setDraft={setDraft}
                 onDone={() => setEditing(null)}
+                clashes={draftCircle ? overlaps(draftCircle, circles).map((c) => c.name) : []}
               />
             </div>
           )}
