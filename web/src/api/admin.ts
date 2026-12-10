@@ -559,3 +559,15 @@ export function useAdminStats() {
     refetchIntervalInBackground: false,
   });
 }
+
+/** UI7-5: riders, customers who ordered and shops over time. */
+export type Glance = components["schemas"]["Glance"];
+export type GlancePeriod = "hour" | "day" | "week" | "month";
+export function useGlance(period: GlancePeriod) {
+  return useQuery({
+    queryKey: ["admin-glance", period],
+    queryFn: () => unwrap(api.GET("/api/admin/glance", { params: { query: { period } } })),
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
+  });
+}

@@ -2,7 +2,7 @@
 
 /**
  * UI6-4 The dashboard: today's figures in one strip, the live map, orders per
- * hour and top shops, cash & payments, with recent activity on the right.
+ * hour and top shops, cash & payments; at a glance and recent activity on the right.
  */
 import Link from "next/link";
 
@@ -11,6 +11,7 @@ import { useDashboard } from "@/api/admin";
 import { PageHeader } from "../ui/page-header";
 import { Activity } from "./Activity";
 import { DashboardMap } from "./DashboardMap";
+import { Glance } from "./Glance";
 import { CashPanel, FiguresStrip, HourPanel, TopShopsPanel } from "./Stats";
 
 function PausedChip({ count }: { count: number }) {
@@ -40,19 +41,31 @@ export function Desk() {
         description="Today at a glance."
         actions={<PausedChip count={dashboard.data?.tiles.paused_areas ?? 0} />}
       />
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="min-w-0 xl:col-start-1">
-          <FiguresStrip />
+      {/*
+        UI7-5 two columns on wide screens: main (figures, map, per hour + top
+        shops, cash & payments) and a sticky side (at a glance, activity), so
+        nothing can run under the rail. Below xl the wrappers dissolve
+        (display: contents) and order-* stacks: figures, map, glance,
+        activity, per hour + top shops, cash.
+      */}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
+        <div data-column="main" className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-6">
+          <div className="order-1 min-w-0 xl:order-none">
+            <FiguresStrip />
+          </div>
+          <div className="order-2 min-w-0 xl:order-none">
+            <DashboardMap />
+          </div>
+          <div className="order-5 grid min-w-0 gap-6 lg:grid-cols-2 xl:order-none">
+            <HourPanel />
+            <TopShopsPanel />
+          </div>
+          <CashPanel className="order-6 min-w-0 xl:order-none" />
         </div>
-        <div className="min-w-0 xl:col-start-1">
-          <DashboardMap />
+        <div data-column="side" className="contents xl:sticky xl:top-20 xl:flex xl:max-h-[calc(100vh-6rem)] xl:min-w-0 xl:flex-col xl:gap-6">
+          <Glance className="order-3 xl:order-none" />
+          <Activity className="order-4 max-h-[32rem] min-h-0 xl:order-none xl:max-h-none xl:flex-1" />
         </div>
-        <Activity className="max-h-[32rem] xl:sticky xl:top-6 xl:col-start-2 xl:row-span-3 xl:row-start-1 xl:max-h-[calc(100vh-3rem)] xl:self-start" />
-        <div className="grid min-w-0 gap-6 lg:grid-cols-2 xl:col-start-1">
-          <HourPanel />
-          <TopShopsPanel />
-        </div>
-        <CashPanel className="xl:col-span-2" />
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import admin_ui_views, area_views, live_views, money_views, stats, views
+from . import admin_ui_views, area_views, glance, live_views, money_views, stats, views
 
 urlpatterns = [
     path("admin/dashboard", views.DashboardView.as_view(), name="admin-dashboard"),
@@ -63,4 +63,5 @@ urlpatterns = [
     ),
     path("admin/live-map", live_views.LiveMapView.as_view(), name="admin-live-map"),
     path("admin/stats", stats.StatsView.as_view(), name="admin-stats"),
+    path("admin/glance", glance.GlanceView.as_view(), name="admin-glance"),
 ]

@@ -30,6 +30,9 @@ function serve(tiles = TILES) {
         { id: 2, name: "Banga", province: "Aklan", lat: 11.64, lng: 122.33, radius_km: "3.00", paused: true },
       ]),
     ),
+    http.get(`${API}/api/admin/glance`, () =>
+      HttpResponse.json({ period: "day", as_of: new Date().toISOString(), labels: ["a", "b"], riders: [1, 2], customers: [1, 1], shops: [3, 3], customers_total: 2 }),
+    ),
     http.get(`${API}/api/admin/audit`, () =>
       HttpResponse.json([
         { id: 9, what: "area.updated", target_type: "area", target_id: "2", before: {}, after: {}, who_label: "Ana", when: ago(5) },
@@ -69,10 +72,17 @@ describe("dashboard layout (UI6-4)", () => {
     const cash = screen.getByRole("heading", { name: "Cash & payments" });
     const activity = screen.getByRole("complementary", { name: "Recent activity" });
     expect(after(figures, map) && after(map, hour) && after(hour, top) && after(top, cash)).toBe(true);
-    expect(after(map, activity) && after(activity, hour)).toBe(true);
-    expect(activity.className).toContain("xl:col-start-2");
-    expect(activity.className).toContain("xl:sticky");
-    expect(cash.closest("section")!.className).toContain("xl:col-span-2");
+    // UI7-5: two columns on wide screens; cash stays in the main one so it can never run under the rail.
+    const main = cash.closest("[data-column='main']")!;
+    expect(main.contains(figures) && main.contains(map) && main.contains(hour)).toBe(true);
+    const side = activity.closest("[data-column='side']")!;
+    expect(side.className).toContain("xl:sticky");
+    const glance = screen.getByRole("region", { name: "At a glance" });
+    expect(side.contains(glance) && after(glance, activity)).toBe(true);
+    // Phones and tablets: the glance and activity come right after the map.
+    expect(glance.className).toContain("order-3");
+    expect(activity.className).toContain("order-4");
+    expect(hour.closest("[class*='order-5']")).toBeTruthy();
   });
 
   it("the figures are one compact strip, not four cards", async () => {
