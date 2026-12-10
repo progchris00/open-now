@@ -34,16 +34,15 @@ def test_live_map_rounds_drop_offs_and_hides_stale_riders(
         status="approved",
         online=True,
         location=Point(122.36, 11.7, srid=4326),
+        location_at=timezone.now(),
     )
-    stale = Rider.objects.create(
+    Rider.objects.create(  # stale: seen 30 minutes ago
         user=make_user("rider"),
         area=area,
         status="approved",
         online=True,
         location=Point(122.37, 11.71, srid=4326),
-    )
-    Rider.objects.filter(pk=stale.pk).update(
-        updated_at=timezone.now() - timedelta(minutes=30)
+        location_at=timezone.now() - timedelta(minutes=30),
     )
 
     body = api(admin).get("/api/admin/live-map").json()

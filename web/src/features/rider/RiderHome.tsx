@@ -31,6 +31,8 @@ import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { cn } from "@/lib/cn";
+
+import { useShareLocation } from "./useShareLocation";
 import { formatPeso } from "@/lib/money";
 
 function useSecondsLeft(until: string): number {
@@ -177,6 +179,7 @@ export function RiderHome() {
   const goOnline = useGoOnline();
   const goOffline = useGoOffline();
   const [cash, setCash] = useState("");
+  const sharing = useShareLocation(online);
 
   if (me.isPending) return <LoadingState />;
   if (me.isError || !me.data) {
@@ -203,6 +206,14 @@ export function RiderHome() {
               <p className="text-muted">
                 Cash on hand: <span className="font-bold text-ink">{formatPeso(me.data.cash_on_hand ?? "0")}</span>
               </p>
+              <p className="text-sm text-muted">
+                Openow sees your location while you&apos;re online, to send you nearby orders. It stops when you go offline.
+              </p>
+              {sharing.denied && (
+                <p role="alert" className="text-sm text-danger">
+                  Location is off for Openow. Turn it on in your browser settings to get nearby orders.
+                </p>
+              )}
               <Button variant="secondary" size="lg" className="min-h-14" onClick={() => goOffline.mutate(undefined)}>
                 Go offline
               </Button>

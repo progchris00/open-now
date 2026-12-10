@@ -377,3 +377,35 @@ class EarningsView(APIView):
         except EarningsError as error:
             return Response({"detail": str(error)}, status=status.HTTP_400_BAD_REQUEST)
         return Response(EarningsSerializer(body).data)
+
+
+class LocationSerializer(serializers.Serializer):
+    lat = serializers.FloatField(min_value=-90, max_value=90)
+    lng = serializers.FloatField(min_value=-180, max_value=180)
+    accuracy = serializers.FloatField(min_value=0, max_value=200)
+
+
+class LocationView(APIView):
+    """UI10-8: an online rider's phone shares where it is (at most every 20 s)."""
+
+    permission_classes = [IsRider]
+
+    @extend_schema(
+        operation_id="riderShareLocation",
+        request=LocationSerializer,
+        responses={204: None, 409: OpenApiResponse(description="Offline")},
+    )
+    def post(self, request):
+        from .services import share_location
+
+        body = LocationSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            share_location(
+                own_rider(request.user),
+                body.validated_data["lat"],
+                body.validated_data["lng"],
+            )
+        except RiderError as error:
+            return Response({"code": error.code, "detail": str(error)}, status=409)
+        return Response(status=204)

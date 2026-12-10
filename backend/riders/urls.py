@@ -12,6 +12,7 @@ urlpatterns = [
     ),
     path("rider/online", views.OnlineView.as_view(), name="rider-online"),
     path("rider/offline", views.OfflineView.as_view(), name="rider-offline"),
+    path("rider/location", views.LocationView.as_view(), name="rider-location"),
     path("rider/offer", task_views.CurrentOfferView.as_view(), name="rider-offer"),
     path(
         "rider/offers/<int:id>/accept",

@@ -82,7 +82,7 @@ def live_map() -> dict:
         )
     online = Rider.objects.filter(online=True)
     fresh = online.filter(
-        location__isnull=False, updated_at__gte=timezone.now() - FRESH
+        location__isnull=False, location_at__gte=timezone.now() - FRESH
     )
     riders = [
         {
@@ -90,7 +90,7 @@ def live_map() -> dict:
             "name": r.name or f"Rider {r.pk}",
             "lat": r.location.y,
             "lng": r.location.x,
-            "seen_at": r.updated_at,
+            "seen_at": r.location_at,
         }
         for r in fresh[:300]
     ]

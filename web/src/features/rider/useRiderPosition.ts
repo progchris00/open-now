@@ -2,8 +2,9 @@
 
 /**
  * RD1: the rider's position, from this phone only while the task screen is
- * visible (battery). It stays on the device: it is sent only to ask our
- * own server for a route, and never stored or shown to anyone.
+ * visible (battery), used to ask our own server for a route. (UI10-8: the
+ * separate useShareLocation shares it with Openow while the rider is online;
+ * it is forgotten when they go offline.)
  */
 import { useEffect, useState } from "react";
 

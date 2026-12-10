@@ -183,10 +183,32 @@ def go_online(rider: Rider, cash_on_hand: Decimal) -> Rider:
 
 def go_offline(rider: Rider) -> Rider:
     rider.online = False
-    rider.save(update_fields=["online"])
+    # UI10-8: the last position is forgotten when the rider goes offline.
+    rider.location = None
+    rider.location_at = None
+    rider.save(update_fields=["online", "location", "location_at"])
     record(who=rider.user, what="rider.offline", target=rider)
     return rider
 
 
 def record_photo_view(rider: Rider, kind: str, *, by) -> None:
     record(who=by, what="rider.photo_viewed", target=rider, after={"photo": kind})
+
+
+LOCATION_EVERY = 20  # seconds between stored fixes
+WORST_ACCURACY = 200  # metres
+
+
+def share_location(rider: Rider, lat: float, lng: float) -> bool:
+    """UI10-8: keep an online rider's position; False when skipped (too soon)."""
+    from django.contrib.gis.geos import Point
+    from django.core.cache import cache
+
+    if not rider.online:
+        raise RiderError("offline", "Go online to share your location.")
+    if not cache.add(f"rider-location:{rider.pk}", True, LOCATION_EVERY):
+        return False
+    rider.location = Point(lng, lat, srid=4326)
+    rider.location_at = timezone.now()
+    rider.save(update_fields=["location", "location_at"])
+    return True

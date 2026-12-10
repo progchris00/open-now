@@ -2939,6 +2939,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rider/location": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description UI10-8: an online rider's phone shares where it is (at most every 20 s). */
+        post: operations["riderShareLocation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rider/me": {
         parameters: {
             query?: never;
@@ -4324,6 +4341,14 @@ export interface components {
             lng: number;
             /** Format: date-time */
             seen_at: string;
+        };
+        Location: {
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lng: number;
+            /** Format: double */
+            accuracy: number;
         };
         /**
          * @description * `orders` - orders
@@ -11542,6 +11567,37 @@ export interface operations {
             };
             /** @description No response body */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    riderShareLocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Location"];
+                "application/x-www-form-urlencoded": components["schemas"]["Location"];
+                "multipart/form-data": components["schemas"]["Location"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Offline */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
