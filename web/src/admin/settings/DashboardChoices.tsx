@@ -16,7 +16,7 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ArrowDown, ArrowUp, GripVertical, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 
 import { useDashboardPreference, useDeleteFigure, useFigures, useSetDashboardPreference } from "@/api/admin";
@@ -47,6 +47,14 @@ export function move<T>(list: T[], i: number, by: -1 | 1): T[] {
 
 type Option = { key: string; label: string };
 
+function EditButton({ label, onEdit }: { label: string; onEdit: () => void }) {
+  return (
+    <IconButton label={`Edit ${label}`} className="size-8 text-ad-muted hover:text-ad-ink" onClick={onEdit}>
+      <Pencil aria-hidden="true" className="size-4" />
+    </IconButton>
+  );
+}
+
 function DeleteButton({ label, onDelete }: { label: string; onDelete: () => void }) {
   return (
     <IconButton label={`Delete ${label}`} className="size-8 text-ad-muted hover:text-ad-red" onClick={onDelete}>
@@ -68,6 +76,7 @@ function ChosenItem({
   onMove,
   keys,
   onDelete,
+  onEdit,
 }: {
   option: Option;
   at: number;
@@ -76,6 +85,7 @@ function ChosenItem({
   onMove: (by: -1 | 1) => void;
   keys: (event: React.KeyboardEvent<HTMLButtonElement>) => void;
   onDelete?: () => void;
+  onEdit?: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: option.key });
   const node = useRef<HTMLLIElement | null>(null);
@@ -108,6 +118,7 @@ function ChosenItem({
         <input type="checkbox" checked onChange={onToggle} className="size-4 accent-[var(--ad-green)]" />
         <span>{option.label}</span>
       </label>
+      {onEdit && <EditButton label={option.label} onEdit={onEdit} />}
       {onDelete && <DeleteButton label={option.label} onDelete={onDelete} />}
       <span className="flex gap-0.5">
         <IconButton label={`Move ${option.label} up`} className="sr-only size-8 focus:not-sr-only" disabled={at === 0} onClick={() => onMove(-1)}>
@@ -142,6 +153,7 @@ function Checklist({
   max,
   announce,
   onDelete,
+  onEdit,
   onNew,
   newLabel,
 }: {
@@ -153,6 +165,7 @@ function Checklist({
   max: number;
   announce: (text: string) => void;
   onDelete: (key: string, label: string) => void;
+  onEdit: (key: string) => void;
   onNew: () => void;
   newLabel: string;
 }) {
@@ -214,6 +227,7 @@ function Checklist({
                 onMove={(by) => setChosen(move(chosen, at, by))}
                 keys={keysFor(key)}
                 onDelete={key.startsWith("custom:") ? () => onDelete(key, label(key)) : undefined}
+                onEdit={key.startsWith("custom:") ? () => onEdit(key) : undefined}
               />
             ))}
           </ul>
@@ -232,7 +246,12 @@ function Checklist({
               />
               <span className={cn(full && "text-ad-muted")}>{option.label}</span>
             </label>
-            {option.key.startsWith("custom:") && <DeleteButton label={option.label} onDelete={() => onDelete(option.key, option.label)} />}
+            {option.key.startsWith("custom:") && (
+              <>
+                <EditButton label={option.label} onEdit={() => onEdit(option.key)} />
+                <DeleteButton label={option.label} onDelete={() => onDelete(option.key, option.label)} />
+              </>
+            )}
           </li>
         ))}
       </ul>
@@ -252,6 +271,9 @@ function Editor({ figures: savedFigures, cash: savedCash }: { figures: string[];
   const mine = useFigures();
   const remove = useDeleteFigure();
   const [building, setBuilding] = useState<"figures" | "cash" | null>(null);
+  const [editing, setEditing] = useState<number | null>(null);
+  const editFigure = (key: string) => setEditing(Number(key.split(":")[1]));
+  const edited = (mine.data ?? []).find((f) => f.id === editing);
   const customOf = (panel: string): Option[] =>
     (mine.data ?? []).filter((f) => f.panel === panel).map((f) => ({ key: `custom:${f.id}`, label: f.name }));
   const deleteFigure = async (key: string, label: string) => {
@@ -298,6 +320,7 @@ function Editor({ figures: savedFigures, cash: savedCash }: { figures: string[];
           max={fMax}
           announce={announce}
           onDelete={deleteFigure}
+          onEdit={editFigure}
           onNew={() => setBuilding("figures")}
           newLabel="New dashboard figure"
         />
@@ -310,6 +333,7 @@ function Editor({ figures: savedFigures, cash: savedCash }: { figures: string[];
           max={cMax}
           announce={announce}
           onDelete={deleteFigure}
+          onEdit={editFigure}
           onNew={() => setBuilding("cash")}
           newLabel="New cash figure"
         />
@@ -341,6 +365,7 @@ function Editor({ figures: savedFigures, cash: savedCash }: { figures: string[];
         {problem && <p className="text-sm text-ad-amber-ink">{problem}</p>}
       </div>
       {building && <FigureBuilder panel={building} onClose={() => setBuilding(null)} />}
+      {edited && <FigureBuilder panel={edited.panel} figure={edited} onClose={() => setEditing(null)} />}
     </section>
   );
 }

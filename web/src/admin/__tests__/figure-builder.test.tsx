@@ -91,7 +91,7 @@ describe("figure builder (UI8-5)", () => {
     await user.click(within(drawer).getByRole("button", { name: "Save figure" }));
     await vi.waitFor(() =>
       expect(created).toEqual([
-        { name: "Kalibo online sales", panel: "figures", measure: "sales", filters: { area: [1], payment_method: "online" }, period: "this_week", compare: "previous" },
+        { name: "Kalibo online sales", panel: "figures", measure: "sales", filters: { area: [1], payment_method: "online" }, period: "this_week", compare: "previous", warn_above: null, warn_below: null },
       ]),
     );
     expect(previews.length).toBeGreaterThan(0);
