@@ -132,31 +132,16 @@ describe("settings (UI4-10)", () => {
   });
 });
 
-describe("audit log (UI4-10)", () => {
-  it("in words, searchable, a drawer with before and after", async () => {
-    nav.search = "tab=audit";
-    const user = userEvent.setup();
+describe("the audit log moved out (UI7-3)", () => {
+  it("settings has no audit tab; the old ?tab=audit link goes to /admin/audit", async () => {
     render();
-    const table = await screen.findByRole("table", { name: "Audit log" });
-    expect(within(table).getByText("Setting changed")).toBeTruthy();
-    expect(within(table).getByText("System")).toBeTruthy();
-    await user.click(within(table).getByRole("button", { name: "Area updated" }));
-    expect(router.replace).toHaveBeenCalledWith("/admin/settings?tab=audit&open=audit-8", { scroll: false });
-    await user.type(screen.getByLabelText("Search audit log"), "Ana");
-    expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(2);
-  });
-
-  it("the drawer shows only what changed, settings with units", async () => {
-    nav.search = "tab=audit&open=audit-8";
-    const { unmount } = render();
-    const drawer = await screen.findByRole("dialog", { name: "Area updated" });
-    const rows = within(within(drawer).getByRole("table")).getAllByRole("row").slice(1);
-    expect(rows.map((r) => r.textContent)).toEqual(["radius_km53"]);
-    unmount();
-    nav.search = "tab=audit&open=audit-9";
-    render();
-    const second = await screen.findByRole("dialog", { name: "Setting changed" });
-    expect(within(second).getByText("₱35")).toBeTruthy();
-    expect(within(second).getByText("₱40")).toBeTruthy();
+    expect(screen.queryByRole("tab", { name: "Audit log" })).toBeNull();
+    unmountAndRedirect();
   });
 });
+
+function unmountAndRedirect() {
+  nav.search = "tab=audit&open=audit-8";
+  render();
+  expect(router.replace).toHaveBeenCalledWith("/admin/audit?open=audit-8");
+}
