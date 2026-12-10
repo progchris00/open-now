@@ -13,6 +13,7 @@ import { SecurityDesk } from "../security/SecurityDesk";
 const CODES = Array.from({ length: 10 }, (_, i) => `abcd-00${String(i).padStart(2, "0")}`);
 let posts: { url: string; body: unknown }[] = [];
 let alerts = { new_device: true, failed_tries: true };
+let owner = false;
 
 function serve(left = 2) {
   server.use(
@@ -63,10 +64,14 @@ function serve(left = 2) {
     }),
     http.get(`${API}/api/admin/team`, () =>
       HttpResponse.json([
-        { name: "Ana Reyes", mobile: "+639171234567", status: "active", authenticator_on: true, last_sign_in: "2026-12-10T09:00:00+08:00", you: true },
-        { name: "", mobile: "+639181112222", status: "active", authenticator_on: false, last_sign_in: null, you: false },
+        { id: 1, is_owner: owner, name: "Ana Reyes", mobile: "+639171234567", status: "active", authenticator_on: true, last_sign_in: "2026-12-10T09:00:00+08:00", you: true },
+        { id: 2, is_owner: false, name: "", mobile: "+639181112222", status: "active", authenticator_on: false, last_sign_in: null, you: false },
       ]),
     ),
+    http.post(`${API}/api/admin/team/:id/reset-authenticator`, async ({ request, params }) => {
+      posts.push({ url: `reset-${params.id}`, body: await request.json() });
+      return HttpResponse.json({ reset: true });
+    }),
     http.post(`${API}/api/admin/security/recovery-codes`, async ({ request }) => {
       const body = (await request.json()) as { code: string };
       posts.push({ url: "codes", body });
@@ -86,6 +91,7 @@ function serve(left = 2) {
 beforeEach(() => {
   posts = [];
   alerts = { new_device: true, failed_tries: true };
+  owner = false;
   serve();
 });
 
@@ -248,6 +254,37 @@ describe("alerts and admin team (UI8-8)", () => {
     expect(within(rows[1]).getByText("No name yet")).toBeTruthy();
     expect(within(rows[1]).getByText("Not set up").className).toContain("text-ad-amber-ink");
     expect(within(rows[1]).getByText("Never")).toBeTruthy();
+  });
+});
+
+describe("owner reset (UI10-7)", () => {
+  it("only owners see Reset, never on their own row", async () => {
+    const { unmount } = render("team");
+    await screen.findByRole("table", { name: "Admin team" });
+    expect(screen.queryByRole("button", { name: /Reset authenticator/ })).toBeNull();
+    unmount();
+    owner = true;
+    render("team");
+    const table = await screen.findByRole("table", { name: "Admin team" });
+    const rows = within(table).getAllByRole("row").slice(1);
+    expect(within(rows[0]).getByText("Owner")).toBeTruthy();
+    expect(within(rows[0]).queryByRole("button", { name: /Reset/ })).toBeNull();
+    expect(within(rows[1]).getByRole("button", { name: "Reset authenticator for +63 918 111 2222" })).toBeTruthy();
+  });
+
+  it("reset needs a reason, RESET typed and your own code", async () => {
+    owner = true;
+    const user = userEvent.setup();
+    render("team");
+    await user.click(await screen.findByRole("button", { name: /Reset authenticator for/ }));
+    const drawer = screen.getByRole("dialog", { name: "Reset authenticator" });
+    const go = within(drawer).getByRole("button", { name: "Reset authenticator" }) as HTMLButtonElement;
+    expect(go.disabled).toBe(true);
+    await user.type(within(drawer).getByLabelText("Reason"), "Lost phone");
+    await user.type(within(drawer).getByLabelText("Type RESET to confirm"), "RESET");
+    await user.type(within(within(drawer).getByRole("group", { name: "Your authenticator code" })).getByLabelText("Digit 1 of 6"), "123456");
+    await user.click(go);
+    await vi.waitFor(() => expect(posts).toEqual([{ url: "reset-2", body: { reason: "Lost phone", confirm: "RESET", code: "123456" } }]));
   });
 });
 

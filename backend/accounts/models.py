@@ -37,6 +37,8 @@ class Account(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     # T1: worked out nightly and after each delivered order (accounts.tiers).
     tier = models.CharField(max_length=10, default="basic")
+    # UI10-7: an owner admin may reset another admin's authenticator.
+    is_owner = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["pk"]

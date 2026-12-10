@@ -14,6 +14,7 @@ import {
   useAdminAlerts,
   useAdminSessions,
   useAdminTeam,
+  useOwnerReset,
   useSetAdminAlerts,
   useChangePassword,
   useEndOtherSessions,
@@ -27,6 +28,7 @@ import { AuthenticatorQr } from "@/features/admin/AuthenticatorQr";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
+import { Drawer } from "../ui/drawer";
 import { Field, Input } from "../ui/field";
 import { OtpInput } from "../ui/otp";
 import { formatPhone } from "../ui/phone";
@@ -465,10 +467,60 @@ function Alerts() {
   );
 }
 
+function OwnerReset({ id, who, onClose }: { id: number; who: string; onClose: () => void }) {
+  const reset = useOwnerReset();
+  const toast = useToast();
+  const [reason, setReason] = useState("");
+  const [typed, setTyped] = useState("");
+  const [code, setCode] = useState("");
+  const ready = reason.trim().length >= 3 && typed === "RESET" && code.length === 6;
+  return (
+    <Drawer title="Reset authenticator" onClose={onClose}>
+      <form
+        className="grid gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          reset.mutate(
+            { id, reason: reason.trim(), confirm: typed, code },
+            {
+              onSuccess: () => {
+                toast(`${who}'s authenticator was reset. They were texted.`);
+                onClose();
+              },
+            },
+          );
+        }}
+      >
+        <p className="text-ad-muted">
+          {who}&apos;s authenticator app and recovery codes stop working, and they are signed out everywhere. Next time they sign in with
+          their password, they set up a new app. Check it is really them first (call them).
+        </p>
+        <Field label="Reason">
+          <Input value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
+        </Field>
+        <Field label="Type RESET to confirm">
+          <Input value={typed} onChange={(e) => setTyped(e.target.value)} />
+        </Field>
+        <CodeField label="Your authenticator code" value={code} onChange={setCode} />
+        {reset.isError && (
+          <p role="alert" className="text-sm text-ad-red">
+            {errorMessage(reset.error, "The reset did not work.")}
+          </p>
+        )}
+        <Button type="submit" variant="danger" disabled={!ready || reset.isPending}>
+          Reset authenticator
+        </Button>
+      </form>
+    </Drawer>
+  );
+}
+
 function Team() {
   const team = useAdminTeam();
+  const [resetting, setResetting] = useState<{ id: number; who: string } | null>(null);
   if (team.isPending) return <Skeleton label="Loading the admin team" lines={3} />;
   if (team.isError) return <ErrorState message="The admin team could not be loaded." onRetry={() => void team.refetch()} />;
+  const iOwn = team.data.some((m) => m.you && m.is_owner);
   return (
     <section aria-labelledby="team" className="grid gap-3">
       <h2 id="team" className="text-[19px] font-bold">
@@ -482,6 +534,11 @@ function Team() {
               <th scope="col" className="px-4 py-2">Mobile</th>
               <th scope="col" className="px-4 py-2">Authenticator</th>
               <th scope="col" className="px-4 py-2">Last sign-in</th>
+              {iOwn && (
+                <th scope="col" className="px-4 py-2">
+                  <span className="sr-only">Actions</span>
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -491,6 +548,7 @@ function Team() {
                   <span className="flex items-center gap-2">
                     {m.name || <span className="text-ad-muted">No name yet</span>}
                     {m.you && <Badge tone="green">You</Badge>}
+                    {m.is_owner && <Badge>Owner</Badge>}
                   </span>
                 </td>
                 <td className="ad-num px-4 py-2.5">{formatPhone(m.mobile)}</td>
@@ -498,15 +556,31 @@ function Team() {
                   {m.authenticator_on ? <Badge tone="green">On</Badge> : <Badge tone="amber">Not set up</Badge>}
                 </td>
                 <td className="ad-num px-4 py-2.5 whitespace-nowrap">{m.last_sign_in ? when(m.last_sign_in) : "Never"}</td>
+                {iOwn && (
+                  <td className="px-4 py-2.5 text-right">
+                    {!m.you && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        aria-label={`Reset authenticator for ${formatPhone(m.mobile)}`}
+                        onClick={() => setResetting({ id: m.id, who: m.name || formatPhone(m.mobile) })}
+                      >
+                        Reset
+                      </Button>
+                    )}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <p className="text-sm text-ad-muted">
-        Someone lost their authenticator and every recovery code? The tech lead resets it with reset_admin_mfa, and it is recorded in the
-        audit log.
+        {iOwn
+          ? "As an owner you can reset another admin's authenticator. It needs a reason, RESET typed and your own code, and is recorded in the audit log."
+          : "Someone lost their authenticator and every recovery code? An owner can reset it here, or the tech lead with reset_admin_mfa."}
       </p>
+      {resetting && <OwnerReset id={resetting.id} who={resetting.who} onClose={() => setResetting(null)} />}
     </section>
   );
 }

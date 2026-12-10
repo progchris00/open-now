@@ -2379,6 +2379,54 @@ paths:
                 items:
                   $ref: '#/components/schemas/TeamMember'
           description: ''
+  /api/admin/team/{id}/reset-authenticator:
+    post:
+      operationId: adminOwnerResetAuthenticator
+      description: 'UI10-7: an owner resets another admin''s authenticator.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OwnerReset'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OwnerReset'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OwnerReset'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
   /api/areas:
     get:
       operationId: listAreas
@@ -9922,6 +9970,23 @@ components:
       - shop
       - shop_name
       - total
+    OwnerReset:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+          minLength: 3
+        confirm:
+          type: string
+          maxLength: 10
+        code:
+          type: string
+          maxLength: 10
+      required:
+      - code
+      - confirm
+      - reason
     PanelEnum:
       enum:
       - figures
@@ -12131,6 +12196,10 @@ components:
     TeamMember:
       type: object
       properties:
+        id:
+          type: integer
+        is_owner:
+          type: boolean
         name:
           type: string
         mobile:
@@ -12148,6 +12217,8 @@ components:
           type: boolean
       required:
       - authenticator_on
+      - id
+      - is_owner
       - last_sign_in
       - mobile
       - name

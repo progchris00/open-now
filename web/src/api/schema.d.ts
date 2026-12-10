@@ -1300,6 +1300,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/team/{id}/reset-authenticator": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description UI10-7: an owner resets another admin's authenticator. */
+        post: operations["adminOwnerResetAuthenticator"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/areas": {
         parameters: {
             query?: never;
@@ -4759,6 +4776,11 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        OwnerReset: {
+            reason: string;
+            confirm: string;
+            code: string;
+        };
         /**
          * @description * `figures` - figures
          *     * `cash` - cash
@@ -5610,6 +5632,8 @@ export interface components {
             readonly has_pickup_photo: boolean;
         };
         TeamMember: {
+            id: number;
+            is_owner: boolean;
             name: string;
             mobile: string;
             status: string;
@@ -8119,6 +8143,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TeamMember"][];
+                };
+            };
+        };
+    };
+    adminOwnerResetAuthenticator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnerReset"];
+                "application/x-www-form-urlencoded": components["schemas"]["OwnerReset"];
+                "multipart/form-data": components["schemas"]["OwnerReset"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
                 };
             };
         };

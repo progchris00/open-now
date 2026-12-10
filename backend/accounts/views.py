@@ -507,6 +507,8 @@ class AlertsSerializer(serializers.Serializer):
 
 
 class TeamMemberSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    is_owner = serializers.BooleanField()
     name = serializers.CharField()
     mobile = serializers.CharField()
     status = serializers.CharField()
@@ -568,6 +570,8 @@ class AdminTeamView(APIView):
         )
         rows = [
             {
+                "id": a.pk,
+                "is_owner": a.is_owner,
                 "name": a.name or "",
                 "mobile": a.mobile,
                 "status": a.status,
@@ -578,3 +582,87 @@ class AdminTeamView(APIView):
             for a in admins
         ]
         return Response(TeamMemberSerializer(rows, many=True).data)
+
+
+class OwnerResetSerializer(serializers.Serializer):
+    reason = serializers.CharField(min_length=3, max_length=300)
+    confirm = serializers.CharField(max_length=10)
+    code = serializers.CharField(max_length=10)
+
+
+class AdminOwnerResetView(APIView):
+    """UI10-7: an owner resets another admin's authenticator."""
+
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminOwnerResetAuthenticator",
+        request=OwnerResetSerializer,
+        responses={200: None, **REFUSED},
+    )
+    def post(self, request, id: int):
+        from django.shortcuts import get_object_or_404
+
+        from audit.log import record
+
+        from .admin_alerts import authenticator_reset
+        from .management.commands.reset_admin_mfa import end_sessions
+        from .models import AdminAuthenticator, AdminRecoveryCode, AdminSession
+        from .totp import matching_step
+
+        me = account_of(request.user)
+        if me is None or not me.is_owner:
+            return Response(
+                {
+                    "code": "owner_only",
+                    "detail": "Only an owner can reset another admin.",
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        target = get_object_or_404(
+            Account.objects.select_related("user"), pk=id, role=Account.Role.ADMIN
+        )
+        body = OwnerResetSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        if target.pk == me.pk:
+            return Response(
+                {
+                    "code": "self",
+                    "detail": "Use the Two-step sign-in tab for your own app.",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if body.validated_data["confirm"] != "RESET":
+            return Response(
+                {"code": "confirm", "detail": "Type RESET to confirm."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        mine = AdminAuthenticator.objects.filter(
+            user=request.user, confirmed_at__isnull=False
+        ).first()
+        step = (
+            matching_step(
+                mine.secret, body.validated_data["code"], after=mine.last_step
+            )
+            if mine
+            else None
+        )
+        if step is None:
+            return Response(
+                {"code": "bad_code", "detail": "That authenticator code is not right."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        mine.last_step = step
+        mine.save(update_fields=["last_step"])
+        AdminAuthenticator.objects.filter(user=target.user).delete()
+        AdminRecoveryCode.objects.filter(user=target.user).delete()
+        ended = end_sessions(target.user.pk)
+        AdminSession.objects.filter(user=target.user).delete()
+        record(
+            who=request.user,
+            what="admin.mfa_reset_by_owner",
+            target=target,
+            after={"reason": body.validated_data["reason"], "sessions_ended": ended},
+        )
+        authenticator_reset(target.mobile)
+        return Response({"reset": True})
