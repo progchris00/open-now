@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { API, server } from "@/test/msw";
 import { renderWithQuery } from "@/test/render";
@@ -25,6 +25,35 @@ function serve(left = 2) {
         ],
       }),
     ),
+    http.get(`${API}/api/admin/security/sessions`, () =>
+      HttpResponse.json([
+        { id: 1, device: "Chrome on Windows", ip: "203.0.113.x", started: "2026-12-08T08:00:00+08:00", last_seen: "2026-12-10T09:00:00+08:00", current: true },
+        { id: 2, device: "Chrome on Android", ip: "198.51.100.x", started: "2026-12-07T08:00:00+08:00", last_seen: "2026-12-09T20:00:00+08:00", current: false },
+      ]),
+    ),
+    http.post(`${API}/api/admin/security/sessions/:id/end`, ({ params }) => {
+      posts.push({ url: `end-${params.id}`, body: null });
+      return new HttpResponse(null, { status: 204 });
+    }),
+    http.post(`${API}/api/admin/security/sessions/end-others`, () => {
+      posts.push({ url: "end-others", body: null });
+      return HttpResponse.json({ ended: 1 });
+    }),
+    http.get(`${API}/api/admin/security/history`, ({ request }) => {
+      const failed = new URL(request.url).searchParams.get("failed") === "1";
+      const rows = [
+        { when: "2026-12-10T09:00:00+08:00", ok: true, reason: "", device: "Chrome on Windows", ip: "203.0.113.x" },
+        { when: "2026-12-10T08:59:00+08:00", ok: false, reason: "Wrong password", device: "Firefox on Linux", ip: "192.0.2.x" },
+      ];
+      return HttpResponse.json(failed ? rows.filter((r) => !r.ok) : rows);
+    }),
+    http.post(`${API}/api/admin/security/password`, async ({ request }) => {
+      const body = (await request.json()) as { current: string };
+      posts.push({ url: "password", body });
+      return body.current === "nope"
+        ? HttpResponse.json({ code: "wrong_password", detail: "Your current password is not right." }, { status: 400 })
+        : HttpResponse.json({ changed: true });
+    }),
     http.post(`${API}/api/admin/security/recovery-codes`, async ({ request }) => {
       const body = (await request.json()) as { code: string };
       posts.push({ url: "codes", body });
@@ -46,7 +75,7 @@ beforeEach(() => {
   serve();
 });
 
-const render = (tab?: "overview" | "two-step" | "history") =>
+const render = (tab?: "overview" | "two-step" | "sessions" | "password" | "history") =>
   renderWithQuery(<AdminRoot><SecurityDesk initialTab={tab ?? "two-step"} /></AdminRoot>);
 
 describe("security (UI4-11)", () => {
@@ -57,7 +86,7 @@ describe("security (UI4-11)", () => {
     unmount();
     render("history");
     const table = await screen.findByRole("table", { name: "Sign-in history" });
-    expect(within(table).getByText("Recovery code").className).toContain("text-ad-amber-ink");
+    expect(within(table).getByText("Wrong password")).toBeTruthy();
   });
 
   it("new codes: a six-digit code, a confirm that old codes stop, then shown once", async () => {
@@ -111,18 +140,19 @@ describe("security sections (UI8-6)", () => {
     render("overview");
     const list = await screen.findByRole("list", { name: "Security checklist" });
     const items = within(list).getAllByRole("listitem");
-    expect(items.map((li) => li.getAttribute("data-state"))).toEqual(["ok", "todo", "ok"]);
+    expect(items.map((li) => li.getAttribute("data-state"))).toEqual(["ok", "todo", "ok", "ok"]);
     expect(items[0].textContent).toContain("Authenticator app is on");
     expect(items[1].textContent).toContain("Only 2 recovery codes left");
     expect(within(items[1]).getByRole("button", { name: "Make new codes" })).toBeTruthy();
     expect(items[2].textContent).toContain("Last sign-in");
+    expect(await within(list).findByText("Signed in on 2 devices")).toBeTruthy();
   });
 
   it("tabs switch between overview, two-step sign-in and history", async () => {
     const user = userEvent.setup();
     render("overview");
     const tabs = await screen.findByRole("tablist", { name: "Security" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Overview", "Two-step sign-in", "Sign-in history"]);
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Overview", "Two-step sign-in", "Sessions", "Password", "Sign-in history"]);
     await user.click(within(tabs).getByRole("tab", { name: "Two-step sign-in" }));
     expect(screen.getByRole("heading", { name: "Recovery codes" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Authenticator app" })).toBeTruthy();
@@ -135,6 +165,52 @@ describe("security sections (UI8-6)", () => {
     render("overview");
     await user.click(await screen.findByRole("button", { name: "Make new codes" }));
     expect(await screen.findByRole("heading", { name: "Recovery codes" })).toBeTruthy();
+  });
+});
+
+describe("sessions, history and password (UI8-7)", () => {
+  it("sessions: this device marked, sign out another, or everywhere else", async () => {
+    const user = userEvent.setup();
+    render("sessions");
+    const list = await screen.findByRole("list", { name: "Signed-in devices" });
+    const [mine, other] = within(list).getAllByRole("listitem");
+    expect(within(mine).getByText("This device")).toBeTruthy();
+    expect(within(mine).queryByRole("button", { name: /Sign out/ })).toBeNull();
+    await user.click(within(other).getByRole("button", { name: "Sign out Chrome on Android" }));
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Sign out" }));
+    await user.click(screen.getByRole("button", { name: "Sign out everywhere else" }));
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Sign out the others" }));
+    await vi.waitFor(() => expect(posts.map((p) => p.url)).toEqual(["end-2", "end-others"]));
+  });
+
+  it("history: devices, failures in red, and a failed-only filter", async () => {
+    const user = userEvent.setup();
+    render("history");
+    const table = await screen.findByRole("table", { name: "Sign-in history" });
+    expect(within(table).getAllByRole("row")).toHaveLength(3);
+    expect(within(table).getByText("Wrong password").className).toContain("text-ad-red");
+    expect(within(table).getByText("Firefox on Linux")).toBeTruthy();
+    await user.click(screen.getByRole("checkbox", { name: "Only failed sign-ins" }));
+    await vi.waitFor(() => expect(within(screen.getByRole("table", { name: "Sign-in history" })).getAllByRole("row")).toHaveLength(2));
+  });
+
+  it("password: current, new twice with a strength hint, the authenticator code", async () => {
+    const user = userEvent.setup();
+    render("password");
+    const form = await screen.findByRole("form", { name: "Change password" });
+    await user.type(within(form).getByLabelText("Current password"), "nope");
+    await user.type(within(form).getByLabelText("New password"), "short");
+    expect(within(form).getByText("Too short: use at least 12 characters.")).toBeTruthy();
+    await user.clear(within(form).getByLabelText("New password"));
+    await user.type(within(form).getByLabelText("New password"), "a much longer new passphrase");
+    await user.type(within(form).getByLabelText("New password again"), "a much longer new passphrase");
+    await user.type(within(within(form).getByRole("group", { name: "Authenticator code" })).getByLabelText("Digit 1 of 6"), "123456");
+    await user.click(within(form).getByRole("button", { name: "Change password" }));
+    expect(await within(form).findByText("Your current password is not right.")).toBeTruthy();
+    await user.clear(within(form).getByLabelText("Current password"));
+    await user.type(within(form).getByLabelText("Current password"), "old one");
+    await user.click(within(form).getByRole("button", { name: "Change password" }));
+    expect(await screen.findByText("Password changed. Your other devices were signed out.")).toBeTruthy();
   });
 });
 
