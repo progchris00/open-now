@@ -141,9 +141,20 @@ export function Table<Row>({
                   <tr
                     key={key}
                     aria-label={rowLabel(row)}
+                    // UI11-2: a click anywhere on the row opens it (the first
+                    // cell stays a real button for keyboard and screen readers);
+                    // links and buttons inside the row keep their own job.
+                    onClick={
+                      onOpen
+                        ? (event) => {
+                            const inner = (event.target as HTMLElement).closest("a, button, input, select, textarea, label");
+                            if (!inner) onOpen(row);
+                          }
+                        : undefined
+                    }
                     className={cn(
                       "border-b border-ad-line last:border-0 max-sm:grid max-sm:gap-1 max-sm:p-3",
-                      onOpen && "hover:bg-ad-raised",
+                      onOpen && "cursor-pointer hover:bg-ad-raised",
                       openKey === key && "bg-ad-green-soft",
                     )}
                   >
