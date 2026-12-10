@@ -86,7 +86,7 @@ describe("dashboard layout (UI6-4)", () => {
   it("the live map names paused areas; recent activity says what was done", async () => {
     render();
     expect(await screen.findByText("Areas: Kalibo, Banga (paused).")).toBeTruthy();
-    expect(await screen.findByText("Area updated, area #2")).toBeTruthy();
+    expect(await screen.findByText("Updated an area")).toBeTruthy();
   });
 
   it("dashboard call down: no chip, the rest still loads", async () => {

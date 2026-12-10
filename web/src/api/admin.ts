@@ -248,18 +248,21 @@ export function useUpdateSetting() {
   });
 }
 
-/** `live` (UI6-3): the dashboard rail refreshes every 30 s while visible. */
-export function useAudit(targetId: string, live = false) {
+/**
+ * `live` (UI6-3): the dashboard rail refreshes every 30 s while visible.
+ * UI7-4: `group` (a kind of action) and `limit` are asked of the server.
+ */
+export function useAudit(targetId: string, live = false, extra: { group?: string; limit?: number } = {}) {
+  const query = {
+    ...(targetId ? { target_id: targetId } : {}),
+    ...(extra.group && extra.group !== "all" ? { group: extra.group as never } : {}),
+    ...(extra.limit ? { limit: extra.limit } : {}),
+  };
   return useQuery({
     refetchInterval: live ? 30_000 : false,
     refetchIntervalInBackground: false,
-    queryKey: ["admin-audit", targetId],
-    queryFn: () =>
-      unwrap(
-        api.GET("/api/admin/audit", {
-          params: { query: targetId ? { target_id: targetId } : {} },
-        }),
-      ),
+    queryKey: ["admin-audit", targetId, query],
+    queryFn: () => unwrap(api.GET("/api/admin/audit", { params: { query } })),
   });
 }
 

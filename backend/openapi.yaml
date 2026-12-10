@@ -203,6 +203,24 @@ paths:
       summary: List audit entries
       parameters:
       - in: query
+        name: group
+        schema:
+          type: string
+          enum:
+          - area
+          - money
+          - order
+          - rider
+          - security
+          - shop
+          - talk
+        description: Only this kind of action.
+      - in: query
+        name: limit
+        schema:
+          type: integer
+        description: At most this many, newest first (1-500).
+      - in: query
         name: target_id
         schema:
           type: string
@@ -6298,6 +6316,13 @@ components:
         target_id:
           type: string
           readOnly: true
+        target_label:
+          type:
+          - string
+          - 'null'
+          description: 'A friendly name for the target (shop or area name, Order #12),
+            if known.'
+          readOnly: true
         before:
           oneOf:
           - {}
@@ -6317,6 +6342,7 @@ components:
       - before
       - id
       - target_id
+      - target_label
       - target_type
       - what
       - when
