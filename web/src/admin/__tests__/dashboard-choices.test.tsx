@@ -80,10 +80,10 @@ describe("drag to reorder (UI8-4)", () => {
     expect(handle.getAttribute("aria-roledescription")).toBe("sortable");
     handle.focus();
     await user.keyboard(" ");
-    expect(screen.getByRole("status").textContent).toBe("Picked up Average delivery. Position 3 of 4.");
+    expect(screen.getByRole("status", { name: "Reorder" }).textContent).toBe("Picked up Average delivery. Position 3 of 4.");
     await user.keyboard("{ArrowUp}{ArrowUp}");
     await user.keyboard(" ");
-    expect(screen.getByRole("status").textContent).toBe("Dropped Average delivery at position 1 of 4.");
+    expect(screen.getByRole("status", { name: "Reorder" }).textContent).toBe("Dropped Average delivery at position 1 of 4.");
     await user.click(screen.getByRole("button", { name: "Save dashboard" }));
     expect(saved.at(-1)).toEqual({
       figures: ["delivery_minutes", "orders", "sales", "cancelled_share"],
@@ -97,7 +97,7 @@ describe("drag to reorder (UI8-4)", () => {
     const figures = await screen.findByRole("group", { name: /Dashboard figures/ });
     within(figures).getByRole("button", { name: "Drag Sales (delivered) to reorder" }).focus();
     await user.keyboard(" {ArrowDown}{Escape}");
-    expect(screen.getByRole("status").textContent).toBe("Cancelled. Sales (delivered) stays at position 2 of 4.");
+    expect(screen.getByRole("status", { name: "Reorder" }).textContent).toBe("Cancelled. Sales (delivered) stays at position 2 of 4.");
     await user.click(screen.getByRole("button", { name: "Save dashboard" }));
     expect((saved.at(-1) as { figures: string[] }).figures).toEqual(["orders", "sales", "delivery_minutes", "cancelled_share"]);
   });

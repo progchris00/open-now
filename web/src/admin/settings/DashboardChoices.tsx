@@ -5,8 +5,19 @@
  * (2-6) and in Cash & payments (1-4), and their order. Saved on the server
  * for this admin only, so it follows them to any device.
  */
-import { ArrowDown, ArrowUp } from "lucide-react";
-import { useState } from "react";
+import {
+  closestCenter,
+  DndContext,
+  type DragEndEvent,
+  PointerSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { ArrowDown, ArrowUp, GripVertical } from "lucide-react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { useDashboardPreference, useSetDashboardPreference } from "@/api/admin";
 import { errorMessage } from "@/api/client";
@@ -36,6 +47,81 @@ export function move<T>(list: T[], i: number, by: -1 | 1): T[] {
 
 type Option = { key: string; label: string };
 
+/**
+ * UI8-4 One chosen item: a drag handle (pointer via dnd-kit; keyboard here:
+ * Space picks up, arrows move, Space drops, Escape puts it back), and the
+ * old up/down buttons kept for screen readers only.
+ */
+function ChosenItem({
+  option,
+  at,
+  count,
+  onToggle,
+  onMove,
+  keys,
+}: {
+  option: Option;
+  at: number;
+  count: number;
+  onToggle: () => void;
+  onMove: (by: -1 | 1) => void;
+  keys: (event: React.KeyboardEvent<HTMLButtonElement>) => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: option.key });
+  const node = useRef<HTMLLIElement | null>(null);
+  // dnd-kit moves the row while dragging; set on the element (no inline style props).
+  useLayoutEffect(() => {
+    if (!node.current) return;
+    node.current.style.transform = CSS.Transform.toString(transform) ?? "";
+    node.current.style.transition = transition ?? "";
+  }, [transform, transition]);
+  return (
+    <li
+      ref={(element) => {
+        node.current = element;
+        setNodeRef(element);
+      }}
+      className={cn("flex min-h-10 items-center gap-2 rounded-lg bg-ad-raised px-2", isDragging && "relative z-10 shadow-lg")}
+    >
+      <button
+        type="button"
+        {...attributes}
+        {...listeners}
+        aria-roledescription="sortable"
+        aria-label={`Drag ${option.label} to reorder`}
+        onKeyDown={keys}
+        className="grid size-8 cursor-grab touch-none place-content-center rounded-md text-ad-muted hover:bg-ad-surface active:cursor-grabbing"
+      >
+        <GripVertical aria-hidden="true" className="size-4" />
+      </button>
+      <label className="flex flex-1 items-center gap-2.5">
+        <input type="checkbox" checked onChange={onToggle} className="size-4 accent-[var(--ad-green)]" />
+        <span>{option.label}</span>
+      </label>
+      <span className="flex gap-0.5">
+        <IconButton label={`Move ${option.label} up`} className="sr-only size-8 focus:not-sr-only" disabled={at === 0} onClick={() => onMove(-1)}>
+          <ArrowUp aria-hidden="true" className="size-4" />
+        </IconButton>
+        <IconButton
+          label={`Move ${option.label} down`}
+          className="sr-only size-8 focus:not-sr-only"
+          disabled={at === count - 1}
+          onClick={() => onMove(1)}
+        >
+          <ArrowDown aria-hidden="true" className="size-4" />
+        </IconButton>
+      </span>
+    </li>
+  );
+}
+
+/* Our own live region speaks for pointer and keyboard moves alike, so dnd-kit's stays silent. */
+const silent = () => undefined;
+const QUIET = {
+  screenReaderInstructions: { draggable: "" },
+  announcements: { onDragStart: silent, onDragMove: silent, onDragOver: silent, onDragEnd: silent, onDragCancel: silent },
+};
+
 function Checklist({
   title,
   hint,
@@ -43,6 +129,7 @@ function Checklist({
   chosen,
   setChosen,
   max,
+  announce,
 }: {
   title: string;
   hint: string;
@@ -50,47 +137,85 @@ function Checklist({
   chosen: string[];
   setChosen: (next: string[]) => void;
   max: number;
+  announce: (text: string) => void;
 }) {
   const full = chosen.length >= max;
-  const ordered = [...chosen.map((key) => options.find((o) => o.key === key)!), ...options.filter((o) => !chosen.includes(o.key))];
+  const label = (key: string) => options.find((o) => o.key === key)!.label;
+  const rest = options.filter((o) => !chosen.includes(o.key));
+  const [picked, setPicked] = useState<{ key: string; from: string[] } | null>(null);
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }), useSensor(TouchSensor));
+
+  const keysFor = (key: string) => (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    const at = chosen.indexOf(key);
+    const of = chosen.length;
+    if (event.key === " " || event.key === "Enter") {
+      event.preventDefault();
+      if (picked?.key === key) {
+        setPicked(null);
+        announce(`Dropped ${label(key)} at position ${at + 1} of ${of}.`);
+      } else {
+        setPicked({ key, from: chosen });
+        announce(`Picked up ${label(key)}. Position ${at + 1} of ${of}.`);
+      }
+    } else if (picked?.key === key && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+      event.preventDefault();
+      const next = move(chosen, at, event.key === "ArrowUp" ? -1 : 1);
+      setChosen(next);
+      announce(`${label(key)} is at position ${next.indexOf(key) + 1} of ${of}.`);
+    } else if (picked?.key === key && event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      setChosen(picked.from);
+      setPicked(null);
+      announce(`Cancelled. ${label(key)} stays at position ${picked.from.indexOf(key) + 1} of ${of}.`);
+    }
+  };
+
+  const onDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    const from = chosen.indexOf(String(active.id));
+    const to = chosen.indexOf(String(over.id));
+    const next = arrayMove(chosen, from, to);
+    setChosen(next);
+    announce(`Dropped ${label(String(active.id))} at position ${to + 1} of ${next.length}.`);
+  };
+
   return (
     <fieldset aria-label={title} className="grid content-start gap-2">
       <legend className="mb-1 font-semibold">{title}</legend>
-      <p className="text-sm text-ad-muted">{hint}</p>
+      <p className="text-sm text-ad-muted">{hint} Drag ⋮⋮ to change the order.</p>
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd} accessibility={QUIET}>
+        <SortableContext items={chosen} strategy={verticalListSortingStrategy}>
+          <ul className="grid gap-1">
+            {chosen.map((key, at) => (
+              <ChosenItem
+                key={key}
+                option={options.find((o) => o.key === key)!}
+                at={at}
+                count={chosen.length}
+                onToggle={() => setChosen(chosen.filter((k) => k !== key))}
+                onMove={(by) => setChosen(move(chosen, at, by))}
+                keys={keysFor(key)}
+              />
+            ))}
+          </ul>
+        </SortableContext>
+      </DndContext>
       <ul className="grid gap-1">
-        {ordered.map((option) => {
-          const at = chosen.indexOf(option.key);
-          const on = at >= 0;
-          return (
-            <li key={option.key} className={cn("flex min-h-10 items-center gap-2 rounded-lg px-2", on && "bg-ad-raised")}>
-              <label className="flex flex-1 items-center gap-2.5">
-                <input
-                  type="checkbox"
-                  checked={on}
-                  disabled={!on && full}
-                  onChange={() => setChosen(on ? chosen.filter((k) => k !== option.key) : [...chosen, option.key])}
-                  className="size-4 accent-[var(--ad-green)]"
-                />
-                <span className={cn(!on && full && "text-ad-muted")}>{option.label}</span>
-              </label>
-              {on && (
-                <span className="flex gap-0.5">
-                  <IconButton label={`Move ${option.label} up`} className="size-8 disabled:opacity-40" disabled={at === 0} onClick={() => setChosen(move(chosen, at, -1))}>
-                    <ArrowUp aria-hidden="true" className="size-4" />
-                  </IconButton>
-                  <IconButton
-                    label={`Move ${option.label} down`}
-                    className="size-8 disabled:opacity-40"
-                    disabled={at === chosen.length - 1}
-                    onClick={() => setChosen(move(chosen, at, 1))}
-                  >
-                    <ArrowDown aria-hidden="true" className="size-4" />
-                  </IconButton>
-                </span>
-              )}
-            </li>
-          );
-        })}
+        {rest.map((option) => (
+          <li key={option.key} className="flex min-h-10 items-center gap-2 rounded-lg px-2 pl-12">
+            <label className="flex flex-1 items-center gap-2.5">
+              <input
+                type="checkbox"
+                checked={false}
+                disabled={full}
+                onChange={() => setChosen([...chosen, option.key])}
+                className="size-4 accent-[var(--ad-green)]"
+              />
+              <span className={cn(full && "text-ad-muted")}>{option.label}</span>
+            </label>
+          </li>
+        ))}
       </ul>
     </fieldset>
   );
@@ -103,6 +228,7 @@ function Editor({ figures: savedFigures, cash: savedCash }: { figures: string[];
   const [cash, setCash] = useState(savedCash);
   const [fMin, fMax] = LIMITS.figures;
   const [cMin, cMax] = LIMITS.cash;
+  const [said, announce] = useState("");
   const problem =
     figures.length < fMin ? `Choose at least ${fMin} figures.` : cash.length < cMin ? `Choose at least ${cMin} cash figure.` : null;
   return (
@@ -113,6 +239,9 @@ function Editor({ figures: savedFigures, cash: savedCash }: { figures: string[];
         </h2>
         <p className="text-ad-muted">What you see on your dashboard. Only you see this choice.</p>
       </div>
+      <p role="status" aria-label="Reorder" aria-live="assertive" className="sr-only">
+        {said}
+      </p>
       <div className="grid gap-6 md:grid-cols-2">
         <Checklist
           title="Dashboard figures"
@@ -121,6 +250,7 @@ function Editor({ figures: savedFigures, cash: savedCash }: { figures: string[];
           chosen={figures}
           setChosen={setFigures}
           max={fMax}
+          announce={announce}
         />
         <Checklist
           title="Cash & payments"
@@ -129,6 +259,7 @@ function Editor({ figures: savedFigures, cash: savedCash }: { figures: string[];
           chosen={cash}
           setChosen={setCash}
           max={cMax}
+          announce={announce}
         />
       </div>
       <div className="flex flex-wrap items-center gap-3">
@@ -155,11 +286,7 @@ function Editor({ figures: savedFigures, cash: savedCash }: { figures: string[];
         >
           Reset to default
         </Button>
-        {problem && (
-          <p role="status" className="text-sm text-ad-amber-ink">
-            {problem}
-          </p>
-        )}
+        {problem && <p className="text-sm text-ad-amber-ink">{problem}</p>}
       </div>
     </section>
   );
