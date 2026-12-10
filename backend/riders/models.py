@@ -48,6 +48,8 @@ class Rider(models.Model):
     location = PointField(srid=4326, geography=True, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    # UI10-5: when the rider was first approved.
+    approved_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["created_at", "pk"]
@@ -60,6 +62,12 @@ class Rider(models.Model):
                 name="riders_only_approved_online",
             ),
         ]
+
+    def save(self, *args, **kwargs):
+        from .backfill import stamp_approval
+
+        stamp_approval(self, kwargs)
+        super().save(*args, **kwargs)
 
     def __str__(self) -> str:
         return f"Rider {self.user}"

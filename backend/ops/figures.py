@@ -247,9 +247,7 @@ class FigureListView(APIView):
     def post(self, request):
         if AdminFigure.objects.filter(owner=request.user).count() >= MAX_FIGURES:
             return Response(
-                {
-                    "detail": f"Up to {MAX_FIGURES} figures. Delete one first."
-                },
+                {"detail": f"Up to {MAX_FIGURES} figures. Delete one first."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         body = FigureSerializer(data=request.data)

@@ -122,6 +122,8 @@ class Shop(models.Model):
     # M6: False = no store to visit; the address is shown only to the rider.
     has_storefront = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    # UI10-5: when the shop was first approved.
+    approved_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["name", "pk"]
@@ -137,6 +139,9 @@ class Shop(models.Model):
         return self.photo.url if self.photo else ""
 
     def save(self, *args, **kwargs):
+        from riders.backfill import stamp_approval
+
+        stamp_approval(self, kwargs)
         new = self._state.adding
         super().save(*args, **kwargs)
         if new:

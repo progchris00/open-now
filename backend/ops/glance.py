@@ -70,12 +70,19 @@ def glance(period: str, now: datetime | None = None) -> dict:
     now = local_now(now)
     edges = buckets(period, now)
     ends = edges[1:]
-    riders = list(
-        Rider.objects.filter(status="approved").values_list("created_at", flat=True)
-    )
-    shops = list(
-        Shop.objects.filter(status="approved").values_list("created_at", flat=True)
-    )
+    # UI10-5: counted from when each was first approved (sign-up as a fallback).
+    riders = [
+        a or c
+        for a, c in Rider.objects.filter(status="approved").values_list(
+            "approved_at", "created_at"
+        )
+    ]
+    shops = [
+        a or c
+        for a, c in Shop.objects.filter(status="approved").values_list(
+            "approved_at", "created_at"
+        )
+    ]
     in_range = Order.objects.filter(created_at__gte=edges[0], created_at__lt=now)
     customers = [
         in_range.filter(created_at__gte=a, created_at__lt=b)
