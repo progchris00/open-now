@@ -89,7 +89,7 @@ describe("dashboard layout (UI6-4)", () => {
     render();
     const strip = await screen.findByLabelText("Today so far");
     expect(strip.className).toContain("lg:grid-cols-4");
-    expect(strip.className).toContain("rounded-xl");
+    expect(strip.parentElement!.className).toContain("rounded-xl");
     expect(strip.querySelectorAll(".rounded-xl")).toHaveLength(0);
   });
 
