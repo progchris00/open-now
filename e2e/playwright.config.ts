@@ -8,9 +8,12 @@ export default defineConfig({
   // Remove the test data the run made (F2).
   globalTeardown: "./tests/teardown.ts",
   reporter: process.env.CI ? "github" : "list",
+  // UI10-9: one retry on CI, with a trace of the first retry kept as evidence.
+  // A test that only passes on retry is still reported as flaky.
+  retries: process.env.CI ? 1 : 0,
   use: {
     baseURL:
       process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:8080",
-    trace: "retain-on-failure",
+    trace: process.env.CI ? "on-first-retry" : "retain-on-failure",
   },
 });

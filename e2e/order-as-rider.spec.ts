@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { open } from "./tests/ready";
 import { orderCode, seed, signIn } from "./tests/seed";
 
 
@@ -16,7 +17,7 @@ test("a rider orders food and goes back to rider mode", async ({ browser, baseUR
   await signIn(context, base, data.sessions.rider);
   const page = await context.newPage();
 
-  await page.goto(`/shops/${data.shop_id}`);
+  await open(page, `/shops/${data.shop_id}`);
   await page.getByRole("button", { name: /Chicken adobo/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: /Add to cart/ }).click();
   await page.getByRole("link", { name: /View cart/ }).first().click();

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { open } from "./tests/ready";
 import { seed, signIn } from "./tests/seed";
 
 /** L1: a customer messages the shop; the shop replies from its inbox. */
@@ -15,13 +16,13 @@ test("customer and shop chat", async ({ browser, baseURL }) => {
   const customer = await customerContext.newPage();
   const shop = await shopContext.newPage();
 
-  await customer.goto(`/shops/${data.shop_id}`);
+  await open(customer, `/shops/${data.shop_id}`);
   await customer.getByRole("button", { name: "Message the shop" }).click();
   await customer.getByLabel("Message").fill("Open until what time?");
   await customer.getByRole("button", { name: "Send" }).click();
   await expect(customer.getByText("Open until what time?")).toBeVisible();
 
-  await shop.goto("/merchant/chat");
+  await open(shop, "/merchant/chat");
   await shop.getByRole("button", { name: /Question/ }).first().click();
   await expect(shop.getByText("Open until what time?")).toBeVisible();
   await shop.getByLabel("Message").fill("Until 9 pm po");

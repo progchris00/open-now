@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { clickUntilGone, open } from "./tests/ready";
 import { orderCode, seed, signIn } from "./tests/seed";
 
 
@@ -45,7 +46,7 @@ for (const viewport of [
     const [customer, merchant, rider] = await Promise.all(contexts.map((c) => c.newPage()));
 
     // Customer: the shop, the cart, checkout.
-    await customer.goto(`/shops/${data.shop_id}`);
+    await open(customer, `/shops/${data.shop_id}`);
     await customer.getByRole("button", { name: /Chicken adobo/ }).click();
     await customer.getByRole("dialog").getByRole("button", { name: /Add to cart/ }).click();
     await customer.getByRole("button", { name: /Garlic rice/ }).click();
@@ -75,13 +76,10 @@ for (const viewport of [
     await expect(customer.getByRole("dialog", { name: "Is this your order?" })).toHaveCount(0);
 
     // Shop: accept, prepare, ready.
-    await merchant.goto("/merchant/orders");
-    await merchant.getByRole("button", { name: "Accept" }).click();
-    // Wait until the order has left New before opening the next column, so a
-    // slow accept on CI never leaves the test looking at an empty tab.
-    await expect(merchant.getByRole("button", { name: "Accept" })).toHaveCount(0, {
-      timeout: 30_000,
-    });
+    await open(merchant, "/merchant/orders");
+    // Wait for the order to load, then until it has left New, before opening
+    // the next column; a first click lost on CI is retried (UI10-9).
+    await clickUntilGone(merchant.getByRole("button", { name: "Accept" }));
     await boardColumn(merchant, "Preparing");
     await merchant
       .getByRole("button", { name: "Start preparing" })

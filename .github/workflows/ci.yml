@@ -171,6 +171,13 @@ jobs:
         run: docker compose up --build --detach --wait
       - name: Run Playwright smoke tests
         run: pnpm --dir e2e test
+      - name: Keep Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: e2e/test-results
+          retention-days: 7
         env:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:8080
       - name: Show service logs after a failure
