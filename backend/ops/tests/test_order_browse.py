@@ -23,7 +23,11 @@ def ids(body) -> set[int]:
 
 
 def test_rows_carry_customer_location_and_status(api, admin, area, food) -> None:
-    order = make_order(make_shop(area, food, name="Kape"), customer_name="Ana Cruz", barangay="Poblacion")
+    order = make_order(
+        make_shop(area, food, name="Kape"),
+        customer_name="Ana Cruz",
+        barangay="Poblacion",
+    )
     body = api(admin).get(URL, {"q": "Ana"}).json()
     row = next(r for r in body["results"] if r["id"] == order.pk)
     assert row["customer_name"] == "Ana Cruz"
@@ -45,10 +49,15 @@ def test_filters(api, admin, area, food) -> None:
     waiting = make_order(here, status="ready")
     Order.objects.filter(pk=waiting.pk).update(needs_dispatch=True)
     old = make_order(here, status="delivered")
-    Order.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=10))
+    Order.objects.filter(pk=old.pk).update(
+        created_at=timezone.now() - timedelta(days=10)
+    )
     client = api(admin)
 
-    assert ids(client.get(URL, {"status": "delivered"}).json()) >= {delivered.pk, old.pk}
+    assert ids(client.get(URL, {"status": "delivered"}).json()) >= {
+        delivered.pk,
+        old.pk,
+    }
     assert cancelled.pk not in ids(client.get(URL, {"status": "delivered"}).json())
     assert ids(client.get(URL, {"area": other_area.pk}).json()) == {cancelled.pk}
     assert ids(client.get(URL, {"shop": there.pk}).json()) == {cancelled.pk}
