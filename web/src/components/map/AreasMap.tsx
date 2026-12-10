@@ -24,6 +24,16 @@ export type AreasCallbacks = {
   onMove: (center: MapPoint) => void;
   onResize: (radiusKm: number) => void;
   onSelect: (id: number) => void;
+  /** UI6-2: a dot was clicked (its MapSpot id). */
+  onSpot?: (id: string) => void;
+};
+
+/** UI6-2: a live dot on the map: an order (waiting or moving) or a rider. */
+export type MapSpot = {
+  id: string;
+  kind: "waiting" | "moving" | "rider";
+  at: MapPoint;
+  label: string;
 };
 
 export type AreasMountOptions = {
@@ -33,16 +43,24 @@ export type AreasMountOptions = {
   callbacks: AreasCallbacks;
   onReady: () => void;
   onError: (message: string) => void;
+  /** UI6-2: read-only maps (the dashboard) don't grab the page's scroll. */
+  readOnly?: boolean;
 };
 
 export type AreasHandle = {
   update: (circles: AreaCircle[], selected: AreaCircle["id"] | null) => void;
+  spots?: (spots: MapSpot[]) => void;
   destroy: () => void;
 };
 
 export type AreasDriver = { mount: (options: AreasMountOptions) => AreasHandle };
 
-type AreasMapProps = AreasCallbacks & {
+type AreasMapProps = Partial<AreasCallbacks> & {
+  /** UI6-2: no drag handles and no scroll grabbing (the dashboard). */
+  readOnly?: boolean;
+  spots?: MapSpot[];
+  /** Text shown when the map can't load (defaults to the edit-form hint). */
+  fallback?: string;
   /** UI5-6: the frame's size (the admin areas page makes it tall and wide). */
   className?: string;
   circles: AreaCircle[];
@@ -51,7 +69,19 @@ type AreasMapProps = AreasCallbacks & {
   config?: MapConfig;
 };
 
-export function AreasMap({ circles, selected, driver = mapLibreAreasDriver, config, className, ...callbacks }: AreasMapProps) {
+const HINT = "use the latitude, longitude and radius fields.";
+
+export function AreasMap({
+  circles,
+  selected,
+  driver = mapLibreAreasDriver,
+  config,
+  className,
+  readOnly = false,
+  spots,
+  fallback,
+  ...callbacks
+}: AreasMapProps) {
   const { styleUrl, rasterUrl } = config ?? mapConfig();
   const configured = Boolean(styleUrl || rasterUrl);
   const container = useRef<HTMLDivElement>(null);
@@ -69,10 +99,12 @@ export function AreasMap({ circles, selected, driver = mapLibreAreasDriver, conf
       styleUrl,
       rasterUrl,
       callbacks: {
-        onMove: (center) => latest.current.onMove(center),
-        onResize: (km) => latest.current.onResize(km),
-        onSelect: (id) => latest.current.onSelect(id),
+        onMove: (center) => latest.current.onMove?.(center),
+        onResize: (km) => latest.current.onResize?.(km),
+        onSelect: (id) => latest.current.onSelect?.(id),
+        onSpot: (id) => latest.current.onSpot?.(id),
       },
+      readOnly,
       onReady: () => setState("ready"),
       onError: () => setState("error"),
     });
@@ -81,7 +113,7 @@ export function AreasMap({ circles, selected, driver = mapLibreAreasDriver, conf
       handle.current = null;
       mounted.destroy();
     };
-  }, [driver, configured, styleUrl, rasterUrl]);
+  }, [driver, configured, styleUrl, rasterUrl, readOnly]);
 
   const key = JSON.stringify([circles, selected]);
   useEffect(() => {
@@ -94,6 +126,17 @@ export function AreasMap({ circles, selected, driver = mapLibreAreasDriver, conf
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- circles by value
   }, [key, state]);
+
+  const spotKey = JSON.stringify(spots ?? null);
+  useEffect(() => {
+    if (!spots) return;
+    try {
+      handle.current?.spots?.(spots);
+    } catch {
+      queueMicrotask(() => setState("error"));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- spots by value
+  }, [spotKey, state]);
 
   return (
     <section
@@ -111,10 +154,10 @@ export function AreasMap({ circles, selected, driver = mapLibreAreasDriver, conf
           role="alert"
           className="absolute inset-0 m-0 grid place-content-center bg-canvas/95 p-4 text-center text-sm text-danger"
         >
-          The map could not load. Use the latitude, longitude and radius fields.
+          {fallback ?? `The map could not load. ${HINT[0].toUpperCase()}${HINT.slice(1)}`}
         </p>
       )}
-      {configured && selected !== null && (
+      {configured && !readOnly && selected !== null && (
         <p className="absolute top-2 left-2 z-10 m-0 rounded bg-surface/90 px-2 py-1 text-xs text-ink">
           Drag the middle pin to move the area, the edge pin to change its size.
         </p>

@@ -8,14 +8,13 @@
  */
 import Link from "next/link";
 
-import { useAdminAreas, useAudit, useDashboard, useLiveMap } from "@/api/admin";
+import { useAudit, useDashboard } from "@/api/admin";
 import { auditAction, describeKey, formatValue } from "@/features/admin/settings/catalog";
-import { cn } from "@/lib/cn";
 
 import { adButton } from "../ui/button";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { PageHeader } from "../ui/page-header";
-import { layout, projector } from "../sign-in/AreaPlan";
+import { DashboardMap } from "./DashboardMap";
 import { StatsBlock } from "./Stats";
 
 type Inbox = { kind: string; id: number; title: string; detail: string; since: string };
@@ -99,87 +98,6 @@ function Today({ tiles }: { tiles: { orders_today: number; delivered_today: numb
   );
 }
 
-function Areas() {
-  const areas = useAdminAreas();
-  const live = useLiveMap();
-  if (areas.isPending) return <Skeleton label="Loading areas" lines={4} />;
-  if (areas.isError || !areas.data?.length) return null;
-  const input = areas.data.map((a) => ({ id: a.id, name: a.name, lat: a.lat, lng: a.lng, km: Number(a.radius_km ?? 5) }));
-  const spots = layout(input);
-  const project = projector(input)!;
-  const orders = live.data?.orders ?? [];
-  const riders = live.data?.riders ?? [];
-  const waiting = orders.filter((o) => !o.has_rider).length;
-  const paused = new Set(areas.data.filter((a) => a.paused).map((a) => a.id));
-  return (
-    <section aria-labelledby="areas-plan" className="grid content-start gap-3">
-      <div className="flex items-baseline justify-between">
-        <h2 id="areas-plan" className="text-[19px] font-bold">
-          Areas
-        </h2>
-        <Link href="/admin/areas" className="text-sm font-semibold text-ad-green hover:underline">
-          Edit areas
-        </Link>
-      </div>
-      <figure className="grid gap-2 rounded-xl border border-ad-line bg-ad-surface p-3">
-        <svg viewBox="0 0 480 480" role="group" aria-label={`Areas: ${areas.data.map((a) => `${a.name}${a.paused ? " (paused)" : ""}`).join(", ")}`} className="w-full">
-          {spots.map((s) => (
-            <g key={s.id}>
-              <circle
-                cx={s.x}
-                cy={s.y}
-                r={s.r}
-                className={cn(
-                  "[stroke-width:2]",
-                  paused.has(s.id) ? "fill-ad-red/10 stroke-ad-red [stroke-dasharray:6_5]" : "fill-ad-green/10 stroke-ad-green",
-                )}
-              />
-              <text x={s.x} y={s.y + 5} textAnchor="middle" className="fill-ad-ink text-[15px] font-semibold">
-                {s.name}
-              </text>
-            </g>
-          ))}
-          {orders.map((o) => {
-            const p = project.at(o.shop_lat, o.shop_lng);
-            return (
-              <Link key={`o-${o.id}`} href={`/admin/orders?open=order-${o.id}`} aria-label={`Order #${o.id}, ${o.shop}, ${o.has_rider ? "has a rider" : "needs a rider"}`}>
-                <circle cx={p.x} cy={p.y} r="7" className={cn("stroke-ad-surface [stroke-width:2]", o.has_rider ? "fill-ad-green" : "fill-ad-amber")} />
-              </Link>
-            );
-          })}
-          {riders.map((r) => {
-            const p = project.at(r.lat, r.lng);
-            return <rect key={`r-${r.id}`} x={p.x - 6} y={p.y - 6} width="12" height="12" rx="2" className="fill-ad-blue stroke-ad-surface [stroke-width:2]"><title>{r.name}</title></rect>;
-          })}
-        </svg>
-        <figcaption className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ad-muted">
-          <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden="true" className="size-2.5 rounded-full bg-ad-green" /> Taking orders
-          </span>
-          {live.data && (
-            <>
-              <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden="true" className="size-2.5 rounded-full bg-ad-amber" /> Needs a rider ({waiting})
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden="true" className="size-2.5 rounded-full bg-ad-green" /> Order with rider ({orders.length - waiting})
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden="true" className="size-2.5 rounded-sm bg-ad-blue" /> Rider ({live.data.riders_online} online)
-              </span>
-            </>
-          )}
-          {paused.size > 0 && (
-            <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden="true" className="size-2.5 rounded-full bg-ad-red" /> Paused
-            </span>
-          )}
-        </figcaption>
-      </figure>
-    </section>
-  );
-}
-
 function Activity() {
   const audit = useAudit("");
   const now = audit.dataUpdatedAt;
@@ -240,7 +158,7 @@ export function Desk() {
           </EmptyState>
         ))}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <Areas />
+        <DashboardMap />
         <Activity />
       </div>
     </div>

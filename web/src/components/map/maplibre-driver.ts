@@ -4,7 +4,7 @@ import * as maplibregl from "maplibre-gl";
 import type { ErrorEvent, MapMouseEvent, StyleSpecification } from "maplibre-gl";
 
 import type { MapDriver, MapHandle, MapPoint } from "./MapPin";
-import type { AreaCircle, AreasDriver } from "./AreasMap";
+import type { AreaCircle, AreasDriver, MapSpot } from "./AreasMap";
 import { circleRing, eastOf, kmBetween } from "./circle";
 import type { MapRoute, PinsDriver } from "./TaskMap";
 
@@ -242,7 +242,7 @@ export const mapLibrePinsDriver: PinsDriver = {
  * handle; clicking another circle selects it.
  */
 export const mapLibreAreasDriver: AreasDriver = {
-  mount({ container, styleUrl, rasterUrl, callbacks, onReady, onError }) {
+  mount({ container, styleUrl, rasterUrl, callbacks, onReady, onError, readOnly = false }) {
     let map: maplibregl.Map;
     try {
       maplibregl.setWorkerUrl(new URL(WORKER_URL, window.location.origin).href);
@@ -252,6 +252,8 @@ export const mapLibreAreasDriver: AreasDriver = {
         center: [122.36, 11.7],
         zoom: 9,
         attributionControl: { compact: true },
+        // UI6-2: on the dashboard, ctrl+scroll / two fingers to move the map.
+        cooperativeGestures: readOnly,
       });
     } catch {
       queueMicrotask(() => onError("This browser can't show the map."));
@@ -265,6 +267,16 @@ export const mapLibreAreasDriver: AreasDriver = {
     let middle: maplibregl.Marker | null = null;
     let edge: maplibregl.Marker | null = null;
     let dragging = false;
+    let spots: MapSpot[] = [];
+
+    const spotData = () => ({
+      type: "FeatureCollection" as const,
+      features: spots.map((spot) => ({
+        type: "Feature" as const,
+        properties: { id: spot.id, kind: spot.kind, label: spot.label },
+        geometry: { type: "Point" as const, coordinates: lngLat(spot.at) },
+      })),
+    });
 
     const data = () => ({
       type: "FeatureCollection" as const,
@@ -298,9 +310,26 @@ export const mapLibreAreasDriver: AreasDriver = {
         source: "areas",
         paint: { "line-color": "#176b46", "line-width": ["case", ["get", "selected"], 3, 1.5] },
       });
+      map.addSource("spots", { type: "geojson", data: spotData() });
+      map.addLayer({
+        id: "spots",
+        type: "circle",
+        source: "spots",
+        paint: {
+          "circle-radius": ["case", ["==", ["get", "kind"], "rider"], 5, 7],
+          "circle-color": ["match", ["get", "kind"], "waiting", "#b7791f", "rider", "#2b6cb0", "#176b46"],
+          "circle-stroke-color": "#ffffff",
+          "circle-stroke-width": 2,
+        },
+      });
     };
 
     const draw = () => {
+      (map.getSource("spots") as maplibregl.GeoJSONSource | undefined)?.setData(spotData());
+      if (readOnly) {
+        (map.getSource("areas") as maplibregl.GeoJSONSource | undefined)?.setData(data());
+        return;
+      }
       const source = map.getSource("areas") as maplibregl.GeoJSONSource | undefined;
       source?.setData(data());
       const circle = circles.find((row) => row.id === selected);
@@ -353,6 +382,10 @@ export const mapLibreAreasDriver: AreasDriver = {
       addLayers();
       draw();
     });
+    map.on("click", "spots", (event) => {
+      const id = event.features?.[0]?.properties?.id;
+      if (typeof id === "string") callbacks.onSpot?.(id);
+    });
     map.on("click", "areas-fill", (event) => {
       const id = Number(event.features?.[0]?.properties?.id);
       if (id) callbacks.onSelect(id);
@@ -374,6 +407,10 @@ export const mapLibreAreasDriver: AreasDriver = {
           draw();
           fit();
         }
+      },
+      spots(next) {
+        spots = next;
+        if (map.isStyleLoaded()) draw();
       },
       destroy() {
         middle?.remove();

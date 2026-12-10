@@ -126,7 +126,7 @@ test("draws every area as a circle and fits them on load", () => {
   handle.update([KALIBO, NUMANCIA], null);
   mocks.handlers.load();
   expect(onReady).toHaveBeenCalled();
-  expect(mocks.layers).toEqual(["areas-fill", "areas-line"]);
+  expect(mocks.layers).toEqual(["areas-fill", "areas-line", "spots"]);
   expect(features().map((f) => f.properties.id)).toEqual([1, 2]);
   expect(mocks.fitBounds).toHaveBeenCalledOnce();
   expect(mocks.markers).toHaveLength(0);
@@ -258,4 +258,27 @@ test("RD1: no style yet, the route waits for it", () => {
   mocks.styleLoaded = true;
   mocks.handlers["style.load"]();
   expect(mocks.sources.route).toBeDefined();
+});
+
+test("UI6-2 read-only: live dots, no drag handles, dot clicks report their id", () => {
+  const onSpot = vi.fn();
+  const handle = mapLibreAreasDriver.mount({
+    container: document.createElement("div"),
+    styleUrl: "https://tiles.test/style.json",
+    rasterUrl: "",
+    callbacks: { onMove: vi.fn(), onResize: vi.fn(), onSelect: vi.fn(), onSpot },
+    onReady: vi.fn(),
+    onError: vi.fn(),
+    readOnly: true,
+  });
+  mocks.handlers.load();
+  handle.update([KALIBO], 1);
+  handle.spots!([{ id: "order-4", kind: "waiting", at: { latitude: 11.7, longitude: 122.36 }, label: "Order #4" }]);
+  const spots = mocks.sources.spots.data as { features: { properties: { id: string }; geometry: { coordinates: number[] } }[] };
+  expect(spots.features[0].properties.id).toBe("order-4");
+  expect(spots.features[0].geometry.coordinates).toEqual([122.36, 11.7]);
+  expect(mocks.markers).toHaveLength(0);
+  mocks.handlers["click:spots"]({ features: [{ properties: { id: "order-4" } }] });
+  mocks.handlers["click:spots"]({ features: [] });
+  expect(onSpot).toHaveBeenCalledExactlyOnceWith("order-4");
 });

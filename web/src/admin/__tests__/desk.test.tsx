@@ -1,12 +1,14 @@
 import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { API, server } from "@/test/msw";
 import { renderWithQuery } from "@/test/render";
 
 import { AdminRoot } from "../AdminRoot";
 import { actionFor, Desk, NEXT_UP, waited } from "../desk/Desk";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/admin", useRouter: () => ({ push: vi.fn() }) }));
 
 const TILES = { orders_today: 24, delivered_today: 21, open_orders: 3, riders_online: 1, paused_areas: 1 };
 const now = Date.now();
@@ -102,9 +104,9 @@ describe("desk (UI4-3)", () => {
     expect(screen.queryByRole("heading", { name: "Next up" })).toBeNull();
   });
 
-  it("areas plan names paused areas; recent activity says who did what", async () => {
+  it("the live map names paused areas; recent activity says who did what", async () => {
     render();
-    expect((await screen.findByRole("group", { name: /Areas:/ })).getAttribute("aria-label")).toBe("Areas: Kalibo, Banga (paused)");
+    expect(await screen.findByText("Areas: Kalibo, Banga (paused).")).toBeTruthy();
     expect(screen.getByText("Paused")).toBeTruthy();
     expect(await screen.findByText(/^Ana: /)).toBeTruthy();
     expect(screen.getByText(/area #2, 5 min ago/)).toBeTruthy();
@@ -116,28 +118,5 @@ describe("desk (UI4-3)", () => {
     expect(await screen.findByText("The desk could not be loaded.", {}, { timeout: 4000 })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
     expect(await screen.findByRole("heading", { name: "Recent activity" })).toBeTruthy();
-  });
-});
-
-describe("live dots on the areas plan (UI5-1)", () => {
-  it("orders link to their drawer, coloured by rider; the key counts them", async () => {
-    server.use(
-      http.get(`${API}/api/admin/live-map`, () =>
-        HttpResponse.json({
-          orders: [
-            { id: 41, status: "ready", shop: "Kape", shop_lat: 11.7, shop_lng: 122.36, drop_lat: 11.701, drop_lng: 122.368, has_rider: false },
-            { id: 42, status: "with_rider", shop: "Inasal", shop_lat: 11.71, shop_lng: 122.37, drop_lat: null, drop_lng: null, has_rider: true },
-          ],
-          riders: [{ id: 3, name: "Pedro", lat: 11.7, lng: 122.36, seen_at: "2026-12-09T01:00:00Z" }],
-          riders_online: 2,
-        }),
-      ),
-    );
-    render();
-    const dot = await screen.findByRole("link", { name: "Order #41, Kape, needs a rider" });
-    expect(dot.getAttribute("href")).toBe("/admin/orders?open=order-41");
-    expect(screen.getByText("Needs a rider (1)")).toBeTruthy();
-    expect(screen.getByText("Order with rider (1)")).toBeTruthy();
-    expect(screen.getByText("Rider (2 online)")).toBeTruthy();
   });
 });
