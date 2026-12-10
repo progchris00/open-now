@@ -3262,6 +3262,8 @@ export interface components {
             readonly what: string;
             readonly target_type: string;
             readonly target_id: string;
+            /** @description A friendly name for the target (shop or area name, Order #12), if known. */
+            readonly target_label: string | null;
             readonly before: unknown | null;
             readonly after: unknown | null;
             /** Format: date-time */
@@ -5448,6 +5450,10 @@ export interface operations {
     getAdminAudit: {
         parameters: {
             query?: {
+                /** @description Only this kind of action. */
+                group?: "area" | "money" | "order" | "rider" | "security" | "shop" | "talk";
+                /** @description At most this many, newest first (1-500). */
+                limit?: number;
                 target_id?: string;
                 target_type?: string;
             };

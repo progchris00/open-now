@@ -6,6 +6,7 @@ from .models import AuditLog
 class AuditLogSerializer(serializers.ModelSerializer):
     who_label = serializers.SerializerMethodField()
     who_phone = serializers.SerializerMethodField()
+    target_label = serializers.SerializerMethodField()
 
     class Meta:
         model = AuditLog
@@ -17,6 +18,7 @@ class AuditLogSerializer(serializers.ModelSerializer):
             "what",
             "target_type",
             "target_id",
+            "target_label",
             "before",
             "after",
             "when",
@@ -30,3 +32,8 @@ class AuditLogSerializer(serializers.ModelSerializer):
         """The actor's mobile (+639...), or None for the system or no account."""
         account = getattr(obj.who, "account", None) if obj.who_id else None
         return account.mobile if account else None
+
+    def get_target_label(self, obj: AuditLog) -> str | None:
+        """A friendly name for the target (shop or area name, Order #12), if known."""
+        labels = self.context.get("labels") or {}
+        return labels.get((obj.target_type, obj.target_id))

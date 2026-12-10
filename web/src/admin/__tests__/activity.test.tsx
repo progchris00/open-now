@@ -88,7 +88,7 @@ describe("plain wording (UI7-4)", () => {
     [row("area.paused", { target_label: "Banga" }), "Paused an area: Banga"],
     [row("account.created"), "New account signed up"],
     [row("rider.status_changed"), "Changed a rider's status"],
-    [row("setting.value", { target_id: "delivery_base_fee" }), "Changed “Base delivery fee”"],
+    [row("setting.value", { target_id: "delivery_base_fee" }), "Changed “Delivery base fee”"],
     [row("order.undone", { target_label: "Order #12" }), "Order undone: Order #12"],
     [row("mystery.thing"), "Mystery thing"],
   ])("%j reads %s, never the table and id", (r, text) => {

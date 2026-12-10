@@ -11,7 +11,7 @@ import { useState } from "react";
 import { type AuditEntry, useAudit } from "@/api/admin";
 import { auditAction, describeKey, formatValue } from "@/features/admin/settings/catalog";
 
-import { groupOf } from "../desk/Activity";
+import { changedKeys, KINDS, ofKind } from "./words";
 import { useOpenParam } from "../shell/useOpen";
 import { Drawer } from "../ui/drawer";
 import { Field, Input, Select } from "../ui/field";
@@ -19,15 +19,6 @@ import { PageHeader } from "../ui/page-header";
 import { formatPhone } from "../ui/phone";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
-
-/** The keys that differ between before and after, for the drawer. */
-export function changedKeys(before: unknown, after: unknown): { key: string; before: unknown; after: unknown }[] {
-  const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-  if (!isObject(before) || !isObject(after)) return [{ key: "value", before, after }];
-  return [...new Set([...Object.keys(before), ...Object.keys(after)])]
-    .filter((key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]))
-    .map((key) => ({ key, before: before[key], after: after[key] }));
-}
 
 const show = (value: unknown) =>
   value === undefined || value === null || value === "" ? "empty" : typeof value === "object" ? JSON.stringify(value) : String(value);
@@ -39,23 +30,6 @@ const manilaDay = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: 
 export function inRange(iso: string, from: string, to: string): boolean {
   const day = manilaDay(iso);
   return (!from || day >= from) && (!to || day <= to);
-}
-
-/** UI7-3/UI7-4: the kinds of action, shared with the dashboard's activity filter. */
-export const KINDS: { value: string; label: string; groups: string[] }[] = [
-  { value: "all", label: "Everything", groups: [] },
-  { value: "order", label: "Orders", groups: ["order"] },
-  { value: "shop", label: "Shops", groups: ["shop"] },
-  { value: "rider", label: "Riders", groups: ["rider"] },
-  { value: "money", label: "Money", groups: ["money"] },
-  { value: "area", label: "Areas", groups: ["area", "area-paused"] },
-  { value: "security", label: "Security & settings", groups: ["security", "setting"] },
-  { value: "talk", label: "Complaints, chats & reviews", groups: ["talk"] },
-];
-
-export function ofKind(what: string, kind: string): boolean {
-  const groups = KINDS.find((k) => k.value === kind)?.groups ?? [];
-  return groups.length === 0 || groups.includes(groupOf(what));
 }
 
 const who = (r: AuditEntry) => (r.who_phone ? formatPhone(r.who_phone) : r.who_label || "System");
@@ -161,3 +135,5 @@ export function AuditDesk() {
     </div>
   );
 }
+
+export { changedKeys, KINDS };

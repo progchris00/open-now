@@ -244,9 +244,10 @@ def test_audit_filters_by_kind_and_limits(admin_client) -> None:
     for what in ["shop.approved", "product.photo_added", "bill.paid", "setting.value"]:
         record(who=admin, what=what, target=admin)
 
-    shops = client.get("/api/admin/audit", {"group": "shop"}).data
+    mine = {"target_type": "auth.user", "target_id": admin.pk}
+    shops = client.get("/api/admin/audit", {**mine, "group": "shop"}).data
     assert sorted(e["what"] for e in shops) == ["product.photo_added", "shop.approved"]
-    security = client.get("/api/admin/audit", {"group": "security"}).data
+    security = client.get("/api/admin/audit", {**mine, "group": "security"}).data
     assert [e["what"] for e in security] == ["setting.value"]
-    assert len(client.get("/api/admin/audit", {"limit": 2}).data) == 2
+    assert len(client.get("/api/admin/audit", {**mine, "limit": 2}).data) == 2
     assert client.get("/api/admin/audit", {"group": "nope"}).status_code == 400
