@@ -6282,6 +6282,13 @@ components:
         who_label:
           type: string
           readOnly: true
+        who_phone:
+          type:
+          - string
+          - 'null'
+          description: The actor's mobile (+639...), or None for the system or no
+            account.
+          readOnly: true
         what:
           type: string
           readOnly: true
@@ -6315,6 +6322,7 @@ components:
       - when
       - who
       - who_label
+      - who_phone
     Average:
       type: object
       properties:

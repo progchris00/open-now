@@ -9,7 +9,7 @@ from .serializers import AuditLogSerializer
 
 
 class AdminAuditView(ListAPIView):
-    queryset = AuditLog.objects.select_related("who").all()
+    queryset = AuditLog.objects.select_related("who", "who__account").all()
     serializer_class = AuditLogSerializer
     permission_classes = [IsAdmin]
 

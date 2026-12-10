@@ -3257,6 +3257,8 @@ export interface components {
             readonly id: number;
             readonly who: number | null;
             readonly who_label: string;
+            /** @description The actor's mobile (+639...), or None for the system or no account. */
+            readonly who_phone: string | null;
             readonly what: string;
             readonly target_type: string;
             readonly target_id: string;

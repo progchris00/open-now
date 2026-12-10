@@ -203,16 +203,18 @@ def test_audit_contract_covers_read_endpoint() -> None:
 
 
 def test_audit_entry_carries_the_actor_phone(admin_client) -> None:
-    from audit.log import record
-
     from accounts.models import Account
+    from audit.log import record
 
     client, admin = admin_client
     Account.objects.create(user=admin, mobile=f"+6391{uuid4().int % 10**8:08d}")
     record(who=admin, what="cash.record", target=admin, after={"amount": "1.00"})
     record(who=None, what="order.status", target=admin, before="a", after="b")
 
-    response = client.get("/api/admin/audit", {"target_type": "auth.user", "target_id": admin.pk})
+    response = client.get(
+        "/api/admin/audit",
+        {"target_type": "auth.user", "target_id": admin.pk},
+    )
 
     phones = {e["what"]: e["who_phone"] for e in response.data}
     assert phones == {"cash.record": admin.account.mobile, "order.status": None}
