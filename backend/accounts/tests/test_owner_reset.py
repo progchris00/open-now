@@ -25,7 +25,9 @@ def with_app(user):
     from accounts.models import AdminAuthenticator
     from accounts.totp import new_secret
 
-    AdminAuthenticator.objects.create(user=user, secret=new_secret(), confirmed_at=timezone.now())
+    AdminAuthenticator.objects.create(
+        user=user, secret=new_secret(), confirmed_at=timezone.now()
+    )
     return user
 
 
@@ -57,7 +59,9 @@ def client(user):
 
 def reset(by, target, **extra):
     body = {"reason": "Lost phone", "confirm": "RESET", "code": code(by), **extra}
-    return client(by).post(f"/api/admin/team/{target.account.pk}/reset-authenticator", body, format="json")
+    return client(by).post(
+        f"/api/admin/team/{target.account.pk}/reset-authenticator", body, format="json"
+    )
 
 
 def test_owner_resets_another_admin(owner, texts) -> None:
@@ -83,11 +87,16 @@ def test_rules(owner) -> None:
     assert reset(owner, target, code="000000").status_code == 400
     assert reset(owner, owner).status_code == 400
     customer = make_user("customer")
-    assert client(owner).post(
-        f"/api/admin/team/{customer.account.pk}/reset-authenticator",
-        {"reason": "x", "confirm": "RESET", "code": code(owner)},
-        format="json",
-    ).status_code == 404
+    assert (
+        client(owner)
+        .post(
+            f"/api/admin/team/{customer.account.pk}/reset-authenticator",
+            {"reason": "x", "confirm": "RESET", "code": code(owner)},
+            format="json",
+        )
+        .status_code
+        == 404
+    )
 
 
 def test_team_shows_owners_and_whether_you_are_one(owner) -> None:

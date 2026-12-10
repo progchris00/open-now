@@ -114,3 +114,15 @@ def number_changed(old: str, new: str) -> None:
         ),
         event_key=f"number-changed:{old}:{new}:{int(timezone.now().timestamp())}",
     )
+
+
+def authenticator_reset(target_mobile: str) -> None:
+    """UI10-7: tell an admin their authenticator was reset by an owner."""
+    _text(
+        to=target_mobile,
+        message=(
+            "Openow admin: an owner reset your authenticator. "
+            "Sign in with your password to set up a new app."
+        ),
+        event_key=f"admin-mfa-reset:{target_mobile}:{int(timezone.now().timestamp())}",
+    )

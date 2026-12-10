@@ -772,3 +772,13 @@ export function useAreaWaits(period: "today" | "7d") {
     refetchIntervalInBackground: false,
   });
 }
+
+/** UI10-7: an owner resets another admin's authenticator. */
+export function useOwnerReset() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }: { id: number; reason: string; confirm: string; code: string }) =>
+      unwrap(api.POST("/api/admin/team/{id}/reset-authenticator", { params: { path: { id } }, body })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["admin-team"] }),
+  });
+}
