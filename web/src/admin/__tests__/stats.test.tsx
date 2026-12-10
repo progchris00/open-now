@@ -6,7 +6,16 @@ import { API, server } from "@/test/msw";
 import { renderWithQuery } from "@/test/render";
 
 import { AdminRoot } from "../AdminRoot";
-import { compare, HourChart, StatsBlock } from "../desk/Stats";
+import { CashPanel, compare, FiguresStrip, HourChart, HourPanel, TopShopsPanel } from "../desk/Stats";
+
+const ALL = () => (
+  <AdminRoot>
+    <FiguresStrip />
+    <HourPanel />
+    <TopShopsPanel />
+    <CashPanel />
+  </AdminRoot>
+);
 
 const hours = (pairs: Record<number, number>) => Array.from({ length: 24 }, (_, h) => pairs[h] ?? 0);
 const STATS = {
@@ -28,16 +37,16 @@ describe("dashboard stats (UI5-3)", () => {
 
   it("figures, per hour, top shops and money; each panel links on", async () => {
     server.use(http.get(`${API}/api/admin/stats`, () => HttpResponse.json(STATS)));
-    renderWithQuery(<AdminRoot><StatsBlock /></AdminRoot>);
+    renderWithQuery(<ALL />);
     const today = await screen.findByLabelText("Today so far");
     expect(within(today).getByText("12")).toBeTruthy();
     expect(within(today).getByText(/Up 20% on last/)).toBeTruthy();
     expect(within(today).getByText("₱1,450.00")).toBeTruthy();
     expect(within(today).getByText("32 min")).toBeTruthy();
     expect(within(today).getByText("13%")).toBeTruthy();
-    const top = screen.getByRole("region", { name: "Top shops today" });
+    const top = await screen.findByRole("region", { name: "Top shops today" });
     expect(within(top).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["1Kape7", "2Inasal5"]);
-    const money = screen.getByRole("region", { name: "Money" });
+    const money = screen.getByRole("region", { name: "Cash & payments" });
     expect(within(money).getByText("₱2,400.00")).toBeTruthy();
     expect(within(money).getByText("3 riders online")).toBeTruthy();
     expect(within(money).getByText("₱900.00").className).toContain("text-ad-amber-ink");
@@ -54,7 +63,7 @@ describe("dashboard stats (UI5-3)", () => {
 
   it("stats down: its own retry, nothing else breaks", async () => {
     server.use(http.get(`${API}/api/admin/stats`, () => HttpResponse.json({}, { status: 500 })));
-    renderWithQuery(<AdminRoot><StatsBlock /></AdminRoot>);
+    renderWithQuery(<ALL />);
     expect(await screen.findByText("Today's numbers could not be loaded.", {}, { timeout: 4000 })).toBeTruthy();
   });
 });
