@@ -275,6 +275,7 @@ export function useReport(query: { start: string; end: string; area?: number }) 
 
 
 /** A2: recovery codes left, the authenticator and recent sign-ins. */
+export type AdminSecurity = components["schemas"]["Security"];
 export function useAdminSecurity() {
   return useQuery({
     queryKey: ["admin-security"],
