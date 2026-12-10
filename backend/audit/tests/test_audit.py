@@ -218,3 +218,35 @@ def test_audit_entry_carries_the_actor_phone(admin_client) -> None:
 
     phones = {e["what"]: e["who_phone"] for e in response.data}
     assert phones == {"cash.record": admin.account.mobile, "order.status": None}
+
+
+def test_audit_entries_carry_a_friendly_target_label(admin_client) -> None:
+    from audit.log import record
+    from catalog.tests.factories import make_area
+
+    client, admin = admin_client
+    area = make_area(name=f"Banga {uuid4().hex[:6]}")
+    record(who=admin, what="area.paused", target=area)
+    record(who=admin, what="order.undone", target=admin)
+
+    response = client.get("/api/admin/audit", {"limit": 50})
+
+    labels = {e["what"]: e["target_label"] for e in response.data}
+    assert labels["area.paused"] == area.name
+    # No friendly name known for a bare user: no label, never "auth.user #3".
+    assert labels["order.undone"] is None
+
+
+def test_audit_filters_by_kind_and_limits(admin_client) -> None:
+    from audit.log import record
+
+    client, admin = admin_client
+    for what in ["shop.approved", "product.photo_added", "bill.paid", "setting.value"]:
+        record(who=admin, what=what, target=admin)
+
+    shops = client.get("/api/admin/audit", {"group": "shop"}).data
+    assert sorted(e["what"] for e in shops) == ["product.photo_added", "shop.approved"]
+    security = client.get("/api/admin/audit", {"group": "security"}).data
+    assert [e["what"] for e in security] == ["setting.value"]
+    assert len(client.get("/api/admin/audit", {"limit": 2}).data) == 2
+    assert client.get("/api/admin/audit", {"group": "nope"}).status_code == 400
