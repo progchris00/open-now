@@ -40,12 +40,15 @@ const TIMELINE = {
   offers: [{ rider: 9, result: "timeout", sent_at: "2026-12-08T11:05:00+08:00", answered_at: null }],
   audit: {},
 };
+let browsed: URLSearchParams[] = [];
 let assigns: unknown[] = [];
 
 beforeEach(() => {
   router.replace.mockReset();
   nav.search = "";
   assigns = [];
+  browsed = [];
+  localStorage.clear();
   server.use(
     http.get(`${API}/api/admin/dispatch`, () => HttpResponse.json(DISPATCH)),
     http.get(`${API}/api/admin/riders`, () => HttpResponse.json(RIDERS)),
@@ -57,6 +60,18 @@ beforeEach(() => {
       ];
       return HttpResponse.json(rows.filter((r) => !q || String(r.id).includes(q) || r.shop_name.includes(q)));
     }),
+    http.get(`${API}/api/admin/orders/browse`, ({ request }) => {
+      browsed.push(new URL(request.url).searchParams);
+      const view = new URL(request.url).searchParams.get("view");
+      const q = new URL(request.url).searchParams.get("q") ?? "";
+      const all = [
+        { id: 41, created_at: new Date(Date.now() - 25 * 60_000).toISOString(), status: "ready", shop_name: "Kape Kalibo", area: "Kalibo", barangay: "Poblacion", customer_name: "Ana Cruz", customer_mobile: "+639171112222", total: "250.00", payment_method: "cod", needs_rider: true },
+        { id: 7, created_at: "2026-12-09T03:00:00Z", status: "delivered", shop_name: "Inasal Haus", area: "Kalibo", barangay: "Andagao", customer_name: "", customer_mobile: "+639173334444", total: "99.00", payment_method: "online", needs_rider: false },
+      ];
+      const rows = all.filter((r) => (view !== "needs_rider" || r.needs_rider) && (!q || String(r.id).includes(q) || r.shop_name.includes(q)));
+      return HttpResponse.json({ count: rows.length, page: 1, page_size: 50, views: { needs_rider: 1, in_progress: 1, delivered: 1, ended: 0 }, results: rows });
+    }),
+    http.get(`${API}/api/admin/areas`, () => HttpResponse.json([{ id: 1, name: "Kalibo", province: "Aklan", lat: 1, lng: 1, radius_km: "5.00" }])),
     http.get(`${API}/api/admin/orders/41`, () => HttpResponse.json(TIMELINE)),
     http.post(`${API}/api/admin/orders/41/assign`, async ({ request }) => {
       assigns.push(await request.json());
@@ -94,23 +109,74 @@ describe("orders helpers (UI4-4)", () => {
 });
 
 describe("orders page (UI4-4)", () => {
-  it("needs a rider first: count on the tab, waiting time, no-rider-accepted in amber", async () => {
+  it("one table: customer name and phone, Status not State, quiet total", async () => {
     render();
-    const table = await screen.findByRole("table", { name: "Orders that need a rider" });
-    expect(within(screen.getByRole("tab", { name: /Needs a rider/ })).getByText("2")).toBeTruthy();
+    const table = await screen.findByRole("table", { name: "Orders" });
+    const headers = within(table).getAllByRole("columnheader").map((h) => h.textContent);
+    expect(headers).toEqual(expect.arrayContaining(["Order", "Placed", "Shop", "Location", "Customer", "Status", "Total"]));
+    expect(headers).not.toContain("State");
     const row = within(table).getByRole("row", { name: "Order #41" });
-    expect(row.textContent).toContain("25 min");
-    expect(within(row).getByText("No rider accepted").className).toContain("text-ad-amber-ink");
-    expect(within(table).getByRole("row", { name: "Order #42" }).textContent).toContain("Accepted");
+    expect(within(row).getByText("Ana Cruz")).toBeTruthy();
+    expect(within(row).getByText("+63 917 111 2222")).toBeTruthy();
+    expect(within(row).getByText("Needs a rider").className).toContain("text-ad-amber-ink");
+    expect(within(table).getByRole("row", { name: "Order #7" }).textContent).toContain("No name");
   });
 
-  it("a row opens its drawer through the URL; the tab does too", async () => {
+  it("quick views: Needs a rider is a chip with its count; the waiting column shows there", async () => {
+    nav.search = "view=needs_rider";
+    render();
+    const chip = await screen.findByRole("link", { name: /Needs a rider 1/ });
+    expect(chip.getAttribute("aria-current")).toBe("page");
+    const table = await screen.findByRole("table", { name: "Orders" });
+    expect(within(table).getAllByRole("columnheader").map((h) => h.textContent)).toContain("Waiting");
+    expect(within(table).getByRole("row", { name: "Order #41" }).textContent).toContain("25 min");
+    expect(browsed.at(-1)!.get("view")).toBe("needs_rider");
+  });
+
+  it("the old ?tab=needs-rider link lands on the Needs-a-rider view", async () => {
+    nav.search = "tab=needs-rider";
+    render();
+    await screen.findByRole("table", { name: "Orders" });
+    expect(browsed.at(-1)!.get("view")).toBe("needs_rider");
+  });
+
+  it("filters go into the address and to the server; Clear resets them", async () => {
+    const user = userEvent.setup();
+    render();
+    await screen.findByRole("table", { name: "Orders" });
+    await user.selectOptions(screen.getByLabelText("Status"), "delivered");
+    expect(router.replace).toHaveBeenLastCalledWith("/admin/orders?status=delivered", { scroll: false });
+    nav.search = "status=delivered&payment=online&date=7d&area=1";
+    render();
+    await vi.waitFor(() => {
+      const last = browsed.at(-1)!;
+      expect(last.get("status")).toBe("delivered");
+      expect(last.get("payment")).toBe("online");
+      expect(last.get("area")).toBe("1");
+      expect(last.get("from")).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    });
+    await user.click(screen.getAllByRole("button", { name: "Clear filters" })[0]);
+    expect(router.replace).toHaveBeenLastCalledWith("/admin/orders", { scroll: false });
+  });
+
+  it("columns can be hidden and the choice is remembered", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render();
+    await screen.findByRole("table", { name: "Orders" });
+    await user.click(screen.getByRole("button", { name: "Columns" }));
+    await user.click(screen.getByRole("checkbox", { name: "Total" }));
+    expect(within(screen.getByRole("table", { name: "Orders" })).queryByRole("columnheader", { name: "Total" })).toBeNull();
+    unmount();
+    render();
+    const table = await screen.findByRole("table", { name: "Orders" });
+    expect(within(table).queryByRole("columnheader", { name: "Total" })).toBeNull();
+  });
+
+  it("a row opens its drawer through the URL", async () => {
     const user = userEvent.setup();
     render();
     await user.click(await screen.findByRole("button", { name: "#41" }));
     expect(router.replace).toHaveBeenCalledWith("/admin/orders?open=order-41", { scroll: false });
-    await user.click(screen.getByRole("tab", { name: "All orders" }));
-    expect(router.replace).toHaveBeenLastCalledWith("/admin/orders?tab=all", { scroll: false });
   });
 
   it("the drawer: items, money, landmark, call link, timeline", async () => {
@@ -170,20 +236,18 @@ describe("orders page (UI4-4)", () => {
     expect((await within(drawer).findByRole("alert")).textContent).toBe("This order already has a rider. The list is refreshed.");
   });
 
-  it("all orders: search and an empty result", async () => {
-    nav.search = "tab=all";
+  it("search goes to the server, with an empty result in words", async () => {
     const user = userEvent.setup();
     render();
-    const table = await screen.findByRole("table", { name: "Orders" });
-    expect(within(table).getAllByRole("row")).toHaveLength(3);
+    await screen.findByRole("table", { name: "Orders" });
     await user.type(screen.getByLabelText("Find an order"), "zzz");
-    expect(await screen.findByText("No orders match “zzz”.")).toBeTruthy();
+    expect(await screen.findByText("No orders match these filters.")).toBeTruthy();
   });
 
-  it("dispatch down: a retry", async () => {
-    server.use(http.get(`${API}/api/admin/dispatch`, () => HttpResponse.json({}, { status: 500 })));
+  it("orders down: a retry", async () => {
+    server.use(http.get(`${API}/api/admin/orders/browse`, () => HttpResponse.json({}, { status: 500 })));
     render();
-    expect(await screen.findByText("Orders that need a rider could not be loaded.", {}, { timeout: 4000 })).toBeTruthy();
+    expect(await screen.findByText("Orders could not be loaded.", {}, { timeout: 4000 })).toBeTruthy();
   });
 });
 
