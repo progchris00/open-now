@@ -1755,6 +1755,69 @@ paths:
               schema:
                 $ref: '#/components/schemas/SignInError'
           description: ''
+  /api/admin/security/history:
+    get:
+      operationId: adminSignInHistory
+      parameters:
+      - in: query
+        name: failed
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AttemptLine'
+          description: ''
+  /api/admin/security/password:
+    post:
+      operationId: adminChangePassword
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
   /api/admin/security/recovery-codes:
     post:
       operationId: adminRegenerateRecoveryCodes
@@ -1799,6 +1862,73 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SignInError'
+          description: ''
+  /api/admin/security/sessions:
+    get:
+      operationId: adminSessions
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SessionLine'
+          description: ''
+  /api/admin/security/sessions/{id}/end:
+    post:
+      operationId: adminEndSession
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+  /api/admin/security/sessions/end-others:
+    post:
+      operationId: adminEndOtherSessions
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ended'
           description: ''
   /api/admin/settings:
     get:
@@ -6595,6 +6725,26 @@ components:
           type: integer
       required:
       - rider
+    AttemptLine:
+      type: object
+      properties:
+        when:
+          type: string
+          format: date-time
+        ok:
+          type: boolean
+        reason:
+          type: string
+        device:
+          type: string
+        ip:
+          type: string
+      required:
+      - device
+      - ip
+      - ok
+      - reason
+      - when
     AuditLog:
       type: object
       properties:
@@ -7682,6 +7832,13 @@ components:
       - deliveries
       - fees
       - return_fees
+    Ended:
+      type: object
+      properties:
+        ended:
+          type: integer
+      required:
+      - ended
     Fail:
       type: object
       properties:
@@ -9629,6 +9786,22 @@ components:
       description: |-
         * `figures` - figures
         * `cash` - cash
+    PasswordChange:
+      type: object
+      properties:
+        current:
+          type: string
+          maxLength: 200
+        new:
+          type: string
+          maxLength: 200
+        code:
+          type: string
+          maxLength: 10
+      required:
+      - code
+      - current
+      - new
     PatchedAddress:
       type: object
       properties:
@@ -11297,6 +11470,30 @@ components:
       - authenticator_since
       - recent_sign_ins
       - recovery_codes_left
+    SessionLine:
+      type: object
+      properties:
+        id:
+          type: integer
+        device:
+          type: string
+        ip:
+          type: string
+        started:
+          type: string
+          format: date-time
+        last_seen:
+          type: string
+          format: date-time
+        current:
+          type: boolean
+      required:
+      - current
+      - device
+      - id
+      - ip
+      - last_seen
+      - started
     Setting:
       type: object
       properties:

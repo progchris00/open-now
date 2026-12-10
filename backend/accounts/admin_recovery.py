@@ -89,6 +89,15 @@ def sign_in_with_recovery(request, code: str) -> Account:
         )
         if match is None:
             _failed(account.mobile)
+            from .admin_sessions import attempt
+
+            attempt(
+                request,
+                account.mobile,
+                ok=False,
+                reason="Wrong recovery code",
+                user=account.user,
+            )
             raise AdminSignInError(
                 "bad_code", "That recovery code is not right or was used."
             )
@@ -98,6 +107,9 @@ def sign_in_with_recovery(request, code: str) -> Account:
     login(request, account.user, backend="django.contrib.auth.backends.ModelBackend")
     request.session.pop(PENDING, None)
     request.session[VERIFIED] = account.user.pk
+    from .admin_sessions import started
+
+    started(request, account.user)
     record(who=account.user, what="admin.recovery_code_used", target=account)
     record(
         who=account.user,

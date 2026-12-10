@@ -9,7 +9,14 @@
 import { AlertTriangle, Check } from "lucide-react";
 import { useState } from "react";
 
-import { type AdminSecurity, useAdminSecurity, useConfirmNewAuthenticator, useRegenerateCodes, useStartNewAuthenticator } from "@/api/admin";
+import {
+  type AdminSecurity,
+  useAdminSessions,
+  useChangePassword,
+  useEndOtherSessions,
+  useEndSession,
+  useSignInHistory,
+  useAdminSecurity, useConfirmNewAuthenticator, useRegenerateCodes, useStartNewAuthenticator } from "@/api/admin";
 import { errorMessage } from "@/api/client";
 import { cn } from "@/lib/cn";
 import { AuthenticatorQr } from "@/features/admin/AuthenticatorQr";
@@ -17,6 +24,7 @@ import { AuthenticatorQr } from "@/features/admin/AuthenticatorQr";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
+import { Field, Input } from "../ui/field";
 import { OtpInput } from "../ui/otp";
 import { ErrorState, Skeleton } from "../ui/states";
 import { useToast } from "../ui/toast";
@@ -131,9 +139,11 @@ function NewAuthenticator() {
   );
 }
 
-type Tab = "overview" | "two-step" | "history";
+type Tab = "overview" | "two-step" | "sessions" | "password" | "history";
 
 function Checklist({ data, go }: { data: AdminSecurity; go: (tab: Tab) => void }) {
+  const sessions = useAdminSessions();
+  const devices = sessions.data?.length ?? 0;
   const low = data.recovery_codes_left <= LOW;
   const last = data.recent_sign_ins[0];
   const items = [
@@ -154,6 +164,12 @@ function Checklist({ data, go }: { data: AdminSecurity; go: (tab: Tab) => void }
       title: last ? `Last sign-in ${when(last.when)}` : "No sign-ins yet",
       detail: "Don't recognise one? Make new recovery codes and set up a new app.",
       action: null,
+    },
+    {
+      ok: true,
+      title: sessions.data ? `Signed in on ${devices} ${devices === 1 ? "device" : "devices"}` : "Checking your devices…",
+      detail: "Sign out any you don't use any more.",
+      action: devices > 1 ? { label: "See devices", tab: "sessions" as Tab } : null,
     },
   ];
   return (
@@ -223,37 +239,180 @@ function TwoStep({ data }: { data: AdminSecurity }) {
   );
 }
 
-function History({ data }: { data: AdminSecurity }) {
+function Sessions() {
+  const sessions = useAdminSessions();
+  const end = useEndSession();
+  const endOthers = useEndOtherSessions();
+  const confirm = useAdminConfirm();
+  const toast = useToast();
+  if (sessions.isPending) return <Skeleton label="Loading your devices" lines={3} />;
+  if (sessions.isError) return <ErrorState message="Your devices could not be loaded." onRetry={() => void sessions.refetch()} />;
+  const others = sessions.data.filter((s) => !s.current).length;
+  return (
+    <section aria-labelledby="sessions" className="grid gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="sessions" className="text-[19px] font-bold">
+          Signed-in devices
+        </h2>
+        {others > 0 && (
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={async () => {
+              const answer = await confirm({
+                title: "Sign out everywhere else?",
+                body: `${others} other ${others === 1 ? "device is" : "devices are"} signed out. This one stays signed in.`,
+                confirmLabel: "Sign out the others",
+                danger: true,
+              });
+              if (answer.ok) endOthers.mutate(undefined, { onSuccess: () => toast("Other devices signed out.") });
+            }}
+          >
+            Sign out everywhere else
+          </Button>
+        )}
+      </div>
+      <ul aria-label="Signed-in devices" className="divide-y divide-ad-line rounded-xl border border-ad-line bg-ad-surface">
+        {sessions.data.map((s) => (
+          <li key={s.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+            <span className="grid min-w-0 flex-1 basis-56">
+              <span className="flex items-center gap-2 font-semibold">
+                {s.device}
+                {s.current && <Badge tone="green">This device</Badge>}
+              </span>
+              <span className="ad-num text-sm text-ad-muted">
+                {s.ip} · signed in {when(s.started)} · last active {when(s.last_seen)}
+              </span>
+            </span>
+            {!s.current && (
+              <Button
+                variant="secondary"
+                size="sm"
+                aria-label={`Sign out ${s.device}`}
+                onClick={async () => {
+                  const answer = await confirm({ title: `Sign out ${s.device}?`, confirmLabel: "Sign out", danger: true });
+                  if (answer.ok) end.mutate(s.id, { onSuccess: () => toast(`${s.device} signed out.`) });
+                }}
+              >
+                Sign out
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function strength(password: string): string | null {
+  if (!password) return null;
+  if (password.length < 12) return "Too short: use at least 12 characters.";
+  return password.length >= 16 || /\s/.test(password) ? "Strong." : "Good. Longer is stronger: try a few words.";
+}
+
+function PasswordForm() {
+  const change = useChangePassword();
+  const toast = useToast();
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [again, setAgain] = useState("");
+  const [code, setCode] = useState("");
+  const [problem, setProblem] = useState<string | null>(null);
+  const hint = strength(next);
+  const mismatch = again.length > 0 && again !== next;
+  const ready = current.length > 0 && next.length >= 12 && again === next && code.length === 6;
+  return (
+    <form
+      aria-label="Change password"
+      className="grid max-w-md gap-4 rounded-xl border border-ad-line bg-ad-surface p-5"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setProblem(null);
+        change.mutate(
+          { current, new: next, code },
+          {
+            onSuccess: () => {
+              toast("Password changed. Your other devices were signed out.");
+              setCurrent("");
+              setNext("");
+              setAgain("");
+              setCode("");
+            },
+            onError: (error) => setProblem(errorMessage(error, "The password could not be changed.")),
+          },
+        );
+      }}
+    >
+      <h2 className="text-[19px] font-bold">Change password</h2>
+      <Field label="Current password">
+        <Input type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+      </Field>
+      <Field label="New password" hint={hint ?? "At least 12 characters. A few words is easy to remember."}>
+        <Input type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
+      </Field>
+      <Field label="New password again" error={mismatch ? "The two new passwords are different." : null}>
+        <Input type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} />
+      </Field>
+      <CodeField label="Authenticator code" value={code} onChange={setCode} />
+      {problem && (
+        <p role="alert" className="text-sm text-ad-red">
+          {problem}
+        </p>
+      )}
+      <Button type="submit" disabled={!ready || change.isPending}>
+        Change password
+      </Button>
+      <p className="text-sm text-ad-muted">Your other devices are signed out. This one stays signed in.</p>
+    </form>
+  );
+}
+
+function History() {
+  const [failed, setFailed] = useState(false);
+  const history = useSignInHistory(failed);
   return (
     <section aria-labelledby="sign-ins" className="grid gap-3">
-      <h2 id="sign-ins" className="text-[19px] font-bold">
-        Sign-in history
-      </h2>
-      {data.recent_sign_ins.length === 0 ? (
-        <p className="text-ad-muted">No sign-ins yet.</p>
-      ) : (
-        <div className="overflow-x-auto rounded-xl border border-ad-line bg-ad-surface">
-          <table aria-label="Sign-in history" className="w-full text-left text-[15px]">
-            <thead className="bg-ad-raised text-sm text-ad-muted">
-              <tr>
-                <th scope="col" className="px-4 py-2">When</th>
-                <th scope="col" className="px-4 py-2">Second step</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.recent_sign_ins.map((entry) => (
-                <tr key={entry.when} className="border-t border-ad-line">
-                  <td className="ad-num px-4 py-2.5">{when(entry.when)}</td>
-                  <td className="px-4 py-2.5">
-                    {entry.how === "recovery" ? <Badge tone="amber">Recovery code</Badge> : <Badge>Authenticator code</Badge>}
-                  </td>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="sign-ins" className="text-[19px] font-bold">
+          Sign-in history
+        </h2>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={failed} onChange={(e) => setFailed(e.target.checked)} className="size-4 accent-[var(--ad-green)]" />
+          Only failed sign-ins
+        </label>
+      </div>
+      {history.isPending && <Skeleton label="Loading the history" lines={4} />}
+      {history.isError && <ErrorState message="The history could not be loaded." onRetry={() => void history.refetch()} />}
+      {history.data &&
+        (history.data.length === 0 ? (
+          <p className="text-ad-muted">{failed ? "No failed sign-ins." : "No sign-ins yet."}</p>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-ad-line bg-ad-surface">
+            <table aria-label="Sign-in history" className="w-full text-left text-[15px]">
+              <thead className="bg-ad-raised text-sm text-ad-muted">
+                <tr>
+                  <th scope="col" className="px-4 py-2">When</th>
+                  <th scope="col" className="px-4 py-2">Result</th>
+                  <th scope="col" className="px-4 py-2">Device</th>
+                  <th scope="col" className="px-4 py-2">IP</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      <p className="text-sm text-ad-muted">A sign-in you don&apos;t recognise? Make new recovery codes and set up a new app now.</p>
+              </thead>
+              <tbody>
+                {history.data.map((row, i) => (
+                  <tr key={`${row.when}-${i}`} className="border-t border-ad-line">
+                    <td className="ad-num px-4 py-2.5 whitespace-nowrap">{when(row.when)}</td>
+                    <td className={cn("px-4 py-2.5", row.ok ? "text-ad-green" : "font-semibold text-ad-red")}>
+                      {row.ok ? "Signed in" : row.reason || "Failed"}
+                    </td>
+                    <td className="px-4 py-2.5">{row.device}</td>
+                    <td className="ad-num px-4 py-2.5 text-ad-muted">{row.ip}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+      <p className="text-sm text-ad-muted">Failed tries you didn&apos;t make? Change your password and sign out your other devices.</p>
     </section>
   );
 }
@@ -272,6 +431,8 @@ export function SecurityDesk({ initialTab = "overview" }: { initialTab?: Tab }) 
         tabs={[
           { value: "overview", label: "Overview" },
           { value: "two-step", label: "Two-step sign-in" },
+          { value: "sessions", label: "Sessions" },
+          { value: "password", label: "Password" },
           { value: "history", label: "Sign-in history" },
         ]}
       />
@@ -282,8 +443,12 @@ export function SecurityDesk({ initialTab = "overview" }: { initialTab?: Tab }) 
           <Checklist data={security.data} go={setTab} />
         ) : tab === "two-step" ? (
           <TwoStep data={security.data} />
+        ) : tab === "sessions" ? (
+          <Sessions />
+        ) : tab === "password" ? (
+          <PasswordForm />
         ) : (
-          <History data={security.data} />
+          <History />
         ))}
     </div>
   );

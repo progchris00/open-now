@@ -677,3 +677,42 @@ export function usePreviewFigure(spec: FigureSpec | null) {
     retry: false,
   });
 }
+
+/** UI8-7: signed-in devices, the sign-in history and the password. */
+export function useAdminSessions() {
+  return useQuery({ queryKey: ["admin-sessions"], queryFn: () => unwrap(api.GET("/api/admin/security/sessions")) });
+}
+
+export function useEndSession() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) =>
+      unwrap(api.POST("/api/admin/security/sessions/{id}/end", { params: { path: { id } } })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["admin-sessions"] }),
+  });
+}
+
+export function useEndOtherSessions() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(api.POST("/api/admin/security/sessions/end-others")),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["admin-sessions"] }),
+  });
+}
+
+export function useSignInHistory(failed: boolean) {
+  return useQuery({
+    queryKey: ["admin-sign-in-history", failed],
+    queryFn: () =>
+      unwrap(api.GET("/api/admin/security/history", { params: { query: failed ? { failed: "1" } : {} } })),
+  });
+}
+
+export function useChangePassword() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { current: string; new: string; code: string }) =>
+      unwrap(api.POST("/api/admin/security/password", { body })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["admin-sessions"] }),
+  });
+}

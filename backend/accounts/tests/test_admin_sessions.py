@@ -11,8 +11,14 @@ from django.utils import timezone
 from .conftest import make_user
 
 PASSWORD = "correct horse battery staple"
-UA_PHONE = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36"
-UA_LAPTOP = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"
+UA_PHONE = (
+    "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 "
+    "Chrome/131.0 Mobile Safari/537.36"
+)
+UA_LAPTOP = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "Chrome/131.0 Safari/537.36"
+)
 
 
 @pytest.fixture
@@ -27,7 +33,9 @@ def admin(set_settings):
     user = make_user("admin")
     user.set_password(PASSWORD)
     user.save(update_fields=["password"])
-    AdminAuthenticator.objects.create(user=user, secret=new_secret(), confirmed_at=timezone.now())
+    AdminAuthenticator.objects.create(
+        user=user, secret=new_secret(), confirmed_at=timezone.now()
+    )
     return user
 
 
@@ -45,8 +53,14 @@ def code(user, step_offset: int = 0) -> str:
 
 
 def sign_in(browser, user, offset: int = 0) -> None:
-    browser.post("/api/admin/login", {"mobile": user.account.mobile, "password": PASSWORD}, format="json")
-    reply = browser.post("/api/admin/mfa/verify", {"code": code(user, offset)}, format="json")
+    browser.post(
+        "/api/admin/login",
+        {"mobile": user.account.mobile, "password": PASSWORD},
+        format="json",
+    )
+    reply = browser.post(
+        "/api/admin/mfa/verify", {"code": code(user, offset)}, format="json"
+    )
     assert reply.status_code == 200, reply.content
 
 
@@ -63,8 +77,13 @@ def test_sessions_list_and_sign_out(admin) -> None:
     assert other["device"] == "Chrome on Android"
     assert other["ip"] == "203.0.113.x"
 
-    assert laptop.post(f"/api/admin/security/sessions/{mine['id']}/end").status_code == 400
-    assert laptop.post(f"/api/admin/security/sessions/{other['id']}/end").status_code == 204
+    assert (
+        laptop.post(f"/api/admin/security/sessions/{mine['id']}/end").status_code == 400
+    )
+    assert (
+        laptop.post(f"/api/admin/security/sessions/{other['id']}/end").status_code
+        == 204
+    )
     assert phone.get("/api/admin/dashboard").status_code == 403
     assert laptop.get("/api/admin/dashboard").status_code == 200
 
@@ -81,7 +100,11 @@ def test_sign_out_everywhere_else(admin) -> None:
 
 def test_failed_attempts_show_in_history(admin) -> None:
     laptop = client(UA_LAPTOP)
-    laptop.post("/api/admin/login", {"mobile": admin.account.mobile, "password": "nope"}, format="json")
+    laptop.post(
+        "/api/admin/login",
+        {"mobile": admin.account.mobile, "password": "nope"},
+        format="json",
+    )
     sign_in(laptop, admin)
     rows = laptop.get("/api/admin/security/history").json()
     assert [r["ok"] for r in rows[:2]] == [True, False]
@@ -97,11 +120,19 @@ def test_change_password(admin) -> None:
     sign_in(phone, admin, 0)
     url = "/api/admin/security/password"
     new = "a much longer new passphrase 2026"
-    wrong = laptop.post(url, {"current": "nope", "new": new, "code": code(admin, 1)}, format="json")
+    wrong = laptop.post(
+        url, {"current": "nope", "new": new, "code": code(admin, 1)}, format="json"
+    )
     assert wrong.status_code == 400 and wrong.json()["code"] == "wrong_password"
-    weak = laptop.post(url, {"current": PASSWORD, "new": "short", "code": code(admin, 1)}, format="json")
+    weak = laptop.post(
+        url,
+        {"current": PASSWORD, "new": "short", "code": code(admin, 1)},
+        format="json",
+    )
     assert weak.status_code == 400
-    ok = laptop.post(url, {"current": PASSWORD, "new": new, "code": code(admin, 1)}, format="json")
+    ok = laptop.post(
+        url, {"current": PASSWORD, "new": new, "code": code(admin, 1)}, format="json"
+    )
     assert ok.status_code == 200, ok.content
     admin.refresh_from_db()
     assert admin.check_password(new)
