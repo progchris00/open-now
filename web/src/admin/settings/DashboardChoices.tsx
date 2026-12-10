@@ -239,8 +239,8 @@ function Checklist({
         ))}
       </ul>
       <div>
-        <Button variant="secondary" size="sm" aria-label={newLabel} onClick={onNew}>
-          <Plus aria-hidden="true" className="size-4" /> New figure
+        <Button variant="secondary" size="sm" onClick={onNew}>
+          <Plus aria-hidden="true" className="size-4" /> {newLabel}
         </Button>
       </div>
     </fieldset>
