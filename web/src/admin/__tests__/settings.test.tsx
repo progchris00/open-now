@@ -75,7 +75,7 @@ describe("settings helpers (UI4-10)", () => {
 describe("settings (UI4-10)", () => {
   it("one topic at a time, with descriptions, locked shown as locked; search", async () => {
     const user = userEvent.setup();
-    nav.search = "section=orders";
+    nav.search = "section=other";
     const { unmount } = render();
     expect(await screen.findByText("How long a shop has to accept.")).toBeTruthy();
     unmount();
@@ -88,7 +88,7 @@ describe("settings (UI4-10)", () => {
 
   it("change: before and after, then the server's bound message", async () => {
     const user = userEvent.setup();
-    nav.search = "section=orders";
+    nav.search = "section=other";
     render();
     const box = await screen.findByLabelText(/accept/i, { selector: "input" });
     await user.clear(box);
@@ -174,7 +174,7 @@ describe("two panes (UI8-3)", () => {
     // No topic chosen: the content pane is hidden on phones, shown from lg (first topic).
     expect(list.className).not.toContain("max-lg:hidden");
     unmount();
-    nav.search = "section=orders";
+    nav.search = "section=other";
     render();
     expect((await screen.findByRole("navigation", { name: "Setting topics" })).className).toContain("max-lg:hidden");
     expect(screen.getByRole("link", { name: "‹ Settings" }).getAttribute("href")).toBe("/admin/settings");
