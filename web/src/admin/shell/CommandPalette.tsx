@@ -81,7 +81,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const [recent, setRecent] = useState<string[]>(readRecent);
   useFocusTrap(ref, true, onClose);
   const pref = useSearchPreference();
-  const types: string[] = pref.data?.types ?? [...ALL_SEARCH_TYPES];
+  const types: string[] = useMemo(() => pref.data?.types ?? [...ALL_SEARCH_TYPES], [pref.data]);
   const settled = useDebounced(query.trim(), 250);
   const search = useAdminSearch(settled, types);
   const typing = query.trim().length >= 2;

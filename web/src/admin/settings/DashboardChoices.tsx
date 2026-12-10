@@ -25,11 +25,9 @@ import { cn } from "@/lib/cn";
 
 import {
   CASH_OPTIONS,
-  type CashKey,
   DEFAULT_CASH,
   DEFAULT_FIGURES,
   FIGURE_OPTIONS,
-  type FigureKey,
   LIMITS,
 } from "../desk/figures";
 import { Button, IconButton } from "../ui/button";
