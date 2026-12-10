@@ -654,6 +654,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/preferences/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminSearchPreference"];
+        put: operations["adminSetSearchPreference"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/reports": {
         parameters: {
             query?: never;
@@ -810,6 +826,23 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["adminSetRiderStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search orders, shops, riders, customers and areas */
+        get: operations["adminSearch"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5033,6 +5066,31 @@ export interface components {
             minutes: number | null;
             reason: string;
         };
+        SearchGroup: {
+            type: components["schemas"]["SearchGroupTypeEnum"];
+            total: number;
+            items: components["schemas"]["SearchItem"][];
+        };
+        /**
+         * @description * `order` - order
+         *     * `shop` - shop
+         *     * `rider` - rider
+         *     * `customer` - customer
+         *     * `area` - area
+         * @enum {string}
+         */
+        SearchGroupTypeEnum: "order" | "shop" | "rider" | "customer" | "area";
+        SearchItem: {
+            label: string;
+            detail: string;
+            href: string;
+        };
+        SearchPreference: {
+            types: components["schemas"]["TypesEnum"][];
+        };
+        SearchResult: {
+            groups: components["schemas"]["SearchGroup"][];
+        };
         SearchResults: {
             shops: components["schemas"]["ListedShop"][];
             products: components["schemas"]["FoundProduct"][];
@@ -5319,6 +5377,17 @@ export interface components {
          * @enum {string}
          */
         Type1a8Enum: "customer_payment" | "change" | "shop_payout" | "delivery_payment" | "refund" | "return_fee" | "correction";
+        /**
+         * @description * `order` - order
+         *     * `shop` - shop
+         *     * `rider` - rider
+         *     * `customer` - customer
+         *     * `area` - area
+         *     * `page` - page
+         *     * `setting` - setting
+         * @enum {string}
+         */
+        TypesEnum: "order" | "shop" | "rider" | "customer" | "area" | "page" | "setting";
         Undo: {
             reason: string;
         };
@@ -6516,6 +6585,50 @@ export interface operations {
             };
         };
     };
+    adminSearchPreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchPreference"];
+                };
+            };
+        };
+    };
+    adminSetSearchPreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchPreference"];
+                "application/x-www-form-urlencoded": components["schemas"]["SearchPreference"];
+                "multipart/form-data": components["schemas"]["SearchPreference"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchPreference"];
+                };
+            };
+        };
+    };
     adminReport: {
         parameters: {
             query: {
@@ -6745,6 +6858,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminRider"];
+                };
+            };
+        };
+    };
+    adminSearch: {
+        parameters: {
+            query: {
+                q: string;
+                /** @description Comma-separated: order,shop,rider,customer,area. */
+                types?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResult"];
                 };
             };
         };

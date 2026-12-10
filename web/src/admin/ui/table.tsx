@@ -37,6 +37,8 @@ type TableProps<Row> = {
   searchText?: (row: Row) => string;
   pageSize?: number;
   empty: ReactNode;
+  /** UI8-1: start with this search (e.g. from a link). */
+  initialQuery?: string;
 };
 
 export function Table<Row>({
@@ -50,8 +52,9 @@ export function Table<Row>({
   searchText,
   pageSize = 25,
   empty,
+  initialQuery = "",
 }: TableProps<Row>) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [sort, setSort] = useState<{ key: string; down: boolean } | null>(null);
   const [page, setPage] = useState(0);
 

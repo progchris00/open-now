@@ -590,3 +590,34 @@ export function useSetDashboardPreference() {
     onSuccess: (data) => client.setQueryData(["admin-dashboard-preference"], data),
   });
 }
+
+/** UI8-1: the general admin search, and what it covers for this admin. */
+export type SearchGroup = components["schemas"]["SearchGroup"];
+export function useAdminSearch(q: string, types: string[]) {
+  const server = types.filter((t) => !["page", "setting"].includes(t));
+  return useQuery({
+    queryKey: ["admin-search", q, server],
+    enabled: q.trim().length >= 2 && server.length > 0,
+    queryFn: () => unwrap(api.GET("/api/admin/search", { params: { query: { q, types: server.join(",") } } })),
+    staleTime: 30_000,
+    retry: false,
+  });
+}
+
+export const ALL_SEARCH_TYPES = ["order", "shop", "rider", "customer", "area", "page", "setting"] as const;
+export function useSearchPreference() {
+  return useQuery({
+    queryKey: ["admin-search-preference"],
+    queryFn: () => unwrap(api.GET("/api/admin/preferences/search")),
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useSetSearchPreference() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (types: string[]) =>
+      unwrap(api.PUT("/api/admin/preferences/search", { body: { types: types as never } })),
+    onSuccess: (data) => client.setQueryData(["admin-search-preference"], data),
+  });
+}

@@ -7,6 +7,7 @@ from . import (
     live_views,
     money_views,
     preferences,
+    search,
     stats,
     views,
 )
@@ -78,4 +79,10 @@ urlpatterns = [
         preferences.DashboardPreferenceView.as_view(),
         name="admin-dashboard-preference",
     ),
+    path(
+        "admin/preferences/search",
+        preferences.SearchPreferenceView.as_view(),
+        name="admin-search-preference",
+    ),
+    path("admin/search", search.AdminSearchView.as_view(), name="admin-search"),
 ]

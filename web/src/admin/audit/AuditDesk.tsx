@@ -6,6 +6,7 @@
  * (Manila), searchable, opening in a drawer with before → after and the
  * technical target.
  */
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { type AuditEntry, useAudit } from "@/api/admin";
@@ -36,6 +37,7 @@ const who = (r: AuditEntry) => (r.who_phone ? formatPhone(r.who_phone) : r.who_l
 
 export function AuditDesk() {
   const audit = useAudit("");
+  const params = useSearchParams();
   const [open, setOpen] = useOpenParam();
   const [kind, setKind] = useState("all");
   const [from, setFrom] = useState("");
@@ -68,6 +70,7 @@ export function AuditDesk() {
         openKey={id}
         searchText={(r) => `${r.what} ${r.target_type} ${r.target_id} ${r.who_label} ${r.who_phone ?? ""} ${describeKey(r.target_id).label}`}
         empty="Nothing recorded for these filters."
+        initialQuery={params.get("q") ?? ""}
       />
     );
   }
