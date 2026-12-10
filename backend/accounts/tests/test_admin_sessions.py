@@ -147,3 +147,15 @@ def test_endpoints_are_admin_only(set_settings) -> None:
     other = APIClient()
     other.force_authenticate(make_user("customer"))
     assert other.get("/api/admin/security/sessions").status_code == 403
+
+
+def test_wrong_recovery_code_is_kept_in_the_history(admin) -> None:
+    """UI10-2: the failed try survives the rolled-back recovery step."""
+    from accounts.models import AdminSignInAttempt
+
+    laptop = client(UA_LAPTOP)
+    laptop.post("/api/admin/login", {"mobile": admin.account.mobile, "password": PASSWORD}, format="json")
+    reply = laptop.post("/api/admin/mfa/recovery", {"code": "zzzz-0000"}, format="json")
+    assert reply.status_code == 400
+    row = AdminSignInAttempt.objects.filter(mobile=admin.account.mobile).first()
+    assert row is not None and row.ok is False and row.reason == "Wrong recovery code"
