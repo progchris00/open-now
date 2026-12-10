@@ -180,6 +180,26 @@ function snapshot() {
 
 
 /** R2: the proof-of-pickup photo, after the shop confirms the cash. */
+/** UI11-3: the photo of the package at the door, before Delivered. */
+export function useDeliveryPhoto() {
+  const client = useQueryClient();
+  return useRiderMutation(async ({ id, photo }: { id: number; photo: File }) => {
+    const done = await unwrap(
+      api.POST("/api/rider/orders/{id}/delivery-photo", {
+        params: { path: { id } },
+        body: { photo: (await compressImage(photo, "proof")) as unknown as string },
+        bodySerializer: (body) => {
+          const form = new FormData();
+          form.append("photo", body.photo as unknown as Blob);
+          return form;
+        },
+      }),
+    );
+    void client.invalidateQueries({ queryKey: ["rider-task"] });
+    return done;
+  });
+}
+
 export function usePickupPhoto() {
   return useRiderMutation(async ({ id, photo }: { id: number; photo: File }) =>
     unwrap(

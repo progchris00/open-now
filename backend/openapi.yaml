@@ -1204,6 +1204,60 @@ paths:
           description: User is not an administrator
         '404':
           description: Order does not exist
+  /api/admin/orders/{id}/delivery-photo:
+    get:
+      operationId: adminDeliveryPhoto
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: The proof-of-pickup photo
+        '404':
+          description: No such order or no photo yet
+  /api/admin/orders/{id}/mark-delivered:
+    post:
+      operationId: adminMarkDelivered
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkDelivered'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MarkDelivered'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MarkDelivered'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Step'
+          description: ''
+        '409':
+          description: 'Refused: {code, detail}'
   /api/admin/orders/{id}/pickup-photo:
     get:
       operationId: adminPickupPhoto
@@ -5887,6 +5941,40 @@ paths:
           description: ''
         '409':
           description: 'Refused: {code, detail}'
+  /api/rider/orders/{id}/delivery-photo:
+    post:
+      operationId: riderDeliveryPhoto
+      description: 'UI11-3: the rider''s photo of the package at the door.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - rider
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PickupPhotoUpload'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryPhotoResult'
+          description: ''
+        '400':
+          description: 'Refused: {code, detail}'
+        '404':
+          description: 'Refused: {code, detail}'
+        '409':
+          description: 'Refused: {code, detail}'
   /api/rider/orders/{id}/fail:
     post:
       operationId: riderFailDelivery
@@ -8007,6 +8095,13 @@ components:
       required:
       - average_minutes
       - failed
+    DeliveryPhotoResult:
+      type: object
+      properties:
+        has_delivery_photo:
+          type: boolean
+      required:
+      - has_delivery_photo
     DiscountId:
       type: object
       properties:
@@ -8985,6 +9080,15 @@ components:
       - accuracy
       - lat
       - lng
+    MarkDelivered:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+          minLength: 3
+      required:
+      - reason
     MeasureEnum:
       enum:
       - orders
@@ -12409,13 +12513,21 @@ components:
         has_pickup_photo:
           type: boolean
           readOnly: true
+        has_delivery_photo:
+          type: boolean
+          readOnly: true
+        delivery_photo_required:
+          type: boolean
+          readOnly: true
       required:
       - bill
       - change
       - delivery_fee
+      - delivery_photo_required
       - door_amount
       - drop_lat
       - drop_lng
+      - has_delivery_photo
       - has_pickup_photo
       - id
       - items

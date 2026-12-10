@@ -41,6 +41,21 @@ urlpatterns = [
         name="rider-pickup-photo",
     ),
     path(
+        "rider/orders/<int:id>/delivery-photo",
+        delivery_views.DeliveryPhotoView.as_view(),
+        name="rider-delivery-photo",
+    ),
+    path(
+        "admin/orders/<int:id>/delivery-photo",
+        delivery_views.AdminDeliveryPhotoView.as_view(),
+        name="admin-delivery-photo",
+    ),
+    path(
+        "admin/orders/<int:id>/mark-delivered",
+        delivery_views.AdminMarkDeliveredView.as_view(),
+        name="admin-mark-delivered",
+    ),
+    path(
         "admin/orders/<int:id>/pickup-photo",
         delivery_views.AdminPickupPhotoView.as_view(),
         name="admin-pickup-photo",

@@ -174,7 +174,8 @@ def test_old_proof_photos_are_deleted(flow, set_settings) -> None:
     name = photo.image.name
 
     assert delete_old_proof_photos(now=timezone.now() + timedelta(days=30)) == 0
-    assert delete_old_proof_photos(now=timezone.now() + timedelta(days=91)) == 1
+    # UI11-3: the helper also takes the delivery photo; both go.
+    assert delete_old_proof_photos(now=timezone.now() + timedelta(days=91)) == 2
     photo.refresh_from_db()
     assert not photo.image
     assert not photo.image.storage.exists(name)
