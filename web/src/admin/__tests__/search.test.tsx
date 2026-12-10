@@ -96,3 +96,18 @@ describe("settings: what search covers (UI8-1)", () => {
     await vi.waitFor(() => expect(types).toEqual(["order"]));
   });
 });
+
+describe("no blue rectangle in the search dialog (UI12-0)", () => {
+  it("the search box uses the plain focus style; the row underlines in green instead", async () => {
+    open();
+    const input = screen.getByRole("combobox", { name: "Search Openow" });
+    expect(input.hasAttribute("data-plain-focus")).toBe(true);
+    expect(input.parentElement!.className).toContain("focus-within:border-ad-green");
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const css = readFileSync(join(__dirname, "..", "..", "app", "globals.css"), "utf8");
+    // More specific than the site-wide input focus rule, so it wins.
+    expect(css).toMatch(/\[data-admin\] input\[data-plain-focus\]:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\):focus-visible \{[^}]*outline: none;[^}]*border-color: transparent;/);
+    expect(screen.getByRole("listbox").hasAttribute("data-plain-focus")).toBe(true);
+  });
+});

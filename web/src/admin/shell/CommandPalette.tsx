@@ -122,9 +122,11 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
         aria-label="Quick search"
         className="relative grid h-full w-full max-w-2xl grid-rows-[auto_1fr] overflow-hidden bg-ad-surface text-ad-ink shadow-2xl sm:h-auto sm:rounded-2xl"
       >
-        <div className="flex items-center gap-2 border-b border-ad-line px-4">
+        {/* UI12-0: the search row underlines in green while typing, instead of a blue box. */}
+        <div className="flex items-center gap-2 border-b-2 border-ad-line px-4 focus-within:border-ad-green">
           <Search aria-hidden="true" className="size-5 text-ad-muted" />
           <input
+            data-plain-focus=""
             role="combobox"
             aria-expanded={flat.length > 0}
             aria-controls={`${id}-list`}
@@ -150,7 +152,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
           />
           {typing && search.isFetching && <Loader2 aria-label="Searching" className="size-4 animate-spin text-ad-muted" />}
         </div>
-        <div id={`${id}-list`} role="listbox" aria-label="Results" className="max-h-[70vh] overflow-y-auto p-2">
+        <div id={`${id}-list`} data-plain-focus="" role="listbox" aria-label="Results" className="max-h-[70vh] overflow-y-auto p-2">
           {!typing && (
             <div className="grid gap-3 px-3 py-3">
               <p className="text-sm text-ad-muted">Search orders, shops, riders, customers, areas and pages. Type at least 2 characters.</p>
