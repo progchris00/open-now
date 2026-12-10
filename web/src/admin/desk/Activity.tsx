@@ -130,7 +130,7 @@ function Item({ row, now }: { row: Row; now: number }) {
 
 export function Activity({ className }: { className?: string }) {
   const audit = useAudit("", true);
-  const now = audit.dataUpdatedAt || Date.now();
+  const now = audit.dataUpdatedAt;
   const rows = (audit.data?.slice(0, ACTIVITY_ITEMS) ?? []) as Row[];
   return (
     <aside
