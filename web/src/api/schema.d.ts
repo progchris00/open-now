@@ -782,6 +782,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/preferences/orders-table": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminOrdersTablePreference"];
+        put: operations["adminSetOrdersTablePreference"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/preferences/search": {
         parameters: {
             query?: never;
@@ -3745,6 +3761,11 @@ export interface components {
             total: string;
             payment_method?: components["schemas"]["PaymentMethodDd9Enum"];
             readonly needs_rider: boolean;
+            readonly rider_name: string;
+            readonly items_count: number;
+            senior_pwd?: boolean;
+            /** Format: date-time */
+            readonly delivered_at: string | null;
         };
         BrowseViews: {
             needs_rider: number;
@@ -4373,6 +4394,24 @@ export interface components {
             created_at: string;
         };
         /**
+         * @description * `id` - id
+         *     * `placed` - placed
+         *     * `shop` - shop
+         *     * `location` - location
+         *     * `customer` - customer
+         *     * `status` - status
+         *     * `total` - total
+         *     * `area` - area
+         *     * `payment` - payment
+         *     * `rider` - rider
+         *     * `items` - items
+         *     * `discount` - discount
+         *     * `waiting` - waiting
+         *     * `delivered_at` - delivered_at
+         * @enum {string}
+         */
+        KeyEnum: "id" | "placed" | "shop" | "location" | "customer" | "status" | "total" | "area" | "payment" | "rider" | "items" | "discount" | "waiting" | "delivered_at";
+        /**
          * @description * `senior` - Senior citizen
          *     * `pwd` - PWD
          * @enum {string}
@@ -4786,6 +4825,10 @@ export interface components {
             detail: string;
             tries_left?: number;
         };
+        OrderColumn: {
+            key: components["schemas"]["KeyEnum"];
+            label?: string;
+        };
         OrderCounts: {
             to_review: number;
         };
@@ -4925,6 +4968,9 @@ export interface components {
             readonly audit: {
                 [key: string]: unknown;
             }[];
+        };
+        OrdersTable: {
+            columns: components["schemas"]["OrderColumn"][];
         };
         OwnerReset: {
             reason: string;
@@ -7334,6 +7380,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DashboardPreference"];
+                };
+            };
+        };
+    };
+    adminOrdersTablePreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrdersTable"];
+                };
+            };
+        };
+    };
+    adminSetOrdersTablePreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrdersTable"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrdersTable"];
+                "multipart/form-data": components["schemas"]["OrdersTable"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrdersTable"];
                 };
             };
         };

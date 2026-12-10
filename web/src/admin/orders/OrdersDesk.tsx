@@ -21,6 +21,7 @@ import {
   useSetRiderStatus,
   useAdminAreas,
   useMarkDelivered,
+  useOrdersTable,
   useBrowseOrders,
   useDispatchList,
   useOrderTimeline,
@@ -35,6 +36,7 @@ import { useAdminConfirm } from "../ui/confirm";
 import { Modal } from "../ui/modal";
 import { Field, Input, Select } from "../ui/field";
 import { Money } from "../ui/money";
+import { DEFAULT_ORDER_COLUMNS } from "./columns";
 import { CustomerTimeline, Receipt } from "./OrderStory";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
@@ -382,20 +384,6 @@ export function dateRange(preset: string, now = Date.now()): { from?: string; to
   return {};
 }
 
-const COLUMN_KEY = "openow.admin.order-columns";
-const OPTIONAL = ["placed", "location", "total"] as const;
-type Optional = (typeof OPTIONAL)[number];
-const OPTIONAL_LABEL: Record<Optional, string> = { placed: "Placed", location: "Location", total: "Total" };
-
-function savedHidden(): Optional[] {
-  try {
-    const raw = JSON.parse(localStorage.getItem(COLUMN_KEY) ?? "[]");
-    return Array.isArray(raw) ? raw.filter((k): k is Optional => (OPTIONAL as readonly string[]).includes(k)) : [];
-  } catch {
-    return [];
-  }
-}
-
 const placed = (iso: string) =>
   new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(
     new Date(iso),
@@ -416,8 +404,7 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
   const params = useSearchParams();
   const [open, setOpen] = useOpenParam();
   const [q, setQ] = useState("");
-  const [hidden, setHiddenState] = useState<Optional[]>(savedHidden);
-  const [columnsOpen, setColumnsOpen] = useState(false);
+  const tablePref = useOrdersTable();
   const dispatch = useDispatchList();
   const riders = useAdminRiders();
   const areas = useAdminAreas();
@@ -453,28 +440,24 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
     setQ("");
     router.replace(view ? `${pathname}?view=${view}` : pathname, { scroll: false });
   };
-  const setHidden = (next: Optional[]) => {
-    setHiddenState(next);
-    try {
-      localStorage.setItem(COLUMN_KEY, JSON.stringify(next));
-    } catch {
-      // Private mode: kept for this tab only.
-    }
-  };
-
-  const columns: Column<BrowseRow>[] = [
-    { key: "id", header: "Order", cell: (o) => `#${o.id}`, sortBy: (o) => o.id },
-    ...(hidden.includes("placed")
-      ? []
-      : [{ key: "placed", header: "Placed", cell: (o: BrowseRow) => <span className="ad-num whitespace-nowrap">{placed(o.created_at)}</span>, sortBy: (o: BrowseRow) => o.created_at }]),
-    ...(view === "needs_rider"
-      ? [{ key: "waited", header: "Waiting", cell: (o: BrowseRow) => <span className="ad-num font-semibold text-ad-amber-ink">{waited(o.created_at, now)}</span> }]
-      : []),
-    { key: "shop", header: "Shop", cell: (o) => o.shop_name, sortBy: (o) => o.shop_name },
-    ...(hidden.includes("location")
-      ? []
-      : [{ key: "location", header: "Location", cell: (o: BrowseRow) => <span>{o.barangay || "–"}<span className="block text-xs text-ad-muted">{o.area}</span></span> }]),
-    {
+  // UI11-5: each admin's columns (order and names) from Settings → Orders table.
+  const ALL: Record<string, Column<BrowseRow>> = {
+    id: { key: "id", header: "Order", cell: (o) => `#${o.id}`, sortBy: (o) => o.id },
+    placed: { key: "placed", header: "Placed", cell: (o) => <span className="ad-num whitespace-nowrap">{placed(o.created_at)}</span>, sortBy: (o) => o.created_at },
+    waiting: { key: "waiting", header: "Waiting", cell: (o) => <span className="ad-num font-semibold text-ad-amber-ink">{waited(o.created_at, now)}</span> },
+    shop: { key: "shop", header: "Shop", cell: (o) => o.shop_name, sortBy: (o) => o.shop_name },
+    location: {
+      key: "location",
+      header: "Location",
+      cell: (o) => (
+        <span>
+          {o.barangay || "–"}
+          <span className="block text-xs text-ad-muted">{o.area}</span>
+        </span>
+      ),
+    },
+    area: { key: "area", header: "Area", cell: (o) => o.area, sortBy: (o) => o.area },
+    customer: {
       key: "customer",
       header: "Customer",
       wide: true,
@@ -485,15 +468,19 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
         </span>
       ),
     },
-    {
-      key: "status",
-      header: "Status",
-      cell: (o) => (o.needs_rider ? <Badge tone="amber">Needs a rider</Badge> : <StatusBadge status={o.status} />),
-    },
-    ...(hidden.includes("total")
-      ? []
-      : [{ key: "total", header: "Total", cell: (o: BrowseRow) => <span className="text-ad-muted"><Money value={o.total} /></span>, align: "right" as const, sortBy: (o: BrowseRow) => Number(o.total) }]),
-  ];
+    status: { key: "status", header: "Status", cell: (o) => (o.needs_rider ? <Badge tone="amber">Needs a rider</Badge> : <StatusBadge status={o.status} />) },
+    total: { key: "total", header: "Total", align: "right", cell: (o) => <span className="text-ad-muted"><Money value={o.total} /></span>, sortBy: (o) => Number(o.total) },
+    payment: { key: "payment", header: "Payment", cell: (o) => (o.payment_method === "online" ? "Online" : "Cash") },
+    rider: { key: "rider", header: "Rider", cell: (o) => o.rider_name || <span className="text-ad-muted">–</span> },
+    items: { key: "items", header: "Items", align: "right", cell: (o) => <span className="ad-num">{o.items_count}</span> },
+    discount: { key: "discount", header: "Senior/PWD", cell: (o) => (o.senior_pwd ? <Badge tone="blue">Yes</Badge> : "") },
+    delivered_at: { key: "delivered_at", header: "Delivered at", cell: (o) => (o.delivered_at ? <span className="ad-num whitespace-nowrap">{placed(o.delivered_at)}</span> : "–") },
+  };
+  const chosen = ((tablePref.data?.columns as { key: string; label?: string }[] | undefined) ??
+    DEFAULT_ORDER_COLUMNS.map((key) => ({ key }))).filter((c) => ALL[c.key]);
+  // The Needs-a-rider view always shows how long each order has waited.
+  const withWaiting = view === "needs_rider" && !chosen.some((c) => c.key === "waiting") ? [...chosen.slice(0, 2), { key: "waiting" }, ...chosen.slice(2)] : chosen;
+  const columns: Column<BrowseRow>[] = withWaiting.map((c: { key: string; label?: string }) => ({ ...ALL[c.key], header: c.label || ALL[c.key].header }));
   const data = browse.data;
   const page = data?.page ?? 1;
   const pages = data ? Math.max(1, Math.ceil(data.count / data.page_size)) : 1;
@@ -592,26 +579,9 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
             </>
           )}
         </span>
-        <div className="relative">
-          <Button variant="secondary" size="sm" aria-expanded={columnsOpen} onClick={() => setColumnsOpen((v) => !v)}>
-            Columns
-          </Button>
-          {columnsOpen && (
-            <fieldset aria-label="Show columns" className="absolute right-0 z-20 mt-1 grid w-44 gap-1 rounded-lg border border-ad-line bg-ad-surface p-2 shadow-lg">
-              {OPTIONAL.map((key) => (
-                <label key={key} className="flex items-center gap-2 rounded px-1 py-1 hover:bg-ad-raised">
-                  <input
-                    type="checkbox"
-                    checked={!hidden.includes(key)}
-                    onChange={() => setHidden(hidden.includes(key) ? hidden.filter((k) => k !== key) : [...hidden, key])}
-                    className="size-4 accent-[var(--ad-green)]"
-                  />
-                  {OPTIONAL_LABEL[key]}
-                </label>
-              ))}
-            </fieldset>
-          )}
-        </div>
+        <Link href="/admin/settings?section=orders-table" className="text-sm font-semibold text-ad-green hover:underline">
+          Choose columns in Settings
+        </Link>
       </div>
       {browse.isPending ? (
         <Skeleton label="Loading orders" lines={6} />

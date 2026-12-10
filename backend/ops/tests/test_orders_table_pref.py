@@ -18,7 +18,15 @@ def admin(set_settings):
 def test_defaults_then_save_reorder_rename_add(api, admin) -> None:
     client = api(admin)
     default = client.get(URL).json()["columns"]
-    assert [c["key"] for c in default] == ["id", "placed", "shop", "location", "customer", "status", "total"]
+    assert [c["key"] for c in default] == [
+        "id",
+        "placed",
+        "shop",
+        "location",
+        "customer",
+        "status",
+        "total",
+    ]
     body = {
         "columns": [
             {"key": "id"},
@@ -50,6 +58,10 @@ def test_rules(api, admin, columns) -> None:
 
 def test_browse_rows_carry_the_extra_fields(api, admin, area, food) -> None:
     order = make_order(make_shop(area, food), status="delivered")
-    row = next(r for r in api(admin).get("/api/admin/orders/browse").json()["results"] if r["id"] == order.pk)
+    row = next(
+        r
+        for r in api(admin).get("/api/admin/orders/browse").json()["results"]
+        if r["id"] == order.pk
+    )
     for key in ("rider_name", "items_count", "senior_pwd", "delivered_at"):
         assert key in row

@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime, time, timedelta
 
-from django.db.models import Q
+from django.db.models import Count, OuterRef, Q, Subquery
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
@@ -61,7 +61,15 @@ def _digits(q: str) -> str | None:
 
 
 def filtered(params) -> tuple:
-    orders = Order.objects.select_related("shop", "shop__area")
+    from orders.models import OrderStatusHistory
+
+    delivered = OrderStatusHistory.objects.filter(
+        order=OuterRef("pk"), status=Order.Status.DELIVERED
+    ).values("changed_at")[:1]
+    # UI11-5: extra fields an admin may add as columns.
+    orders = Order.objects.select_related("shop", "shop__area", "rider").annotate(
+        items_count=Count("items", distinct=True), delivered_at=Subquery(delivered)
+    )
     q = (params.get("q") or "").strip()[:80]
     if q:
         match = Q(shop__name__icontains=q) | Q(customer_name__icontains=q)
@@ -110,6 +118,9 @@ class BrowseRowSerializer(serializers.ModelSerializer):
     shop_name = serializers.CharField(source="shop.name")
     area = serializers.CharField(source="shop.area.name")
     needs_rider = serializers.SerializerMethodField()
+    rider_name = serializers.SerializerMethodField()
+    items_count = serializers.IntegerField(read_only=True)
+    delivered_at = serializers.DateTimeField(read_only=True, allow_null=True)
 
     class Meta:
         model = Order
@@ -125,7 +136,14 @@ class BrowseRowSerializer(serializers.ModelSerializer):
             "total",
             "payment_method",
             "needs_rider",
+            "rider_name",
+            "items_count",
+            "senior_pwd",
+            "delivered_at",
         ]
+
+    def get_rider_name(self, order) -> str:
+        return (order.rider.name or f"Rider {order.rider.pk}") if order.rider else ""
 
     def get_needs_rider(self, order) -> bool:
         return bool(

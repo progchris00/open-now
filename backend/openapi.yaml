@@ -1450,6 +1450,47 @@ paths:
               schema:
                 $ref: '#/components/schemas/DashboardPreference'
           description: ''
+  /api/admin/preferences/orders-table:
+    get:
+      operationId: adminOrdersTablePreference
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrdersTable'
+          description: ''
+    put:
+      operationId: adminSetOrdersTablePreference
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrdersTable'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrdersTable'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrdersTable'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrdersTable'
+          description: ''
   /api/admin/preferences/search:
     get:
       operationId: adminSearchPreference
@@ -7365,11 +7406,28 @@ components:
         needs_rider:
           type: boolean
           readOnly: true
+        rider_name:
+          type: string
+          readOnly: true
+        items_count:
+          type: integer
+          readOnly: true
+        senior_pwd:
+          type: boolean
+        delivered_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
       required:
       - area
       - created_at
+      - delivered_at
       - id
+      - items_count
       - needs_rider
+      - rider_name
       - shop_name
       - total
     BrowseViews:
@@ -8874,6 +8932,38 @@ components:
       - id
       - name
       - rating
+    KeyEnum:
+      enum:
+      - id
+      - placed
+      - shop
+      - location
+      - customer
+      - status
+      - total
+      - area
+      - payment
+      - rider
+      - items
+      - discount
+      - waiting
+      - delivered_at
+      type: string
+      description: |-
+        * `id` - id
+        * `placed` - placed
+        * `shop` - shop
+        * `location` - location
+        * `customer` - customer
+        * `status` - status
+        * `total` - total
+        * `area` - area
+        * `payment` - payment
+        * `rider` - rider
+        * `items` - items
+        * `discount` - discount
+        * `waiting` - waiting
+        * `delivered_at` - delivered_at
     Kind419Enum:
       enum:
       - senior
@@ -9964,6 +10054,17 @@ components:
       required:
       - code
       - detail
+    OrderColumn:
+      type: object
+      properties:
+        key:
+          $ref: '#/components/schemas/KeyEnum'
+        label:
+          type: string
+          maxLength: 24
+          minLength: 2
+      required:
+      - key
     OrderCounts:
       type: object
       properties:
@@ -10335,6 +10436,15 @@ components:
       - shop_barangay
       - shop_name
       - total
+    OrdersTable:
+      type: object
+      properties:
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderColumn'
+      required:
+      - columns
     OwnerReset:
       type: object
       properties:

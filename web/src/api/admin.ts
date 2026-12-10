@@ -810,3 +810,22 @@ export function useMarkDelivered() {
     },
   });
 }
+
+/** UI11-5: this admin's orders table columns (order, names). */
+export type OrderColumnPref = { key: string; label?: string };
+export function useOrdersTable() {
+  return useQuery({
+    queryKey: ["admin-orders-table"],
+    queryFn: () => unwrap(api.GET("/api/admin/preferences/orders-table")),
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useSetOrdersTable() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (columns: OrderColumnPref[]) =>
+      unwrap(api.PUT("/api/admin/preferences/orders-table", { body: { columns: columns as never } })),
+    onSuccess: (data) => client.setQueryData(["admin-orders-table"], data),
+  });
+}
