@@ -1,0 +1,84 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { API, server } from "@/test/msw";
+import { renderWithQuery } from "@/test/render";
+
+import { AdminRoot } from "../AdminRoot";
+import { AuditDesk, inRange } from "../audit/AuditDesk";
+
+const router = { push: vi.fn(), replace: vi.fn() };
+const nav = vi.hoisted(() => ({ search: "" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/admin/audit",
+  useRouter: () => router,
+  useSearchParams: () => new URLSearchParams(nav.search),
+}));
+
+beforeEach(() => {
+  router.replace.mockReset();
+  nav.search = "";
+  server.use(
+    http.get(`${API}/api/admin/audit`, () =>
+      HttpResponse.json([
+        { id: 9, who: 1, who_label: "Ana", who_phone: "+639171234567", what: "setting.value", target_type: "setting", target_id: "delivery_base_fee", before: 35, after: 40, when: "2026-12-07T02:00:00Z" },
+        { id: 8, who: null, who_label: "", who_phone: null, what: "area.updated", target_type: "area", target_id: "2", before: { radius_km: "5", name: "Banga" }, after: { radius_km: "3", name: "Banga" }, when: "2026-12-06T02:00:00Z" },
+        { id: 7, who: 1, who_label: "Ana", who_phone: "+639171234567", what: "shop.approved", target_type: "shop", target_id: "4", before: null, after: null, when: "2026-12-01T02:00:00Z" },
+      ]),
+    ),
+  );
+});
+
+const render = () => renderWithQuery(<AdminRoot><AuditDesk /></AdminRoot>);
+
+describe("audit log page (UI7-3)", () => {
+  it("its own page: in words, who by phone, searchable, a drawer with the technical target", async () => {
+    const user = userEvent.setup();
+    render();
+    expect(screen.getByRole("heading", { level: 1, name: "Audit log" })).toBeTruthy();
+    const table = await screen.findByRole("table", { name: "Audit log" });
+    expect(within(table).getByText("Setting changed")).toBeTruthy();
+    expect(within(table).getByText("System")).toBeTruthy();
+    expect(within(table).getAllByText("+63 917 123 4567").length).toBe(2);
+    await user.click(within(table).getByRole("button", { name: "Area updated" }));
+    expect(router.replace).toHaveBeenCalledWith("/admin/audit?open=audit-8", { scroll: false });
+    await user.type(screen.getByLabelText("Search audit log"), "delivery");
+    expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(2);
+  });
+
+  it("the drawer shows only what changed, the technical target, settings with units", async () => {
+    nav.search = "open=audit-8";
+    const { unmount } = render();
+    const drawer = await screen.findByRole("dialog", { name: "Area updated" });
+    const rows = within(within(drawer).getByRole("table")).getAllByRole("row").slice(1);
+    expect(rows.map((r) => r.textContent)).toEqual(["radius_km53"]);
+    expect(within(drawer).getByText("area #2")).toBeTruthy();
+    unmount();
+    nav.search = "open=audit-9";
+    render();
+    const second = await screen.findByRole("dialog", { name: "Setting changed" });
+    expect(within(second).getByText("₱35")).toBeTruthy();
+    expect(within(second).getByText("₱40")).toBeTruthy();
+  });
+
+  it("filters by kind of action and by date", async () => {
+    const user = userEvent.setup();
+    render();
+    const table = await screen.findByRole("table", { name: "Audit log" });
+    await user.selectOptions(screen.getByLabelText("Kind"), "shop");
+    expect(within(table).getAllByRole("row")).toHaveLength(2);
+    expect(within(table).getByText("Shop approved")).toBeTruthy();
+    await user.selectOptions(screen.getByLabelText("Kind"), "all");
+    await user.type(screen.getByLabelText("From"), "2026-12-05");
+    expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(3);
+  });
+
+  it("inRange uses Manila dates, both ends inclusive", () => {
+    // 17:00 UTC on the 5th is 01:00 on the 6th in Manila.
+    expect(inRange("2026-12-05T17:00:00Z", "2026-12-06", "2026-12-06")).toBe(true);
+    expect(inRange("2026-12-05T15:00:00Z", "2026-12-06", "")).toBe(false);
+    expect(inRange("2026-12-05T15:00:00Z", "", "")).toBe(true);
+  });
+});

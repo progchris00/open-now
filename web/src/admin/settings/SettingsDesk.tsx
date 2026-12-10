@@ -1,30 +1,29 @@
 "use client";
 
 /**
- * UI4-10 Settings and the audit log, as two tabs (?tab=audit).
+ * UI4-10 Settings (the audit log moved to /admin/audit in UI7-3).
  * Settings: grouped by topic, searchable, each with its description; a
  * change confirms before → after, and money settings ask to type CHANGE.
  * The server checks the bounds and its message is shown. Audit: every
  * recorded change, searchable, opening in a drawer with before → after.
  */
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
-import { type AuditEntry, type Setting, useAudit, useSettings, useUpdateSetting } from "@/api/admin";
+import { type Setting, useSettings, useUpdateSetting } from "@/api/admin";
 import { errorMessage } from "@/api/client";
-import { auditAction, describeKey, formatValue, GROUPS, LOCKED, unitOf } from "@/features/admin/settings/catalog";
+import { describeKey, formatValue, GROUPS, LOCKED, unitOf } from "@/features/admin/settings/catalog";
 
-import { useOpenParam } from "../shell/useOpen";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
-import { Drawer } from "../ui/drawer";
 import { Input } from "../ui/field";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
-import { type Column, Table } from "../ui/table";
-import { Tabs } from "../ui/tabs";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
+
+export { changedKeys } from "../audit/AuditDesk";
 
 /** Value → text in the box; lists of numbers become "7, 3, 1". */
 export function toText(value: unknown): string {
@@ -195,99 +194,32 @@ function SettingsList() {
   );
 }
 
-const when = (iso: string) => new Date(iso).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" });
-
-/** The keys that differ between before and after, for the drawer. */
-export function changedKeys(before: unknown, after: unknown): { key: string; before: unknown; after: unknown }[] {
-  const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-  if (!isObject(before) || !isObject(after)) return [{ key: "value", before, after }];
-  return [...new Set([...Object.keys(before), ...Object.keys(after)])]
-    .filter((key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]))
-    .map((key) => ({ key, before: before[key], after: after[key] }));
-}
-
-const show = (value: unknown) => (value === undefined || value === null || value === "" ? "empty" : typeof value === "object" ? JSON.stringify(value) : String(value));
-
-function AuditLog() {
-  const audit = useAudit("");
-  const [open, setOpen] = useOpenParam();
-  const id = Number(open?.match(/^audit-(\d+)$/)?.[1]) || null;
-  if (audit.isPending) return <Skeleton label="Loading the audit log" lines={8} />;
-  if (audit.isError) return <ErrorState message="The audit log could not be loaded." onRetry={() => void audit.refetch()} />;
-  const entry = audit.data.find((row) => row.id === id);
-  const columns: Column<AuditEntry>[] = [
-    { key: "what", header: "What", cell: (r) => auditAction(r.what), sortBy: (r) => r.what },
-    { key: "target", header: "On", cell: (r) => (r.what === "setting.value" ? describeKey(r.target_id).label : `${r.target_type} #${r.target_id}`) },
-    { key: "who", header: "Who", cell: (r) => r.who_label || "System", sortBy: (r) => r.who_label },
-    { key: "when", header: "When", cell: (r) => when(r.when), sortBy: (r) => r.when },
-  ];
-  return (
-    <>
-      <Table
-        caption="Audit log"
-        rows={audit.data}
-        columns={columns}
-        rowKey={(r) => r.id}
-        rowLabel={(r) => `${auditAction(r.what)} by ${r.who_label || "System"}`}
-        onOpen={(r) => setOpen(`audit-${r.id}`)}
-        openKey={id}
-        searchText={(r) => `${r.what} ${r.target_type} ${r.target_id} ${r.who_label} ${describeKey(r.target_id).label}`}
-        empty="Nothing recorded yet."
-      />
-      {entry && (
-        <Drawer title={auditAction(entry.what)} onClose={() => setOpen(null)}>
-          <div className="grid gap-4">
-            <p className="text-ad-muted">
-              {entry.who_label || "System"}, {when(entry.when)}. {entry.target_type} #{entry.target_id}.
-            </p>
-            <table className="w-full">
-              <caption className="sr-only">What changed</caption>
-              <thead className="text-left text-sm text-ad-muted">
-                <tr>
-                  <th scope="col" className="py-1 pr-2">Field</th>
-                  <th scope="col" className="py-1 pr-2">Before</th>
-                  <th scope="col" className="py-1">After</th>
-                </tr>
-              </thead>
-              <tbody>
-                {changedKeys(entry.before, entry.after).map((row) => (
-                  <tr key={row.key} className="border-t border-ad-line align-top">
-                    <th scope="row" className="py-1.5 pr-2 text-left font-medium">{row.key}</th>
-                    <td className="py-1.5 pr-2 break-all text-ad-red">
-                      {entry.what === "setting.value" ? formatValue(entry.target_id, row.before) : show(row.before)}
-                    </td>
-                    <td className="py-1.5 break-all text-ad-green">
-                      {entry.what === "setting.value" ? formatValue(entry.target_id, row.after) : show(row.after)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Drawer>
-      )}
-    </>
-  );
-}
 
 export function SettingsDesk() {
   const router = useRouter();
-  const pathname = usePathname();
   const params = useSearchParams();
-  const tab = params.get("tab") === "audit" ? "audit" : "settings";
+  const oldAuditLink = params.get("tab") === "audit";
+  // UI7-3: the audit log has its own page; old links still land on it.
+  useEffect(() => {
+    if (!oldAuditLink) return;
+    const open = params.get("open");
+    router.replace(open ? `/admin/audit?open=${open}` : "/admin/audit");
+  }, [oldAuditLink, params, router]);
   return (
     <div className="grid gap-6">
-      <PageHeader title={<>Settings</>} description={<>The rules Openow runs on. Every change is recorded in the audit log.</>} />
-      <Tabs
-        label="Settings"
-        value={tab}
-        onChange={(next) => router.replace(`${pathname}?tab=${next}`, { scroll: false })}
-        tabs={[
-          { value: "settings", label: "Settings" },
-          { value: "audit", label: "Audit log" },
-        ]}
+      <PageHeader
+        title="Settings"
+        description={
+          <>
+            The rules Openow runs on. Every change is recorded in the{" "}
+            <Link href="/admin/audit" className="font-semibold text-ad-green hover:underline">
+              audit log
+            </Link>
+            .
+          </>
+        }
       />
-      {tab === "settings" ? <SettingsList /> : <AuditLog />}
+      <SettingsList />
     </div>
   );
 }
