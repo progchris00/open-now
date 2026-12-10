@@ -22,6 +22,7 @@ import { Input } from "../ui/field";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
+import { DashboardChoices } from "./DashboardChoices";
 
 export { changedKeys } from "../audit/AuditDesk";
 
@@ -219,6 +220,7 @@ export function SettingsDesk() {
           </>
         }
       />
+      <DashboardChoices />
       <SettingsList />
     </div>
   );

@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { API, server } from "@/test/msw";
 import { renderWithQuery } from "@/test/render";
@@ -31,6 +31,14 @@ const STATS = {
 /** Money shows the sign in its own span (UI7-6), so match on the whole text. */
 const money = (scope: HTMLElement, text: string) =>
   within(scope).getAllByText((_, el) => el?.tagName === "DD" && el.textContent === text)[0];
+
+beforeEach(() => {
+  server.use(
+    http.get(`${API}/api/admin/preferences/dashboard`, () =>
+      HttpResponse.json({ figures: ["orders", "sales", "delivery_minutes", "cancelled_share"], cash: ["cash_with_riders", "bills_collected_this_month", "bills_due"] }),
+    ),
+  );
+});
 
 describe("dashboard stats (UI5-3)", () => {
   it("compares like with like, in words", () => {

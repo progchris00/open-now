@@ -571,3 +571,22 @@ export function useGlance(period: GlancePeriod) {
     refetchIntervalInBackground: false,
   });
 }
+
+/** UI7-6: this admin's own choice of dashboard figures and cash panel. */
+export type DashboardPreference = components["schemas"]["DashboardPreference"];
+export function useDashboardPreference() {
+  return useQuery({
+    queryKey: ["admin-dashboard-preference"],
+    queryFn: () => unwrap(api.GET("/api/admin/preferences/dashboard")),
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useSetDashboardPreference() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: DashboardPreference) =>
+      unwrap(api.PUT("/api/admin/preferences/dashboard", { body })),
+    onSuccess: (data) => client.setQueryData(["admin-dashboard-preference"], data),
+  });
+}

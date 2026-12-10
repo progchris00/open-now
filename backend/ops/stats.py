@@ -11,7 +11,7 @@ from __future__ import annotations
 from datetime import timedelta
 from decimal import Decimal
 
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Min, Q, Sum
 from django.db.models.functions import ExtractHour
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
@@ -21,7 +21,7 @@ from rest_framework.views import APIView
 from accounts.permissions import IsAdmin
 from billing.models import BillPayment, MonthlyBill
 from catalog.hours import local_now
-from orders.models import Order, OrderStatusHistory
+from orders.models import OPEN_STATUSES, Order, OrderStatusHistory
 from riders.models import Rider
 
 STOPPED = [
@@ -66,6 +66,50 @@ def _delivery_minutes(orders) -> float | None:
     return round(sum(minutes) / len(minutes), 1) if minutes else None
 
 
+def _extras(today: dict, start, month) -> dict:
+    """UI7-6: the figures an admin may add to the dashboard."""
+    from .money_views import payments_needing_admin
+
+    delivered = today["query"].filter(status=Order.Status.DELIVERED).count()
+    since = start - timedelta(days=30)
+    recent = Order.objects.filter(created_at__gte=since).values("customer").distinct()
+    recent_count = recent.count()
+    repeat = (
+        Order.objects.filter(customer__in=recent)
+        .values("customer")
+        .annotate(n=Count("id"))
+        .filter(n__gte=2)
+        .count()
+    )
+    overdue = MonthlyBill.objects.filter(
+        status=MonthlyBill.Status.OPEN, due_date__lt=start.date()
+    ).aggregate(total=Sum("total"), n=Count("id"))
+    return {
+        "avg_order_value": (
+            (today["sales"] / delivered).quantize(Decimal("0.01"))
+            if delivered
+            else None
+        ),
+        "open_orders": Order.objects.filter(status__in=OPEN_STATUSES).count(),
+        "waiting_for_rider": Order.objects.filter(
+            needs_dispatch=True, rider__isnull=True, status=Order.Status.READY
+        ).count(),
+        "new_customers": Order.objects.values("customer")
+        .annotate(first=Min("created_at"))
+        .filter(first__gte=start)
+        .count(),
+        "repeat_rate": round(repeat / recent_count, 3) if recent_count else None,
+        "bills_overdue": overdue["total"] or Decimal("0.00"),
+        "bills_overdue_count": overdue["n"],
+        "payments_to_check": payments_needing_admin().count(),
+        "refunds_this_month": Order.objects.filter(
+            payment_status=Order.PaymentStatus.REFUNDED,
+            refund_due_at__date__gte=month,
+        ).aggregate(total=Sum("total"))["total"]
+        or Decimal("0.00"),
+    }
+
+
 def stats() -> dict:
     now = local_now()
     start = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -107,6 +151,7 @@ def stats() -> dict:
             paid_at__date__gte=month
         ).aggregate(total=Sum("amount"))["total"]
         or Decimal("0.00"),
+        **_extras(today, start, month),
     }
 
 
@@ -133,6 +178,15 @@ class AdminStatsSerializer(serializers.Serializer):
     cash_with_riders = serializers.DecimalField(**MONEY)
     bills_due = serializers.DecimalField(**MONEY)
     bills_collected_this_month = serializers.DecimalField(**MONEY)
+    avg_order_value = serializers.DecimalField(**MONEY, allow_null=True)
+    open_orders = serializers.IntegerField()
+    waiting_for_rider = serializers.IntegerField()
+    new_customers = serializers.IntegerField()
+    repeat_rate = serializers.FloatField(allow_null=True)
+    bills_overdue = serializers.DecimalField(**MONEY)
+    bills_overdue_count = serializers.IntegerField()
+    payments_to_check = serializers.IntegerField()
+    refunds_this_month = serializers.DecimalField(**MONEY)
 
 
 class StatsView(APIView):

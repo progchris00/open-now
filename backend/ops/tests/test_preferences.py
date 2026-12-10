@@ -22,7 +22,10 @@ def test_defaults_then_save_per_admin(api, admin) -> None:
 
     client = api(admin)
     assert client.get(URL).json() == {"figures": DEFAULT_FIGURES, "cash": DEFAULT_CASH}
-    chosen = {"figures": ["sales", "orders", "riders_online"], "cash": ["bills_overdue"]}
+    chosen = {
+        "figures": ["sales", "orders", "riders_online"],
+        "cash": ["bills_overdue"],
+    }
     assert client.put(URL, chosen, format="json").status_code == 200
     assert client.get(URL).json() == chosen
     # Another admin still sees the defaults.
@@ -34,7 +37,18 @@ def test_defaults_then_save_per_admin(api, admin) -> None:
     "body",
     [
         {"figures": ["orders"], "cash": ["bills_due"]},
-        {"figures": ["orders", "sales", "open_orders", "riders_online", "new_customers", "repeat_rate", "avg_order_value"], "cash": ["bills_due"]},
+        {
+            "figures": [
+                "orders",
+                "sales",
+                "open_orders",
+                "riders_online",
+                "new_customers",
+                "repeat_rate",
+                "avg_order_value",
+            ],
+            "cash": ["bills_due"],
+        },
         {"figures": ["orders", "sales"], "cash": []},
         {"figures": ["orders", "nope"], "cash": ["bills_due"]},
         {"figures": ["orders", "orders"], "cash": ["bills_due"]},

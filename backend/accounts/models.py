@@ -202,3 +202,18 @@ class Strike(models.Model):
 
     class Meta:
         ordering = ["created_at", "pk"]
+
+
+class AdminPreference(models.Model):
+    """UI7-6: one admin's own choices (the dashboard's figures and cash panel)."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="admin_preference",
+    )
+    dashboard = models.JSONField(default=dict, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        return f"preferences of {self.user_id}"

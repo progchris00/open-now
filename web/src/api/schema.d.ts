@@ -638,6 +638,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/preferences/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminDashboardPreference"];
+        put: operations["adminSetDashboardPreference"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/reports": {
         parameters: {
             query?: never;
@@ -3214,6 +3230,19 @@ export interface components {
             bills_due: string;
             /** Format: decimal */
             bills_collected_this_month: string;
+            /** Format: decimal */
+            avg_order_value: string | null;
+            open_orders: number;
+            waiting_for_rider: number;
+            new_customers: number;
+            /** Format: double */
+            repeat_rate: number | null;
+            /** Format: decimal */
+            bills_overdue: string;
+            bills_overdue_count: number;
+            payments_to_check: number;
+            /** Format: decimal */
+            refunds_this_month: string;
         };
         /**
          * @description * `usual` - Yes, usual hours
@@ -3367,6 +3396,16 @@ export interface components {
             from: components["schemas"]["FromEnum"];
             to: components["schemas"]["ToEnum"];
         };
+        /**
+         * @description * `cash_with_riders` - cash_with_riders
+         *     * `bills_collected_this_month` - bills_collected_this_month
+         *     * `bills_due` - bills_due
+         *     * `bills_overdue` - bills_overdue
+         *     * `payments_to_check` - payments_to_check
+         *     * `refunds_this_month` - refunds_this_month
+         * @enum {string}
+         */
+        CashEnum: "cash_with_riders" | "bills_collected_this_month" | "bills_due" | "bills_overdue" | "payments_to_check" | "refunds_this_month";
         CashIssue: {
             reason: string;
         };
@@ -3572,6 +3611,10 @@ export interface components {
             tiles: components["schemas"]["Tiles"];
             inbox: components["schemas"]["InboxItem"][];
         };
+        DashboardPreference: {
+            figures: components["schemas"]["FiguresEnum"][];
+            cash: components["schemas"]["CashEnum"][];
+        };
         DayHours: {
             day: number;
             /** Format: time */
@@ -3704,6 +3747,20 @@ export interface components {
          * @enum {string}
          */
         FailReasonEnum: "unreachable" | "refused" | "short";
+        /**
+         * @description * `orders` - orders
+         *     * `sales` - sales
+         *     * `delivery_minutes` - delivery_minutes
+         *     * `cancelled_share` - cancelled_share
+         *     * `avg_order_value` - avg_order_value
+         *     * `open_orders` - open_orders
+         *     * `waiting_for_rider` - waiting_for_rider
+         *     * `riders_online` - riders_online
+         *     * `new_customers` - new_customers
+         *     * `repeat_rate` - repeat_rate
+         * @enum {string}
+         */
+        FiguresEnum: "orders" | "sales" | "delivery_minutes" | "cancelled_share" | "avg_order_value" | "open_orders" | "waiting_for_rider" | "riders_online" | "new_customers" | "repeat_rate";
         /** @description A product search result. Public: never the owner or ID photo. */
         FoundProduct: {
             id: number;
@@ -6411,6 +6468,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentQr"];
+                };
+            };
+        };
+    };
+    adminDashboardPreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardPreference"];
+                };
+            };
+        };
+    };
+    adminSetDashboardPreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DashboardPreference"];
+                "application/x-www-form-urlencoded": components["schemas"]["DashboardPreference"];
+                "multipart/form-data": components["schemas"]["DashboardPreference"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardPreference"];
                 };
             };
         };
