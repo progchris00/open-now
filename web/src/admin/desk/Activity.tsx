@@ -140,7 +140,8 @@ export function Activity({ className }: { className?: string }) {
       <h2 id="activity" className="border-b border-ad-line px-4 py-3 text-[17px] font-bold">
         Recent activity
       </h2>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4">
+      {/* Focusable so keyboard users can scroll it (axe: scrollable-region-focusable). */}
+      <div tabIndex={0} role="region" aria-label="Activity list" className="min-h-0 flex-1 overflow-y-auto px-4">
         {audit.isPending && <Skeleton label="Loading activity" lines={6} className="py-3" />}
         {audit.isError && <p className="py-3 text-ad-muted">Activity could not be loaded.</p>}
         {audit.data && rows.length === 0 && <p className="py-3 text-ad-muted">Nothing recorded yet.</p>}
