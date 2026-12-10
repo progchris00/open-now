@@ -130,3 +130,20 @@ class PickupPhoto(models.Model):
 
     def __str__(self) -> str:
         return f"Pickup photo for order {self.order_id}"
+
+
+class DeliveryPhoto(models.Model):
+    """UI11-3: the rider's photo of the package at the door, kept privately.
+    Delivered waits for it while the setting delivery_photo_required is on."""
+
+    order = models.OneToOneField(
+        "orders.Order", on_delete=models.PROTECT, related_name="delivery_photo"
+    )
+    rider = models.ForeignKey(Rider, on_delete=models.PROTECT, related_name="+")
+    image = models.FileField(
+        storage=private_storage, upload_to="delivery-photos/%Y/%m/"
+    )
+    taken_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        return f"Delivery photo for order {self.order_id}"

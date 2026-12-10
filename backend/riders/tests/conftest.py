@@ -152,3 +152,8 @@ def take_pickup_photo(flow) -> None:
 
     photo = PickupPhoto(order=flow["order"], rider=flow["rider"])
     photo.image.save(f"order-{flow['order'].pk}.jpg", ContentFile(b"photo"), save=True)
+    # UI11-3: and the photo at the door, so Delivered is allowed later.
+    from riders.models import DeliveryPhoto
+
+    door = DeliveryPhoto(order=flow["order"], rider=flow["rider"])
+    door.image.save(f"order-{flow['order'].pk}.jpg", ContentFile(b"photo"), save=True)

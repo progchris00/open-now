@@ -133,6 +133,10 @@ DESCRIPTIONS: dict[str, str] = {
         "Minutes before opening time when the daily 'Are you open today?' "
         "question appears; until it is answered the shop sees only that question."
     ),
+    "delivery_photo_required": (
+        "Riders take a photo of the package at the door before Delivered. Turn "
+        "off if poor signal stops riders; admins can also mark one delivered."
+    ),
     "pickup_photo_max_mb": (
         "Largest proof-of-pickup photo a rider can upload, in MB; it is kept "
         "privately and made smaller."

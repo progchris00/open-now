@@ -225,6 +225,28 @@ describe("RiderTask (R4-R6)", () => {
     expect(posts[0].body).toEqual({ amount_received: "1000.00" });
   });
 
+  it("UI11-3: when asked, a delivery photo comes before Mark Delivered", async () => {
+    server.use(
+      http.get(`${API}/api/rider/task`, () =>
+        HttpResponse.json({ order: { ...task("with_rider"), delivery_photo_required: true, has_delivery_photo: false } }),
+      ),
+      http.post(`${API}/api/rider/orders/42/delivery-photo`, () => {
+        posts.push({ url: "/api/rider/orders/42/delivery-photo", body: null });
+        return HttpResponse.json({ has_delivery_photo: true });
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<RiderTask />);
+    await user.click(await screen.findByRole("button", { name: "I collected ₱1,000.00" }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Yes, collected" }));
+    expect(await screen.findByText("Photograph the package at the door, not the customer.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Mark Delivered" })).toBeNull();
+    await user.upload(screen.getByLabelText("Photo at the door"), new File(["x"], "door.png", { type: "image/png" }));
+    await user.click(screen.getByRole("button", { name: "Use this photo" }));
+    expect(await screen.findByRole("button", { name: "Mark Delivered" })).toBeTruthy();
+    expect(posts.map((p) => p.url)).toContain("/api/rider/orders/42/delivery-photo");
+  });
+
   it("shows when there is no task", async () => {
     server.use(http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: null })));
     renderWithQuery(<RiderTask />);

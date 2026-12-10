@@ -21,7 +21,7 @@ def delete_old_proof_photos(now=None) -> int:
     from settings_store.cache import get_setting
     from support.models import Complaint
 
-    from .models import PickupPhoto
+    from .models import DeliveryPhoto, PickupPhoto
 
     cutoff = (now or timezone.now()) - timedelta(
         days=int(get_setting("proof_photo_keep_days"))
@@ -29,16 +29,18 @@ def delete_old_proof_photos(now=None) -> int:
     open_orders = Complaint.objects.filter(status=Complaint.Status.OPEN).values(
         "order_id"
     )
-    old = (
-        PickupPhoto.objects.filter(taken_at__lt=cutoff)
-        .exclude(image="")
-        .exclude(order_id__in=open_orders)
-    )
     deleted = 0
-    for photo in old:
-        photo.image.storage.delete(photo.image.name)
-        PickupPhoto.objects.filter(pk=photo.pk).update(image="")
-        deleted += 1
+    # UI11-3: delivery photos are kept and deleted like pickup photos.
+    for model in (PickupPhoto, DeliveryPhoto):
+        old = (
+            model.objects.filter(taken_at__lt=cutoff)
+            .exclude(image="")
+            .exclude(order_id__in=open_orders)
+        )
+        for photo in old:
+            photo.image.storage.delete(photo.image.name)
+            model.objects.filter(pk=photo.pk).update(image="")
+            deleted += 1
     return deleted
 
 

@@ -122,6 +122,13 @@ for (const viewport of [
     await expect(rider.getByText("Photo saved. Start directions to the customer.")).toBeVisible();
     await rider.getByRole("button", { name: "I collected ₱1,000.00" }).click();
     await rider.getByRole("alertdialog").getByRole("button", { name: "Yes, collected" }).click();
+    // UI11-3: a photo of the package at the door before Delivered.
+    await rider.getByLabel("Photo at the door").setInputFiles({
+      name: "door.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(PICKUP_PNG, "base64"),
+    });
+    await rider.getByRole("button", { name: "Use this photo" }).click();
     await rider.getByRole("button", { name: "Mark Delivered" }).click();
     await rider.getByRole("alertdialog").getByRole("button", { name: "Yes, delivered" }).click();
     await expect(rider.getByText("No delivery right now.")).toBeVisible();

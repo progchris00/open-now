@@ -58,6 +58,9 @@ class TaskSerializer(serializers.ModelSerializer):
     shop_lng = serializers.FloatField(source="shop.location.x")
     # R2: whether the proof-of-pickup photo is taken.
     has_pickup_photo = serializers.SerializerMethodField()
+    # UI11-3: the photo at the door, and whether Delivered waits for it.
+    has_delivery_photo = serializers.SerializerMethodField()
+    delivery_photo_required = serializers.SerializerMethodField()
     items = OrderItemSerializer(many=True)
     pickup_amount = serializers.SerializerMethodField()
     # P1: what to collect at the door; online orders pay only the fee.
@@ -94,6 +97,8 @@ class TaskSerializer(serializers.ModelSerializer):
             "drop_lat",
             "drop_lng",
             "has_pickup_photo",
+            "has_delivery_photo",
+            "delivery_photo_required",
         ]
 
     def get_drop_lat(self, order) -> float | None:
@@ -110,6 +115,16 @@ class TaskSerializer(serializers.ModelSerializer):
         from .dispatch import door_amount
 
         return f"{door_amount(order):.2f}"
+
+    def get_has_delivery_photo(self, order) -> bool:
+        from .delivery import _has_delivery_photo
+
+        return _has_delivery_photo(order)
+
+    def get_delivery_photo_required(self, order) -> bool:
+        from settings_store.cache import get_setting
+
+        return bool(get_setting("delivery_photo_required"))
 
     def get_has_pickup_photo(self, order) -> bool:
         from .models import PickupPhoto

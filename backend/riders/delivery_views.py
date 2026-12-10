@@ -305,3 +305,92 @@ class MerchantPickupPhotoView(APIView):
             ),
             request.user,
         )
+
+
+class DeliveryPhotoResultSerializer(serializers.Serializer):
+    has_delivery_photo = serializers.BooleanField()
+
+
+class DeliveryPhotoView(APIView):
+    """UI11-3: the rider's photo of the package at the door."""
+
+    permission_classes = [IsRider]
+    parser_classes = [MultiPartParser]
+
+    @extend_schema(
+        operation_id="riderDeliveryPhoto",
+        request={"multipart/form-data": PickupPhotoUploadSerializer},
+        responses={
+            200: DeliveryPhotoResultSerializer,
+            400: ERROR,
+            404: ERROR,
+            409: ERROR,
+        },
+    )
+    def post(self, request, id: int):
+        from catalog.photos import PhotoError
+
+        from .delivery import save_delivery_photo
+
+        body = PickupPhotoUploadSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            save_delivery_photo(
+                id, own_rider(request.user), body.validated_data["photo"]
+            )
+        except PhotoError as error:
+            return Response(
+                {"code": error.code, "detail": str(error)},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        except Order.DoesNotExist:
+            return refused(_missing())
+        except DeliveryError as error:
+            return refused(error)
+        return Response({"has_delivery_photo": True})
+
+
+class AdminDeliveryPhotoView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(operation_id="adminDeliveryPhoto", responses=PHOTO_FILE)
+    def get(self, request, id: int):
+        from audit.log import record
+        from core.private_files import private_file
+
+        from .models import DeliveryPhoto
+
+        order = get_object_or_404(Order, pk=id)
+        photo = DeliveryPhoto.objects.filter(order=order).first()
+        if photo is None or not photo.image:
+            raise Http404("No delivery photo yet.")
+        record(who=request.user, what="order.delivery_photo_viewed", target=order)
+        return private_file(photo.image)
+
+
+class MarkDeliveredSerializer(serializers.Serializer):
+    reason = serializers.CharField(min_length=3, max_length=300)
+
+
+class AdminMarkDeliveredView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminMarkDelivered",
+        request=MarkDeliveredSerializer,
+        responses={200: StepSerializer, 409: ERROR},
+    )
+    def post(self, request, id: int):
+        from .delivery import admin_mark_delivered
+
+        body = MarkDeliveredSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            order = admin_mark_delivered(
+                id, request.user, body.validated_data["reason"]
+            )
+        except Order.DoesNotExist:
+            return refused(_missing())
+        except DeliveryError as error:
+            return refused(error)
+        return Response(StepSerializer(step(order)).data)

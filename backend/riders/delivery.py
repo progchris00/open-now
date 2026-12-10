@@ -94,6 +94,38 @@ def save_pickup_photo(order_id: int, rider: Rider, upload):
     return photo
 
 
+def _has_delivery_photo(order: Order) -> bool:
+    from .models import DeliveryPhoto
+
+    return DeliveryPhoto.objects.filter(order=order).exclude(image="").exists()
+
+
+def save_delivery_photo(order_id: int, rider: Rider, upload):
+    """UI11-3: the rider's photo of the package at the door, before Delivered.
+    Retaking replaces it until the order is delivered."""
+    from catalog.photos import prepared
+
+    from .models import DeliveryPhoto
+
+    with transaction.atomic():
+        order = _riders_order(order_id, rider)
+        if order.status != Order.Status.WITH_RIDER:
+            raise DeliveryError(
+                "wrong_status", "Take this photo at the customer's door."
+            )
+        content, extension = prepared(upload, "pickup_photo_max_mb", "proof")
+        photo = DeliveryPhoto.objects.filter(order=order).first()
+        old = photo.image.name if photo else None
+        if photo is None:
+            photo = DeliveryPhoto(order=order, rider=rider)
+        photo.rider = rider
+        photo.image.save(f"order-{order.pk}{extension}", content, save=True)
+        if old and old != photo.image.name:
+            photo.image.storage.delete(old)
+        record(who=rider.user, what="order.delivery_photo_added", target=order)
+    return photo
+
+
 def _has(order: Order, kind: str) -> bool:
     return CashRecord.objects.filter(order=order, type=kind).exists()
 
@@ -192,6 +224,12 @@ def deliver(order_id: int, rider: Rider) -> Order:
     if order.status == Order.Status.DELIVERED:
         return order
     _require_pickup_photo(order)
+    from settings_store.cache import get_setting
+
+    if get_setting("delivery_photo_required") and not _has_delivery_photo(order):
+        raise DeliveryError(
+            "delivery_photo_required", "Take a photo of the package at the door first."
+        )
     if door_amount(order) > 0 and not _has(order, Type.CUSTOMER_PAYMENT):
         raise DeliveryError("not_collected", "Collect the cash before Delivered.")
     try:
@@ -296,5 +334,30 @@ def return_received(order_id: int, *, by) -> Order:
             "refund": str(paid_back - (fee if order.rider_id else 0)),
             "fee": str(fee),
         },
+    )
+    return order
+
+
+@transaction.atomic
+def admin_mark_delivered(order_id: int, by, reason: str) -> Order:
+    """UI11-3: an admin marks a with-rider order delivered without the
+    delivery photo (a broken camera must not block the rider), with a reason.
+    The cash must still be collected first."""
+    order = Order.objects.select_for_update().get(pk=order_id)
+    if order.status != Order.Status.WITH_RIDER:
+        raise DeliveryError(
+            "wrong_status", "Only an order with a rider can be marked delivered."
+        )
+    if door_amount(order) > 0 and not _has(order, Type.CUSTOMER_PAYMENT):
+        raise DeliveryError("not_collected", "The rider must record the cash first.")
+    try:
+        order, _ = transition(order_id=order.pk, to=Order.Status.DELIVERED, by=by)
+    except TransitionError as error:
+        raise DeliveryError("wrong_status", str(error)) from error
+    record(
+        who=by,
+        what="order.marked_delivered_by_admin",
+        target=order,
+        after={"reason": reason},
     )
     return order

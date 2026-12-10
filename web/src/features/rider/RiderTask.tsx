@@ -13,6 +13,7 @@ import { ApiError, errorMessage } from "@/api/client";
 import {
   type Step,
   type Task,
+  useDeliveryPhoto,
   usePickupPhoto,
   useRiderQueue,
   useRiderTask,
@@ -244,11 +245,56 @@ function PickupPhotoStep({ order, onSaved }: { order: Task; onSaved: () => void 
   );
 }
 
+/**
+ * UI11-3: at the door, after collecting, a photo of the package (not the
+ * customer) before Delivered, while the setting asks for it.
+ */
+function DoorPhoto({ order, onSaved }: { order: Task; onSaved: () => void }) {
+  const upload = useDeliveryPhoto();
+  const [photo, setPhoto] = useState<File | null>(null);
+  const preview = useMemo(() => (photo ? URL.createObjectURL(photo) : null), [photo]);
+  useEffect(() => () => {
+    if (preview) URL.revokeObjectURL(preview);
+  }, [preview]);
+  return (
+    <div className="grid gap-2 rounded-control border border-line p-3">
+      <p className="font-bold">Take a delivery photo</p>
+      <p className="text-sm text-muted">Photograph the package at the door, not the customer.</p>
+      {preview ? (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a local preview */}
+          <img src={preview} alt="Delivery photo preview" className="max-h-60 w-full rounded-control bg-canvas object-contain" />
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Button variant="secondary" onClick={() => setPhoto(null)} disabled={upload.isPending}>
+              Retake
+            </Button>
+            <Button disabled={upload.isPending} onClick={() => photo && upload.mutate({ id: order.id, photo }, { onSuccess: onSaved })}>
+              {upload.isPending ? "Sending…" : "Use this photo"}
+            </Button>
+          </div>
+        </>
+      ) : (
+        <label className="grid gap-1">
+          <span className="text-sm font-bold">Photo at the door</span>
+          <input type="file" accept="image/*" capture="environment" className="text-sm" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
+        </label>
+      )}
+      {upload.isError && (
+        <p role="alert" className="text-danger">
+          {errorMessage(upload.error, "The photo could not be sent. Try again.")}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function AtDoor({ order, queued, announce }: { order: Task; queued: Queued; announce: boolean }) {
   const step = useTaskStep();
   const [other, setOther] = useState<string | null>(null);
   const [collectedNow, setCollected] = useState(false);
   const collected = collectedNow || queued.has("collect");
+  const [doorSaved, setDoorSaved] = useState(false);
+  const needsDoorPhoto = Boolean(order.delivery_photo_required) && !order.has_delivery_photo && !doorSaved;
   const delivered = queued.has("delivered");
   // P1: online orders are paid to the shop; collect only the delivery fee.
   const online = order.payment_method === "online";
@@ -300,7 +346,9 @@ function AtDoor({ order, queued, announce }: { order: Task; queued: Queued; anno
         </p>
       )}
       {order.senior_pwd && <p className="font-bold">Check the Senior or PWD ID.</p>}
-      {collected ? (
+      {collected && needsDoorPhoto ? (
+        <DoorPhoto order={order} onSaved={() => setDoorSaved(true)} />
+      ) : collected ? (
         <Button
           size="lg"
           disabled={step.isPending || delivered}

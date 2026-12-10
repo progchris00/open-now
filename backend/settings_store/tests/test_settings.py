@@ -133,6 +133,7 @@ def test_seeded_defaults_match_example_values(admin_client) -> None:
         "pickup_reassign_minutes",
         "failed_calls",
         "failed_wait_minutes",
+        "delivery_photo_required",
         "sms_max_retries",
         "sms_retry_backoff_seconds",
         "sms_retry_backoff_multiplier",

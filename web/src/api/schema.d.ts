@@ -654,6 +654,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/orders/{id}/delivery-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminDeliveryPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/orders/{id}/mark-delivered": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminMarkDelivered"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/orders/{id}/pickup-photo": {
         parameters: {
             query?: never;
@@ -3100,6 +3132,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rider/orders/{id}/delivery-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description UI11-3: the rider's photo of the package at the door. */
+        post: operations["riderDeliveryPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rider/orders/{id}/fail": {
         parameters: {
             query?: never;
@@ -3984,6 +4033,9 @@ export interface components {
             average_minutes: number | null;
             failed: number;
         };
+        DeliveryPhotoResult: {
+            has_delivery_photo: boolean;
+        };
         DiscountId: {
             readonly id: number;
             kind: components["schemas"]["Kind419Enum"];
@@ -4403,6 +4455,9 @@ export interface components {
             lng: number;
             /** Format: double */
             accuracy: number;
+        };
+        MarkDelivered: {
+            reason: string;
         };
         /**
          * @description * `orders` - orders
@@ -5716,6 +5771,8 @@ export interface components {
             /** Format: double */
             readonly drop_lng: number | null;
             readonly has_pickup_photo: boolean;
+            readonly has_delivery_photo: boolean;
+            readonly delivery_photo_required: boolean;
         };
         TeamMember: {
             id: number;
@@ -7035,6 +7092,67 @@ export interface operations {
             };
             /** @description Order does not exist */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    adminDeliveryPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The proof-of-pickup photo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such order or no photo yet */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    adminMarkDelivered: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkDelivered"];
+                "application/x-www-form-urlencoded": components["schemas"]["MarkDelivered"];
+                "multipart/form-data": components["schemas"]["MarkDelivered"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Step"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11900,6 +12018,52 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Step"];
                 };
+            };
+            /** @description Refused: {code, detail} */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    riderDeliveryPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PickupPhotoUpload"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryPhotoResult"];
+                };
+            };
+            /** @description Refused: {code, detail} */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Refused: {code, detail} */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Refused: {code, detail} */
             409: {
