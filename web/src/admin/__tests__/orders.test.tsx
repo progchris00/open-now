@@ -188,7 +188,10 @@ describe("orders page (UI4-4)", () => {
     expect(within(drawer).getByText("Note: Less ice")).toBeTruthy();
     expect(within(drawer).getByText("Landmark: Near the church")).toBeTruthy();
     expect(within(drawer).getByRole("link", { name: "Call +639171112222" }).getAttribute("href")).toBe("tel:+639171112222");
-    expect(within(drawer).getByText("Offer to rider 9: timeout")).toBeTruthy();
+    // UI11-4: the full log is gone; delivery and payment details sit at the bottom.
+    expect(within(drawer).queryByText(/Full log/)).toBeNull();
+    expect(within(drawer).getByRole("region", { name: "Delivery details" })).toBeTruthy();
+    expect(within(drawer).getByRole("region", { name: "Payment details" })).toBeTruthy();
     expect(within(drawer).queryByText("Discount")).toBeNull();
   });
 

@@ -96,3 +96,32 @@ describe("the receipt (UI9-3)", () => {
     expect(print).toHaveBeenCalledOnce();
   });
 });
+
+describe("facts under their steps (UI11-4)", () => {
+  it("the Senior/PWD card under Checked out, the photos under Picked up and Delivered", () => {
+    const order = {
+      ...base,
+      senior_pwd: true,
+      discount: "107.00",
+      discount_card: { id: 5, kind: "senior", name_on_id: "Juan Dela Cruz" },
+      has_pickup_photo: true,
+      pickup_photo_at: "2026-12-10T06:36:00Z",
+      has_delivery_photo: true,
+      delivery_photo_at: "2026-12-10T06:52:00Z",
+    };
+    render(<CustomerTimeline order={order as never} />);
+    const checkedOut = screen.getByText("Checked out").closest("li")!;
+    expect(within(checkedOut).getByText(/Senior discount · Juan Dela Cruz/)).toBeTruthy();
+    expect(within(checkedOut).getByRole("link", { name: "View ID" }).getAttribute("href")).toBe("/api/admin/discount-ids/5/file");
+    const pickedUp = screen.getByText("With rider Jun").closest("li")!;
+    expect(within(pickedUp).getByRole("img", { name: "Pickup photo" }).getAttribute("src")).toBe("/api/admin/orders/1042/pickup-photo");
+    const delivered = screen.getByText("Delivered").closest("li")!;
+    expect(within(delivered).getByRole("img", { name: "Delivery photo" }).getAttribute("src")).toBe("/api/admin/orders/1042/delivery-photo");
+  });
+
+  it("no discount and no photos: nothing extra", () => {
+    render(<CustomerTimeline order={{ ...base, discount_card: null, has_pickup_photo: false, has_delivery_photo: false } as never} />);
+    expect(screen.queryByRole("link", { name: "View ID" })).toBeNull();
+    expect(screen.queryByRole("img")).toBeNull();
+  });
+});
