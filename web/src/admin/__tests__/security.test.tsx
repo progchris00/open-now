@@ -46,15 +46,18 @@ beforeEach(() => {
   serve();
 });
 
-const render = () => renderWithQuery(<AdminRoot><SecurityDesk /></AdminRoot>);
+const render = (tab?: "overview" | "two-step" | "history") =>
+  renderWithQuery(<AdminRoot><SecurityDesk initialTab={tab ?? "two-step"} /></AdminRoot>);
 
 describe("security (UI4-11)", () => {
   it("codes left in words, running low in amber, sign-ins with how", async () => {
-    render();
+    const { unmount } = render();
     expect(await screen.findByText("Running low")).toBeTruthy();
     expect(screen.getByText(/of 10 left/).textContent).toBe("2 of 10 left. Make new ones soon.");
-    const list = screen.getByRole("list", { name: "Recent sign-ins" });
-    expect(within(list).getByText("Recovery code").className).toContain("text-ad-amber-ink");
+    unmount();
+    render("history");
+    const table = await screen.findByRole("table", { name: "Sign-in history" });
+    expect(within(table).getByText("Recovery code").className).toContain("text-ad-amber-ink");
   });
 
   it("new codes: a six-digit code, a confirm that old codes stop, then shown once", async () => {
@@ -100,6 +103,38 @@ describe("security (UI4-11)", () => {
     server.use(http.get(`${API}/api/admin/security`, () => HttpResponse.json({}, { status: 500 })));
     render();
     expect(await screen.findByText("Security could not be loaded.", {}, { timeout: 4000 })).toBeTruthy();
+  });
+});
+
+describe("security sections (UI8-6)", () => {
+  it("opens on an overview checklist: what is fine and what needs doing", async () => {
+    render("overview");
+    const list = await screen.findByRole("list", { name: "Security checklist" });
+    const items = within(list).getAllByRole("listitem");
+    expect(items.map((li) => li.getAttribute("data-state"))).toEqual(["ok", "todo", "ok"]);
+    expect(items[0].textContent).toContain("Authenticator app is on");
+    expect(items[1].textContent).toContain("Only 2 recovery codes left");
+    expect(within(items[1]).getByRole("button", { name: "Make new codes" })).toBeTruthy();
+    expect(items[2].textContent).toContain("Last sign-in");
+  });
+
+  it("tabs switch between overview, two-step sign-in and history", async () => {
+    const user = userEvent.setup();
+    render("overview");
+    const tabs = await screen.findByRole("tablist", { name: "Security" });
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Overview", "Two-step sign-in", "Sign-in history"]);
+    await user.click(within(tabs).getByRole("tab", { name: "Two-step sign-in" }));
+    expect(screen.getByRole("heading", { name: "Recovery codes" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Authenticator app" })).toBeTruthy();
+    await user.click(within(tabs).getByRole("tab", { name: "Sign-in history" }));
+    expect(screen.getByRole("table", { name: "Sign-in history" })).toBeTruthy();
+  });
+
+  it("the checklist's action jumps to the right section", async () => {
+    const user = userEvent.setup();
+    render("overview");
+    await user.click(await screen.findByRole("button", { name: "Make new codes" }));
+    expect(await screen.findByRole("heading", { name: "Recovery codes" })).toBeTruthy();
   });
 });
 
