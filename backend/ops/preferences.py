@@ -40,7 +40,20 @@ DEFAULT_CASH = CASH[:3]
 LIMITS = {"figures": (2, 6), "cash": (1, 4)}
 
 
-def _clean(saved: object, known: list[str], default: list[str], low: int) -> list[str]:
+def _custom_ids(user, panel: str) -> set[str]:
+    from accounts.models import AdminFigure
+
+    return {
+        f"custom:{pk}"
+        for pk in AdminFigure.objects.filter(owner=user, panel=panel).values_list(
+            "pk", flat=True
+        )
+    }
+
+
+def _clean(
+    saved: object, known: list[str] | set[str], default: list[str], low: int
+) -> list[str]:
     keys = [k for k in saved if k in known] if isinstance(saved, list) else []
     keys = list(dict.fromkeys(keys))
     return keys if len(keys) >= low else list(default)
@@ -50,18 +63,33 @@ def dashboard_for(user) -> dict:
     pref = AdminPreference.objects.filter(user=user).first()
     saved = pref.dashboard if pref else {}
     return {
-        "figures": _clean(saved.get("figures"), FIGURES, DEFAULT_FIGURES, 2),
-        "cash": _clean(saved.get("cash"), CASH, DEFAULT_CASH, 1),
+        "figures": _clean(
+            saved.get("figures"),
+            {*FIGURES, *_custom_ids(user, "figures")},
+            DEFAULT_FIGURES,
+            2,
+        ),
+        "cash": _clean(
+            saved.get("cash"), {*CASH, *_custom_ids(user, "cash")}, DEFAULT_CASH, 1
+        ),
     }
 
 
 class DashboardPreferenceSerializer(serializers.Serializer):
-    figures = serializers.ListField(child=serializers.ChoiceField(choices=FIGURES))
-    cash = serializers.ListField(child=serializers.ChoiceField(choices=CASH))
+    # UI8-5: a built-in key, or "custom:<id>" for one of this admin's own figures.
+    figures = serializers.ListField(child=serializers.CharField(max_length=40))
+    cash = serializers.ListField(child=serializers.CharField(max_length=40))
 
     def validate(self, attrs):
+        user = self.context["request"].user
+        known = {
+            "figures": {*FIGURES, *_custom_ids(user, "figures")},
+            "cash": {*CASH, *_custom_ids(user, "cash")},
+        }
         for field, (low, high) in LIMITS.items():
             keys = attrs[field]
+            if any(k not in known[field] for k in keys):
+                raise serializers.ValidationError({field: "Choose from the list."})
             if len(set(keys)) != len(keys):
                 raise serializers.ValidationError({field: "Each one only once."})
             if not low <= len(keys) <= high:
@@ -84,7 +112,9 @@ class DashboardPreferenceView(APIView):
         responses=DashboardPreferenceSerializer,
     )
     def put(self, request):
-        body = DashboardPreferenceSerializer(data=request.data)
+        body = DashboardPreferenceSerializer(
+            data=request.data, context={"request": request}
+        )
         body.is_valid(raise_exception=True)
         pref, _ = AdminPreference.objects.get_or_create(user=request.user)
         pref.dashboard = {**pref.dashboard, **body.validated_data}

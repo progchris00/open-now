@@ -38,7 +38,10 @@ def test_create_list_edit_delete_own_only(api, admin) -> None:
     assert made.status_code == 201, made.content
     fid = made.json()["id"]
     assert [f["id"] for f in client.get(URL).json()] == [fid]
-    assert client.patch(f"{URL}/{fid}", {"name": "Sales"}, format="json").json()["name"] == "Sales"
+    assert (
+        client.patch(f"{URL}/{fid}", {"name": "Sales"}, format="json").json()["name"]
+        == "Sales"
+    )
     other = api(make_user("admin"))
     assert other.get(URL).json() == []
     assert other.delete(f"{URL}/{fid}").status_code == 404
@@ -63,7 +66,9 @@ def test_only_allow_listed_pieces(api, admin, bad) -> None:
 def test_at_most_twelve(api, admin) -> None:
     client = api(admin)
     for i in range(12):
-        assert client.post(URL, spec(name=f"Figure {i}"), format="json").status_code == 201
+        assert (
+            client.post(URL, spec(name=f"Figure {i}"), format="json").status_code == 201
+        )
     assert client.post(URL, spec(name="One more"), format="json").status_code == 400
 
 
@@ -77,8 +82,12 @@ def test_values_follow_filters(api, admin, area, food) -> None:
     make_order(here, status="delivered")
     make_order(there, status="delivered")
     client = api(admin)
-    fid = client.post(URL, spec(filters={"area": [area.pk]}), format="json").json()["id"]
-    count = client.post(URL, spec(name="All orders", measure="orders", filters={}), format="json").json()["id"]
+    fid = client.post(URL, spec(filters={"area": [area.pk]}), format="json").json()[
+        "id"
+    ]
+    count = client.post(
+        URL, spec(name="All orders", measure="orders", filters={}), format="json"
+    ).json()["id"]
 
     values = {v["id"]: v for v in client.get(f"{URL}/values").json()}
     assert Decimal(values[fid]["value"]) == Decimal("290.00")

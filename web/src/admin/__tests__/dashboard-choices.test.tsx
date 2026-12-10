@@ -13,6 +13,7 @@ let saved: unknown[] = [];
 beforeEach(() => {
   saved = [];
   server.use(
+    http.get(`${API}/api/admin/figures`, () => HttpResponse.json([])),
     http.get(`${API}/api/admin/preferences/dashboard`, () =>
       HttpResponse.json({ figures: ["orders", "sales", "delivery_minutes", "cancelled_share"], cash: ["cash_with_riders", "bills_collected_this_month", "bills_due"] }),
     ),
