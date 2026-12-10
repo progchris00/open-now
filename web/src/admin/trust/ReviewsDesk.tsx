@@ -130,7 +130,7 @@ export function ReviewsDesk() {
             rowKey={(r) => r.id}
             rowLabel={(r) => `${r.name} on ${r.shop_name}`}
             searchText={(r) => `${r.shop_name} ${r.comment} ${r.name}`}
-            pageSize={100}
+           
             empty={hidden ? "No hidden reviews." : "No reviews yet."}
           />
           {(page > 1 || reviews.data.next_page) && (
