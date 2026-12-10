@@ -100,7 +100,8 @@ describe("frame (UI4-2)", () => {
   it("theme toggle sets data-theme and the old screens' html.dark", async () => {
     const user = userEvent.setup();
     const { container, unmount } = render();
-    await user.click(screen.getByRole("button", { name: "Use dark theme" }));
+    await user.click(await screen.findByRole("button", { name: /Profile menu/ }));
+    await user.click(screen.getByRole("radio", { name: "Dark" }));
     expect(container.querySelector("[data-admin]")!.getAttribute("data-theme")).toBe("dark");
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     unmount();
@@ -111,7 +112,8 @@ describe("frame (UI4-2)", () => {
     server.use(http.post(`${API}/api/auth/logout`, () => new HttpResponse(null, { status: 204 })));
     const user = userEvent.setup();
     render();
-    await user.click(await screen.findByRole("button", { name: "Sign out" }));
+    await user.click(await screen.findByRole("button", { name: /Profile menu/ }));
+    await user.click(screen.getByRole("button", { name: "Log out" }));
     await vi.waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin/login"));
   });
 

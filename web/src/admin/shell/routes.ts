@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Star,
   UserCheck,
+  UserRound,
   Wallet,
 } from "lucide-react";
 
@@ -26,6 +27,8 @@ export type AdminPage = {
   icon: typeof LayoutDashboard;
   /** The g-then-key shortcut. */
   key?: string;
+  /** UI7-1: false = reached from the profile menu and search, not the rail. */
+  rail?: boolean;
 };
 
 export const PAGES: AdminPage[] = [
@@ -39,8 +42,9 @@ export const PAGES: AdminPage[] = [
   { label: "Complaints", href: "/admin/complaints", group: "Trust", icon: MessageSquareWarning, key: "c" },
   { label: "Reviews", href: "/admin/reviews", group: "Trust", icon: Star },
   { label: "Reports", href: "/admin/reports", group: "System", icon: ChartColumn, key: "r" },
-  { label: "Settings", href: "/admin/settings", group: "System", icon: Settings, key: "s" },
-  { label: "Security", href: "/admin/security", group: "System", icon: ShieldCheck },
+  { label: "Settings", href: "/admin/settings", group: "System", icon: Settings, key: "s", rail: false },
+  { label: "Security", href: "/admin/security", group: "System", icon: ShieldCheck, rail: false },
+  { label: "Profile", href: "/admin/profile", group: "System", icon: UserRound, rail: false },
 ];
 
 export function isCurrentPage(page: AdminPage, pathname: string): boolean {
@@ -78,4 +82,25 @@ export function waitingLines(counts: AdminCounts): WaitingLine[] {
   }))
     .filter((line) => line.count > 0)
     .sort((a, b) => b.count * b.weight - a.count * a.weight || b.weight - a.weight);
+}
+
+/** UI7-1: the rail's groups, in order, with the pages shown in each. */
+export function railGroups(): { group: string; pages: AdminPage[] }[] {
+  const shown = PAGES.filter((page) => page.rail !== false);
+  return [...new Set(shown.map((page) => page.group))].map((group) => ({
+    group,
+    pages: shown.filter((page) => page.group === group),
+  }));
+}
+
+/** UI7-1: how much is waiting behind each rail group (by the queue's page). */
+export function waitingByGroup(counts: AdminCounts | undefined): Record<string, number> {
+  const totals: Record<string, number> = {};
+  if (!counts) return totals;
+  for (const queue of QUEUES) {
+    const path = queue.href.split("?")[0];
+    const page = PAGES.find((candidate) => candidate.href === path);
+    if (page) totals[page.group] = (totals[page.group] ?? 0) + (counts[queue.key] ?? 0);
+  }
+  return totals;
 }

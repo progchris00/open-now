@@ -6,12 +6,14 @@
  * thin rail of icons with the waiting total.
  */
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 
 import { type AdminCounts } from "@/api/admin";
 import { cn } from "@/lib/cn";
 
-import { isCurrentPage, PAGES, waitingLines } from "./routes";
+import { isCurrentPage, railGroups, waitingByGroup, waitingLines } from "./routes";
 
 /* Tailwind needs whole class names: one per tenth of the bar. */
 const BAR_WIDTHS = ["w-[8%]", "w-[10%]", "w-[20%]", "w-[30%]", "w-[40%]", "w-1/2", "w-[60%]", "w-[70%]", "w-[80%]", "w-[90%]", "w-full"];
@@ -69,37 +71,95 @@ export function Waiting({ counts, failed, compact, onNavigate }: RailProps) {
   );
 }
 
-export function PageLinks({ compact, onNavigate }: { compact?: boolean; onNavigate?: () => void }) {
+const RAIL_KEY = "openow.admin.rail";
+
+function savedClosed(): string[] {
+  try {
+    const raw = JSON.parse(globalThis.localStorage?.getItem(RAIL_KEY) ?? "[]");
+    return Array.isArray(raw) ? raw.filter((item): item is string => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** UI7-1: every group can be closed; the choice is kept; the current page's group stays open. */
+export function PageLinks({
+  compact,
+  onNavigate,
+  counts,
+}: {
+  compact?: boolean;
+  onNavigate?: () => void;
+  counts?: AdminCounts;
+}) {
   const pathname = usePathname();
+  const [closed, setClosed] = useState<string[]>(savedClosed);
+  const waiting = waitingByGroup(counts);
+  const toggle = (group: string) => {
+    const next = closed.includes(group) ? closed.filter((g) => g !== group) : [...closed, group];
+    setClosed(next);
+    try {
+      localStorage.setItem(RAIL_KEY, JSON.stringify(next));
+    } catch {
+      // Private mode: kept for this tab only.
+    }
+  };
   return (
-    <nav aria-label="Admin pages" className="grid gap-4">
-      {[...new Set(PAGES.map((page) => page.group))].map((group) => (
-        <div key={group} className="grid gap-0.5">
-          <p className={cn("px-2 pb-1 text-[13px] text-ad-muted", compact && "sr-only")}>{group}</p>
-          {PAGES.filter((page) => page.group === group).map((page) => {
-            const current = isCurrentPage(page, pathname);
-            const Icon = page.icon;
-            return (
-              <Link
-                key={page.href}
-                href={page.href}
-                onClick={onNavigate}
-                aria-current={current ? "page" : undefined}
-                aria-label={compact ? page.label : undefined}
-                title={compact ? page.label : undefined}
-                className={cn(
-                  "flex min-h-10 items-center gap-2.5 rounded-lg px-2 font-medium text-ad-ink hover:bg-ad-raised",
-                  current && "bg-ad-green-soft font-semibold text-ad-green",
-                  compact && "justify-center",
-                )}
+    <nav aria-label="Admin pages" className={cn("grid", compact ? "gap-4" : "gap-2")}>
+      {railGroups().map(({ group, pages }) => {
+        const here = pages.some((page) => isCurrentPage(page, pathname));
+        const open = compact || here || !closed.includes(group);
+        const id = `rail-${group.replaceAll(" ", "-").toLowerCase()}`;
+        return (
+          <div key={group} className="grid gap-0.5">
+            {compact ? (
+              <p className="sr-only">{group}</p>
+            ) : (
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-controls={id}
+                onClick={() => !here && toggle(group)}
+                className="flex min-h-8 items-center gap-1.5 rounded-md px-2 text-left text-[13px] text-ad-muted hover:bg-ad-raised hover:text-ad-ink"
               >
-                <Icon aria-hidden="true" className="size-[18px] shrink-0" />
-                {!compact && page.label}
-              </Link>
-            );
-          })}
-        </div>
-      ))}
+                <ChevronRight aria-hidden="true" className={cn("size-3.5 transition-transform motion-reduce:transition-none", open && "rotate-90")} />
+                <span className="flex-1">{group}</span>
+                {!open && (waiting[group] ?? 0) > 0 && (
+                  <span className="ad-num rounded-full bg-ad-amber-soft px-1.5 text-xs font-semibold text-ad-amber-ink">
+                    {waiting[group]} waiting
+                  </span>
+                )}
+              </button>
+            )}
+            {open && (
+              <div id={id} className="grid gap-0.5">
+                {pages.map((page) => {
+                  const current = isCurrentPage(page, pathname);
+                  const Icon = page.icon;
+                  return (
+                    <Link
+                      key={page.href}
+                      href={page.href}
+                      onClick={onNavigate}
+                      aria-current={current ? "page" : undefined}
+                      aria-label={compact ? page.label : undefined}
+                      title={compact ? page.label : undefined}
+                      className={cn(
+                        "flex min-h-10 items-center gap-2.5 rounded-lg px-2 font-medium text-ad-ink hover:bg-ad-raised",
+                        current && "bg-ad-green-soft font-semibold text-ad-green",
+                        compact && "justify-center",
+                      )}
+                    >
+                      <Icon aria-hidden="true" className="size-[18px] shrink-0" />
+                      {!compact && page.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </nav>
   );
 }
@@ -111,7 +171,7 @@ export function WorkRail({ counts, failed, compact, onNavigate }: RailProps) {
         <h2 className={cn("px-2 font-bold", compact && "sr-only")}>Waiting</h2>
         <Waiting counts={counts} failed={failed} compact={compact} onNavigate={onNavigate} />
       </section>
-      <PageLinks compact={compact} onNavigate={onNavigate} />
+      <PageLinks compact={compact} onNavigate={onNavigate} counts={counts} />
     </div>
   );
 }

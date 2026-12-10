@@ -264,9 +264,9 @@ describe("root, confirm and toast (UI4-0)", () => {
   it("sets data-admin and remembers the theme", async () => {
     localStorage.setItem(THEME_KEY, "dark");
     function Toggle() {
-      const { theme, setTheme } = useAdminTheme();
+      const { theme, setMode } = useAdminTheme();
       return (
-        <button type="button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+        <button type="button" onClick={() => setMode(theme === "dark" ? "light" : "dark")}>
           Theme {theme}
         </button>
       );
