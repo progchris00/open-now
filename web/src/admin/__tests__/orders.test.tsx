@@ -213,6 +213,30 @@ describe("rider cash and hold (UI5-1)", () => {
     expect(within(dialog).getByText(/1 other rider is online in this area\./)).toBeTruthy();
     await user.click(within(dialog).getByLabelText("Not enough cash for change"));
     await user.click(within(dialog).getByRole("button", { name: "Hold rider" }));
-    await vi.waitFor(() => expect(sent).toEqual([{ status: "paused", reason: "Not enough cash for change" }]));
+    await vi.waitFor(() => expect(sent).toEqual([{ status: "paused", reason: "Not enough cash for change", hold: "2h" }]));
+  });
+
+  it("UI10-4 hold length: 2 hours by default; choose another and the dialog says so", async () => {
+    nav.search = "open=order-41";
+    const sent: unknown[] = [];
+    server.use(
+      http.post(`${API}/api/admin/riders/2/status`, async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json({ ...RIDERS[1], status: "paused", online: false });
+      }),
+    );
+    const user = userEvent.setup();
+    render();
+    const drawer = await screen.findByRole("dialog", { name: "Order #41" });
+    await user.selectOptions(await within(drawer).findByLabelText("Rider"), "2");
+    const length = within(drawer).getByLabelText("Hold for") as HTMLSelectElement;
+    expect(length.value).toBe("2h");
+    await user.selectOptions(length, "eod");
+    await user.click(within(drawer).getByRole("button", { name: "Hold rider" }));
+    const dialog = screen.getByRole("alertdialog", { name: "Hold Maria?" });
+    expect(within(dialog).getByText(/until the end of today/)).toBeTruthy();
+    await user.click(within(dialog).getByLabelText("Not enough cash for change"));
+    await user.click(within(dialog).getByRole("button", { name: "Hold rider" }));
+    await vi.waitFor(() => expect(sent).toEqual([{ status: "paused", reason: "Not enough cash for change", hold: "eod" }]));
   });
 });

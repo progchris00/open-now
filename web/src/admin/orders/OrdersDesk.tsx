@@ -75,20 +75,40 @@ function riderName(rider: AdminRider): string {
   return rider.name || rider.mobile;
 }
 
+/** UI10-4: how long a hold lasts (2 hours unless chosen). */
+export const HOLD_LENGTHS = [
+  { value: "30m", label: "30 minutes", words: "for 30 minutes" },
+  { value: "1h", label: "1 hour", words: "for 1 hour" },
+  { value: "2h", label: "2 hours", words: "for 2 hours" },
+  { value: "eod", label: "End of today", words: "until the end of today" },
+  { value: "none", label: "Until I restore", words: "until you restore them" },
+] as const;
+
 function HoldRider({ rider, riders }: { rider: AdminRider; riders: AdminRider[] }) {
   const hold = useSetRiderStatus();
   const confirm = useAdminConfirm();
   const toast = useToast();
   const left = ridersLeft(rider, riders);
+  const [length, setLength] = useState<(typeof HOLD_LENGTHS)[number]["value"]>("2h");
+  const words = HOLD_LENGTHS.find((h) => h.value === length)!.words;
   return (
     <>
+      <Field label="Hold for">
+        <Select value={length} onChange={(e) => setLength(e.target.value as typeof length)}>
+          {HOLD_LENGTHS.map((h) => (
+            <option key={h.value} value={h.value}>
+              {h.label}
+            </option>
+          ))}
+        </Select>
+      </Field>
       <Button
         variant="secondary"
         disabled={hold.isPending}
         onClick={async () => {
           const answer = await confirm({
             title: `Hold ${riderName(rider)}?`,
-            body: `They go offline and get no offers until you restore them. ${
+            body: `They go offline and get no offers ${words}. ${
               left === 0 ? "No other rider is online in this area." : `${left} other ${left === 1 ? "rider is" : "riders are"} online in this area.`
             }`,
             confirmLabel: "Hold rider",
@@ -98,7 +118,7 @@ function HoldRider({ rider, riders }: { rider: AdminRider; riders: AdminRider[] 
           });
           if (!answer.ok || !answer.reason) return;
           hold.mutate(
-            { id: rider.id, status: "paused", reason: answer.reason },
+            { id: rider.id, status: "paused", reason: answer.reason, hold: length },
             { onSuccess: () => toast(`${riderName(rider)} is on hold`) },
           );
         }}

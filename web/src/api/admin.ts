@@ -518,8 +518,23 @@ export function useHideReview() {
 export function useSetRiderStatus() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, status, reason }: { id: number; status: "approved" | "paused" | "disabled"; reason: string }) =>
-      unwrap(api.POST("/api/admin/riders/{id}/status", { params: { path: { id } }, body: { status, reason } })),
+    mutationFn: ({
+      id,
+      status,
+      reason,
+      hold,
+    }: {
+      id: number;
+      status: "approved" | "paused" | "disabled";
+      reason: string;
+      hold?: "30m" | "1h" | "2h" | "eod" | "none";
+    }) =>
+      unwrap(
+        api.POST("/api/admin/riders/{id}/status", {
+          params: { path: { id } },
+          body: hold ? { status, reason, hold } : { status, reason },
+        }),
+      ),
     onSettled: () => client.invalidateQueries({ queryKey: ["admin-riders"] }),
   });
 }

@@ -42,6 +42,8 @@ class Rider(models.Model):
         max_length=10, choices=Status.choices, default=Status.PENDING
     )
     online = models.BooleanField(default=False)
+    # UI10-4: a hold (pause) ends on its own at this time; empty = until restored.
+    paused_until = models.DateTimeField(null=True, blank=True)
     cash_on_hand = models.DecimalField(**MONEY, default=0)
     location = PointField(srid=4326, geography=True, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
