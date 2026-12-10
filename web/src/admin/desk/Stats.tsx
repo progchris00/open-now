@@ -26,11 +26,14 @@ const weekday = () => new Date().toLocaleDateString("en-PH", { weekday: "long", 
 
 function Figure({ label, value, note, tone }: { label: string; value: string; note?: string; tone?: "up" | "down" | "flat" }) {
   return (
-    <div className="grid content-start gap-1 rounded-xl border border-ad-line bg-ad-surface p-4">
+    <div className="grid content-start gap-0.5 px-4 py-3">
       <dt className="text-sm text-ad-muted">{label}</dt>
-      <dd className="ad-num text-[28px] leading-tight font-semibold">{value}</dd>
+      <dd className="ad-num font-[family-name:var(--font-admin-heading)] text-[26px] leading-tight font-semibold">{value}</dd>
       {note && (
-        <dd className={cn("text-sm", tone === "up" ? "text-ad-green" : tone === "down" ? "text-ad-amber-ink" : "text-ad-muted")}>{note}</dd>
+        <dd className={cn("text-xs", tone === "up" ? "text-ad-green" : tone === "down" ? "text-ad-amber-ink" : "text-ad-muted")}>
+          {tone === "up" ? "▲ " : tone === "down" ? "▼ " : ""}
+          {note}
+        </dd>
       )}
     </div>
   );
@@ -41,7 +44,10 @@ export function TodayFigures({ stats }: { stats: AdminStats }) {
   const orders = compare(stats.orders, stats.orders_last_week, day);
   const sales = compare(Number(stats.sales), Number(stats.sales_last_week), day);
   return (
-    <dl aria-label="Today so far" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <dl
+      aria-label="Today so far"
+      className="grid grid-cols-2 overflow-hidden rounded-xl border border-ad-line bg-ad-surface max-lg:[&>*:nth-child(-n+2)]:border-b max-lg:[&>*:nth-child(odd)]:border-r lg:grid-cols-4 lg:divide-x [&>*]:border-ad-line"
+    >
       <Figure label="Orders today" value={stats.orders.toLocaleString("en-PH")} note={orders.text} tone={orders.tone} />
       <Figure label="Sales (delivered)" value={peso(stats.sales)} note={sales.text} tone={sales.tone} />
       <Figure
@@ -114,11 +120,23 @@ export function HourChart({ today, lastWeek, now = new Date().getHours() }: { to
   );
 }
 
-function Panel({ id, title, children, link }: { id: string; title: string; children: React.ReactNode; link?: { href: string; label: string } }) {
+function Panel({
+  id,
+  title,
+  children,
+  link,
+  className,
+}: {
+  id: string;
+  title: string;
+  children: React.ReactNode;
+  link?: { href: string; label: string };
+  className?: string;
+}) {
   return (
-    <section aria-labelledby={id} className="grid content-start gap-3 rounded-xl border border-ad-line bg-ad-surface p-4">
+    <section aria-labelledby={id} className={cn("grid content-start gap-3 rounded-xl border border-ad-line bg-ad-surface p-4", className)}>
       <div className="flex items-baseline justify-between gap-2">
-        <h2 id={id} className="text-[19px] font-bold">
+        <h2 id={id} className="text-[17px] font-bold">
           {title}
         </h2>
         {link && (
@@ -132,21 +150,34 @@ function Panel({ id, title, children, link }: { id: string; title: string; child
   );
 }
 
-/** The stats block: figures, then per hour beside top shops and money. */
-export function StatsBlock() {
+/** UI6-4: each piece reads the same (shared, cached) stats query and loads on its own. */
+export function FiguresStrip() {
   const stats = useAdminStats();
-  if (stats.isPending) return <Skeleton label="Loading today's numbers" lines={4} />;
+  if (stats.isPending) return <Skeleton label="Loading today's numbers" lines={2} />;
   if (stats.isError) return <ErrorState message="Today's numbers could not be loaded." onRetry={() => void stats.refetch()} />;
-  const s = stats.data;
+  return <TodayFigures stats={stats.data} />;
+}
+
+function Pending({ data, children }: { data: AdminStats | undefined; children: (s: AdminStats) => React.ReactNode }) {
+  return data ? children(data) : <Skeleton label="Loading" lines={3} />;
+}
+
+export function HourPanel() {
+  const { data } = useAdminStats();
   return (
-    <div className="grid gap-6">
-      <TodayFigures stats={s} />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Panel id="per-hour" title="Orders per hour" link={{ href: "/admin/reports", label: "Reports" }}>
-          <HourChart today={s.per_hour} lastWeek={s.per_hour_last_week} />
-        </Panel>
-        <Panel id="top-shops" title="Top shops today" link={{ href: "/admin/shops-today", label: "Today's shops" }}>
-          {s.top_shops.length === 0 ? (
+    <Panel id="per-hour" title="Orders per hour" link={{ href: "/admin/reports", label: "Reports" }}>
+      <Pending data={data}>{(s) => <HourChart today={s.per_hour} lastWeek={s.per_hour_last_week} />}</Pending>
+    </Panel>
+  );
+}
+
+export function TopShopsPanel() {
+  const { data } = useAdminStats();
+  return (
+    <Panel id="top-shops" title="Top shops today" link={{ href: "/admin/shops-today", label: "Today's shops" }}>
+      <Pending data={data}>
+        {(s) =>
+          s.top_shops.length === 0 ? (
             <p className="text-ad-muted">No orders yet today.</p>
           ) : (
             <ol className="grid gap-2">
@@ -160,26 +191,40 @@ export function StatsBlock() {
                 </li>
               ))}
             </ol>
-          )}
-        </Panel>
-      </div>
-      <Panel id="money-now" title="Money" link={{ href: "/admin/money", label: "Cash & payments" }}>
-        <dl className="grid gap-3 sm:grid-cols-3">
-          <div className="grid gap-0.5">
-            <dt className="text-sm text-ad-muted">Cash riders carry now</dt>
-            <dd className="ad-num text-[19px] font-semibold">{peso(s.cash_with_riders)}</dd>
-            <dd className="text-sm text-ad-muted">{s.riders_online} {s.riders_online === 1 ? "rider" : "riders"} online</dd>
-          </div>
-          <div className="grid gap-0.5">
-            <dt className="text-sm text-ad-muted">Bills collected this month</dt>
-            <dd className="ad-num text-[19px] font-semibold">{peso(s.bills_collected_this_month)}</dd>
-          </div>
-          <div className="grid gap-0.5">
-            <dt className="text-sm text-ad-muted">Bills still open</dt>
-            <dd className={cn("ad-num text-[19px] font-semibold", Number(s.bills_due) > 0 && "text-ad-amber-ink")}>{peso(s.bills_due)}</dd>
-          </div>
-        </dl>
-      </Panel>
+          )
+        }
+      </Pending>
+    </Panel>
+  );
+}
+
+function Money({ label, value, note, warn }: { label: string; value: string; note?: string; warn?: boolean }) {
+  return (
+    <div className="grid gap-0.5">
+      <dt className="text-sm text-ad-muted">{label}</dt>
+      <dd className={cn("ad-num text-[22px] font-semibold", warn && "text-ad-amber-ink")}>{value}</dd>
+      {note && <dd className="text-sm text-ad-muted">{note}</dd>}
     </div>
+  );
+}
+
+export function CashPanel({ className }: { className?: string }) {
+  const { data } = useAdminStats();
+  return (
+    <Panel id="money-now" title="Cash & payments" link={{ href: "/admin/money", label: "Open cash & payments" }} className={className}>
+      <Pending data={data}>
+        {(s) => (
+          <dl className="grid gap-4 sm:grid-cols-3 sm:divide-x sm:divide-ad-line">
+            <Money
+              label="Cash riders carry now"
+              value={peso(s.cash_with_riders)}
+              note={`${s.riders_online} ${s.riders_online === 1 ? "rider" : "riders"} online`}
+            />
+            <Money label="Bills collected this month" value={peso(s.bills_collected_this_month)} />
+            <Money label="Bills still open" value={peso(s.bills_due)} warn={Number(s.bills_due) > 0} />
+          </dl>
+        )}
+      </Pending>
+    </Panel>
   );
 }
