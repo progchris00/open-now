@@ -2806,13 +2806,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Number'
+              $ref: '#/components/schemas/NumberCode'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/Number'
+              $ref: '#/components/schemas/NumberCode'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/Number'
+              $ref: '#/components/schemas/NumberCode'
         required: true
       security:
       - cookieAuth: []
@@ -8698,14 +8698,6 @@ components:
       - results
     NullEnum:
       type: 'null'
-    Number:
-      type: object
-      properties:
-        mobile:
-          type: string
-          maxLength: 32
-      required:
-      - mobile
     NumberChange:
       type: object
       properties:
@@ -8717,6 +8709,17 @@ components:
           maxLength: 10
       required:
       - code
+      - mobile
+    NumberCode:
+      type: object
+      properties:
+        mobile:
+          type: string
+          maxLength: 32
+        authenticator_code:
+          type: string
+          maxLength: 10
+      required:
       - mobile
     Offer:
       type: object

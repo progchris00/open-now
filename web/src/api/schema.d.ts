@@ -4230,12 +4230,13 @@ export interface components {
             next_before: number | null;
         };
         NullEnum: null;
-        Number: {
-            mobile: string;
-        };
         NumberChange: {
             mobile: string;
             code: string;
+        };
+        NumberCode: {
+            mobile: string;
+            authenticator_code?: string;
         };
         Offer: {
             id: number;
@@ -8235,9 +8236,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Number"];
-                "application/x-www-form-urlencoded": components["schemas"]["Number"];
-                "multipart/form-data": components["schemas"]["Number"];
+                "application/json": components["schemas"]["NumberCode"];
+                "application/x-www-form-urlencoded": components["schemas"]["NumberCode"];
+                "multipart/form-data": components["schemas"]["NumberCode"];
             };
         };
         responses: {

@@ -10,12 +10,15 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Address
+from .models import Account, Address
 from .permissions import account_of
 from .profile import (
     ProfileError,
+    admin_step_up,
+    admin_stepped_up,
     change_number,
     delete_account,
+    end_step_up,
     save_address,
     send_number_code,
 )
@@ -47,6 +50,11 @@ class CodeErrorSerializer(serializers.Serializer):
 
 class NumberSerializer(serializers.Serializer):
     mobile = serializers.CharField(max_length=32)
+
+
+class NumberCodeSerializer(NumberSerializer):
+    # UI8-2: admins only, the code from their authenticator app.
+    authenticator_code = serializers.CharField(max_length=10, required=False)
 
 
 class NumberChangeSerializer(NumberSerializer):
@@ -123,14 +131,18 @@ class NumberCodeView(APIView):
 
     @extend_schema(
         operation_id="sendNewNumberCode",
-        request=NumberSerializer,
+        request=NumberCodeSerializer,
         responses={200: None, 403: CodeErrorSerializer, 409: CodeErrorSerializer},
     )
     def post(self, request):
-        body = NumberSerializer(data=request.data)
+        body = NumberCodeSerializer(data=request.data)
         body.is_valid(raise_exception=True)
+        account = account_of(request.user)
         try:
-            send_number_code(account_of(request.user), body.validated_data["mobile"])
+            admin = account.role == Account.Role.ADMIN
+            if admin:
+                admin_step_up(account, body.validated_data.get("authenticator_code"))
+            send_number_code(account, body.validated_data["mobile"], stepped_up=admin)
         except ProfileError as error:
             return refused(error)
         return Response({"sent": True})
@@ -147,12 +159,23 @@ class NumberChangeView(APIView):
     def post(self, request):
         body = NumberChangeSerializer(data=request.data)
         body.is_valid(raise_exception=True)
+        account = account_of(request.user)
         try:
+            admin = account.role == Account.Role.ADMIN
+            if admin and not admin_stepped_up(account):
+                raise ProfileError(
+                    "authenticator_needed",
+                    "Enter the code from your authenticator app.",
+                    403,
+                )
             account = change_number(
-                account_of(request.user),
+                account,
                 body.validated_data["mobile"],
                 body.validated_data["code"],
+                stepped_up=admin,
             )
+            if admin:
+                end_step_up(account)
         except ProfileError as error:
             return refused(error)
         return Response({"mobile": account.mobile})
