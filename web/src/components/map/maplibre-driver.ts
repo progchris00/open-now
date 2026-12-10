@@ -58,7 +58,8 @@ export const mapLibreDriver: MapDriver = {
         style: styleUrl || rasterStyle(rasterUrl),
         center: lngLat(pin ?? center),
         zoom: 15,
-        attributionControl: { compact: true },
+        // UI10-10: our own "© CARTO, © OpenStreetMap" line is the one shown (also on raster tiles).
+        attributionControl: false,
         interactive: !readOnly,
       });
     } catch {
@@ -136,7 +137,8 @@ export const mapLibrePinsDriver: PinsDriver = {
         center: lngLat(pins[0].point),
         zoom: 15,
         interactive: true,
-        attributionControl: { compact: true },
+        // UI10-10: our own "© CARTO, © OpenStreetMap" line is the one shown (also on raster tiles).
+        attributionControl: false,
       });
     } catch {
       queueMicrotask(() => onError("This browser can't show the map."));
@@ -262,7 +264,8 @@ export const mapLibreAreasDriver: AreasDriver = {
         style: styleUrl || rasterStyle(rasterUrl),
         center: [122.36, 11.7],
         zoom: 9,
-        attributionControl: { compact: true },
+        // UI10-10: our own "© CARTO, © OpenStreetMap" line is the one shown (also on raster tiles).
+        attributionControl: false,
         // UI7-2: on the dashboard the wheel always scrolls the page (no
         // "use ctrl + scroll" overlay flashing while you scroll past), and on
         // touch screens one finger scrolls the page; pinch or +/- to zoom.
@@ -273,6 +276,10 @@ export const mapLibreAreasDriver: AreasDriver = {
       return { update: () => undefined, destroy: () => undefined };
     }
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    // UI10-10: follow the box's own size (grid reflow, sticky columns, theme
+    // switches), not only window resizes, so tiles never stop at a corner.
+    const sized = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => map.resize());
+    sized?.observe(container);
     let usingRaster = !styleUrl;
     let circles: AreaCircle[] = [];
     let selected: AreaCircle["id"] | null = null;
@@ -426,6 +433,7 @@ export const mapLibreAreasDriver: AreasDriver = {
         if (map.isStyleLoaded()) draw();
       },
       destroy() {
+        sized?.disconnect();
         middle?.remove();
         edge?.remove();
         map.remove();

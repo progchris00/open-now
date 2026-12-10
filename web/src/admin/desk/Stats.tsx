@@ -175,6 +175,14 @@ export function TodayFigures({ stats, keys = DEFAULT_FIGURES, custom = {} }: { s
 
 const H = 120;
 
+/* Bar centres of 0, 6, 12 and 18 h, as whole Tailwind classes. */
+const HOUR_LABELS = [
+  { text: "12am", at: "left-[2.08%]" },
+  { text: "6am", at: "left-[27.08%]" },
+  { text: "12pm", at: "left-[52.08%]" },
+  { text: "6pm", at: "left-[77.08%]" },
+];
+
 /** Today's orders per hour as bars, last week's as a line, both 0–23 h. */
 export function HourChart({ today, lastWeek, now = new Date().getHours() }: { today: number[]; lastWeek: number[]; now?: number }) {
   const top = Math.max(1, ...today, ...lastWeek);
@@ -190,12 +198,15 @@ export function HourChart({ today, lastWeek, now = new Date().getHours() }: { to
           <rect key={h} x={h * 20 + 3} y={y(n)} width="14" height={H - y(n)} rx="1.5" className={h > now ? "fill-ad-line" : "fill-ad-green"} />
         ))}
         <path d={line} fill="none" className="stroke-ad-muted [stroke-dasharray:4_3] [stroke-width:1.5]" />
-        {[0, 6, 12, 18].map((h) => (
-          <text key={h} x={h * 20 + 10} y={H + 16} textAnchor="middle" className="fill-ad-muted text-[11px]">
-            {h === 0 ? "12am" : h === 12 ? "12pm" : h < 12 ? `${h}am` : `${h - 12}pm`}
-          </text>
-        ))}
       </svg>
+      {/* UI10-10: labels in HTML, so the stretched chart never squashes them. */}
+      <div aria-hidden="true" className="relative -mt-6 h-4 text-[11px] text-ad-muted">
+        {HOUR_LABELS.map(({ text, at }) => (
+          <span key={text} className={cn("absolute -translate-x-1/2", at)}>
+            {text}
+          </span>
+        ))}
+      </div>
       <figcaption className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ad-muted">
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden="true" className="size-2.5 rounded-sm bg-ad-green" /> Today
