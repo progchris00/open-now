@@ -64,7 +64,17 @@ def test_rate_limited(api, admin) -> None:
 def test_search_preference_defaults_and_saves(api, admin) -> None:
     client = api(admin)
     pref = "/api/admin/preferences/search"
-    assert client.get(pref).json()["types"] == ["order", "shop", "rider", "customer", "area", "page", "setting"]
-    assert client.put(pref, {"types": ["order", "page"]}, format="json").status_code == 200
+    assert client.get(pref).json()["types"] == [
+        "order",
+        "shop",
+        "rider",
+        "customer",
+        "area",
+        "page",
+        "setting",
+    ]
+    assert (
+        client.put(pref, {"types": ["order", "page"]}, format="json").status_code == 200
+    )
     assert client.get(pref).json()["types"] == ["order", "page"]
     assert client.put(pref, {"types": []}, format="json").status_code == 400

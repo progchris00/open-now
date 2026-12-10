@@ -70,14 +70,14 @@ function Frame({ children }: { children: ReactNode }) {
             <AdminLogo variant="bar" />
           </span>
           {/* UI7-1: search on the right, then the profile circle. */}
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
             <button
               type="button"
               onClick={openSearch}
-              className="flex min-h-10 items-center gap-2 rounded-lg border border-ad-line bg-ad-surface px-3 text-ad-muted hover:text-ad-ink md:w-80"
+              className="flex min-h-10 items-center gap-2 rounded-lg border border-ad-line bg-ad-surface px-3 text-ad-muted hover:text-ad-ink sm:w-full sm:max-w-xl"
             >
               <Search aria-hidden="true" className="size-4" />
-              <span className="hidden sm:inline">Search pages or order #</span>
+              <span className="hidden truncate sm:inline">Search orders, shops, riders, customers…</span>
               <span className="sr-only sm:hidden">Search</span>
               <kbd className="ml-auto hidden rounded border border-ad-line px-1.5 text-xs md:inline">Ctrl K</kbd>
             </button>

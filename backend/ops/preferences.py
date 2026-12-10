@@ -86,7 +86,49 @@ class DashboardPreferenceView(APIView):
     def put(self, request):
         body = DashboardPreferenceSerializer(data=request.data)
         body.is_valid(raise_exception=True)
-        AdminPreference.objects.update_or_create(
-            user=request.user, defaults={"dashboard": dict(body.validated_data)}
-        )
+        pref, _ = AdminPreference.objects.get_or_create(user=request.user)
+        pref.dashboard = {**pref.dashboard, **body.validated_data}
+        pref.save(update_fields=["dashboard", "updated_at"])
         return Response(dashboard_for(request.user))
+
+
+# UI8-1: what the top-bar search covers, per admin.
+SEARCH_TYPES = ["order", "shop", "rider", "customer", "area", "page", "setting"]
+
+
+def search_types_for(user) -> list[str]:
+    pref = AdminPreference.objects.filter(user=user).first()
+    saved = (pref.dashboard if pref else {}).get("search")
+    return _clean(saved, SEARCH_TYPES, SEARCH_TYPES, 1)
+
+
+class SearchPreferenceSerializer(serializers.Serializer):
+    types = serializers.ListField(
+        child=serializers.ChoiceField(choices=SEARCH_TYPES), min_length=1
+    )
+
+
+class SearchPreferenceView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminSearchPreference", responses=SearchPreferenceSerializer
+    )
+    def get(self, request):
+        return Response({"types": search_types_for(request.user)})
+
+    @extend_schema(
+        operation_id="adminSetSearchPreference",
+        request=SearchPreferenceSerializer,
+        responses=SearchPreferenceSerializer,
+    )
+    def put(self, request):
+        body = SearchPreferenceSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        pref, _ = AdminPreference.objects.get_or_create(user=request.user)
+        pref.dashboard = {
+            **pref.dashboard,
+            "search": list(dict.fromkeys(body.validated_data["types"])),
+        }
+        pref.save(update_fields=["dashboard", "updated_at"])
+        return Response({"types": search_types_for(request.user)})

@@ -1176,6 +1176,47 @@ paths:
               schema:
                 $ref: '#/components/schemas/DashboardPreference'
           description: ''
+  /api/admin/preferences/search:
+    get:
+      operationId: adminSearchPreference
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchPreference'
+          description: ''
+    put:
+      operationId: adminSetSearchPreference
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchPreference'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SearchPreference'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SearchPreference'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchPreference'
+          description: ''
   /api/admin/reports:
     get:
       operationId: adminReport
@@ -1446,6 +1487,33 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminRider'
+          description: ''
+  /api/admin/search:
+    get:
+      operationId: adminSearch
+      summary: Search orders, shops, riders, customers and areas
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: types
+        schema:
+          type: string
+        description: 'Comma-separated: order,shop,rider,customer,area.'
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResult'
           description: ''
   /api/admin/security:
     get:
@@ -10821,6 +10889,67 @@ components:
       - line
       - minutes
       - reason
+    SearchGroup:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/SearchGroupTypeEnum'
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchItem'
+      required:
+      - items
+      - total
+      - type
+    SearchGroupTypeEnum:
+      enum:
+      - order
+      - shop
+      - rider
+      - customer
+      - area
+      type: string
+      description: |-
+        * `order` - order
+        * `shop` - shop
+        * `rider` - rider
+        * `customer` - customer
+        * `area` - area
+    SearchItem:
+      type: object
+      properties:
+        label:
+          type: string
+        detail:
+          type: string
+        href:
+          type: string
+      required:
+      - detail
+      - href
+      - label
+    SearchPreference:
+      type: object
+      properties:
+        types:
+          type: array
+          items:
+            $ref: '#/components/schemas/TypesEnum'
+          minItems: 1
+      required:
+      - types
+    SearchResult:
+      type: object
+      properties:
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchGroup'
+      required:
+      - groups
     SearchResults:
       type: object
       properties:
@@ -11530,6 +11659,24 @@ components:
         * `refund` - Refund
         * `return_fee` - Return fee
         * `correction` - Correction
+    TypesEnum:
+      enum:
+      - order
+      - shop
+      - rider
+      - customer
+      - area
+      - page
+      - setting
+      type: string
+      description: |-
+        * `order` - order
+        * `shop` - shop
+        * `rider` - rider
+        * `customer` - customer
+        * `area` - area
+        * `page` - page
+        * `setting` - setting
     Undo:
       type: object
       properties:
