@@ -109,8 +109,9 @@ function Pager({
       </label>
       {pages > 1 && (
         <nav aria-label={`${caption} pages`} className="flex items-center gap-1">
-          <Button variant="secondary" size="sm" aria-label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-            ‹ Prev
+          {/* The visible word is part of the name (axe: label-content-name-mismatch). */}
+          <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+            <span aria-hidden="true">‹</span> Previous<span className="sr-only"> page</span>
           </Button>
           <span className="hidden items-center gap-1 sm:flex">
             {pageNumbers(page, pages).map((n, i) =>
@@ -138,8 +139,8 @@ function Pager({
           <span className="ad-num px-1 text-ad-muted sm:hidden">
             Page {page} of {pages}
           </span>
-          <Button variant="secondary" size="sm" aria-label="Next page" disabled={page >= pages} onClick={() => onPage(page + 1)}>
-            Next ›
+          <Button variant="secondary" size="sm" disabled={page >= pages} onClick={() => onPage(page + 1)}>
+            Next<span className="sr-only"> page</span> <span aria-hidden="true">›</span>
           </Button>
         </nav>
       )}
