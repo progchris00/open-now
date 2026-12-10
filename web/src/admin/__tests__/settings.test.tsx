@@ -42,6 +42,9 @@ beforeEach(() => {
       }
       return HttpResponse.json(S(String(params.key), body.value));
     }),
+    http.get(`${API}/api/admin/preferences/dashboard`, () =>
+      HttpResponse.json({ figures: ["orders", "sales"], cash: ["bills_due"] }),
+    ),
     http.get(`${API}/api/admin/audit`, () =>
       HttpResponse.json([
         { id: 9, who: 1, who_label: "Ana", what: "setting.value", target_type: "setting", target_id: "delivery_base_fee", before: 35, after: 40, when: "2026-12-07T02:00:00Z" },

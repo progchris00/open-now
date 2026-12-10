@@ -30,6 +30,9 @@ function serve(tiles = TILES) {
         { id: 2, name: "Banga", province: "Aklan", lat: 11.64, lng: 122.33, radius_km: "3.00", paused: true },
       ]),
     ),
+    http.get(`${API}/api/admin/preferences/dashboard`, () =>
+      HttpResponse.json({ figures: ["orders", "sales", "delivery_minutes", "cancelled_share"], cash: ["cash_with_riders", "bills_collected_this_month", "bills_due"] }),
+    ),
     http.get(`${API}/api/admin/glance`, () =>
       HttpResponse.json({ period: "day", as_of: new Date().toISOString(), labels: ["a", "b"], riders: [1, 2], customers: [1, 1], shops: [3, 3], customers_total: 2 }),
     ),
@@ -89,7 +92,7 @@ describe("dashboard layout (UI6-4)", () => {
     render();
     const strip = await screen.findByLabelText("Today so far");
     expect(strip.className).toContain("lg:grid-cols-4");
-    expect(strip.className).toContain("rounded-xl");
+    expect(strip.parentElement!.className).toContain("rounded-xl");
     expect(strip.querySelectorAll(".rounded-xl")).toHaveLength(0);
   });
 

@@ -1135,6 +1135,47 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaymentQr'
           description: ''
+  /api/admin/preferences/dashboard:
+    get:
+      operationId: adminDashboardPreference
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardPreference'
+          description: ''
+    put:
+      operationId: adminSetDashboardPreference
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DashboardPreference'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DashboardPreference'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DashboardPreference'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardPreference'
+          description: ''
   /api/admin/reports:
     get:
       operationId: adminReport
@@ -6162,20 +6203,58 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        avg_order_value:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        open_orders:
+          type: integer
+        waiting_for_rider:
+          type: integer
+        new_customers:
+          type: integer
+        repeat_rate:
+          type:
+          - number
+          - 'null'
+          format: double
+        bills_overdue:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        bills_overdue_count:
+          type: integer
+        payments_to_check:
+          type: integer
+        refunds_this_month:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
       required:
+      - avg_order_value
       - bills_collected_this_month
       - bills_due
+      - bills_overdue
+      - bills_overdue_count
       - cancelled_share
       - cash_with_riders
       - delivery_minutes
+      - new_customers
+      - open_orders
       - orders
       - orders_last_week
+      - payments_to_check
       - per_hour
       - per_hour_last_week
+      - refunds_this_month
+      - repeat_rate
       - riders_online
       - sales
       - sales_last_week
       - top_shops
+      - waiting_for_rider
     AnswerEnum:
       enum:
       - usual
@@ -6570,6 +6649,22 @@ components:
       - order
       - reason
       - to
+    CashEnum:
+      enum:
+      - cash_with_riders
+      - bills_collected_this_month
+      - bills_due
+      - bills_overdue
+      - payments_to_check
+      - refunds_this_month
+      type: string
+      description: |-
+        * `cash_with_riders` - cash_with_riders
+        * `bills_collected_this_month` - bills_collected_this_month
+        * `bills_due` - bills_due
+        * `bills_overdue` - bills_overdue
+        * `payments_to_check` - payments_to_check
+        * `refunds_this_month` - refunds_this_month
     CashIssue:
       type: object
       properties:
@@ -7091,6 +7186,20 @@ components:
       required:
       - inbox
       - tiles
+    DashboardPreference:
+      type: object
+      properties:
+        figures:
+          type: array
+          items:
+            $ref: '#/components/schemas/FiguresEnum'
+        cash:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashEnum'
+      required:
+      - cash
+      - figures
     DayHours:
       type: object
       properties:
@@ -7401,6 +7510,30 @@ components:
         * `unreachable` - unreachable
         * `refused` - refused
         * `short` - short
+    FiguresEnum:
+      enum:
+      - orders
+      - sales
+      - delivery_minutes
+      - cancelled_share
+      - avg_order_value
+      - open_orders
+      - waiting_for_rider
+      - riders_online
+      - new_customers
+      - repeat_rate
+      type: string
+      description: |-
+        * `orders` - orders
+        * `sales` - sales
+        * `delivery_minutes` - delivery_minutes
+        * `cancelled_share` - cancelled_share
+        * `avg_order_value` - avg_order_value
+        * `open_orders` - open_orders
+        * `waiting_for_rider` - waiting_for_rider
+        * `riders_online` - riders_online
+        * `new_customers` - new_customers
+        * `repeat_rate` - repeat_rate
     FoundProduct:
       type: object
       description: 'A product search result. Public: never the owner or ID photo.'

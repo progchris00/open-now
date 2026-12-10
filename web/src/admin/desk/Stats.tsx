@@ -6,13 +6,24 @@
  */
 import Link from "next/link";
 
-import { type AdminStats, useAdminStats } from "@/api/admin";
+import { type AdminStats, useAdminStats, useDashboardPreference } from "@/api/admin";
 import { cn } from "@/lib/cn";
 
 import { ErrorState, Skeleton } from "../ui/states";
+import { type CashKey, DEFAULT_CASH, DEFAULT_FIGURES, type FigureKey, labelOf } from "./figures";
 
-const peso = (value: string | number) =>
-  `₱${Number(value).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const amount = (value: string | number) =>
+  Number(value).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** UI7-6: the peso sign gets its own span and a little room, so it never looks squeezed. */
+function Peso({ value }: { value: string | number }) {
+  return (
+    <>
+      <span className="mr-0.5 font-medium">₱</span>
+      {amount(value)}
+    </>
+  );
+}
 
 /** "Up 20% on last Tuesday" / "Same as" / "No orders to compare". */
 export function compare(now: number, before: number, weekday: string): { text: string; tone: "up" | "down" | "flat" } {
@@ -24,11 +35,13 @@ export function compare(now: number, before: number, weekday: string): { text: s
 
 const weekday = () => new Date().toLocaleDateString("en-PH", { weekday: "long", timeZone: "Asia/Manila" });
 
-function Figure({ label, value, note, tone }: { label: string; value: string; note?: string; tone?: "up" | "down" | "flat" }) {
+type Tone = "up" | "down" | "flat";
+
+function Figure({ label, value, note, tone }: { label: string; value: React.ReactNode; note?: string; tone?: Tone }) {
   return (
-    <div className="grid content-start gap-0.5 px-4 py-3">
+    <div className="grid content-start gap-0.5 border-r border-b border-ad-line px-4 py-3">
       <dt className="text-sm text-ad-muted">{label}</dt>
-      <dd className="ad-num font-[family-name:var(--font-admin-heading)] text-[26px] leading-tight font-semibold">{value}</dd>
+      <dd className="ad-num text-[26px] leading-tight font-semibold tracking-tight">{value}</dd>
       {note && (
         <dd className={cn("text-xs", tone === "up" ? "text-ad-green" : tone === "down" ? "text-ad-amber-ink" : "text-ad-muted")}>
           {tone === "up" ? "▲ " : tone === "down" ? "▼ " : ""}
@@ -39,29 +52,56 @@ function Figure({ label, value, note, tone }: { label: string; value: string; no
   );
 }
 
-export function TodayFigures({ stats }: { stats: AdminStats }) {
+const pct = (share: number | null) => (share === null ? "–" : `${Math.round(share * 100)}%`);
+
+/** UI7-6: every figure an admin may choose, from one stats call. */
+function figureOf(key: FigureKey, s: AdminStats, day: string): { value: React.ReactNode; note?: string; tone?: Tone } {
+  switch (key) {
+    case "orders": {
+      const c = compare(s.orders, s.orders_last_week, day);
+      return { value: s.orders.toLocaleString("en-PH"), note: c.text, tone: c.tone };
+    }
+    case "sales": {
+      const c = compare(Number(s.sales), Number(s.sales_last_week), day);
+      return { value: <Peso value={s.sales} />, note: c.text, tone: c.tone };
+    }
+    case "delivery_minutes":
+      return { value: s.delivery_minutes === null ? "–" : `${Math.round(s.delivery_minutes)} min`, note: "From order to door, today" };
+    case "cancelled_share":
+      return {
+        value: pct(s.cancelled_share),
+        note: "Of today's orders",
+        tone: s.cancelled_share !== null && s.cancelled_share >= 0.1 ? "down" : "flat",
+      };
+    case "avg_order_value":
+      return { value: s.avg_order_value === null ? "–" : <Peso value={s.avg_order_value} />, note: "Delivered orders today" };
+    case "open_orders":
+      return { value: s.open_orders.toLocaleString("en-PH"), note: "Right now" };
+    case "waiting_for_rider":
+      return { value: s.waiting_for_rider.toLocaleString("en-PH"), note: "Right now", tone: s.waiting_for_rider > 0 ? "down" : "flat" };
+    case "riders_online":
+      return { value: s.riders_online.toLocaleString("en-PH"), note: "Right now" };
+    case "new_customers":
+      return { value: s.new_customers.toLocaleString("en-PH"), note: "First order today" };
+    case "repeat_rate":
+      return { value: pct(s.repeat_rate), note: "Ordered more than once, last 30 days" };
+  }
+}
+
+const COLS: Record<number, string> = { 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4", 5: "lg:grid-cols-3", 6: "lg:grid-cols-3" };
+
+export function TodayFigures({ stats, keys = DEFAULT_FIGURES }: { stats: AdminStats; keys?: FigureKey[] }) {
   const day = weekday();
-  const orders = compare(stats.orders, stats.orders_last_week, day);
-  const sales = compare(Number(stats.sales), Number(stats.sales_last_week), day);
   return (
-    <dl
-      aria-label="Today so far"
-      className="grid grid-cols-2 overflow-hidden rounded-xl border border-ad-line bg-ad-surface max-lg:[&>*:nth-child(-n+2)]:border-b max-lg:[&>*:nth-child(odd)]:border-r lg:grid-cols-4 lg:divide-x [&>*]:border-ad-line"
-    >
-      <Figure label="Orders today" value={stats.orders.toLocaleString("en-PH")} note={orders.text} tone={orders.tone} />
-      <Figure label="Sales (delivered)" value={peso(stats.sales)} note={sales.text} tone={sales.tone} />
-      <Figure
-        label="Average delivery"
-        value={stats.delivery_minutes === null ? "–" : `${Math.round(stats.delivery_minutes)} min`}
-        note="From order to door, today"
-      />
-      <Figure
-        label="Cancelled or failed"
-        value={stats.cancelled_share === null ? "–" : `${Math.round(stats.cancelled_share * 100)}%`}
-        note="Of today's orders"
-        tone={stats.cancelled_share !== null && stats.cancelled_share >= 0.1 ? "down" : "flat"}
-      />
-    </dl>
+    // Cells draw their right and bottom rules; the -1px margins hide the outer ones.
+    <div className="overflow-hidden rounded-xl border border-ad-line bg-ad-surface">
+      <dl aria-label="Today so far" className={cn("-mr-px -mb-px grid grid-cols-2", COLS[keys.length] ?? "lg:grid-cols-4")}>
+        {keys.map((key) => {
+          const f = figureOf(key, stats, day);
+          return <Figure key={key} label={labelOf(key)} value={f.value} note={f.note} tone={f.tone} />;
+        })}
+      </dl>
+    </div>
   );
 }
 
@@ -153,9 +193,10 @@ function Panel({
 /** UI6-4: each piece reads the same (shared, cached) stats query and loads on its own. */
 export function FiguresStrip() {
   const stats = useAdminStats();
-  if (stats.isPending) return <Skeleton label="Loading today's numbers" lines={2} />;
+  const pref = useDashboardPreference();
+  if (stats.isPending || pref.isPending) return <Skeleton label="Loading today's numbers" lines={2} />;
   if (stats.isError) return <ErrorState message="Today's numbers could not be loaded." onRetry={() => void stats.refetch()} />;
-  return <TodayFigures stats={stats.data} />;
+  return <TodayFigures stats={stats.data} keys={(pref.data?.figures as FigureKey[] | undefined) ?? DEFAULT_FIGURES} />;
 }
 
 function Pending({ data, children }: { data: AdminStats | undefined; children: (s: AdminStats) => React.ReactNode }) {
@@ -198,30 +239,52 @@ export function TopShopsPanel() {
   );
 }
 
-function Money({ label, value, note, warn }: { label: string; value: string; note?: string; warn?: boolean }) {
+function Money({ label, value, note, warn }: { label: string; value: React.ReactNode; note?: string; warn?: boolean }) {
   return (
-    <div className="grid gap-0.5">
+    <div className="grid content-start gap-0.5">
       <dt className="text-sm text-ad-muted">{label}</dt>
-      <dd className={cn("ad-num text-[22px] font-semibold", warn && "text-ad-amber-ink")}>{value}</dd>
+      <dd className={cn("ad-num text-[22px] font-semibold tracking-tight", warn && "text-ad-amber-ink")}>{value}</dd>
       {note && <dd className="text-sm text-ad-muted">{note}</dd>}
     </div>
   );
 }
 
+function cashOf(key: CashKey, s: AdminStats): { value: React.ReactNode; note?: string; warn?: boolean } {
+  switch (key) {
+    case "cash_with_riders":
+      return { value: <Peso value={s.cash_with_riders} />, note: `${s.riders_online} ${s.riders_online === 1 ? "rider" : "riders"} online` };
+    case "bills_collected_this_month":
+      return { value: <Peso value={s.bills_collected_this_month} /> };
+    case "bills_due":
+      return { value: <Peso value={s.bills_due} />, warn: Number(s.bills_due) > 0 };
+    case "bills_overdue":
+      return {
+        value: <Peso value={s.bills_overdue} />,
+        note: `${s.bills_overdue_count} ${s.bills_overdue_count === 1 ? "bill" : "bills"}`,
+        warn: s.bills_overdue_count > 0,
+      };
+    case "payments_to_check":
+      return { value: s.payments_to_check.toLocaleString("en-PH"), note: "Online payments", warn: s.payments_to_check > 0 };
+    case "refunds_this_month":
+      return { value: <Peso value={s.refunds_this_month} /> };
+  }
+}
+
+const CASH_COLS: Record<number, string> = { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" };
+
 export function CashPanel({ className }: { className?: string }) {
   const { data } = useAdminStats();
+  const pref = useDashboardPreference();
+  const keys = (pref.data?.cash as CashKey[] | undefined) ?? DEFAULT_CASH;
   return (
     <Panel id="money-now" title="Cash & payments" link={{ href: "/admin/money", label: "Open cash & payments" }} className={className}>
-      <Pending data={data}>
+      <Pending data={pref.isPending ? undefined : data}>
         {(s) => (
-          <dl className="grid gap-4 sm:grid-cols-3 sm:divide-x sm:divide-ad-line">
-            <Money
-              label="Cash riders carry now"
-              value={peso(s.cash_with_riders)}
-              note={`${s.riders_online} ${s.riders_online === 1 ? "rider" : "riders"} online`}
-            />
-            <Money label="Bills collected this month" value={peso(s.bills_collected_this_month)} />
-            <Money label="Bills still open" value={peso(s.bills_due)} warn={Number(s.bills_due) > 0} />
+          <dl className={cn("grid gap-4", CASH_COLS[keys.length])}>
+            {keys.map((key) => {
+              const c = cashOf(key, s);
+              return <Money key={key} label={labelOf(key)} value={c.value} note={c.note} warn={c.warn} />;
+            })}
           </dl>
         )}
       </Pending>
