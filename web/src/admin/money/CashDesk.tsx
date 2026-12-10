@@ -239,7 +239,7 @@ function Payments() {
   ];
   return (
     <div className="grid gap-3">
-      <Table caption="Online payments that need you" rows={rows.data.results} columns={columns} rowKey={(r) => r.id} rowLabel={(r) => `Order #${r.id}`} pageSize={100} empty="No online payment needs you." />
+      <Table caption="Online payments that need you" rows={rows.data.results} columns={columns} rowKey={(r) => r.id} rowLabel={(r) => `Order #${r.id}`} empty="No online payment needs you." />
       <Pager page={page} next={rows.data.next_page} onPage={setPage} />
     </div>
   );
@@ -260,7 +260,7 @@ function Returns() {
   ];
   return (
     <div className="grid gap-3">
-      <Table caption="Items going back to shops" rows={rows.data.results} columns={columns} rowKey={(r) => r.id} rowLabel={(r) => `Order #${r.id}`} pageSize={100} empty="No items waiting to go back to a shop." />
+      <Table caption="Items going back to shops" rows={rows.data.results} columns={columns} rowKey={(r) => r.id} rowLabel={(r) => `Order #${r.id}`} empty="No items waiting to go back to a shop." />
       <Pager page={page} next={rows.data.next_page} onPage={setPage} />
     </div>
   );

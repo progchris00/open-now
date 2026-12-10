@@ -7,7 +7,7 @@
  * UI4-12: under 640 px each row stacks into label / value lines (CSS only,
  * so screen readers still get a table).
  */
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -35,11 +35,118 @@ type TableProps<Row> = {
   /** Highlights the row whose drawer is open. */
   openKey?: string | number | null;
   searchText?: (row: Row) => string;
-  pageSize?: number;
   empty: ReactNode;
   /** UI8-1: start with this search (e.g. from a link). */
   initialQuery?: string;
+  /** UI12-2: pages come from the server (Orders); the footer asks for them. */
+  server?: { page: number; pageSize: number; count: number; onPage: (page: number) => void; onPageSize: (size: number) => void };
 };
+
+export const PAGE_SIZES = [10, 25, 50, 100];
+const DEFAULT_PAGE_SIZE = 10;
+
+/** First, last and around the current page, with "…" for gaps (1-based). */
+export function pageNumbers(current: number, total: number): (number | "…")[] {
+  const keep = [...new Set([1, total, current - 1, current, current + 1])].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
+  const out: (number | "…")[] = [];
+  keep.forEach((n, i) => {
+    const gap = i > 0 ? n - keep[i - 1] : 1;
+    if (gap === 2) out.push(n - 1); // one hidden page: show it, not "…"
+    else if (gap > 2) out.push("…");
+    out.push(n);
+  });
+  return out;
+}
+
+const sizeKey = (caption: string) => `openow.admin.rows.${caption.toLowerCase().replaceAll(" ", "-")}`;
+function savedSize(caption: string): number {
+  try {
+    const n = Number(localStorage.getItem(sizeKey(caption)));
+    return PAGE_SIZES.includes(n) ? n : DEFAULT_PAGE_SIZE;
+  } catch {
+    return DEFAULT_PAGE_SIZE;
+  }
+}
+
+/** UI12-2: "Showing 11–20 of 312", rows per page, and numbered pages. */
+function Pager({
+  caption,
+  page,
+  pages,
+  count,
+  size,
+  onPage,
+  onSize,
+}: {
+  caption: string;
+  page: number;
+  pages: number;
+  count: number;
+  size: number;
+  onPage: (page: number) => void;
+  onSize: (size: number) => void;
+}) {
+  const from = count === 0 ? 0 : (page - 1) * size + 1;
+  const to = Math.min(count, page * size);
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+      <span className="ad-num text-ad-muted">
+        Showing {from}–{to} of {count.toLocaleString("en-PH")}
+      </span>
+      <label className="flex items-center gap-2 text-ad-muted">
+        Rows per page
+        <select
+          value={size}
+          onChange={(e) => onSize(Number(e.target.value))}
+          className="ad-select min-h-8 appearance-none rounded-md border border-ad-line bg-ad-surface py-1 pr-8 pl-2 text-ad-ink"
+        >
+          {PAGE_SIZES.map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+      </label>
+      {pages > 1 && (
+        <nav aria-label={`${caption} pages`} className="flex items-center gap-1">
+          {/* The name starts with the visible word (axe: label-content-name-mismatch). */}
+          <Button variant="secondary" size="sm" aria-label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+            Previous
+          </Button>
+          <span className="hidden items-center gap-1 sm:flex">
+            {pageNumbers(page, pages).map((n, i) =>
+              n === "…" ? (
+                <span key={`gap-${i}`} aria-hidden="true" className="px-1 text-ad-muted">
+                  …
+                </span>
+              ) : (
+                <button
+                  key={n}
+                  type="button"
+                  aria-label={`Page ${n}`}
+                  aria-current={n === page ? "page" : undefined}
+                  onClick={() => onPage(n)}
+                  className={cn(
+                    "ad-num min-h-8 min-w-8 rounded-md px-2",
+                    n === page ? "bg-ad-green text-ad-on-fill font-semibold" : "text-ad-ink hover:bg-ad-raised",
+                  )}
+                >
+                  {n}
+                </button>
+              ),
+            )}
+          </span>
+          <span className="ad-num px-1 text-ad-muted sm:hidden">
+            Page {page} of {pages}
+          </span>
+          <Button variant="secondary" size="sm" aria-label="Next page" disabled={page >= pages} onClick={() => onPage(page + 1)}>
+            Next
+          </Button>
+        </nav>
+      )}
+    </div>
+  );
+}
 
 export function Table<Row>({
   caption,
@@ -50,10 +157,13 @@ export function Table<Row>({
   onOpen,
   openKey,
   searchText,
-  pageSize = 25,
   empty,
   initialQuery = "",
+  server,
 }: TableProps<Row>) {
+  const [clientSize, setClientSize] = useState(() => savedSize(caption));
+  const pageSize = server ? server.pageSize : clientSize;
+  const top = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState(initialQuery);
   const [sort, setSort] = useState<{ key: string; down: boolean } | null>(null);
   const [page, setPage] = useState(0);
@@ -73,12 +183,29 @@ export function Table<Row>({
     return list;
   }, [rows, columns, query, sort, searchText]);
 
-  const pages = Math.max(1, Math.ceil(shown.length / pageSize));
-  const current = Math.min(page, pages - 1);
-  const visible = shown.slice(current * pageSize, (current + 1) * pageSize);
+  const count = server ? server.count : shown.length;
+  const pages = Math.max(1, Math.ceil(count / pageSize));
+  const current = server ? Math.min(server.page, pages) - 1 : Math.min(page, pages - 1);
+  const visible = server ? shown : shown.slice(current * pageSize, (current + 1) * pageSize);
+  const goTo = (next: number) => {
+    if (server) server.onPage(next);
+    else setPage(next - 1);
+    const box = top.current;
+    if (box && box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: "start" });
+  };
+  const resize = (size: number) => {
+    if (server) return server.onPageSize(size);
+    setClientSize(size);
+    setPage(0);
+    try {
+      localStorage.setItem(sizeKey(caption), String(size));
+    } catch {
+      // Private mode: kept for this tab only.
+    }
+  };
 
   return (
-    <div className="grid gap-3">
+    <div ref={top} className="grid scroll-mt-20 gap-3">
       {searchText && (
         <div className="max-w-xs">
           <label className="sr-only" htmlFor={`search-${caption}`}>
@@ -99,10 +226,11 @@ export function Table<Row>({
       {shown.length === 0 ? (
         typeof empty === "string" ? <EmptyState title={empty} /> : empty
       ) : (
-        <div className="max-h-[70vh] overflow-auto rounded-xl border border-ad-line bg-ad-surface">
+        // UI12-2: no inner vertical scroll; the page scrolls and the header stays put.
+        <div className="rounded-xl border border-ad-line bg-ad-surface max-lg:overflow-x-auto">
           <table className="w-full border-collapse text-[15px] max-sm:block">
             <caption className="sr-only">{caption}</caption>
-            <thead className="sticky top-0 z-10 bg-ad-raised text-left text-sm text-ad-muted max-sm:sr-only">
+            <thead className="z-10 bg-ad-raised lg:sticky lg:top-14 text-left text-sm text-ad-muted max-sm:sr-only">
               <tr>
                 {columns.map((column) => {
                   const active = sort?.key === column.key;
@@ -191,18 +319,8 @@ export function Table<Row>({
           </table>
         </div>
       )}
-      {pages > 1 && (
-        <div className="flex items-center gap-2 text-sm">
-          <Button variant="secondary" size="sm" disabled={current === 0} onClick={() => setPage(current - 1)}>
-            Previous
-          </Button>
-          <span className="ad-num text-ad-muted">
-            Page {current + 1} of {pages}
-          </span>
-          <Button variant="secondary" size="sm" disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>
-            Next
-          </Button>
-        </div>
+      {count > 0 && (
+        <Pager caption={caption} page={current + 1} pages={pages} count={count} size={pageSize} onPage={goTo} onSize={resize} />
       )}
     </div>
   );

@@ -786,7 +786,7 @@ export function useOwnerReset() {
 /** UI9-2: the orders list, filtered on the server and paged. */
 export type BrowseRow = components["schemas"]["BrowseRow"];
 export type OrderFilters = Partial<
-  Record<"q" | "status" | "view" | "from" | "to" | "area" | "shop" | "payment" | "problem" | "page", string>
+  Record<"q" | "status" | "view" | "from" | "to" | "area" | "shop" | "payment" | "problem" | "page" | "page_size", string>
 >;
 export function useBrowseOrders(filters: OrderFilters) {
   const query = Object.fromEntries(Object.entries(filters).filter(([, v]) => v)) as OrderFilters;
