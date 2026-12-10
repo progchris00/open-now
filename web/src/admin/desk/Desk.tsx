@@ -8,12 +8,12 @@
  */
 import Link from "next/link";
 
-import { useAudit, useDashboard } from "@/api/admin";
-import { auditAction, describeKey, formatValue } from "@/features/admin/settings/catalog";
+import { useDashboard } from "@/api/admin";
 
 import { adButton } from "../ui/button";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { PageHeader } from "../ui/page-header";
+import { Activity } from "./Activity";
 import { DashboardMap } from "./DashboardMap";
 import { StatsBlock } from "./Stats";
 
@@ -95,44 +95,6 @@ function Today({ tiles }: { tiles: { orders_today: number; delivered_today: numb
         </>
       )}
     </p>
-  );
-}
-
-function Activity() {
-  const audit = useAudit("");
-  const now = audit.dataUpdatedAt;
-  const rows = audit.data?.slice(0, 10) ?? [];
-  return (
-    <section aria-labelledby="activity" className="grid content-start gap-3">
-      <div className="flex items-baseline justify-between">
-        <h2 id="activity" className="text-[19px] font-bold">
-          Recent activity
-        </h2>
-        <Link href="/admin/settings?tab=audit" className="text-sm font-semibold text-ad-green hover:underline">
-          Full audit log
-        </Link>
-      </div>
-      {audit.isPending && <Skeleton label="Loading activity" />}
-      {audit.isError && <p className="text-ad-muted">Activity could not be loaded.</p>}
-      {audit.data && rows.length === 0 && <p className="text-ad-muted">Nothing recorded yet.</p>}
-      {rows.length > 0 && (
-        <ol className="grid gap-3">
-          {rows.map((row) => (
-            <li key={row.id} className="grid gap-0.5 border-l-2 border-ad-line pl-3">
-              <span className="font-semibold">
-                {row.who_label || "System"}: {auditAction(row.what).toLowerCase()}
-              </span>
-              <span className="text-sm text-ad-muted">
-                {row.what === "setting.value"
-                  ? `${describeKey(row.target_id).label}: ${formatValue(row.target_id, row.before)} to ${formatValue(row.target_id, row.after)}`
-                  : `${row.target_type} #${row.target_id}`}
-                , {waited(row.when, now)} ago
-              </span>
-            </li>
-          ))}
-        </ol>
-      )}
-    </section>
   );
 }
 

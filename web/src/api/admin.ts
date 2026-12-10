@@ -248,8 +248,11 @@ export function useUpdateSetting() {
   });
 }
 
-export function useAudit(targetId: string) {
+/** `live` (UI6-3): the dashboard rail refreshes every 30 s while visible. */
+export function useAudit(targetId: string, live = false) {
   return useQuery({
+    refetchInterval: live ? 30_000 : false,
+    refetchIntervalInBackground: false,
     queryKey: ["admin-audit", targetId],
     queryFn: () =>
       unwrap(
