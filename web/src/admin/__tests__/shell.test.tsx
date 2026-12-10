@@ -158,3 +158,26 @@ describe("sidebar logo (UI7-8)", () => {
     expect(Array.from(home.querySelectorAll("img")).every((img) => img.getAttribute("alt") === "")).toBe(true);
   });
 });
+
+describe("search button focus (UI11-1)", () => {
+  it("opened by mouse: no focus ring after closing; by keyboard: the ring stays", async () => {
+    const user = userEvent.setup();
+    render();
+    const button = screen.getByRole("button", { name: /Search/ });
+    await user.click(button);
+    expect(button.hasAttribute("data-pointer")).toBe(true);
+    await user.keyboard("{Escape}");
+    expect(button.hasAttribute("data-pointer")).toBe(true);
+    // Keyboard use clears it, so the focus ring shows for keyboard users.
+    button.focus();
+    await user.keyboard("{Control>}k{/Control}");
+    expect(button.hasAttribute("data-pointer")).toBe(false);
+  });
+
+  it("the stylesheet hides the ring only for pointer use", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const css = readFileSync(join(__dirname, "..", "..", "app", "globals.css"), "utf8");
+    expect(css).toMatch(/\[data-admin\] \[data-pointer\]:focus-visible \{[^}]*outline: none/);
+  });
+});
