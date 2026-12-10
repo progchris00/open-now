@@ -46,6 +46,8 @@ class Rider(models.Model):
     paused_until = models.DateTimeField(null=True, blank=True)
     cash_on_hand = models.DecimalField(**MONEY, default=0)
     location = PointField(srid=4326, geography=True, null=True, blank=True)
+    # UI10-8: when the phone last shared it (kept only while online).
+    location_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     # UI10-5: when the rider was first approved.

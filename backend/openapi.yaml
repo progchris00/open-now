@@ -5610,6 +5610,33 @@ paths:
           description: ''
         '400':
           description: No response body
+  /api/rider/location:
+    post:
+      operationId: riderShareLocation
+      description: 'UI10-8: an online rider''s phone shares where it is (at most every
+        20 s).'
+      tags:
+      - rider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Location'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Location'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Location'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '204':
+          description: No response body
+        '409':
+          description: Offline
   /api/rider/me:
     get:
       operationId: getRiderMe
@@ -8771,6 +8798,28 @@ components:
       - lng
       - name
       - seen_at
+    Location:
+      type: object
+      properties:
+        lat:
+          type: number
+          format: double
+          maximum: 90
+          minimum: -90
+        lng:
+          type: number
+          format: double
+          maximum: 180
+          minimum: -180
+        accuracy:
+          type: number
+          format: double
+          maximum: 200
+          minimum: 0
+      required:
+      - accuracy
+      - lat
+      - lng
     MeasureEnum:
       enum:
       - orders
