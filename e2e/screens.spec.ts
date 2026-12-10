@@ -56,6 +56,7 @@ function screens(shopId: number): { role: Role; path: string; desktopWide: boole
     { role: "admin", path: "/admin/reports", desktopWide: true },
     { role: "admin", path: "/admin/settings", desktopWide: true },
     { role: "admin", path: "/admin/security", desktopWide: true },
+    { role: "admin", path: "/admin/profile", desktopWide: true },
     { role: "admin", path: "/admin/areas", desktopWide: true },
     { role: "admin", path: "/admin/reviews", desktopWide: true },
   ];

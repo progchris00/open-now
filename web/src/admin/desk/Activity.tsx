@@ -24,7 +24,10 @@ import { useAudit } from "@/api/admin";
 import { auditAction, describeKey, formatValue } from "@/features/admin/settings/catalog";
 import { cn } from "@/lib/cn";
 
+import { formatPhone } from "../ui/phone";
 import { Skeleton } from "../ui/states";
+
+export { formatPhone };
 
 export const ACTIVITY_ITEMS = 15;
 
@@ -65,13 +68,6 @@ const LOOK: Record<Group, { icon: LucideIcon; tint: string }> = {
   talk: { icon: MessageSquare, tint: "bg-ad-blue/12 text-ad-blue" },
   other: { icon: Circle, tint: "bg-ad-ink/6 text-ad-muted" },
 };
-
-/** "+639175550142" → "+63 917 555 0142"; anything else as given; none → "System". */
-export function formatPhone(raw: string | null | undefined): string {
-  if (!raw) return "System";
-  const m = /^\+63(\d{3})(\d{3})(\d{4})$/.exec(raw);
-  return m ? `+63 ${m[1]} ${m[2]} ${m[3]}` : raw;
-}
 
 const ZONE = "Asia/Manila";
 const day = (t: number) => new Intl.DateTimeFormat("en-CA", { timeZone: ZONE }).format(t);

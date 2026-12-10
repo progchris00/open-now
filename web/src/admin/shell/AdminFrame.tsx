@@ -6,14 +6,15 @@
  * and the page. 1024 px and up: full rail. 768–1023: icon rail. Phones: a
  * top bar with Waiting and Menu sheets. The sign-in page has no frame.
  */
-import { LogOut, Menu, Moon, Search, Sun } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
+import { Menu, Search } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 
 import { useAdminCounts } from "@/api/admin";
-import { useMe, useSignOut } from "@/api/auth";
+import { useMe } from "@/api/auth";
 
 import { AdminRoot, useAdminTheme } from "../AdminRoot";
+import { ProfileMenu } from "./ProfileMenu";
 import { IconButton } from "../ui/button";
 import { Drawer } from "../ui/drawer";
 import { CommandPalette } from "./CommandPalette";
@@ -34,12 +35,10 @@ function useLegacyDark(dark: boolean) {
 }
 
 function Frame({ children }: { children: ReactNode }) {
-  const router = useRouter();
   const me = useMe();
   const signedIn = me.data?.role === "admin";
   const counts = useAdminCounts(signedIn);
-  const signOut = useSignOut();
-  const { theme, setTheme } = useAdminTheme();
+  const { theme } = useAdminTheme();
   const [search, setSearch] = useState(false);
   const [menu, setMenu] = useState(false);
   const openSearch = useCallback(() => setSearch(true), []);
@@ -70,32 +69,19 @@ function Frame({ children }: { children: ReactNode }) {
       <div className="grid min-w-0 grid-rows-[auto_1fr]">
         <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-ad-line bg-ad-bg/95 px-4 py-2 backdrop-blur md:px-6">
           <span className="font-bold text-ad-green md:hidden">Openow admin</span>
-          <button
-            type="button"
-            onClick={openSearch}
-            className="ml-auto flex min-h-10 items-center gap-2 rounded-lg border border-ad-line bg-ad-surface px-3 text-ad-muted hover:text-ad-ink md:ml-0 md:w-80"
-          >
-            <Search aria-hidden="true" className="size-4" />
-            <span className="hidden sm:inline">Search pages or order #</span>
-            <span className="sr-only sm:hidden">Search</span>
-            <kbd className="ml-auto hidden rounded border border-ad-line px-1.5 text-xs md:inline">Ctrl K</kbd>
-          </button>
-          <div className="flex items-center gap-1 md:ml-auto">
-            {me.data?.name && <span className="hidden px-2 text-sm text-ad-muted lg:inline">{me.data.name}</span>}
-            <IconButton
-              label={theme === "dark" ? "Use light theme" : "Use dark theme"}
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          {/* UI7-1: search on the right, then the profile circle. */}
+          <div className="ml-auto flex items-center gap-2">
+            <button
+              type="button"
+              onClick={openSearch}
+              className="flex min-h-10 items-center gap-2 rounded-lg border border-ad-line bg-ad-surface px-3 text-ad-muted hover:text-ad-ink md:w-80"
             >
-              {theme === "dark" ? <Sun aria-hidden="true" className="size-5" /> : <Moon aria-hidden="true" className="size-5" />}
-            </IconButton>
-            {signedIn && (
-              <IconButton
-                label="Sign out"
-                onClick={() => signOut.mutate(undefined, { onSuccess: () => router.push("/admin/login") })}
-              >
-                <LogOut aria-hidden="true" className="size-5" />
-              </IconButton>
-            )}
+              <Search aria-hidden="true" className="size-4" />
+              <span className="hidden sm:inline">Search pages or order #</span>
+              <span className="sr-only sm:hidden">Search</span>
+              <kbd className="ml-auto hidden rounded border border-ad-line px-1.5 text-xs md:inline">Ctrl K</kbd>
+            </button>
+            {signedIn && <ProfileMenu />}
             <IconButton label={waiting ? `Menu, ${waiting} waiting` : "Menu"} className="relative md:hidden" onClick={() => setMenu(true)}>
               <Menu aria-hidden="true" className="size-5" />
               {waiting > 0 && (
