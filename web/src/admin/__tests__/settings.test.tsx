@@ -73,18 +73,22 @@ describe("settings helpers (UI4-10)", () => {
 });
 
 describe("settings (UI4-10)", () => {
-  it("grouped by topic, with descriptions, locked shown as locked; search", async () => {
+  it("one topic at a time, with descriptions, locked shown as locked; search", async () => {
     const user = userEvent.setup();
-    render();
+    nav.search = "section=other";
+    const { unmount } = render();
     expect(await screen.findByText("How long a shop has to accept.")).toBeTruthy();
-    expect(screen.getByText("Locked: cash on delivery only")).toBeTruthy();
-    expect((screen.getByRole("switch") as HTMLInputElement).checked).toBe(true);
+    unmount();
+    nav.search = "section=money";
+    render();
+    expect(await screen.findByText("Locked: cash on delivery only")).toBeTruthy();
     await user.type(screen.getByLabelText("Search settings"), "zzz");
     expect(screen.getByText("No setting matches “zzz”.")).toBeTruthy();
   });
 
   it("change: before and after, then the server's bound message", async () => {
     const user = userEvent.setup();
+    nav.search = "section=other";
     render();
     const box = await screen.findByLabelText(/accept/i, { selector: "input" });
     await user.clear(box);
@@ -102,6 +106,7 @@ describe("settings (UI4-10)", () => {
 
   it("a money setting needs CHANGE typed", async () => {
     const user = userEvent.setup();
+    nav.search = "section=delivery";
     render();
     const box = await screen.findByLabelText("Delivery base fee");
     await user.clear(box);
@@ -118,14 +123,18 @@ describe("settings (UI4-10)", () => {
 
   it("lists save as numbers; a switch confirms", async () => {
     const user = userEvent.setup();
-    render();
+    nav.search = "section=shops";
+    const first = render();
     const box = await screen.findByDisplayValue("7, 3, 1");
     await user.clear(box);
     await user.type(box, "5, 1");
     await user.click(screen.getByRole("button", { name: "Save" }));
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Change setting" }));
     await screen.findByText(/changed$/);
-    await user.click(screen.getByRole("switch"));
+    first.unmount();
+    nav.search = "section=delivery";
+    render();
+    await user.click(await screen.findByRole("switch"));
     expect(within(screen.getByRole("alertdialog")).getByText("Off")).toBeTruthy();
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Change setting" }));
     await vi.waitFor(() => expect(patches).toHaveLength(2));
@@ -133,6 +142,51 @@ describe("settings (UI4-10)", () => {
       { key: "document_reminder_days", body: { value: [5, 1] } },
       { key: "in_app_directions_enabled", body: { value: false } },
     ]);
+  });
+});
+
+describe("two panes (UI8-3)", () => {
+  it("the topic list sits on the right on wide screens; the chosen topic on the left", async () => {
+    nav.search = "section=dashboard";
+    render();
+    const list = await screen.findByRole("navigation", { name: "Setting topics" });
+    expect(list.className).toContain("lg:order-2");
+    const items = within(list).getAllByRole("link").map((a) => a.textContent);
+    expect(items.slice(0, 2)).toEqual(["Dashboard", "Search"]);
+    expect(items).toContain("Orders");
+    expect(within(list).getByRole("link", { name: "Dashboard" }).getAttribute("aria-current")).toBe("page");
+    expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Search" })).toBeNull();
+  });
+
+  it("each topic has its own address", async () => {
+    nav.search = "section=search";
+    render();
+    const list = await screen.findByRole("navigation", { name: "Setting topics" });
+    expect(within(list).getByRole("link", { name: "Orders" }).getAttribute("href")).toBe("/admin/settings?section=orders");
+    expect(await screen.findByRole("group", { name: "Search covers" })).toBeTruthy();
+  });
+
+  it("phones: the list first; a topic opens with a back link", async () => {
+    nav.search = "";
+    const { unmount } = render();
+    const list = await screen.findByRole("navigation", { name: "Setting topics" });
+    // No topic chosen: the content pane is hidden on phones, shown from lg (first topic).
+    expect(list.className).not.toContain("max-lg:hidden");
+    unmount();
+    nav.search = "section=other";
+    render();
+    expect((await screen.findByRole("navigation", { name: "Setting topics" })).className).toContain("max-lg:hidden");
+    expect(screen.getByRole("link", { name: "‹ Settings" }).getAttribute("href")).toBe("/admin/settings");
+  });
+
+  it("searching finds settings in every topic and links to each one", async () => {
+    const user = userEvent.setup();
+    nav.search = "section=dashboard";
+    render();
+    await user.type(await screen.findByLabelText("Search settings"), "fee");
+    const hit = await screen.findByRole("link", { name: /Delivery base fee/ });
+    expect(hit.getAttribute("href")).toBe("/admin/settings?section=delivery#delivery_base_fee");
   });
 });
 

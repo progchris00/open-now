@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 
 import { type Setting, useSettings, useUpdateSetting } from "@/api/admin";
 import { errorMessage } from "@/api/client";
+import { cn } from "@/lib/cn";
 import { describeKey, formatValue, GROUPS, LOCKED, unitOf } from "@/features/admin/settings/catalog";
 
 import { Badge } from "../ui/badge";
@@ -75,7 +76,7 @@ function SettingRow({ setting }: { setting: Setting }) {
   };
 
   return (
-    <li id={`setting-${setting.key}`} className="grid gap-2 border-b border-ad-line py-4 last:border-0 md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-6">
+    <li id={setting.key} className="grid scroll-mt-24 gap-2 rounded-lg border-b target:bg-ad-green-soft/40 border-ad-line py-4 last:border-0 md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-6">
       <div className="grid gap-0.5">
         <span className="font-semibold">{label}</span>
         {setting.description && <span className="text-sm text-ad-muted">{setting.description}</span>}
@@ -150,52 +151,135 @@ function SettingRow({ setting }: { setting: Setting }) {
   );
 }
 
-function SettingsList() {
-  const settings = useSettings();
+type Section = { id: string; label: string; summary: string; personal?: boolean };
+
+const PERSONAL: Section[] = [
+  { id: "dashboard", label: "Dashboard", summary: "What your dashboard shows.", personal: true },
+  { id: "search", label: "Search", summary: "What the search at the top looks through.", personal: true },
+];
+
+const sectionHref = (id: string) => `/admin/settings?section=${id}`;
+
+/** UI8-3: the list of topics (right on wide screens), with a search across all settings. */
+function Topics({ sections, active, settings, hidden }: { sections: Section[]; active: string; settings: Setting[]; hidden: boolean }) {
   const [query, setQuery] = useState("");
+  const wanted = query.trim().toLowerCase();
+  const hits = wanted
+    ? settings.filter((s) => `${s.key} ${describeKey(s.key).label} ${s.description}`.toLowerCase().includes(wanted))
+    : [];
+  return (
+    <nav
+      aria-label="Setting topics"
+      className={cn(
+        "grid content-start gap-3 rounded-xl border border-ad-line bg-ad-surface p-3 lg:sticky lg:top-20 lg:order-2",
+        hidden && "max-lg:hidden",
+      )}
+    >
+      <div>
+        <label htmlFor="setting-search" className="sr-only">
+          Search settings
+        </label>
+        <Input id="setting-search" type="search" placeholder="Search settings" value={query} onChange={(e) => setQuery(e.target.value)} />
+      </div>
+      {wanted ? (
+        hits.length === 0 ? (
+          <p className="px-2 text-sm text-ad-muted">No setting matches “{query.trim()}”.</p>
+        ) : (
+          <ul className="grid gap-0.5">
+            {hits.map((s) => {
+              const { label, group } = describeKey(s.key);
+              return (
+                <li key={s.key}>
+                  <Link href={`${sectionHref(group)}#${s.key}`} className="grid rounded-lg px-2 py-1.5 hover:bg-ad-raised">
+                    <span className="font-medium">{label}</span>
+                    <span className="text-xs text-ad-muted">{GROUPS.find((g) => g.id === group)?.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )
+      ) : (
+        <div className="grid gap-3">
+          {[
+            { title: "Just for you", items: sections.filter((x) => x.personal) },
+            { title: "For everyone", items: sections.filter((x) => !x.personal) },
+          ].map(({ title, items }) => (
+            <div key={title} className="grid gap-0.5">
+              <p className="px-2 pb-1 text-xs font-semibold text-ad-muted">{title}</p>
+              {items.map((x) => (
+                <Link
+                  key={x.id}
+                  href={sectionHref(x.id)}
+                  aria-current={x.id === active ? "page" : undefined}
+                  className={cn(
+                    "flex min-h-10 items-center rounded-lg px-2 font-medium hover:bg-ad-raised",
+                    x.id === active && "bg-ad-green-soft font-semibold text-ad-green",
+                  )}
+                >
+                  {x.label}
+                </Link>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </nav>
+  );
+}
+
+function GroupPanel({ section, rows }: { section: Section; rows: Setting[] }) {
+  return (
+    <section aria-labelledby={`h-${section.id}`} className="rounded-xl border border-ad-line bg-ad-surface px-4">
+      <h2 id={`h-${section.id}`} className="pt-4 text-[19px] font-bold">
+        {section.label}
+      </h2>
+      <p className="text-sm text-ad-muted">{section.summary}</p>
+      {rows.length === 0 ? (
+        <EmptyState title="Nothing to set here yet." />
+      ) : (
+        <ul>
+          {rows.map((s) => (
+            <SettingRow key={`${s.key}-${toText(s.value)}`} setting={s} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function Panes() {
+  const params = useSearchParams();
+  const settings = useSettings();
+  const chosen = params.get("section");
   if (settings.isPending) return <Skeleton label="Loading settings" lines={8} />;
   if (settings.isError) return <ErrorState message="Settings could not be loaded." onRetry={() => void settings.refetch()} />;
-  const wanted = query.trim().toLowerCase();
-  const shown = settings.data.filter((s) =>
-    !wanted || `${s.key} ${describeKey(s.key).label} ${s.description}`.toLowerCase().includes(wanted),
-  );
-  const groups = GROUPS.map((group) => ({ group, rows: shown.filter((s) => describeKey(s.key).group === group.id) })).filter((g) => g.rows.length > 0);
+  const groups: Section[] = GROUPS.filter(
+    (g) => g.id !== "other" || settings.data.some((s) => describeKey(s.key).group === "other"),
+  ).map((g) => ({ id: g.id, label: g.label, summary: g.summary }));
+  const sections = [...PERSONAL, ...groups];
+  const active = sections.some((x) => x.id === chosen) ? chosen! : "dashboard";
+  const section = sections.find((x) => x.id === active)!;
   return (
-    <div className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
-      <nav aria-label="Setting topics" className="hidden content-start gap-1 lg:sticky lg:top-20 lg:grid">
-        {groups.map(({ group, rows }) => (
-          <a key={group.id} href={`#group-${group.id}`} className="flex justify-between rounded-lg px-2 py-1.5 hover:bg-ad-raised">
-            {group.label}
-            <span className="ad-num text-ad-muted">{rows.length}</span>
-          </a>
-        ))}
-      </nav>
-      <div className="grid content-start gap-6">
-        <div className="max-w-sm">
-          <label htmlFor="setting-search" className="sr-only">
-            Search settings
-          </label>
-          <Input id="setting-search" type="search" placeholder="Search settings" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </div>
-        {groups.length === 0 && <EmptyState title={`No setting matches “${query}”.`} />}
-        {groups.map(({ group, rows }) => (
-          <section key={group.id} id={`group-${group.id}`} aria-labelledby={`h-${group.id}`} className="scroll-mt-20 rounded-xl border border-ad-line bg-ad-surface px-4">
-            <h2 id={`h-${group.id}`} className="pt-4 text-[19px] font-bold">
-              {group.label}
-            </h2>
-            <p className="text-sm text-ad-muted">{group.summary}</p>
-            <ul>
-              {rows.map((s) => (
-                <SettingRow key={`${s.key}-${toText(s.value)}`} setting={s} />
-              ))}
-            </ul>
-          </section>
-        ))}
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
+      <Topics sections={sections} active={active} settings={settings.data} hidden={Boolean(chosen)} />
+      <div className={cn("grid min-w-0 content-start gap-4", !chosen && "max-lg:hidden")}>
+        {chosen && (
+          <Link href="/admin/settings" className="text-sm font-semibold text-ad-green hover:underline lg:hidden">
+            ‹ Settings
+          </Link>
+        )}
+        {active === "dashboard" ? (
+          <DashboardChoices />
+        ) : active === "search" ? (
+          <SearchChoices />
+        ) : (
+          <GroupPanel section={section} rows={settings.data.filter((s) => describeKey(s.key).group === active)} />
+        )}
       </div>
     </div>
   );
 }
-
 
 export function SettingsDesk() {
   const router = useRouter();
@@ -221,9 +305,7 @@ export function SettingsDesk() {
           </>
         }
       />
-      <DashboardChoices />
-      <SearchChoices />
-      <SettingsList />
+      <Panes />
     </div>
   );
 }

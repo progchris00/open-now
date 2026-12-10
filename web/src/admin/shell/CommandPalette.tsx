@@ -41,7 +41,7 @@ export function results(query: string): Result[] {
   );
   const settings = knownSettings()
     .filter((setting) => setting.label.toLowerCase().includes(wanted))
-    .map((setting) => ({ label: setting.label, href: `/admin/settings#${setting.key}`, hint: "Setting", group: "setting" }));
+    .map((setting) => ({ label: setting.label, href: `/admin/settings?section=${setting.group}#${setting.key}`, hint: "Setting", group: "setting" }));
   return [...pages, ...settings];
 }
 
