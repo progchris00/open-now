@@ -46,8 +46,13 @@ export function useDeleteAddress() {
 
 export function useSendNumberCode() {
   return useMutation({
-    mutationFn: (mobile: string) =>
-      unwrap(api.POST("/api/me/mobile/code", { body: { mobile } })),
+    // UI8-2: admins also send the code from their authenticator app.
+    mutationFn: (input: string | { mobile: string; authenticator_code?: string }) =>
+      unwrap(
+        api.POST("/api/me/mobile/code", {
+          body: typeof input === "string" ? { mobile: input } : input,
+        }),
+      ),
   });
 }
 

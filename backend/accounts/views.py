@@ -150,8 +150,20 @@ class MeView(APIView):
             return Response(status=status.HTTP_403_FORBIDDEN)
         body = NameSerializer(data=request.data)
         body.is_valid(raise_exception=True)
+        before = account.name
         account.name = body.validated_data["name"]
         account.save(update_fields=["name"])
+        if before != account.name:
+            # UI8-2: who renamed whom, before -> after.
+            from audit.log import record
+
+            record(
+                who=request.user,
+                what="account.name_changed",
+                target=account,
+                before={"name": before},
+                after={"name": account.name},
+            )
         return Response(AccountSerializer(account, context={"request": request}).data)
 
 

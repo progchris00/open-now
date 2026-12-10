@@ -59,20 +59,20 @@ def _recently_signed_in(account: Account) -> bool:
     )
 
 
-def _new_number(account: Account, raw: str) -> str:
+def _new_number(account: Account, raw: str, *, stepped_up: bool = False) -> str:
     try:
         mobile = normalize_mobile(raw)
     except ValueError as error:
         raise ProfileError("invalid_mobile", str(error)) from error
-    if not _recently_signed_in(account):
+    if not stepped_up and not _recently_signed_in(account):
         raise ProfileError("sign_in_again", "Sign in again to change your number.", 403)
     if Account.objects.filter(mobile=mobile).exists():
         raise ProfileError("mobile_taken", "Another account uses that number.", 409)
     return mobile
 
 
-def send_number_code(account: Account, raw: str):
-    mobile = _new_number(account, raw)
+def send_number_code(account: Account, raw: str, *, stepped_up: bool = False):
+    mobile = _new_number(account, raw, stepped_up=stepped_up)
     from .services import SignInError
 
     try:
@@ -81,8 +81,10 @@ def send_number_code(account: Account, raw: str):
         raise ProfileError(error.code, str(error), 429) from error
 
 
-def change_number(account: Account, raw: str, code: str) -> Account:
-    mobile = _new_number(account, raw)
+def change_number(
+    account: Account, raw: str, code: str, *, stepped_up: bool = False
+) -> Account:
+    mobile = _new_number(account, raw, stepped_up=stepped_up)
     if _blocked(mobile):
         raise ProfileError("too_many_attempts", "Too many wrong codes. Try later.", 429)
     with transaction.atomic():
@@ -133,3 +135,49 @@ def delete_account(account: Account) -> None:
         target=account,
         before={"had_number": bool(number)},
     )
+
+
+# UI8-2: an admin proves it is them with the authenticator before the number
+# changes; the proof lasts 10 minutes (one code, never reused).
+STEP_UP_SECONDS = 600
+
+
+def _step_up_key(account: Account) -> str:
+    return f"number-step-up:{account.user_id}"
+
+
+def admin_step_up(account: Account, code: str | None) -> None:
+    from django.core.cache import cache
+
+    from .models import AdminAuthenticator
+    from .totp import matching_step
+
+    if not code:
+        raise ProfileError(
+            "authenticator_needed", "Enter the code from your authenticator app.", 403
+        )
+    authenticator = AdminAuthenticator.objects.filter(user_id=account.user_id).first()
+    step = (
+        matching_step(authenticator.secret, code, after=authenticator.last_step)
+        if authenticator and authenticator.confirmed_at
+        else None
+    )
+    if step is None:
+        raise ProfileError(
+            "authenticator_wrong", "That authenticator code is not right.", 403
+        )
+    authenticator.last_step = step
+    authenticator.save(update_fields=["last_step"])
+    cache.set(_step_up_key(account), True, STEP_UP_SECONDS)
+
+
+def admin_stepped_up(account: Account) -> bool:
+    from django.core.cache import cache
+
+    return bool(cache.get(_step_up_key(account)))
+
+
+def end_step_up(account: Account) -> None:
+    from django.core.cache import cache
+
+    cache.delete(_step_up_key(account))

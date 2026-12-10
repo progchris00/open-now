@@ -56,7 +56,7 @@ describe("profile page (UI8-2)", () => {
     const user = userEvent.setup();
     render();
     await user.click(await screen.findByRole("button", { name: "Edit name" }));
-    const box = screen.getByLabelText("Your name");
+    const box = screen.getByLabelText("Name");
     await user.clear(box);
     await user.type(box, "A");
     await user.click(screen.getByRole("button", { name: "Save name" }));
