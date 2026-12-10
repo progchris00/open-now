@@ -4909,6 +4909,15 @@ export interface components {
             cash_issue?: string;
             readonly has_pickup_photo: boolean;
             /** Format: date-time */
+            readonly pickup_photo_at: string | null;
+            readonly has_delivery_photo: boolean;
+            /** Format: date-time */
+            readonly delivery_photo_at: string | null;
+            senior_pwd?: boolean;
+            readonly discount_card: {
+                [key: string]: unknown;
+            } | null;
+            /** Format: date-time */
             readonly created_at: string;
             history: components["schemas"]["AdminHistory"][];
             cash: components["schemas"]["CashLine"][];

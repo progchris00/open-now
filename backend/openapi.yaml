@@ -10266,6 +10266,29 @@ components:
         has_pickup_photo:
           type: boolean
           readOnly: true
+        pickup_photo_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        has_delivery_photo:
+          type: boolean
+          readOnly: true
+        delivery_photo_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        senior_pwd:
+          type: boolean
+        discount_card:
+          type:
+          - object
+          - 'null'
+          additionalProperties: {}
+          readOnly: true
         created_at:
           type: string
           format: date-time
@@ -10296,12 +10319,16 @@ components:
       - change
       - created_at
       - delivery_fee
+      - delivery_photo_at
+      - discount_card
+      - has_delivery_photo
       - has_pickup_photo
       - history
       - id
       - items
       - items_total
       - offers
+      - pickup_photo_at
       - rider_name
       - service_fee
       - shop

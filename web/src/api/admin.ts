@@ -797,3 +797,16 @@ export function useBrowseOrders(filters: OrderFilters) {
     refetchIntervalInBackground: false,
   });
 }
+
+/** UI11-3: mark a with-rider order delivered without the photo, with a reason. */
+export function useMarkDelivered() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: number; reason: string }) =>
+      unwrap(api.POST("/api/admin/orders/{id}/mark-delivered", { params: { path: { id } }, body: { reason } })),
+    onSuccess: (_, { id }) => {
+      void client.invalidateQueries({ queryKey: ["admin-order", id] });
+      void client.invalidateQueries({ queryKey: ["admin-orders-browse"] });
+    },
+  });
+}

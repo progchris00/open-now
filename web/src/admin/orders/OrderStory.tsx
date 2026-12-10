@@ -89,6 +89,39 @@ function ReasonBox({ row }: { row: History }) {
   );
 }
 
+function Proof({ src, label }: { src: string; label: string }) {
+  return (
+    <a href={src} target="_blank" rel="noreferrer" className="mt-1.5 block w-fit no-underline">
+      {/* eslint-disable-next-line @next/next/no-img-element -- private, authenticated proof photo */}
+      <img src={src} alt={label} className="h-20 w-28 rounded-md border border-ad-line object-cover" />
+    </a>
+  );
+}
+
+/** UI11-4: the facts that belong to a step, shown right under it. */
+function StepFacts({ order, status, first }: { order: OrderTimeline; status: string; first: boolean }) {
+  if (!first) return null;
+  if (status === "new" && order.discount_card) {
+    const card = order.discount_card as { id: number; kind: string; name_on_id: string };
+    return (
+      <span className="mt-1 flex flex-wrap items-center gap-x-2 rounded-md bg-ad-blue-soft px-2 py-1 text-sm text-ad-ink no-underline">
+        {card.kind === "pwd" ? "PWD" : "Senior"} discount · {card.name_on_id}
+        {Number(order.discount) > 0 && <span className="ad-num text-ad-muted">−{peso(order.discount)}</span>}
+        <a href={`/api/admin/discount-ids/${card.id}/file`} target="_blank" rel="noreferrer" className="font-semibold text-ad-blue hover:underline">
+          View ID
+        </a>
+      </span>
+    );
+  }
+  if (status === "with_rider" && order.has_pickup_photo) {
+    return <Proof src={`/api/admin/orders/${order.id}/pickup-photo`} label="Pickup photo" />;
+  }
+  if (status === "delivered" && order.has_delivery_photo) {
+    return <Proof src={`/api/admin/orders/${order.id}/delivery-photo`} label="Delivery photo" />;
+  }
+  return null;
+}
+
 export function CustomerTimeline({ order }: { order: OrderTimeline }) {
   const steps = storySteps(order);
   const ended = [...order.history].reverse().find((r) => ENDED.has(r.status) && !r.undo);
@@ -125,6 +158,11 @@ export function CustomerTimeline({ order }: { order: OrderTimeline }) {
                 </time>
               </span>
               {step.reason && !ENDED.has(step.row.status) && <span className="text-sm text-ad-muted">{step.reason}</span>}
+              <StepFacts
+                order={order}
+                status={step.row.status}
+                first={!step.undo && order.history.findIndex((r) => r.status === step.row.status && !r.undo) === i}
+              />
             </span>
           </li>
         ))}
