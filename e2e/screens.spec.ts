@@ -18,6 +18,15 @@ const VIEWPORTS = [
   { width: 1440, height: 900 },
 ];
 
+/** UI7-7: the admin console is also checked at the in-between widths. */
+const ADMIN_VIEWPORTS = [
+  { width: 360, height: 740 },
+  ...VIEWPORTS.slice(0, 2),
+  { width: 1024, height: 768 },
+  { width: 1280, height: 800 },
+  VIEWPORTS[2],
+];
+
 type Role = "guest" | "customer" | "merchant" | "rider" | "admin";
 
 function screens(shopId: number): { role: Role; path: string; desktopWide: boolean }[] {
@@ -73,7 +82,7 @@ async function settle(page: Page) {
   });
 }
 
-test("every screen is accessible and responsive at 390, 768 and 1440 px", async ({
+test("every screen is accessible and responsive at 390, 768 and 1440 px (admin also 360, 1024, 1280)", async ({
   browser,
   baseURL,
 }) => {
@@ -90,7 +99,7 @@ test("every screen is accessible and responsive at 390, 768 and 1440 px", async 
   const problems: string[] = [];
   for (const screen of screens(data.shop_id)) {
     const page = await contexts.get(screen.role)!.newPage();
-    for (const viewport of VIEWPORTS) {
+    for (const viewport of screen.role === "admin" ? ADMIN_VIEWPORTS : VIEWPORTS) {
       await page.setViewportSize(viewport);
       await page.goto(screen.path);
       await settle(page);
@@ -111,6 +120,17 @@ test("every screen is accessible and responsive at 390, 768 and 1440 px", async 
         () => document.documentElement.scrollWidth - window.innerWidth,
       );
       if (sideways > 1) problems.push(`${where}: scrolls sideways by ${sideways}px`);
+
+      // UI7-7: on the dashboard nothing may run under the side column.
+      if (screen.path === "/admin" && viewport.width >= 1280) {
+        const [main, side] = await Promise.all([
+          page.locator("[data-column='main']").boundingBox(),
+          page.locator("[data-column='side']").boundingBox(),
+        ]);
+        if (!main || !side || main.x + main.width > side.x) {
+          problems.push(`${where}: the main column runs under the side column`);
+        }
+      }
 
       if (viewport.width >= 1280 && screen.desktopWide) {
         const main = await page.locator("main").first().boundingBox();
