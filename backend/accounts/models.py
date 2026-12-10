@@ -244,3 +244,38 @@ class AdminFigure(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+
+class AdminSession(models.Model):
+    """UI8-7: one signed-in admin browser, so it can be listed and ended."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="admin_sessions",
+    )
+    session_key = models.CharField(max_length=40, unique=True)
+    user_agent = models.CharField(max_length=300, blank=True, default="")
+    ip = models.GenericIPAddressField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_seen_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-last_seen_at", "-pk"]
+
+
+class AdminSignInAttempt(models.Model):
+    """UI8-7: every admin sign-in, good or not, for the history."""
+
+    mobile = models.CharField(max_length=13, db_index=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True
+    )
+    ok = models.BooleanField(default=False)
+    reason = models.CharField(max_length=60, blank=True, default="")
+    user_agent = models.CharField(max_length=300, blank=True, default="")
+    ip = models.GenericIPAddressField(null=True, blank=True)
+    when = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-when", "-pk"]

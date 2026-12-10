@@ -8,7 +8,7 @@ phone number or a code back.
 from django.contrib.auth import login, logout
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
-from drf_spectacular.utils import OpenApiResponse, extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -388,3 +388,113 @@ class AdminConfirmAuthenticatorView(APIView):
         except AdminSignInError as error:
             return admin_refused(error)
         return Response(SecuritySerializer(security_summary(request.user)).data)
+
+
+class SessionLineSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    device = serializers.CharField()
+    ip = serializers.CharField()
+    started = serializers.DateTimeField()
+    last_seen = serializers.DateTimeField()
+    current = serializers.BooleanField()
+
+
+class AttemptLineSerializer(serializers.Serializer):
+    when = serializers.DateTimeField()
+    ok = serializers.BooleanField()
+    reason = serializers.CharField()
+    device = serializers.CharField()
+    ip = serializers.CharField()
+
+
+class EndedSerializer(serializers.Serializer):
+    ended = serializers.IntegerField()
+
+
+class PasswordChangeSerializer(serializers.Serializer):
+    current = serializers.CharField(max_length=200, trim_whitespace=False)
+    new = serializers.CharField(max_length=200, trim_whitespace=False)
+    code = serializers.CharField(max_length=10)
+
+
+class AdminSessionsView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminSessions", responses={200: SessionLineSerializer(many=True)}
+    )
+    def get(self, request):
+        from .admin_sessions import sessions_of
+
+        return Response(SessionLineSerializer(sessions_of(request), many=True).data)
+
+
+class AdminEndSessionView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminEndSession", request=None, responses={204: None, **REFUSED}
+    )
+    def post(self, request, id: int):
+        from .admin_sessions import end_session
+
+        try:
+            found = end_session(request, id)
+        except AdminSignInError as error:
+            return admin_refused(error)
+        return Response(status=204 if found else 404)
+
+
+class AdminEndOtherSessionsView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminEndOtherSessions",
+        request=None,
+        responses={200: EndedSerializer},
+    )
+    def post(self, request):
+        from .admin_sessions import end_others
+
+        return Response({"ended": end_others(request)})
+
+
+class AdminSignInHistoryView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminSignInHistory",
+        parameters=[
+            OpenApiParameter("failed", str, OpenApiParameter.QUERY, required=False)
+        ],
+        responses={200: AttemptLineSerializer(many=True)},
+    )
+    def get(self, request):
+        from .admin_sessions import history
+
+        failed = request.query_params.get("failed") in ("1", "true")
+        return Response(
+            AttemptLineSerializer(
+                history(request.user, failed_only=failed), many=True
+            ).data
+        )
+
+
+class AdminPasswordView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminChangePassword",
+        request=PasswordChangeSerializer,
+        responses={200: None, **REFUSED},
+    )
+    def post(self, request):
+        from .admin_sessions import change_password
+
+        body = PasswordChangeSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            change_password(request, **body.validated_data)
+        except AdminSignInError as error:
+            return admin_refused(error)
+        return Response({"changed": True})

@@ -6,11 +6,16 @@ from .privacy_views import PrivacyView
 from .tier_views import MyTierView
 from .views import (
     AdminConfirmAuthenticatorView,
+    AdminEndOtherSessionsView,
+    AdminEndSessionView,
     AdminLoginView,
     AdminNewAuthenticatorView,
+    AdminPasswordView,
     AdminRecoveryView,
     AdminRegenerateCodesView,
     AdminSecurityView,
+    AdminSessionsView,
+    AdminSignInHistoryView,
     AdminVerifyView,
     LogoutView,
     MeView,
@@ -27,6 +32,23 @@ urlpatterns = [
     path("admin/mfa/verify", AdminVerifyView.as_view(), name="admin-mfa-verify"),
     path("admin/mfa/recovery", AdminRecoveryView.as_view(), name="admin-mfa-recovery"),
     path("admin/security", AdminSecurityView.as_view(), name="admin-security"),
+    path("admin/security/sessions", AdminSessionsView.as_view(), name="admin-sessions"),
+    path(
+        "admin/security/sessions/end-others",
+        AdminEndOtherSessionsView.as_view(),
+        name="admin-sessions-end-others",
+    ),
+    path(
+        "admin/security/sessions/<int:id>/end",
+        AdminEndSessionView.as_view(),
+        name="admin-session-end",
+    ),
+    path(
+        "admin/security/history",
+        AdminSignInHistoryView.as_view(),
+        name="admin-sign-in-history",
+    ),
+    path("admin/security/password", AdminPasswordView.as_view(), name="admin-password"),
     path(
         "admin/security/recovery-codes",
         AdminRegenerateCodesView.as_view(),
