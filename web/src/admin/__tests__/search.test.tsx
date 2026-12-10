@@ -106,7 +106,8 @@ describe("no blue rectangle in the search dialog (UI12-0)", () => {
     const { readFileSync } = await import("node:fs");
     const { join } = await import("node:path");
     const css = readFileSync(join(__dirname, "..", "..", "app", "globals.css"), "utf8");
-    expect(css).toMatch(/\[data-admin\] \[data-plain-focus\]:focus-visible \{[^}]*outline: none;[^}]*border-color: transparent;/);
+    // More specific than the site-wide input focus rule, so it wins.
+    expect(css).toMatch(/\[data-admin\] input\[data-plain-focus\]:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\):focus-visible \{[^}]*outline: none;[^}]*border-color: transparent;/);
     expect(screen.getByRole("listbox").hasAttribute("data-plain-focus")).toBe(true);
   });
 });
