@@ -4,7 +4,7 @@
  * UI4: the admin console's root. Sets [data-admin] (its own colours and
  * type), the theme, and the admin's confirm and toast providers.
  */
-import { createContext, type ReactNode, useContext, useState, useSyncExternalStore } from "react";
+import { createContext, type ReactNode, useContext, useEffect, useState, useSyncExternalStore } from "react";
 
 import { AdminConfirmProvider } from "./ui/confirm";
 import { ToastProvider } from "./ui/toast";
@@ -52,6 +52,12 @@ export function AdminRoot({ children }: { children: ReactNode }) {
       // Private mode: the choice lasts until the tab closes.
     }
   };
+  // UI7-2: the page behind the console (overscroll) takes the admin colour.
+  useEffect(() => {
+    const html = document.documentElement;
+    html.setAttribute("data-admin-page", theme);
+    return () => html.removeAttribute("data-admin-page");
+  }, [theme]);
   return (
     <ThemeContext.Provider value={{ theme, mode, setMode }}>
       <div data-admin="" data-theme={theme} className="min-h-screen" suppressHydrationWarning>
