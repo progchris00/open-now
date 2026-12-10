@@ -154,7 +154,11 @@ def test_wrong_recovery_code_is_kept_in_the_history(admin) -> None:
     from accounts.models import AdminSignInAttempt
 
     laptop = client(UA_LAPTOP)
-    laptop.post("/api/admin/login", {"mobile": admin.account.mobile, "password": PASSWORD}, format="json")
+    laptop.post(
+        "/api/admin/login",
+        {"mobile": admin.account.mobile, "password": PASSWORD},
+        format="json",
+    )
     reply = laptop.post("/api/admin/mfa/recovery", {"code": "zzzz-0000"}, format="json")
     assert reply.status_code == 400
     row = AdminSignInAttempt.objects.filter(mobile=admin.account.mobile).first()

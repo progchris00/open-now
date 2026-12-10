@@ -87,22 +87,24 @@ def sign_in_with_recovery(request, code: str) -> Account:
             .filter(code_hash=_hash(account.user.pk, code))
             .first()
         )
-        if match is None:
-            _failed(account.mobile)
-            from .admin_sessions import attempt
+        if match is not None:
+            match.used_at = timezone.now()
+            match.save(update_fields=["used_at"])
+    if match is None:
+        # UI10-2: recorded outside the transaction so the failure is kept.
+        _failed(account.mobile)
+        from .admin_sessions import attempt
 
-            attempt(
-                request,
-                account.mobile,
-                ok=False,
-                reason="Wrong recovery code",
-                user=account.user,
-            )
-            raise AdminSignInError(
-                "bad_code", "That recovery code is not right or was used."
-            )
-        match.used_at = timezone.now()
-        match.save(update_fields=["used_at"])
+        attempt(
+            request,
+            account.mobile,
+            ok=False,
+            reason="Wrong recovery code",
+            user=account.user,
+        )
+        raise AdminSignInError(
+            "bad_code", "That recovery code is not right or was used."
+        )
     cache.delete(_attempts_key(account.mobile))
     login(request, account.user, backend="django.contrib.auth.backends.ModelBackend")
     request.session.pop(PENDING, None)
