@@ -3395,6 +3395,16 @@ export interface components {
         AdminCode: {
             code: string;
         };
+        /** @description UI9-3: one step, with who did it (shop, customer, rider, admin, system). */
+        AdminHistory: {
+            status: string;
+            /** Format: date-time */
+            changed_at: string;
+            reason: string;
+            undo: boolean;
+            readonly by_role: string;
+            readonly by_name: string;
+        };
         AdminLogin: {
             mobile: string;
             password: string;
@@ -4833,12 +4843,19 @@ export interface components {
             barangay?: string;
             street?: string;
             landmark?: string;
+            delivery_note?: string;
+            shop_barangay: string;
+            area_name: string;
+            readonly rider_name: string;
+            payment_method?: components["schemas"]["PaymentMethodDd9Enum"];
+            payment_status?: components["schemas"]["PaymentStatusEnum"];
+            payment_reference?: string;
             needs_dispatch?: boolean;
             cash_issue?: string;
             readonly has_pickup_photo: boolean;
             /** Format: date-time */
             readonly created_at: string;
-            history: components["schemas"]["History"][];
+            history: components["schemas"]["AdminHistory"][];
             cash: components["schemas"]["CashLine"][];
             offers: components["schemas"]["OfferLine"][];
             readonly audit: {

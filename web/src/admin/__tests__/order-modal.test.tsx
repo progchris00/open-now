@@ -33,7 +33,7 @@ describe("the customer's steps (UI9-3)", () => {
     expect(steps[5].took).toBe("17 min");
     render(<CustomerTimeline order={base as never} />);
     expect(screen.getByText("38 min from order to door")).toBeTruthy();
-    expect(screen.getAllByText(/2:\\d\\d PM/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/2:\d\d PM/).length).toBeGreaterThan(0);
   });
 
   it("an undone step is struck through with its reason", () => {
@@ -85,8 +85,8 @@ describe("the receipt (UI9-3)", () => {
 
   it("copy as text and print", async () => {
     const user = userEvent.setup();
-    const write = vi.fn().mockResolvedValue(undefined);
-    Object.assign(navigator, { clipboard: { writeText: write } });
+    // userEvent provides its own clipboard; watch what is written to it.
+    const write = vi.spyOn(navigator.clipboard, "writeText");
     const print = vi.spyOn(window, "print").mockImplementation(() => undefined);
     render(<Receipt order={base as never} />);
     await user.click(screen.getByRole("button", { name: "Copy as text" }));

@@ -6452,6 +6452,33 @@ components:
           maxLength: 10
       required:
       - code
+    AdminHistory:
+      type: object
+      description: 'UI9-3: one step, with who did it (shop, customer, rider, admin,
+        system).'
+      properties:
+        status:
+          type: string
+        changed_at:
+          type: string
+          format: date-time
+        reason:
+          type: string
+        undo:
+          type: boolean
+        by_role:
+          type: string
+          readOnly: true
+        by_name:
+          type: string
+          readOnly: true
+      required:
+      - by_name
+      - by_role
+      - changed_at
+      - reason
+      - status
+      - undo
     AdminLogin:
       type: object
       properties:
@@ -10110,6 +10137,23 @@ components:
         landmark:
           type: string
           maxLength: 200
+        delivery_note:
+          type: string
+          maxLength: 300
+        shop_barangay:
+          type: string
+        area_name:
+          type: string
+        rider_name:
+          type: string
+          readOnly: true
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodDd9Enum'
+        payment_status:
+          $ref: '#/components/schemas/PaymentStatusEnum'
+        payment_reference:
+          type: string
+          maxLength: 60
         needs_dispatch:
           type: boolean
         cash_issue:
@@ -10125,7 +10169,7 @@ components:
         history:
           type: array
           items:
-            $ref: '#/components/schemas/History'
+            $ref: '#/components/schemas/AdminHistory'
         cash:
           type: array
           items:
@@ -10141,6 +10185,7 @@ components:
             additionalProperties: {}
           readOnly: true
       required:
+      - area_name
       - audit
       - bill
       - cash
@@ -10153,8 +10198,10 @@ components:
       - items
       - items_total
       - offers
+      - rider_name
       - service_fee
       - shop
+      - shop_barangay
       - shop_name
       - total
     OwnerReset:

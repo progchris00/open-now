@@ -183,7 +183,7 @@ describe("orders page (UI4-4)", () => {
     nav.search = "open=order-41";
     render();
     const drawer = await screen.findByRole("dialog", { name: "Order #41" });
-    expect(await within(drawer).findByText("Iced coffee")).toBeTruthy();
+    expect(await within(drawer).findByText("2 × Iced coffee")).toBeTruthy();
     expect(within(drawer).getByText("(Large)")).toBeTruthy();
     expect(within(drawer).getByText("Note: Less ice")).toBeTruthy();
     expect(within(drawer).getByText("Landmark: Near the church")).toBeTruthy();

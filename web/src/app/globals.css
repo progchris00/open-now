@@ -273,4 +273,29 @@
     stroke-dashoffset: 0;
   }
 }
+/* UI9-3: the receipt slip's torn bottom edge, and printing only the receipt. */
+[data-admin] [data-receipt] {
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat,
+    conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) bottom / 16px 8px repeat-x;
+}
+
+@media print {
+  [data-admin] * {
+    visibility: hidden;
+  }
+
+  [data-admin] [data-receipt],
+  [data-admin] [data-receipt] * {
+    visibility: visible;
+  }
+
+  [data-admin] [data-receipt] {
+    position: fixed;
+    top: 0;
+    left: 0;
+    box-shadow: none;
+  }
+}
+
 /* ===== UI4 admin console: end ===== */

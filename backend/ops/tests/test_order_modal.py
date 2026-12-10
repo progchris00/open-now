@@ -18,7 +18,9 @@ def test_steps_say_who_and_why(api, admin, area, food) -> None:
 
     shop = make_shop(area, food, name="Kape")
     order = make_order(shop, status="rejected", customer_name="Ana Cruz")
-    OrderStatusHistory.objects.create(order=order, status="rejected", reason="Out of rice", changed_by=shop.owner)
+    OrderStatusHistory.objects.create(
+        order=order, status="rejected", reason="Out of rice", changed_by=shop.owner
+    )
 
     body = api(admin).get(f"/api/admin/orders/{order.pk}").json()
     last = body["history"][-1]
@@ -28,13 +30,17 @@ def test_steps_say_who_and_why(api, admin, area, food) -> None:
     assert body["payment_method"] == "cod"
     assert body["shop_barangay"] == shop.barangay
     assert body["area_name"] == area.name
-    assert "rider_name" in body and "payment_reference" in body and "delivery_note" in body
+    assert (
+        "rider_name" in body and "payment_reference" in body and "delivery_note" in body
+    )
 
 
 def test_system_steps_have_no_person(api, admin, area, food) -> None:
     from orders.models import OrderStatusHistory
 
     order = make_order(make_shop(area, food))
-    OrderStatusHistory.objects.create(order=order, status="cancelled", reason="Not confirmed in time")
+    OrderStatusHistory.objects.create(
+        order=order, status="cancelled", reason="Not confirmed in time"
+    )
     last = api(admin).get(f"/api/admin/orders/{order.pk}").json()["history"][-1]
     assert last["by_role"] == "system" and last["by_name"] == ""
