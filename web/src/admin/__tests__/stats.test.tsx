@@ -99,7 +99,7 @@ describe("chosen figures (UI7-6)", () => {
       "Average order value",
       "Repeat customers",
     ]);
-    expect(today.className).toContain("lg:grid-cols-3");
+    expect(today.className).toContain("@xl:grid-cols-3");
     expect(within(today).getByText("40%")).toBeTruthy();
     const cash = screen.getByRole("region", { name: "Cash & payments" });
     await within(cash).findByText("Overdue bills");

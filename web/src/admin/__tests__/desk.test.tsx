@@ -91,7 +91,8 @@ describe("dashboard layout (UI6-4)", () => {
   it("the figures are one compact strip, not four cards", async () => {
     render();
     const strip = await screen.findByLabelText("Today so far");
-    expect(strip.className).toContain("lg:grid-cols-4");
+    expect(strip.className).toContain("@2xl:grid-cols-4");
+    expect(strip.parentElement!.className).toContain("@container");
     expect(strip.parentElement!.className).toContain("rounded-xl");
     expect(strip.querySelectorAll(".rounded-xl")).toHaveLength(0);
   });

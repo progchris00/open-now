@@ -41,7 +41,7 @@ function Figure({ label, value, note, tone }: { label: string; value: React.Reac
   return (
     <div className="grid content-start gap-0.5 border-r border-b border-ad-line px-4 py-3">
       <dt className="text-sm text-ad-muted">{label}</dt>
-      <dd className="ad-num text-[26px] leading-tight font-semibold tracking-tight">{value}</dd>
+      <dd className="ad-num text-[22px] leading-tight font-semibold tracking-tight break-words @2xl:text-[26px]">{value}</dd>
       {note && (
         <dd className={cn("text-xs", tone === "up" ? "text-ad-green" : tone === "down" ? "text-ad-amber-ink" : "text-ad-muted")}>
           {tone === "up" ? "▲ " : tone === "down" ? "▼ " : ""}
@@ -88,14 +88,25 @@ function figureOf(key: FigureKey, s: AdminStats, day: string): { value: React.Re
   }
 }
 
-const COLS: Record<number, string> = { 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4", 5: "lg:grid-cols-3", 6: "lg:grid-cols-3" };
+/*
+ * UI7-7: columns follow the strip's own width (container queries), not the
+ * screen's: beside the side column a 1280 px screen leaves ~600 px, where
+ * four money figures would be squeezed.
+ */
+const COLS: Record<number, string> = {
+  2: "",
+  3: "@xl:grid-cols-3",
+  4: "@2xl:grid-cols-4",
+  5: "@xl:grid-cols-3",
+  6: "@xl:grid-cols-3",
+};
 
 export function TodayFigures({ stats, keys = DEFAULT_FIGURES }: { stats: AdminStats; keys?: FigureKey[] }) {
   const day = weekday();
   return (
     // Cells draw their right and bottom rules; the -1px margins hide the outer ones.
-    <div className="overflow-hidden rounded-xl border border-ad-line bg-ad-surface">
-      <dl aria-label="Today so far" className={cn("-mr-px -mb-px grid grid-cols-2", COLS[keys.length] ?? "lg:grid-cols-4")}>
+    <div className="@container overflow-hidden rounded-xl border border-ad-line bg-ad-surface">
+      <dl aria-label="Today so far" className={cn("-mr-px -mb-px grid grid-cols-2", COLS[keys.length] ?? "@2xl:grid-cols-4")}>
         {keys.map((key) => {
           const f = figureOf(key, stats, day);
           return <Figure key={key} label={labelOf(key)} value={f.value} note={f.note} tone={f.tone} />;
@@ -270,7 +281,7 @@ function cashOf(key: CashKey, s: AdminStats): { value: React.ReactNode; note?: s
   }
 }
 
-const CASH_COLS: Record<number, string> = { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" };
+const CASH_COLS: Record<number, string> = { 1: "", 2: "@sm:grid-cols-2", 3: "@lg:grid-cols-3", 4: "@sm:grid-cols-2 @2xl:grid-cols-4" };
 
 export function CashPanel({ className }: { className?: string }) {
   const { data } = useAdminStats();
@@ -280,12 +291,14 @@ export function CashPanel({ className }: { className?: string }) {
     <Panel id="money-now" title="Cash & payments" link={{ href: "/admin/money", label: "Open cash & payments" }} className={className}>
       <Pending data={pref.isPending ? undefined : data}>
         {(s) => (
+          <div className="@container">
           <dl className={cn("grid gap-4", CASH_COLS[keys.length])}>
             {keys.map((key) => {
               const c = cashOf(key, s);
               return <Money key={key} label={labelOf(key)} value={c.value} note={c.note} warn={c.warn} />;
             })}
           </dl>
+          </div>
         )}
       </Pending>
     </Panel>
