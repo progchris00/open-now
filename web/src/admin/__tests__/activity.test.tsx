@@ -73,6 +73,6 @@ describe("activity rail (UI6-3)", () => {
     expect(within(first).getByText(/Shop approved/)).toBeTruthy();
     expect(first.querySelector("time")?.getAttribute("dateTime")).toBeTruthy();
     expect(within(items[1]).getByText("System")).toBeTruthy();
-    expect(within(rail).getByRole("link", { name: "Full audit log" }).getAttribute("href")).toBe("/admin/settings?tab=audit");
+    expect(within(rail).getByRole("link", { name: "Full audit log" }).getAttribute("href")).toBe("/admin/audit");
   });
 });

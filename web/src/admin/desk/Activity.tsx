@@ -150,7 +150,7 @@ export function Activity({ className }: { className?: string }) {
         )}
       </div>
       <Link
-        href="/admin/settings?tab=audit"
+        href="/admin/audit"
         className="border-t border-ad-line px-4 py-3 text-sm font-semibold text-ad-green hover:underline"
       >
         Full audit log
