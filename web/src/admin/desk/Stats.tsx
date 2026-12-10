@@ -85,6 +85,14 @@ function figureOf(key: FigureKey, s: AdminStats, day: string): { value: React.Re
       return { value: s.new_customers.toLocaleString("en-PH"), note: "First order today" };
     case "repeat_rate":
       return { value: pct(s.repeat_rate), note: "Ordered more than once, last 30 days" };
+    case "slowest_area":
+      return s.slowest_area
+        ? {
+            value: s.slowest_area,
+            note: `${s.slowest_area_minutes} min typical wait for a rider today`,
+            tone: (s.slowest_area_minutes ?? 0) > 15 ? "down" : "flat",
+          }
+        : { value: "–", note: "No rider waits yet today" };
   }
 }
 

@@ -13,6 +13,7 @@ export const FIGURE_OPTIONS = [
   { key: "riders_online", label: "Riders online" },
   { key: "new_customers", label: "New customers today" },
   { key: "repeat_rate", label: "Repeat customers" },
+  { key: "slowest_area", label: "Slowest area for riders" },
 ] as const;
 
 export const CASH_OPTIONS = [

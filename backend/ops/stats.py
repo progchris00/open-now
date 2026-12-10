@@ -110,6 +110,18 @@ def _extras(today: dict, start, month) -> dict:
     }
 
 
+def _slowest() -> dict:
+    """UI10-6: the area where orders wait longest for a rider today."""
+    from .waits import cached_waits
+
+    rows = cached_waits("today")
+    top = rows[0] if rows else None
+    return {
+        "slowest_area": top["area"] if top else None,
+        "slowest_area_minutes": top["rider_wait_median"] if top else None,
+    }
+
+
 def stats() -> dict:
     now = local_now()
     start = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -152,6 +164,7 @@ def stats() -> dict:
         ).aggregate(total=Sum("amount"))["total"]
         or Decimal("0.00"),
         **_extras(today, start, month),
+        **_slowest(),
     }
 
 
@@ -187,6 +200,8 @@ class AdminStatsSerializer(serializers.Serializer):
     bills_overdue_count = serializers.IntegerField()
     payments_to_check = serializers.IntegerField()
     refunds_this_month = serializers.DecimalField(**MONEY)
+    slowest_area = serializers.CharField(allow_null=True)
+    slowest_area_minutes = serializers.IntegerField(allow_null=True)
 
 
 class StatsView(APIView):

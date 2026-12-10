@@ -762,3 +762,13 @@ export function useUpdateFigure() {
     },
   });
 }
+
+/** UI10-6: how long orders wait for a rider, per area. */
+export function useAreaWaits(period: "today" | "7d") {
+  return useQuery({
+    queryKey: ["admin-area-waits", period],
+    queryFn: () => unwrap(api.GET("/api/admin/area-waits", { params: { query: { period } } })),
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
+  });
+}

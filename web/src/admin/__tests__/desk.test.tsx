@@ -33,6 +33,7 @@ function serve(tiles = TILES) {
     http.get(`${API}/api/admin/preferences/dashboard`, () =>
       HttpResponse.json({ figures: ["orders", "sales", "delivery_minutes", "cancelled_share"], cash: ["cash_with_riders", "bills_collected_this_month", "bills_due"] }),
     ),
+    http.get(`${API}/api/admin/area-waits`, () => HttpResponse.json([])),
     http.get(`${API}/api/admin/glance`, () =>
       HttpResponse.json({ period: "day", as_of: new Date().toISOString(), labels: ["a", "b"], riders: [1, 2], customers: [1, 1], shops: [3, 3], customers_total: 2 }),
     ),
