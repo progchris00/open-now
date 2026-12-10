@@ -3,6 +3,7 @@ from django.urls import path
 from . import (
     admin_ui_views,
     area_views,
+    figures,
     glance,
     live_views,
     money_views,
@@ -85,4 +86,20 @@ urlpatterns = [
         name="admin-search-preference",
     ),
     path("admin/search", search.AdminSearchView.as_view(), name="admin-search"),
+    path("admin/figures", figures.FigureListView.as_view(), name="admin-figures"),
+    path(
+        "admin/figures/values",
+        figures.FigureValuesView.as_view(),
+        name="admin-figure-values",
+    ),
+    path(
+        "admin/figures/preview",
+        figures.FigurePreviewView.as_view(),
+        name="admin-figure-preview",
+    ),
+    path(
+        "admin/figures/<int:id>",
+        figures.FigureDetailView.as_view(),
+        name="admin-figure",
+    ),
 ]

@@ -378,6 +378,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/figures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminFigures"];
+        put?: never;
+        post: operations["adminCreateFigure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/figures/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["adminDeleteFigure"];
+        options?: never;
+        head?: never;
+        patch: operations["adminUpdateFigure"];
+        trace?: never;
+    };
+    "/api/admin/figures/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminPreviewFigure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/figures/values": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminFigureValues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/glance": {
         parameters: {
             query?: never;
@@ -3429,16 +3493,6 @@ export interface components {
             from: components["schemas"]["FromEnum"];
             to: components["schemas"]["ToEnum"];
         };
-        /**
-         * @description * `cash_with_riders` - cash_with_riders
-         *     * `bills_collected_this_month` - bills_collected_this_month
-         *     * `bills_due` - bills_due
-         *     * `bills_overdue` - bills_overdue
-         *     * `payments_to_check` - payments_to_check
-         *     * `refunds_this_month` - refunds_this_month
-         * @enum {string}
-         */
-        CashEnum: "cash_with_riders" | "bills_collected_this_month" | "bills_due" | "bills_overdue" | "payments_to_check" | "refunds_this_month";
         CashIssue: {
             reason: string;
         };
@@ -3565,6 +3619,13 @@ export interface components {
             /** Format: decimal */
             amount_received: string;
         };
+        /**
+         * @description * `none` - none
+         *     * `last_week` - last_week
+         *     * `previous` - previous
+         * @enum {string}
+         */
+        CompareEnum: "none" | "last_week" | "previous";
         Complaint: {
             readonly id: number;
             order: number;
@@ -3645,8 +3706,8 @@ export interface components {
             inbox: components["schemas"]["InboxItem"][];
         };
         DashboardPreference: {
-            figures: components["schemas"]["FiguresEnum"][];
-            cash: components["schemas"]["CashEnum"][];
+            figures: string[];
+            cash: string[];
         };
         DayHours: {
             day: number;
@@ -3780,20 +3841,63 @@ export interface components {
          * @enum {string}
          */
         FailReasonEnum: "unreachable" | "refused" | "short";
+        Figure: {
+            readonly id: number;
+            name: string;
+            panel: components["schemas"]["PanelEnum"];
+            measure: components["schemas"]["MeasureEnum"];
+            filters?: components["schemas"]["Filters"];
+            period: components["schemas"]["FigurePeriodEnum"];
+            compare?: components["schemas"]["CompareEnum"];
+            /** Format: decimal */
+            warn_above?: string | null;
+            /** Format: decimal */
+            warn_below?: string | null;
+        };
         /**
-         * @description * `orders` - orders
-         *     * `sales` - sales
-         *     * `delivery_minutes` - delivery_minutes
-         *     * `cancelled_share` - cancelled_share
-         *     * `avg_order_value` - avg_order_value
-         *     * `open_orders` - open_orders
-         *     * `waiting_for_rider` - waiting_for_rider
-         *     * `riders_online` - riders_online
-         *     * `new_customers` - new_customers
-         *     * `repeat_rate` - repeat_rate
+         * @description * `today` - today
+         *     * `yesterday` - yesterday
+         *     * `this_week` - this_week
+         *     * `this_month` - this_month
+         *     * `last_7` - last_7
+         *     * `last_30` - last_30
          * @enum {string}
          */
-        FiguresEnum: "orders" | "sales" | "delivery_minutes" | "cancelled_share" | "avg_order_value" | "open_orders" | "waiting_for_rider" | "riders_online" | "new_customers" | "repeat_rate";
+        FigurePeriodEnum: "today" | "yesterday" | "this_week" | "this_month" | "last_7" | "last_30";
+        FigureValue: {
+            id?: number;
+            value: unknown | null;
+            previous: unknown | null;
+            kind: components["schemas"]["FigureValueKindEnum"];
+        };
+        /**
+         * @description * `count` - count
+         *     * `money` - money
+         *     * `minutes` - minutes
+         *     * `percent` - percent
+         * @enum {string}
+         */
+        FigureValueKindEnum: "count" | "money" | "minutes" | "percent";
+        Filters: {
+            area?: number[];
+            shop?: number;
+            payment_method?: components["schemas"]["PaymentMethod583Enum"];
+            status?: components["schemas"]["FiltersStatusEnum"][];
+        };
+        /**
+         * @description * `new` - new
+         *     * `accepted` - accepted
+         *     * `preparing` - preparing
+         *     * `ready` - ready
+         *     * `with_rider` - with_rider
+         *     * `delivered` - delivered
+         *     * `rejected` - rejected
+         *     * `cancelled` - cancelled
+         *     * `failed` - failed
+         *     * `not_collected` - not_collected
+         * @enum {string}
+         */
+        FiltersStatusEnum: "new" | "accepted" | "preparing" | "ready" | "with_rider" | "delivered" | "rejected" | "cancelled" | "failed" | "not_collected";
         /** @description A product search result. Public: never the owner or ID photo. */
         FoundProduct: {
             id: number;
@@ -3824,7 +3928,7 @@ export interface components {
          */
         FromPartyEnum: "customer" | "rider" | "shop" | "platform" | "coordinator";
         Glance: {
-            period: components["schemas"]["PeriodEnum"];
+            period: components["schemas"]["GlancePeriodEnum"];
             /** Format: date-time */
             as_of: string;
             labels: string[];
@@ -3833,6 +3937,14 @@ export interface components {
             shops: number[];
             customers_total: number;
         };
+        /**
+         * @description * `hour` - hour
+         *     * `day` - day
+         *     * `week` - week
+         *     * `month` - month
+         * @enum {string}
+         */
+        GlancePeriodEnum: "hour" | "day" | "week" | "month";
         HealthError: {
             status: components["schemas"]["HealthErrorStatusEnum"];
             database: components["schemas"]["HealthErrorDatabaseEnum"];
@@ -4032,6 +4144,22 @@ export interface components {
             /** Format: date-time */
             seen_at: string;
         };
+        /**
+         * @description * `orders` - orders
+         *     * `sales` - sales
+         *     * `avg_order_value` - avg_order_value
+         *     * `delivery_minutes` - delivery_minutes
+         *     * `cancelled_share` - cancelled_share
+         *     * `customers` - customers
+         *     * `new_customers` - new_customers
+         *     * `riders_online` - riders_online
+         *     * `cash_with_riders` - cash_with_riders
+         *     * `bills_collected` - bills_collected
+         *     * `bills_open` - bills_open
+         *     * `refunds` - refunds
+         * @enum {string}
+         */
+        MeasureEnum: "orders" | "sales" | "avg_order_value" | "delivery_minutes" | "cancelled_share" | "customers" | "new_customers" | "riders_online" | "cash_with_riders" | "bills_collected" | "bills_open" | "refunds";
         Member: {
             readonly id: number;
             /** @default  */
@@ -4467,6 +4595,12 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        /**
+         * @description * `figures` - figures
+         *     * `cash` - cash
+         * @enum {string}
+         */
+        PanelEnum: "figures" | "cash";
         PatchedAddress: {
             readonly id?: number;
             label?: components["schemas"]["LabelEnum"];
@@ -4506,6 +4640,19 @@ export interface components {
         PatchedDiscountPercent: {
             /** Format: decimal */
             senior_pwd_percent?: string;
+        };
+        PatchedFigure: {
+            readonly id?: number;
+            name?: string;
+            panel?: components["schemas"]["PanelEnum"];
+            measure?: components["schemas"]["MeasureEnum"];
+            filters?: components["schemas"]["Filters"];
+            period?: components["schemas"]["FigurePeriodEnum"];
+            compare?: components["schemas"]["CompareEnum"];
+            /** Format: decimal */
+            warn_above?: string | null;
+            /** Format: decimal */
+            warn_below?: string | null;
         };
         PatchedName: {
             name?: string;
@@ -4584,6 +4731,12 @@ export interface components {
             detail: string;
         };
         /**
+         * @description * `cod` - cod
+         *     * `online` - online
+         * @enum {string}
+         */
+        PaymentMethod583Enum: "cod" | "online";
+        /**
          * @description * `cod` - Cash on delivery
          *     * `online` - Online payment
          * @enum {string}
@@ -4631,14 +4784,6 @@ export interface components {
          * @enum {string}
          */
         PaymentStatusEnum: "unpaid" | "awaiting_confirmation" | "paid" | "disputed" | "refund_due" | "refunded";
-        /**
-         * @description * `hour` - hour
-         *     * `day` - day
-         *     * `week` - week
-         *     * `month` - month
-         * @enum {string}
-         */
-        PeriodEnum: "hour" | "day" | "week" | "month";
         Photo: {
             /** Format: uri */
             photo: string;
@@ -4672,7 +4817,7 @@ export interface components {
             senior_pwd: boolean;
             discount_id?: number | null;
             /** @default cod */
-            payment_method: components["schemas"]["PlaceOrderPaymentMethodEnum"];
+            payment_method: components["schemas"]["PaymentMethod583Enum"];
             /** @default false */
             downpayment: boolean;
             reward_id?: number | null;
@@ -4687,12 +4832,6 @@ export interface components {
             /** Format: decimal */
             expected_total?: string;
         };
-        /**
-         * @description * `cod` - cod
-         *     * `online` - online
-         * @enum {string}
-         */
-        PlaceOrderPaymentMethodEnum: "cod" | "online";
         PlacementError: {
             field: string;
             detail: string;
@@ -6082,6 +6221,141 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CodeError"];
+                };
+            };
+        };
+    };
+    adminFigures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Figure"][];
+                };
+            };
+        };
+    };
+    adminCreateFigure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Figure"];
+                "application/x-www-form-urlencoded": components["schemas"]["Figure"];
+                "multipart/form-data": components["schemas"]["Figure"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Figure"];
+                };
+            };
+        };
+    };
+    adminDeleteFigure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    adminUpdateFigure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedFigure"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedFigure"];
+                "multipart/form-data": components["schemas"]["PatchedFigure"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Figure"];
+                };
+            };
+        };
+    };
+    adminPreviewFigure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Figure"];
+                "application/x-www-form-urlencoded": components["schemas"]["Figure"];
+                "multipart/form-data": components["schemas"]["Figure"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FigureValue"];
+                };
+            };
+        };
+    };
+    adminFigureValues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FigureValue"][];
                 };
             };
         };

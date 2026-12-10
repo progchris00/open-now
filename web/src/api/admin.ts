@@ -621,3 +621,58 @@ export function useSetSearchPreference() {
     onSuccess: (data) => client.setQueryData(["admin-search-preference"], data),
   });
 }
+
+/** UI8-5: figures this admin built, and their values. */
+export type AdminFigure = components["schemas"]["Figure"];
+export type FigureValue = components["schemas"]["FigureValue"];
+export type FigureSpec = Pick<AdminFigure, "name" | "panel" | "measure" | "filters" | "period" | "compare">;
+
+export function useFigures(enabled = true) {
+  return useQuery({
+    queryKey: ["admin-figures"],
+    queryFn: () => unwrap(api.GET("/api/admin/figures")),
+    enabled,
+  });
+}
+
+export function useFigureValues(enabled: boolean) {
+  return useQuery({
+    queryKey: ["admin-figure-values"],
+    queryFn: () => unwrap(api.GET("/api/admin/figures/values")),
+    enabled,
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
+  });
+}
+
+export function useCreateFigure() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: FigureSpec) => unwrap(api.POST("/api/admin/figures", { body: body as AdminFigure })),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["admin-figures"] });
+      void client.invalidateQueries({ queryKey: ["admin-figure-values"] });
+    },
+  });
+}
+
+export function useDeleteFigure() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => unwrap(api.DELETE("/api/admin/figures/{id}", { params: { path: { id } } })),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["admin-figures"] });
+      void client.invalidateQueries({ queryKey: ["admin-figure-values"] });
+      void client.invalidateQueries({ queryKey: ["admin-dashboard-preference"] });
+    },
+  });
+}
+
+export function usePreviewFigure(spec: FigureSpec | null) {
+  return useQuery({
+    queryKey: ["admin-figure-preview", spec],
+    enabled: Boolean(spec),
+    queryFn: () => unwrap(api.POST("/api/admin/figures/preview", { body: spec as AdminFigure })),
+    retry: false,
+  });
+}

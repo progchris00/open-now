@@ -704,6 +704,141 @@ paths:
               schema:
                 $ref: '#/components/schemas/CodeError'
           description: ''
+  /api/admin/figures:
+    get:
+      operationId: adminFigures
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Figure'
+          description: ''
+    post:
+      operationId: adminCreateFigure
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Figure'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Figure'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Figure'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Figure'
+          description: ''
+  /api/admin/figures/{id}:
+    patch:
+      operationId: adminUpdateFigure
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFigure'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedFigure'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedFigure'
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Figure'
+          description: ''
+    delete:
+      operationId: adminDeleteFigure
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/admin/figures/preview:
+    post:
+      operationId: adminPreviewFigure
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Figure'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Figure'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Figure'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FigureValue'
+          description: ''
+  /api/admin/figures/values:
+    get:
+      operationId: adminFigureValues
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FigureValue'
+          description: ''
   /api/admin/glance:
     get:
       operationId: adminGlance
@@ -6717,22 +6852,6 @@ components:
       - order
       - reason
       - to
-    CashEnum:
-      enum:
-      - cash_with_riders
-      - bills_collected_this_month
-      - bills_due
-      - bills_overdue
-      - payments_to_check
-      - refunds_this_month
-      type: string
-      description: |-
-        * `cash_with_riders` - cash_with_riders
-        * `bills_collected_this_month` - bills_collected_this_month
-        * `bills_due` - bills_due
-        * `bills_overdue` - bills_overdue
-        * `payments_to_check` - payments_to_check
-        * `refunds_this_month` - refunds_this_month
     CashIssue:
       type: object
       properties:
@@ -7058,6 +7177,16 @@ components:
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
       required:
       - amount_received
+    CompareEnum:
+      enum:
+      - none
+      - last_week
+      - previous
+      type: string
+      description: |-
+        * `none` - none
+        * `last_week` - last_week
+        * `previous` - previous
     Complaint:
       type: object
       properties:
@@ -7260,11 +7389,13 @@ components:
         figures:
           type: array
           items:
-            $ref: '#/components/schemas/FiguresEnum'
+            type: string
+            maxLength: 40
         cash:
           type: array
           items:
-            $ref: '#/components/schemas/CashEnum'
+            type: string
+            maxLength: 40
       required:
       - cash
       - figures
@@ -7578,30 +7709,133 @@ components:
         * `unreachable` - unreachable
         * `refused` - refused
         * `short` - short
-    FiguresEnum:
+    Figure:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 40
+          minLength: 2
+        panel:
+          $ref: '#/components/schemas/PanelEnum'
+        measure:
+          $ref: '#/components/schemas/MeasureEnum'
+        filters:
+          $ref: '#/components/schemas/Filters'
+        period:
+          $ref: '#/components/schemas/FigurePeriodEnum'
+        compare:
+          $ref: '#/components/schemas/CompareEnum'
+        warn_above:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        warn_below:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - id
+      - measure
+      - name
+      - panel
+      - period
+    FigurePeriodEnum:
       enum:
-      - orders
-      - sales
-      - delivery_minutes
-      - cancelled_share
-      - avg_order_value
-      - open_orders
-      - waiting_for_rider
-      - riders_online
-      - new_customers
-      - repeat_rate
+      - today
+      - yesterday
+      - this_week
+      - this_month
+      - last_7
+      - last_30
       type: string
       description: |-
-        * `orders` - orders
-        * `sales` - sales
-        * `delivery_minutes` - delivery_minutes
-        * `cancelled_share` - cancelled_share
-        * `avg_order_value` - avg_order_value
-        * `open_orders` - open_orders
-        * `waiting_for_rider` - waiting_for_rider
-        * `riders_online` - riders_online
-        * `new_customers` - new_customers
-        * `repeat_rate` - repeat_rate
+        * `today` - today
+        * `yesterday` - yesterday
+        * `this_week` - this_week
+        * `this_month` - this_month
+        * `last_7` - last_7
+        * `last_30` - last_30
+    FigureValue:
+      type: object
+      properties:
+        id:
+          type: integer
+        value:
+          oneOf:
+          - {}
+          - type: 'null'
+        previous:
+          oneOf:
+          - {}
+          - type: 'null'
+        kind:
+          $ref: '#/components/schemas/FigureValueKindEnum'
+      required:
+      - kind
+      - previous
+      - value
+    FigureValueKindEnum:
+      enum:
+      - count
+      - money
+      - minutes
+      - percent
+      type: string
+      description: |-
+        * `count` - count
+        * `money` - money
+        * `minutes` - minutes
+        * `percent` - percent
+    Filters:
+      type: object
+      properties:
+        area:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          maxItems: 50
+        shop:
+          type: integer
+          minimum: 1
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethod583Enum'
+        status:
+          type: array
+          items:
+            $ref: '#/components/schemas/FiltersStatusEnum'
+    FiltersStatusEnum:
+      enum:
+      - new
+      - accepted
+      - preparing
+      - ready
+      - with_rider
+      - delivered
+      - rejected
+      - cancelled
+      - failed
+      - not_collected
+      type: string
+      description: |-
+        * `new` - new
+        * `accepted` - accepted
+        * `preparing` - preparing
+        * `ready` - ready
+        * `with_rider` - with_rider
+        * `delivered` - delivered
+        * `rejected` - rejected
+        * `cancelled` - cancelled
+        * `failed` - failed
+        * `not_collected` - not_collected
     FoundProduct:
       type: object
       description: 'A product search result. Public: never the owner or ID photo.'
@@ -7662,7 +7896,7 @@ components:
       type: object
       properties:
         period:
-          $ref: '#/components/schemas/PeriodEnum'
+          $ref: '#/components/schemas/GlancePeriodEnum'
         as_of:
           type: string
           format: date-time
@@ -7692,6 +7926,18 @@ components:
       - period
       - riders
       - shops
+    GlancePeriodEnum:
+      enum:
+      - hour
+      - day
+      - week
+      - month
+      type: string
+      description: |-
+        * `hour` - hour
+        * `day` - day
+        * `week` - week
+        * `month` - month
     HealthError:
       type: object
       properties:
@@ -8176,6 +8422,34 @@ components:
       - lng
       - name
       - seen_at
+    MeasureEnum:
+      enum:
+      - orders
+      - sales
+      - avg_order_value
+      - delivery_minutes
+      - cancelled_share
+      - customers
+      - new_customers
+      - riders_online
+      - cash_with_riders
+      - bills_collected
+      - bills_open
+      - refunds
+      type: string
+      description: |-
+        * `orders` - orders
+        * `sales` - sales
+        * `avg_order_value` - avg_order_value
+        * `delivery_minutes` - delivery_minutes
+        * `cancelled_share` - cancelled_share
+        * `customers` - customers
+        * `new_customers` - new_customers
+        * `riders_online` - riders_online
+        * `cash_with_riders` - cash_with_riders
+        * `bills_collected` - bills_collected
+        * `bills_open` - bills_open
+        * `refunds` - refunds
     Member:
       type: object
       properties:
@@ -9347,6 +9621,14 @@ components:
       - shop
       - shop_name
       - total
+    PanelEnum:
+      enum:
+      - figures
+      - cash
+      type: string
+      description: |-
+        * `figures` - figures
+        * `cash` - cash
     PatchedAddress:
       type: object
       properties:
@@ -9445,6 +9727,38 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+    PatchedFigure:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 40
+          minLength: 2
+        panel:
+          $ref: '#/components/schemas/PanelEnum'
+        measure:
+          $ref: '#/components/schemas/MeasureEnum'
+        filters:
+          $ref: '#/components/schemas/Filters'
+        period:
+          $ref: '#/components/schemas/FigurePeriodEnum'
+        compare:
+          $ref: '#/components/schemas/CompareEnum'
+        warn_above:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        warn_below:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
     PatchedName:
       type: object
       properties:
@@ -9643,6 +9957,14 @@ components:
       required:
       - code
       - detail
+    PaymentMethod583Enum:
+      enum:
+      - cod
+      - online
+      type: string
+      description: |-
+        * `cod` - cod
+        * `online` - online
     PaymentMethodDd9Enum:
       enum:
       - cod
@@ -9756,18 +10078,6 @@ components:
         * `disputed` - Shop says not received
         * `refund_due` - Refund due
         * `refunded` - Refunded
-    PeriodEnum:
-      enum:
-      - hour
-      - day
-      - week
-      - month
-      type: string
-      description: |-
-        * `hour` - hour
-        * `day` - day
-        * `week` - week
-        * `month` - month
     Photo:
       type: object
       properties:
@@ -9844,7 +10154,7 @@ components:
           - 'null'
         payment_method:
           allOf:
-          - $ref: '#/components/schemas/PlaceOrderPaymentMethodEnum'
+          - $ref: '#/components/schemas/PaymentMethod583Enum'
           default: cod
         downpayment:
           type: boolean
@@ -9885,14 +10195,6 @@ components:
       - name
       - pin
       - street
-    PlaceOrderPaymentMethodEnum:
-      enum:
-      - cod
-      - online
-      type: string
-      description: |-
-        * `cod` - cod
-        * `online` - online
     PlacementError:
       type: object
       properties:

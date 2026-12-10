@@ -6,11 +6,11 @@
  */
 import Link from "next/link";
 
-import { type AdminStats, useAdminStats, useDashboardPreference } from "@/api/admin";
+import { type AdminStats, type FigureValue, useAdminStats, useDashboardPreference, useFigures, useFigureValues } from "@/api/admin";
 import { cn } from "@/lib/cn";
 
 import { ErrorState, Skeleton } from "../ui/states";
-import { type CashKey, DEFAULT_CASH, DEFAULT_FIGURES, type FigureKey, labelOf } from "./figures";
+import { type CashKey, COMPARE_NOTE, DEFAULT_CASH, DEFAULT_FIGURES, type FigureKey, labelOf } from "./figures";
 
 const amount = (value: string | number) =>
   Number(value).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -101,14 +101,63 @@ const COLS: Record<number, string> = {
   6: "@xl:grid-cols-3",
 };
 
-export function TodayFigures({ stats, keys = DEFAULT_FIGURES }: { stats: AdminStats; keys?: FigureKey[] }) {
+/** UI8-5: a custom figure's value as text (and a node for money), with its comparison. */
+export function customValue(
+  v: Pick<FigureValue, "value" | "previous" | "kind">,
+  compare: string,
+): { text: string; node: React.ReactNode; note?: string; tone?: Tone } {
+  const num = v.value === null || v.value === undefined ? null : Number(v.value);
+  const text =
+    num === null
+      ? "–"
+      : v.kind === "money"
+        ? `₱${amount(num)}`
+        : v.kind === "percent"
+          ? `${Math.round(num * 100)}%`
+          : v.kind === "minutes"
+            ? `${Math.round(num)} min`
+            : num.toLocaleString("en-PH");
+  const node = num !== null && v.kind === "money" ? <Peso value={num} /> : text;
+  const before = v.previous === null || v.previous === undefined ? null : Number(v.previous);
+  if (num === null || before === null || !COMPARE_NOTE[compare]) return { text, node, note: undefined };
+  if (before === 0) return { text, node, note: `${num > 0 ? "▲ new" : "Same"} ${COMPARE_NOTE[compare]}`, tone: num > 0 ? "up" : "flat" };
+  const change = Math.round(((num - before) / before) * 100);
+  const tone: Tone = change > 0 ? "up" : change < 0 ? "down" : "flat";
+  const sign = change > 0 ? "▲" : change < 0 ? "▼" : "=";
+  return { text, node, note: `${sign} ${Math.abs(change)}% ${COMPARE_NOTE[compare]}`, tone };
+}
+
+type Custom = Record<string, { label: string; node: React.ReactNode; note?: string; tone?: Tone; warn?: boolean }>;
+
+/** UI8-5: names, comparisons and values of this admin's chosen custom figures. */
+function useCustom(keys: string[]): Custom {
+  const wanted = keys.some((k) => k.startsWith("custom:"));
+  const figures = useFigures(wanted);
+  const values = useFigureValues(wanted);
+  const out: Custom = {};
+  for (const f of figures.data ?? []) {
+    const v = values.data?.find((row) => row.id === f.id);
+    const shown = v ? customValue(v, f.compare ?? "none") : { node: "…", text: "…" };
+    const n = v && v.value !== null ? Number(v.value) : null;
+    const warn =
+      n !== null && ((f.warn_above != null && n > Number(f.warn_above)) || (f.warn_below != null && n < Number(f.warn_below)));
+    out[`custom:${f.id}`] = { label: f.name, node: shown.node, note: "note" in shown ? shown.note : undefined, tone: "tone" in shown ? shown.tone : undefined, warn };
+  }
+  return out;
+}
+
+export function TodayFigures({ stats, keys = DEFAULT_FIGURES, custom = {} }: { stats: AdminStats; keys?: string[]; custom?: Custom }) {
   const day = weekday();
   return (
     // Cells draw their right and bottom rules; the -1px margins hide the outer ones.
     <div className="@container overflow-hidden rounded-xl border border-ad-line bg-ad-surface">
       <dl aria-label="Today so far" className={cn("-mr-px -mb-px grid grid-cols-2", COLS[keys.length] ?? "@2xl:grid-cols-4")}>
         {keys.map((key) => {
-          const f = figureOf(key, stats, day);
+          if (key.startsWith("custom:")) {
+            const c = custom[key];
+            return c ? <Figure key={key} label={c.label} value={c.node} note={c.note} tone={c.warn ? "down" : c.tone} /> : null;
+          }
+          const f = figureOf(key as FigureKey, stats, day);
           return <Figure key={key} label={labelOf(key)} value={f.value} note={f.note} tone={f.tone} />;
         })}
       </dl>
@@ -208,9 +257,11 @@ function Panel({
 export function FiguresStrip() {
   const stats = useAdminStats();
   const pref = useDashboardPreference();
+  const keys: string[] = pref.data?.figures ?? DEFAULT_FIGURES;
+  const custom = useCustom(keys);
   if (stats.isPending || pref.isPending) return <Skeleton label="Loading today's numbers" lines={2} />;
   if (stats.isError) return <ErrorState message="Today's numbers could not be loaded." onRetry={() => void stats.refetch()} />;
-  return <TodayFigures stats={stats.data} keys={(pref.data?.figures as FigureKey[] | undefined) ?? DEFAULT_FIGURES} />;
+  return <TodayFigures stats={stats.data} keys={keys} custom={custom} />;
 }
 
 function Pending({ data, children }: { data: AdminStats | undefined; children: (s: AdminStats) => React.ReactNode }) {
@@ -289,7 +340,8 @@ const CASH_COLS: Record<number, string> = { 1: "", 2: "@sm:grid-cols-2", 3: "@lg
 export function CashPanel({ className }: { className?: string }) {
   const { data } = useAdminStats();
   const pref = useDashboardPreference();
-  const keys = (pref.data?.cash as CashKey[] | undefined) ?? DEFAULT_CASH;
+  const keys: string[] = pref.data?.cash ?? DEFAULT_CASH;
+  const custom = useCustom(keys);
   return (
     <Panel id="money-now" title="Cash & payments" link={{ href: "/admin/money", label: "Open cash & payments" }} className={className}>
       <Pending data={pref.isPending ? undefined : data}>
@@ -297,7 +349,11 @@ export function CashPanel({ className }: { className?: string }) {
           <div className="@container">
           <dl className={cn("grid gap-4", CASH_COLS[keys.length])}>
             {keys.map((key) => {
-              const c = cashOf(key, s);
+              if (key.startsWith("custom:")) {
+                const c = custom[key];
+                return c ? <Money key={key} label={c.label} value={c.node} note={c.note} warn={c.warn} /> : null;
+              }
+              const c = cashOf(key as CashKey, s);
               return <Money key={key} label={labelOf(key)} value={c.value} note={c.note} warn={c.warn} />;
             })}
           </dl>

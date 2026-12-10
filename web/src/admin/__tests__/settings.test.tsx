@@ -43,6 +43,7 @@ beforeEach(() => {
       return HttpResponse.json(S(String(params.key), body.value));
     }),
     http.get(`${API}/api/admin/preferences/search`, () => HttpResponse.json({ types: ["order", "page"] })),
+    http.get(`${API}/api/admin/figures`, () => HttpResponse.json([])),
     http.get(`${API}/api/admin/preferences/dashboard`, () =>
       HttpResponse.json({ figures: ["orders", "sales"], cash: ["bills_due"] }),
     ),

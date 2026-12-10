@@ -16,10 +16,10 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ArrowDown, ArrowUp, GripVertical } from "lucide-react";
+import { ArrowDown, ArrowUp, GripVertical, Plus, Trash2 } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 
-import { useDashboardPreference, useSetDashboardPreference } from "@/api/admin";
+import { useDashboardPreference, useDeleteFigure, useFigures, useSetDashboardPreference } from "@/api/admin";
 import { errorMessage } from "@/api/client";
 import { cn } from "@/lib/cn";
 
@@ -33,8 +33,10 @@ import {
   LIMITS,
 } from "../desk/figures";
 import { Button, IconButton } from "../ui/button";
+import { useAdminConfirm } from "../ui/confirm";
 import { ErrorState, Skeleton } from "../ui/states";
 import { useToast } from "../ui/toast";
+import { FigureBuilder } from "./FigureBuilder";
 
 /** Swap item i with its neighbour (by = -1 up, +1 down); unchanged at the ends. */
 export function move<T>(list: T[], i: number, by: -1 | 1): T[] {
@@ -46,6 +48,14 @@ export function move<T>(list: T[], i: number, by: -1 | 1): T[] {
 }
 
 type Option = { key: string; label: string };
+
+function DeleteButton({ label, onDelete }: { label: string; onDelete: () => void }) {
+  return (
+    <IconButton label={`Delete ${label}`} className="size-8 text-ad-muted hover:text-ad-red" onClick={onDelete}>
+      <Trash2 aria-hidden="true" className="size-4" />
+    </IconButton>
+  );
+}
 
 /**
  * UI8-4 One chosen item: a drag handle (pointer via dnd-kit; keyboard here:
@@ -59,6 +69,7 @@ function ChosenItem({
   onToggle,
   onMove,
   keys,
+  onDelete,
 }: {
   option: Option;
   at: number;
@@ -66,6 +77,7 @@ function ChosenItem({
   onToggle: () => void;
   onMove: (by: -1 | 1) => void;
   keys: (event: React.KeyboardEvent<HTMLButtonElement>) => void;
+  onDelete?: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: option.key });
   const node = useRef<HTMLLIElement | null>(null);
@@ -98,6 +110,7 @@ function ChosenItem({
         <input type="checkbox" checked onChange={onToggle} className="size-4 accent-[var(--ad-green)]" />
         <span>{option.label}</span>
       </label>
+      {onDelete && <DeleteButton label={option.label} onDelete={onDelete} />}
       <span className="flex gap-0.5">
         <IconButton label={`Move ${option.label} up`} className="sr-only size-8 focus:not-sr-only" disabled={at === 0} onClick={() => onMove(-1)}>
           <ArrowUp aria-hidden="true" className="size-4" />
@@ -130,6 +143,9 @@ function Checklist({
   setChosen,
   max,
   announce,
+  onDelete,
+  onNew,
+  newLabel,
 }: {
   title: string;
   hint: string;
@@ -138,9 +154,12 @@ function Checklist({
   setChosen: (next: string[]) => void;
   max: number;
   announce: (text: string) => void;
+  onDelete: (key: string, label: string) => void;
+  onNew: () => void;
+  newLabel: string;
 }) {
   const full = chosen.length >= max;
-  const label = (key: string) => options.find((o) => o.key === key)!.label;
+  const label = (key: string) => options.find((o) => o.key === key)?.label ?? key;
   const rest = options.filter((o) => !chosen.includes(o.key));
   const [picked, setPicked] = useState<{ key: string; from: string[] } | null>(null);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }), useSensor(TouchSensor));
@@ -187,7 +206,7 @@ function Checklist({
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd} accessibility={QUIET}>
         <SortableContext items={chosen} strategy={verticalListSortingStrategy}>
           <ul className="grid gap-1">
-            {chosen.map((key, at) => (
+            {chosen.filter((key) => options.some((o) => o.key === key)).map((key, at) => (
               <ChosenItem
                 key={key}
                 option={options.find((o) => o.key === key)!}
@@ -196,6 +215,7 @@ function Checklist({
                 onToggle={() => setChosen(chosen.filter((k) => k !== key))}
                 onMove={(by) => setChosen(move(chosen, at, by))}
                 keys={keysFor(key)}
+                onDelete={key.startsWith("custom:") ? () => onDelete(key, label(key)) : undefined}
               />
             ))}
           </ul>
@@ -214,9 +234,15 @@ function Checklist({
               />
               <span className={cn(full && "text-ad-muted")}>{option.label}</span>
             </label>
+            {option.key.startsWith("custom:") && <DeleteButton label={option.label} onDelete={() => onDelete(option.key, option.label)} />}
           </li>
         ))}
       </ul>
+      <div>
+        <Button variant="secondary" size="sm" onClick={onNew}>
+          <Plus aria-hidden="true" className="size-4" /> {newLabel}
+        </Button>
+      </div>
     </fieldset>
   );
 }
@@ -224,6 +250,28 @@ function Checklist({
 function Editor({ figures: savedFigures, cash: savedCash }: { figures: string[]; cash: string[] }) {
   const save = useSetDashboardPreference();
   const toast = useToast();
+  const confirm = useAdminConfirm();
+  const mine = useFigures();
+  const remove = useDeleteFigure();
+  const [building, setBuilding] = useState<"figures" | "cash" | null>(null);
+  const customOf = (panel: string): Option[] =>
+    (mine.data ?? []).filter((f) => f.panel === panel).map((f) => ({ key: `custom:${f.id}`, label: f.name }));
+  const deleteFigure = async (key: string, label: string) => {
+    const answer = await confirm({
+      title: `Delete “${label}”?`,
+      body: "It leaves your dashboard too. This can't be undone.",
+      confirmLabel: "Delete figure",
+      danger: true,
+    });
+    if (!answer.ok) return;
+    remove.mutate(Number(key.split(":")[1]), {
+      onSuccess: () => {
+        setFigures((list) => list.filter((k) => k !== key));
+        setCash((list) => list.filter((k) => k !== key));
+        toast("Figure deleted.");
+      },
+    });
+  };
   const [figures, setFigures] = useState(savedFigures);
   const [cash, setCash] = useState(savedCash);
   const [fMin, fMax] = LIMITS.figures;
@@ -246,20 +294,26 @@ function Editor({ figures: savedFigures, cash: savedCash }: { figures: string[];
         <Checklist
           title="Dashboard figures"
           hint={`Choose ${fMin} to ${fMax}, in the order you want them.`}
-          options={FIGURE_OPTIONS}
+          options={[...FIGURE_OPTIONS, ...customOf("figures")]}
           chosen={figures}
           setChosen={setFigures}
           max={fMax}
           announce={announce}
+          onDelete={deleteFigure}
+          onNew={() => setBuilding("figures")}
+          newLabel="New dashboard figure"
         />
         <Checklist
           title="Cash & payments"
           hint={`Choose ${cMin} to ${cMax}.`}
-          options={CASH_OPTIONS}
+          options={[...CASH_OPTIONS, ...customOf("cash")]}
           chosen={cash}
           setChosen={setCash}
           max={cMax}
           announce={announce}
+          onDelete={deleteFigure}
+          onNew={() => setBuilding("cash")}
+          newLabel="New cash figure"
         />
       </div>
       <div className="flex flex-wrap items-center gap-3">
@@ -267,7 +321,7 @@ function Editor({ figures: savedFigures, cash: savedCash }: { figures: string[];
           disabled={Boolean(problem) || save.isPending}
           onClick={() =>
             save.mutate(
-              { figures: figures as FigureKey[], cash: cash as CashKey[] } as never,
+              { figures, cash } as never,
               {
                 onSuccess: () => toast("Dashboard saved."),
                 onError: (error) => toast(errorMessage(error, "The dashboard could not be saved.")),
@@ -288,6 +342,7 @@ function Editor({ figures: savedFigures, cash: savedCash }: { figures: string[];
         </Button>
         {problem && <p className="text-sm text-ad-amber-ink">{problem}</p>}
       </div>
+      {building && <FigureBuilder panel={building} onClose={() => setBuilding(null)} />}
     </section>
   );
 }

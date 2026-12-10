@@ -217,3 +217,30 @@ class AdminPreference(models.Model):
 
     def __str__(self) -> str:
         return f"preferences of {self.user_id}"
+
+
+class AdminFigure(models.Model):
+    """UI8-5: a figure one admin built from allow-listed pieces (ops.figures)."""
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="admin_figures"
+    )
+    name = models.CharField(max_length=40)
+    panel = models.CharField(max_length=10, default="figures")
+    measure = models.CharField(max_length=40)
+    filters = models.JSONField(default=dict, blank=True)
+    period = models.CharField(max_length=20, default="today")
+    compare = models.CharField(max_length=20, default="none")
+    warn_above = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True
+    )
+    warn_below = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "pk"]
+
+    def __str__(self) -> str:
+        return self.name
