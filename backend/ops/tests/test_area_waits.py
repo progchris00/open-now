@@ -31,10 +31,14 @@ def timed(shop, minutes_to_rider: int, minutes_to_door: int | None = None):
         rows.append(("delivered", minutes_to_door))
     OrderStatusHistory.objects.filter(order=order).delete()
     OrderStatusHistory.objects.create(order=order, status="new")
-    OrderStatusHistory.objects.filter(order=order, status="new").update(changed_at=start)
+    OrderStatusHistory.objects.filter(order=order, status="new").update(
+        changed_at=start
+    )
     for status, after in rows:
         row = OrderStatusHistory.objects.create(order=order, status=status)
-        OrderStatusHistory.objects.filter(pk=row.pk).update(changed_at=start + timedelta(minutes=after))
+        OrderStatusHistory.objects.filter(pk=row.pk).update(
+            changed_at=start + timedelta(minutes=after)
+        )
     return order
 
 

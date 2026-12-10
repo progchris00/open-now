@@ -12,6 +12,7 @@ import { PageHeader } from "../ui/page-header";
 import { Activity } from "./Activity";
 import { DashboardMap } from "./DashboardMap";
 import { Glance } from "./Glance";
+import { WaitsPanel } from "./WaitsPanel";
 import { CashPanel, FiguresStrip, HourPanel, TopShopsPanel } from "./Stats";
 
 function PausedChip({ count }: { count: number }) {
@@ -56,6 +57,7 @@ export function Desk() {
           <div className="order-2 min-w-0 xl:order-none">
             <DashboardMap />
           </div>
+          <WaitsPanel className="order-2 min-w-0 xl:order-none" />
           <div className="order-5 grid min-w-0 gap-6 lg:grid-cols-2 xl:order-none">
             <HourPanel />
             <TopShopsPanel />

@@ -26,6 +26,7 @@ FIGURES = [
     "riders_online",
     "new_customers",
     "repeat_rate",
+    "slowest_area",
 ]
 CASH = [
     "cash_with_riders",

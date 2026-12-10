@@ -11,6 +11,7 @@ from . import (
     search,
     stats,
     views,
+    waits,
 )
 
 urlpatterns = [
@@ -75,6 +76,7 @@ urlpatterns = [
     path("admin/live-map", live_views.LiveMapView.as_view(), name="admin-live-map"),
     path("admin/stats", stats.StatsView.as_view(), name="admin-stats"),
     path("admin/glance", glance.GlanceView.as_view(), name="admin-glance"),
+    path("admin/area-waits", waits.AreaWaitsView.as_view(), name="admin-area-waits"),
     path(
         "admin/preferences/dashboard",
         preferences.DashboardPreferenceView.as_view(),

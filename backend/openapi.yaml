@@ -3,6 +3,31 @@ info:
   title: OpenNow API
   version: 0.1.0
 paths:
+  /api/admin/area-waits:
+    get:
+      operationId: adminAreaWaits
+      parameters:
+      - in: query
+        name: period
+        schema:
+          type: string
+          enum:
+          - 7d
+          - today
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AreaWait'
+          description: ''
   /api/admin/areas:
     get:
       operationId: adminListAreas
@@ -6629,6 +6654,14 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        slowest_area:
+          type:
+          - string
+          - 'null'
+        slowest_area_minutes:
+          type:
+          - integer
+          - 'null'
       required:
       - avg_order_value
       - bills_collected_this_month
@@ -6650,6 +6683,8 @@ components:
       - riders_online
       - sales
       - sales_last_week
+      - slowest_area
+      - slowest_area_minutes
       - top_shops
       - waiting_for_rider
     Alerts:
@@ -6792,6 +6827,27 @@ components:
       required:
       - area
       - shops
+    AreaWait:
+      type: object
+      properties:
+        area:
+          type: string
+        orders:
+          type: integer
+        rider_wait_median:
+          type: integer
+        rider_wait_p90:
+          type: integer
+        door_median:
+          type:
+          - integer
+          - 'null'
+      required:
+      - area
+      - door_median
+      - orders
+      - rider_wait_median
+      - rider_wait_p90
     Assign:
       type: object
       properties:

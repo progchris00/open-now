@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/admin/area-waits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminAreaWaits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/areas": {
         parameters: {
             query?: never;
@@ -3455,6 +3471,8 @@ export interface components {
             payments_to_check: number;
             /** Format: decimal */
             refunds_this_month: string;
+            slowest_area: string | null;
+            slowest_area_minutes: number | null;
         };
         Alerts: {
             new_device: boolean;
@@ -3511,6 +3529,13 @@ export interface components {
         AreaShops: {
             area: components["schemas"]["Area"];
             shops: components["schemas"]["ListedShop"][];
+        };
+        AreaWait: {
+            area: string;
+            orders: number;
+            rider_wait_median: number;
+            rider_wait_p90: number;
+            door_median: number | null;
         };
         Assign: {
             rider: number;
@@ -5735,6 +5760,27 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    adminAreaWaits: {
+        parameters: {
+            query?: {
+                period?: "7d" | "today";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AreaWait"][];
+                };
+            };
+        };
+    };
     adminListAreas: {
         parameters: {
             query?: never;
