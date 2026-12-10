@@ -241,6 +241,17 @@ export const mapLibrePinsDriver: PinsDriver = {
  * AD1: areas as circles. The selected one gets a center handle and an edge
  * handle; clicking another circle selects it.
  */
+function readOnlyGestures() {
+  const coarse = Boolean(globalThis.matchMedia?.("(pointer: coarse)")?.matches);
+  return {
+    cooperativeGestures: false,
+    scrollZoom: false,
+    dragRotate: false,
+    dragPan: !coarse,
+    touchZoomRotate: true,
+  };
+}
+
 export const mapLibreAreasDriver: AreasDriver = {
   mount({ container, styleUrl, rasterUrl, callbacks, onReady, onError, readOnly = false }) {
     let map: maplibregl.Map;
@@ -252,8 +263,10 @@ export const mapLibreAreasDriver: AreasDriver = {
         center: [122.36, 11.7],
         zoom: 9,
         attributionControl: { compact: true },
-        // UI6-2: on the dashboard, ctrl+scroll / two fingers to move the map.
-        cooperativeGestures: readOnly,
+        // UI7-2: on the dashboard the wheel always scrolls the page (no
+        // "use ctrl + scroll" overlay flashing while you scroll past), and on
+        // touch screens one finger scrolls the page; pinch or +/- to zoom.
+        ...(readOnly ? readOnlyGestures() : {}),
       });
     } catch {
       queueMicrotask(() => onError("This browser can't show the map."));

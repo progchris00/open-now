@@ -106,6 +106,22 @@
     @apply outline-3 outline-offset-2 outline-focus;
   }
 
+  /* UI7-2: while the admin console is open (AdminRoot sets data-admin-page
+     on html), the page behind it, seen when scrolling past the end, is the
+     admin background, never the customer canvas; and it does not bounce. */
+  html[data-admin-page] {
+    background-color: #f3f5f4;
+    overscroll-behavior-y: none;
+  }
+
+  html[data-admin-page="dark"] {
+    background-color: #151a18;
+  }
+
+  html[data-admin-page] body {
+    background-color: transparent;
+  }
+
   /* UI3-12: the admin console's dark theme (AdminShell puts .dark on html
      while it is open). Every colour token has a dark value; contrast is
      4.5:1 or more for text and 3:1 for field borders and focus. */

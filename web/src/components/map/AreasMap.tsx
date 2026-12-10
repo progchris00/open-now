@@ -141,7 +141,7 @@ export function AreasMap({
   return (
     <section
       aria-label="Areas map"
-      className={cn("relative h-64 w-full overflow-hidden rounded-card border border-line bg-placeholder md:h-[28rem]", className)}
+      className={cn("relative isolate h-64 w-full overflow-hidden rounded-card border border-line bg-placeholder md:h-[28rem]", className)}
     >
       <div className="absolute! inset-0!" ref={container} />
       {!configured && (

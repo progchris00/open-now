@@ -17,12 +17,15 @@ const mocks = vi.hoisted(() => ({
   flyTo: vi.fn(),
   mapRemove: vi.fn(),
   throwOnCreate: false,
+  options: {} as Record<string, unknown>,
+  coarse: false,
 }));
 
 vi.mock("maplibre-gl", () => ({
   setWorkerUrl: vi.fn(),
   Map: class {
-    constructor() {
+    constructor(options: Record<string, unknown>) {
+      mocks.options = options;
       if (mocks.throwOnCreate) throw new Error("no webgl");
     }
     on(event: string, layerOrHandler: string | Handler, handler?: Handler) {
@@ -281,4 +284,25 @@ test("UI6-2 read-only: live dots, no drag handles, dot clicks report their id", 
   mocks.handlers["click:spots"]({ features: [{ properties: { id: "order-4" } }] });
   mocks.handlers["click:spots"]({ features: [] });
   expect(onSpot).toHaveBeenCalledExactlyOnceWith("order-4");
+});
+
+test("UI7-2 read-only: the wheel scrolls the page, one finger scrolls on phones", () => {
+  const mountReadOnly = () =>
+    mapLibreAreasDriver.mount({
+      container: document.createElement("div"),
+      styleUrl: "https://tiles.test/style.json",
+      rasterUrl: "",
+      callbacks: { onMove: vi.fn(), onResize: vi.fn(), onSelect: vi.fn() },
+      onReady: vi.fn(),
+      onError: vi.fn(),
+      readOnly: true,
+    });
+  vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("coarse") && mocks.coarse }));
+  mountReadOnly();
+  expect(mocks.options).toMatchObject({ scrollZoom: false, dragRotate: false, cooperativeGestures: false, dragPan: true });
+  mocks.coarse = true;
+  mountReadOnly();
+  expect(mocks.options).toMatchObject({ scrollZoom: false, dragPan: false, touchZoomRotate: true });
+  mocks.coarse = false;
+  vi.unstubAllGlobals();
 });
