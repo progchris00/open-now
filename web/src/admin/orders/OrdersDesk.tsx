@@ -384,6 +384,15 @@ export function dateRange(preset: string, now = Date.now()): { from?: string; to
   return {};
 }
 
+function savedOrdersSize(): string {
+  try {
+    const n = Number(localStorage.getItem("openow.admin.rows.orders"));
+    return [25, 50, 100].includes(n) ? String(n) : "";
+  } catch {
+    return "";
+  }
+}
+
 const placed = (iso: string) =>
   new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(
     new Date(iso),
@@ -422,6 +431,8 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
     payment: params.get("payment") ?? "",
     problem: params.get("problem") ?? "",
     page: params.get("page") ?? "",
+    // UI12-2: rows per page, 10 unless chosen (kept in the address and this browser).
+    page_size: params.get("page_size") ?? (savedOrdersSize() || "10"),
     ...dateRange(preset, now),
   };
   const browse = useBrowseOrders(filters);
@@ -483,7 +494,6 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
   const columns: Column<BrowseRow>[] = withWaiting.map((c: { key: string; label?: string }) => ({ ...ALL[c.key], header: c.label || ALL[c.key].header }));
   const data = browse.data;
   const page = data?.page ?? 1;
-  const pages = data ? Math.max(1, Math.ceil(data.count / data.page_size)) : 1;
 
   const dispatchRow = dispatch.data?.find((o) => o.id === openId);
 
@@ -596,22 +606,22 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
           rowLabel={(o) => `Order #${o.id}`}
           onOpen={(o) => setOpen(`order-${o.id}`)}
           openKey={openId}
-          pageSize={50}
+          server={{
+            page,
+            pageSize: Number(filters.page_size) || 10,
+            count: browse.data.count,
+            onPage: (next) => setParam("page", next > 1 ? String(next) : ""),
+            onPageSize: (size) => {
+              try {
+                localStorage.setItem("openow.admin.rows.orders", String(size));
+              } catch {
+                // Private mode: kept in the address only.
+              }
+              setParam("page_size", size === 10 ? "" : String(size));
+            },
+          }}
           empty={view === "needs_rider" && !filtering && !q ? "Every order has a rider." : "No orders match these filters."}
         />
-      )}
-      {pages > 1 && (
-        <nav aria-label="Pages" className="flex items-center justify-end gap-2 text-sm">
-          <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => setParam("page", String(page - 1))}>
-            Previous
-          </Button>
-          <span className="ad-num text-ad-muted">
-            Page {page} of {pages}
-          </span>
-          <Button variant="secondary" size="sm" disabled={page >= pages} onClick={() => setParam("page", String(page + 1))}>
-            Next
-          </Button>
-        </nav>
       )}
       {openId !== null && (
         <Modal title={`Order #${openId}`} onClose={() => setOpen(null)}>

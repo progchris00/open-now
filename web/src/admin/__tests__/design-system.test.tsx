@@ -211,7 +211,8 @@ describe("table (UI4-0)", () => {
         empty="No orders."
       />,
     );
-    expect(screen.getAllByRole("row")).toHaveLength(26);
+    // UI12-2: 10 rows a page by default (plus the header row).
+    expect(screen.getAllByRole("row")).toHaveLength(11);
     expect(screen.getByRole("row", { name: "Shop 02" }).className).toContain("bg-ad-green-soft");
     await userEvent.click(screen.getByRole("button", { name: "Shop 03" }));
     expect(onOpen).toHaveBeenCalledWith(ROWS[2]);
