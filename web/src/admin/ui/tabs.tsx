@@ -25,7 +25,12 @@ export function Tabs<T extends string>({ label, tabs, value, onChange }: TabsPro
     refs.current[next]?.focus();
   };
   return (
-    <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto border-b border-ad-line">
+    <div
+      role="tablist"
+      aria-label={label}
+      // UI9-1: still scrolls sideways on small screens, without a visible bar; the edge fades.
+      className="flex gap-1 overflow-x-auto border-b border-ad-line [scrollbar-width:none] max-md:[mask-image:linear-gradient(to_right,black_85%,transparent)] [&::-webkit-scrollbar]:hidden"
+    >
       {tabs.map((tab, index) => {
         const selected = tab.value === value;
         return (
