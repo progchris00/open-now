@@ -70,3 +70,35 @@ describe("choose the dashboard (UI7-6)", () => {
     expect((within(figures).getByRole("checkbox", { name: "Riders online" }) as HTMLInputElement).checked).toBe(false);
   });
 });
+
+describe("drag to reorder (UI8-4)", () => {
+  it("each chosen item has a drag handle; the keyboard picks up, moves and drops, and it is announced", async () => {
+    const user = userEvent.setup();
+    render();
+    const figures = await screen.findByRole("group", { name: /Dashboard figures/ });
+    const handle = within(figures).getByRole("button", { name: "Drag Average delivery to reorder" });
+    expect(handle.getAttribute("aria-roledescription")).toBe("sortable");
+    handle.focus();
+    await user.keyboard(" ");
+    expect(screen.getByRole("status").textContent).toBe("Picked up Average delivery. Position 3 of 4.");
+    await user.keyboard("{ArrowUp}{ArrowUp}");
+    await user.keyboard(" ");
+    expect(screen.getByRole("status").textContent).toBe("Dropped Average delivery at position 1 of 4.");
+    await user.click(screen.getByRole("button", { name: "Save dashboard" }));
+    expect(saved.at(-1)).toEqual({
+      figures: ["delivery_minutes", "orders", "sales", "cancelled_share"],
+      cash: ["cash_with_riders", "bills_collected_this_month", "bills_due"],
+    });
+  });
+
+  it("Escape puts it back where it was", async () => {
+    const user = userEvent.setup();
+    render();
+    const figures = await screen.findByRole("group", { name: /Dashboard figures/ });
+    within(figures).getByRole("button", { name: "Drag Sales (delivered) to reorder" }).focus();
+    await user.keyboard(" {ArrowDown}{Escape}");
+    expect(screen.getByRole("status").textContent).toBe("Cancelled. Sales (delivered) stays at position 2 of 4.");
+    await user.click(screen.getByRole("button", { name: "Save dashboard" }));
+    expect((saved.at(-1) as { figures: string[] }).figures).toEqual(["orders", "sales", "delivery_minutes", "cancelled_share"]);
+  });
+});
