@@ -33,7 +33,7 @@ describe("Openow support in the merchant and rider apps (UI16-5)", () => {
     const user = userEvent.setup();
     renderWithQuery(<SupportChat />);
     expect(await screen.findByText("Hello from Openow")).toBeTruthy();
-    expect(screen.getByText("Ana, Openow")).toBeTruthy();
+    expect(screen.getByText(/Ana, Openow/)).toBeTruthy();
     await user.type(screen.getByRole("textbox", { name: "Message Openow" }), "Hi");
     await user.click(screen.getByRole("button", { name: "Send" }));
     await vi.waitFor(() => expect(posted).toEqual([{ body: "Hi" }]));

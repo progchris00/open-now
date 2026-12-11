@@ -45,6 +45,7 @@ export const NAV: Record<Role, NavItem[]> = {
   merchant: [
     { label: "Orders", href: "/merchant/orders" },
     { label: "Chat", href: "/merchant/chat", match: ["/merchant/inquiries"] },
+    { label: "Openow support", href: "/merchant/support" },
     { label: "Balik Suki", href: "/merchant/balik-suki" },
     { label: "Profile", href: "/merchant/profile" },
     { label: "Check-in", href: "/merchant/check-in" },
@@ -58,6 +59,7 @@ export const NAV: Record<Role, NavItem[]> = {
     { label: "Home", href: "/rider" },
     { label: "Tasks", href: "/rider/tasks" },
     { label: "Earnings", href: "/rider/earnings" },
+    { label: "Support", href: "/rider/support" },
     { label: "Account", href: "/rider/account" },
   ],
   admin: [

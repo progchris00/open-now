@@ -13,6 +13,7 @@ import { riderPhotoUrl, useAdminRider, useRiderDeliveries, useRiderOverview, use
 import { DocumentViewer } from "@/components/ui/document-viewer";
 import { cn } from "@/lib/cn";
 
+import { MessageButton } from "../messages/MessageButton";
 import { Badge } from "../ui/badge";
 import { adButton } from "../ui/button";
 import { ErrorState, Skeleton } from "../ui/states";
@@ -128,6 +129,7 @@ export function RiderPage({ id }: { id: number }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <MessageButton party={{ rider: r.id }} name={r.name || r.mobile} />
           <a className={adButton({ variant: "secondary", size: "sm" })} href={`tel:${r.mobile}`}>
             <Phone aria-hidden="true" className="size-4" /> Call
           </a>

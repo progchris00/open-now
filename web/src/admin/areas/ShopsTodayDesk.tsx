@@ -16,6 +16,7 @@ import { type Area, useAreas } from "@/api/catalog";
 import { errorMessage } from "@/api/client";
 import { cn } from "@/lib/cn";
 
+import { MessageButton } from "../messages/MessageButton";
 import { Badge, type Tone } from "../ui/badge";
 import { adButton, Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
@@ -423,6 +424,7 @@ function ShopDayModal({ row, onClose }: { row: Row; onClose: () => void }) {
               <MapPin aria-hidden="true" className="size-4" /> Map
             </a>
           )}
+          <MessageButton party={{ shop: row.id }} name={row.name} />
         </section>
       </div>
     </Modal>

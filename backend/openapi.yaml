@@ -928,6 +928,122 @@ paths:
               schema:
                 $ref: '#/components/schemas/Glance'
           description: ''
+  /api/admin/inbox/threads:
+    get:
+      operationId: adminInboxThreads
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SupportThread'
+          description: ''
+  /api/admin/inbox/threads/{id}/messages:
+    get:
+      operationId: adminInboxMessages
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SupportMessage'
+          description: ''
+    post:
+      operationId: adminInboxSend
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportSend'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupportSend'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupportSend'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportMessage'
+          description: ''
+  /api/admin/inbox/threads/for:
+    get:
+      operationId: adminInboxThreadFor
+      parameters:
+      - in: query
+        name: rider
+        schema:
+          type: integer
+      - in: query
+        name: shop
+        schema:
+          type: integer
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportThread'
+          description: ''
+  /api/admin/inbox/unread:
+    get:
+      operationId: adminInboxUnread
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportUnread'
+          description: ''
   /api/admin/live-map:
     get:
       operationId: adminLiveMap
@@ -7150,6 +7266,70 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ShopSuki'
+          description: ''
+  /api/support-chat:
+    get:
+      operationId: supportChat
+      parameters:
+      - in: query
+        name: as
+        schema:
+          type: string
+          enum:
+          - rider
+          - shop
+      tags:
+      - support-chat
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportOwnThread'
+          description: ''
+    post:
+      operationId: supportChatSend
+      tags:
+      - support-chat
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportSend'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SupportSend'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SupportSend'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportMessage'
+          description: ''
+  /api/support-chat/unread:
+    get:
+      operationId: supportChatUnread
+      tags:
+      - support-chat
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportUnread'
           description: ''
 components:
   schemas:
@@ -14347,6 +14527,94 @@ components:
       - pickup_amount
       - status
       - total
+    SupportMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        side:
+          type: string
+        author:
+          type: string
+          readOnly: true
+        body:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - author
+      - body
+      - created_at
+      - id
+      - side
+    SupportOwnThread:
+      type: object
+      properties:
+        id:
+          type: integer
+        read_only:
+          type: boolean
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupportMessage'
+      required:
+      - id
+      - messages
+      - read_only
+    SupportSend:
+      type: object
+      properties:
+        body:
+          type: string
+          maxLength: 1000
+      required:
+      - body
+    SupportThread:
+      type: object
+      properties:
+        id:
+          type: integer
+        party_kind:
+          type: string
+          readOnly: true
+        party_id:
+          type: integer
+          readOnly: true
+        party_name:
+          type: string
+          readOnly: true
+        last_message:
+          type: string
+          readOnly: true
+        last_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        unread:
+          type: integer
+          readOnly: true
+        read_only:
+          type: boolean
+          readOnly: true
+      required:
+      - id
+      - last_at
+      - last_message
+      - party_id
+      - party_kind
+      - party_name
+      - read_only
+      - unread
+    SupportUnread:
+      type: object
+      properties:
+        unread:
+          type: integer
+      required:
+      - unread
     TablesPreference:
       type: object
       properties:

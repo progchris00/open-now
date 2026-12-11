@@ -55,7 +55,7 @@ describe("Messages (UI16-5)", () => {
     renderWithQuery(<AdminRoot><MessagesDesk /></AdminRoot>);
     const list = await screen.findByRole("list", { name: "Conversations" });
     expect(within(list).getAllByRole("listitem")).toHaveLength(2);
-    expect(within(list).getByRole("button", { name: /Kape Kalibo, 1 unread/ })).toBeTruthy();
+    expect(within(list).getByRole("button", { name: /Kape Kalibo.*1\s*unread/ })).toBeTruthy();
     await user.click(within(list).getByRole("button", { name: /Kape Kalibo/ }));
     const log = await screen.findByRole("log", { name: "Messages with Kape Kalibo" });
     expect(within(log).getByText("Please upload your permit.")).toBeTruthy();

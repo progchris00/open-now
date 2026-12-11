@@ -8,7 +8,7 @@
  * page beside it, never a stretched phone screen. Admin pages use their own frame (src/admin/shell). Layout follows the
  * openow-sample-layout skeletons; the look comes from the design tokens.
  */
-import { Bike, House, UserRound, Wallet } from "lucide-react";
+import { Bike, House, MessageCircle, UserRound, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -32,6 +32,7 @@ const RIDER_ICONS: Record<string, typeof House> = {
   "/rider": House,
   "/rider/tasks": Bike,
   "/rider/earnings": Wallet,
+  "/rider/support": MessageCircle,
   "/rider/account": UserRound,
 };
 const linkCurrent = "bg-canvas text-ink";
