@@ -58,3 +58,15 @@ def test_area_figures(api, admin, area, food) -> None:
     assert row["customers"] == 1
     assert row["orders_week"] >= 1 and len(row["orders_7d"]) == 7
     assert set(rows) >= {a.pk for a in Area.objects.all()}
+
+
+def test_areas_carry_their_region(api, admin, area) -> None:
+    """UI16-2: the Areas list groups by region, then province."""
+    from places.models import Province
+
+    aklan = Province.objects.get(name="Aklan")
+    area.province_place = aklan
+    area.save(update_fields=["province_place"])
+    row = next(r for r in api(admin).get("/api/admin/areas").json() if r["id"] == area.pk)
+    assert row["region_code"] == aklan.region_id
+    assert row["region_name"] == aklan.region.name
