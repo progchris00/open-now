@@ -81,14 +81,15 @@ describe("approvals helpers (UI4-5)", () => {
 });
 
 describe("approvals (UI4-5)", () => {
-  it("queue left, the first one open on the right, counts on the tabs", async () => {
+  it("queue left, the first one open on the right, counts on the Queue filter (UI16-4)", async () => {
     render();
     const queue = await screen.findByRole("list", { name: "Shops waiting" });
-    expect(within(queue).getAllByRole("button").map((b) => b.textContent)).toEqual(["Shop 1Food, Kalibo", "Shop 2Food, Kalibo"]);
+    expect(within(queue).getAllByRole("button").map((b) => b.querySelector("[data-title]")?.textContent)).toEqual(["Shop 1", "Shop 2"]);
     expect(within(queue).getByRole("button", { name: /Shop 1/ }).getAttribute("aria-current")).toBe("true");
     expect(screen.getByRole("heading", { level: 2, name: "Shop 1" })).toBeTruthy();
-    expect(within(screen.getByRole("tab", { name: /Shops waiting/ })).getByText("2")).toBeTruthy();
-    expect(within(screen.getByRole("tab", { name: /Riders waiting/ })).getByText("2")).toBeTruthy();
+    const filter = screen.getByRole("radiogroup", { name: "Queue" });
+    expect(within(filter).getByRole("radio", { name: /Shops/ }).textContent).toContain("2");
+    expect(within(filter).getByRole("radio", { name: /Riders/ }).textContent).toContain("2");
   });
 
   it("no ID photo: approve is blocked and says why", async () => {
@@ -171,7 +172,7 @@ describe("approvals (UI4-5)", () => {
   it("tabs go through the URL; empty and error states", async () => {
     const user = userEvent.setup();
     render();
-    await user.click(await screen.findByRole("tab", { name: /Payment QRs/ }));
+    await user.click(await screen.findByRole("radio", { name: /Payment QRs/ }));
     expect(router.replace).toHaveBeenLastCalledWith("/admin/approvals?tab=qrs", { scroll: false });
   });
 
