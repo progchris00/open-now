@@ -10,13 +10,13 @@ import { useState } from "react";
 import { type TablesPref, useSetTablesPref, useTablesPref } from "@/api/admin";
 import { errorMessage } from "@/api/client";
 
-import { Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { Select } from "../ui/field";
 import { ErrorState, Skeleton } from "../ui/states";
 import { clearPicks, DEFAULT_TABLE_PREFS, ROW_SIZES } from "../ui/tablePrefs";
 import { ADMIN_TABLES } from "../ui/tableKeys";
 import { useToast } from "../ui/toast";
+import { SaveBar } from "./SaveBar";
 
 
 function Editor({ saved }: { saved: TablesPref }) {
@@ -121,20 +121,13 @@ function Editor({ saved }: { saved: TablesPref }) {
           ))}
         </ul>
       </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button disabled={save.isPending || !dirty} onClick={() => send(pref, "Rows per page saved.")}>
-          Save
-        </Button>
-        <Button variant="secondary" disabled={save.isPending} onClick={() => void reset()}>
-          Reset to default
-        </Button>
-        {dirty && (
-          <span className="flex items-center gap-1.5 text-sm text-ad-muted">
-            <span aria-hidden="true" className="size-2 rounded-full bg-ad-amber" />
-            Unsaved changes
-          </span>
-        )}
-      </div>
+      <SaveBar
+        dirty={dirty}
+        saving={save.isPending}
+        onSave={() => send(pref, "Rows per page saved.")}
+        onDiscard={() => setPref(saved)}
+        onReset={() => void reset()}
+      />
     </section>
   );
 }

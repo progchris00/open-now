@@ -6,7 +6,7 @@ import { useState } from "react";
 import { ALL_SEARCH_TYPES, useSearchPreference, useSetSearchPreference } from "@/api/admin";
 import { errorMessage } from "@/api/client";
 
-import { Button } from "../ui/button";
+import { SaveBar } from "./SaveBar";
 import { ErrorState, Skeleton } from "../ui/states";
 import { useToast } from "../ui/toast";
 
@@ -22,7 +22,9 @@ const LABELS: Record<string, string> = {
 
 function Editor({ saved }: { saved: string[] }) {
   const [types, setTypes] = useState(saved);
+  const [last, setLast] = useState(saved);
   const save = useSetSearchPreference();
+  const dirty = JSON.stringify(types) !== JSON.stringify(last);
   const toast = useToast();
   return (
     <section aria-labelledby="search-choices" className="grid gap-4 rounded-xl border border-ad-line bg-ad-surface p-4">
@@ -50,19 +52,21 @@ function Editor({ saved }: { saved: string[] }) {
           );
         })}
       </fieldset>
-      <div>
-        <Button
-          disabled={save.isPending}
-          onClick={() =>
-            save.mutate(types, {
-              onSuccess: () => toast("Search saved."),
-              onError: (error) => toast(errorMessage(error, "Search could not be saved.")),
-            })
-          }
-        >
-          Save search
-        </Button>
-      </div>
+      <SaveBar
+        dirty={dirty}
+        saving={save.isPending}
+        onSave={() =>
+          save.mutate(types, {
+            onSuccess: () => {
+              setLast(types);
+              toast("Search saved.");
+            },
+            onError: (error) => toast(errorMessage(error, "Search could not be saved.")),
+          })
+        }
+        onDiscard={() => setTypes(last)}
+        onReset={() => setTypes([...ALL_SEARCH_TYPES])}
+      />
     </section>
   );
 }

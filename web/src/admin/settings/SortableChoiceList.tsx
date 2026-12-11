@@ -16,6 +16,7 @@ import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "re
 import { cn } from "@/lib/cn";
 
 import { Button, IconButton } from "../ui/button";
+import { SaveBar } from "./SaveBar";
 import { useAdminConfirm } from "../ui/confirm";
 
 export type ChoiceRow = { key: string; label?: string };
@@ -43,7 +44,6 @@ export type ChoiceListProps = {
   addBody: string;
   removeBody: string;
   emptyText?: string;
-  saveLabel: string;
   saving: boolean;
   onSave: (rows: ChoiceRow[], done: () => void) => void;
 };
@@ -332,20 +332,13 @@ export function SortableChoiceList(props: ChoiceListProps) {
           </SortableContext>
         </DndContext>
       )}
-      <div className="flex flex-wrap items-center gap-2">
-        <Button disabled={props.saving} onClick={() => props.onSave(clean(rows, props), () => setLast(JSON.stringify(clean(rows, props))))}>
-          {props.saveLabel}
-        </Button>
-        <Button variant="secondary" onClick={() => void reset()}>
-          Reset to default
-        </Button>
-        {dirty && (
-          <span className="ml-auto inline-flex items-center gap-1.5 text-sm text-ad-amber-ink">
-            <span aria-hidden="true" className="size-2 rounded-full bg-ad-amber" />
-            Unsaved changes
-          </span>
-        )}
-      </div>
+      <SaveBar
+        dirty={dirty}
+        saving={props.saving}
+        onSave={() => props.onSave(clean(rows, props), () => setLast(JSON.stringify(clean(rows, props))))}
+        onDiscard={() => setRows(JSON.parse(last) as ChoiceRow[])}
+        onReset={() => void reset()}
+      />
     </section>
   );
 }

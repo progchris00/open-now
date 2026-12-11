@@ -34,6 +34,7 @@ import { Button, IconButton } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { ErrorState, Skeleton } from "../ui/states";
 import { useToast } from "../ui/toast";
+import { SaveBar } from "./SaveBar";
 import { FigureBuilder } from "./FigureBuilder";
 
 /** Swap item i with its neighbour (by = -1 up, +1 down); unchanged at the ends. */
@@ -297,6 +298,8 @@ function Editor({ figures: savedFigures, cash: savedCash }: { figures: string[];
   const [fMin, fMax] = LIMITS.figures;
   const [cMin, cMax] = LIMITS.cash;
   const [said, announce] = useState("");
+  const [last, setLast] = useState(() => JSON.stringify({ figures: savedFigures, cash: savedCash }));
+  const dirty = JSON.stringify({ figures, cash }) !== last;
   const problem =
     figures.length < fMin ? `Choose at least ${fMin} figures.` : cash.length < cMin ? `Choose at least ${cMin} cash figure.` : null;
   return (
@@ -338,32 +341,32 @@ function Editor({ figures: savedFigures, cash: savedCash }: { figures: string[];
           newLabel="New cash figure"
         />
       </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          disabled={Boolean(problem) || save.isPending}
-          onClick={() =>
-            save.mutate(
-              { figures, cash } as never,
-              {
-                onSuccess: () => toast("Dashboard saved."),
-                onError: (error) => toast(errorMessage(error, "The dashboard could not be saved.")),
+      <SaveBar
+        dirty={dirty}
+        saving={save.isPending}
+        problem={problem}
+        onSave={() =>
+          save.mutate(
+            { figures, cash } as never,
+            {
+              onSuccess: () => {
+                setLast(JSON.stringify({ figures, cash }));
+                toast("Dashboard saved.");
               },
-            )
-          }
-        >
-          Save dashboard
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={() => {
-            setFigures([...DEFAULT_FIGURES]);
-            setCash([...DEFAULT_CASH]);
-          }}
-        >
-          Reset to default
-        </Button>
-        {problem && <p className="text-sm text-ad-amber-ink">{problem}</p>}
-      </div>
+              onError: (error) => toast(errorMessage(error, "The dashboard could not be saved.")),
+            },
+          )
+        }
+        onDiscard={() => {
+          const was = JSON.parse(last) as { figures: string[]; cash: string[] };
+          setFigures(was.figures);
+          setCash(was.cash);
+        }}
+        onReset={() => {
+          setFigures([...DEFAULT_FIGURES]);
+          setCash([...DEFAULT_CASH]);
+        }}
+      />
       {building && <FigureBuilder panel={building} onClose={() => setBuilding(null)} />}
       {edited && <FigureBuilder panel={edited.panel} figure={edited} onClose={() => setEditing(null)} />}
     </section>

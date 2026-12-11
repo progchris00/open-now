@@ -235,6 +235,15 @@ export function useSettings() {
   });
 }
 
+/** UI14-1: the platform setting groups, in display order (server registry). */
+export function useSettingGroups() {
+  return useQuery({
+    queryKey: ["admin-setting-groups"],
+    queryFn: () => unwrap(api.GET("/api/admin/settings/groups")),
+    staleTime: 60 * 60_000,
+  });
+}
+
 export function useUpdateSetting() {
   const client = useQueryClient();
   return useMutation({

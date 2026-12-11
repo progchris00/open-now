@@ -92,7 +92,7 @@ describe("settings: what search covers (UI8-1)", () => {
       await user.click(within(group).getByRole("checkbox", { name }));
     }
     expect((within(group).getByRole("checkbox", { name: "Orders" }) as HTMLInputElement).disabled).toBe(true);
-    await user.click(screen.getByRole("button", { name: "Save search" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
     await vi.waitFor(() => expect(types).toEqual(["order"]));
   });
 });

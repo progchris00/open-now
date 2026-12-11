@@ -13,6 +13,19 @@ export const server = setupServer(
   http.get(`${API}/api/admin/preferences/tables`, () =>
     HttpResponse.json({ default: 10, sizes: [10, 25, 50, 100], tables: {} }),
   ),
+  // UI14-3: Settings lists the platform groups.
+  http.get(`${API}/api/admin/settings/groups`, () =>
+    HttpResponse.json([
+      { id: "orders", label: "Orders", summary: "Timers and limits from checkout to acceptance.", icon: "shopping-bag" },
+      { id: "delivery", label: "Delivery & riders", summary: "Fees, offers, failed deliveries and rider tools.", icon: "bike" },
+      { id: "money", label: "Payments & fees", summary: "Cash limits, online payment and what shops pay.", icon: "receipt" },
+      { id: "customers", label: "Customers & rewards", summary: "Tiers, strikes and Balik Suki points.", icon: "users" },
+      { id: "shops", label: "Shops", summary: "Check-in, documents, photos, reviews and areas.", icon: "store" },
+      { id: "signin", label: "Sign-in & messages", summary: "Sign-in codes, sessions, SMS and chat texts.", icon: "key" },
+      { id: "data", label: "Keeping data", summary: "How long photos, chats and records are kept.", icon: "archive" },
+      { id: "other", label: "Other", summary: "Settings this page doesn't group yet.", icon: "wrench" },
+    ]),
+  ),
   // UI13-3: the Orders page asks which filters to show.
   http.get(`${API}/api/admin/preferences/orders-filters`, () =>
     HttpResponse.json({ filters: ["date", "status", "area", "payment", "problem"] }),

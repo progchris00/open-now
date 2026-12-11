@@ -83,8 +83,8 @@ describe("settings (UI4-10)", () => {
     nav.search = "section=money";
     render();
     expect(await screen.findByText("Locked: cash on delivery only")).toBeTruthy();
-    await user.type(screen.getByLabelText("Search settings"), "zzz");
-    expect(screen.getByText("No setting matches “zzz”.")).toBeTruthy();
+    await user.type(screen.getByRole("combobox", { name: "Search all settings" }), "zzz");
+    expect(screen.getByText("Nothing matches “zzz”.")).toBeTruthy();
   });
 
   it("change: before and after, then the server's bound message", async () => {
@@ -146,50 +146,7 @@ describe("settings (UI4-10)", () => {
   });
 });
 
-describe("two panes (UI8-3)", () => {
-  it("the topic list sits on the right on wide screens; the chosen topic on the left", async () => {
-    nav.search = "section=dashboard";
-    render();
-    const list = await screen.findByRole("navigation", { name: "Setting topics" });
-    expect(list.className).toContain("lg:order-2");
-    const items = within(list).getAllByRole("link").map((a) => a.textContent);
-    expect(items.slice(0, 2)).toEqual(["Dashboard", "Search"]);
-    expect(items).toContain("Orders");
-    expect(within(list).getByRole("link", { name: "Dashboard" }).getAttribute("aria-current")).toBe("page");
-    expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "Search" })).toBeNull();
-  });
-
-  it("each topic has its own address", async () => {
-    nav.search = "section=search";
-    render();
-    const list = await screen.findByRole("navigation", { name: "Setting topics" });
-    expect(within(list).getByRole("link", { name: "Orders" }).getAttribute("href")).toBe("/admin/settings?section=orders");
-    expect(await screen.findByRole("group", { name: "Search covers" })).toBeTruthy();
-  });
-
-  it("phones: the list first; a topic opens with a back link", async () => {
-    nav.search = "";
-    const { unmount } = render();
-    const list = await screen.findByRole("navigation", { name: "Setting topics" });
-    // No topic chosen: the content pane is hidden on phones, shown from lg (first topic).
-    expect(list.className).not.toContain("max-lg:hidden");
-    unmount();
-    nav.search = "section=other";
-    render();
-    expect((await screen.findByRole("navigation", { name: "Setting topics" })).className).toContain("max-lg:hidden");
-    expect(screen.getByRole("link", { name: "‹ Settings" }).getAttribute("href")).toBe("/admin/settings");
-  });
-
-  it("searching finds settings in every topic and links to each one", async () => {
-    const user = userEvent.setup();
-    nav.search = "section=dashboard";
-    render();
-    await user.type(await screen.findByLabelText("Search settings"), "fee");
-    const hit = await screen.findByRole("link", { name: /Delivery base fee/ });
-    expect(hit.getAttribute("href")).toBe("/admin/settings?section=delivery#delivery_base_fee");
-  });
-});
+// UI8-3's two panes were replaced by the UI14-3 layout (settings-layout-ui14.test.tsx).
 
 describe("the audit log moved out (UI7-3)", () => {
   it("settings has no audit tab; the old ?tab=audit link goes to /admin/audit", async () => {

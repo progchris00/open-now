@@ -37,7 +37,6 @@ export function OrdersFiltersChoices() {
       addBody="It shows at the end of the filter bar; drag it to change its place."
       removeBody="It stops showing above your Orders table. If it is set in a link, it still applies and shows as a chip you can clear."
       emptyText="No filters: only search and the view tabs show. Add one with Add filter."
-      saveLabel="Save filters"
       saving={save.isPending}
       onSave={(rows, done) =>
         save.mutate(
