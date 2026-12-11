@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "sms.apps.SmsConfig",
     "cash.apps.CashConfig",
     "accounts.apps.AccountsConfig",
+    "places.apps.PlacesConfig",
     "catalog.apps.CatalogConfig",
     "shops.apps.ShopsConfig",
     "riders.apps.RidersConfig",

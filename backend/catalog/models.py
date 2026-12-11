@@ -31,6 +31,15 @@ def private_storage():
 class Area(models.Model):
     name = models.CharField(max_length=120, unique=True)
     province = models.CharField(max_length=120)
+    # UI15-2: the PSGC province and the cities/municipalities this area covers.
+    province_place = models.ForeignKey(
+        "places.Province",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    cities = models.ManyToManyField("places.City", blank=True, related_name="areas")
     center = PointField(srid=4326, geography=True)
     # A3: Openow works within this many km of the center. Areas never
     # overlap, so a map point belongs to at most one area.
@@ -91,6 +100,15 @@ class Shop(models.Model):
     )
     area = models.ForeignKey(Area, on_delete=models.PROTECT, related_name="shops")
     barangay = models.CharField(max_length=120)
+    # UI15-2: the PSGC barangay (city and province follow from it); the text
+    # above stays for display and for rows not matched yet.
+    place = models.ForeignKey(
+        "places.Barangay",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
     street = models.CharField(max_length=200, blank=True, default="")
     landmark = models.CharField(max_length=200, blank=True, default="")
     location = PointField(srid=4326, geography=True)
