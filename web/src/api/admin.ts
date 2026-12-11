@@ -1,5 +1,5 @@
 /** Admin calls: shop and rider approvals (S3-19), dispatch (S3-10). */
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, unwrap } from "./client";
 import type { components } from "./schema";
@@ -793,6 +793,8 @@ export function useBrowseOrders(filters: OrderFilters) {
   return useQuery({
     queryKey: ["admin-orders-browse", query],
     queryFn: () => unwrap(api.GET("/api/admin/orders/browse", { params: { query } })),
+    // UI13-1: keep the old page on screen while the next one loads.
+    placeholderData: keepPreviousData,
     refetchInterval: 30_000,
     refetchIntervalInBackground: false,
   });
