@@ -4,6 +4,7 @@ import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { API, server } from "@/test/msw";
+import { pickPlace } from "@/test/places";
 import { renderWithQuery } from "@/test/render";
 
 import { CheckInCard } from "../CheckInCard";
@@ -90,7 +91,7 @@ describe("MerchantGate (M1)", () => {
     await user.type(await screen.findByLabelText("Shop name"), "Lola's Kitchen");
     await user.selectOptions(screen.getByLabelText("Category"), "food");
     await user.selectOptions(screen.getByLabelText("Town"), "1");
-    await user.type(screen.getByLabelText("Barangay"), "Poblacion");
+    await pickPlace(user, "Poblacion");
     await user.type(screen.getByLabelText("Street"), "Rizal St.");
     await user.type(screen.getByLabelText("Landmark"), "Beside the chapel");
     await user.click(screen.getByRole("button", { name: "Sign up my shop" }));

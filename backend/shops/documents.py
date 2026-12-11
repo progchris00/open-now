@@ -227,6 +227,10 @@ def update_profile(shop: Shop, changes: dict, *, by) -> Shop:
     for key in ("description", "barangay", "street", "landmark", "has_storefront"):
         if key in changes:
             setattr(shop, key, changes[key])
+    # UI15-3: a chosen PSGC barangay also sets the barangay text.
+    if changes.get("place") is not None:
+        shop.place = changes["place"]
+        shop.barangay = changes["place"].name
     shop.save()
     return shop
 

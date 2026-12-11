@@ -10,6 +10,7 @@ import { errorMessage } from "@/api/client";
 import { type MerchantShop, useUpdateProfile } from "@/api/merchant";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { PlacePicker } from "@/components/places/PlacePicker";
 import { Field, Input, Textarea } from "@/components/ui/field";
 
 export function ProfileForm({ shop }: { shop: MerchantShop }) {
@@ -18,6 +19,7 @@ export function ProfileForm({ shop }: { shop: MerchantShop }) {
     name: shop.name,
     description: shop.description ?? "",
     barangay: shop.barangay,
+    place: (shop.place as string | null | undefined) ?? null,
     street: shop.street ?? "",
     landmark: shop.landmark ?? "",
     latitude: String(shop.latitude),
@@ -33,8 +35,10 @@ export function ProfileForm({ shop }: { shop: MerchantShop }) {
         className="grid gap-3"
         onSubmit={(event) => {
           event.preventDefault();
+          const { place, ...rest } = draft;
           save.mutate({
-            ...draft,
+            ...rest,
+            ...(place ? { place } : {}),
             name: draft.name.trim(),
             latitude: Number(draft.latitude),
             longitude: Number(draft.longitude),
@@ -53,10 +57,14 @@ export function ProfileForm({ shop }: { shop: MerchantShop }) {
         <Field label="Description">
           <Textarea rows={3} value={draft.description} onChange={set("description")} />
         </Field>
+        <PlacePicker
+          value={draft.place}
+          onChange={(picked) => setDraft({ ...draft, place: picked?.code ?? null, barangay: picked?.name ?? draft.barangay })}
+        />
+        {!draft.place && draft.barangay && (
+          <p className="text-sm text-muted">Saved as “{draft.barangay}”. Choose it from the list to make it exact.</p>
+        )}
         <div className="grid gap-3 md:grid-cols-3">
-          <Field label="Barangay">
-            <Input required value={draft.barangay} onChange={set("barangay")} />
-          </Field>
           <Field label="Street">
             <Input value={draft.street} onChange={set("street")} />
           </Field>

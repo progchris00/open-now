@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useAddresses, useSaveAddress, useCodLimit } from "@/api/account";
 import { DiscountIdPicker } from "@/features/account/DiscountIdPicker";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { useMe } from "@/api/auth";
@@ -31,12 +31,15 @@ import { CashBox } from "./CashBox";
 import { ConfirmOrderDialog } from "./ConfirmOrderDialog";
 import { apiLines } from "./lines";
 import { PinPicker } from "./PinPicker";
+import { PlacePicker } from "@/components/places/PlacePicker";
 
 const COMMON_BILLS = [100, 200, 500, 1000];
 
 const detailsSchema = z.object({
   name: z.string().trim().min(1, "Enter your name."),
-  barangay: z.string().trim().min(1, "Enter your barangay."),
+  barangay: z.string().trim().min(1, "Choose your barangay."),
+  // UI15-3: the PSGC barangay from the picker (fills the barangay name).
+  place: z.string().optional(),
   street: z.string().trim().min(1, "Enter your street and house number."),
   landmark: z.string().trim().min(1, "Add a landmark the rider can see."),
   note: z.string().trim().max(300).optional(),
@@ -98,6 +101,8 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
   );
   const limit = useCodLimit(quote.data?.shop_id);
   const form = useForm<Details>({ resolver: zodResolver(detailsSchema) });
+  const pickedPlace = useWatch({ control: form.control, name: "place" });
+  const typedBarangay = useWatch({ control: form.control, name: "barangay" });
   // C7: fill from the default saved address once; "Save this address" keeps a new one.
   const saveAddress = useSaveAddress();
   const [keepAddress, setKeepAddress] = useState(false);
@@ -108,7 +113,8 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
     const home = addresses.data.find((row) => row.is_default);
     if (me.data?.name && !form.getValues("name")) form.setValue("name", me.data.name);
     if (!home) return;
-    form.setValue("barangay", home.barangay);
+    form.setValue("barangay", home.barangay ?? "");
+    if (home.place) form.setValue("place", home.place);
     form.setValue("street", home.street);
     form.setValue("landmark", home.landmark ?? "");
   }, [addresses.data, me.data, form]);
@@ -169,6 +175,7 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
         key,
         body: {
           ...details,
+          place: details.place || undefined,
           note: details.note ?? "",
           lines: apiLines(items),
           senior_pwd: seniorPwd,
@@ -188,6 +195,7 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
               body: {
                 label: "home",
                 barangay: details.barangay,
+                ...(details.place ? { place: details.place } : {}),
                 street: details.street,
                 landmark: details.landmark ?? "",
                 ...(pin ? { latitude: pin.latitude, longitude: pin.longitude } : {}),
@@ -218,9 +226,17 @@ export function CheckoutScreen({ mapDriver, mapConfig }: CheckoutScreenProps = {
         <Field label="Full name" error={errors.name?.message}>
           <Input autoComplete="name" aria-invalid={Boolean(errors.name)} {...form.register("name")} />
         </Field>
-        <Field label="Barangay" error={errors.barangay?.message}>
-          <Input aria-invalid={Boolean(errors.barangay)} {...form.register("barangay")} />
-        </Field>
+        <PlacePicker
+          value={pickedPlace}
+          error={errors.barangay?.message}
+          onChange={(picked) => {
+            form.setValue("place", picked?.code);
+            form.setValue("barangay", picked?.name ?? "", { shouldValidate: form.formState.isSubmitted });
+          }}
+        />
+        {!pickedPlace && typedBarangay && (
+          <p className="text-sm text-muted">Saved as “{typedBarangay}”. Choose it from the list to make it exact.</p>
+        )}
         <Field label="Street and house number" error={errors.street?.message}>
           <Input
             autoComplete="street-address"

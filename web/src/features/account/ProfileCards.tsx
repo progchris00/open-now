@@ -8,6 +8,7 @@
 import { useState } from "react";
 
 import type { Account } from "@/api/auth";
+import { PlacePicker } from "@/components/places/PlacePicker";
 import {
   useAddresses,
   useChangeNumber,
@@ -100,13 +101,14 @@ export function NumberForm({ account }: { account: Account }) {
 }
 
 const LABELS = { home: "Home", work: "Work", other: "Other" } as const;
-const EMPTY = { label: "home" as const, barangay: "", street: "", landmark: "" };
+const EMPTY = { label: "home" as const, barangay: "", place: null as string | null, street: "", landmark: "" };
 
 export function AddressesCard() {
   const addresses = useAddresses();
   const save = useSaveAddress();
   const remove = useDeleteAddress();
-  const [draft, setDraft] = useState<{ label: "home" | "work" | "other"; barangay: string; street: string; landmark: string } | null>(null);
+  const [draft, setDraft] = useState<{ label: "home" | "work" | "other"; barangay: string; place: string | null; street: string; landmark: string } | null>(null);
+  const [placeMissing, setPlaceMissing] = useState(false);
 
   return (
     <section aria-labelledby="addresses-heading" className="grid gap-2">
@@ -119,7 +121,7 @@ export function AddressesCard() {
             <span>
               <span className="font-bold">{LABELS[row.label ?? "home"]}</span>{" "}
               <span className="text-sm text-muted">
-                {[row.street, row.barangay, row.landmark].filter(Boolean).join(", ")}
+                {[row.street, row.place_label || row.barangay, row.landmark].filter(Boolean).join(", ")}
               </span>{" "}
               {row.is_default && <Badge tone="good">Default</Badge>}
             </span>
@@ -141,7 +143,9 @@ export function AddressesCard() {
           className="grid gap-2 md:grid-cols-2"
           onSubmit={(event) => {
             event.preventDefault();
-            save.mutate({ body: draft }, { onSuccess: () => setDraft(null) });
+            if (!draft.place) return setPlaceMissing(true);
+            const { place, ...rest } = draft;
+            save.mutate({ body: { ...rest, place } }, { onSuccess: () => setDraft(null) });
           }}
         >
           <Field label="Label">
@@ -151,9 +155,15 @@ export function AddressesCard() {
               <option value="other">Other</option>
             </Select>
           </Field>
-          <Field label="Barangay">
-            <Input required value={draft.barangay} onChange={(e) => setDraft({ ...draft, barangay: e.target.value })} />
-          </Field>
+          <PlacePicker
+            className="md:col-span-2"
+            value={draft.place}
+            error={placeMissing ? "Choose your barangay." : undefined}
+            onChange={(picked) => {
+              setPlaceMissing(false);
+              setDraft({ ...draft, place: picked?.code ?? null, barangay: picked?.name ?? "" });
+            }}
+          />
           <Field label="Street and house number">
             <Input required value={draft.street} onChange={(e) => setDraft({ ...draft, street: e.target.value })} />
           </Field>

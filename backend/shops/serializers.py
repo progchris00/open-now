@@ -2,6 +2,7 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from catalog.models import Area, Category, Shop
+from places.fields import PlaceField, with_place
 from settings_store.cache import get_setting
 
 from .services import ShopDetails
@@ -16,11 +17,16 @@ class ShopSignUpSerializer(serializers.Serializer):
     area = serializers.PrimaryKeyRelatedField(
         queryset=Area.objects.filter(active=True), required=False
     )
-    barangay = serializers.CharField(max_length=120)
+    barangay = serializers.CharField(max_length=120, required=False)
+    # UI15-3: the PSGC barangay; it fills the barangay text.
+    place = PlaceField()
     street = serializers.CharField(max_length=200)
     landmark = serializers.CharField(max_length=200)
     lat = serializers.FloatField(min_value=-90, max_value=90)
     lng = serializers.FloatField(min_value=-180, max_value=180)
+
+    def validate(self, attrs):
+        return with_place(attrs)
 
     def details(self) -> ShopDetails:
         data = self.validated_data
@@ -29,6 +35,7 @@ class ShopSignUpSerializer(serializers.Serializer):
             category=data["category"],
             area=data.get("area"),
             barangay=data["barangay"],
+            place=data.get("place"),
             street=data["street"],
             landmark=data["landmark"],
             latitude=data["lat"],
@@ -61,6 +68,7 @@ class MerchantShopSerializer(serializers.ModelSerializer):
             "category",
             "area",
             "barangay",
+            "place",
             "street",
             "landmark",
             "description",

@@ -5,6 +5,8 @@ from datetime import datetime
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from places.fields import PlaceField, with_place
+
 from .models import IDEMPOTENCY_KEY_MAX_LENGTH, MAX_QUANTITY, Order, OrderItem
 from .services import CartLine, Delivery
 
@@ -100,7 +102,9 @@ class PlaceOrderSerializer(QuoteRequestSerializer):
     # T3: one Balik Suki reward per order.
     reward_id = serializers.IntegerField(required=False, allow_null=True)
     name = serializers.CharField(max_length=120)
-    barangay = serializers.CharField(max_length=120)
+    barangay = serializers.CharField(max_length=120, required=False)
+    # UI15-3: the PSGC barangay; it fills the barangay text.
+    place = PlaceField()
     street = serializers.CharField(max_length=200)
     landmark = serializers.CharField(max_length=200)
     note = serializers.CharField(
@@ -110,12 +114,16 @@ class PlaceOrderSerializer(QuoteRequestSerializer):
     # A4: the total the customer saw; a different server total is refused.
     expected_total = serializers.DecimalField(**MONEY, required=False)
 
+    def validate(self, attrs):
+        return with_place(super().validate(attrs))
+
     def delivery(self, mobile: str) -> Delivery:
         data = self.validated_data
         return Delivery(
             name=data["name"],
             mobile=mobile,
             barangay=data["barangay"],
+            place=data.get("place"),
             street=data["street"],
             landmark=data["landmark"],
             note=data["note"],

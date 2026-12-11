@@ -5,11 +5,21 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 
+import { PLACES } from "./places";
+
 /** The origin jsdom gives the page, which the API client calls. */
 export const API = "http://localhost:3000";
 
 // UI13-2: the signed-in shell always asks for rows per page; tests that care override it.
 export const server = setupServer(
+  // UI15-3: Philippine places for the address pickers (a small fake list).
+  http.get(`${API}/api/places/provinces`, () => HttpResponse.json(PLACES.provinces)),
+  http.get(`${API}/api/places/cities`, ({ request }) =>
+    HttpResponse.json(PLACES.cities[new URL(request.url).searchParams.get("province") ?? ""] ?? []),
+  ),
+  http.get(`${API}/api/places/barangays`, ({ request }) =>
+    HttpResponse.json(PLACES.barangays[new URL(request.url).searchParams.get("city") ?? ""] ?? []),
+  ),
   http.get(`${API}/api/admin/preferences/tables`, () =>
     HttpResponse.json({ default: 10, sizes: [10, 25, 50, 100], tables: {} }),
   ),

@@ -6807,6 +6807,14 @@ components:
           readOnly: true
         label:
           $ref: '#/components/schemas/LabelEnum'
+        place:
+          type:
+          - string
+          - 'null'
+          description: The PSGC code of the barangay (from /api/places).
+        place_label:
+          type: string
+          readOnly: true
         barangay:
           type: string
           maxLength: 120
@@ -6833,8 +6841,8 @@ components:
         is_default:
           type: boolean
       required:
-      - barangay
       - id
+      - place_label
       - street
     AdminArea:
       type: object
@@ -7060,6 +7068,13 @@ components:
         name:
           type: string
           maxLength: 120
+        place:
+          type:
+          - string
+          - 'null'
+        place_label:
+          type: string
+          readOnly: true
         area:
           type: integer
         area_name:
@@ -7107,6 +7122,7 @@ components:
       - mobile
       - orientation_done
       - orientation_url
+      - place_label
     AdminShop:
       type: object
       properties:
@@ -9817,6 +9833,10 @@ components:
         barangay:
           type: string
           maxLength: 120
+        place:
+          type:
+          - string
+          - 'null'
         street:
           type: string
           maxLength: 200
@@ -10886,6 +10906,14 @@ components:
           readOnly: true
         label:
           $ref: '#/components/schemas/LabelEnum'
+        place:
+          type:
+          - string
+          - 'null'
+          description: The PSGC code of the barangay (from /api/places).
+        place_label:
+          type: string
+          readOnly: true
         barangay:
           type: string
           maxLength: 120
@@ -11080,6 +11108,11 @@ components:
         barangay:
           type: string
           maxLength: 120
+        place:
+          type:
+          - string
+          - 'null'
+          description: The PSGC code of the barangay (from /api/places).
         street:
           type: string
           maxLength: 200
@@ -11455,6 +11488,11 @@ components:
         barangay:
           type: string
           maxLength: 120
+        place:
+          type:
+          - string
+          - 'null'
+          description: The PSGC code of the barangay (from /api/places).
         street:
           type: string
           maxLength: 200
@@ -11474,7 +11512,6 @@ components:
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
       required:
-      - barangay
       - bill
       - landmark
       - lines
@@ -12387,6 +12424,13 @@ components:
         name:
           type: string
           maxLength: 120
+        place:
+          type:
+          - string
+          - 'null'
+        place_label:
+          type: string
+          readOnly: true
         area:
           type: integer
         area_name:
@@ -12420,6 +12464,7 @@ components:
       - id
       - orientation_done
       - orientation_url
+      - place_label
     RiderStatus:
       type: object
       properties:
@@ -12825,6 +12870,11 @@ components:
         barangay:
           type: string
           maxLength: 120
+        place:
+          type:
+          - string
+          - 'null'
+          description: The PSGC code of the barangay (from /api/places).
         street:
           type: string
           maxLength: 200
@@ -12842,7 +12892,6 @@ components:
           maximum: 180
           minimum: -180
       required:
-      - barangay
       - category
       - landmark
       - lat
@@ -12975,6 +13024,11 @@ components:
           type: string
           maxLength: 120
           minLength: 2
+        place:
+          type:
+          - string
+          - 'null'
+          description: The PSGC code of the barangay (from /api/places).
       required:
       - area
       - name
