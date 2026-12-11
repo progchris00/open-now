@@ -2410,6 +2410,24 @@ paths:
           description: User is not an administrator
         '404':
           description: Setting does not exist
+  /api/admin/settings/groups:
+    get:
+      operationId: getAdminSettingGroups
+      summary: The setting groups, in display order
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SettingGroup'
+          description: ''
   /api/admin/shops:
     get:
       operationId: adminListShops
@@ -12451,12 +12469,81 @@ components:
           type: string
           format: date-time
           readOnly: true
+        label:
+          type: string
+          readOnly: true
+        group:
+          type: string
+          readOnly: true
+        subgroup:
+          type: string
+          readOnly: true
+        kind:
+          type: string
+          readOnly: true
+        prefix:
+          type: string
+          readOnly: true
+        suffix:
+          type: string
+          readOnly: true
+        min:
+          type:
+          - number
+          - 'null'
+          format: double
+          readOnly: true
+        max:
+          type:
+          - number
+          - 'null'
+          format: double
+          readOnly: true
+        step:
+          type:
+          - number
+          - 'null'
+          format: double
+          readOnly: true
+        danger:
+          type: boolean
+          readOnly: true
+        locked:
+          type: string
+          readOnly: true
       required:
+      - danger
       - description
+      - group
       - key
+      - kind
+      - label
+      - locked
+      - max
+      - min
+      - prefix
+      - step
+      - subgroup
+      - suffix
       - updated_at
       - updated_by
       - value
+    SettingGroup:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        summary:
+          type: string
+        icon:
+          type: string
+      required:
+      - icon
+      - id
+      - label
+      - summary
     ShopDetail:
       type: object
       description: The public shop page.

@@ -54,16 +54,56 @@ export function parseValue(text: string, current: unknown): { value?: unknown; p
 /** Changes to money settings (fees, caps in pesos) ask for a typed word. */
 export const isDangerous = (key: string) => describeKey(key).group === "money" || unitOf(key).prefix === "₱";
 
+const NUMBER_KINDS = new Set(["number", "money", "percent", "minutes", "hours", "days", "seconds", "months", "km", "mb", "multiplier"]);
+
+/** UI14-1: how to show a setting, from the server's registry; the catalog fills in for older servers. */
+export function metaOf(setting: Setting) {
+  const fallback = describeKey(setting.key);
+  const unit = unitOf(setting.key);
+  const has = (v: unknown) => v !== undefined && v !== null && v !== "";
+  return {
+    label: setting.label || fallback.label,
+    group: setting.group || fallback.group,
+    subgroup: setting.subgroup ?? "",
+    kind: setting.kind || (typeof setting.value === "boolean" ? "switch" : Array.isArray(setting.value) ? "number_list" : typeof setting.value === "number" ? "number" : "text"),
+    prefix: has(setting.prefix) || has(setting.kind) ? setting.prefix ?? "" : unit.prefix ?? "",
+    suffix: has(setting.suffix) || has(setting.kind) ? setting.suffix ?? "" : unit.suffix ?? "",
+    min: setting.min ?? null,
+    max: setting.max ?? null,
+    step: setting.step ?? null,
+    danger: setting.danger ?? isDangerous(setting.key),
+    locked: setting.locked || LOCKED[setting.key] || "",
+  };
+}
+
+/** A problem with the typed value, shown before saving (the server checks again). */
+export function liveProblem(text: string, meta: ReturnType<typeof metaOf>): string | null {
+  if (meta.kind === "url") return text && !/^https?:\/\//.test(text.trim()) ? "Enter a link starting with https://" : null;
+  if (!NUMBER_KINDS.has(meta.kind) || text.trim() === "") return null;
+  const value = Number(text);
+  if (Number.isNaN(value)) return "Enter a number.";
+  const unit = meta.suffix ? ` ${meta.suffix}` : "";
+  const money = (n: number) => `${meta.prefix}${n.toLocaleString("en-PH")}`;
+  if (meta.step === 1 && !Number.isInteger(value)) return "A whole number.";
+  if (meta.min !== null && meta.max !== null && (value < meta.min || value > meta.max)) return `Between ${money(meta.min)} and ${money(meta.max)}${unit}.`;
+  if (meta.min !== null && value < meta.min) return `At least ${money(meta.min)}${unit}.`;
+  if (meta.max !== null && value > meta.max) return `At most ${money(meta.max)}${unit}.`;
+  return null;
+}
+
 function SettingRow({ setting }: { setting: Setting }) {
   const update = useUpdateSetting();
   const confirm = useAdminConfirm();
   const toast = useToast();
-  const { label } = describeKey(setting.key);
+  const meta = metaOf(setting);
+  const { label } = meta;
   const [text, setText] = useState(toText(setting.value));
   const [problem, setProblem] = useState<string | null>(null);
-  const locked = LOCKED[setting.key];
-  const unit = unitOf(setting.key);
+  const locked = meta.locked;
+  const unit = { prefix: meta.prefix, suffix: meta.suffix };
   const dirty = text !== toText(setting.value);
+  const live = dirty ? liveProblem(text, meta) : null;
+  const numeric = NUMBER_KINDS.has(meta.kind);
 
   const save = async (next: unknown) => {
     const answer = await confirm({
@@ -71,8 +111,8 @@ function SettingRow({ setting }: { setting: Setting }) {
       confirmLabel: "Change setting",
       change: { before: formatValue(setting.key, setting.value), after: formatValue(setting.key, next) },
       body: "It applies to everyone the next time the rule runs.",
-      typeToConfirm: isDangerous(setting.key) ? "CHANGE" : undefined,
-      danger: isDangerous(setting.key),
+      typeToConfirm: meta.danger ? "CHANGE" : undefined,
+      danger: meta.danger,
     });
     if (!answer.ok) return;
     update.mutate({ key: setting.key, value: next }, { onSuccess: () => toast(`${label} changed`) });
@@ -89,14 +129,14 @@ function SettingRow({ setting }: { setting: Setting }) {
           <span className="ad-num font-semibold">{formatValue(setting.key, setting.value)}</span>
           <Badge>Locked: {locked}</Badge>
         </span>
-      ) : typeof setting.value === "boolean" ? (
+      ) : meta.kind === "switch" || typeof setting.value === "boolean" ? (
         <label className="flex min-h-10 items-center gap-2 font-semibold">
           <input
             type="checkbox"
             role="switch"
-            aria-checked={setting.value}
+            aria-checked={setting.value === true}
             className="size-5 accent-ad-green"
-            checked={setting.value}
+            checked={setting.value === true}
             disabled={update.isPending}
             onChange={(e) => void save(e.target.checked)}
           />
@@ -117,16 +157,20 @@ function SettingRow({ setting }: { setting: Setting }) {
             {unit.prefix && <span className="text-ad-muted">{unit.prefix}</span>}
             <Input
               aria-label={label}
-              aria-invalid={Boolean(problem) || update.isError || undefined}
-              className={typeof setting.value === "number" ? "w-32" : "w-64"}
-              inputMode={typeof setting.value === "number" ? "decimal" : undefined}
+              aria-invalid={Boolean(problem || live) || update.isError || undefined}
+              type={numeric ? "number" : meta.kind === "url" ? "url" : "text"}
+              min={numeric && meta.min !== null ? meta.min : undefined}
+              max={numeric && meta.max !== null ? meta.max : undefined}
+              step={numeric ? (meta.step ?? "any") : undefined}
+              className={numeric ? "w-32" : "w-64"}
+              inputMode={numeric ? "decimal" : undefined}
               value={text}
               onChange={(e) => setText(e.target.value)}
             />
             {unit.suffix && <span className="text-ad-muted">{unit.suffix}</span>}
             {dirty && (
               <>
-                <Button type="submit" size="sm" disabled={update.isPending}>
+                <Button type="submit" size="sm" disabled={update.isPending || Boolean(live)}>
                   Save
                 </Button>
                 <Button
@@ -143,9 +187,9 @@ function SettingRow({ setting }: { setting: Setting }) {
               </>
             )}
           </span>
-          {(problem || update.isError) && (
+          {(live || problem || update.isError) && (
             <span role="alert" className="text-sm text-ad-red">
-              {problem ?? errorMessage(update.error, "The setting could not be saved.")}
+              {live ?? problem ?? errorMessage(update.error, "The setting could not be saved.")}
             </span>
           )}
         </form>
@@ -171,7 +215,7 @@ function Topics({ sections, active, settings, hidden }: { sections: Section[]; a
   const [query, setQuery] = useState("");
   const wanted = query.trim().toLowerCase();
   const hits = wanted
-    ? settings.filter((s) => `${s.key} ${describeKey(s.key).label} ${s.description}`.toLowerCase().includes(wanted))
+    ? settings.filter((s) => `${s.key} ${metaOf(s).label} ${s.description}`.toLowerCase().includes(wanted))
     : [];
   return (
     <nav
@@ -193,7 +237,7 @@ function Topics({ sections, active, settings, hidden }: { sections: Section[]; a
         ) : (
           <ul className="grid gap-0.5">
             {hits.map((s) => {
-              const { label, group } = describeKey(s.key);
+              const { label, group } = metaOf(s);
               return (
                 <li key={s.key}>
                   <Link href={`${sectionHref(group)}#${s.key}`} className="grid rounded-lg px-2 py-1.5 hover:bg-ad-raised">
@@ -244,11 +288,19 @@ function GroupPanel({ section, rows }: { section: Section; rows: Setting[] }) {
       {rows.length === 0 ? (
         <EmptyState title="Nothing to set here yet." />
       ) : (
-        <ul>
-          {rows.map((s) => (
-            <SettingRow key={`${s.key}-${toText(s.value)}`} setting={s} />
-          ))}
-        </ul>
+        // UI14-1: long groups split under the registry's sub-headings.
+        [...new Set(rows.map((s) => metaOf(s).subgroup))].map((sub) => (
+          <div key={sub || "all"}>
+            {sub && <h3 className="pt-4 text-sm font-semibold uppercase tracking-wide text-ad-muted">{sub}</h3>}
+            <ul>
+              {rows
+                .filter((s) => metaOf(s).subgroup === sub)
+                .map((s) => (
+                  <SettingRow key={`${s.key}-${toText(s.value)}`} setting={s} />
+                ))}
+            </ul>
+          </div>
+        ))
       )}
     </section>
   );
@@ -261,7 +313,7 @@ function Panes() {
   if (settings.isPending) return <Skeleton label="Loading settings" lines={8} />;
   if (settings.isError) return <ErrorState message="Settings could not be loaded." onRetry={() => void settings.refetch()} />;
   const groups: Section[] = GROUPS.filter(
-    (g) => g.id !== "other" || settings.data.some((s) => describeKey(s.key).group === "other"),
+    (g) => g.id !== "other" || settings.data.some((s) => metaOf(s).group === "other"),
   ).map((g) => ({ id: g.id, label: g.label, summary: g.summary }));
   const sections = [...PERSONAL, ...groups];
   const active = sections.some((x) => x.id === chosen) ? chosen! : "dashboard";
@@ -286,7 +338,7 @@ function Panes() {
         ) : active === "tables" ? (
           <TablesChoices />
         ) : (
-          <GroupPanel section={section} rows={settings.data.filter((s) => describeKey(s.key).group === active)} />
+          <GroupPanel section={section} rows={settings.data.filter((s) => metaOf(s).group === active)} />
         )}
       </div>
     </div>

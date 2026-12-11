@@ -1235,6 +1235,23 @@ export interface paths {
         patch: operations["patchAdminSetting"];
         trace?: never;
     };
+    "/api/admin/settings/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The setting groups, in display order */
+        get: operations["getAdminSettingGroups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/shops": {
         parameters: {
             query?: never;
@@ -5726,6 +5743,26 @@ export interface components {
             readonly updated_by: number | null;
             /** Format: date-time */
             readonly updated_at: string;
+            readonly label: string;
+            readonly group: string;
+            readonly subgroup: string;
+            readonly kind: string;
+            readonly prefix: string;
+            readonly suffix: string;
+            /** Format: double */
+            readonly min: number | null;
+            /** Format: double */
+            readonly max: number | null;
+            /** Format: double */
+            readonly step: number | null;
+            readonly danger: boolean;
+            readonly locked: string;
+        };
+        SettingGroup: {
+            id: string;
+            label: string;
+            summary: string;
+            icon: string;
         };
         /** @description The public shop page. */
         ShopDetail: {
@@ -8386,6 +8423,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    getAdminSettingGroups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingGroup"][];
+                };
             };
         };
     };
