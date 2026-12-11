@@ -359,3 +359,72 @@ def test_every_setting_explains_itself(admin_client) -> None:
     unusual = settings["unusual_item_quantity"]["description"]
     assert "unusual" in unusual.lower() and "confirm" in unusual.lower()
     assert "hour" in settings["unusual_orders_per_hour"]["description"]
+
+
+# UI14-1: one registry describes every setting.
+
+
+def test_every_seeded_setting_has_a_registry_spec(admin_client) -> None:
+    from settings_store.descriptions import DESCRIPTIONS
+    from settings_store.registry import GROUPS, KINDS, SETTINGS
+
+    client, _ = admin_client
+    seeded = {s["key"]: s["value"] for s in client.get("/api/admin/settings").json()}
+    assert set(seeded) == set(SETTINGS)
+    groups = {g.id for g in GROUPS}
+    for key, spec in SETTINGS.items():
+        assert spec.group in groups, key
+        assert spec.kind in KINDS, key
+        assert DESCRIPTIONS.get(key), key
+        value = seeded[key]
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            assert spec.min is None or spec.min <= value, key
+            assert spec.max is None or value <= spec.max, key
+        if spec.min is not None and spec.max is not None:
+            assert spec.min <= spec.max, key
+
+
+def test_settings_carry_how_to_show_them(admin_client) -> None:
+    client, _ = admin_client
+    rows = {s["key"]: s for s in client.get("/api/admin/settings").json()}
+    fee = rows["delivery_base_fee"]
+    assert fee["label"] == "Delivery base fee"
+    assert fee["group"] == "delivery" and fee["subgroup"] == "Fees"
+    assert fee["kind"] == "money" and fee["prefix"] == "₱"
+    assert fee["min"] == 0 and fee["danger"] is True
+    undo = rows["status_undo_minutes"]
+    assert undo["kind"] == "minutes" and undo["suffix"] == "min"
+    assert undo["min"] == 0 and undo["max"] == 15 and undo["step"] == 1
+    assert rows["online_payment_enabled"]["kind"] == "switch"
+    assert rows["rider_orientation_url"]["kind"] == "url"
+
+
+def test_setting_groups_in_order(admin_client) -> None:
+    client, _ = admin_client
+    groups = client.get("/api/admin/settings/groups").json()
+    assert [g["id"] for g in groups][:3] == ["orders", "delivery", "money"]
+    assert {"id", "label", "summary", "icon"} <= set(groups[0])
+
+
+def test_validation_reads_the_registry(admin_client) -> None:
+    client, _ = admin_client
+    too_big = client.patch(
+        "/api/admin/settings/status_undo_minutes", {"value": 16}, format="json"
+    )
+    assert too_big.status_code == 400
+    half = client.patch(
+        "/api/admin/settings/status_undo_minutes", {"value": 2.5}, format="json"
+    )
+    assert half.status_code == 400
+    bad_url = client.patch(
+        "/api/admin/settings/rider_orientation_url",
+        {"value": "javascript:alert(1)"},
+        format="json",
+    )
+    assert bad_url.status_code == 400
+    ok = client.patch(
+        "/api/admin/settings/rider_orientation_url",
+        {"value": "https://example.com/video"},
+        format="json",
+    )
+    assert ok.status_code == 200
