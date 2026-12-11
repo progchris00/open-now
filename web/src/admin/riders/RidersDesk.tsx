@@ -9,7 +9,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { useRiderList } from "@/api/admin";
-import { cn } from "@/lib/cn";
 
 import { Badge, type Tone } from "../ui/badge";
 import { Input } from "../ui/field";
@@ -18,6 +17,7 @@ import { Money } from "../ui/money";
 import { PageHeader } from "../ui/page-header";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
+import { ShowFilter, StatTiles } from "../ui/tracker";
 
 type Row = NonNullable<ReturnType<typeof useRiderList>["data"]>[number];
 
@@ -66,24 +66,17 @@ export function RidersDesk() {
   return (
     <div className="grid gap-6">
       <PageHeader title="Riders" description="Every rider: who is online, where they work, what they earn and the cash they hold." />
-      <div role="group" aria-label="Riders at a glance" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-        {CARDS.map((c) => {
-          const current = c.key === show;
-          return (
-            <button
-              key={c.key || "all"}
-              type="button"
-              aria-pressed={current}
-              onClick={() => go({ show: c.key })}
-              className={cn("grid gap-1 rounded-xl border bg-ad-surface p-4 text-left hover:border-ad-green", current ? "border-ad-green ring-2 ring-ad-green/30" : "border-ad-line")}
-            >
-              <span className="text-sm font-semibold text-ad-muted">{c.label}</span>{" "}
-              <strong className="ad-num text-[28px] leading-none">{riders.data ? rows.filter(c.match).length : "–"}</strong>
-            </button>
-          );
-        })}
-      </div>
+      <StatTiles
+        label="Riders at a glance"
+        loading={!riders.data}
+        tiles={CARDS.map((c) => ({ key: c.key || "all", label: c.label, value: rows.filter(c.match).length }))}
+      />
       <div className="flex flex-wrap items-end gap-3">
+        <ShowFilter
+          value={show}
+          onChange={(value) => go({ show: value })}
+          options={CARDS.map((c) => ({ value: c.key, label: c.key ? c.label : "All", count: riders.data ? rows.filter(c.match).length : undefined }))}
+        />
         <LocationFilter where={where} onChange={(w) => go(whereParams(w))} />
         <label className="grid gap-1 text-sm font-semibold">
           Find a rider

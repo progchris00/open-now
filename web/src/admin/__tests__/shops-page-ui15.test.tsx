@@ -64,8 +64,10 @@ describe("Shops page (UI15-6)", () => {
     renderWithQuery(<AdminRoot><ShopsDesk /></AdminRoot>);
     const cards = await screen.findByRole("group", { name: "Shops at a glance" });
     await screen.findByRole("table");
-    const names = within(cards).getAllByRole("button").map((b) => b.textContent?.replace(/\s+/g, " ").trim());
-    expect(names).toEqual(["All shops 3", "Open for orders 1", "Paused 1", "Waiting approval 1"]);
+    expect(within(cards).queryAllByRole("button")).toHaveLength(0);
+    const show = screen.getByRole("radiogroup", { name: "Show" });
+    const names = within(show).getAllByRole("radio").map((b) => b.textContent?.replace(/\s+/g, " ").trim());
+    expect(names).toEqual(["All 3", "Open for orders 1", "Paused 1", "Waiting approval 1"]);
     await user.click(await screen.findByRole("button", { name: "Kape Kalibo" }));
     expect(router.push).toHaveBeenCalledWith("/admin/shops/1");
   });

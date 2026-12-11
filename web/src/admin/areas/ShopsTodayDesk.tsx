@@ -25,6 +25,7 @@ import { Modal } from "../ui/modal";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
 import { useToast } from "../ui/toast";
+import { ShowFilter, StatTiles } from "../ui/tracker";
 import { PageHeader } from "../ui/page-header";
 
 type Day = { date: string; answer: string | null };
@@ -214,35 +215,32 @@ export function ShopsTodayDesk() {
           Ordering in {area.name} is paused. Customers see: “{area.pause_reason}”
         </p>
       )}
-      <div role="group" aria-label="Today at a glance" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-        {cards.map((key) => {
+      <StatTiles
+        label="Today at a glance"
+        loading={!shops.data}
+        tiles={cards.map((key) => {
           const n = cardRows(narrowed, key).length;
-          const current = key === card;
-          return (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={current}
-              title={CARD_HELP[key]}
-              onClick={() => go({ show: key === "no_answer" ? "" : key })}
-              className={cn(
-                "grid gap-1 rounded-xl border bg-ad-surface p-4 text-left hover:border-ad-green",
-                current ? "border-ad-green ring-2 ring-ad-green/30" : "border-ad-line",
-                key === "no_answer" && n > 0 && "bg-ad-amber-soft",
-              )}
-            >
-              <span className={cn("text-sm font-semibold", key === "no_answer" && n > 0 ? "text-ad-amber-ink" : "text-ad-muted")}>{CARD_LABELS[key]}</span>{" "}
-              <strong className="ad-num text-[28px] leading-none">{shops.data ? n : "–"}</strong>
-            </button>
-          );
+          return {
+            key,
+            label: CARD_LABELS[key],
+            value: n,
+            sub: key === "all" ? "in this location" : `of ${narrowed.length} shops`,
+            tone: key === "no_answer" && n > 0 ? "amber" : "plain",
+          };
         })}
-      </div>
-      {(() => {
-        const silent = narrowed.filter((r) => !r.answer);
-        return silent.length > 0 && cards.includes("no_answer") ? <PokeAll rows={silent} /> : null;
-      })()}
-      {filters.length > 0 && (
-        <div className="flex flex-wrap items-end gap-3">
+      />
+      <div className="flex flex-wrap items-end gap-3">
+        <ShowFilter
+          value={card}
+          onChange={(value) => go({ show: value === "no_answer" ? "" : value })}
+          options={(["no_answer", "open_now", "open_today", "closed_today", "all"] as Card[]).map((key) => ({
+            value: key,
+            label: key === "all" ? "All" : CARD_LABELS[key],
+            count: shops.data ? cardRows(narrowed, key).length : undefined,
+          }))}
+        />
+          {filters.length > 0 && (
+            <>
           {filters.includes("location") && <LocationFilter where={where} onChange={(w) => go(whereParams(w))} />}
           {filters.includes("search") && (
             <label className="grid gap-1 text-sm font-semibold">
@@ -263,8 +261,15 @@ export function ShopsTodayDesk() {
               </Select>
             </label>
           )}
-        </div>
-      )}
+            </>
+          )}
+          <div className="ml-auto self-end">
+            {(() => {
+              const silent = narrowed.filter((r) => !r.answer);
+              return silent.length > 0 && cards.includes("no_answer") ? <PokeAll rows={silent} /> : null;
+            })()}
+          </div>
+      </div>
       {shops.isPending ? (
         <Skeleton label="Loading shops" lines={5} />
       ) : shops.isError ? (
