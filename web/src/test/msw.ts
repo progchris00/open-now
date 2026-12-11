@@ -23,6 +23,14 @@ export const server = setupServer(
   http.get(`${API}/api/admin/preferences/tables`, () =>
     HttpResponse.json({ default: 10, sizes: [10, 25, 50, 100], tables: {} }),
   ),
+  // UI15-4: Today's shops cards, columns and filters (defaults).
+  http.get(`${API}/api/admin/preferences/shops-today`, () =>
+    HttpResponse.json({
+      cards: ["open_today", "open_now", "closed_today", "no_answer", "all"],
+      columns: ["shop", "checkin", "hours", "checked_in_at", "now", "reach"].map((key) => ({ key })),
+      filters: ["location", "search"],
+    }),
+  ),
   // UI14-4: the audit log and the search load the settings list for its labels.
   http.get(`${API}/api/admin/settings`, () => HttpResponse.json([])),
   // UI14-3: Settings lists the platform groups.

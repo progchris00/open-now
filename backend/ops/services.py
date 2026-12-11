@@ -123,16 +123,48 @@ def find_orders(query: str):
     return orders.filter(match)[:50]
 
 
+def _clock(t) -> str:
+    """09:00 → '9:00 AM'."""
+    hour = t.hour % 12 or 12
+    return f"{hour}:{t.minute:02d} {'AM' if t.hour < 12 else 'PM'}"
+
+
+def hours_today_text(shop: Shop) -> str:
+    """UI15-4: today's hours in words, after the check-in answer."""
+    from catalog.hours import effective_hours, second_range
+
+    opens, closes, closed = effective_hours(shop)
+    if closed or opens is None or closes is None:
+        return "Closed today"
+    text = f"{_clock(opens)} – {_clock(closes)}"
+    later = second_range(shop)
+    if later:
+        text += f", {_clock(later[0])} – {_clock(later[1])}"
+    return text
+
+
 def shops_today(area: Area) -> list[dict]:
+    from datetime import timedelta
+
+    from catalog.models import DailyCheckIn
+
     today = local_now().date()
-    rows = []
-    for shop in (
+    days = [today - timedelta(days=n) for n in range(6, -1, -1)]
+    shops = list(
         Shop.objects.filter(area=area)
         .exclude(status=Shop.Status.DISABLED)
-        .select_related("owner__account")
+        .select_related("owner__account", "category", "place__city__province")
         .prefetch_related("hours")
-    ):
+    )
+    # UI15-4: the last 7 days of answers, in one query.
+    answers: dict[tuple[int, object], str] = {
+        (c.shop_id, c.date): c.answer
+        for c in DailyCheckIn.objects.filter(shop__in=shops, date__gte=days[0])
+    }
+    rows = []
+    for shop in shops:
         checkin = checkin_on(shop, today)
+        place = shop.place
         rows.append(
             {
                 "id": shop.pk,
@@ -147,6 +179,21 @@ def shops_today(area: Area) -> list[dict]:
                 "lng": shop.location.x,
                 "phone": getattr(getattr(shop.owner, "account", None), "mobile", "")
                 or "",
+                # UI15-4: hours, check-in time, place and the last 7 days.
+                "hours_today": hours_today_text(shop),
+                "checked_in_at": checkin.answered_at if checkin else None,
+                "area_id": area.pk,
+                "area_name": area.name,
+                "category": shop.category.name,
+                "barangay": place.name if place else shop.barangay,
+                "barangay_code": place.pk if place else "",
+                "city": place.city.name if place else "",
+                "city_code": place.city_id if place else "",
+                "province": place.city.province.name if place else "",
+                "province_code": place.city.province_id if place else "",
+                "last_7": [
+                    {"date": d, "answer": answers.get((shop.pk, d))} for d in days
+                ],
             }
         )
     return rows

@@ -1691,6 +1691,47 @@ paths:
               schema:
                 $ref: '#/components/schemas/SearchPreference'
           description: ''
+  /api/admin/preferences/shops-today:
+    get:
+      operationId: adminShopsTodayPreference
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopsTodayPreference'
+          description: ''
+    put:
+      operationId: adminSetShopsTodayPreference
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShopsTodayPreference'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ShopsTodayPreference'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ShopsTodayPreference'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopsTodayPreference'
+          description: ''
   /api/admin/preferences/tables:
     get:
       operationId: adminTablesPreference
@@ -2458,6 +2499,18 @@ paths:
         name: area
         schema:
           type: integer
+      - in: query
+        name: barangay
+        schema:
+          type: string
+      - in: query
+        name: city
+        schema:
+          type: string
+      - in: query
+        name: province
+        schema:
+          type: string
       tags:
       - admin
       security:
@@ -7808,6 +7861,20 @@ components:
           maxLength: 300
       required:
       - reason
+    CardsEnum:
+      enum:
+      - open_today
+      - open_now
+      - closed_today
+      - no_answer
+      - all
+      type: string
+      description: |-
+        * `open_today` - open_today
+        * `open_now` - open_now
+        * `closed_today` - closed_today
+        * `no_answer` - no_answer
+        * `all` - all
     CashCase:
       type: object
       properties:
@@ -8422,6 +8489,19 @@ components:
       required:
       - cash
       - figures
+    DayAnswer:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        answer:
+          type:
+          - string
+          - 'null'
+      required:
+      - answer
+      - date
     DayHours:
       type: object
       properties:
@@ -8867,30 +8947,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/FiltersStatusEnum'
-    FiltersEnum:
-      enum:
-      - date
-      - status
-      - area
-      - payment
-      - problem
-      - shop
-      - rider
-      - discount
-      - total
-      - delivered
-      type: string
-      description: |-
-        * `date` - date
-        * `status` - status
-        * `area` - area
-        * `payment` - payment
-        * `problem` - problem
-        * `shop` - shop
-        * `rider` - rider
-        * `discount` - discount
-        * `total` - total
-        * `delivered` - delivered
     FiltersStatusEnum:
       enum:
       - new
@@ -9331,38 +9387,6 @@ components:
       - id
       - name
       - rating
-    KeyEnum:
-      enum:
-      - id
-      - placed
-      - shop
-      - location
-      - customer
-      - status
-      - total
-      - area
-      - payment
-      - rider
-      - items
-      - discount
-      - waiting
-      - delivered_at
-      type: string
-      description: |-
-        * `id` - id
-        * `placed` - placed
-        * `shop` - shop
-        * `location` - location
-        * `customer` - customer
-        * `status` - status
-        * `total` - total
-        * `area` - area
-        * `payment` - payment
-        * `rider` - rider
-        * `items` - items
-        * `discount` - discount
-        * `waiting` - waiting
-        * `delivered_at` - delivered_at
     Kind419Enum:
       enum:
       - senior
@@ -10461,13 +10485,45 @@ components:
       type: object
       properties:
         key:
-          $ref: '#/components/schemas/KeyEnum'
+          $ref: '#/components/schemas/OrderColumnKeyEnum'
         label:
           type: string
           maxLength: 24
           minLength: 2
       required:
       - key
+    OrderColumnKeyEnum:
+      enum:
+      - id
+      - placed
+      - shop
+      - location
+      - customer
+      - status
+      - total
+      - area
+      - payment
+      - rider
+      - items
+      - discount
+      - waiting
+      - delivered_at
+      type: string
+      description: |-
+        * `id` - id
+        * `placed` - placed
+        * `shop` - shop
+        * `location` - location
+        * `customer` - customer
+        * `status` - status
+        * `total` - total
+        * `area` - area
+        * `payment` - payment
+        * `rider` - rider
+        * `items` - items
+        * `discount` - discount
+        * `waiting` - waiting
+        * `delivered_at` - delivered_at
     OrderCounts:
       type: object
       properties:
@@ -10845,9 +10901,33 @@ components:
         filters:
           type: array
           items:
-            $ref: '#/components/schemas/FiltersEnum'
+            $ref: '#/components/schemas/OrdersFiltersFiltersEnum'
       required:
       - filters
+    OrdersFiltersFiltersEnum:
+      enum:
+      - date
+      - status
+      - area
+      - payment
+      - problem
+      - shop
+      - rider
+      - discount
+      - total
+      - delivered
+      type: string
+      description: |-
+        * `date` - date
+        * `status` - status
+        * `area` - area
+        * `payment` - payment
+        * `problem` - problem
+        * `shop` - shop
+        * `rider` - rider
+        * `discount` - discount
+        * `total` - total
+        * `delivered` - delivered
     OrdersTable:
       type: object
       properties:
@@ -12973,17 +13053,88 @@ components:
           format: double
         phone:
           type: string
+        hours_today:
+          type: string
+        checked_in_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        area_id:
+          type: integer
+        area_name:
+          type: string
+        category:
+          type: string
+        barangay:
+          type: string
+        barangay_code:
+          type: string
+        city:
+          type: string
+        city_code:
+          type: string
+        province:
+          type: string
+        province_code:
+          type: string
+        last_7:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayAnswer'
       required:
       - answer
+      - area_id
+      - area_name
+      - barangay
+      - barangay_code
+      - category
+      - checked_in_at
+      - city
+      - city_code
+      - hours_today
       - id
       - is_open
+      - last_7
       - lat
       - lng
       - message
       - name
       - phone
+      - province
+      - province_code
       - reason
       - status
+    ShopsTodayPreference:
+      type: object
+      properties:
+        cards:
+          type: array
+          items:
+            $ref: '#/components/schemas/CardsEnum'
+          minItems: 1
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/TodayColumn'
+        filters:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShopsTodayPreferenceFiltersEnum'
+      required:
+      - cards
+      - columns
+      - filters
+    ShopsTodayPreferenceFiltersEnum:
+      enum:
+      - location
+      - search
+      - category
+      type: string
+      description: |-
+        * `location` - location
+        * `search` - search
+        * `category` - category
     SideEnum:
       enum:
       - customer
@@ -13422,6 +13573,41 @@ components:
         * `shop` - Shop
         * `platform` - Platform
         * `coordinator` - Area coordinator
+    TodayColumn:
+      type: object
+      properties:
+        key:
+          $ref: '#/components/schemas/TodayColumnKeyEnum'
+        label:
+          type: string
+          maxLength: 24
+          minLength: 2
+      required:
+      - key
+    TodayColumnKeyEnum:
+      enum:
+      - shop
+      - checkin
+      - hours
+      - checked_in_at
+      - now
+      - reach
+      - poke
+      - area
+      - barangay
+      - category
+      type: string
+      description: |-
+        * `shop` - shop
+        * `checkin` - checkin
+        * `hours` - hours
+        * `checked_in_at` - checked_in_at
+        * `now` - now
+        * `reach` - reach
+        * `poke` - poke
+        * `area` - area
+        * `barangay` - barangay
+        * `category` - category
     TopShop:
       type: object
       properties:

@@ -6,6 +6,7 @@ from decimal import Decimal
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -217,6 +218,11 @@ class OrderTimelineSerializer(serializers.ModelSerializer):
         return {"id": card.pk, "kind": card.kind, "name_on_id": card.name_on_id}
 
 
+class DayAnswerSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    answer = serializers.CharField(allow_null=True)
+
+
 class ShopTodaySerializer(serializers.Serializer):
     id = serializers.IntegerField()
     name = serializers.CharField()
@@ -228,6 +234,19 @@ class ShopTodaySerializer(serializers.Serializer):
     lat = serializers.FloatField()
     lng = serializers.FloatField()
     phone = serializers.CharField(allow_blank=True)
+    # UI15-4
+    hours_today = serializers.CharField()
+    checked_in_at = serializers.DateTimeField(allow_null=True)
+    area_id = serializers.IntegerField()
+    area_name = serializers.CharField()
+    category = serializers.CharField()
+    barangay = serializers.CharField(allow_blank=True)
+    barangay_code = serializers.CharField(allow_blank=True)
+    city = serializers.CharField(allow_blank=True)
+    city_code = serializers.CharField(allow_blank=True)
+    province = serializers.CharField(allow_blank=True)
+    province_code = serializers.CharField(allow_blank=True)
+    last_7 = DayAnswerSerializer(many=True)
 
 
 class PauseSerializer(serializers.Serializer):
@@ -286,7 +305,12 @@ class ShopsTodayView(APIView):
 
     @extend_schema(
         operation_id="adminShopsToday",
-        parameters=[OpenApiParameter("area", int, required=False)],
+        parameters=[
+            OpenApiParameter("area", int, required=False),
+            OpenApiParameter("province", str, required=False),
+            OpenApiParameter("city", str, required=False),
+            OpenApiParameter("barangay", str, required=False),
+        ],
         responses={200: ShopTodaySerializer(many=True)},
     )
     def get(self, request):
@@ -297,6 +321,14 @@ class ShopsTodayView(APIView):
             else Area.objects.filter(active=True)
         )
         rows = [row for area in areas for row in shops_today(area)]
+        # UI15-4: narrow to a PSGC place (province, city or barangay code).
+        for key in ("province", "city", "barangay"):
+            code = request.query_params.get(key)
+            if code is None:
+                continue
+            if not (code.isdigit() and len(code) == 9):
+                raise ValidationError({key: "A 9-digit PSGC code."})
+            rows = [r for r in rows if r[f"{key}_code"] == code]
         return Response(ShopTodaySerializer(rows, many=True).data)
 
 

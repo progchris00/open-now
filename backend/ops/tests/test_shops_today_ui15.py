@@ -31,12 +31,25 @@ def test_rows_carry_hours_checkin_time_place_and_week(api, admin, area, food) ->
     shop = make_shop(area, food, name="Kape")
     Shop.objects.filter(pk=shop.pk).update(place=andagaw())
     today = local_now().date()
-    DailyCheckIn.objects.create(shop=shop, date=today, answer="different", opens=time(9), closes=time(17))
-    DailyCheckIn.objects.create(shop=shop, date=today - timedelta(days=1), answer="closed")
-    row = next(r for r in api(admin).get(URL, {"area": area.pk}).json() if r["id"] == shop.pk)
+    DailyCheckIn.objects.create(
+        shop=shop, date=today, answer="different", opens=time(9), closes=time(17)
+    )
+    DailyCheckIn.objects.create(
+        shop=shop,
+        date=today - timedelta(days=1),
+        answer="closed",
+        private_reason="sick",
+    )
+    row = next(
+        r for r in api(admin).get(URL, {"area": area.pk}).json() if r["id"] == shop.pk
+    )
     assert row["hours_today"] == "9:00 AM – 5:00 PM"
     assert row["checked_in_at"] is not None
-    assert row["barangay"] == "Andagaw" and row["city"] == "Kalibo" and row["province"] == "Aklan"
+    assert (
+        row["barangay"] == "Andagaw"
+        and row["city"] == "Kalibo"
+        and row["province"] == "Aklan"
+    )
     assert row["area_name"] == area.name
     week = {d["date"]: d["answer"] for d in row["last_7"]}
     assert len(row["last_7"]) == 7
@@ -50,7 +63,9 @@ def test_closed_and_no_hours_read_in_words(api, admin, area, food) -> None:
     from catalog.models import DailyCheckIn
 
     closed = make_shop(area, food)
-    DailyCheckIn.objects.create(shop=closed, date=local_now().date(), answer="closed")
+    DailyCheckIn.objects.create(
+        shop=closed, date=local_now().date(), answer="closed", private_reason="sick"
+    )
     never = make_shop(area, food, hours=None)
     rows = {r["id"]: r for r in api(admin).get(URL, {"area": area.pk}).json()}
     assert rows[closed.pk]["hours_today"] == "Closed today"
@@ -67,7 +82,11 @@ def test_filter_by_place(api, admin, area, food) -> None:
     place = andagaw()
     Shop.objects.filter(pk=here.pk).update(place=place)
     client = api(admin)
-    for params in ({"barangay": place.pk}, {"city": place.city_id}, {"province": place.city.province_id}):
+    for params in (
+        {"barangay": place.pk},
+        {"city": place.city_id},
+        {"province": place.city.province_id},
+    ):
         ids = {r["id"] for r in client.get(URL, params).json()}
         assert here.pk in ids and elsewhere.pk not in ids, params
     assert client.get(URL, {"city": "nope"}).status_code == 400
@@ -76,12 +95,22 @@ def test_filter_by_place(api, admin, area, food) -> None:
 def test_preference_defaults_save_and_validation(api, admin) -> None:
     client = api(admin)
     default = client.get(PREF).json()
-    assert default["cards"] == ["open_today", "open_now", "closed_today", "no_answer", "all"]
+    assert default["cards"] == [
+        "open_today",
+        "open_now",
+        "closed_today",
+        "no_answer",
+        "all",
+    ]
     assert [c["key"] for c in default["columns"]][0] == "shop"
     assert default["filters"] == ["location", "search"]
     body = {
         "cards": ["no_answer", "all"],
-        "columns": [{"key": "shop"}, {"key": "hours", "label": "Open"}, {"key": "reach"}],
+        "columns": [
+            {"key": "shop"},
+            {"key": "hours", "label": "Open"},
+            {"key": "reach"},
+        ],
         "filters": ["location"],
     }
     assert client.put(PREF, body, format="json").status_code == 200

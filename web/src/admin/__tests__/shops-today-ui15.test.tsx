@@ -26,7 +26,7 @@ const ROWS = [
   { ...base, id: 3, name: "Bakery", answer: "closed", is_open: false, phone: "", hours_today: "Closed today", checked_in_at: "2026-12-11T05:10:00+08:00", barangay: "Poblacion", last_7: week("closed") },
 ];
 let asked: URLSearchParams[] = [];
-let pref = { cards: ["open_today", "open_now", "closed_today", "no_answer", "all"], columns: ["shop", "checkin", "hours", "checked_in_at", "now", "reach"].map((key) => ({ key })), filters: ["location", "search"] };
+let pref: { cards: string[]; columns: { key: string; label?: string }[]; filters: string[] } = { cards: ["open_today", "open_now", "closed_today", "no_answer", "all"], columns: ["shop", "checkin", "hours", "checked_in_at", "now", "reach"].map((key) => ({ key })), filters: ["location", "search"] };
 
 beforeEach(() => {
   router.replace.mockReset();
@@ -87,7 +87,7 @@ describe("Today's shops, reorganised (UI15-4)", () => {
     render();
     await user.click(await screen.findByRole("button", { name: "Bakery" }));
     const dialog = await screen.findByRole("dialog", { name: "Bakery" });
-    expect(within(dialog).getByText("Closed today", { selector: "dd *, dd" })).toBeTruthy();
+    expect(within(dialog).getAllByText("Closed today", { selector: "dd *, dd" }).length).toBeGreaterThan(0);
     expect(within(dialog).getByRole("list", { name: "Last 7 days" }).children).toHaveLength(7);
   });
 

@@ -846,6 +846,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/preferences/shops-today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminShopsTodayPreference"];
+        put: operations["adminSetShopsTodayPreference"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/preferences/tables": {
         parameters: {
             query?: never;
@@ -3935,6 +3951,15 @@ export interface components {
         Cancel: {
             reason: string;
         };
+        /**
+         * @description * `open_today` - open_today
+         *     * `open_now` - open_now
+         *     * `closed_today` - closed_today
+         *     * `no_answer` - no_answer
+         *     * `all` - all
+         * @enum {string}
+         */
+        CardsEnum: "open_today" | "open_now" | "closed_today" | "no_answer" | "all";
         CashCase: {
             readonly id: number;
             status?: components["schemas"]["OrderStatusEnum"];
@@ -4176,6 +4201,11 @@ export interface components {
             figures: string[];
             cash: string[];
         };
+        DayAnswer: {
+            /** Format: date */
+            date: string;
+            answer: string | null;
+        };
         DayHours: {
             day: number;
             /** Format: time */
@@ -4369,20 +4399,6 @@ export interface components {
             status?: components["schemas"]["FiltersStatusEnum"][];
         };
         /**
-         * @description * `date` - date
-         *     * `status` - status
-         *     * `area` - area
-         *     * `payment` - payment
-         *     * `problem` - problem
-         *     * `shop` - shop
-         *     * `rider` - rider
-         *     * `discount` - discount
-         *     * `total` - total
-         *     * `delivered` - delivered
-         * @enum {string}
-         */
-        FiltersEnum: "date" | "status" | "area" | "payment" | "problem" | "shop" | "rider" | "discount" | "total" | "delivered";
-        /**
          * @description * `new` - new
          *     * `accepted` - accepted
          *     * `preparing` - preparing
@@ -4575,24 +4591,6 @@ export interface components {
             /** Format: date-time */
             created_at: string;
         };
-        /**
-         * @description * `id` - id
-         *     * `placed` - placed
-         *     * `shop` - shop
-         *     * `location` - location
-         *     * `customer` - customer
-         *     * `status` - status
-         *     * `total` - total
-         *     * `area` - area
-         *     * `payment` - payment
-         *     * `rider` - rider
-         *     * `items` - items
-         *     * `discount` - discount
-         *     * `waiting` - waiting
-         *     * `delivered_at` - delivered_at
-         * @enum {string}
-         */
-        KeyEnum: "id" | "placed" | "shop" | "location" | "customer" | "status" | "total" | "area" | "payment" | "rider" | "items" | "discount" | "waiting" | "delivered_at";
         /**
          * @description * `senior` - Senior citizen
          *     * `pwd` - PWD
@@ -5009,9 +5007,27 @@ export interface components {
             tries_left?: number;
         };
         OrderColumn: {
-            key: components["schemas"]["KeyEnum"];
+            key: components["schemas"]["OrderColumnKeyEnum"];
             label?: string;
         };
+        /**
+         * @description * `id` - id
+         *     * `placed` - placed
+         *     * `shop` - shop
+         *     * `location` - location
+         *     * `customer` - customer
+         *     * `status` - status
+         *     * `total` - total
+         *     * `area` - area
+         *     * `payment` - payment
+         *     * `rider` - rider
+         *     * `items` - items
+         *     * `discount` - discount
+         *     * `waiting` - waiting
+         *     * `delivered_at` - delivered_at
+         * @enum {string}
+         */
+        OrderColumnKeyEnum: "id" | "placed" | "shop" | "location" | "customer" | "status" | "total" | "area" | "payment" | "rider" | "items" | "discount" | "waiting" | "delivered_at";
         OrderCounts: {
             to_review: number;
         };
@@ -5153,8 +5169,22 @@ export interface components {
             }[];
         };
         OrdersFilters: {
-            filters: components["schemas"]["FiltersEnum"][];
+            filters: components["schemas"]["OrdersFiltersFiltersEnum"][];
         };
+        /**
+         * @description * `date` - date
+         *     * `status` - status
+         *     * `area` - area
+         *     * `payment` - payment
+         *     * `problem` - problem
+         *     * `shop` - shop
+         *     * `rider` - rider
+         *     * `discount` - discount
+         *     * `total` - total
+         *     * `delivered` - delivered
+         * @enum {string}
+         */
+        OrdersFiltersFiltersEnum: "date" | "status" | "area" | "payment" | "problem" | "shop" | "rider" | "discount" | "total" | "delivered";
         OrdersTable: {
             columns: components["schemas"]["OrderColumn"][];
         };
@@ -5960,7 +5990,32 @@ export interface components {
             /** Format: double */
             lng: number;
             phone: string;
+            hours_today: string;
+            /** Format: date-time */
+            checked_in_at: string | null;
+            area_id: number;
+            area_name: string;
+            category: string;
+            barangay: string;
+            barangay_code: string;
+            city: string;
+            city_code: string;
+            province: string;
+            province_code: string;
+            last_7: components["schemas"]["DayAnswer"][];
         };
+        ShopsTodayPreference: {
+            cards: components["schemas"]["CardsEnum"][];
+            columns: components["schemas"]["TodayColumn"][];
+            filters: components["schemas"]["ShopsTodayPreferenceFiltersEnum"][];
+        };
+        /**
+         * @description * `location` - location
+         *     * `search` - search
+         *     * `category` - category
+         * @enum {string}
+         */
+        ShopsTodayPreferenceFiltersEnum: "location" | "search" | "category";
         /**
          * @description * `customer` - Customer
          *     * `shop` - Shop
@@ -6149,6 +6204,24 @@ export interface components {
          * @enum {string}
          */
         ToPartyEnum: "customer" | "rider" | "shop" | "platform" | "coordinator";
+        TodayColumn: {
+            key: components["schemas"]["TodayColumnKeyEnum"];
+            label?: string;
+        };
+        /**
+         * @description * `shop` - shop
+         *     * `checkin` - checkin
+         *     * `hours` - hours
+         *     * `checked_in_at` - checked_in_at
+         *     * `now` - now
+         *     * `reach` - reach
+         *     * `poke` - poke
+         *     * `area` - area
+         *     * `barangay` - barangay
+         *     * `category` - category
+         * @enum {string}
+         */
+        TodayColumnKeyEnum: "shop" | "checkin" | "hours" | "checked_in_at" | "now" | "reach" | "poke" | "area" | "barangay" | "category";
         TopShop: {
             id: number;
             name: string;
@@ -7812,6 +7885,50 @@ export interface operations {
             };
         };
     };
+    adminShopsTodayPreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopsTodayPreference"];
+                };
+            };
+        };
+    };
+    adminSetShopsTodayPreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShopsTodayPreference"];
+                "application/x-www-form-urlencoded": components["schemas"]["ShopsTodayPreference"];
+                "multipart/form-data": components["schemas"]["ShopsTodayPreference"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopsTodayPreference"];
+                };
+            };
+        };
+    };
     adminTablesPreference: {
         parameters: {
             query?: never;
@@ -8591,6 +8708,9 @@ export interface operations {
         parameters: {
             query?: {
                 area?: number;
+                barangay?: string;
+                city?: string;
+                province?: string;
             };
             header?: never;
             path?: never;

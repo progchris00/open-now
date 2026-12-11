@@ -141,7 +141,6 @@ export function useRecordPayment() {
 
 export type Dashboard = components["schemas"]["Dashboard"];
 export type OrderTimeline = components["schemas"]["OrderTimeline"];
-export type ShopToday = components["schemas"]["ShopToday"];
 
 export function useDashboard() {
   return useQuery({
@@ -167,13 +166,35 @@ export function useOrderTimeline(id: number | null) {
   });
 }
 
-export function useShopsToday(area: number | null) {
+/** UI15-4: where to look; nothing set means every active area. */
+export type ShopsTodayWhere = { area?: number; province?: string; city?: string; barangay?: string };
+export function useShopsToday(where: ShopsTodayWhere | number | null = {}) {
+  const query = typeof where === "number" ? { area: where } : (where ?? {});
   return useQuery({
-    queryKey: ["admin-shops-today", area],
-    queryFn: () =>
-      unwrap(api.GET("/api/admin/shops-today", { params: { query: { area: area ?? 0 } } })),
-    enabled: area !== null,
+    queryKey: ["admin-shops-today", query],
+    queryFn: () => unwrap(api.GET("/api/admin/shops-today", { params: { query } })),
     refetchInterval: 60_000,
+  });
+}
+
+export type ShopToday = components["schemas"]["ShopToday"];
+
+/** UI15-4: this admin's Today's shops cards, columns and filters. */
+export type ShopsTodayPref = { cards: string[]; columns: { key: string; label?: string }[]; filters: string[] };
+export function useShopsTodayPref() {
+  return useQuery({
+    queryKey: ["admin-shops-today-pref"],
+    queryFn: () => unwrap(api.GET("/api/admin/preferences/shops-today")) as Promise<ShopsTodayPref>,
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useSetShopsTodayPref() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ShopsTodayPref) =>
+      unwrap(api.PUT("/api/admin/preferences/shops-today", { body: body as never })) as Promise<ShopsTodayPref>,
+    onSuccess: (data) => client.setQueryData(["admin-shops-today-pref"], data),
   });
 }
 
