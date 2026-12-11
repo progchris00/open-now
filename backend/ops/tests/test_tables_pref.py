@@ -36,7 +36,11 @@ def test_save_and_read_back(api, admin) -> None:
         {"default": 7, "sizes": [10], "tables": {}},  # not an allowed size
         {"default": 25, "sizes": [10, 50], "tables": {}},  # default not offered
         {"default": 10, "sizes": [], "tables": {}},  # nothing offered
-        {"default": 10, "sizes": [10], "tables": {"orders": 25}},  # table size not offered
+        {
+            "default": 10,
+            "sizes": [10],
+            "tables": {"orders": 25},
+        },  # table size not offered
         {"default": 10, "sizes": [10], "tables": {"Bad Key!": 10}},
     ],
 )
@@ -49,11 +53,21 @@ def test_stale_saved_values_fall_back(api, admin) -> None:
 
     AdminPreference.objects.create(
         user=admin,
-        dashboard={"tables": {"default": 25, "sizes": [10, 999], "tables": {"orders": 50, "x": 10}}},
+        dashboard={
+            "tables": {
+                "default": 25,
+                "sizes": [10, 999],
+                "tables": {"orders": 50, "x": 10},
+            }
+        },
     )
     # 999 is dropped; the default 25 is no longer offered, so the smallest is used;
     # a table size that is not offered is dropped.
-    assert api(admin).get(URL).json() == {"default": 10, "sizes": [10], "tables": {"x": 10}}
+    assert api(admin).get(URL).json() == {
+        "default": 10,
+        "sizes": [10],
+        "tables": {"x": 10},
+    }
 
 
 def test_admins_only(api, set_settings) -> None:

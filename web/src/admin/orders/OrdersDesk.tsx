@@ -40,6 +40,7 @@ import { DEFAULT_ORDER_COLUMNS } from "./columns";
 import { CustomerTimeline, Receipt } from "./OrderStory";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
+import { readPick, resolveSize, savePick, useTablePrefs } from "../ui/tablePrefs";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
 import { formatPhone } from "../ui/phone";
@@ -384,14 +385,6 @@ export function dateRange(preset: string, now = Date.now()): { from?: string; to
   return {};
 }
 
-function savedOrdersSize(): string {
-  try {
-    const n = Number(localStorage.getItem("openow.admin.rows.orders"));
-    return [25, 50, 100].includes(n) ? String(n) : "";
-  } catch {
-    return "";
-  }
-}
 
 const placed = (iso: string) =>
   new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(
@@ -419,6 +412,7 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
   const areas = useAdminAreas();
   const openId = orderKey(open) ?? (open === null ? initialId : null);
   const [now] = useState(() => Date.now());
+  const tablePrefs = useTablePrefs();
 
   // The old left-nav link (?tab=needs-rider) lands on the Needs-a-rider view.
   const view = params.get("view") ?? (params.get("tab") === "needs-rider" ? "needs_rider" : "");
@@ -432,7 +426,7 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
     problem: params.get("problem") ?? "",
     page: params.get("page") ?? "",
     // UI12-2: rows per page, 10 unless chosen (kept in the address and this browser).
-    page_size: params.get("page_size") ?? (savedOrdersSize() || "10"),
+    page_size: params.get("page_size") ?? String(resolveSize("orders", tablePrefs, readPick("orders"))),
     ...dateRange(preset, now),
   };
   const browse = useBrowseOrders(filters);
@@ -613,12 +607,8 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
             busy: browse.isPlaceholderData,
             onPage: (next) => setParam("page", next > 1 ? String(next) : ""),
             onPageSize: (size) => {
-              try {
-                localStorage.setItem("openow.admin.rows.orders", String(size));
-              } catch {
-                // Private mode: kept in the address only.
-              }
-              setParam("page_size", size === 10 ? "" : String(size));
+              savePick("orders", size);
+              setParam("page_size", String(size));
             },
           }}
           empty={view === "needs_rider" && !filtering && !q ? "Every order has a rider." : "No orders match these filters."}

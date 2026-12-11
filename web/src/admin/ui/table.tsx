@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 import { Button } from "./button";
 import { Input } from "./field";
 import { EmptyState } from "./states";
+import { readPick, resolveSize, savePick, tableKey, useTablePrefs } from "./tablePrefs";
 
 export type Column<Row> = {
   key: string;
@@ -39,12 +40,12 @@ type TableProps<Row> = {
   empty: ReactNode;
   /** UI8-1: start with this search (e.g. from a link). */
   initialQuery?: string;
+  /** UI13-2: the key for this table's saved rows per page (default: from the caption). */
+  prefKey?: string;
   /** UI12-2: pages come from the server (Orders); the footer asks for them. */
   server?: { page: number; pageSize: number; count: number; onPage: (page: number) => void; onPageSize: (size: number) => void; busy?: boolean };
 };
 
-export const PAGE_SIZES = [10, 25, 50, 100];
-const DEFAULT_PAGE_SIZE = 10;
 
 /** First, last and around the current page, with "…" for gaps (1-based). */
 export function pageNumbers(current: number, total: number): (number | "…")[] {
@@ -59,16 +60,6 @@ export function pageNumbers(current: number, total: number): (number | "…")[] 
   return out;
 }
 
-const sizeKey = (caption: string) => `openow.admin.rows.${caption.toLowerCase().replaceAll(" ", "-")}`;
-function savedSize(caption: string): number {
-  try {
-    const n = Number(localStorage.getItem(sizeKey(caption)));
-    return PAGE_SIZES.includes(n) ? n : DEFAULT_PAGE_SIZE;
-  } catch {
-    return DEFAULT_PAGE_SIZE;
-  }
-}
-
 /** UI12-2: "Showing 11–20 of 312", rows per page, and numbered pages. */
 function Pager({
   caption,
@@ -76,6 +67,7 @@ function Pager({
   pages,
   count,
   size,
+  sizes,
   onPage,
   onSize,
 }: {
@@ -84,6 +76,7 @@ function Pager({
   pages: number;
   count: number;
   size: number;
+  sizes: number[];
   onPage: (page: number) => void;
   onSize: (size: number) => void;
 }) {
@@ -101,7 +94,7 @@ function Pager({
           onChange={(e) => onSize(Number(e.target.value))}
           className="ad-select min-h-8 appearance-none rounded-md border border-ad-line bg-ad-surface py-1 pr-8 pl-2 text-ad-ink"
         >
-          {PAGE_SIZES.map((n) => (
+          {(sizes.includes(size) ? sizes : [...sizes, size].sort((a, b) => a - b)).map((n) => (
             <option key={n} value={n}>
               {n}
             </option>
@@ -161,9 +154,12 @@ export function Table<Row>({
   empty,
   initialQuery = "",
   server,
+  prefKey,
 }: TableProps<Row>) {
-  const [clientSize, setClientSize] = useState(() => savedSize(caption));
-  const pageSize = server ? server.pageSize : clientSize;
+  const prefs = useTablePrefs();
+  const sizeName = prefKey ?? tableKey(caption);
+  const [picked, setPicked] = useState(() => readPick(sizeName));
+  const pageSize = server ? server.pageSize : resolveSize(sizeName, prefs, picked);
   const top = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState(initialQuery);
   const [sort, setSort] = useState<{ key: string; down: boolean } | null>(null);
@@ -229,13 +225,9 @@ export function Table<Row>({
     remember();
     fullHeight.current = null;
     if (server) return server.onPageSize(size);
-    setClientSize(size);
+    setPicked(size);
     setPage(0);
-    try {
-      localStorage.setItem(sizeKey(caption), String(size));
-    } catch {
-      // Private mode: kept for this tab only.
-    }
+    savePick(sizeName, size);
   };
 
   return (
@@ -359,7 +351,7 @@ export function Table<Row>({
         </div>
       )}
       {count > 0 && (
-        <Pager caption={caption} page={current + 1} pages={pages} count={count} size={pageSize} onPage={goTo} onSize={resize} />
+        <Pager caption={caption} page={current + 1} pages={pages} count={count} size={pageSize} sizes={prefs.sizes} onPage={goTo} onSize={resize} />
       )}
     </div>
   );

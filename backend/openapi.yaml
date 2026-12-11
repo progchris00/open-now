@@ -1532,6 +1532,47 @@ paths:
               schema:
                 $ref: '#/components/schemas/SearchPreference'
           description: ''
+  /api/admin/preferences/tables:
+    get:
+      operationId: adminTablesPreference
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TablesPreference'
+          description: ''
+    put:
+      operationId: adminSetTablesPreference
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TablesPreference'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TablesPreference'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TablesPreference'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TablesPreference'
+          description: ''
   /api/admin/reports:
     get:
       operationId: adminReport
@@ -8132,6 +8173,24 @@ components:
         cancel:
           type: boolean
           default: false
+    DefaultEnum:
+      enum:
+      - 5
+      - 10
+      - 15
+      - 20
+      - 25
+      - 50
+      - 100
+      type: integer
+      description: |-
+        * `5` - 5
+        * `10` - 10
+        * `15` - 15
+        * `20` - 20
+        * `25` - 25
+        * `50` - 50
+        * `100` - 100
     Delete:
       type: object
       properties:
@@ -12480,6 +12539,24 @@ components:
       required:
       - area
       - name
+    SizesEnum:
+      enum:
+      - 5
+      - 10
+      - 15
+      - 20
+      - 25
+      - 50
+      - 100
+      type: integer
+      description: |-
+        * `5` - 5
+        * `10` - 10
+        * `15` - 15
+        * `20` - 20
+        * `25` - 25
+        * `50` - 50
+        * `100` - 100
     StaffError:
       type: object
       properties:
@@ -12564,6 +12641,39 @@ components:
       - pickup_amount
       - status
       - total
+    TablesPreference:
+      type: object
+      properties:
+        default:
+          $ref: '#/components/schemas/DefaultEnum'
+        sizes:
+          type: array
+          items:
+            $ref: '#/components/schemas/SizesEnum'
+          minItems: 1
+        tables:
+          type: object
+          additionalProperties:
+            enum:
+            - 5
+            - 10
+            - 15
+            - 20
+            - 25
+            - 50
+            - 100
+            type: integer
+            description: |-
+              * `5` - 5
+              * `10` - 10
+              * `15` - 15
+              * `20` - 20
+              * `25` - 25
+              * `50` - 50
+              * `100` - 100
+      required:
+      - default
+      - sizes
     Task:
       type: object
       properties:

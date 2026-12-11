@@ -125,6 +125,7 @@ export function ReviewsDesk() {
         <>
           <Table
             caption={hidden ? "Hidden reviews" : "Reviews"}
+          prefKey="reviews"
             rows={reviews.data.results}
             columns={columns}
             rowKey={(r) => r.id}
