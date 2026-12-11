@@ -1361,6 +1361,100 @@ paths:
               schema:
                 $ref: '#/components/schemas/Browse'
           description: ''
+  /api/admin/orders/export:
+    get:
+      operationId: adminExportOrders
+      parameters:
+      - in: query
+        name: area
+        schema:
+          type: string
+      - in: query
+        name: delivered_from
+        schema:
+          type: string
+      - in: query
+        name: delivered_to
+        schema:
+          type: string
+      - in: query
+        name: discount
+        schema:
+          type: string
+      - in: query
+        name: file
+        schema:
+          type: string
+          enum:
+          - csv
+          - pdf
+          - xlsx
+        required: true
+      - in: query
+        name: from
+        schema:
+          type: string
+      - in: query
+        name: payment
+        schema:
+          type: string
+      - in: query
+        name: problem
+        schema:
+          type: string
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: rider
+        schema:
+          type: string
+      - in: query
+        name: shop
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      - in: query
+        name: to
+        schema:
+          type: string
+      - in: query
+        name: total_max
+        schema:
+          type: string
+      - in: query
+        name: total_min
+        schema:
+          type: string
+      - in: query
+        name: view
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/admin/payment-qrs:
     get:
       operationId: adminListPaymentQrs

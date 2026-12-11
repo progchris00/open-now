@@ -13,6 +13,7 @@ const PREFIX: [string, Group][] = [
   ["product.", "shop"],
   ["rider.", "rider"],
   ["order.", "order"],
+  ["orders.", "order"],
   ["area.", "area"],
   ["bill.", "money"],
   ["cash.", "money"],
@@ -60,6 +61,7 @@ export function ofKind(what: string, kind: string): boolean {
 /** What happened, from the actor's side. Unknown actions fall back to their words. */
 const PHRASES: Record<string, string> = {
   "shop.approved": "Approved a shop",
+  "orders.exported": "Exported orders",
   "shop.checked_in": "Shop checked in",
   "rider.approved": "Approved a rider",
   "rider.status_changed": "Changed a rider's status",

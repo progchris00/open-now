@@ -49,6 +49,44 @@ export function activeFilters(params: URLSearchParams): OrderFilterKey[] {
   return (Object.keys(ORDER_FILTER_PARAMS) as OrderFilterKey[]).filter((k) => ORDER_FILTER_PARAMS[k].some((p) => params.get(p)));
 }
 
+type Named = { id: number; name?: string }[] | undefined;
+export type Lookups = { areas?: Named; shops?: Named; riders?: Named };
+
+/** One filter in words, e.g. "Kalibo" for area=1 (chips and the export confirm). */
+export function describeFilter(k: OrderFilterKey, params: URLSearchParams, { areas, shops, riders }: Lookups): string {
+  const get = (key: string) => params.get(key) ?? "";
+  switch (k) {
+    case "date":
+      return DATES.find(([v]) => v === get("date"))?.[1] ?? get("date");
+    case "status":
+      return get("status")
+        .split(",")
+        .map((s) => STATUS_OPTIONS.find(([v]) => v === s)?.[1] ?? s)
+        .join(", ");
+    case "area":
+      return areas?.find((a) => String(a.id) === get("area"))?.name ?? `#${get("area")}`;
+    case "shop":
+      return shops?.find((s) => String(s.id) === get("shop"))?.name ?? `#${get("shop")}`;
+    case "rider":
+      return get("rider") === "none" ? "No rider" : riders?.find((r) => String(r.id) === get("rider"))?.name ?? `#${get("rider")}`;
+    case "payment":
+      return get("payment") === "online" ? "Online" : "Cash on delivery";
+    case "problem":
+      return "Has a problem";
+    case "discount":
+      return get("discount") === "1" ? "Yes" : "No";
+    case "total":
+      return [get("total_min") && `from ${peso(get("total_min"))}`, get("total_max") && `to ${peso(get("total_max"))}`].filter(Boolean).join(" ");
+    case "delivered":
+      return [get("delivered_from") && `from ${get("delivered_from")}`, get("delivered_to") && `to ${get("delivered_to")}`].filter(Boolean).join(" ");
+  }
+}
+
+/** Every set filter as "Label: value" (the export confirm). */
+export function filterWords(params: URLSearchParams, lookups: Lookups): string[] {
+  return activeFilters(params).map((k) => (k === "problem" ? "Has a problem" : `${ORDER_FILTER_LABELS[k]}: ${describeFilter(k, params, lookups)}`));
+}
+
 export function FilterBar({ shown, params, set }: Props) {
   const get = (key: string) => params.get(key) ?? "";
   const active = activeFilters(params);
@@ -57,33 +95,7 @@ export function FilterBar({ shown, params, set }: Props) {
   const riders = useAdminRiders();
   const shops = useAdminShops(needs("shop"));
 
-  const describe = (k: OrderFilterKey): string => {
-    switch (k) {
-      case "date":
-        return DATES.find(([v]) => v === get("date"))?.[1] ?? get("date");
-      case "status":
-        return get("status")
-          .split(",")
-          .map((s) => STATUS_OPTIONS.find(([v]) => v === s)?.[1] ?? s)
-          .join(", ");
-      case "area":
-        return areas.data?.find((a) => String(a.id) === get("area"))?.name ?? `#${get("area")}`;
-      case "shop":
-        return shops.data?.find((s) => String(s.id) === get("shop"))?.name ?? `#${get("shop")}`;
-      case "rider":
-        return get("rider") === "none" ? "No rider" : riders.data?.find((r) => String(r.id) === get("rider"))?.name ?? `#${get("rider")}`;
-      case "payment":
-        return get("payment") === "online" ? "Online" : "Cash on delivery";
-      case "problem":
-        return "Has a problem";
-      case "discount":
-        return get("discount") === "1" ? "Yes" : "No";
-      case "total":
-        return [get("total_min") && `from ${peso(get("total_min"))}`, get("total_max") && `to ${peso(get("total_max"))}`].filter(Boolean).join(" ");
-      case "delivered":
-        return [get("delivered_from") && `from ${get("delivered_from")}`, get("delivered_to") && `to ${get("delivered_to")}`].filter(Boolean).join(" ");
-    }
-  };
+  const describe = (k: OrderFilterKey) => describeFilter(k, params, { areas: areas.data, shops: shops.data, riders: riders.data });
 
   const control = (k: OrderFilterKey) => {
     switch (k) {

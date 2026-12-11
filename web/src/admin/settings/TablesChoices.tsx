@@ -114,9 +114,9 @@ function Editor({ saved }: { saved: TablesPref }) {
       </label>
       <div className="grid gap-2">
         <h3 className="font-semibold">Each table</h3>
-        <ul className="grid gap-1 sm:grid-cols-2">
+        <ul className="grid gap-x-6 gap-y-1 xl:grid-cols-2">
           {ADMIN_TABLES.map((t) => (
-            <li key={t.key} className="grid grid-cols-[minmax(0,1fr)_9rem] items-center gap-3 rounded-lg px-2 py-1 hover:bg-ad-raised">
+            <li key={t.key} className="grid grid-cols-[minmax(0,1fr)_11rem] items-center gap-3 rounded-lg px-2 py-1 hover:bg-ad-raised">
               <label htmlFor={`rows-${t.key}`}>{t.label}</label>
               <Select
                 id={`rows-${t.key}`}

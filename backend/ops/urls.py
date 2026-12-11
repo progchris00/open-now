@@ -8,6 +8,7 @@ from . import (
     live_views,
     money_views,
     order_browse,
+    order_export,
     preferences,
     search,
     stats,
@@ -22,6 +23,11 @@ urlpatterns = [
         "admin/orders/browse",
         order_browse.OrderBrowseView.as_view(),
         name="admin-orders-browse",
+    ),
+    path(
+        "admin/orders/export",
+        order_export.OrderExportView.as_view(),
+        name="admin-orders-export",
     ),
     path(
         "admin/orders/<int:id>", views.OrderTimelineView.as_view(), name="admin-order"
