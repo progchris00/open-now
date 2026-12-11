@@ -33,7 +33,9 @@ def test_list_filters_by_place_status_and_search(api, admin, area, food) -> None
     row = next(r for r in client.get("/api/admin/shops").json() if r["id"] == here.pk)
     assert row["place_label"] == "Andagaw, Kalibo, Aklan" and row["category_name"]
     ids = lambda **q: {r["id"] for r in client.get("/api/admin/shops", q).json()}  # noqa: E731
-    assert here.pk in ids(city=andagaw().city_id) and there.pk not in ids(city=andagaw().city_id)
+    assert here.pk in ids(city=andagaw().city_id) and there.pk not in ids(
+        city=andagaw().city_id
+    )
     assert ids(status="paused") >= {there.pk} and here.pk not in ids(status="paused")
     assert ids(q="kape here") == {here.pk}
     assert here.pk in ids(area=area.pk)
@@ -56,7 +58,11 @@ def test_overview_compares_with_the_period_before(api, admin, area, food) -> Non
     last_month = make_order(shop, status="delivered")
     Order.objects.filter(pk=last_month.pk).update(created_at=now - timedelta(days=40))
     make_order(shop, status="rejected")
-    data = api(admin).get(f"/api/admin/shops/{shop.pk}/overview", {"periods": "today,last_30"}).json()
+    data = (
+        api(admin)
+        .get(f"/api/admin/shops/{shop.pk}/overview", {"periods": "today,last_30"})
+        .json()
+    )
     periods = {p["key"]: p for p in data["periods"]}
     assert periods["today"]["sales"] == str(today.items_total)
     assert periods["today"]["orders"] == 1
@@ -91,4 +97,9 @@ def test_shop_page_preference(api, admin) -> None:
     body = {"figures": ["orders"], "periods": ["today", "last_30"]}
     assert client.put(url, body, format="json").status_code == 200
     assert client.get(url).json() == body
-    assert client.put(url, {"figures": [], "periods": ["today"]}, format="json").status_code == 400
+    assert (
+        client.put(
+            url, {"figures": [], "periods": ["today"]}, format="json"
+        ).status_code
+        == 400
+    )

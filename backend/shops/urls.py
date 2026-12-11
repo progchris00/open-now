@@ -4,6 +4,7 @@ from . import profile_views as pv
 from . import staff_views
 from .admin_views import (
     AdminApproveShopView,
+    AdminShopDetailView,
     AdminShopIdPhotoView,
     AdminShopListView,
     AdminShopStatusView,
@@ -25,6 +26,7 @@ urlpatterns = [
     path("merchant/hours", HoursView.as_view(), name="merchant-hours"),
     path("merchant/checkin", CheckInView.as_view(), name="merchant-checkin"),
     path("admin/shops", AdminShopListView.as_view(), name="admin-shops"),
+    path("admin/shops/<int:id>", AdminShopDetailView.as_view(), name="admin-shop"),
     path(
         "admin/shops/<int:id>/id-photo",
         AdminShopIdPhotoView.as_view(),

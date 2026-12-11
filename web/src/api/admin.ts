@@ -38,7 +38,10 @@ export function useSetShopStatus() {
       unwrap(
         api.POST("/api/admin/shops/{id}/status", { params: { path: { id } }, body }),
       ),
-    onSettled: () => client.invalidateQueries({ queryKey: ["admin-shops"] }),
+    onSettled: (_data, _error, { id }) => {
+      void client.invalidateQueries({ queryKey: ["admin-shops"] });
+      void client.invalidateQueries({ queryKey: ["admin-shop", id] });
+    },
   });
 }
 
@@ -178,6 +181,54 @@ export function useShopsToday(where: ShopsTodayWhere | number | null = {}) {
 }
 
 export type ShopToday = components["schemas"]["ShopToday"];
+
+/** UI15-6: the Shops page list (status, search, area or PSGC place). */
+export type ShopListQuery = { status?: string; q?: string; area?: number; province?: string; city?: string; barangay?: string };
+export function useShopList(query: ShopListQuery) {
+  return useQuery({
+    queryKey: ["admin-shops", query],
+    queryFn: () => unwrap(api.GET("/api/admin/shops", { params: { query: { ...query, area: query.area ? String(query.area) : undefined } } })),
+  });
+}
+
+export type AdminShopDetail = components["schemas"]["AdminShopDetail"];
+export function useAdminShop(id: number) {
+  return useQuery({ queryKey: ["admin-shop", id], queryFn: () => unwrap(api.GET("/api/admin/shops/{id}", { params: { path: { id } } })) });
+}
+
+export type ShopOverview = components["schemas"]["Overview"];
+export function useShopOverview(id: number, periods: string[]) {
+  return useQuery({
+    queryKey: ["admin-shop-overview", id, periods],
+    queryFn: () => unwrap(api.GET("/api/admin/shops/{id}/overview", { params: { path: { id }, query: { periods: periods.join(",") } } })),
+    enabled: periods.length > 0,
+  });
+}
+
+export function useShopProducts(id: number) {
+  return useQuery({ queryKey: ["admin-shop-products", id], queryFn: () => unwrap(api.GET("/api/admin/shops/{id}/products", { params: { path: { id } } })) });
+}
+
+export function useShopCheckIns(id: number) {
+  return useQuery({ queryKey: ["admin-shop-checkins", id], queryFn: () => unwrap(api.GET("/api/admin/shops/{id}/checkins", { params: { path: { id } } })) });
+}
+
+export type ShopPagePref = { figures: string[]; periods: string[] };
+export function useShopPagePref() {
+  return useQuery({
+    queryKey: ["admin-shop-page-pref"],
+    queryFn: () => unwrap(api.GET("/api/admin/preferences/shop-page")) as Promise<ShopPagePref>,
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useSetShopPagePref() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ShopPagePref) => unwrap(api.PUT("/api/admin/preferences/shop-page", { body: body as never })) as Promise<ShopPagePref>,
+    onSuccess: (data) => client.setQueryData(["admin-shop-page-pref"], data),
+  });
+}
 
 /** UI15-5: poke a shop (or several) that hasn't checked in. */
 export function usePokeShop() {

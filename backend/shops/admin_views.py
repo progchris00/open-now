@@ -14,6 +14,7 @@ from rest_framework.views import APIView
 from accounts.permissions import IsAdmin
 from catalog.models import Shop
 from core.private_files import private_file
+from places.fields import label_of
 
 from .services import (
     ADMIN_STATUSES,
@@ -29,6 +30,12 @@ class AdminShopSerializer(serializers.ModelSerializer):
     area_name = serializers.CharField(source="area.name")
     owner_mobile = serializers.CharField(source="owner.account.mobile")
     has_id_photo = serializers.SerializerMethodField()
+    # UI15-6: what it sells and where it is (PSGC).
+    category_name = serializers.CharField(source="category.name")
+    place_label = serializers.SerializerMethodField()
+    barangay_code = serializers.CharField(source="place_id", allow_null=True)
+    city_code = serializers.SerializerMethodField()
+    province_code = serializers.SerializerMethodField()
 
     class Meta:
         model = Shop
@@ -47,7 +54,21 @@ class AdminShopSerializer(serializers.ModelSerializer):
             "has_id_photo",
             "pending_name",
             "created_at",
+            "category_name",
+            "place_label",
+            "barangay_code",
+            "city_code",
+            "province_code",
         ]
+
+    def get_place_label(self, shop) -> str:
+        return label_of(shop.place)
+
+    def get_city_code(self, shop) -> str | None:
+        return shop.place.city_id if shop.place else None
+
+    def get_province_code(self, shop) -> str | None:
+        return shop.place.city.province_id if shop.place else None
 
     def get_has_id_photo(self, shop) -> bool:
         return bool(shop.id_photo)
@@ -59,7 +80,9 @@ class ShopStatusSerializer(serializers.Serializer):
 
 
 def admin_shops():
-    return Shop.objects.select_related("area", "category", "owner__account")
+    return Shop.objects.select_related(
+        "area", "category", "owner__account", "place__city__province"
+    )
 
 
 class AdminShopListView(APIView):
@@ -67,14 +90,30 @@ class AdminShopListView(APIView):
 
     @extend_schema(
         operation_id="adminListShops",
-        parameters=[OpenApiParameter("status", str, required=False)],
+        parameters=[
+            OpenApiParameter(name, str, required=False)
+            for name in ("status", "q", "area", "province", "city", "barangay")
+        ],
         responses={200: AdminShopSerializer(many=True)},
     )
     def get(self, request):
         shops = admin_shops()
-        wanted = request.query_params.get("status")
+        params = request.query_params
+        wanted = params.get("status")
         if wanted:
             shops = shops.filter(status=wanted)
+        # UI15-6: search, area and PSGC place.
+        if params.get("q"):
+            shops = shops.filter(name__icontains=params["q"].strip()[:80])
+        if (params.get("area") or "").isdigit():
+            shops = shops.filter(area_id=int(params["area"]))
+        for key, field in (
+            ("province", "place__city__province_id"),
+            ("city", "place__city_id"),
+            ("barangay", "place_id"),
+        ):
+            if params.get(key):
+                shops = shops.filter(**{field: params[key]})
         # Waiting shops first, oldest first, so none waits past the target.
         shops = sorted(
             shops[:500], key=lambda s: (s.status != Shop.Status.PENDING, s.created_at)
@@ -146,3 +185,39 @@ class AdminShopStatusView(APIView):
             by=request.user,
         )
         return Response(AdminShopSerializer(shop).data)
+
+
+# UI15-6: one shop's page.
+class AdminShopHoursSerializer(serializers.Serializer):
+    day = serializers.IntegerField()
+    opens = serializers.TimeField(allow_null=True, format="%H:%M")
+    closes = serializers.TimeField(allow_null=True, format="%H:%M")
+    closed = serializers.BooleanField()
+
+
+class AdminShopDetailSerializer(AdminShopSerializer):
+    hours = serializers.SerializerMethodField()
+
+    class Meta(AdminShopSerializer.Meta):
+        fields = [*AdminShopSerializer.Meta.fields, "description", "hours"]
+
+    def get_hours(self, shop) -> list[dict]:
+        rows = {h.day: h for h in shop.hours.all()}
+        return [
+            {
+                "day": day,
+                "opens": rows[day].opens if day in rows else None,
+                "closes": rows[day].closes if day in rows else None,
+                "closed": rows[day].closed if day in rows else True,
+            }
+            for day in range(7)
+        ]
+
+
+class AdminShopDetailView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(operation_id="adminShop", responses={200: AdminShopDetailSerializer})
+    def get(self, request, id: int):
+        shop = get_object_or_404(admin_shops().prefetch_related("hours"), pk=id)
+        return Response(AdminShopDetailSerializer(shop).data)

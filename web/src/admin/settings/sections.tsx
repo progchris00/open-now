@@ -7,7 +7,7 @@
  * ("Applies to everyone") come from the server (settings_store.registry).
  */
 import type { LucideIcon } from "lucide-react";
-import { ClipboardList, LayoutDashboard, Rows3, Search, Store } from "lucide-react";
+import { ChartColumn, ClipboardList, LayoutDashboard, Rows3, Search, Store } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { type ComponentType, useEffect, useRef } from "react";
 
@@ -17,6 +17,7 @@ import { DashboardChoices } from "./DashboardChoices";
 import { OrdersFiltersChoices } from "./OrdersFiltersChoices";
 import { OrdersTableChoices } from "./OrdersTableChoices";
 import { SearchChoices } from "./SearchChoices";
+import { ShopFiguresChoices, ShopPeriodsChoices } from "./ShopPageChoices";
 import { TablesChoices } from "./TablesChoices";
 import { TodayCardsChoices, TodayColumnsChoices, TodayFiltersChoices } from "./TodayChoices";
 
@@ -74,6 +75,18 @@ export const PERSONAL_SECTIONS: PersonalSection[] = [
       { id: "cards", label: "Summary cards", component: TodayCardsChoices, keywords: ["cards", "open today", "no answer"] },
       { id: "columns", label: "What each shop shows", component: TodayColumnsChoices, keywords: ["columns", "hours", "reach"] },
       { id: "filters", label: "Ways to narrow the list", component: TodayFiltersChoices, keywords: ["filters", "location"] },
+    ],
+  },
+  {
+    id: "shop-page",
+    label: "Shop page",
+    summary: "What each shop's Overview shows and which periods it compares.",
+    scope: "you",
+    icon: ChartColumn,
+    keywords: ["shop overview", "sales", "progress", "periods"],
+    tabs: [
+      { id: "figures", label: "What the overview shows", component: ShopFiguresChoices, keywords: ["figures", "sales", "orders", "acceptance"] },
+      { id: "periods", label: "Periods to compare", component: ShopPeriodsChoices, keywords: ["yesterday", "week", "month", "periods"] },
     ],
   },
   {

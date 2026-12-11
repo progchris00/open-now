@@ -1691,6 +1691,47 @@ paths:
               schema:
                 $ref: '#/components/schemas/SearchPreference'
           description: ''
+  /api/admin/preferences/shop-page:
+    get:
+      operationId: adminShopPagePreference
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopPagePreference'
+          description: ''
+    put:
+      operationId: adminSetShopPagePreference
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShopPagePreference'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ShopPagePreference'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ShopPagePreference'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopPagePreference'
+          description: ''
   /api/admin/preferences/shops-today:
     get:
       operationId: adminShopsTodayPreference
@@ -2474,6 +2515,26 @@ paths:
       operationId: adminListShops
       parameters:
       - in: query
+        name: area
+        schema:
+          type: string
+      - in: query
+        name: barangay
+        schema:
+          type: string
+      - in: query
+        name: city
+        schema:
+          type: string
+      - in: query
+        name: province
+        schema:
+          type: string
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
         name: status
         schema:
           type: string
@@ -2525,6 +2586,27 @@ paths:
                 items:
                   $ref: '#/components/schemas/ShopToday'
           description: ''
+  /api/admin/shops/{id}:
+    get:
+      operationId: adminShop
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminShopDetail'
+          description: ''
   /api/admin/shops/{id}/approve:
     post:
       operationId: adminApproveShop
@@ -2548,6 +2630,29 @@ paths:
           description: ''
         '409':
           description: Required profile items missing
+  /api/admin/shops/{id}/checkins:
+    get:
+      operationId: adminShopCheckIns
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CheckInDay'
+          description: ''
   /api/admin/shops/{id}/documents:
     get:
       operationId: adminListShopDocuments
@@ -2623,6 +2728,32 @@ paths:
               schema:
                 $ref: '#/components/schemas/MerchantShop'
           description: ''
+  /api/admin/shops/{id}/overview:
+    get:
+      operationId: adminShopOverview
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: periods
+        schema:
+          type: string
+        description: 'Comma-separated: today,yesterday,week,month,last_30'
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Overview'
+          description: ''
   /api/admin/shops/{id}/poke:
     post:
       operationId: adminPokeShop
@@ -2643,6 +2774,29 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PokeResult'
+          description: ''
+  /api/admin/shops/{id}/products:
+    get:
+      operationId: adminShopProducts
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminProduct'
           description: ''
   /api/admin/shops/{id}/staff:
     get:
@@ -7068,6 +7222,32 @@ components:
           type: string
       required:
       - next
+    AdminProduct:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        available:
+          type: boolean
+        section:
+          type: string
+          maxLength: 80
+        photo_url:
+          type: string
+          format: uri
+          maxLength: 500
+      required:
+      - id
+      - name
+      - price
     AdminQr:
       type: object
       properties:
@@ -7264,16 +7444,124 @@ components:
           type: string
           format: date-time
           readOnly: true
+        category_name:
+          type: string
+        place_label:
+          type: string
+          readOnly: true
+        barangay_code:
+          type:
+          - string
+          - 'null'
+        city_code:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        province_code:
+          type:
+          - string
+          - 'null'
+          readOnly: true
       required:
       - area
       - area_name
       - barangay
+      - barangay_code
       - category
+      - category_name
+      - city_code
       - created_at
       - has_id_photo
       - id
       - name
       - owner_mobile
+      - place_label
+      - province_code
+    AdminShopDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        category:
+          type: string
+        area:
+          type: integer
+        area_name:
+          type: string
+        barangay:
+          type: string
+          maxLength: 120
+        street:
+          type: string
+          maxLength: 200
+        landmark:
+          type: string
+          maxLength: 200
+        status:
+          $ref: '#/components/schemas/ShopStatusEnum'
+        uses_own_rider:
+          type: boolean
+        owner_mobile:
+          type: string
+        has_id_photo:
+          type: boolean
+          readOnly: true
+        pending_name:
+          type: string
+          maxLength: 120
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        category_name:
+          type: string
+        place_label:
+          type: string
+          readOnly: true
+        barangay_code:
+          type:
+          - string
+          - 'null'
+        city_code:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        province_code:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        description:
+          type: string
+          maxLength: 500
+        hours:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+      required:
+      - area
+      - area_name
+      - barangay
+      - barangay_code
+      - category
+      - category_name
+      - city_code
+      - created_at
+      - has_id_photo
+      - hours
+      - id
+      - name
+      - owner_mobile
+      - place_label
+      - province_code
     AdminSignedIn:
       type: object
       description: |-
@@ -8164,6 +8452,25 @@ components:
       - usual_closes
       - usual_opens
       - window_opens_at
+    CheckInDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        answer:
+          type:
+          - string
+          - 'null'
+        answered_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - answer
+      - answered_at
+      - date
     CheckInRequest:
       type: object
       properties:
@@ -8590,6 +8897,22 @@ components:
       - closes
       - day
       - opens
+    DaySales:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        sales:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        orders:
+          type: integer
+      required:
+      - date
+      - orders
+      - sales
     DecideName:
       type: object
       properties:
@@ -8983,6 +9306,18 @@ components:
         * `money` - money
         * `minutes` - minutes
         * `percent` - percent
+    FiguresEnum:
+      enum:
+      - sales
+      - orders
+      - avg_order_value
+      - acceptance_rate
+      type: string
+      description: |-
+        * `sales` - sales
+        * `orders` - orders
+        * `avg_order_value` - avg_order_value
+        * `acceptance_rate` - acceptance_rate
     Filters:
       type: object
       properties:
@@ -10991,6 +11326,25 @@ components:
             $ref: '#/components/schemas/OrderColumn'
       required:
       - columns
+    Overview:
+      type: object
+      properties:
+        periods:
+          type: array
+          items:
+            $ref: '#/components/schemas/Period'
+        acceptance_rate:
+          type:
+          - integer
+          - 'null'
+        daily:
+          type: array
+          items:
+            $ref: '#/components/schemas/DaySales'
+      required:
+      - acceptance_rate
+      - daily
+      - periods
     OwnerReset:
       type: object
       properties:
@@ -11494,6 +11848,58 @@ components:
         * `disputed` - Shop says not received
         * `refund_due` - Refund due
         * `refunded` - Refunded
+    Period:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        sales:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        orders:
+          type: integer
+        avg_order_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        previous_sales:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        previous_orders:
+          type: integer
+        change:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,1})?$
+      required:
+      - avg_order_value
+      - change
+      - key
+      - label
+      - orders
+      - previous_orders
+      - previous_sales
+      - sales
+    PeriodsEnum:
+      enum:
+      - today
+      - yesterday
+      - week
+      - month
+      - last_30
+      type: string
+      description: |-
+        * `today` - today
+        * `yesterday` - yesterday
+        * `week` - week
+        * `month` - month
+        * `last_30` - last_30
     Photo:
       type: object
       properties:
@@ -13007,6 +13413,22 @@ components:
       required:
       - code
       - detail
+    ShopPagePreference:
+      type: object
+      properties:
+        figures:
+          type: array
+          items:
+            $ref: '#/components/schemas/FiguresEnum'
+          minItems: 1
+        periods:
+          type: array
+          items:
+            $ref: '#/components/schemas/PeriodsEnum'
+          minItems: 1
+      required:
+      - figures
+      - periods
     ShopReviews:
       type: object
       properties:

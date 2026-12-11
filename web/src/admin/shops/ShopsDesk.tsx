@@ -1,0 +1,108 @@
+"use client";
+
+/**
+ * UI15-6 Shops: every shop, not just today's. Summary cards (all, open for
+ * orders, paused, waiting approval) filter the list; the Location filter and
+ * a search narrow it; a row opens the shop's own page.
+ */
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+
+import { useShopList } from "@/api/admin";
+import { cn } from "@/lib/cn";
+
+import { Badge, type Tone } from "../ui/badge";
+import { Input } from "../ui/field";
+import { LocationFilter, whereFrom, whereParams } from "../ui/LocationFilter";
+import { PageHeader } from "../ui/page-header";
+import { ErrorState, Skeleton } from "../ui/states";
+import { type Column, Table } from "../ui/table";
+
+type Row = NonNullable<ReturnType<typeof useShopList>["data"]>[number];
+
+export const SHOP_STATUS: Record<string, [string, Tone]> = {
+  approved: ["Open for orders", "green"],
+  paused: ["Paused", "amber"],
+  pending: ["Waiting approval", "blue"],
+  disabled: ["Disabled", "neutral"],
+};
+const CARDS = [
+  { key: "", label: "All shops" },
+  { key: "approved", label: "Open for orders" },
+  { key: "paused", label: "Paused" },
+  { key: "pending", label: "Waiting approval" },
+];
+
+export function ShopsDesk() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const where = whereFrom(params);
+  const status = params.get("status") ?? "";
+  const [query, setQuery] = useState("");
+  const shops = useShopList(where);
+  const go = (changes: Record<string, string>) => {
+    const next = new URLSearchParams(params.toString());
+    for (const [k, v] of Object.entries(changes)) {
+      if (v) next.set(k, v);
+      else next.delete(k);
+    }
+    const text = next.toString();
+    router.replace(text ? `${pathname}?${text}` : pathname, { scroll: false });
+  };
+  const rows = (shops.data ?? []).filter((s) => !query.trim() || `${s.name} ${s.place_label ?? s.barangay}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const shown = status ? rows.filter((s) => s.status === status) : rows;
+  const columns: Column<Row>[] = [
+    { key: "name", header: "Shop", cell: (s) => <span className="font-semibold">{s.name}</span>, sortBy: (s) => s.name },
+    { key: "status", header: "Status", cell: (s) => <Badge tone={SHOP_STATUS[s.status ?? ""]?.[1] ?? "neutral"}>{SHOP_STATUS[s.status ?? ""]?.[0] ?? s.status}</Badge> },
+    { key: "type", header: "Type", cell: (s) => s.category_name },
+    { key: "place", header: "Where", cell: (s) => <span className="text-sm">{s.place_label || `${s.barangay}, ${s.area_name}`}</span>, sortBy: (s) => s.place_label || s.barangay },
+    { key: "since", header: "Joined", wide: true, cell: (s) => <span className="ad-num">{new Date(s.created_at).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" })}</span>, sortBy: (s) => s.created_at },
+  ];
+  return (
+    <div className="grid gap-6">
+      <PageHeader title="Shops" description="Every shop: where it is, how it's doing, its menu and documents." />
+      <div role="group" aria-label="Shops at a glance" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {CARDS.map((c) => {
+          const n = c.key ? rows.filter((s) => s.status === c.key).length : rows.length;
+          const current = c.key === status;
+          return (
+            <button
+              key={c.key || "all"}
+              type="button"
+              aria-pressed={current}
+              onClick={() => go({ status: c.key })}
+              className={cn("grid gap-1 rounded-xl border bg-ad-surface p-4 text-left hover:border-ad-green", current ? "border-ad-green ring-2 ring-ad-green/30" : "border-ad-line")}
+            >
+              <span className="text-sm font-semibold text-ad-muted">{c.label}</span>{" "}
+              <strong className="ad-num text-[28px] leading-none">{shops.data ? n : "–"}</strong>
+            </button>
+          );
+        })}
+      </div>
+      <div className="flex flex-wrap items-end gap-3">
+        <LocationFilter where={where} onChange={(w) => go(whereParams(w))} />
+        <label className="grid gap-1 text-sm font-semibold">
+          Find a shop
+          <Input type="search" placeholder="Shop or barangay" value={query} onChange={(e) => setQuery(e.target.value)} className="w-56" />
+        </label>
+      </div>
+      {shops.isPending ? (
+        <Skeleton label="Loading shops" lines={6} />
+      ) : shops.isError ? (
+        <ErrorState message="Shops could not be loaded." onRetry={() => void shops.refetch()} />
+      ) : (
+        <Table
+          caption="Shops"
+          prefKey="shops"
+          rows={shown}
+          columns={columns}
+          rowKey={(s) => s.id}
+          rowLabel={(s) => s.name}
+          onOpen={(s) => router.push(`/admin/shops/${s.id}`)}
+          empty={rows.length === 0 ? "No shops in this location." : "No shops match."}
+        />
+      )}
+    </div>
+  );
+}

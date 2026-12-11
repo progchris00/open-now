@@ -63,6 +63,7 @@ describe("Shops page (UI15-6)", () => {
     const user = userEvent.setup();
     renderWithQuery(<AdminRoot><ShopsDesk /></AdminRoot>);
     const cards = await screen.findByRole("group", { name: "Shops at a glance" });
+    await screen.findByRole("table");
     const names = within(cards).getAllByRole("button").map((b) => b.textContent?.replace(/\s+/g, " ").trim());
     expect(names).toEqual(["All shops 3", "Open for orders 1", "Paused 1", "Waiting approval 1"]);
     await user.click(await screen.findByRole("button", { name: "Kape Kalibo" }));

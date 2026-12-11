@@ -3,7 +3,7 @@
 /**
  * UI4-5 Approvals. A queue on the left and the chosen applicant on the
  * right, documents beside the details. Tabs: Shops waiting, Riders waiting,
- * Payment QRs, All shops. j / k move through the queue; after a decision
+ * Payment QRs (every shop is on the Shops page). j / k move through the queue; after a decision
  * the next one opens. The chosen one lives in the URL (?open=shop-3).
  */
 import { Check, X } from "lucide-react";
@@ -39,7 +39,7 @@ import { Tabs } from "../ui/tabs";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
 
-type Tab = "shops" | "riders" | "qrs" | "all";
+type Tab = "shops" | "riders" | "qrs";
 
 const SHOP_STATUS: Record<string, [string, Tone]> = {
   pending: ["Waiting", "amber"],
@@ -94,14 +94,13 @@ function NoFile({ label }: { label: string }) {
   );
 }
 
-function ShopDetail({ shop, onDecided }: { shop: AdminShop; onDecided: () => void }) {
-  const approve = useApproveShop();
+/** UI15-6: pause, disable or restore a shop (Approvals and the shop's page). */
+export function ShopStatusActions({ shop }: { shop: Pick<AdminShop, "id" | "name" | "status"> }) {
   const setStatus = useSetShopStatus();
   const adminConfirm = useAdminConfirm();
   const toast = useToast();
   const waiting = shop.status === "pending";
-  const [label, tone] = SHOP_STATUS[shop.status ?? "pending"] ?? [shop.status ?? "", "neutral"];
-
+  const [label] = SHOP_STATUS[shop.status ?? "pending"] ?? [shop.status ?? "", "neutral"];
   const changeStatus = async (status: "paused" | "disabled" | "approved") => {
     const words = { paused: "Pause", disabled: "Disable", approved: "Restore" }[status];
     const answer = await adminConfirm({
@@ -117,6 +116,34 @@ function ShopDetail({ shop, onDecided }: { shop: AdminShop; onDecided: () => voi
       { onSuccess: () => toast(`${shop.name}: ${SHOP_STATUS[status][0].toLowerCase()}`) },
     );
   };
+  return (
+    <>
+      {shop.status !== "paused" && (
+        <Button variant="secondary" onClick={() => void changeStatus("paused")}>
+          Pause
+        </Button>
+      )}
+      {!waiting && shop.status !== "disabled" && (
+        <Button variant="secondary" onClick={() => void changeStatus("disabled")}>
+          Disable
+        </Button>
+      )}
+      {(shop.status === "paused" || shop.status === "disabled") && (
+        <Button variant="secondary" onClick={() => void changeStatus("approved")}>
+          Restore
+        </Button>
+      )}
+    </>
+  );
+}
+
+function ShopDetail({ shop, onDecided }: { shop: AdminShop; onDecided: () => void }) {
+  const approve = useApproveShop();
+  const setStatus = useSetShopStatus();
+  const adminConfirm = useAdminConfirm();
+  const toast = useToast();
+  const waiting = shop.status === "pending";
+  const [label, tone] = SHOP_STATUS[shop.status ?? "pending"] ?? [shop.status ?? "", "neutral"];
 
   return (
     <article aria-labelledby={`shop-${shop.id}`} className="grid gap-5">
@@ -209,21 +236,7 @@ function ShopDetail({ shop, onDecided }: { shop: AdminShop; onDecided: () => voi
             Reject
           </Button>
         )}
-        {shop.status !== "paused" && (
-          <Button variant="secondary" onClick={() => void changeStatus("paused")}>
-            Pause
-          </Button>
-        )}
-        {!waiting && shop.status !== "disabled" && (
-          <Button variant="secondary" onClick={() => void changeStatus("disabled")}>
-            Disable
-          </Button>
-        )}
-        {(shop.status === "paused" || shop.status === "disabled") && (
-          <Button variant="secondary" onClick={() => void changeStatus("approved")}>
-            Restore
-          </Button>
-        )}
+        <ShopStatusActions shop={shop} />
       </div>
       <ShopDocuments shop={shop} />
       {!waiting && (
@@ -376,10 +389,15 @@ export function ApprovalsDesk() {
   const riders = useAdminRiders();
   const qrs = usePendingPaymentQrs();
   const raw = params.get("tab");
-  const tab: Tab = raw === "riders" || raw === "qrs" || raw === "all" ? raw : "shops";
+  const tab: Tab = raw === "riders" || raw === "qrs" ? raw : "shops";
+  // UI15-6: All shops moved to the Shops page; old links land there.
+  useEffect(() => {
+    if (raw !== "all") return;
+    const id = params.get("open")?.match(/^shop-(\d+)$/)?.[1];
+    router.replace(id ? `/admin/shops/${id}` : "/admin/shops");
+  }, [raw, params, router]);
 
   const waitingShops = (shops.data ?? []).filter((s) => s.status === "pending");
-  const otherShops = (shops.data ?? []).filter((s) => s.status !== "pending");
   const waitingRiders = (riders.data ?? []).filter((r) => r.status === "pending");
 
   const items: Item[] =
@@ -389,10 +407,10 @@ export function ApprovalsDesk() {
           title: r.name || r.mobile,
           detail: missingFor(r).length ? `${r.area_name}, waiting for ${missingFor(r).join(", ")}` : `${r.area_name}, ready to approve`,
         }))
-      : (tab === "all" ? otherShops : waitingShops).map((s) => ({
+      : waitingShops.map((s) => ({
           key: `shop-${s.id}`,
           title: s.name,
-          detail: `${s.category}, ${s.area_name}${tab === "all" ? `, ${SHOP_STATUS[s.status ?? ""]?.[0] ?? s.status}` : ""}`,
+          detail: `${s.category}, ${s.area_name}`,
         }));
   const keys = items.map((item) => item.key);
   const current = open && keys.includes(open) ? open : (keys[0] ?? null);
@@ -438,7 +456,6 @@ export function ApprovalsDesk() {
           { value: "shops", label: "Shops waiting", count: waitingShops.length },
           { value: "riders", label: "Riders waiting", count: waitingRiders.length },
           { value: "qrs", label: "Payment QRs", count: qrs.data?.length },
-          { value: "all", label: "All shops" },
         ]}
       />
       {tab === "qrs" ? (
@@ -451,10 +468,10 @@ export function ApprovalsDesk() {
           onRetry={() => void (tab === "riders" ? riders.refetch() : shops.refetch())}
         />
       ) : items.length === 0 ? (
-        <EmptyState title={tab === "all" ? "No other shops yet." : "Nothing is waiting."} />
+        <EmptyState title="Nothing is waiting." />
       ) : (
         <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
-          <Queue label={tab === "riders" ? "Riders waiting" : tab === "all" ? "All shops" : "Shops waiting"} items={items} open={current} onOpen={setOpen} />
+          <Queue label={tab === "riders" ? "Riders waiting" : "Shops waiting"} items={items} open={current} onOpen={setOpen} />
           <div className="rounded-xl border border-ad-line bg-ad-surface p-5">
             {shop && <ShopDetail key={shop.id} shop={shop} onDecided={next} />}
             {rider && <RiderDetail key={rider.id} rider={rider} onDecided={next} />}

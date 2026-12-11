@@ -509,3 +509,57 @@ class ShopsTodayPreferenceView(APIView):
         }
         pref.save(update_fields=["dashboard", "updated_at"])
         return Response(shops_today_for(request.user))
+
+
+# UI15-6: a shop's page, per admin: which figures and periods show.
+SHOP_FIGURES = ["sales", "orders", "avg_order_value", "acceptance_rate"]
+SHOP_PERIODS = ["today", "yesterday", "week", "month", "last_30"]
+DEFAULT_SHOP_PERIODS = ["yesterday", "week", "month"]
+
+
+def shop_page_for(user) -> dict:
+    pref = AdminPreference.objects.filter(user=user).first()
+    saved = (pref.dashboard if pref else {}).get("shop_page")
+    saved = saved if isinstance(saved, dict) else {}
+    return {
+        "figures": _clean(saved.get("figures"), SHOP_FIGURES, SHOP_FIGURES, 1),
+        "periods": _clean(saved.get("periods"), SHOP_PERIODS, DEFAULT_SHOP_PERIODS, 1),
+    }
+
+
+class ShopPagePreferenceSerializer(serializers.Serializer):
+    figures = serializers.ListField(
+        child=serializers.ChoiceField(choices=SHOP_FIGURES), min_length=1
+    )
+    periods = serializers.ListField(
+        child=serializers.ChoiceField(choices=SHOP_PERIODS), min_length=1
+    )
+
+    def validate(self, attrs):
+        for field in ("figures", "periods"):
+            if len(set(attrs[field])) != len(attrs[field]):
+                raise serializers.ValidationError({field: "Each one only once."})
+        return attrs
+
+
+class ShopPagePreferenceView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminShopPagePreference", responses=ShopPagePreferenceSerializer
+    )
+    def get(self, request):
+        return Response(shop_page_for(request.user))
+
+    @extend_schema(
+        operation_id="adminSetShopPagePreference",
+        request=ShopPagePreferenceSerializer,
+        responses=ShopPagePreferenceSerializer,
+    )
+    def put(self, request):
+        body = ShopPagePreferenceSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        pref, _ = AdminPreference.objects.get_or_create(user=request.user)
+        pref.dashboard = {**pref.dashboard, "shop_page": dict(body.validated_data)}
+        pref.save(update_fields=["dashboard", "updated_at"])
+        return Response(shop_page_for(request.user))
