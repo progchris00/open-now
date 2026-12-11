@@ -54,7 +54,7 @@ describe("Settings layout (UI14-3)", () => {
     // The search comes before the nav in reading order.
     expect(search.compareDocumentPosition(navEl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const yours = within(navEl).getByRole("group", { name: "Your console" });
-    expect(within(yours).getAllByRole("link").map((l) => l.textContent)).toEqual(["Dashboard", "Search", "Orders page", "Tables"]);
+    expect(within(yours).getAllByRole("link").map((l) => l.textContent)).toEqual(["Dashboard", "Search", "Orders"]);
     const rules = within(navEl).getByRole("group", { name: "Platform rules" });
     const delivery = (await within(rules).findAllByRole("link")).find((l) => l.textContent?.startsWith("Delivery & riders"))!;
     expect(delivery.textContent?.replace(/\s+/g, " ")).toBe("Delivery & riders, 2 settings");
@@ -78,9 +78,9 @@ describe("Settings layout (UI14-3)", () => {
     const box = await screen.findByRole("combobox", { name: "Search all settings" });
     await user.type(box, "rows per page");
     const list = screen.getByRole("listbox", { name: "Settings found" });
-    expect(within(list).getByRole("option", { name: /Tables/ })).toBeTruthy();
+    expect(within(list).getByRole("option", { name: /Orders.*Tables/ })).toBeTruthy();
     await user.keyboard("{Enter}");
-    expect(router.push).toHaveBeenCalledWith("/admin/settings?section=tables");
+    expect(router.push).toHaveBeenCalledWith("/admin/settings?section=orders-page&tab=tables");
     await user.clear(box);
     await user.type(box, "base fee");
     const fee = await within(screen.getByRole("listbox", { name: "Settings found" })).findByRole("option", { name: /Delivery base fee/ });
@@ -105,8 +105,8 @@ describe("Settings layout (UI14-3)", () => {
     render();
     const picker = (await screen.findByLabelText("Section")) as HTMLSelectElement;
     expect(picker.value).toBe("delivery");
-    await user.selectOptions(picker, "tables");
-    expect(router.replace).toHaveBeenCalledWith("/admin/settings?section=tables", { scroll: false });
+    await user.selectOptions(picker, "orders-page");
+    expect(router.replace).toHaveBeenCalledWith("/admin/settings?section=orders-page", { scroll: false });
     expect(screen.queryByRole("link", { name: "‹ Settings" })).toBeNull();
   });
 

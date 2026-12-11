@@ -43,8 +43,12 @@ export function searchSettings(query: string, settings: Setting[], groups: Platf
   const matches = (text: string) => terms.every((t) => words(text).includes(t));
   const hits: Hit[] = [];
   for (const s of PERSONAL_SECTIONS) {
-    const tabs = s.tabs?.map((t) => t.label).join(" ") ?? "";
-    if (matches(`${s.label} ${s.summary} ${s.keywords.join(" ")} ${tabs}`)) {
+    // A matching tab jumps straight to it ("rows per page" → Orders › Tables).
+    const tabHits = (s.tabs ?? []).filter((t) => matches(`${t.label} ${(t.keywords ?? []).join(" ")}`));
+    for (const t of tabHits) {
+      hits.push({ id: `you-${s.id}-${t.id}`, label: `${s.label} › ${t.label}`, where: "Your console", href: sectionHref(s.id, t.id), scope: "you" });
+    }
+    if (!tabHits.length && matches(`${s.label} ${s.summary} ${s.keywords.join(" ")}`)) {
       hits.push({ id: `you-${s.id}`, label: s.label, where: "Your console", href: sectionHref(s.id), scope: "you" });
     }
   }
