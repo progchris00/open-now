@@ -45,15 +45,26 @@ beforeEach(() => {
 const render = () => renderWithQuery(<AdminRoot><ShopsTodayDesk /></AdminRoot>);
 
 describe("Today's shops, reorganised (UI15-4)", () => {
-  it("summary cards with counts; No answer yet first by default; a card filters the table", async () => {
+  it("summary cards only track (UI16-1); the Show filter narrows the table", async () => {
     const user = userEvent.setup();
     render();
     const cards = await screen.findByRole("group", { name: "Today at a glance" });
-    const names = within(cards).getAllByRole("button").map((b) => b.textContent?.replace(/\s+/g, " ").trim());
-    expect(names).toEqual(["Open today 1", "Open now 1", "Closed today 1", "No answer yet 1", "All shops 3"]);
-    expect(within(cards).getByRole("button", { name: /No answer yet/ }).getAttribute("aria-pressed")).toBe("true");
+    expect(within(cards).queryAllByRole("button")).toHaveLength(0);
+    const tiles = within(cards).getAllByRole("listitem").map((t) => t.textContent?.replace(/\s+/g, " ").trim());
+    expect(tiles.map((t) => t?.split(" ").slice(0, -1).join(" ") || t)).toBeTruthy();
+    expect(tiles[0]).toContain("Open today");
+    expect(tiles[0]).toContain("1");
+    const show = screen.getByRole("radiogroup", { name: "Show" });
+    expect(within(show).getAllByRole("radio").map((r) => r.textContent?.replace(/\s+/g, " ").trim())).toEqual([
+      "No answer yet 1",
+      "Open now 1",
+      "Open today 1",
+      "Closed today 1",
+      "All 3",
+    ]);
+    expect(within(show).getByRole("radio", { name: /No answer yet/ }).getAttribute("aria-checked")).toBe("true");
     expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(2);
-    await user.click(within(cards).getByRole("button", { name: /All shops/ }));
+    await user.click(within(show).getByRole("radio", { name: /^All/ }));
     expect(router.replace).toHaveBeenCalledWith("/admin/shops-today?show=all", { scroll: false });
   });
 

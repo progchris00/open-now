@@ -76,7 +76,7 @@ describe("today's shops (UI4-6)", () => {
     render();
     await user.selectOptions(await screen.findByLabelText("Location"), "area:2");
     expect(router.replace).toHaveBeenLastCalledWith("/admin/shops-today?area=2", { scroll: false });
-    await user.click(within(screen.getByRole("group", { name: "Today at a glance" })).getByRole("button", { name: /Open now/ }));
+    await user.click(within(screen.getByRole("radiogroup", { name: "Show" })).getByRole("radio", { name: /Open now/ }));
     expect(router.replace).toHaveBeenLastCalledWith("/admin/shops-today?show=open_now", { scroll: false });
   });
 
