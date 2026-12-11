@@ -8,7 +8,8 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import { useShopList } from "@/api/admin";
+import { usePlacesUnmatched, useShopList } from "@/api/admin";
+import Link from "next/link";
 
 import { Badge, type Tone } from "../ui/badge";
 import { Input } from "../ui/field";
@@ -41,6 +42,7 @@ export function ShopsDesk() {
   const status = params.get("status") ?? "";
   const [query, setQuery] = useState("");
   const shops = useShopList(where);
+  const unmatched = usePlacesUnmatched();
   const go = (changes: Record<string, string>) => {
     const next = new URLSearchParams(params.toString());
     for (const [k, v] of Object.entries(changes)) {
@@ -62,6 +64,15 @@ export function ShopsDesk() {
   return (
     <div className="grid gap-6">
       <PageHeader title="Shops" description="Every shop: where it is, how it's doing, its menu and documents." />
+      {/* UI16-6: barangays that didn't match the official list. */}
+      {(unmatched.data?.length ?? 0) > 0 && (
+        <p role="status" className="flex flex-wrap items-center gap-2 rounded-xl bg-ad-amber-soft px-4 py-3 text-ad-amber-ink">
+          {unmatched.data!.length} {unmatched.data!.length === 1 ? "place doesn't" : "places don't"} match the official barangay list.
+          <Link href="/admin/places" className="font-semibold underline">
+            Fix them
+          </Link>
+        </p>
+      )}
       <StatTiles
         label="Shops at a glance"
         loading={!shops.data}

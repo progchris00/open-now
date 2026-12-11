@@ -30,7 +30,7 @@ describe("Orders table settings polish (UI12-1)", () => {
   it("drag handles on every row but Order #; the keyboard moves a column and it is announced", async () => {
     const user = userEvent.setup();
     render();
-    const list = await screen.findByRole("list", { name: "Columns shown" });
+    const list = await screen.findByRole("list", { name: "Details shown" });
     expect(within(list).queryByRole("button", { name: "Drag Order # to reorder" })).toBeNull();
     const handle = within(list).getByRole("button", { name: "Drag Status to reorder" });
     handle.focus();
@@ -45,15 +45,15 @@ describe("Orders table settings polish (UI12-1)", () => {
   it("delete asks first; Cancel keeps it; fixed columns have no delete", async () => {
     const user = userEvent.setup();
     render();
-    const list = await screen.findByRole("list", { name: "Columns shown" });
-    expect(within(list).queryByRole("button", { name: "Delete Status column" })).toBeNull();
-    await user.click(within(list).getByRole("button", { name: "Delete Shop column" }));
-    let dialog = screen.getByRole("alertdialog", { name: "Remove the Shop column?" });
+    const list = await screen.findByRole("list", { name: "Details shown" });
+    expect(within(list).queryByRole("button", { name: "Delete Status detail" })).toBeNull();
+    await user.click(within(list).getByRole("button", { name: "Delete Shop detail" }));
+    let dialog = screen.getByRole("alertdialog", { name: "Remove the Shop detail?" });
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
     expect(within(list).getAllByRole("listitem")).toHaveLength(3);
-    await user.click(within(list).getByRole("button", { name: "Delete Shop column" }));
-    dialog = screen.getByRole("alertdialog", { name: "Remove the Shop column?" });
-    await user.click(within(dialog).getByRole("button", { name: "Remove column" }));
+    await user.click(within(list).getByRole("button", { name: "Delete Shop detail" }));
+    dialog = screen.getByRole("alertdialog", { name: "Remove the Shop detail?" });
+    await user.click(within(dialog).getByRole("button", { name: "Remove detail" }));
     expect(within(list).getAllByRole("listitem")).toHaveLength(2);
   });
 
@@ -61,12 +61,12 @@ describe("Orders table settings polish (UI12-1)", () => {
     const user = userEvent.setup();
     render();
     const header = (await screen.findByRole("heading", { name: "What each order shows" })).closest("header")!;
-    await user.click(within(header).getByRole("button", { name: "Add column" }));
-    const menu = screen.getByRole("menu", { name: "Columns you can add" });
+    await user.click(within(header).getByRole("button", { name: "Add detail" }));
+    const menu = screen.getByRole("menu", { name: "Details you can add" });
     expect(within(menu).getByRole("menuitem", { name: /Rider.*Who is delivering it/ })).toBeTruthy();
     await user.click(within(menu).getByRole("menuitem", { name: /Rider/ }));
-    await user.click(within(screen.getByRole("alertdialog", { name: "Add the Rider column?" })).getByRole("button", { name: "Add column" }));
-    const list = screen.getByRole("list", { name: "Columns shown" });
+    await user.click(within(screen.getByRole("alertdialog", { name: "Add the Rider detail?" })).getByRole("button", { name: "Add detail" }));
+    const list = screen.getByRole("list", { name: "Details shown" });
     expect(within(list).getAllByRole("listitem").at(-1)!.getAttribute("data-key")).toBe("rider");
     expect(screen.getByText("Unsaved changes")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Save" }));
@@ -77,8 +77,8 @@ describe("Orders table settings polish (UI12-1)", () => {
   it("reset asks first", async () => {
     const user = userEvent.setup();
     render();
-    await screen.findByRole("list", { name: "Columns shown" });
+    await screen.findByRole("list", { name: "Details shown" });
     await user.click(screen.getByRole("button", { name: "Reset to default" }));
-    expect(screen.getByRole("alertdialog", { name: "Reset the Orders table to the default columns?" })).toBeTruthy();
+    expect(screen.getByRole("alertdialog", { name: "Reset what each order shows to the default?" })).toBeTruthy();
   });
 });

@@ -58,9 +58,9 @@ describe("follow-ups (UI16-6)", () => {
     await user.click(screen.getByRole("button", { name: "Pause" }));
     const dialog = await screen.findByRole("alertdialog", { name: "Pause Juan?" });
     await user.selectOptions(within(dialog).getByLabelText("How long"), "eod");
-    await user.click(within(dialog).getByLabelText("Customer complaints"));
+    await user.click(within(dialog).getByLabelText("Customer complaint"));
     await user.click(within(dialog).getByRole("button", { name: "Pause rider" }));
-    await vi.waitFor(() => expect(statuses).toEqual([{ status: "paused", reason: "Customer complaints", hold: "eod" }]));
+    await vi.waitFor(() => expect(statuses).toEqual([{ status: "paused", reason: "Customer complaint", hold: "eod" }]));
     unmount();
     renderWithQuery(<AdminRoot><RiderStatusActions rider={{ id: 4, name: "Juan", status: "paused" }} /></AdminRoot>);
     expect(screen.getByRole("button", { name: "Restore" })).toBeTruthy();

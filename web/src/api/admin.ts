@@ -235,6 +235,19 @@ export function useAreaStats() {
   return useQuery({ queryKey: ["admin-area-stats"], queryFn: () => unwrap(api.GET("/api/admin/areas/stats")), refetchInterval: 60_000 });
 }
 
+/** UI16-6: barangays that didn't match the PSGC list, and fixing one. */
+export function usePlacesUnmatched() {
+  return useQuery({ queryKey: ["admin-places-unmatched"], queryFn: () => unwrap(api.GET("/api/admin/places/unmatched")) });
+}
+
+export function useFixPlace() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { kind: "shop" | "address" | "order"; id: number; place: string }) => unwrap(api.POST("/api/admin/places/fix", { body })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: ["admin-places-unmatched"] }),
+  });
+}
+
 /** UI16-3: shops at their pins and riders online, for the areas map. */
 export function useAreaPins(area: number | null) {
   return useQuery({
@@ -694,7 +707,10 @@ export function useSetRiderStatus() {
           body: hold ? { status, reason, hold } : { status, reason },
         }),
       ),
-    onSettled: () => client.invalidateQueries({ queryKey: ["admin-riders"] }),
+    onSettled: (_data, _error, { id }) => {
+      void client.invalidateQueries({ queryKey: ["admin-riders"] });
+      void client.invalidateQueries({ queryKey: ["admin-rider", id] });
+    },
   });
 }
 

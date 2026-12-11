@@ -50,6 +50,7 @@ export const PAGES: AdminPage[] = [
   { label: "Reviews", href: "/admin/reviews", group: "Trust", icon: Star },
   { label: "Reports", href: "/admin/reports", group: "System", icon: ChartColumn, key: "r" },
   { label: "Audit log", href: "/admin/audit", group: "System", icon: History },
+  { label: "Places to fix", href: "/admin/places", group: "System", icon: MapPin, rail: false },
   { label: "Settings", href: "/admin/settings", group: "System", icon: Settings, key: "s", rail: false },
   { label: "Security", href: "/admin/security", group: "System", icon: ShieldCheck, rail: false },
   { label: "Profile", href: "/admin/profile", group: "System", icon: UserRound, rail: false },

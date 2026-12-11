@@ -26,7 +26,7 @@ export type ChoiceListProps = {
   title: string;
   headingId: string;
   intro: ReactNode;
-  /** "column" or "filter": used in buttons and confirms. */
+  /** "detail" or "filter": used in buttons and confirms. */
   noun: string;
   allKeys: string[];
   nameOf: (key: string) => string;

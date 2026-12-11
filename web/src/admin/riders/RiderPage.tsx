@@ -9,12 +9,17 @@ import { ArrowLeft, MapPin, MessageSquare, Phone } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import { riderPhotoUrl, useAdminRider, useRiderDeliveries, useRiderOverview, useRiderPagePref } from "@/api/admin";
+import { riderPhotoUrl, useAdminRider, useRiderDeliveries, useRiderOverview, useRiderPagePref, useSetRiderStatus } from "@/api/admin";
+import { errorMessage } from "@/api/client";
 import { DocumentViewer } from "@/components/ui/document-viewer";
 import { cn } from "@/lib/cn";
 
 import { MessageButton } from "../messages/MessageButton";
+import { HOLD_LENGTHS, HOLD_REASONS } from "../orders/OrdersDesk";
 import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
+import { useAdminConfirm } from "../ui/confirm";
+import { useToast } from "../ui/toast";
 import { adButton } from "../ui/button";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
@@ -96,6 +101,76 @@ function Deliveries({ id }: { id: number }) {
   return <Table caption="A rider's deliveries" prefKey="deliveries" rows={deliveries.data} columns={columns} rowKey={(d) => d.id} rowLabel={(d) => `Order #${d.id}`} empty="No deliveries yet." />;
 }
 
+const RIDER_REASONS = ["Documents expired", "Customer complaints", "Cash not handed over", "Rider asked", "Back to work", "Other"];
+
+/** UI16-6: pause (with how long), restore or disable a rider, with a reason. */
+export function RiderStatusActions({ rider }: { rider: { id: number; name?: string; status?: string } }) {
+  const setStatus = useSetRiderStatus();
+  const confirm = useAdminConfirm();
+  const toast = useToast();
+  const name = rider.name || "this rider";
+  const change = async (status: "paused" | "approved" | "disabled") => {
+    let hold = "2h";
+    const words = { paused: "Pause", approved: "Restore", disabled: "Disable" }[status];
+    const answer = await confirm({
+      title: `${words} ${name}?`,
+      body:
+        status === "paused" ? (
+          <label className="grid gap-1 text-sm font-semibold">
+            How long
+            <select
+              defaultValue="2h"
+              onChange={(e) => {
+                hold = e.target.value;
+              }}
+              className="ad-select min-h-10 w-56 appearance-none rounded-lg border border-ad-line bg-ad-surface pr-10 pl-3 font-normal"
+            >
+              {HOLD_LENGTHS.map((h) => (
+                <option key={h.value} value={h.value}>
+                  {h.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : status === "disabled" ? (
+          "They can't go online or take deliveries until restored."
+        ) : (
+          "They can go online again."
+        ),
+      confirmLabel: `${words} rider`,
+      danger: status !== "approved",
+      reasons: status === "paused" ? HOLD_REASONS : RIDER_REASONS,
+    });
+    if (!answer.ok || !answer.reason) return;
+    setStatus.mutate(
+      { id: rider.id, status, reason: answer.reason, ...(status === "paused" ? { hold: hold as "2h" } : {}) },
+      {
+        onSuccess: () => toast(`${name}: ${words.toLowerCase()}d`),
+        onError: (error) => toast(errorMessage(error, "The rider could not be changed.")),
+      },
+    );
+  };
+  return (
+    <>
+      {rider.status === "approved" && (
+        <Button variant="secondary" size="sm" onClick={() => void change("paused")}>
+          Pause
+        </Button>
+      )}
+      {(rider.status === "paused" || rider.status === "disabled") && (
+        <Button variant="secondary" size="sm" onClick={() => void change("approved")}>
+          Restore
+        </Button>
+      )}
+      {rider.status !== "disabled" && rider.status !== "pending" && (
+        <Button variant="secondary" size="sm" onClick={() => void change("disabled")}>
+          Disable
+        </Button>
+      )}
+    </>
+  );
+}
+
 export function RiderPage({ id }: { id: number }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -129,6 +204,7 @@ export function RiderPage({ id }: { id: number }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <RiderStatusActions rider={r} />
           <MessageButton party={{ rider: r.id }} name={r.name || r.mobile} />
           <a className={adButton({ variant: "secondary", size: "sm" })} href={`tel:${r.mobile}`}>
             <Phone aria-hidden="true" className="size-4" /> Call
