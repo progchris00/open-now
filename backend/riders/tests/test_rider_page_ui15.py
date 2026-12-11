@@ -19,7 +19,8 @@ def admin(set_settings):
 def make_rider(area, **extra):
     from riders.models import Rider
 
-    return Rider.objects.create(user=make_user("rider"), area=area, status="approved", name="Juan", **extra)
+    values = {"status": "approved", "name": "Juan", **extra}
+    return Rider.objects.create(user=make_user("rider"), area=area, **values)
 
 
 def test_list_filters_and_place(api, admin, area) -> None:
@@ -32,7 +33,9 @@ def test_list_filters_and_place(api, admin, area) -> None:
     row = next(r for r in client.get("/api/admin/riders").json() if r["id"] == here.pk)
     assert row["place_label"] == "Andagaw, Kalibo, Aklan"
     ids = lambda **q: {r["id"] for r in client.get("/api/admin/riders", q).json()}  # noqa: E731
-    assert here.pk in ids(city=place.city_id) and paused.pk not in ids(city=place.city_id)
+    assert here.pk in ids(city=place.city_id) and paused.pk not in ids(
+        city=place.city_id
+    )
     assert paused.pk in ids(status="paused")
     assert here.pk in ids(area=area.pk)
 
@@ -44,11 +47,15 @@ def test_detail_and_overview(api, admin, area, food) -> None:
     shop = make_shop(area, food)
     today = make_order(shop, status="delivered", rider=rider)
     old = make_order(shop, status="delivered", rider=rider)
-    Order.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=40))
+    Order.objects.filter(pk=old.pk).update(
+        created_at=timezone.now() - timedelta(days=40)
+    )
     client = api(admin)
     detail = client.get(f"/api/admin/riders/{rider.pk}").json()
     assert detail["name"] == "Juan" and "location_at" in detail
-    data = client.get(f"/api/admin/riders/{rider.pk}/overview", {"periods": "today,last_30"}).json()
+    data = client.get(
+        f"/api/admin/riders/{rider.pk}/overview", {"periods": "today,last_30"}
+    ).json()
     periods = {p["key"]: p for p in data["periods"]}
     assert periods["today"]["deliveries"] == 1
     assert periods["today"]["earnings"] == str(today.delivery_fee)

@@ -563,3 +563,55 @@ class ShopPagePreferenceView(APIView):
         pref.dashboard = {**pref.dashboard, "shop_page": dict(body.validated_data)}
         pref.save(update_fields=["dashboard", "updated_at"])
         return Response(shop_page_for(request.user))
+
+
+# UI15-7: a rider's page, per admin: which figures and periods show.
+RIDER_FIGURES = ["deliveries", "earnings", "avg_fee", "offer_acceptance"]
+
+
+def rider_page_for(user) -> dict:
+    pref = AdminPreference.objects.filter(user=user).first()
+    saved = (pref.dashboard if pref else {}).get("rider_page")
+    saved = saved if isinstance(saved, dict) else {}
+    return {
+        "figures": _clean(saved.get("figures"), RIDER_FIGURES, RIDER_FIGURES, 1),
+        "periods": _clean(saved.get("periods"), SHOP_PERIODS, DEFAULT_SHOP_PERIODS, 1),
+    }
+
+
+class RiderPagePreferenceSerializer(serializers.Serializer):
+    figures = serializers.ListField(
+        child=serializers.ChoiceField(choices=RIDER_FIGURES), min_length=1
+    )
+    periods = serializers.ListField(
+        child=serializers.ChoiceField(choices=SHOP_PERIODS), min_length=1
+    )
+
+    def validate(self, attrs):
+        for field in ("figures", "periods"):
+            if len(set(attrs[field])) != len(attrs[field]):
+                raise serializers.ValidationError({field: "Each one only once."})
+        return attrs
+
+
+class RiderPagePreferenceView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminRiderPagePreference", responses=RiderPagePreferenceSerializer
+    )
+    def get(self, request):
+        return Response(rider_page_for(request.user))
+
+    @extend_schema(
+        operation_id="adminSetRiderPagePreference",
+        request=RiderPagePreferenceSerializer,
+        responses=RiderPagePreferenceSerializer,
+    )
+    def put(self, request):
+        body = RiderPagePreferenceSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        pref, _ = AdminPreference.objects.get_or_create(user=request.user)
+        pref.dashboard = {**pref.dashboard, "rider_page": dict(body.validated_data)}
+        pref.save(update_fields=["dashboard", "updated_at"])
+        return Response(rider_page_for(request.user))

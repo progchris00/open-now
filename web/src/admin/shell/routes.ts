@@ -3,6 +3,7 @@
  * same as before; only the grouping and names are the console's own.
  */
 import {
+  Bike,
   CalendarCheck,
   ChartColumn,
   ClipboardList,
@@ -38,6 +39,7 @@ export const PAGES: AdminPage[] = [
   { label: "Orders", href: "/admin/orders", group: "Today", icon: ClipboardList, key: "o" },
   { label: "Today's shops", href: "/admin/shops-today", group: "Today", icon: CalendarCheck, key: "t" },
   { label: "Shops", href: "/admin/shops", group: "People and places", icon: Store },
+  { label: "Riders", href: "/admin/riders", group: "People and places", icon: Bike },
   { label: "Approvals", href: "/admin/approvals", group: "People and places", icon: UserCheck, key: "a" },
   { label: "Areas", href: "/admin/areas", group: "People and places", icon: MapPin },
   { label: "Cash & payments", href: "/admin/money", group: "Money", icon: Wallet, key: "m" },

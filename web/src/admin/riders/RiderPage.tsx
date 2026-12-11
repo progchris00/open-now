@@ -1,0 +1,169 @@
+"use client";
+
+/**
+ * UI15-7: one rider's page. Overview (deliveries and earnings by period
+ * against the period before, offers accepted, cash on hand; from Settings →
+ * Rider page), Deliveries, Documents and Location.
+ */
+import { ArrowLeft, MapPin, MessageSquare, Phone } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+
+import { riderPhotoUrl, useAdminRider, useRiderDeliveries, useRiderOverview, useRiderPagePref } from "@/api/admin";
+import { DocumentViewer } from "@/components/ui/document-viewer";
+import { cn } from "@/lib/cn";
+
+import { Badge } from "../ui/badge";
+import { adButton } from "../ui/button";
+import { ErrorState, Skeleton } from "../ui/states";
+import { type Column, Table } from "../ui/table";
+import { Tabs } from "../ui/tabs";
+import { RIDER_STATUS } from "./RidersDesk";
+
+type Tab = "overview" | "deliveries" | "documents" | "location";
+const TABS: { value: Tab; label: string }[] = [
+  { value: "overview", label: "Overview" },
+  { value: "deliveries", label: "Deliveries" },
+  { value: "documents", label: "Documents" },
+  { value: "location", label: "Location" },
+];
+const peso = (v: string | number) => `₱${Number(v).toLocaleString("en-PH", { maximumFractionDigits: 0 })}`;
+const when = (iso: string) => new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
+const BAR = ["w-0", "w-[10%]", "w-[20%]", "w-[30%]", "w-[40%]", "w-[50%]", "w-[60%]", "w-[70%]", "w-[80%]", "w-[90%]", "w-full"];
+
+function Overview({ id }: { id: number }) {
+  const pref = useRiderPagePref();
+  const figures = pref.data?.figures ?? ["deliveries", "earnings", "avg_fee", "offer_acceptance"];
+  const overview = useRiderOverview(id, pref.data?.periods ?? ["yesterday", "week", "month"]);
+  if (overview.isPending) return <Skeleton label="Loading the overview" lines={5} />;
+  if (overview.isError) return <ErrorState message="The overview could not be loaded." onRetry={() => void overview.refetch()} />;
+  const data = overview.data;
+  return (
+    <div className="grid gap-5">
+      <div className="grid gap-3 md:grid-cols-3">
+        {data.periods.map((p) => {
+          const now = Number(p.earnings);
+          const before = Number(p.previous_earnings);
+          const width = Math.round((now / Math.max(1, now, before)) * 10);
+          const change = p.change === null ? null : Number(p.change);
+          return (
+            <section key={p.key} role="group" aria-label={p.label} className="grid gap-2 rounded-xl border border-ad-line bg-ad-surface p-4">
+              <h2 className="text-sm font-semibold text-ad-muted">{p.label}</h2>
+              {figures.includes("earnings") && <p className="ad-num text-[26px] leading-none font-bold">{peso(p.earnings)}</p>}
+              {figures.includes("earnings") && (
+                <div role="progressbar" aria-label={`${p.label} earnings against the period before`} aria-valuemin={0} aria-valuemax={10} aria-valuenow={width} className="h-2.5 overflow-hidden rounded-full bg-ad-raised">
+                  <div className={cn("h-full rounded-full", change !== null && change < 0 ? "bg-ad-amber" : "bg-ad-green", BAR[width])} />
+                </div>
+              )}
+              <p className={cn("text-sm", change === null ? "text-ad-muted" : change >= 0 ? "text-ad-green" : "text-ad-amber-ink")}>
+                {change === null ? "Nothing to compare yet" : `${change >= 0 ? "▲" : "▼"} ${Math.abs(change).toLocaleString("en-PH")}% vs the period before`}
+              </p>
+              <p className="flex flex-wrap gap-x-3 text-sm text-ad-muted">
+                {figures.includes("deliveries") && <span className="ad-num">{p.deliveries} deliveries</span>}
+                {figures.includes("avg_fee") && <span className="ad-num">avg {peso(p.avg_fee)}</span>}
+              </p>
+            </section>
+          );
+        })}
+      </div>
+      <dl className="grid gap-x-6 gap-y-1 text-[15px] sm:grid-cols-[auto_1fr]">
+        {figures.includes("offer_acceptance") && (
+          <>
+            <dt className="text-ad-muted">Offers accepted, last 30 days</dt>
+            <dd className="ad-num font-semibold">{data.offer_acceptance === null ? "—" : `${data.offer_acceptance}%`}</dd>
+          </>
+        )}
+        <dt className="text-ad-muted">Cash on hand now</dt>
+        <dd className="ad-num font-semibold">{peso(data.cash_on_hand)}</dd>
+      </dl>
+    </div>
+  );
+}
+
+function Deliveries({ id }: { id: number }) {
+  const deliveries = useRiderDeliveries(id);
+  if (deliveries.isPending) return <Skeleton label="Loading deliveries" lines={5} />;
+  if (deliveries.isError) return <ErrorState message="Deliveries could not be loaded." onRetry={() => void deliveries.refetch()} />;
+  type Row = (typeof deliveries.data)[number];
+  const columns: Column<Row>[] = [
+    { key: "id", header: "Order", cell: (d) => <Link href={`/admin/orders?id=${d.id}`} className="font-semibold text-ad-green hover:underline">#{d.id}</Link> },
+    { key: "when", header: "Placed", cell: (d) => <span className="ad-num">{when(d.created_at)}</span>, sortBy: (d) => d.created_at },
+    { key: "shop", header: "Shop", cell: (d) => d.shop_name },
+    { key: "where", header: "To", cell: (d) => d.barangay },
+    { key: "fee", header: "Fee", align: "right", cell: (d) => <span className="ad-num">₱{Number(d.delivery_fee).toFixed(2)}</span> },
+  ];
+  return <Table caption="A rider's deliveries" prefKey="deliveries" rows={deliveries.data} columns={columns} rowKey={(d) => d.id} rowLabel={(d) => `Order #${d.id}`} empty="No deliveries yet." />;
+}
+
+export function RiderPage({ id }: { id: number }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const rider = useAdminRider(id);
+  const raw = params.get("tab");
+  const tab: Tab = TABS.some((t) => t.value === raw) ? (raw as Tab) : "overview";
+  if (rider.isPending) return <Skeleton label="Loading the rider" lines={6} />;
+  if (rider.isError) return <ErrorState message="This rider could not be loaded." onRetry={() => void rider.refetch()} />;
+  const r = rider.data;
+  const [statusText, tone] = RIDER_STATUS[r.status ?? ""] ?? [r.status ?? "", "neutral"];
+  const map = r.lat !== null && r.lng !== null ? `https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}` : null;
+  return (
+    <div className="grid gap-6">
+      <Link href="/admin/riders" className="inline-flex items-center gap-1 text-sm font-semibold text-ad-green hover:underline">
+        <ArrowLeft aria-hidden="true" className="size-4" /> All riders
+      </Link>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="grid gap-1">
+          <h1 className="text-[28px] leading-tight font-bold">{r.name || r.mobile}</h1>
+          <p className="flex flex-wrap items-center gap-2 text-ad-muted">
+            <Badge tone={tone}>{statusText}</Badge>
+            <Badge tone={r.online ? "green" : "neutral"}>{r.online ? "Online" : "Offline"}</Badge>
+            <span>{r.area_name}</span>
+            {r.place_label && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>Lives in {r.place_label}</span>
+              </>
+            )}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <a className={adButton({ variant: "secondary", size: "sm" })} href={`tel:${r.mobile}`}>
+            <Phone aria-hidden="true" className="size-4" /> Call
+          </a>
+          <a className={adButton({ variant: "secondary", size: "sm" })} href={`sms:${r.mobile}`}>
+            <MessageSquare aria-hidden="true" className="size-4" /> Text
+          </a>
+        </div>
+      </header>
+      <Tabs label="Rider" tabs={TABS} value={tab} onChange={(next) => router.replace(next === "overview" ? pathname : `${pathname}?tab=${next}`, { scroll: false })} />
+      {tab === "overview" && <Overview id={id} />}
+      {tab === "deliveries" && <Deliveries id={id} />}
+      {tab === "documents" && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {r.has_license ? (
+            <DocumentViewer documents={[{ src: riderPhotoUrl(id, "license"), label: `Driver's license of ${r.name}` }]} thumbClassName="h-48 w-full" />
+          ) : (
+            <p className="text-ad-muted">No license photo yet.</p>
+          )}
+          {r.has_selfie ? (
+            <DocumentViewer documents={[{ src: riderPhotoUrl(id, "selfie"), label: `Selfie of ${r.name}` }]} thumbClassName="h-48 w-full" />
+          ) : (
+            <p className="text-ad-muted">No selfie yet.</p>
+          )}
+        </div>
+      )}
+      {tab === "location" &&
+        (map && r.location_at ? (
+          <p className="flex flex-wrap items-center gap-3">
+            Last shared {when(r.location_at)}.
+            <a className={adButton({ variant: "secondary", size: "sm" })} href={map} target="_blank" rel="noreferrer">
+              <MapPin aria-hidden="true" className="size-4" /> Open in maps
+            </a>
+          </p>
+        ) : (
+          <p className="text-ad-muted">No location shared. Riders share it only while online.</p>
+        ))}
+    </div>
+  );
+}

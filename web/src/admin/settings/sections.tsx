@@ -7,7 +7,7 @@
  * ("Applies to everyone") come from the server (settings_store.registry).
  */
 import type { LucideIcon } from "lucide-react";
-import { ChartColumn, ClipboardList, LayoutDashboard, Rows3, Search, Store } from "lucide-react";
+import { Bike, ChartColumn, ClipboardList, LayoutDashboard, Rows3, Search, Store } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { type ComponentType, useEffect, useRef } from "react";
 
@@ -17,7 +17,7 @@ import { DashboardChoices } from "./DashboardChoices";
 import { OrdersFiltersChoices } from "./OrdersFiltersChoices";
 import { OrdersTableChoices } from "./OrdersTableChoices";
 import { SearchChoices } from "./SearchChoices";
-import { ShopFiguresChoices, ShopPeriodsChoices } from "./ShopPageChoices";
+import { RiderFiguresChoices, RiderPeriodsChoices, ShopFiguresChoices, ShopPeriodsChoices } from "./ShopPageChoices";
 import { TablesChoices } from "./TablesChoices";
 import { TodayCardsChoices, TodayColumnsChoices, TodayFiltersChoices } from "./TodayChoices";
 
@@ -87,6 +87,18 @@ export const PERSONAL_SECTIONS: PersonalSection[] = [
     tabs: [
       { id: "figures", label: "What the overview shows", component: ShopFiguresChoices, keywords: ["figures", "sales", "orders", "acceptance"] },
       { id: "periods", label: "Periods to compare", component: ShopPeriodsChoices, keywords: ["yesterday", "week", "month", "periods"] },
+    ],
+  },
+  {
+    id: "rider-page",
+    label: "Rider page",
+    summary: "What each rider's Overview shows and which periods it compares.",
+    scope: "you",
+    icon: Bike,
+    keywords: ["rider overview", "earnings", "deliveries", "periods"],
+    tabs: [
+      { id: "figures", label: "What the overview shows", component: RiderFiguresChoices, keywords: ["figures", "earnings", "deliveries", "offers"] },
+      { id: "periods", label: "Periods to compare", component: RiderPeriodsChoices, keywords: ["yesterday", "week", "month", "periods"] },
     ],
   },
   {

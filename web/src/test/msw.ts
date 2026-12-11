@@ -35,6 +35,10 @@ export const server = setupServer(
   http.get(`${API}/api/admin/preferences/shop-page`, () =>
     HttpResponse.json({ figures: ["sales", "orders", "avg_order_value", "acceptance_rate"], periods: ["yesterday", "week", "month"] }),
   ),
+  // UI15-7: a rider's page figures and periods (defaults).
+  http.get(`${API}/api/admin/preferences/rider-page`, () =>
+    HttpResponse.json({ figures: ["deliveries", "earnings", "avg_fee", "offer_acceptance"], periods: ["yesterday", "week", "month"] }),
+  ),
   // UI14-4: the audit log and the search load the settings list for its labels.
   http.get(`${API}/api/admin/settings`, () => HttpResponse.json([])),
   // UI14-3: Settings lists the platform groups.

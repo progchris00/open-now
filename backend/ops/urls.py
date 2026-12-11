@@ -132,6 +132,11 @@ urlpatterns = [
         name="admin-shop-page-preference",
     ),
     path(
+        "admin/preferences/rider-page",
+        preferences.RiderPagePreferenceView.as_view(),
+        name="admin-rider-page-preference",
+    ),
+    path(
         "admin/shops/<int:id>/overview",
         shop_page.ShopOverviewView.as_view(),
         name="admin-shop-overview",
