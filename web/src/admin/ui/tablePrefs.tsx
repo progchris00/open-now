@@ -44,9 +44,12 @@ export function savePick(key: string, size: number) {
 /** Reset in Settings also forgets the sizes picked in this browser. */
 export function clearPicks() {
   try {
-    Object.keys(localStorage)
-      .filter((k) => k.startsWith(PICK_PREFIX))
-      .forEach((k) => localStorage.removeItem(k));
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const k = localStorage.key(i);
+      if (k?.startsWith(PICK_PREFIX)) keys.push(k);
+    }
+    keys.forEach((k) => localStorage.removeItem(k));
   } catch {
     // nothing saved
   }

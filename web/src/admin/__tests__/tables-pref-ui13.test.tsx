@@ -81,7 +81,7 @@ describe("Settings → Tables (UI13-2)", () => {
     await user.click(await screen.findByRole("button", { name: "Reset to default" }));
     const dialog = screen.getByRole("alertdialog", { name: "Reset rows per page to the default?" });
     await user.click(within(dialog).getByRole("button", { name: "Reset" }));
-    expect(localStorage.getItem("openow.admin.rows.orders")).toBeNull();
+    await waitFor(() => expect(localStorage.getItem("openow.admin.rows.orders")).toBeNull());
     await waitFor(() => expect(saved).toEqual([{ default: 10, sizes: [10, 25, 50, 100], tables: {} }]));
   });
 });
