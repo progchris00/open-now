@@ -8,7 +8,11 @@ dependencies = [
     "djangorestframework>=3.18,<3.19",
     "drf-spectacular>=0.29,<0.30",
     "gunicorn>=26,<27",
+    "openpyxl>=3.1,<3.2",
+    "pillow>=13,<14",
     "psycopg[binary]>=3.3,<3.4",
+    "reportlab>=4.4,<5",
+    "sentry-sdk[celery,django]>=2.45,<3",
 ]
 
 [dependency-groups]
@@ -20,7 +24,21 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["core/tests"]
+testpaths = [
+    "core/tests",
+    "settings_store/tests",
+    "audit/tests",
+    "cash/tests",
+    "accounts/tests",
+    "support/tests",
+    "ops/tests",
+    "billing/tests",
+    "riders/tests",
+    "shops/tests",
+    "catalog/tests",
+    "places/tests",
+    "inbox/tests",
+]
 pythonpath = ["."]
 
 [tool.ruff]

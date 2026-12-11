@@ -13,3 +13,8 @@ node_modules/
 *.tsbuildinfo
 next-env.d.ts
 celerybeat-schedule
+.vscode/
+private_media/
+/backend/media/
+# C1: MapLibre worker copied at build (scripts/copy-map-worker.mjs)
+/web/public/map/

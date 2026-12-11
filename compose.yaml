@@ -10,24 +10,45 @@ x-backend: &backend
     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-opennow}
     POSTGRES_HOST: db
     POSTGRES_PORT: 5432
+    REDIS_CACHE_URL: ${REDIS_CACHE_URL:-redis://redis:6379/1}
     CELERY_BROKER_URL: redis://redis:6379/0
     CELERY_RESULT_BACKEND: redis://redis:6379/0
+    SEMAPHORE_API_KEY: ${SEMAPHORE_API_KEY:-}
+    SEMAPHORE_SENDER_NAME: ${SEMAPHORE_SENDER_NAME:-}
+    SMS_CONSOLE: ${SMS_CONSOLE:-true}
+    # C4: the address in order texts, e.g. https://openow.online
+    SITE_URL: ${SITE_URL:-http://localhost:8080}
+    # RD1: http://osrm:5000 with the "routing" profile; empty = straight lines.
+    OSRM_URL: ${OSRM_URL:-}
   depends_on:
     db:
       condition: service_healthy
     redis:
       condition: service_healthy
+  volumes:
+    # Private files (ID photos): never served by Caddy.
+    - private_media:/app/private_media
+    # Public product and shop photos (M3): Caddy serves them at /media/*.
+    - public_media:/app/media
 
 services:
   web:
     build:
       context: ./web
+      args:
+        # C1: CARTO basemaps, built into the web bundle; values only in .env.
+        NEXT_PUBLIC_MAP_STYLE_URL: ${NEXT_PUBLIC_MAP_STYLE_URL:-}
+        NEXT_PUBLIC_MAP_RASTER_URL: ${NEXT_PUBLIC_MAP_RASTER_URL:-}
+    environment:
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:8000}
 
   api:
     <<: *backend
     command: >-
       sh -c "python manage.py migrate --noinput &&
-      gunicorn config.wsgi:application --bind 0.0.0.0:8000"
+      gunicorn config.wsgi:application --bind 0.0.0.0:8000
+      --worker-class gthread --workers $${GUNICORN_WORKERS:-4}
+      --threads $${GUNICORN_THREADS:-4}"
     healthcheck:
       test:
         - CMD
@@ -61,9 +82,50 @@ services:
       timeout: 5s
       retries: 12
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      # Local tools only; compose.prod.yaml publishes no database port.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
+
+  # RD1: road routes for riders. Opt-in: --profile routing (docker/osrm).
+  osrm-download:
+    image: curlimages/curl:8.11.1
+    profiles: ["routing"]
+    user: "0"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        cd /data &&
+        if [ "$${0:-}" = refresh ]; then rm -f READY philippines.osm.pbf; fi &&
+        if [ ! -s philippines.osm.pbf ]; then
+        curl -fL --retry 3 -o philippines.osm.pbf.part "$$OSRM_PBF_URL" &&
+        mv philippines.osm.pbf.part philippines.osm.pbf; fi
+    environment:
+      OSRM_PBF_URL: ${OSRM_PBF_URL:-https://download.geofabrik.de/asia/philippines-latest.osm.pbf}
+    volumes:
+      - osrm_data:/data
+
+  osrm-prepare:
+    image: ghcr.io/project-osrm/osrm-backend:v5.27.1
+    profiles: ["routing"]
+    entrypoint: ["/bin/sh", "/prepare.sh"]
+    depends_on:
+      osrm-download:
+        condition: service_completed_successfully
+    volumes:
+      - osrm_data:/data
+      - ./docker/osrm/prepare.sh:/prepare.sh:ro
+
+  osrm:
+    image: ghcr.io/project-osrm/osrm-backend:v5.27.1
+    profiles: ["routing"]
+    command: ["osrm-routed", "--algorithm", "mld", "/data/philippines.osrm"]
+    restart: unless-stopped
+    depends_on:
+      osrm-prepare:
+        condition: service_completed_successfully
+    volumes:
+      - osrm_data:/data:ro
 
   redis:
     image: redis:8.2-alpine
@@ -84,6 +146,10 @@ services:
       - "${APP_PORT:-8080}:80"
     volumes:
       - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - public_media:/srv/media:ro
 
 volumes:
+  osrm_data:
   postgres_data:
+  private_media:
+  public_media:

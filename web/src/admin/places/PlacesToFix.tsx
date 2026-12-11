@@ -1,0 +1,121 @@
+"use client";
+
+/**
+ * UI16-6 Places to fix: shops, saved addresses and orders whose barangay
+ * didn't match the official PSGC list (e.g. "Andagao"). Each row shows the
+ * closest match ("Andagaw, Kalibo, Aklan?") with Fix; Fix all suggested asks
+ * first. Rows with no close match are fixed where they live (the shop's
+ * profile, the customer's address).
+ */
+import { useFixPlace, usePlacesUnmatched } from "@/api/admin";
+import { errorMessage } from "@/api/client";
+
+import { Button } from "../ui/button";
+import { useAdminConfirm } from "../ui/confirm";
+import { PageHeader } from "../ui/page-header";
+import { EmptyState, ErrorState, Skeleton } from "../ui/states";
+import { useToast } from "../ui/toast";
+
+const KIND: Record<string, string> = { shop: "Shop", address: "Saved address", order: "Order" };
+
+export function PlacesToFix() {
+  const rows = usePlacesUnmatched();
+  const fix = useFixPlace();
+  const confirm = useAdminConfirm();
+  const toast = useToast();
+  if (rows.isPending) return <Skeleton label="Loading places to fix" lines={6} />;
+  if (rows.isError) return <ErrorState message="Places to fix could not be loaded." onRetry={() => void rows.refetch()} />;
+  const suggested = rows.data.filter((r) => r.suggestion);
+  const fixAll = async () => {
+    const answer = await confirm({
+      title: `Fix ${suggested.length} ${suggested.length === 1 ? "place" : "places"} with its suggestion?`,
+      body: "Each one takes the suggested barangay. You can change any of them later.",
+      confirmLabel: "Fix all",
+    });
+    if (!answer.ok) return;
+    let done = 0;
+    for (const r of suggested) {
+      try {
+        await fix.mutateAsync({ kind: r.kind, id: r.id, place: r.suggestion!.code });
+        done += 1;
+      } catch {
+        // counted below
+      }
+    }
+    toast(`Fixed ${done} of ${suggested.length}.`);
+  };
+  return (
+    <div className="grid gap-6">
+      <PageHeader
+        title="Places to fix"
+        description="Barangays typed before the official Philippine list was added, which didn't match it. Fix them so every place filter is complete."
+        actions={
+          suggested.length > 0 && (
+            <Button onClick={() => void fixAll()} disabled={fix.isPending}>
+              Fix all suggested ({suggested.length})
+            </Button>
+          )
+        }
+      />
+      {rows.data.length === 0 ? (
+        <EmptyState title="Every place matches the official list." />
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-ad-line bg-ad-surface">
+          <table className="w-full text-[15px]">
+            <caption className="sr-only">Places to fix</caption>
+            <thead className="bg-ad-raised text-left text-sm text-ad-muted">
+              <tr>
+                {["What", "Typed as", "Suggestion"].map((h) => (
+                  <th key={h} scope="col" className="px-3 py-2 font-semibold">
+                    {h}
+                  </th>
+                ))}
+                <th scope="col" className="px-3 py-2">
+                  <span className="sr-only">Fix</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.data.map((r) => (
+                <tr key={`${r.kind}-${r.id}`} aria-label={r.name} className="border-t border-ad-line">
+                  <td className="px-3 py-2.5">
+                    <span className="grid">
+                      <span className="font-semibold">{r.name}</span>
+                      <span className="text-xs text-ad-muted">
+                        {KIND[r.kind]}
+                        {r.area ? ` · ${r.area}` : ""}
+                      </span>
+                    </span>
+                  </td>
+                  <td className="px-3 py-2.5">“{r.barangay}”</td>
+                  <td className="px-3 py-2.5">{r.suggestion ? `${r.suggestion.label}?` : <span className="text-ad-muted">No close match</span>}</td>
+                  <td className="px-3 py-2.5 text-right">
+                    {r.suggestion && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        aria-label={`Fix ${r.name}`}
+                        disabled={fix.isPending}
+                        onClick={() =>
+                          fix.mutate(
+                            { kind: r.kind, id: r.id, place: r.suggestion!.code },
+                            {
+                              onSuccess: () => toast(`${r.name}: ${r.suggestion!.label}`),
+                              onError: (error) => toast(errorMessage(error, "It could not be fixed.")),
+                            },
+                          )
+                        }
+                      >
+                        Fix
+                      </Button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}

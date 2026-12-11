@@ -1,0 +1,177 @@
+"use client";
+
+/**
+ * UI4-2 The work rail: what needs a person, most urgent first, as amber bars
+ * that grow with the count; then every page by job. At 768–1023 px it is a
+ * thin rail of icons with the waiting total.
+ */
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+
+import { type AdminCounts } from "@/api/admin";
+import { cn } from "@/lib/cn";
+
+import { isCurrentPage, railGroups, waitingByGroup, waitingLines } from "./routes";
+
+/* Tailwind needs whole class names: one per tenth of the bar. */
+const BAR_WIDTHS = ["w-[8%]", "w-[10%]", "w-[20%]", "w-[30%]", "w-[40%]", "w-1/2", "w-[60%]", "w-[70%]", "w-[80%]", "w-[90%]", "w-full"];
+
+type RailProps = {
+  counts: AdminCounts | undefined;
+  failed: boolean;
+  compact?: boolean;
+  onNavigate?: () => void;
+};
+
+export function Waiting({ counts, failed, compact, onNavigate }: RailProps) {
+  if (failed && !counts) {
+    return <p className={cn("text-sm text-ad-muted", compact && "sr-only")}>Counts unavailable. The pages still work.</p>;
+  }
+  if (!counts) return <p className="sr-only">Loading waiting work</p>;
+  const lines = waitingLines(counts);
+  const total = lines.reduce((sum, line) => sum + line.count, 0);
+  if (compact) {
+    return total > 0 ? (
+      <Link
+        href={lines[0].href}
+        onClick={onNavigate}
+        aria-label={`${total} waiting. Open ${lines[0].label.toLowerCase()}`}
+        className="ad-num grid size-11 place-content-center rounded-lg bg-ad-amber-soft font-bold text-ad-amber-ink"
+      >
+        {total}
+      </Link>
+    ) : null;
+  }
+  if (lines.length === 0) return <p className="text-sm text-ad-muted">Nothing is waiting.</p>;
+  return (
+    <ul className="grid gap-1">
+      {lines.map((line) => (
+        <li key={line.key}>
+          <Link
+            href={line.href}
+            onClick={onNavigate}
+            className="group grid gap-1 rounded-lg px-2 py-1.5 hover:bg-ad-raised"
+          >
+            <span className="flex items-baseline justify-between gap-2">
+              <span className="text-sm font-semibold">{line.label}</span>
+              <span className="ad-num font-bold text-ad-amber-ink">{line.count}</span>
+            </span>
+            <span aria-hidden="true" className="h-1.5 rounded-full bg-ad-line">
+              <span
+                data-share={line.share}
+                className={cn("block h-full rounded-full bg-ad-amber motion-safe:transition-[width]", BAR_WIDTHS[Math.round(line.share * 10)])}
+              />
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const RAIL_KEY = "openow.admin.rail";
+
+function savedClosed(): string[] {
+  try {
+    const raw = JSON.parse(globalThis.localStorage?.getItem(RAIL_KEY) ?? "[]");
+    return Array.isArray(raw) ? raw.filter((item): item is string => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** UI7-1: every group can be closed; the choice is kept; the current page's group stays open. */
+export function PageLinks({
+  compact,
+  onNavigate,
+  counts,
+}: {
+  compact?: boolean;
+  onNavigate?: () => void;
+  counts?: AdminCounts;
+}) {
+  const pathname = usePathname();
+  const [closed, setClosed] = useState<string[]>(savedClosed);
+  const waiting = waitingByGroup(counts);
+  const toggle = (group: string) => {
+    const next = closed.includes(group) ? closed.filter((g) => g !== group) : [...closed, group];
+    setClosed(next);
+    try {
+      localStorage.setItem(RAIL_KEY, JSON.stringify(next));
+    } catch {
+      // Private mode: kept for this tab only.
+    }
+  };
+  return (
+    <nav aria-label="Admin pages" className={cn("grid", compact ? "gap-4" : "gap-2")}>
+      {railGroups().map(({ group, pages }) => {
+        const here = pages.some((page) => isCurrentPage(page, pathname));
+        const open = compact || here || !closed.includes(group);
+        const id = `rail-${group.replaceAll(" ", "-").toLowerCase()}`;
+        return (
+          <div key={group} className="grid gap-0.5">
+            {compact ? (
+              <p className="sr-only">{group}</p>
+            ) : (
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-controls={id}
+                onClick={() => !here && toggle(group)}
+                className="flex min-h-8 items-center gap-1.5 rounded-md px-2 text-left text-[13px] text-ad-muted hover:bg-ad-raised hover:text-ad-ink"
+              >
+                <ChevronRight aria-hidden="true" className={cn("size-3.5 transition-transform motion-reduce:transition-none", open && "rotate-90")} />
+                <span className="flex-1">{group}</span>
+                {!open && (waiting[group] ?? 0) > 0 && (
+                  <span className="ad-num rounded-full bg-ad-amber-soft px-1.5 text-xs font-semibold text-ad-amber-ink">
+                    {waiting[group]} waiting
+                  </span>
+                )}
+              </button>
+            )}
+            {open && (
+              <div id={id} className="grid gap-0.5">
+                {pages.map((page) => {
+                  const current = isCurrentPage(page, pathname);
+                  const Icon = page.icon;
+                  return (
+                    <Link
+                      key={page.href}
+                      href={page.href}
+                      onClick={onNavigate}
+                      aria-current={current ? "page" : undefined}
+                      aria-label={compact ? page.label : undefined}
+                      title={compact ? page.label : undefined}
+                      className={cn(
+                        "flex min-h-10 items-center gap-2.5 rounded-lg px-2 font-medium text-ad-ink hover:bg-ad-raised",
+                        current && "bg-ad-green-soft font-semibold text-ad-green",
+                        compact && "justify-center",
+                      )}
+                    >
+                      <Icon aria-hidden="true" className="size-[18px] shrink-0" />
+                      {!compact && page.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function WorkRail({ counts, failed, compact, onNavigate }: RailProps) {
+  return (
+    <div className="grid content-start gap-6">
+      <section aria-label="Waiting" className="grid gap-2">
+        <h2 className={cn("px-2 font-bold", compact && "sr-only")}>Waiting</h2>
+        <Waiting counts={counts} failed={failed} compact={compact} onNavigate={onNavigate} />
+      </section>
+      <PageLinks compact={compact} onNavigate={onNavigate} counts={counts} />
+    </div>
+  );
+}

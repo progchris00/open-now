@@ -1,0 +1,48 @@
+from rest_framework import serializers
+
+from .models import Account
+
+
+class CodeRequestSerializer(serializers.Serializer):
+    mobile = serializers.CharField(max_length=32)
+
+
+class CodeSentSerializer(serializers.Serializer):
+    expires_in_seconds = serializers.IntegerField()
+    resend_in_seconds = serializers.IntegerField()
+
+
+class VerifySerializer(serializers.Serializer):
+    mobile = serializers.CharField(max_length=32)
+    code = serializers.RegexField(r"^\d{6}$")
+
+
+class AccountSerializer(serializers.ModelSerializer):
+    # S2-01.2: whether this session passed the admin password + code step.
+    mfa_verified = serializers.SerializerMethodField()
+    shop_role = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Account
+        fields = ["role", "mobile", "name", "status", "mfa_verified", "shop_role"]
+
+    def get_shop_role(self, account) -> str | None:
+        """A6: owner | manager | staff at the shop they work at, else None."""
+        from catalog.services import shop_role
+
+        return shop_role(account.user)
+
+    def get_mfa_verified(self, account) -> bool:
+        from .admin_auth import is_verified
+
+        request = self.context.get("request")
+        return (
+            account.role == Account.Role.ADMIN
+            and request is not None
+            and is_verified(request)
+        )
+
+
+class SignInErrorSerializer(serializers.Serializer):
+    code = serializers.CharField()
+    detail = serializers.CharField()

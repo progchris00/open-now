@@ -1,112 +1,318 @@
-:root {
+@import "tailwindcss";
+/* UI4: the admin console's typeface (files load only where it is used). */
+@import "@fontsource-variable/public-sans";
+
+/*
+ * Design tokens (S1-06). These are the only place colours, radii and fonts
+ * are defined. The final design replaces these values; components use the
+ * token utilities (bg-brand, text-muted, rounded-card...) and never raw values.
+ */
+@theme {
+  --color-ink: #17211b;
+  --color-muted: #5c6a62;
+  --color-surface: #ffffff;
+  --color-canvas: #edf3ee;
+  --color-line: #d5dfd7;
+  /* UI3-1: was #aebbb1 (2.0:1); input borders need 3:1 on surface and canvas. */
+  --color-field: #7f8e85;
+  --color-brand: #176b46;
+  --color-brand-strong: #0f4d32;
+  --color-brand-soft: #dcefe4;
+  --color-focus: #74bd9b;
+  --color-danger: #9e332a;
+  --color-danger-soft: #f7e1de;
+  --color-warning: #8a5a00;
+  --color-warning-soft: #fbefd5;
+  --color-placeholder: #d9dfdb;
+  /* UI3-2: the admin sidebar's dark anchor. white on night 12.75:1;
+     night-muted on night 6.97:1. */
+  --color-night: #0b3a26;
+  --color-night-muted: #9fc9b3;
+  --color-night-line: rgb(255 255 255 / 0.1);
+  /* UI3-2: neutral status. info on white 6.84:1; on info-soft 5.80:1. */
+  --color-info: #1f5f8b;
+  --color-info-soft: #e2eef6;
+  /* UI3-12: text on a strong fill (brand, danger, ink) and on the night
+     ground. Both are white in light; in dark, fills get lighter so their
+     text turns dark, while the night ground stays dark. */
+  --color-on-fill: #ffffff;
+  --color-on-night: #ffffff;
+  /* UI3-12: the veil behind dialogs. */
+  --color-scrim: #17211b;
+
+  --radius-control: 0.6rem;
+  --radius-card: 1.25rem;
+
+  /* UI3-2: shadows only on things that float. */
+  --shadow-raised: 0 1px 2px rgb(23 33 27 / 0.06), 0 1px 1px rgb(23 33 27 / 0.04);
+  --shadow-overlay: 0 12px 32px rgb(23 33 27 / 0.16), 0 2px 6px rgb(23 33 27 / 0.08);
+
+  /* UI3-2: type roles (text-display, text-title, text-heading, text-label). */
+  --text-display: 2.25rem;
+  --text-display--line-height: 2.5rem;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 700;
+  --text-title: 1.75rem;
+  --text-title--line-height: 2.125rem;
+  --text-title--letter-spacing: -0.015em;
+  --text-title--font-weight: 700;
+  --text-heading: 1.125rem;
+  --text-heading--line-height: 1.625rem;
+  --text-heading--font-weight: 700;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.125rem;
+  --text-label--font-weight: 700;
+
+  --font-sans: Arial, Helvetica, sans-serif;
+}
+
+/*
+ * UI4: utilities for the admin console (bg-ad-surface, text-ad-muted...).
+ * The values exist only inside [data-admin] (src/admin/admin.css), so these
+ * classes do nothing on customer, merchant or rider screens.
+ */
+@theme inline {
+  --color-ad-bg: var(--ad-bg);
+  --color-ad-surface: var(--ad-surface);
+  --color-ad-raised: var(--ad-raised);
+  --color-ad-ink: var(--ad-ink);
+  --color-ad-muted: var(--ad-muted);
+  --color-ad-line: var(--ad-line);
+  --color-ad-field: var(--ad-field);
+  --color-ad-green: var(--ad-green);
+  --color-ad-green-soft: var(--ad-green-soft);
+  --color-ad-amber: var(--ad-amber);
+  --color-ad-amber-ink: var(--ad-amber-ink);
+  --color-ad-amber-soft: var(--ad-amber-soft);
+  --color-ad-red: var(--ad-red);
+  --color-ad-red-soft: var(--ad-red-soft);
+  --color-ad-blue: var(--ad-blue);
+  --color-ad-blue-soft: var(--ad-blue-soft);
+  --color-ad-focus: var(--ad-focus);
+  --color-ad-on-fill: var(--ad-on-fill);
+}
+
+@layer base {
+  html,
+  body {
+    min-height: 100%;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-focus;
+  }
+
+  /* UI7-2: while the admin console is open (AdminRoot sets data-admin-page
+     on html), the page behind it, seen when scrolling past the end, is the
+     admin background, never the customer canvas; and it does not bounce. */
+  html[data-admin-page] {
+    background-color: #f3f5f4;
+    overscroll-behavior-y: none;
+  }
+
+  html[data-admin-page="dark"] {
+    background-color: #151a18;
+  }
+
+  html[data-admin-page] body {
+    background-color: transparent;
+  }
+
+  /* UI3-12: the admin console's dark theme (AdminShell puts .dark on html
+     while it is open). Every colour token has a dark value; contrast is
+     4.5:1 or more for text and 3:1 for field borders and focus. */
+  html.dark {
+    color-scheme: dark;
+    --color-ink: #e4ece7;
+    --color-muted: #9fb0a6;
+    --color-surface: #141d18;
+    --color-canvas: #0c130f;
+    --color-line: #26332c;
+    --color-field: #6a7d72;
+    --color-brand: #5cc492;
+    --color-brand-strong: #a6e3c4;
+    --color-brand-soft: #173a2a;
+    --color-focus: #74bd9b;
+    --color-danger: #f2948a;
+    --color-danger-soft: #3b1c19;
+    --color-warning: #e9b65a;
+    --color-warning-soft: #352a12;
+    --color-placeholder: #26302b;
+    --color-night: #08261a;
+    --color-night-muted: #9fc9b3;
+    --color-night-line: rgb(255 255 255 / 0.08);
+    --color-info: #8cc3ea;
+    --color-info-soft: #16293a;
+    --color-on-fill: #0c130f;
+    --color-on-night: #ffffff;
+    --color-scrim: #000000;
+    --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
+  }
+}
+
+/* ===== UI4 admin console: start (keep in step with src/admin/tokens.ts) ===== */
+/*
+ * UI4 "Town desk": the admin console's colours and type. Everything is
+ * scoped to [data-admin], so customer, merchant and rider screens never
+ * see these values. Keep in step with tokens.ts (a test checks).
+ */
+
+[data-admin] {
+  --ad-bg: #f3f5f4;
+  --ad-surface: #ffffff;
+  --ad-raised: #f8faf9;
+  --ad-ink: #1d2622;
+  --ad-muted: #56635d;
+  --ad-line: #d6ddd9;
+  --ad-field: #7a8781;
+  --ad-green: #176b46;
+  --ad-green-soft: #ddefe5;
+  --ad-amber: #c98a0b;
+  --ad-amber-ink: #7a5300;
+  --ad-amber-soft: #fbf0d6;
+  --ad-red: #b3261e;
+  --ad-red-soft: #f9e3e1;
+  --ad-blue: #1f5fbf;
+  --ad-blue-soft: #e1eaf8;
+  --ad-focus: #1f5fbf;
+  --ad-on-fill: #ffffff;
+
   color-scheme: light;
-  --ink: #17211b;
-  --muted: #68746d;
-  --surface: #ffffff;
-  --canvas: #edf3ee;
-  --border: #d5dfd7;
-  --accent: #176b46;
-  --danger: #9e332a;
+  font-family: var(--font-admin-body, "Public Sans Variable"), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ad-ink);
+  background: var(--ad-bg);
 }
 
-* {
-  box-sizing: border-box;
+[data-admin][data-theme="dark"] {
+  --ad-bg: #151a18;
+  --ad-surface: #1c2320;
+  --ad-raised: #222a27;
+  --ad-ink: #e4e9e6;
+  --ad-muted: #a3b0aa;
+  --ad-line: #2e3834;
+  --ad-field: #76847e;
+  --ad-green: #4fb88a;
+  --ad-green-soft: #1c3a2d;
+  --ad-amber: #e8b547;
+  --ad-amber-ink: #e8b547;
+  --ad-amber-soft: #3a2e12;
+  --ad-red: #f2847c;
+  --ad-red-soft: #3d1f1c;
+  --ad-blue: #7fa8f0;
+  --ad-blue-soft: #1c2a40;
+  --ad-focus: #7fa8f0;
+  --ad-on-fill: #151a18;
+
+  color-scheme: dark;
 }
 
-html,
-body {
-  min-height: 100%;
+[data-admin] :focus-visible {
+  outline: 3px solid var(--ad-focus);
+  outline-offset: 2px;
 }
 
-body {
-  margin: 0;
-  background: var(--canvas);
-  color: var(--ink);
-  font-family: Arial, Helvetica, sans-serif;
+/* UI5-0: Poppins for page and section titles only; Inter everywhere else. */
+[data-admin] h1,
+[data-admin] h2,
+[data-admin] .ad-display {
+  font-family: var(--font-admin-heading, var(--font-admin-body)), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.01em;
 }
 
-button {
-  border: 0;
-  border-radius: 0.6rem;
-  padding: 0.7rem 1rem;
-  background: var(--ink);
-  color: white;
-  cursor: pointer;
-  font: inherit;
-  font-weight: 700;
+/* UI5-4: fields get one ring, not border + gap + outline: the border turns
+   the focus colour and a 1 px outline sits on it, following the rounding. */
+[data-admin] input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+[data-admin] select:focus-visible,
+[data-admin] textarea:focus-visible {
+  border-color: var(--ad-focus);
+  outline: 2px solid var(--ad-focus);
+  outline-offset: -1px;
 }
 
-.page-shell {
-  display: grid;
-  min-height: 100vh;
-  place-items: center;
-  padding: 1.25rem;
+/* UI5-5: the select's chevron sits 12 px in from the right edge. */
+[data-admin] .ad-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2356635d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1.1rem;
 }
 
-.health-card {
-  width: min(100%, 38rem);
-  border: 1px solid var(--border);
-  border-radius: 1.25rem;
-  padding: clamp(1.5rem, 5vw, 3rem);
-  background: var(--surface);
-  box-shadow: 0 1.5rem 4rem rgb(23 33 27 / 8%);
+/* Money and counts line up. */
+[data-admin] .ad-num {
+  font-variant-numeric: tabular-nums;
 }
 
-.eyebrow {
-  margin: 0 0 0.75rem;
-  color: var(--accent);
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+@media (prefers-reduced-motion: reduce) {
+  [data-admin] *,
+  [data-admin] *::before,
+  [data-admin] *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-h1 {
-  margin: 0;
-  font-size: clamp(2rem, 8vw, 3.5rem);
-  line-height: 1;
-  letter-spacing: -0.045em;
+@keyframes ad-slide {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@keyframes ad-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* UI11-1: a button opened with the mouse gets focus back without a ring;
+   keyboard use clears data-pointer, so keyboard users still see focus. */
+[data-admin] [data-pointer]:focus-visible {
+  outline: none;
 }
 
-.intro {
-  margin: 1rem 0 2rem;
-  color: var(--muted);
-  line-height: 1.6;
+/* UI12-0: the search box always has focus while its dialog is open; no blue
+   box there (the row underlines in green instead). Other inputs keep theirs. */
+[data-admin] input[data-plain-focus]:not([type="checkbox"]):not([type="radio"]):focus-visible {
+  outline: none;
+  border-color: transparent;
 }
 
-.service-list {
-  margin: 0;
+[data-admin] [data-plain-focus]:focus-visible {
+  outline: none;
 }
 
-.service-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-top: 1px solid var(--border);
-  padding: 1rem 0;
+/* UI9-3: the receipt slip's torn bottom edge, and printing only the receipt. */
+[data-admin] [data-receipt] {
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat,
+    conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) bottom / 16px 8px repeat-x;
 }
 
-.service-row dt {
-  font-weight: 700;
+@media print {
+  [data-admin] * {
+    visibility: hidden;
+  }
+
+  [data-admin] [data-receipt],
+  [data-admin] [data-receipt] * {
+    visibility: visible;
+  }
+
+  [data-admin] [data-receipt] {
+    position: fixed;
+    top: 0;
+    left: 0;
+    box-shadow: none;
+  }
 }
 
-.service-row dd {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-  color: var(--accent);
-  font-weight: 700;
-  text-transform: capitalize;
-}
-
-.status-dot {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.error-state {
-  color: var(--danger);
-}
+/* ===== UI4 admin console: end ===== */

@@ -1,0 +1,207 @@
+"use client";
+
+/**
+ * UI4-9 Reports: one date range (and optionally one area), in the URL.
+ * How orders ended, how fast shops accepted and prepared, how deliveries
+ * went, whether the cash matched, and which shops undid the most. Every
+ * figure comes from the server.
+ */
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+
+import { dailyCsvUrl, useDailyReport, useReport } from "@/api/admin";
+import { useAreas } from "@/api/catalog";
+import { orderStatus } from "@/features/admin/ui/status";
+import { cn } from "@/lib/cn";
+
+import { adButton } from "../ui/button";
+import { DayBars } from "../ui/DayBars";
+import { Field, Input, Select } from "../ui/field";
+import { EmptyState, ErrorState, Skeleton } from "../ui/states";
+import { PageHeader } from "../ui/page-header";
+
+export const MAX_DAYS = 366;
+
+function iso(date: Date): string {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
+
+/** The range from the URL; defaults to the last 7 days. Problems in words. */
+export function rangeOf(start: string | null, end: string | null, now = new Date()) {
+  const valid = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) ? v : null);
+  const to = valid(end) ?? iso(now);
+  const from = valid(start) ?? iso(new Date(Date.parse(to) - 6 * 86_400_000));
+  const days = Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;
+  const problem =
+    days < 1 ? "The start is after the end." : days > MAX_DAYS ? `Pick at most ${MAX_DAYS} days.` : to > iso(now) ? "The end is in the future." : null;
+  return { start: from, end: to, days, problem };
+}
+
+export function minutes(value: number | null): string {
+  if (value === null) return "No data";
+  return value < 60 ? `${Math.round(value)} min` : `${Math.floor(value / 60)} h ${Math.round(value % 60)} min`;
+}
+
+export function percent(value: number | null): string {
+  return value === null ? "No data" : `${Math.round(value * 100)}%`;
+}
+
+const WIDTHS = ["w-0", "w-[10%]", "w-[20%]", "w-[30%]", "w-[40%]", "w-1/2", "w-[60%]", "w-[70%]", "w-[80%]", "w-[90%]", "w-full"];
+
+function Figure({ label, value, note }: { label: string; value: string; note?: string }) {
+  return (
+    <div className="flex justify-between gap-4 px-4 py-2.5">
+      <dt>
+        {label}
+        {note && <span className="block text-sm text-ad-muted">{note}</span>}
+      </dt>
+      <dd className="ad-num font-semibold">{value}</dd>
+    </div>
+  );
+}
+
+export function ReportsDesk() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const range = rangeOf(params.get("start"), params.get("end"));
+  const area = Number(params.get("area")) || undefined;
+  const areas = useAreas();
+  const query = { start: range.start, end: range.end, ...(area ? { area } : {}) };
+  const report = useReport(query);
+  const daily = useDailyReport(query);
+  const go = (key: string, value: string) => {
+    const query = new URLSearchParams(params.toString());
+    if (value) query.set(key, value);
+    else query.delete(key);
+    router.replace(`${pathname}?${query.toString()}`, { scroll: false });
+  };
+  const data = range.problem ? undefined : report.data;
+  const statuses = data ? Object.entries(data.by_status).sort((a, b) => b[1] - a[1]) : [];
+
+  return (
+    <div className="grid gap-6">
+      <PageHeader
+        title="Reports"
+        description="How orders went over a period: speed, endings and cash, per day."
+        actions={
+          !range.problem && (
+            <a className={adButton({ variant: "secondary" })} href={dailyCsvUrl(query)} download>
+              Download CSV
+            </a>
+          )
+        }
+      >
+          <Field label="From">
+            <Input type="date" value={range.start} onChange={(e) => go("start", e.target.value)} />
+          </Field>
+          <Field label="To">
+            <Input type="date" value={range.end} onChange={(e) => go("end", e.target.value)} />
+          </Field>
+          <Field label="Area">
+            <Select value={String(area ?? "")} onChange={(e) => go("area", e.target.value)}>
+              <option value="">All areas</option>
+              {areas.data?.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+      </PageHeader>
+      {range.problem && (
+          <p role="alert" className="text-ad-red">
+            {range.problem}
+          </p>
+        )}
+
+      {range.problem ? null : report.isPending ? (
+        <Skeleton label="Loading the report" lines={8} />
+      ) : report.isError ? (
+        <ErrorState message="The report could not be loaded." onRetry={() => void report.refetch()} />
+      ) : data && data.orders === 0 ? (
+        <EmptyState title={`No orders between ${range.start} and ${range.end}.`} />
+      ) : data ? (
+        <div className="grid gap-8 lg:grid-cols-2">
+          <section aria-labelledby="per-day" className="grid content-start gap-3 lg:col-span-2">
+            <h2 id="per-day" className="text-[19px] font-bold">
+              Orders per day
+            </h2>
+            {daily.data ? (
+              <DayBars rows={daily.data} caption={`${range.start} to ${range.end}`} />
+            ) : daily.isError ? (
+              <p className="text-ad-muted">The daily numbers could not be loaded.</p>
+            ) : (
+              <Skeleton label="Loading orders per day" lines={3} />
+            )}
+          </section>
+          <section aria-labelledby="ended" className="grid content-start gap-3">
+            <h2 id="ended" className="text-[19px] font-bold">
+              How {data.orders} orders ended
+            </h2>
+            <table className="w-full">
+              <caption className="sr-only">Orders by status</caption>
+              <thead className="sr-only">
+                <tr>
+                  <th scope="col">Status</th>
+                  <th scope="col">Orders</th>
+                  <th scope="col">Share</th>
+                </tr>
+              </thead>
+              <tbody>
+                {statuses.map(([status, count]) => {
+                  const share = count / data.orders;
+                  const bad = ["rejected", "cancelled", "failed", "not_collected"].includes(status);
+                  return (
+                    <tr key={status} className="border-b border-ad-line last:border-0">
+                      <th scope="row" className="py-2 pr-3 text-left font-medium">
+                        {orderStatus(status).label}
+                      </th>
+                      <td className="ad-num w-12 py-2 pr-3 text-right font-semibold">{count}</td>
+                      <td className="w-1/2 py-2">
+                        <span className="flex items-center gap-2">
+                          <span aria-hidden="true" className="h-2 flex-1 rounded-full bg-ad-line">
+                            <span className={cn("block h-full rounded-full", bad ? "bg-ad-red" : "bg-ad-green", WIDTHS[Math.round(share * 10)])} />
+                          </span>
+                          <span className="ad-num w-10 text-right text-sm text-ad-muted">{Math.round(share * 100)}%</span>
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </section>
+          <section aria-labelledby="speed" className="grid content-start gap-3">
+            <h2 id="speed" className="text-[19px] font-bold">
+              Speed and cash
+            </h2>
+            <dl className="divide-y divide-ad-line rounded-xl border border-ad-line bg-ad-surface">
+              <Figure label="Shops accept in" value={minutes(data.acceptance.average_minutes)} note="On average" />
+              <Figure label="Accepted in time" value={percent(data.acceptance.share_in_time)} />
+              <Figure label="Preparing takes" value={minutes(data.preparation.average_minutes)} note="On average" />
+              <Figure label="Delivery takes" value={minutes(data.delivery.average_minutes)} note="Pickup to door, on average" />
+              <Figure label="Failed deliveries" value={String(data.delivery.failed)} />
+              <Figure label="Delivered with matching cash" value={String(data.cash.delivered_with_matching_cash)} />
+              <Figure label="Open cash problems" value={String(data.cash.open_cash_problems)} />
+            </dl>
+          </section>
+          {data.undos.length > 0 && (
+            <section aria-labelledby="undos" className="grid content-start gap-3 lg:col-span-2">
+              <h2 id="undos" className="text-[19px] font-bold">
+                Shops that undid a step most
+              </h2>
+              <ol className="grid gap-1">
+                {data.undos.map((u) => (
+                  <li key={u.shop_id} className="flex justify-between gap-4 border-b border-ad-line py-1.5">
+                    <span>{u.shop}</span>
+                    <span className="ad-num font-semibold">{u.count}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+}
