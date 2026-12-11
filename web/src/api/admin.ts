@@ -1,4 +1,5 @@
 /** Admin calls: shop and rider approvals (S3-19), dispatch (S3-10). */
+import { rememberServerSettings } from "@/features/admin/settings/catalog";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, unwrap } from "./client";
@@ -231,7 +232,12 @@ export type Report = components["schemas"]["Report"];
 export function useSettings() {
   return useQuery({
     queryKey: ["admin-settings"],
-    queryFn: () => unwrap(api.GET("/api/admin/settings")),
+    queryFn: async () => {
+      const list = await unwrap(api.GET("/api/admin/settings"));
+      // UI14-4: the server's labels win in the audit log, activity and search.
+      rememberServerSettings(list);
+      return list;
+    },
   });
 }
 

@@ -13,6 +13,8 @@ export const server = setupServer(
   http.get(`${API}/api/admin/preferences/tables`, () =>
     HttpResponse.json({ default: 10, sizes: [10, 25, 50, 100], tables: {} }),
   ),
+  // UI14-4: the audit log and the search load the settings list for its labels.
+  http.get(`${API}/api/admin/settings`, () => HttpResponse.json([])),
   // UI14-3: Settings lists the platform groups.
   http.get(`${API}/api/admin/settings/groups`, () =>
     HttpResponse.json([

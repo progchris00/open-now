@@ -1,10 +1,11 @@
 /**
  * A9 Settings catalog (UI3-1): how each server setting is shown.
  *
- * The server owns the keys, values, rules and descriptions. This file only
- * decides presentation: the group a key sits in, its plain-language label and
- * its unit. A key the catalog doesn't know still shows, under "Other", with a
- * label made from the key, so a new server setting never disappears.
+ * UI14-4: the server's registry (settings_store.registry) is the source of
+ * labels, groups and units. Once the settings list loads (useSettings), those
+ * win everywhere: the audit log, the activity feed and the search. The
+ * entries below are only a fallback for a page shown before the list loads;
+ * a key nobody knows still shows, under "Other", with a label made from the key.
  */
 import type { LucideIcon } from "lucide-react";
 import { Archive, Bike, KeyRound, ReceiptText, ShoppingBag, Store, UsersRound, Wrench } from "lucide-react";
@@ -175,7 +176,19 @@ const SUFFIXES: [string, string][] = [
 ];
 
 /** The unit printed beside a value, read from the key's ending. */
+type ServerEntry = { key: string; label?: string; group?: string; prefix?: string; suffix?: string };
+const SERVER = new Map<string, ServerEntry>();
+
+/** UI14-4: remember the server's labels (called when the settings list loads). */
+export function rememberServerSettings(list: ServerEntry[]) {
+  for (const s of list) SERVER.set(s.key, s);
+}
+
 export function unitOf(key: string): Unit {
+  const server = SERVER.get(key);
+  if (server && (server.prefix !== undefined || server.suffix !== undefined)) {
+    return { ...(server.prefix ? { prefix: server.prefix } : { prefix: "" }), ...(server.suffix ? { suffix: server.suffix } : { suffix: "" }) };
+  }
   if (PESOS.has(key)) return { prefix: "₱" };
   if (PLAIN.has(key)) return {};
   const match = SUFFIXES.find(([ending]) => key.endsWith(ending));
@@ -190,10 +203,13 @@ function humanize(key: string): string {
 
 /** UI3-2: every known setting, for the command menu. */
 export function knownSettings(): { key: string; label: string; group: GroupId }[] {
-  return Object.entries(ENTRIES).map(([key, entry]) => ({ key, ...entry }));
+  const keys = new Set([...SERVER.keys(), ...Object.keys(ENTRIES)]);
+  return [...keys].map((key) => ({ key, ...describeKey(key) }));
 }
 
 export function describeKey(key: string): Entry {
+  const server = SERVER.get(key);
+  if (server?.label) return { group: (server.group as GroupId) || "other", label: server.label };
   return ENTRIES[key] ?? { group: "other", label: humanize(key) };
 }
 
