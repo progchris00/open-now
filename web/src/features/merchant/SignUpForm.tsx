@@ -2,7 +2,7 @@
 
 /** M1a/M1b: sign up a shop. No business papers; the ID photo comes next. */
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { useAreas, useCategories } from "@/api/catalog";
@@ -10,13 +10,16 @@ import { errorMessage } from "@/api/client";
 import { useSignUpShop } from "@/api/merchant";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { PlacePicker } from "@/components/places/PlacePicker";
 import { Field, Input, Select } from "@/components/ui/field";
 
 const schema = z.object({
   name: z.string().trim().min(1, "Enter the shop name."),
   category: z.string().min(1, "Pick what you sell."),
   area: z.string().min(1, "Pick your town."),
-  barangay: z.string().trim().min(1, "Enter the barangay."),
+  barangay: z.string().trim().min(1, "Choose the barangay."),
+  // UI15-3: the PSGC barangay from the picker (fills the barangay name).
+  place: z.string().optional(),
   street: z.string().trim().min(1, "Enter the street."),
   landmark: z.string().trim().min(1, "Add a landmark riders can find."),
 });
@@ -31,6 +34,7 @@ export function SignUpForm() {
     resolver: zodResolver(schema),
     defaultValues: { category: "", area: "" },
   });
+  const pickedPlace = useWatch({ control: form.control, name: "place" });
   const errors = form.formState.errors;
 
   const submit = form.handleSubmit((values) => {
@@ -38,6 +42,7 @@ export function SignUpForm() {
     if (!area) return;
     signUp.mutate({
       ...values,
+      place: values.place || undefined,
       area: area.id,
       // The town center until the shop sets a map pin.
       lat: area.lat,
@@ -80,9 +85,14 @@ export function SignUpForm() {
               ))}
             </Select>
           </Field>
-          <Field label="Barangay" error={errors.barangay?.message}>
-            <Input {...form.register("barangay")} />
-          </Field>
+          <PlacePicker
+            value={pickedPlace}
+            error={errors.barangay?.message}
+            onChange={(picked) => {
+              form.setValue("place", picked?.code);
+              form.setValue("barangay", picked?.name ?? "", { shouldValidate: form.formState.isSubmitted });
+            }}
+          />
           <Field label="Street" error={errors.street?.message}>
             <Input {...form.register("street")} />
           </Field>

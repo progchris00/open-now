@@ -104,6 +104,7 @@ class Delivery:
     landmark: str = ""
     note: str = ""
     pin: tuple[float, float] | None = None  # (latitude, longitude)
+    place: object | None = None  # UI15-3: places.Barangay
 
 
 @dataclass(frozen=True)
@@ -586,6 +587,7 @@ def _create(
         customer_name=delivery.name,
         customer_mobile=delivery.mobile,
         barangay=delivery.barangay,
+        place=delivery.place,
         street=delivery.street,
         landmark=delivery.landmark,
         delivery_note=delivery.note,

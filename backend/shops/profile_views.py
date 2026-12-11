@@ -14,6 +14,7 @@ from audit.log import record
 from catalog.models import Shop, ShopDocument
 from catalog.services import merchant_shop, require_role
 from core.private_files import private_file
+from places.fields import PlaceField
 
 from .documents import (
     DocumentError,
@@ -49,6 +50,8 @@ class ProfileSerializer(serializers.Serializer):
         max_length=500, required=False, allow_blank=True
     )
     barangay = serializers.CharField(max_length=120, required=False)
+    # UI15-3: the PSGC barangay; it fills the barangay text.
+    place = PlaceField()
     street = serializers.CharField(max_length=200, required=False, allow_blank=True)
     landmark = serializers.CharField(max_length=200, required=False, allow_blank=True)
     has_storefront = serializers.BooleanField(required=False)

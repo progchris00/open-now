@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MapMountOptions } from "@/components/map/MapPin";
 import { useCartStore } from "@/features/customer/cart/store";
 import { API, server } from "@/test/msw";
+import { pickPlace } from "@/test/places";
 import { renderWithQuery } from "@/test/render";
 
 import { CartScreen } from "../CartScreen";
@@ -160,7 +161,7 @@ describe("CartScreen (C2c)", () => {
 
 async function fillDetails(user: ReturnType<typeof userEvent.setup>) {
   await user.type(await screen.findByLabelText("Full name"), "Juan dela Cruz");
-  await user.type(screen.getByLabelText("Barangay"), "Poblacion");
+  await pickPlace(user, "Poblacion");
   await user.type(screen.getByLabelText("Street and house number"), "12 Rizal St.");
   await user.type(screen.getByLabelText("Landmark"), "Blue gate");
 }
@@ -197,6 +198,7 @@ describe("CheckoutScreen (C3a, C4a)", () => {
     expect(placed[0].body).toMatchObject({
       name: "Juan dela Cruz",
       barangay: "Poblacion",
+      place: "060412013",
       street: "12 Rizal St.",
       landmark: "Blue gate",
       bill: "1000.00",

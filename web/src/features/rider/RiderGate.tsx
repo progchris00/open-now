@@ -20,6 +20,7 @@ import {
 } from "@/api/rider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { PlacePicker } from "@/components/places/PlacePicker";
 import { Field, Input, Select } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 
@@ -28,6 +29,8 @@ function SignUp() {
   const signUp = useRiderSignUp();
   const [area, setArea] = useState("");
   const [name, setName] = useState("");
+  // UI15-3: where the rider lives (optional), from the PSGC list.
+  const [home, setHome] = useState<string | null>(null);
   return (
     <Card className="mx-auto grid w-full max-w-lg gap-4">
       <h1 className="text-2xl font-bold">Deliver with Openow</h1>
@@ -39,7 +42,7 @@ function SignUp() {
         className="grid gap-3"
         onSubmit={(event) => {
           event.preventDefault();
-          if (area && name.trim()) signUp.mutate({ area: Number(area), name: name.trim() });
+          if (area && name.trim()) signUp.mutate({ area: Number(area), name: name.trim(), ...(home ? { place: home } : {}) });
         }}
       >
         <Field label="Your full name" hint="Customers see this name when you bring their order.">
@@ -60,6 +63,12 @@ function SignUp() {
             ))}
           </Select>
         </Field>
+        <div className="grid gap-1.5">
+          <p className="font-bold">
+            Where you live <span className="font-normal text-muted">(optional)</span>
+          </p>
+          <PlacePicker value={home} onChange={(picked) => setHome(picked?.code ?? null)} />
+        </div>
         {signUp.isError && (
           <p role="alert" className="text-danger">
             {errorMessage(signUp.error, "Signing up failed. Try again.")}

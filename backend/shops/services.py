@@ -106,6 +106,7 @@ class ShopDetails:
     landmark: str
     latitude: float
     longitude: float
+    place: object | None = None  # UI15-3: places.Barangay
 
 
 def queue_sms(*, to: str, message: str, event_key: str, template: str) -> None:
@@ -155,6 +156,7 @@ def sign_up(account: Account, details: ShopDetails) -> Shop:
         category=details.category,
         area=area,
         barangay=details.barangay,
+        place=details.place,
         street=details.street,
         landmark=details.landmark,
         location=Point(details.longitude, details.latitude, srid=4326),

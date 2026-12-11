@@ -3573,7 +3573,10 @@ export interface components {
         Address: {
             readonly id: number;
             label?: components["schemas"]["LabelEnum"];
-            barangay: string;
+            /** @description The PSGC code of the barangay (from /api/places). */
+            place?: string | null;
+            readonly place_label: string;
+            barangay?: string;
             street: string;
             landmark?: string;
             /** Format: double */
@@ -3661,6 +3664,8 @@ export interface components {
         AdminRider: {
             readonly id: number;
             name?: string;
+            place?: string | null;
+            readonly place_label: string;
             area: number;
             readonly area_name: string;
             status?: components["schemas"]["ShopStatusEnum"];
@@ -4781,6 +4786,7 @@ export interface components {
             category: string;
             area: number;
             barangay: string;
+            place?: string | null;
             street?: string;
             landmark?: string;
             description?: string;
@@ -5171,6 +5177,9 @@ export interface components {
         PatchedAddress: {
             readonly id?: number;
             label?: components["schemas"]["LabelEnum"];
+            /** @description The PSGC code of the barangay (from /api/places). */
+            place?: string | null;
+            readonly place_label?: string;
             barangay?: string;
             street?: string;
             landmark?: string;
@@ -5249,6 +5258,8 @@ export interface components {
             name?: string;
             description?: string;
             barangay?: string;
+            /** @description The PSGC code of the barangay (from /api/places). */
+            place?: string | null;
             street?: string;
             landmark?: string;
             has_storefront?: boolean;
@@ -5404,7 +5415,9 @@ export interface components {
             downpayment: boolean;
             reward_id?: number | null;
             name: string;
-            barangay: string;
+            barangay?: string;
+            /** @description The PSGC code of the barangay (from /api/places). */
+            place?: string | null;
             street: string;
             landmark: string;
             /** @default  */
@@ -5751,6 +5764,8 @@ export interface components {
         Rider: {
             readonly id: number;
             name?: string;
+            place?: string | null;
+            readonly place_label: string;
             area: number;
             readonly area_name: string;
             status?: components["schemas"]["ShopStatusEnum"];
@@ -5902,7 +5917,9 @@ export interface components {
             name: string;
             category: string;
             area?: number;
-            barangay: string;
+            barangay?: string;
+            /** @description The PSGC code of the barangay (from /api/places). */
+            place?: string | null;
             street: string;
             landmark: string;
             /** Format: double */
@@ -5963,6 +5980,8 @@ export interface components {
         SignUp: {
             area: number;
             name: string;
+            /** @description The PSGC code of the barangay (from /api/places). */
+            place?: string | null;
         };
         /**
          * @description * `5` - 5

@@ -10,6 +10,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from places.fields import PlaceField, label_of, with_place
+
 from .models import Account, Address
 from .permissions import account_of
 from .profile import (
@@ -25,11 +27,17 @@ from .profile import (
 
 
 class AddressSerializer(serializers.ModelSerializer):
+    # UI15-3: the PSGC barangay; it fills the barangay text.
+    place = PlaceField()
+    place_label = serializers.SerializerMethodField()
+
     class Meta:
         model = Address
         fields = [
             "id",
             "label",
+            "place",
+            "place_label",
             "barangay",
             "street",
             "landmark",
@@ -38,9 +46,16 @@ class AddressSerializer(serializers.ModelSerializer):
             "is_default",
         ]
         extra_kwargs = {
+            "barangay": {"required": False},
             "latitude": {"min_value": -90, "max_value": 90},
             "longitude": {"min_value": -180, "max_value": 180},
         }
+
+    def get_place_label(self, address) -> str:
+        return label_of(address.place)
+
+    def validate(self, attrs):
+        return with_place(attrs, required=self.instance is None)
 
 
 class CodeErrorSerializer(serializers.Serializer):

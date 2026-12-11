@@ -18,6 +18,7 @@ from accounts.models import Account
 from accounts.permissions import IsAdmin, IsRider, account_of
 from catalog.models import Area
 from core.private_files import private_file
+from places.fields import PlaceField, label_of
 from settings_store.cache import get_setting
 
 from .models import Rider
@@ -52,12 +53,15 @@ class RiderSerializer(serializers.ModelSerializer):
     has_selfie = serializers.SerializerMethodField()
     orientation_done = serializers.SerializerMethodField()
     orientation_url = serializers.SerializerMethodField()
+    place_label = serializers.SerializerMethodField()
 
     class Meta:
         model = Rider
         fields = [
             "id",
             "name",
+            "place",
+            "place_label",
             "area",
             "area_name",
             "status",
@@ -68,6 +72,9 @@ class RiderSerializer(serializers.ModelSerializer):
             "orientation_done",
             "orientation_url",
         ]
+
+    def get_place_label(self, rider) -> str:
+        return label_of(rider.place)
 
     def get_has_license(self, rider) -> bool:
         return bool(rider.license_photo)
@@ -93,6 +100,8 @@ class SignUpSerializer(serializers.Serializer):
     area = serializers.PrimaryKeyRelatedField(queryset=Area.objects.filter(active=True))
     # R0: customers see the rider's name.
     name = serializers.CharField(max_length=120, min_length=2, trim_whitespace=True)
+    # UI15-3: where the rider lives (PSGC barangay), optional.
+    place = PlaceField()
 
 
 class PhotoSerializer(serializers.Serializer):
@@ -153,6 +162,7 @@ class SignUpView(APIView):
                 account_of(request.user),
                 body.validated_data["area"],
                 body.validated_data["name"],
+                place=body.validated_data.get("place"),
             )
         except RiderError as error:
             return refused(error)

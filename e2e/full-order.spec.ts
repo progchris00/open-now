@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { clickUntilGone, open } from "./tests/ready";
+import { clickUntilGone, open, pickPlace } from "./tests/ready";
 import { orderCode, seed, signIn } from "./tests/seed";
 
 
@@ -58,7 +58,7 @@ for (const viewport of [
     await customer.getByRole("link", { name: "Checkout" }).click();
 
     await customer.getByLabel("Full name").fill("E2E Customer");
-    await customer.getByLabel("Barangay").fill("Poblacion");
+    await pickPlace(customer);
     await customer.getByLabel("Street and house number").fill("12 Rizal St.");
     await customer.getByLabel("Landmark").fill("Blue gate");
     await customer.getByRole("button", { name: "Use my location" }).click();
