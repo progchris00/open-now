@@ -31,6 +31,14 @@ class Rider(models.Model):
     area = models.ForeignKey(Area, on_delete=models.PROTECT, related_name="riders")
     # R0: the name customers and admins see.
     name = models.CharField(max_length=120, blank=True, default="")
+    # UI15-2: the rider's home PSGC barangay (city and province follow from it)
+    place = models.ForeignKey(
+        "places.Barangay",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
     license_photo = models.FileField(
         storage=private_storage, upload_to="rider-ids/%Y/%m/", blank=True
     )

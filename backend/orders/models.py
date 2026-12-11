@@ -158,6 +158,15 @@ class Order(models.Model):
     street = models.CharField(max_length=200, blank=True, default="")
     landmark = models.CharField(max_length=200, blank=True, default="")
     delivery_note = models.CharField(max_length=300, blank=True, default="")
+    # UI15-2: the PSGC barangay (city and province follow from it); the text
+    # above stays for display and for rows not matched yet.
+    place = models.ForeignKey(
+        "places.Barangay",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
 
     idempotency_key = models.CharField(max_length=IDEMPOTENCY_KEY_MAX_LENGTH)
     request_fingerprint = models.CharField(max_length=64)

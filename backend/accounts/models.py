@@ -122,6 +122,15 @@ class Address(models.Model):
     )
     label = models.CharField(max_length=10, choices=Label.choices, default=Label.HOME)
     barangay = models.CharField(max_length=120)
+    # UI15-2: the PSGC barangay (city and province follow from it); the text
+    # above stays for display and for rows not matched yet.
+    place = models.ForeignKey(
+        "places.Barangay",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
     street = models.CharField(max_length=200)
     landmark = models.CharField(max_length=200, blank=True, default="")
     latitude = models.FloatField(null=True, blank=True)

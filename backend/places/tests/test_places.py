@@ -30,14 +30,14 @@ def test_lists_cascade(api, set_settings) -> None:
     kalibo = next(c for c in cities if c["name"] == "Kalibo")
     assert kalibo["kind"] == "municipality"
     barangays = client.get("/api/places/barangays", {"city": kalibo["code"]}).json()
-    assert any(b["name"] == "Andagao" for b in barangays)
+    assert any(b["name"] == "Andagaw" for b in barangays)
     assert client.get("/api/places/cities", {"province": "x"}).status_code == 400
 
 
 def test_search_and_detail(api, set_settings) -> None:
     client = api()
-    hits = client.get("/api/places/search", {"q": "andagao kalibo"}).json()
-    assert hits and hits[0]["label"] == "Andagao, Kalibo, Aklan"
+    hits = client.get("/api/places/search", {"q": "andagaw kalibo"}).json()
+    assert hits and hits[0]["label"] == "Andagaw, Kalibo, Aklan"
     detail = client.get(f"/api/places/barangays/{hits[0]['code']}").json()
     assert detail["city"] == "Kalibo" and detail["province"] == "Aklan"
     assert client.get("/api/places/search", {"q": "a"}).status_code == 400
@@ -83,8 +83,9 @@ def test_old_rows_get_their_place(set_settings, food) -> None:
     from .conftest import make_area, make_shop
 
     area = make_area(name="Malay", province="Aklan")
-    shop = make_shop(area, food, barangay="Brgy. Balabag")
-    unknown = make_shop(area, food, barangay="Nowhere at all")
+    shop, unknown = make_shop(area, food), make_shop(area, food)
+    Shop.objects.filter(pk=shop.pk).update(barangay="Brgy. Balabag", place=None)
+    Shop.objects.filter(pk=unknown.pk).update(barangay="Nowhere at all", place=None)
     match_areas()
     assert list(area.cities.values_list("name", flat=True)) == ["Malay"]
     problems = match_rows()

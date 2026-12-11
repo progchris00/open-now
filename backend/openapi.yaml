@@ -5916,6 +5916,116 @@ paths:
               schema:
                 $ref: '#/components/schemas/PlacementError'
           description: ''
+  /api/places/barangays:
+    get:
+      operationId: placesBarangays
+      parameters:
+      - in: query
+        name: city
+        schema:
+          type: string
+        required: true
+      tags:
+      - places
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Place'
+          description: ''
+  /api/places/barangays/{code}:
+    get:
+      operationId: placesBarangay
+      description: One barangay with its city and province (to fill a picker from
+        a code).
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - places
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlaceHit'
+          description: ''
+  /api/places/cities:
+    get:
+      operationId: placesCities
+      parameters:
+      - in: query
+        name: province
+        schema:
+          type: string
+        required: true
+      tags:
+      - places
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/City'
+          description: ''
+  /api/places/provinces:
+    get:
+      operationId: placesProvinces
+      tags:
+      - places
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Place'
+          description: ''
+  /api/places/search:
+    get:
+      operationId: placesSearch
+      description: 'Type-ahead: ''andagao kal'' → ''Andagao, Kalibo, Aklan'' (up to
+        20).'
+      parameters:
+      - in: query
+        name: province
+        schema:
+          type: string
+      - in: query
+        name: q
+        schema:
+          type: string
+        required: true
+      tags:
+      - places
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlaceHit'
+          description: ''
   /api/privacy:
     get:
       operationId: getPrivacyNotice
@@ -7948,6 +8058,19 @@ components:
           maxLength: 200
       required:
       - answer
+    City:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        kind:
+          type: string
+      required:
+      - code
+      - kind
+      - name
     Closure:
       type: object
       properties:
@@ -11262,6 +11385,43 @@ components:
       required:
       - lat
       - lng
+    Place:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+      required:
+      - code
+      - name
+    PlaceHit:
+      type: object
+      properties:
+        code:
+          type: string
+          description: The barangay's PSGC code.
+        barangay:
+          type: string
+        city:
+          type: string
+        city_code:
+          type: string
+        province:
+          type: string
+        province_code:
+          type: string
+        label:
+          type: string
+          description: “Andagao, Kalibo, Aklan”.
+      required:
+      - barangay
+      - city
+      - city_code
+      - code
+      - label
+      - province
+      - province_code
     PlaceOrder:
       type: object
       properties:

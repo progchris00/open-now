@@ -36,6 +36,7 @@ testpaths = [
     "riders/tests",
     "shops/tests",
     "catalog/tests",
+    "places/tests",
 ]
 pythonpath = ["."]
 
