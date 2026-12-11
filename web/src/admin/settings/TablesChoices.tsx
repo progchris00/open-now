@@ -15,23 +15,9 @@ import { useAdminConfirm } from "../ui/confirm";
 import { Select } from "../ui/field";
 import { ErrorState, Skeleton } from "../ui/states";
 import { clearPicks, DEFAULT_TABLE_PREFS, ROW_SIZES } from "../ui/tablePrefs";
+import { ADMIN_TABLES } from "../ui/tableKeys";
 import { useToast } from "../ui/toast";
 
-/** The admin tables, by the key their pager saves under. */
-export const ADMIN_TABLES: { key: string; label: string }[] = [
-  { key: "orders", label: "Orders" },
-  { key: "people", label: "People" },
-  { key: "shops-today", label: "Shops today" },
-  { key: "shop-income", label: "Shop income and bills" },
-  { key: "bills", label: "Bills" },
-  { key: "online-payments-that-need-you", label: "Online payments" },
-  { key: "cash-problems", label: "Cash problems" },
-  { key: "complaints", label: "Complaints" },
-  { key: "items-going-back-to-shops", label: "Items going back to shops" },
-  { key: "reviews", label: "Reviews" },
-  { key: "blocked-numbers", label: "Blocked numbers" },
-  { key: "audit-log", label: "Audit log" },
-];
 
 function Editor({ saved }: { saved: TablesPref }) {
   const [pref, setPref] = useState<TablesPref>(saved);

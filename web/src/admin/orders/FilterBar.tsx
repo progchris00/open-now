@@ -220,7 +220,7 @@ export function FilterBar({ shown, params, set }: Props) {
     <>
       {shown.map(control)}
       {shown.length === 0 && (
-        <Link href="/admin/settings?section=orders-filters" className="min-h-10 content-center text-sm font-semibold text-ad-green hover:underline">
+        <Link href="/admin/settings?section=orders-page&tab=filters" className="min-h-10 content-center text-sm font-semibold text-ad-green hover:underline">
           Add filters in Settings
         </Link>
       )}
