@@ -31,8 +31,12 @@ def test_rider_filter_and_no_rider(api, admin, area, food) -> None:
     with_rider = make_order(shop, status="picked_up", rider=rider)
     without = make_order(shop)
     client = api(admin)
-    assert ids(client.get(URL, {"rider": rider.pk, "shop": shop.pk}).json()) == {with_rider.pk}
-    assert ids(client.get(URL, {"rider": "none", "shop": shop.pk}).json()) == {without.pk}
+    assert ids(client.get(URL, {"rider": rider.pk, "shop": shop.pk}).json()) == {
+        with_rider.pk
+    }
+    assert ids(client.get(URL, {"rider": "none", "shop": shop.pk}).json()) == {
+        without.pk
+    }
     assert client.get(URL, {"rider": "x"}).status_code == 400
 
 
@@ -41,7 +45,9 @@ def test_discount_filter(api, admin, area, food) -> None:
     senior = make_order(shop, senior_pwd=True)
     plain = make_order(shop)
     client = api(admin)
-    assert ids(client.get(URL, {"discount": "1", "shop": shop.pk}).json()) == {senior.pk}
+    assert ids(client.get(URL, {"discount": "1", "shop": shop.pk}).json()) == {
+        senior.pk
+    }
     assert ids(client.get(URL, {"discount": "0", "shop": shop.pk}).json()) == {plain.pk}
 
 
@@ -51,10 +57,19 @@ def test_total_range(api, admin, area, food) -> None:
     shop = make_shop(area, food)
     small = make_order(shop)
     big = make_order(shop)
-    Order.objects.filter(pk=big.pk).update(total=Decimal("900.00"))
+    Order.objects.filter(pk=big.pk).update(
+        items_total=Decimal("855.00"),
+        total=Decimal("900.00"),
+        bill=Decimal("1000.00"),
+        change=Decimal("100.00"),
+    )
     client = api(admin)
-    assert ids(client.get(URL, {"total_min": "500", "shop": shop.pk}).json()) == {big.pk}
-    assert ids(client.get(URL, {"total_max": "200", "shop": shop.pk}).json()) == {small.pk}
+    assert ids(client.get(URL, {"total_min": "500", "shop": shop.pk}).json()) == {
+        big.pk
+    }
+    assert ids(client.get(URL, {"total_max": "200", "shop": shop.pk}).json()) == {
+        small.pk
+    }
     assert client.get(URL, {"total_min": "500", "total_max": "100"}).status_code == 400
     assert client.get(URL, {"total_min": "abc"}).status_code == 400
 
@@ -72,9 +87,11 @@ def test_delivered_date_range(api, admin, area, food) -> None:
     )
     make_order(shop)  # not delivered
     day = timezone.localdate().isoformat()
-    body = api(admin).get(
-        URL, {"delivered_from": day, "delivered_to": day, "shop": shop.pk}
-    ).json()
+    body = (
+        api(admin)
+        .get(URL, {"delivered_from": day, "delivered_to": day, "shop": shop.pk})
+        .json()
+    )
     assert ids(body) == {today.pk}
 
 

@@ -103,6 +103,11 @@ urlpatterns = [
         preferences.TablesPreferenceView.as_view(),
         name="admin-tables-preference",
     ),
+    path(
+        "admin/preferences/orders-filters",
+        preferences.OrdersFiltersPreferenceView.as_view(),
+        name="admin-orders-filters-preference",
+    ),
     path("admin/search", search.AdminSearchView.as_view(), name="admin-search"),
     path("admin/figures", figures.FigureListView.as_view(), name="admin-figures"),
     path(

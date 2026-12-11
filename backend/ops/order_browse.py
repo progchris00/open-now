@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime, time, timedelta
+from decimal import Decimal, InvalidOperation
 
 from django.db.models import Count, OuterRef, Q, Subquery
 from django.utils import timezone
@@ -60,6 +61,57 @@ def _digits(q: str) -> str | None:
     return raw.lstrip("0") or None
 
 
+def _money(raw: str | None, name: str) -> Decimal | None:
+    if raw in (None, ""):
+        return None
+    try:
+        value = Decimal(raw)
+    except InvalidOperation as error:
+        raise ValidationError({name: "A peso amount."}) from error
+    if not value.is_finite() or value < 0:
+        raise ValidationError({name: "A peso amount."})
+    return value
+
+
+def _new_filters(orders, params, zone):
+    """UI13-3: rider, Senior/PWD discount, total range, delivered date range."""
+    rider = params.get("rider")
+    if rider:
+        wanted = [v for v in rider.split(",") if v]
+        none = "none" in wanted
+        try:
+            pks = [int(v) for v in wanted if v != "none"]
+        except ValueError as error:
+            raise ValidationError({"rider": "Rider ids or none."}) from error
+        match = Q(rider_id__in=pks)
+        if none:
+            match |= Q(rider__isnull=True)
+        orders = orders.filter(match)
+    if params.get("discount") in ("1", "0"):
+        orders = orders.filter(senior_pwd=params["discount"] == "1")
+    low = _money(params.get("total_min"), "total_min")
+    high = _money(params.get("total_max"), "total_max")
+    if low is not None and high is not None and low > high:
+        raise ValidationError({"total_min": "From is more than To."})
+    if low is not None:
+        orders = orders.filter(total__gte=low)
+    if high is not None:
+        orders = orders.filter(total__lte=high)
+    start = _day(params.get("delivered_from"), "delivered_from")
+    end = _day(params.get("delivered_to"), "delivered_to")
+    if start and end and start > end:
+        raise ValidationError({"delivered_from": "From is after To."})
+    if start:
+        orders = orders.filter(
+            delivered_at__gte=datetime.combine(start, time.min, zone)
+        )
+    if end:
+        orders = orders.filter(
+            delivered_at__lt=datetime.combine(end + timedelta(days=1), time.min, zone)
+        )
+    return orders
+
+
 def filtered(params) -> tuple:
     from orders.models import OrderStatusHistory
 
@@ -105,6 +157,7 @@ def filtered(params) -> tuple:
         orders = orders.filter(payment_method=params["payment"])
     if params.get("problem") in ("1", "true"):
         orders = orders.filter(PROBLEM)
+    orders = _new_filters(orders, params, zone)
     counts = {name: orders.filter(rule).count() for name, rule in VIEWS.items()}
     view = params.get("view")
     if view:
@@ -180,6 +233,12 @@ PARAMS = [
         "shop",
         "payment",
         "problem",
+        "rider",
+        "discount",
+        "total_min",
+        "total_max",
+        "delivered_from",
+        "delivered_to",
         "page",
         "page_size",
     )

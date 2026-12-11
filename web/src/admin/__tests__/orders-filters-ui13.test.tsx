@@ -93,7 +93,7 @@ describe("the Orders filter bar follows the setting (UI13-3)", () => {
     const user = userEvent.setup();
     render();
     const chip = await screen.findByRole("button", { name: "Clear Area filter" });
-    expect(chip.textContent).toContain("Kalibo");
+    await vi.waitFor(() => expect(chip.parentElement!.textContent).toContain("Area: Kalibo"));
     await vi.waitFor(() => expect(browsed.at(-1)?.get("area")).toBe("1"));
     await user.click(chip);
     expect(router.replace).toHaveBeenCalledWith("/admin/orders", { scroll: false });

@@ -13,4 +13,8 @@ export const server = setupServer(
   http.get(`${API}/api/admin/preferences/tables`, () =>
     HttpResponse.json({ default: 10, sizes: [10, 25, 50, 100], tables: {} }),
   ),
+  // UI13-3: the Orders page asks which filters to show.
+  http.get(`${API}/api/admin/preferences/orders-filters`, () =>
+    HttpResponse.json({ filters: ["date", "status", "area", "payment", "problem"] }),
+  ),
 );
