@@ -6,6 +6,7 @@
 export const ADMIN_TABLES: { key: string; label: string }[] = [
   { key: "orders", label: "Orders" },
   { key: "people", label: "People" },
+  { key: "shops", label: "Shops" },
   { key: "shops-today", label: "Shops today" },
   { key: "shop-income", label: "Shop income and bills" },
   { key: "bills", label: "Bills" },

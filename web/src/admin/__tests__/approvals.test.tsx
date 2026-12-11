@@ -7,7 +7,7 @@ import { API, server } from "@/test/msw";
 import { renderWithQuery } from "@/test/render";
 
 import { AdminRoot } from "../AdminRoot";
-import { ApprovalsDesk, missingFor, step } from "../approvals/ApprovalsDesk";
+import { ApprovalsDesk, missingFor, ShopStatusActions, step } from "../approvals/ApprovalsDesk";
 
 const router = { push: vi.fn(), replace: vi.fn() };
 const nav = vi.hoisted(() => ({ search: "" }));
@@ -109,10 +109,9 @@ describe("approvals (UI4-5)", () => {
     expect(router.replace).toHaveBeenLastCalledWith("/admin/approvals?open=shop-2", { scroll: false });
   });
 
-  it("pause needs a reason and shows before and after", async () => {
-    nav.search = "tab=all&open=shop-3";
+  it("pause needs a reason and shows before and after (UI15-6: on the shop's page)", async () => {
     const user = userEvent.setup();
-    render();
+    renderWithQuery(<AdminRoot><ShopStatusActions shop={SHOPS[2] as never} /></AdminRoot>);
     await user.click(await screen.findByRole("button", { name: "Pause" }));
     const dialog = screen.getByRole("alertdialog", { name: "Pause Shop 3?" });
     expect(within(dialog).getByText("Approved")).toBeTruthy();
@@ -126,10 +125,16 @@ describe("approvals (UI4-5)", () => {
   });
 
   it("a paused shop can be restored, not paused again", async () => {
-    nav.search = "tab=all&open=shop-4";
-    render();
+    renderWithQuery(<AdminRoot><ShopStatusActions shop={SHOPS[3] as never} /></AdminRoot>);
     expect(await screen.findByRole("button", { name: "Restore" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
+  });
+
+  it("no All shops tab any more; old links go to the Shops page (UI15-6)", async () => {
+    nav.search = "tab=all&open=shop-3";
+    render();
+    await vi.waitFor(() => expect(router.replace).toHaveBeenCalledWith("/admin/shops/3"));
+    expect(screen.queryByRole("tab", { name: /All shops/ })).toBeNull();
   });
 
   it("riders: checklist, blocked until ready, approve when ready", async () => {

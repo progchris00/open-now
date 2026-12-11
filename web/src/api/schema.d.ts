@@ -846,6 +846,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/preferences/shop-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminShopPagePreference"];
+        put: operations["adminSetShopPagePreference"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/preferences/shops-today": {
         parameters: {
             query?: never;
@@ -1300,6 +1316,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/shops/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminShop"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/shops/{id}/approve": {
         parameters: {
             query?: never;
@@ -1310,6 +1342,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["adminApproveShop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/shops/{id}/checkins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminShopCheckIns"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1364,6 +1412,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/shops/{id}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminShopOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/shops/{id}/poke": {
         parameters: {
             query?: never;
@@ -1374,6 +1438,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["adminPokeShop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/shops/{id}/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminShopProducts"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3677,6 +3757,16 @@ export interface components {
             secret?: string;
             otpauth_url?: string;
         };
+        AdminProduct: {
+            readonly id: number;
+            name: string;
+            /** Format: decimal */
+            price: string;
+            available?: boolean;
+            section?: string;
+            /** Format: uri */
+            photo_url?: string;
+        };
         AdminQr: {
             readonly id: number;
             provider: components["schemas"]["ProviderEnum"];
@@ -3746,6 +3836,37 @@ export interface components {
             pending_name?: string;
             /** Format: date-time */
             readonly created_at: string;
+            category_name: string;
+            readonly place_label: string;
+            barangay_code: string | null;
+            readonly city_code: string | null;
+            readonly province_code: string | null;
+        };
+        AdminShopDetail: {
+            readonly id: number;
+            name: string;
+            category: string;
+            area: number;
+            area_name: string;
+            barangay: string;
+            street?: string;
+            landmark?: string;
+            status?: components["schemas"]["ShopStatusEnum"];
+            uses_own_rider?: boolean;
+            owner_mobile: string;
+            readonly has_id_photo: boolean;
+            pending_name?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            category_name: string;
+            readonly place_label: string;
+            barangay_code: string | null;
+            readonly city_code: string | null;
+            readonly province_code: string | null;
+            description?: string;
+            readonly hours: {
+                [key: string]: unknown;
+            }[];
         };
         /**
          * @description A2: after enrolment the ten recovery codes, shown once; always how
@@ -4081,6 +4202,13 @@ export interface components {
             /** Format: date-time */
             poked_at: string | null;
         };
+        CheckInDay: {
+            /** Format: date */
+            date: string;
+            answer: string | null;
+            /** Format: date-time */
+            answered_at: string | null;
+        };
         CheckInRequest: {
             answer: components["schemas"]["AnswerEnum"];
             /** Format: time */
@@ -4251,6 +4379,13 @@ export interface components {
             /** Format: time */
             closes2?: string | null;
             closed: boolean;
+        };
+        DaySales: {
+            /** Format: date */
+            date: string;
+            /** Format: decimal */
+            sales: string;
+            orders: number;
         };
         DecideName: {
             approve: boolean;
@@ -4426,6 +4561,14 @@ export interface components {
          * @enum {string}
          */
         FigureValueKindEnum: "count" | "money" | "minutes" | "percent";
+        /**
+         * @description * `sales` - sales
+         *     * `orders` - orders
+         *     * `avg_order_value` - avg_order_value
+         *     * `acceptance_rate` - acceptance_rate
+         * @enum {string}
+         */
+        FiguresEnum: "sales" | "orders" | "avg_order_value" | "acceptance_rate";
         Filters: {
             area?: number[];
             shop?: number;
@@ -5222,6 +5365,11 @@ export interface components {
         OrdersTable: {
             columns: components["schemas"]["OrderColumn"][];
         };
+        Overview: {
+            periods: components["schemas"]["Period"][];
+            acceptance_rate: number | null;
+            daily: components["schemas"]["DaySales"][];
+        };
         OwnerReset: {
             reason: string;
             confirm: string;
@@ -5426,6 +5574,29 @@ export interface components {
          * @enum {string}
          */
         PaymentStatusEnum: "unpaid" | "awaiting_confirmation" | "paid" | "disputed" | "refund_due" | "refunded";
+        Period: {
+            key: string;
+            label: string;
+            /** Format: decimal */
+            sales: string;
+            orders: number;
+            /** Format: decimal */
+            avg_order_value: string;
+            /** Format: decimal */
+            previous_sales: string;
+            previous_orders: number;
+            /** Format: decimal */
+            change: string | null;
+        };
+        /**
+         * @description * `today` - today
+         *     * `yesterday` - yesterday
+         *     * `week` - week
+         *     * `month` - month
+         *     * `last_30` - last_30
+         * @enum {string}
+         */
+        PeriodsEnum: "today" | "yesterday" | "week" | "month" | "last_30";
         Photo: {
             /** Format: uri */
             photo: string;
@@ -5984,6 +6155,10 @@ export interface components {
         ShopError: {
             code: string;
             detail: string;
+        };
+        ShopPagePreference: {
+            figures: components["schemas"]["FiguresEnum"][];
+            periods: components["schemas"]["PeriodsEnum"][];
         };
         ShopReviews: {
             average: string | null;
@@ -7935,6 +8110,50 @@ export interface operations {
             };
         };
     };
+    adminShopPagePreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopPagePreference"];
+                };
+            };
+        };
+    };
+    adminSetShopPagePreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShopPagePreference"];
+                "application/x-www-form-urlencoded": components["schemas"]["ShopPagePreference"];
+                "multipart/form-data": components["schemas"]["ShopPagePreference"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopPagePreference"];
+                };
+            };
+        };
+    };
     adminShopsTodayPreference: {
         parameters: {
             query?: never;
@@ -8736,6 +8955,11 @@ export interface operations {
     adminListShops: {
         parameters: {
             query?: {
+                area?: string;
+                barangay?: string;
+                city?: string;
+                province?: string;
+                q?: string;
                 status?: string;
             };
             header?: never;
@@ -8778,6 +9002,27 @@ export interface operations {
             };
         };
     };
+    adminShop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminShopDetail"];
+                };
+            };
+        };
+    };
     adminApproveShop: {
         parameters: {
             query?: never;
@@ -8803,6 +9048,27 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    adminShopCheckIns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckInDay"][];
+                };
             };
         };
     };
@@ -8881,6 +9147,30 @@ export interface operations {
             };
         };
     };
+    adminShopOverview: {
+        parameters: {
+            query?: {
+                /** @description Comma-separated: today,yesterday,week,month,last_30 */
+                periods?: string;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Overview"];
+                };
+            };
+        };
+    };
     adminPokeShop: {
         parameters: {
             query?: never;
@@ -8898,6 +9188,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PokeResult"];
+                };
+            };
+        };
+    };
+    adminShopProducts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminProduct"][];
                 };
             };
         };
