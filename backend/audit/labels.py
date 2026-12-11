@@ -12,7 +12,7 @@ from .models import AuditLog
 
 # The dashboard's kinds of action, by the start of `what`.
 KINDS: dict[str, tuple[str, ...]] = {
-    "order": ("order.",),
+    "order": ("order.", "orders."),
     "shop": ("shop.", "product."),
     "rider": ("rider.",),
     "money": ("bill.", "cash.", "payment."),

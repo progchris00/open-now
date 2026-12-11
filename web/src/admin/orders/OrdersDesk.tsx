@@ -40,6 +40,7 @@ import { DEFAULT_ORDER_COLUMNS } from "./columns";
 import { CustomerTimeline, Receipt } from "./OrderStory";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
+import { ExportMenu } from "./ExportMenu";
 import { activeFilters, FilterBar } from "./FilterBar";
 import { DEFAULT_ORDER_FILTERS, ORDER_FILTER_KEYS, type OrderFilterKey } from "./filters";
 import { readPick, resolveSize, savePick, useTablePrefs } from "../ui/tablePrefs";
@@ -534,7 +535,8 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
             </>
           )}
         </span>
-        <span className="flex flex-wrap gap-x-4">
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <ExportMenu count={data?.count ?? 0} filters={filters} params={params} />
           <Link href="/admin/settings?section=orders-filters" className="text-sm font-semibold text-ad-green hover:underline">
             Choose filters
           </Link>

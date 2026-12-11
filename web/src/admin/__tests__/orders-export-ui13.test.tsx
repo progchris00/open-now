@@ -60,7 +60,7 @@ describe("Export the Orders list (UI13-4)", () => {
     await user.click(within(dialog).getByRole("button", { name: "Export" }));
     await vi.waitFor(() => expect(exported).toHaveLength(1));
     const url = exported[0];
-    expect([url.searchParams.get("format"), url.searchParams.get("status"), url.searchParams.get("payment")]).toEqual(["xlsx", "delivered", "online"]);
+    expect([url.searchParams.get("file"), url.searchParams.get("status"), url.searchParams.get("payment")]).toEqual(["xlsx", "delivered", "online"]);
     expect(url.searchParams.get("page")).toBeNull();
     await vi.waitFor(() => expect(URL.createObjectURL).toHaveBeenCalled());
   });

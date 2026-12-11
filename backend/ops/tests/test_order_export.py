@@ -32,7 +32,7 @@ def test_csv_matches_the_filters_and_columns(api, admin, area, food) -> None:
     make_order(other, status="delivered")
     make_order(kape, status="cancelled")
     response = api(admin).get(
-        URL, {"format": "csv", "shop": kape.pk, "status": "delivered"}
+        URL, {"file": "csv", "shop": kape.pk, "status": "delivered"}
     )
     assert response.status_code == 200
     assert response["Content-Type"].startswith("text/csv")
@@ -58,17 +58,23 @@ def test_uses_the_admins_columns_and_names(api, admin, area, food) -> None:
     client = api(admin)
     client.put(
         "/api/admin/preferences/orders-table",
-        {"columns": [{"key": "id"}, {"key": "status", "label": "State"}, {"key": "items"}]},
+        {
+            "columns": [
+                {"key": "id"},
+                {"key": "status", "label": "State"},
+                {"key": "items"},
+            ]
+        },
         format="json",
     )
-    rows = rows_of(client.get(URL, {"format": "csv", "shop": shop.pk}))
+    rows = rows_of(client.get(URL, {"file": "csv", "shop": shop.pk}))
     assert rows[0] == ["Order", "State", "Items"]
 
 
 def test_formula_cells_are_escaped(api, admin, area, food) -> None:
     shop = make_shop(area, food, name="=HYPERLINK(1)")
     make_order(shop, customer_name="+cmd")
-    rows = rows_of(api(admin).get(URL, {"format": "csv", "shop": shop.pk}))
+    rows = rows_of(api(admin).get(URL, {"file": "csv", "shop": shop.pk}))
     assert rows[1][2] == "'=HYPERLINK(1)"
     assert rows[1][4].startswith("'+cmd")
 
@@ -79,7 +85,7 @@ def test_xlsx_has_header_lines_and_typed_cells(api, admin, area, food) -> None:
     shop = make_shop(area, food, name="Kape")
     make_order(shop, status="delivered")
     response = api(admin).get(
-        URL, {"format": "xlsx", "shop": shop.pk, "status": "delivered"}
+        URL, {"file": "xlsx", "shop": shop.pk, "status": "delivered"}
     )
     assert response.status_code == 200
     sheet = load_workbook(io.BytesIO(response.content)).active
@@ -96,7 +102,7 @@ def test_xlsx_has_header_lines_and_typed_cells(api, admin, area, food) -> None:
 def test_pdf(api, admin, area, food) -> None:
     shop = make_shop(area, food)
     make_order(shop)
-    response = api(admin).get(URL, {"format": "pdf", "shop": shop.pk})
+    response = api(admin).get(URL, {"file": "pdf", "shop": shop.pk})
     assert response.status_code == 200
     assert response["Content-Type"] == "application/pdf"
     assert response.content.startswith(b"%PDF")
@@ -109,15 +115,15 @@ def test_caps_rows_and_says_so(api, admin, area, food, monkeypatch) -> None:
     shop = make_shop(area, food)
     for _ in range(3):
         make_order(shop)
-    response = api(admin).get(URL, {"format": "csv", "shop": shop.pk})
+    response = api(admin).get(URL, {"file": "csv", "shop": shop.pk})
     assert len(rows_of(response)) == 3  # header + 2
     assert response["X-Export-Truncated"] == "3"
 
 
 def test_bad_format_and_bad_filters(api, admin) -> None:
     client = api(admin)
-    assert client.get(URL, {"format": "doc"}).status_code == 400
-    assert client.get(URL, {"format": "csv", "status": "nope"}).status_code == 400
+    assert client.get(URL, {"file": "doc"}).status_code == 400
+    assert client.get(URL, {"file": "csv", "status": "nope"}).status_code == 400
 
 
 def test_audit_entry_and_rate_limit(api, admin, area, food, monkeypatch) -> None:
@@ -128,14 +134,14 @@ def test_audit_entry_and_rate_limit(api, admin, area, food, monkeypatch) -> None
     shop = make_shop(area, food)
     make_order(shop)
     client = api(admin)
-    assert client.get(URL, {"format": "csv", "shop": shop.pk}).status_code == 200
+    assert client.get(URL, {"file": "csv", "shop": shop.pk}).status_code == 200
     entry = AuditLog.objects.filter(what="orders.exported").first()
     assert entry and entry.who == admin
     assert entry.after["format"] == "csv" and entry.after["rows"] == 1
     assert entry.after["filters"]["shop"] == str(shop.pk)
-    assert client.get(URL, {"format": "csv"}).status_code == 200
-    assert client.get(URL, {"format": "csv"}).status_code == 429
+    assert client.get(URL, {"file": "csv"}).status_code == 200
+    assert client.get(URL, {"file": "csv"}).status_code == 429
 
 
 def test_admins_only(api, set_settings) -> None:
-    assert api(make_user("customer")).get(URL, {"format": "csv"}).status_code == 403
+    assert api(make_user("customer")).get(URL, {"file": "csv"}).status_code == 403

@@ -718,6 +718,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/orders/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminExportOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/payment-qrs": {
         parameters: {
             query?: never;
@@ -7353,6 +7369,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Browse"];
+                };
+            };
+        };
+    };
+    adminExportOrders: {
+        parameters: {
+            query: {
+                area?: string;
+                delivered_from?: string;
+                delivered_to?: string;
+                discount?: string;
+                file: "csv" | "pdf" | "xlsx";
+                from?: string;
+                payment?: string;
+                problem?: string;
+                q?: string;
+                rider?: string;
+                shop?: string;
+                status?: string;
+                to?: string;
+                total_max?: string;
+                total_min?: string;
+                view?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "application/pdf": string;
                 };
             };
         };
