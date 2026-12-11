@@ -45,6 +45,17 @@ describe("tables page instead of scrolling inside (UI12-2)", () => {
     expect((screen.getByLabelText("Rows per page") as HTMLSelectElement).value).toBe("10");
   });
 
+  it("Previous and Next are icon-only buttons with a name and a tooltip", () => {
+    renderTable(32);
+    const nav = screen.getByRole("navigation", { name: "People pages" });
+    for (const name of ["Previous page", "Next page"]) {
+      const b = within(nav).getByRole("button", { name });
+      expect(b.textContent?.trim()).toBe("");
+      expect(b.querySelector("svg")).toBeTruthy();
+      expect(b.getAttribute("title")).toBe(name);
+    }
+  });
+
   it("numbered pages, Previous and Next; the current page is marked", async () => {
     const user = userEvent.setup();
     renderTable(32);

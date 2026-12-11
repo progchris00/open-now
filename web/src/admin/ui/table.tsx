@@ -7,6 +7,7 @@
  * UI4-12: under 640 px each row stacks into label / value lines (CSS only,
  * so screen readers still get a table).
  */
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
@@ -109,9 +110,9 @@ function Pager({
       </label>
       {pages > 1 && (
         <nav aria-label={`${caption} pages`} className="flex items-center gap-1">
-          {/* The name starts with the visible word (axe: label-content-name-mismatch). */}
-          <Button variant="secondary" size="sm" aria-label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-            Previous
+          {/* Icon-only: the name comes from aria-label, the tooltip from title. */}
+          <Button variant="secondary" size="sm" aria-label="Previous page" title="Previous page" className="min-w-8 px-2" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+            <ChevronLeft aria-hidden="true" className="size-4" />
           </Button>
           <span className="hidden items-center gap-1 sm:flex">
             {pageNumbers(page, pages).map((n, i) =>
@@ -139,8 +140,8 @@ function Pager({
           <span className="ad-num px-1 text-ad-muted sm:hidden">
             Page {page} of {pages}
           </span>
-          <Button variant="secondary" size="sm" aria-label="Next page" disabled={page >= pages} onClick={() => onPage(page + 1)}>
-            Next
+          <Button variant="secondary" size="sm" aria-label="Next page" title="Next page" className="min-w-8 px-2" disabled={page >= pages} onClick={() => onPage(page + 1)}>
+            <ChevronRight aria-hidden="true" className="size-4" />
           </Button>
         </nav>
       )}
