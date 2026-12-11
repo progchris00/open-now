@@ -72,3 +72,26 @@ def test_areas_carry_their_region(api, admin, area) -> None:
     )
     assert row["region_code"] == aklan.region_id
     assert row["region_name"] == aklan.region.name
+
+
+def test_map_pins_for_shops_and_online_riders(api, admin, area, food) -> None:
+    """UI16-3: shops at their pins (photo or none, open state) and riders online."""
+    from django.contrib.gis.geos import Point
+
+    from riders.models import Rider
+
+    shop = make_shop(area, food, name="Kape")
+    rider = Rider.objects.create(
+        user=make_user("rider"),
+        area=area,
+        status="approved",
+        online=True,
+        location=Point(122.36, 11.7, srid=4326),
+    )
+    data = api(admin).get("/api/admin/areas/pins", {"area": area.pk}).json()
+    pin = next(p for p in data["shops"] if p["id"] == shop.pk)
+    assert pin["name"] == "Kape" and pin["photo"] is None
+    assert pin["state"] == "silent" and pin["lat"] and pin["lng"]
+    assert any(r["id"] == rider.pk for r in data["riders"])
+    everywhere = api(admin).get("/api/admin/areas/pins").json()
+    assert any(p["id"] == shop.pk for p in everywhere["shops"])
