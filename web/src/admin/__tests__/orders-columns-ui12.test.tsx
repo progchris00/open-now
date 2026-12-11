@@ -60,7 +60,7 @@ describe("Orders table settings polish (UI12-1)", () => {
   it("Add column sits in the header; choosing asks first and adds at the end; unsaved dot", async () => {
     const user = userEvent.setup();
     render();
-    const header = (await screen.findByRole("heading", { name: "Orders table" })).closest("header")!;
+    const header = (await screen.findByRole("heading", { name: "What each order shows" })).closest("header")!;
     await user.click(within(header).getByRole("button", { name: "Add column" }));
     const menu = screen.getByRole("menu", { name: "Columns you can add" });
     expect(within(menu).getByRole("menuitem", { name: /Rider.*Who is delivering it/ })).toBeTruthy();

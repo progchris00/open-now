@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * UI13-2 Settings → Tables: rows per page for this admin. A default, the
+ * UI13-2 Settings → Orders view → Rows per page: rows per page for this admin. A default, the
  * sizes the pager offers, and an optional size for each table. Saved on the
  * server, so it follows the admin to another device.
  */
@@ -63,9 +63,9 @@ function Editor({ saved }: { saved: TablesPref }) {
     <section aria-labelledby="tables-choices" className="grid gap-5 rounded-xl border border-ad-line bg-ad-surface p-4">
       <div>
         <h2 id="tables-choices" className="text-[19px] font-bold">
-          Tables
+          Rows per page
         </h2>
-        <p className="text-ad-muted">How many rows each table shows per page. Only you see this choice.</p>
+        <p className="text-ad-muted">How many rows every table shows at once.</p>
       </div>
       <fieldset aria-label="Sizes offered" className="grid gap-2">
         <legend className="mb-1 font-semibold">Sizes offered in the pager</legend>

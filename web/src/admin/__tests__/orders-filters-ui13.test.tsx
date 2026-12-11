@@ -64,7 +64,7 @@ describe("Settings → Orders filters (UI13-3)", () => {
   it("Add filter at the top right asks first, then Save sends the list", async () => {
     const user = userEvent.setup();
     render();
-    const header = (await screen.findByRole("heading", { name: "Orders filters" })).closest("header")!;
+    const header = (await screen.findByRole("heading", { name: "Ways to narrow the list" })).closest("header")!;
     await user.click(within(header).getByRole("button", { name: "Add filter" }));
     const menu = screen.getByRole("menu", { name: "Filters you can add" });
     await user.click(within(menu).getByRole("menuitem", { name: /Rider/ }));
