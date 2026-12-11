@@ -9,7 +9,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { useShopList } from "@/api/admin";
-import { cn } from "@/lib/cn";
 
 import { Badge, type Tone } from "../ui/badge";
 import { Input } from "../ui/field";
@@ -17,6 +16,7 @@ import { LocationFilter, whereFrom, whereParams } from "../ui/LocationFilter";
 import { PageHeader } from "../ui/page-header";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
+import { ShowFilter, StatTiles } from "../ui/tracker";
 
 type Row = NonNullable<ReturnType<typeof useShopList>["data"]>[number];
 
@@ -62,25 +62,17 @@ export function ShopsDesk() {
   return (
     <div className="grid gap-6">
       <PageHeader title="Shops" description="Every shop: where it is, how it's doing, its menu and documents." />
-      <div role="group" aria-label="Shops at a glance" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {CARDS.map((c) => {
-          const n = c.key ? rows.filter((s) => s.status === c.key).length : rows.length;
-          const current = c.key === status;
-          return (
-            <button
-              key={c.key || "all"}
-              type="button"
-              aria-pressed={current}
-              onClick={() => go({ status: c.key })}
-              className={cn("grid gap-1 rounded-xl border bg-ad-surface p-4 text-left hover:border-ad-green", current ? "border-ad-green ring-2 ring-ad-green/30" : "border-ad-line")}
-            >
-              <span className="text-sm font-semibold text-ad-muted">{c.label}</span>{" "}
-              <strong className="ad-num text-[28px] leading-none">{shops.data ? n : "–"}</strong>
-            </button>
-          );
-        })}
-      </div>
+      <StatTiles
+        label="Shops at a glance"
+        loading={!shops.data}
+        tiles={CARDS.map((c) => ({ key: c.key || "all", label: c.label, value: c.key ? rows.filter((s) => s.status === c.key).length : rows.length }))}
+      />
       <div className="flex flex-wrap items-end gap-3">
+        <ShowFilter
+          value={status}
+          onChange={(value) => go({ status: value })}
+          options={CARDS.map((c) => ({ value: c.key, label: c.key ? c.label : "All", count: shops.data ? (c.key ? rows.filter((s) => s.status === c.key).length : rows.length) : undefined }))}
+        />
         <LocationFilter where={where} onChange={(w) => go(whereParams(w))} />
         <label className="grid gap-1 text-sm font-semibold">
           Find a shop
