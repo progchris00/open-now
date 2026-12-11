@@ -16,7 +16,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 const base = { status: "approved", reason: "", message: "", is_open: false, area_id: 1, area_name: "Kalibo", category: "Food", barangay: "Poblacion", city: "Kalibo", province: "Aklan", hours_today: "8:00 AM – 5:00 PM", checked_in_at: null, last_7: [], phone: "+639170000000", lat: 1, lng: 1, pokes_today: 0 };
-let rows = [
+const rows = [
   { ...base, id: 1, name: "Kape", answer: null, last_poke_at: null },
   { ...base, id: 2, name: "Inasal", answer: null, last_poke_at: new Date(Date.now() - 6 * 60_000).toISOString(), pokes_today: 1 },
 ];

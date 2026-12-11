@@ -133,6 +133,8 @@ def test_seeded_defaults_match_example_values(admin_client) -> None:
         "pickup_reassign_minutes",
         "failed_calls",
         "failed_wait_minutes",
+        "poke_sms_enabled",
+        "poke_cooldown_minutes",
         "delivery_photo_required",
         "sms_max_retries",
         "sms_retry_backoff_seconds",
@@ -428,3 +430,18 @@ def test_validation_reads_the_registry(admin_client) -> None:
         format="json",
     )
     assert ok.status_code == 200
+
+
+def test_a_setting_added_after_caching_is_found(admin_client) -> None:
+    """UI15-5: a migration adds a setting while the old list is cached."""
+    from django.core.cache import cache
+
+    from settings_store.cache import (
+        SETTINGS_CACHE_KEY,
+        get_cached_settings,
+        get_setting,
+    )
+
+    stale = [s for s in get_cached_settings() if s["key"] != "poke_cooldown_minutes"]
+    cache.set(SETTINGS_CACHE_KEY, stale)
+    assert get_setting("poke_cooldown_minutes") == 15

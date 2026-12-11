@@ -2623,6 +2623,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/MerchantShop'
           description: ''
+  /api/admin/shops/{id}/poke:
+    post:
+      operationId: adminPokeShop
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PokeResult'
+          description: ''
   /api/admin/shops/{id}/staff:
     get:
       operationId: adminListShopStaff
@@ -2771,6 +2792,33 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminShop'
+          description: ''
+  /api/admin/shops/poke:
+    post:
+      operationId: adminPokeShops
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PokeManyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PokeManyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PokeManyRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PokeManyResult'
           description: ''
   /api/admin/stats:
     get:
@@ -8098,6 +8146,11 @@ components:
           format: date-time
         must_answer:
           type: boolean
+        poked_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
       required:
       - answer
       - closes
@@ -8105,6 +8158,7 @@ components:
       - message
       - must_answer
       - opens
+      - poked_at
       - reason
       - usual_closed
       - usual_closes
@@ -11626,6 +11680,41 @@ components:
       required:
       - dates
       - reason
+    PokeManyRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: integer
+          maxItems: 500
+          minItems: 1
+      required:
+      - ids
+    PokeManyResult:
+      type: object
+      properties:
+        poked:
+          type: array
+          items:
+            type: integer
+        skipped:
+          type: integer
+      required:
+      - poked
+      - skipped
+    PokeResult:
+      type: object
+      properties:
+        poked_at:
+          type: string
+          format: date-time
+        next_at:
+          type: string
+          format: date-time
+      required:
+      - next_at
+      - poked_at
     Postgis1a8Enum:
       enum:
       - ok
@@ -13082,6 +13171,13 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DayAnswer'
+        last_poke_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        pokes_today:
+          type: integer
       required:
       - answer
       - area_id
@@ -13096,11 +13192,13 @@ components:
       - id
       - is_open
       - last_7
+      - last_poke_at
       - lat
       - lng
       - message
       - name
       - phone
+      - pokes_today
       - province
       - province_code
       - reason

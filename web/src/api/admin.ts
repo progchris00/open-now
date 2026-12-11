@@ -179,6 +179,23 @@ export function useShopsToday(where: ShopsTodayWhere | number | null = {}) {
 
 export type ShopToday = components["schemas"]["ShopToday"];
 
+/** UI15-5: poke a shop (or several) that hasn't checked in. */
+export function usePokeShop() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => unwrap(api.POST("/api/admin/shops/{id}/poke", { params: { path: { id } } })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["admin-shops-today"] }),
+  });
+}
+
+export function usePokeShops() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (ids: number[]) => unwrap(api.POST("/api/admin/shops/poke", { body: { ids } })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["admin-shops-today"] }),
+  });
+}
+
 /** UI15-4: this admin's Today's shops cards, columns and filters. */
 export type ShopsTodayPref = { cards: string[]; columns: { key: string; label?: string }[]; filters: string[] };
 export function useShopsTodayPref() {

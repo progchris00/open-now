@@ -1364,6 +1364,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/shops/{id}/poke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminPokeShop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/shops/{id}/staff": {
         parameters: {
             query?: never;
@@ -1406,6 +1422,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["adminSetShopStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/shops/poke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminPokeShops"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4046,6 +4078,8 @@ export interface components {
             /** Format: date-time */
             window_opens_at: string | null;
             must_answer: boolean;
+            /** Format: date-time */
+            poked_at: string | null;
         };
         CheckInRequest: {
             answer: components["schemas"]["AnswerEnum"];
@@ -5466,6 +5500,19 @@ export interface components {
             reason: components["schemas"]["ReasonB09Enum"];
             message?: string;
         };
+        PokeManyRequest: {
+            ids: number[];
+        };
+        PokeManyResult: {
+            poked: number[];
+            skipped: number;
+        };
+        PokeResult: {
+            /** Format: date-time */
+            poked_at: string;
+            /** Format: date-time */
+            next_at: string;
+        };
         /**
          * @description * `ok` - ok
          * @enum {string}
@@ -6003,6 +6050,9 @@ export interface components {
             province: string;
             province_code: string;
             last_7: components["schemas"]["DayAnswer"][];
+            /** Format: date-time */
+            last_poke_at: string | null;
+            pokes_today: number;
         };
         ShopsTodayPreference: {
             cards: components["schemas"]["CardsEnum"][];
@@ -8831,6 +8881,27 @@ export interface operations {
             };
         };
     };
+    adminPokeShop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PokeResult"];
+                };
+            };
+        };
+    };
     adminListShopStaff: {
         parameters: {
             query?: never;
@@ -8962,6 +9033,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminShop"];
+                };
+            };
+        };
+    };
+    adminPokeShops: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PokeManyRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PokeManyRequest"];
+                "multipart/form-data": components["schemas"]["PokeManyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PokeManyResult"];
                 };
             };
         };

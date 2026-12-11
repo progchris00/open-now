@@ -25,6 +25,12 @@ def get_setting(key: str) -> Any:
     for setting in get_cached_settings():
         if setting["key"] == key:
             return setting["value"]
+    # UI15-5: a setting added by a migration after the list was cached:
+    # read the list again once before saying it doesn't exist.
+    invalidate_settings_cache()
+    for setting in get_cached_settings():
+        if setting["key"] == key:
+            return setting["value"]
 
     raise Setting.DoesNotExist(f"Setting with key {key!r} does not exist")
 

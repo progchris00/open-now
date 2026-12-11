@@ -6,6 +6,10 @@ times are as named. Keep one entry per seeded setting
 """
 
 DESCRIPTIONS: dict[str, str] = {
+    "poke_sms_enabled": (
+        "Also text the shop when an admin pokes it to check in (SMS costs money)."
+    ),
+    "poke_cooldown_minutes": "Minutes before the same shop can be poked again.",
     "chat_sms_enabled": (
         "Text people about chat messages they haven't read (SMS costs money)."
     ),

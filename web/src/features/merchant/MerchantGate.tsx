@@ -15,6 +15,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 
 import { CheckInCard } from "./CheckInCard";
+import { PokeDialog } from "./PokeDialog";
 import { SignUpForm } from "./SignUpForm";
 import { WaitingCard } from "./WaitingCard";
 
@@ -44,7 +45,12 @@ export function MerchantGate({ children }: MerchantGateProps) {
     return <SignUpForm />;
   }
   if (shop.data.status !== "approved") return <WaitingCard shop={shop.data} />;
-  return <CheckInFirst>{children(shop.data)}</CheckInFirst>;
+  return (
+    <CheckInFirst>
+      {children(shop.data)}
+      <PokeDialog />
+    </CheckInFirst>
+  );
 }
 
 function hhmm(iso: string): string {
