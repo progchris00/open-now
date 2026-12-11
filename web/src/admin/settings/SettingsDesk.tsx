@@ -23,11 +23,7 @@ import { Input } from "../ui/field";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
-import { DashboardChoices } from "./DashboardChoices";
-import { OrdersFiltersChoices } from "./OrdersFiltersChoices";
-import { OrdersTableChoices } from "./OrdersTableChoices";
-import { TablesChoices } from "./TablesChoices";
-import { SearchChoices } from "./SearchChoices";
+import { PERSONAL_SECTIONS, PersonalPane, resolveSection, sectionHref } from "./sections";
 
 export { changedKeys } from "../audit/AuditDesk";
 
@@ -200,15 +196,7 @@ function SettingRow({ setting }: { setting: Setting }) {
 
 type Section = { id: string; label: string; summary: string; personal?: boolean };
 
-const PERSONAL: Section[] = [
-  { id: "dashboard", label: "Dashboard", summary: "What your dashboard shows.", personal: true },
-  { id: "search", label: "Search", summary: "What the search at the top looks through.", personal: true },
-  { id: "orders-table", label: "Orders table", summary: "The columns on the Orders page.", personal: true },
-  { id: "orders-filters", label: "Orders filters", summary: "The filters above the Orders table.", personal: true },
-  { id: "tables", label: "Tables", summary: "How many rows each table shows per page.", personal: true },
-];
-
-const sectionHref = (id: string) => `/admin/settings?section=${id}`;
+const PERSONAL: Section[] = PERSONAL_SECTIONS.map((x) => ({ id: x.id, label: x.label, summary: x.summary, personal: true }));
 
 /** UI8-3: the list of topics (right on wide screens), with a search across all settings. */
 function Topics({ sections, active, settings, hidden }: { sections: Section[]; active: string; settings: Setting[]; hidden: boolean }) {
@@ -309,7 +297,7 @@ function GroupPanel({ section, rows }: { section: Section; rows: Setting[] }) {
 function Panes() {
   const params = useSearchParams();
   const settings = useSettings();
-  const chosen = params.get("section");
+  const { section: chosen, tab } = resolveSection(params.get("section"), params.get("tab"));
   if (settings.isPending) return <Skeleton label="Loading settings" lines={8} />;
   if (settings.isError) return <ErrorState message="Settings could not be loaded." onRetry={() => void settings.refetch()} />;
   const groups: Section[] = GROUPS.filter(
@@ -318,6 +306,7 @@ function Panes() {
   const sections = [...PERSONAL, ...groups];
   const active = sections.some((x) => x.id === chosen) ? chosen! : "dashboard";
   const section = sections.find((x) => x.id === active)!;
+  const personal = PERSONAL_SECTIONS.find((x) => x.id === active);
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
       <Topics sections={sections} active={active} settings={settings.data} hidden={Boolean(chosen)} />
@@ -327,17 +316,8 @@ function Panes() {
             ‹ Settings
           </Link>
         )}
-        {active === "dashboard" ? (
-          <DashboardChoices />
-        ) : active === "search" ? (
-          <SearchChoices />
-        ) : active === "orders-table" ? (
-          <OrdersTableChoices />
-        ) : active === "orders-filters" ? (
-          <OrdersFiltersChoices />
-        ) : active === "tables" ? (
-          <TablesChoices />
-        ) : (
+        {personal ? (
+          <PersonalPane section={personal} tab={tab} />        ) : (
           <GroupPanel section={section} rows={settings.data.filter((s) => metaOf(s).group === active)} />
         )}
       </div>

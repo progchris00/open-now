@@ -537,10 +537,10 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
         </span>
         <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <ExportMenu count={data?.count ?? 0} filters={filters} params={params} />
-          <Link href="/admin/settings?section=orders-filters" className="text-sm font-semibold text-ad-green hover:underline">
+          <Link href="/admin/settings?section=orders-page&tab=filters" className="text-sm font-semibold text-ad-green hover:underline">
             Choose filters
           </Link>
-          <Link href="/admin/settings?section=orders-table" className="text-sm font-semibold text-ad-green hover:underline">
+          <Link href="/admin/settings?section=orders-page&tab=columns" className="text-sm font-semibold text-ad-green hover:underline">
             Choose columns in Settings
           </Link>
         </span>

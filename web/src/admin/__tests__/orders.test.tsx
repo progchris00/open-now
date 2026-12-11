@@ -174,7 +174,7 @@ describe("orders page (UI4-4)", () => {
       expect(within(table).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Order", "State of order", "Customer", "Rider"]),
     );
     expect(screen.queryByRole("button", { name: "Columns" })).toBeNull();
-    expect(screen.getByRole("link", { name: "Choose columns in Settings" }).getAttribute("href")).toBe("/admin/settings?section=orders-table");
+    expect(screen.getByRole("link", { name: "Choose columns in Settings" }).getAttribute("href")).toBe("/admin/settings?section=orders-page&tab=columns");
   });
 
   it("a row opens its drawer through the URL", async () => {
