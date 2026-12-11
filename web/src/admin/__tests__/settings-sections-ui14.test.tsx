@@ -40,7 +40,7 @@ describe("settings sections come from one list (UI14-2)", () => {
       expect(s.label && s.summary && s.keywords.length).toBeTruthy();
       expect(s.scope).toBe("you");
     }
-    expect(PERSONAL_SECTIONS.map((s) => s.id)).toEqual(["dashboard", "search", "orders-page", "tables"]);
+    expect(PERSONAL_SECTIONS.map((s) => s.id)).toEqual(["dashboard", "search", "orders-page"]);
   });
 
   it("old section ids still land in the right place", () => {
@@ -48,14 +48,15 @@ describe("settings sections come from one list (UI14-2)", () => {
     expect(resolveSection("orders-filters", null)).toEqual({ section: "orders-page", tab: "filters" });
     expect(resolveSection("orders-page", "filters")).toEqual({ section: "orders-page", tab: "filters" });
     expect(resolveSection("orders-page", "nope")).toEqual({ section: "orders-page", tab: "columns" });
+    expect(resolveSection("tables", null)).toEqual({ section: "orders-page", tab: "tables" });
   });
 
-  it("Orders page holds Columns and Filters as tabs", async () => {
+  it("Orders holds Columns, Filters and Tables as tabs", async () => {
     nav.search = "section=orders-page";
     const user = userEvent.setup();
     render();
-    const tabs = await screen.findByRole("tablist", { name: "Orders page" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Columns", "Filters"]);
+    const tabs = await screen.findByRole("tablist", { name: "Orders" });
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Columns", "Filters", "Tables"]);
     expect(await screen.findByRole("heading", { name: "Orders table" })).toBeTruthy();
     await user.click(within(tabs).getByRole("tab", { name: "Filters" }));
     expect(router.replace).toHaveBeenCalledWith("/admin/settings?section=orders-page&tab=filters", { scroll: false });
