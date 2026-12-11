@@ -40,7 +40,7 @@ describe("settings sections come from one list (UI14-2)", () => {
       expect(s.label && s.summary && s.keywords.length).toBeTruthy();
       expect(s.scope).toBe("you");
     }
-    expect(PERSONAL_SECTIONS.map((s) => s.id)).toEqual(["dashboard", "search", "orders-page"]);
+    expect(PERSONAL_SECTIONS.map((s) => s.id)).toEqual(["dashboard", "search", "orders-page", "rows-per-page"]);
   });
 
   it("old section ids still land in the right place", () => {
@@ -48,7 +48,8 @@ describe("settings sections come from one list (UI14-2)", () => {
     expect(resolveSection("orders-filters", null)).toEqual({ section: "orders-page", tab: "filters" });
     expect(resolveSection("orders-page", "filters")).toEqual({ section: "orders-page", tab: "filters" });
     expect(resolveSection("orders-page", "nope")).toEqual({ section: "orders-page", tab: "columns" });
-    expect(resolveSection("tables", null)).toEqual({ section: "orders-page", tab: "tables" });
+    expect(resolveSection("tables", null)).toEqual({ section: "rows-per-page", tab: null });
+    expect(resolveSection("orders-page", "tables")).toEqual({ section: "rows-per-page", tab: null });
   });
 
   it("Orders view holds its three tabs", async () => {
@@ -56,7 +57,7 @@ describe("settings sections come from one list (UI14-2)", () => {
     const user = userEvent.setup();
     render();
     const tabs = await screen.findByRole("tablist", { name: "Orders view" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["What each order shows", "Ways to narrow the list", "Rows per page"]);
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["What each order shows", "Ways to narrow the list"]);
     expect(await screen.findByRole("heading", { name: "What each order shows" })).toBeTruthy();
     await user.click(within(tabs).getByRole("tab", { name: "Ways to narrow the list" }));
     expect(router.replace).toHaveBeenCalledWith("/admin/settings?section=orders-page&tab=filters", { scroll: false });
