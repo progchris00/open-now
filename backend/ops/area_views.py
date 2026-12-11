@@ -27,6 +27,9 @@ class AdminAreaSerializer(serializers.ModelSerializer):
     )
     city_codes = serializers.SerializerMethodField()
     cities = serializers.SerializerMethodField()
+    # UI16-2: the Areas list groups by region, then province.
+    region_code = serializers.SerializerMethodField()
+    region_name = serializers.SerializerMethodField()
 
     class Meta:
         model = Area
@@ -37,6 +40,8 @@ class AdminAreaSerializer(serializers.ModelSerializer):
             "province_code",
             "city_codes",
             "cities",
+            "region_code",
+            "region_name",
             "lat",
             "lng",
             "radius_km",
@@ -55,6 +60,12 @@ class AdminAreaSerializer(serializers.ModelSerializer):
 
     def get_barangays(self, area) -> list[str]:
         return list(area.barangays.values_list("name", flat=True))
+
+    def get_region_code(self, area) -> str | None:
+        return area.province_place.region_id if area.province_place else None
+
+    def get_region_name(self, area) -> str | None:
+        return area.province_place.region.name if area.province_place else None
 
     def get_city_codes(self, area) -> list[str]:
         return list(area.cities.values_list("code", flat=True))
