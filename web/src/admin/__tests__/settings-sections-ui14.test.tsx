@@ -51,14 +51,14 @@ describe("settings sections come from one list (UI14-2)", () => {
     expect(resolveSection("tables", null)).toEqual({ section: "orders-page", tab: "tables" });
   });
 
-  it("Orders holds Columns, Filters and Tables as tabs", async () => {
+  it("Orders view holds its three tabs", async () => {
     nav.search = "section=orders-page";
     const user = userEvent.setup();
     render();
-    const tabs = await screen.findByRole("tablist", { name: "Orders" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Columns", "Filters", "Tables"]);
-    expect(await screen.findByRole("heading", { name: "Orders table" })).toBeTruthy();
-    await user.click(within(tabs).getByRole("tab", { name: "Filters" }));
+    const tabs = await screen.findByRole("tablist", { name: "Orders view" });
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["What each order shows", "Ways to narrow the list", "Rows per page"]);
+    expect(await screen.findByRole("heading", { name: "What each order shows" })).toBeTruthy();
+    await user.click(within(tabs).getByRole("tab", { name: "Ways to narrow the list" }));
     expect(router.replace).toHaveBeenCalledWith("/admin/settings?section=orders-page&tab=filters", { scroll: false });
   });
 });
