@@ -7,7 +7,7 @@
  * ("Applies to everyone") come from the server (settings_store.registry).
  */
 import type { LucideIcon } from "lucide-react";
-import { ClipboardList, LayoutDashboard, Search } from "lucide-react";
+import { ClipboardList, LayoutDashboard, Rows3, Search } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { type ComponentType, useEffect, useRef } from "react";
 
@@ -53,15 +53,23 @@ export const PERSONAL_SECTIONS: PersonalSection[] = [
   {
     id: "orders-page",
     label: "Orders view",
-    summary: "How the Orders page looks for you, and how many rows every table shows.",
+    summary: "How the Orders page looks for you.",
     scope: "you",
     icon: ClipboardList,
     keywords: ["orders page", "orders"],
     tabs: [
       { id: "columns", label: "What each order shows", component: OrdersTableChoices, keywords: ["columns", "order table", "rename column", "details"] },
       { id: "filters", label: "Ways to narrow the list", component: OrdersFiltersChoices, keywords: ["filters", "rider filter", "total filter", "narrow"] },
-      { id: "tables", label: "Rows per page", component: TablesChoices, keywords: ["tables", "rows per page", "page size", "pagination", "rows"] },
     ],
+  },
+  {
+    id: "rows-per-page",
+    label: "Rows per page",
+    summary: "How many rows every table shows at once.",
+    scope: "you",
+    icon: Rows3,
+    keywords: ["tables", "rows per page", "page size", "pagination", "rows"],
+    component: TablesChoices,
   },
 ];
 
@@ -69,11 +77,12 @@ export const PERSONAL_SECTIONS: PersonalSection[] = [
 const OLD: Record<string, { section: string; tab: string }> = {
   "orders-table": { section: "orders-page", tab: "columns" },
   "orders-filters": { section: "orders-page", tab: "filters" },
-  tables: { section: "orders-page", tab: "tables" },
+  tables: { section: "rows-per-page", tab: "" },
 };
 
 export function resolveSection(section: string | null, tab: string | null): { section: string | null; tab: string | null } {
-  if (section && OLD[section]) return OLD[section];
+  if (section === "orders-page" && tab === "tables") return { section: "rows-per-page", tab: null };
+  if (section && OLD[section]) return { section: OLD[section].section, tab: OLD[section].tab || null };
   const found = PERSONAL_SECTIONS.find((s) => s.id === section);
   if (found?.tabs) return { section: found.id, tab: found.tabs.some((t) => t.id === tab) ? tab : found.tabs[0].id };
   return { section, tab: null };

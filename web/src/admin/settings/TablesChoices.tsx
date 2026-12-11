@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * UI13-2 Settings → Orders view → Rows per page: rows per page for this admin. A default, the
+ * UI13-2 Settings → Rows per page: rows per page for this admin. A default, the
  * sizes the pager offers, and an optional size for each table. Saved on the
  * server, so it follows the admin to another device.
  */
