@@ -9,7 +9,7 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import { type AuditEntry, useAudit } from "@/api/admin";
+import { type AuditEntry, useAudit, useSettings } from "@/api/admin";
 import { auditAction, describeKey, formatValue } from "@/features/admin/settings/catalog";
 
 import { changedKeys, KINDS, ofKind } from "./words";
@@ -37,6 +37,8 @@ const who = (r: AuditEntry) => (r.who_phone ? formatPhone(r.who_phone) : r.who_l
 
 export function AuditDesk() {
   const audit = useAudit("");
+  // UI14-4: loads the server's setting labels, so changes read in its words.
+  useSettings();
   const params = useSearchParams();
   const [open, setOpen] = useOpenParam();
   const [kind, setKind] = useState("all");

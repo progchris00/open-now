@@ -11,7 +11,7 @@ import { Loader2, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { ALL_SEARCH_TYPES, useAdminSearch, useSearchPreference } from "@/api/admin";
+import { ALL_SEARCH_TYPES, useAdminSearch, useSearchPreference, useSettings } from "@/api/admin";
 import { knownSettings } from "@/features/admin/settings/catalog";
 import { cn } from "@/lib/cn";
 
@@ -74,6 +74,8 @@ function useDebounced(value: string, ms: number) {
 
 export function CommandPalette({ onClose }: { onClose: () => void }) {
   const router = useRouter();
+  // UI14-4: settings are found by the server's labels (and new ones show up).
+  useSettings();
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
   const [query, setQuery] = useState("");
