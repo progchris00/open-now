@@ -3800,6 +3800,8 @@ export interface components {
             readonly province_code: string | null;
             readonly city_codes: string[];
             readonly cities: string[];
+            readonly region_code: string | null;
+            readonly region_name: string | null;
             /** Format: double */
             readonly lat: number;
             /** Format: double */

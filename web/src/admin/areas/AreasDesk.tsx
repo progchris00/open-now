@@ -396,51 +396,57 @@ function AreaForm({ area, draft, setDraft, onDone, clashes = [] }: FormProps) {
         </Field>
       </section>
       <PlacesCovered draft={draft} setDraft={setDraft} error={problem("province")} />
+      {/* UI16-2: fields sized to what they hold, not stretched full width. */}
       <section aria-labelledby="area-map" className="grid gap-3">
         <h3 id="area-map" className="text-sm font-semibold tracking-wide text-ad-muted uppercase">
           Coverage on the map
         </h3>
-      <div className="grid gap-3 md:grid-cols-2">
-        <Field label="Center latitude" error={problem("lat")}>
-          <Input required inputMode="decimal" value={draft.lat} onChange={set("lat")} />
-        </Field>
-        <Field label="Center longitude" error={problem("lng")}>
-          <Input required inputMode="decimal" value={draft.lng} onChange={set("lng")} />
-        </Field>
-        <div className="flex flex-wrap items-center gap-2 md:col-span-2">
-          <Button variant="secondary" size="sm" onClick={useMyLocation}>
-            Use my location
-          </Button>
-          <span className="text-sm text-ad-muted">{locating ?? "Or click the map to place the centre."}</span>
+        <div className="grid gap-3 sm:grid-cols-[10rem_10rem_minmax(0,1fr)] sm:items-end">
+          <Field label="Center latitude" error={problem("lat")}>
+            <Input required inputMode="decimal" value={draft.lat} onChange={set("lat")} />
+          </Field>
+          <Field label="Center longitude" error={problem("lng")}>
+            <Input required inputMode="decimal" value={draft.lng} onChange={set("lng")} />
+          </Field>
+          <div className="pb-0.5">
+            <Button variant="secondary" size="sm" onClick={useMyLocation}>
+              Use my location
+            </Button>
+          </div>
         </div>
+        <p className="text-sm text-ad-muted">{locating ?? "Or click the map to place the centre."}</p>
         {clashes.length > 0 && (
-          <p role="alert" className="rounded-lg bg-ad-red-soft px-3 py-2 text-sm text-ad-red md:col-span-2">
+          <p role="alert" className="rounded-lg bg-ad-red-soft px-3 py-2 text-sm text-ad-red">
             This would overlap {clashes.join(", ")}. Areas can&apos;t overlap: move it or make it smaller.
           </p>
         )}
-        <Field label="Radius (km)" error={problem("radius")} hint="Openow works within this distance of the center.">
-          <Input required inputMode="decimal" value={draft.radius} onChange={set("radius")} />
-        </Field>
+        <div data-size="short" className="w-36">
+          <Field label="Radius (km)" error={problem("radius")} hint="From the center.">
+            <Input required inputMode="decimal" value={draft.radius} onChange={set("radius")} />
+          </Field>
+        </div>
         <Field label="Barangays" error={problem("barangays")} hint="One per line. Customers pick from these at checkout.">
-          <Textarea rows={4} value={draft.barangays} onChange={set("barangays")} />
+          <Textarea rows={3} value={draft.barangays} onChange={set("barangays")} />
         </Field>
-      </div>
       </section>
       <section aria-labelledby="area-fees" className="grid gap-3">
         <h3 id="area-fees" className="text-sm font-semibold tracking-wide text-ad-muted uppercase">
           Delivery fees
         </h3>
-      <div className="grid gap-3 md:grid-cols-2">
-        <Field label="Delivery base fee (₱)" error={problem("base")} hint="Empty: the global setting.">
-          <Input inputMode="decimal" value={draft.base} onChange={set("base")} />
-        </Field>
-        <Field label="Delivery fee per km (₱)" error={problem("perKm")} hint="Empty: the global setting.">
-          <Input inputMode="decimal" value={draft.perKm} onChange={set("perKm")} />
-        </Field>
-        <Field label="Minimum delivery fee (₱)" error={problem("minFee")} hint="Optional.">
-          <Input inputMode="decimal" value={draft.minFee} onChange={set("minFee")} />
-        </Field>
-      </div>
+        <fieldset aria-label="Delivery fees" className="grid gap-1">
+          <div data-row className="grid gap-3 sm:grid-cols-3">
+            <Field label="Delivery base fee (₱)" error={problem("base")}>
+              <Input inputMode="decimal" placeholder="Global" value={draft.base} onChange={set("base")} />
+            </Field>
+            <Field label="Delivery fee per km (₱)" error={problem("perKm")}>
+              <Input inputMode="decimal" placeholder="Global" value={draft.perKm} onChange={set("perKm")} />
+            </Field>
+            <Field label="Minimum delivery fee (₱)" error={problem("minFee")}>
+              <Input inputMode="decimal" placeholder="None" value={draft.minFee} onChange={set("minFee")} />
+            </Field>
+          </div>
+          <p className="text-sm text-ad-muted">Empty uses the global settings.</p>
+        </fieldset>
       </section>
       {draft.base !== "" && draft.perKm !== "" && (
         <p className="text-sm text-ad-muted">
@@ -484,18 +490,25 @@ function AreaForm({ area, draft, setDraft, onDone, clashes = [] }: FormProps) {
   );
 }
 
-function AreaRow({ area, selected, onEdit }: { area: AdminArea; selected: boolean; onEdit: () => void }) {
+function AreaRow({ area, selected, onEdit, onShow }: { area: AdminArea; selected: boolean; onEdit: () => void; onShow?: () => void }) {
   const barangays = (area.barangays ?? []).length;
   return (
     <article
       aria-label={area.name}
       aria-current={selected || undefined}
-      className={`grid gap-2 rounded-xl border bg-ad-surface p-4 ${selected ? "border-ad-green ring-2 ring-ad-green-soft" : "border-ad-line"}`}
+      className={`grid gap-1.5 rounded-xl border bg-ad-surface p-3 ${selected ? "border-ad-green ring-2 ring-ad-green-soft" : "border-ad-line"}`}
     >
       <div className="flex items-start justify-between gap-2">
-        <h2 className="text-[19px] font-bold">
-          {area.name} <span className="text-base font-normal text-ad-muted">{area.province}</span>
-        </h2>
+        <h5 className="text-[17px] font-bold">
+          {onShow ? (
+            <button type="button" aria-label={`Show ${area.name} on the map`} onClick={onShow} className="text-left hover:underline">
+              {area.name}
+            </button>
+          ) : (
+            area.name
+          )}{" "}
+          <span className="text-sm font-normal text-ad-muted">{area.province}</span>
+        </h5>
         <Badge tone={!area.active ? "red" : area.paused ? "amber" : "green"}>
           {!area.active ? "Off" : area.paused ? "Paused" : "Working"}
         </Badge>
@@ -621,6 +634,65 @@ function AreasCompared({ stats, onPick }: { stats: Stat[]; onPick: (id: number) 
   );
 }
 
+/** UI16-2: the areas grouped by region, then province; each region folds. */
+function AreasByRegion({
+  areas,
+  editingId,
+  onEdit,
+  onShow,
+}: {
+  areas: AdminArea[];
+  editingId: number | "new" | null;
+  onEdit: (a: AdminArea) => void;
+  onShow: (a: AdminArea) => void;
+}) {
+  const [closed, setClosed] = useState<string[]>([]);
+  const regions = new Map<string, Map<string, AdminArea[]>>();
+  for (const a of areas) {
+    const region = a.region_name || "Other";
+    const provinces = regions.get(region) ?? new Map<string, AdminArea[]>();
+    provinces.set(a.province, [...(provinces.get(a.province) ?? []), a]);
+    regions.set(region, provinces);
+  }
+  const sorted = [...regions.entries()].sort(([a], [b]) => (a === "Other" ? 1 : b === "Other" ? -1 : a.localeCompare(b)));
+  return (
+    <nav aria-label="Areas by region" className="grid gap-4">
+      <h2 className="text-[19px] font-bold">Areas</h2>
+      {sorted.map(([region, provinces]) => {
+        const count = [...provinces.values()].reduce((n, list) => n + list.length, 0);
+        const open = !closed.includes(region);
+        return (
+          <section key={region} className="grid gap-2">
+            <h3 className="text-sm font-semibold tracking-wide text-ad-muted uppercase">
+              <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => setClosed((list) => (open ? [...list, region] : list.filter((r) => r !== region)))}
+                className="flex w-full items-center justify-between gap-2 text-left hover:text-ad-ink"
+              >
+                {region} <span className="ad-num rounded-full bg-ad-raised px-2 text-xs">{count}</span>
+              </button>
+            </h3>
+            {open &&
+              [...provinces.entries()]
+                .sort(([a], [b]) => a.localeCompare(b))
+                .map(([province, list]) => (
+                  <div key={province} className="grid gap-2 pl-2">
+                    <h4 className="text-sm font-semibold">{province}</h4>
+                    {list
+                      .sort((a, b) => a.name.localeCompare(b.name))
+                      .map((row) => (
+                        <AreaRow key={row.id} area={row} selected={row.id === editingId} onEdit={() => onEdit(row)} onShow={() => onShow(row)} />
+                      ))}
+                  </div>
+                ))}
+          </section>
+        );
+      })}
+    </nav>
+  );
+}
+
 export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
   const areas = useAdminAreas();
   const stats = useAreaStats();
@@ -691,11 +763,13 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
           </Select>
         </label>
       )}
-      {/* UI5-6 / UI15-8: the map first; smaller for All areas to make room for the comparison. */}
-      <div className="grid gap-6">
-        <div>
+      {/* UI16-2: figures on top; the map on the left, the areas on the right. */}
+      {all && stats.data && stats.data.length > 0 && <AreasCompared stats={stats.data} onPick={pick} />}
+      {!all && focusStat && <AreaFigures stat={focusStat} />}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+        <div className="lg:sticky lg:top-20">
           <AreasMap
-            className={all ? "h-[24vh] min-h-48 md:h-[32vh] md:min-h-[16rem]" : "h-[40vh] min-h-64 md:h-[55vh] md:min-h-[24rem]"}
+            className={all ? "h-[24vh] min-h-48 md:h-[32vh] md:min-h-[16rem] lg:h-[50vh]" : "h-[40vh] min-h-64 md:h-[55vh] md:min-h-[24rem] lg:h-[70vh]"}
             circles={circles}
             selected={draftCircle ? draftCircle.id : null}
             focus={focus}
@@ -715,15 +789,18 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
             onResize={(km) => editing && setDraft({ ...editing.draft, radius: round(km, 1) })}
           />
         </div>
-        {all && stats.data && stats.data.length > 0 && <AreasCompared stats={stats.data} onPick={pick} />}
-        {!all && focusStat && <AreaFigures stat={focusStat} />}
-        <div className={cn("grid content-start gap-3", "md:grid-cols-2 xl:grid-cols-3")}>
+        <div className="grid content-start gap-3">
           {areas.isPending && <Skeleton label="Loading areas" lines={5} />}
           {areas.isError && <ErrorState message="Areas could not be loaded." onRetry={() => void areas.refetch()} />}
           {areas.data?.length === 0 && <EmptyState title="No areas yet." />}
-          {areas.data?.map((row) => (
-            <AreaRow key={row.id} area={row} selected={row.id === editing?.id} onEdit={() => edit(row)} />
-          ))}
+          {areas.data && areas.data.length > 0 && (
+            <AreasByRegion
+              areas={areas.data}
+              editingId={editing?.id ?? null}
+              onEdit={edit}
+              onShow={(row) => pick(row.id)}
+            />
+          )}
         </div>
       </div>
       {editing && (

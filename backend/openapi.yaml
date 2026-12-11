@@ -7273,6 +7273,16 @@ components:
           items:
             type: string
           readOnly: true
+        region_code:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        region_name:
+          type:
+          - string
+          - 'null'
+          readOnly: true
         lat:
           type: number
           format: double
@@ -7328,6 +7338,8 @@ components:
       - name
       - province
       - province_code
+      - region_code
+      - region_name
       - shops
     AdminCode:
       type: object
