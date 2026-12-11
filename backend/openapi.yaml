@@ -1680,6 +1680,50 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaymentQr'
           description: ''
+  /api/admin/places/fix:
+    post:
+      operationId: adminPlacesFix
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Fix'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Fix'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Fix'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FixResult'
+          description: ''
+  /api/admin/places/unmatched:
+    get:
+      operationId: adminPlacesUnmatched
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Unmatched'
+          description: ''
   /api/admin/preferences/dashboard:
     get:
       operationId: adminDashboardPreference
@@ -9883,6 +9927,27 @@ components:
         * `cancelled` - cancelled
         * `failed` - failed
         * `not_collected` - not_collected
+    Fix:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/KindBd8Enum'
+        id:
+          type: integer
+        place:
+          type: string
+          description: The PSGC code of the barangay (from /api/places).
+      required:
+      - id
+      - kind
+      - place
+    FixResult:
+      type: object
+      properties:
+        ok:
+          type: boolean
+      required:
+      - ok
     FoundProduct:
       type: object
       description: 'A product search result. Public: never the owner or ID photo.'
@@ -10307,6 +10372,16 @@ components:
       description: |-
         * `senior` - Senior citizen
         * `pwd` - PWD
+    KindBd8Enum:
+      enum:
+      - shop
+      - address
+      - order
+      type: string
+      description: |-
+        * `shop` - shop
+        * `address` - address
+        * `order` - order
     KindD01Enum:
       enum:
       - owner_id
@@ -14527,6 +14602,16 @@ components:
       - pickup_amount
       - status
       - total
+    Suggestion:
+      type: object
+      properties:
+        code:
+          type: string
+        label:
+          type: string
+      required:
+      - code
+      - label
     SupportMessage:
       type: object
       properties:
@@ -15044,6 +15129,30 @@ components:
       - count
       - shop
       - shop_id
+    Unmatched:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/KindBd8Enum'
+        id:
+          type: integer
+        name:
+          type: string
+        barangay:
+          type: string
+        area:
+          type: string
+        suggestion:
+          oneOf:
+          - $ref: '#/components/schemas/Suggestion'
+          - type: 'null'
+      required:
+      - area
+      - barangay
+      - id
+      - kind
+      - name
+      - suggestion
     Unread:
       type: object
       properties:

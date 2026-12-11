@@ -30,18 +30,18 @@ describe("Settings → Orders table (UI11-5)", () => {
   it("rename, add a column, move it up, remove one, then save", async () => {
     const user = userEvent.setup();
     render();
-    const list = await screen.findByRole("list", { name: "Columns shown" });
+    const list = await screen.findByRole("list", { name: "Details shown" });
     expect(within(list).getAllByRole("listitem")).toHaveLength(3);
     const statusName = within(list).getByLabelText("Name for Status");
     await user.clear(statusName);
     await user.type(statusName, "State");
     // UI12-1: Add column menu in the header, then confirm.
-    await user.click(screen.getByRole("button", { name: "Add column" }));
+    await user.click(screen.getByRole("button", { name: "Add detail" }));
     await user.click(within(screen.getByRole("menu")).getByRole("menuitem", { name: /Rider/ }));
-    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Add column" }));
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Add detail" }));
     await user.click(within(list).getByRole("button", { name: "Move Rider up" }));
-    await user.click(within(list).getByRole("button", { name: "Delete Shop column" }));
-    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Remove column" }));
+    await user.click(within(list).getByRole("button", { name: "Delete Shop detail" }));
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Remove detail" }));
     await user.click(screen.getByRole("button", { name: "Save" }));
     await vi.waitFor(() =>
       expect(saved).toEqual([{ columns: [{ key: "id" }, { key: "rider" }, { key: "status", label: "State" }] }]),
@@ -50,9 +50,9 @@ describe("Settings → Orders table (UI11-5)", () => {
 
   it("Order # and Status can be renamed but never removed; Order # stays first", async () => {
     render();
-    const list = await screen.findByRole("list", { name: "Columns shown" });
-    expect(within(list).queryByRole("button", { name: "Delete Order # column" })).toBeNull();
-    expect(within(list).queryByRole("button", { name: "Delete Status column" })).toBeNull();
+    const list = await screen.findByRole("list", { name: "Details shown" });
+    expect(within(list).queryByRole("button", { name: "Delete Order # detail" })).toBeNull();
+    expect(within(list).queryByRole("button", { name: "Delete Status detail" })).toBeNull();
     expect((within(list).getByRole("button", { name: "Move Shop up" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

@@ -41,7 +41,7 @@ export function OrdersTableChoices() {
       title="What each order shows"
       headingId="orders-table"
       intro="Pick, order and rename the details in each row of your Orders page. Drag ⋮⋮ to reorder."
-      noun="column"
+      noun="detail"
       allKeys={ORDER_COLUMN_KEYS}
       nameOf={nameOf}
       describe={(key) => DESCRIBE[key] ?? ""}
@@ -50,7 +50,7 @@ export function OrdersTableChoices() {
       lockFirst
       fixed={FIXED_COLUMNS}
       rename={(key) => ORDER_COLUMN_LABELS[key]}
-      resetTitle="Reset the Orders table to the default columns?"
+      resetTitle="Reset what each order shows to the default?"
       resetBody="Your order and names go back to the default. Save to keep it."
       addBody="It shows at the end of your Orders table; drag it to change its place."
       removeBody="It stops showing on your Orders table. You can add it back any time."

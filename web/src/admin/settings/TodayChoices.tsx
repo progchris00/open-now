@@ -103,7 +103,7 @@ export function TodayColumnsChoices() {
       title="What each shop shows"
       headingId="today-columns"
       intro="Pick, order and rename the details in each row of Today's shops. Drag ⋮⋮ to reorder."
-      noun="column"
+      noun="detail"
       allKeys={Object.keys(COLUMN_LABELS)}
       nameOf={(k) => COLUMN_LABELS[k] ?? k}
       describe={(k) => COLUMN_HELP[k] ?? ""}

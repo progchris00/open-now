@@ -878,6 +878,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/places/fix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminPlacesFix"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/places/unmatched": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminPlacesUnmatched"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/preferences/dashboard": {
         parameters: {
             query?: never;
@@ -4826,6 +4858,15 @@ export interface components {
          * @enum {string}
          */
         FiltersStatusEnum: "new" | "accepted" | "preparing" | "ready" | "with_rider" | "delivered" | "rejected" | "cancelled" | "failed" | "not_collected";
+        Fix: {
+            kind: components["schemas"]["KindBd8Enum"];
+            id: number;
+            /** @description The PSGC code of the barangay (from /api/places). */
+            place: string;
+        };
+        FixResult: {
+            ok: boolean;
+        };
         /** @description A product search result. Public: never the owner or ID photo. */
         FoundProduct: {
             id: number;
@@ -5011,6 +5052,13 @@ export interface components {
          * @enum {string}
          */
         Kind419Enum: "senior" | "pwd";
+        /**
+         * @description * `shop` - shop
+         *     * `address` - address
+         *     * `order` - order
+         * @enum {string}
+         */
+        KindBd8Enum: "shop" | "address" | "order";
         /**
          * @description * `owner_id` - Owner's government ID
          *     * `business_permit` - Business permit
@@ -6631,6 +6679,10 @@ export interface components {
             door_amount: string;
             cash_issue: string;
         };
+        Suggestion: {
+            code: string;
+            label: string;
+        };
         SupportMessage: {
             id: number;
             side: string;
@@ -6844,6 +6896,14 @@ export interface components {
             shop_id: number;
             shop: string;
             count: number;
+        };
+        Unmatched: {
+            kind: components["schemas"]["KindBd8Enum"];
+            id: number;
+            name: string;
+            barangay: string;
+            area: string;
+            suggestion: components["schemas"]["Suggestion"] | null;
         };
         Unread: {
             unread: number;
@@ -8428,6 +8488,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentQr"];
+                };
+            };
+        };
+    };
+    adminPlacesFix: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Fix"];
+                "application/x-www-form-urlencoded": components["schemas"]["Fix"];
+                "multipart/form-data": components["schemas"]["Fix"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FixResult"];
+                };
+            };
+        };
+    };
+    adminPlacesUnmatched: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Unmatched"][];
                 };
             };
         };
