@@ -22,7 +22,9 @@ import {
   usePendingPaymentQrs,
   useSetRiderStatus,
   useSetShopStatus,
+  useSettings,
 } from "@/api/admin";
+import { sendToParty } from "@/api/inbox";
 import { errorMessage } from "@/api/client";
 import { DocumentViewer } from "@/components/ui/document-viewer";
 import { PaymentQrApprovals } from "@/features/admin/PaymentQrApprovals";
@@ -35,7 +37,8 @@ import { Badge, type Tone } from "../ui/badge";
 import { Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
-import { Tabs } from "../ui/tabs";
+import { ShowFilter, StatTiles } from "../ui/tracker";
+import { MessageButton } from "../messages/MessageButton";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
 
@@ -63,7 +66,71 @@ export function missingFor(rider: AdminRider): string[] {
   return CHECKS.filter(([key]) => !rider[key]).map(([, label]) => label.toLowerCase());
 }
 
-type Item = { key: string; title: string; detail: string };
+type Item = { key: string; title: string; detail: string; since: string; missing: number };
+
+/** UI16-4: how long something has waited, in words ("5 h", "3 days"). */
+export function waited(iso: string, now = Date.now()): { text: string; days: number } {
+  const ms = Math.max(0, now - new Date(iso).getTime());
+  const hours = Math.floor(ms / 3_600_000);
+  const days = ms / 86_400_000;
+  if (hours < 24) return { text: hours < 1 ? "just now" : `${hours} h`, days };
+  const whole = Math.floor(days);
+  return { text: `${whole} ${whole === 1 ? "day" : "days"}`, days };
+}
+
+const SHOP_ASKS = [
+  "Please upload a clear photo of a valid ID.",
+  "Please move your map pin to your shop's entrance.",
+  "Please upload your business permit or barangay clearance.",
+  "Please check your shop name and category.",
+];
+const RIDER_ASKS = [
+  "Please upload a clear photo of your driver's license.",
+  "Please take a new selfie in good light.",
+  "Please finish the orientation video in the app.",
+];
+
+/** UI16-4: send the applicant a message asking for what's missing. */
+function AskForMore({ party, name, asks }: { party: { shop?: number; rider?: number }; name: string; asks: string[] }) {
+  const confirm = useAdminConfirm();
+  const toast = useToast();
+  return (
+    <Button
+      variant="secondary"
+      onClick={async () => {
+        const answer = await confirm({
+          title: `Ask ${name} for more?`,
+          body: "They get it in Openow support, with a notification.",
+          confirmLabel: "Send message",
+          reasons: asks,
+        });
+        if (!answer.ok || !answer.reason) return;
+        try {
+          await sendToParty(party, answer.reason);
+          toast(`Message sent to ${name}.`);
+        } catch (error) {
+          toast(errorMessage(error, "The message could not be sent."));
+        }
+      }}
+    >
+      Ask for more
+    </Button>
+  );
+}
+
+/** UI16-4: the decision bar sticks to the bottom of the detail. */
+function DecisionBar({ children, note }: { children: React.ReactNode; note?: string }) {
+  return (
+    <div
+      role="region"
+      aria-label="Decision"
+      className="sticky bottom-0 -mx-5 -mb-5 flex flex-wrap items-center gap-3 rounded-b-xl border-t border-ad-line bg-ad-surface px-5 py-3"
+    >
+      {children}
+      {note && <p className="text-sm text-ad-muted">{note}</p>}
+    </div>
+  );
+}
 
 /** The next key after `current`, wrapping; null when the list is empty. */
 export function step(keys: string[], current: string | null, by: 1 | -1): string | null {
@@ -154,8 +221,20 @@ function ShopDetail({ shop, onDecided }: { shop: AdminShop; onDecided: () => voi
           </h2>
           {shop.pending_name && <p className="text-ad-muted">Asked to rename to “{shop.pending_name}”</p>}
         </div>
-        <Badge tone={tone}>{label}</Badge>
+        <span className="flex flex-wrap items-center gap-2">
+          <Badge tone={tone}>{label}</Badge>
+          <MessageButton party={{ shop: shop.id }} name={shop.name} />
+        </span>
       </header>
+      <ul aria-label="Checklist" className="grid gap-1 rounded-xl bg-ad-raised p-3">
+        <li className={cn("flex items-center gap-2", !shop.has_id_photo && "font-semibold text-ad-amber-ink")}>
+          {shop.has_id_photo ? <Check aria-hidden="true" className="size-4 text-ad-green" /> : <X aria-hidden="true" className="size-4" />}
+          Valid ID photo {shop.has_id_photo ? "done" : "missing"}
+        </li>
+        <li className="flex items-center gap-2">
+          <Check aria-hidden="true" className="size-4 text-ad-green" /> Shop details and map pin given
+        </li>
+      </ul>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section aria-label="Documents" className="grid content-start gap-2">
           {shop.has_id_photo ? (
@@ -184,7 +263,17 @@ function ShopDetail({ shop, onDecided }: { shop: AdminShop; onDecided: () => voi
           {errorMessage(approve.error ?? setStatus.error, "The change could not be saved.")}
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
+
+      <ShopDocuments shop={shop} />
+      {!waiting && (
+        <details className="rounded-xl border border-ad-line p-3">
+          <summary className="cursor-pointer font-semibold">Staff</summary>
+          <div className="pt-3">
+            <StaffPanel shopId={shop.id} shopName={shop.name} />
+          </div>
+        </details>
+      )}
+      <DecisionBar note={waiting && !shop.has_id_photo ? "Needs: ID photo" : undefined}>
         {waiting && (
           <Button
             disabled={!shop.has_id_photo || approve.isPending}
@@ -236,17 +325,9 @@ function ShopDetail({ shop, onDecided }: { shop: AdminShop; onDecided: () => voi
             Reject
           </Button>
         )}
-        <ShopStatusActions shop={shop} />
-      </div>
-      <ShopDocuments shop={shop} />
-      {!waiting && (
-        <details className="rounded-xl border border-ad-line p-3">
-          <summary className="cursor-pointer font-semibold">Staff</summary>
-          <div className="pt-3">
-            <StaffPanel shopId={shop.id} shopName={shop.name} />
-          </div>
-        </details>
-      )}
+        {waiting && <AskForMore party={{ shop: shop.id }} name={shop.name} asks={SHOP_ASKS} />}
+        {!waiting && <ShopStatusActions shop={shop} />}
+      </DecisionBar>
     </article>
   );
 }
@@ -260,9 +341,21 @@ function RiderDetail({ rider, onDecided }: { rider: AdminRider; onDecided: () =>
   const name = rider.name || rider.mobile;
   return (
     <article aria-labelledby={`rider-${rider.id}`} className="grid gap-5">
-      <h2 id={`rider-${rider.id}`} className="text-[24px] font-bold">
-        {rider.name || "No name yet"}
-      </h2>
+      <header className="flex flex-wrap items-start justify-between gap-2">
+        <h2 id={`rider-${rider.id}`} className="text-[24px] font-bold">
+          {rider.name || "No name yet"}
+        </h2>
+        <MessageButton party={{ rider: rider.id }} name={name} />
+      </header>
+      <ul aria-label="Checklist" className="grid gap-1 rounded-xl bg-ad-raised p-3">
+        {CHECKS.map(([key, label]) => (
+          <li key={key} className={cn("flex items-center gap-2", !rider[key] && "font-semibold text-ad-amber-ink")}>
+            {rider[key] ? <Check aria-hidden="true" className="size-4 text-ad-green" /> : <X aria-hidden="true" className="size-4" />}
+            {label}
+            {rider[key] ? " done" : " missing"}
+          </li>
+        ))}
+      </ul>
       <section aria-label="Documents" className="grid gap-3 sm:grid-cols-2">
         {(["selfie", "license"] as const).map((kind) =>
           (kind === "selfie" ? rider.has_selfie : rider.has_license) ? (
@@ -287,15 +380,6 @@ function RiderDetail({ rider, onDecided }: { rider: AdminRider; onDecided: () =>
           ["Area", rider.area_name],
         ]}
       />
-      <ul aria-label="Checklist" className="grid gap-1">
-        {CHECKS.map(([key, label]) => (
-          <li key={key} className={cn("flex items-center gap-2", !rider[key] && "font-semibold text-ad-amber-ink")}>
-            {rider[key] ? <Check aria-hidden="true" className="size-4 text-ad-green" /> : <X aria-hidden="true" className="size-4" />}
-            {label}
-            {rider[key] ? " done" : " missing"}
-          </li>
-        ))}
-      </ul>
       {(approve.isError || reject.isError) && (
         <p role="alert" className="text-ad-red">
           {approve.isError
@@ -303,7 +387,7 @@ function RiderDetail({ rider, onDecided }: { rider: AdminRider; onDecided: () =>
             : errorMessage(reject.error, "The rider could not be rejected.")}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-3">
+      <DecisionBar note={missing.length > 0 ? `Waiting for: ${missing.join(", ")}` : undefined}>
         <Button
           disabled={missing.length > 0 || approve.isPending}
           onClick={async () => {
@@ -351,13 +435,13 @@ function RiderDetail({ rider, onDecided }: { rider: AdminRider; onDecided: () =>
         >
           Reject
         </Button>
-        {missing.length > 0 && <p className="text-ad-muted">Waiting for: {missing.join(", ")}</p>}
-      </div>
+        <AskForMore party={{ rider: rider.id }} name={name} asks={RIDER_ASKS} />
+      </DecisionBar>
     </article>
   );
 }
 
-function Queue({ label, items, open, onOpen }: { label: string; items: Item[]; open: string | null; onOpen: (key: string) => void }) {
+function Queue({ label, items, open, onOpen, late }: { label: string; items: Item[]; open: string | null; onOpen: (key: string) => void; late: (iso: string) => boolean }) {
   return (
     <ul aria-label={label} className="grid content-start gap-1">
       {items.map((item) => (
@@ -371,8 +455,21 @@ function Queue({ label, items, open, onOpen }: { label: string; items: Item[]; o
               open === item.key && "bg-ad-green-soft hover:bg-ad-green-soft",
             )}
           >
-            <span className="font-semibold">{item.title}</span>
-            <span className="text-sm text-ad-muted">{item.detail}</span>
+            <span className="flex items-center justify-between gap-2">
+              <span data-title className="font-semibold">
+                {item.title}
+              </span>
+              <span
+                data-age
+                data-late={late(item.since) || undefined}
+                className={cn("ad-num shrink-0 rounded-full px-2 text-xs font-semibold", late(item.since) ? "bg-ad-amber-soft text-ad-amber-ink" : "bg-ad-raised text-ad-muted")}
+              >
+                {waited(item.since).text}
+              </span>
+            </span>
+            <span className="text-sm text-ad-muted">
+              {item.detail} · {item.missing ? `missing ${item.missing}` : "ready"}
+            </span>
           </button>
         </li>
       ))}
@@ -405,13 +502,22 @@ export function ApprovalsDesk() {
       ? waitingRiders.map((r) => ({
           key: `rider-${r.id}`,
           title: r.name || r.mobile,
-          detail: missingFor(r).length ? `${r.area_name}, waiting for ${missingFor(r).join(", ")}` : `${r.area_name}, ready to approve`,
+          detail: r.area_name,
+          since: r.created_at,
+          missing: missingFor(r).length,
         }))
       : waitingShops.map((s) => ({
           key: `shop-${s.id}`,
           title: s.name,
           detail: `${s.category}, ${s.area_name}`,
+          since: s.created_at,
+          missing: s.has_id_photo ? 0 : 1,
         }));
+  // UI16-4: the approval target (days) from Settings; past it is amber.
+  const settings = useSettings();
+  const target = Number(settings.data?.find((x) => x.key === "approval_target_days")?.value ?? 1) || 1;
+  const late = (iso: string) => waited(iso).days > target;
+  const oldest = [...waitingShops.map((x) => x.created_at), ...waitingRiders.map((x) => x.created_at)].sort()[0];
   const keys = items.map((item) => item.key);
   const current = open && keys.includes(open) ? open : (keys[0] ?? null);
 
@@ -448,13 +554,29 @@ export function ApprovalsDesk() {
   return (
     <div className="grid gap-6">
       <PageHeader title={<>Approvals</>} description={<>New shops and riders, payment QRs, and any shop&apos;s status. Press j or k for the next one.</>} />
-      <Tabs
-        label="Approvals"
+      <StatTiles
+        label="Waiting at a glance"
+        loading={shops.isPending || riders.isPending}
+        tiles={[
+          { key: "shops", label: "Shops waiting", value: waitingShops.length },
+          { key: "riders", label: "Riders waiting", value: waitingRiders.length },
+          { key: "qrs", label: "QRs to check", value: qrs.data?.length ?? 0 },
+          {
+            key: "oldest",
+            label: "Oldest waiting",
+            value: oldest ? waited(oldest).text : "—",
+            sub: `target ${target} ${target === 1 ? "day" : "days"}`,
+            tone: oldest && late(oldest) ? "amber" : "plain",
+          },
+        ]}
+      />
+      <ShowFilter
+        label="Queue"
         value={tab}
-        onChange={setTab}
-        tabs={[
-          { value: "shops", label: "Shops waiting", count: waitingShops.length },
-          { value: "riders", label: "Riders waiting", count: waitingRiders.length },
+        onChange={(value) => setTab(value as Tab)}
+        options={[
+          { value: "shops", label: "Shops", count: waitingShops.length },
+          { value: "riders", label: "Riders", count: waitingRiders.length },
           { value: "qrs", label: "Payment QRs", count: qrs.data?.length },
         ]}
       />
@@ -471,8 +593,8 @@ export function ApprovalsDesk() {
         <EmptyState title="Nothing is waiting." />
       ) : (
         <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
-          <Queue label={tab === "riders" ? "Riders waiting" : "Shops waiting"} items={items} open={current} onOpen={setOpen} />
-          <div className="rounded-xl border border-ad-line bg-ad-surface p-5">
+          <Queue label={tab === "riders" ? "Riders waiting" : "Shops waiting"} items={items} open={current} onOpen={setOpen} late={late} />
+          <div className="rounded-xl border border-ad-line bg-ad-surface p-5 pb-5">
             {shop && <ShopDetail key={shop.id} shop={shop} onDecided={next} />}
             {rider && <RiderDetail key={rider.id} rider={rider} onDecided={next} />}
           </div>

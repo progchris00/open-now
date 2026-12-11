@@ -54,3 +54,9 @@ export function useSupportSend() {
     onSuccess: () => void client.invalidateQueries({ queryKey: ["support-chat"] }),
   });
 }
+
+/** UI16-4: send one message to a shop or rider (opens their thread first). */
+export async function sendToParty(party: { shop?: number; rider?: number }, body: string) {
+  const thread = await unwrap(api.GET("/api/admin/inbox/threads/for", { params: { query: party } }));
+  return unwrap(api.POST("/api/admin/inbox/threads/{id}/messages", { params: { path: { id: thread.id } }, body: { body } }));
+}

@@ -32,7 +32,7 @@ beforeEach(() => {
     http.get(`${API}/api/admin/riders`, () => HttpResponse.json([])),
     http.get(`${API}/api/admin/payment-qrs`, () => HttpResponse.json([])),
     http.get(`${API}/api/admin/payment-qrs/pending`, () => HttpResponse.json([])),
-    http.get(`${API}/api/admin/shops/:id/documents`, () => HttpResponse.json({ documents: [], required: [] })),
+    http.get(`${API}/api/admin/shops/:id/documents`, () => HttpResponse.json([])),
     http.get(`${API}/api/admin/settings`, () => HttpResponse.json([{ key: "approval_target_days", value: 1, description: "" }])),
     http.get(`${API}/api/admin/inbox/threads/for`, () => HttpResponse.json({ id: 7, party_kind: "shop", party_id: 2, party_name: "New Shop", last_message: "", last_at: null, unread: 0, read_only: false })),
     http.post(`${API}/api/admin/inbox/threads/7/messages`, async ({ request }) => {
@@ -78,7 +78,7 @@ describe("Approvals, organised (UI16-4)", () => {
     render();
     const bar = await screen.findByRole("region", { name: "Decision" });
     await user.click(within(bar).getByRole("button", { name: "Ask for more" }));
-    const dialog = screen.getByRole("alertdialog", { name: "Ask New Shop for more?" });
+    const dialog = await screen.findByRole("alertdialog", { name: "Ask New Shop for more?" });
     await user.click(within(dialog).getByLabelText("Please upload a clear photo of a valid ID."));
     await user.click(within(dialog).getByRole("button", { name: "Send message" }));
     await vi.waitFor(() => expect(sent).toEqual([{ body: "Please upload a clear photo of a valid ID." }]));
