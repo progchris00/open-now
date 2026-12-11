@@ -1,4 +1,4 @@
-import { render as rtlRender, screen, within } from "@testing-library/react";
+import { render as rtlRender, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -65,7 +65,7 @@ describe("Settings → Tables (UI13-2)", () => {
     await user.selectOptions(screen.getByLabelText("Default rows per page"), "20");
     await user.selectOptions(screen.getByLabelText("Rows per page for Orders"), "50");
     await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(saved).toEqual([{ default: 20, sizes: [10, 20, 25, 50, 100], tables: { orders: 50 } }]);
+    await waitFor(() => expect(saved).toEqual([{ default: 20, sizes: [10, 20, 25, 50, 100], tables: { orders: 50 } }]));
   });
 
   it("the default size can't be unticked", async () => {
@@ -82,6 +82,6 @@ describe("Settings → Tables (UI13-2)", () => {
     const dialog = screen.getByRole("alertdialog", { name: "Reset rows per page to the default?" });
     await user.click(within(dialog).getByRole("button", { name: "Reset" }));
     expect(localStorage.getItem("openow.admin.rows.orders")).toBeNull();
-    expect(saved).toEqual([{ default: 10, sizes: [10, 25, 50, 100], tables: {} }]);
+    await waitFor(() => expect(saved).toEqual([{ default: 10, sizes: [10, 25, 50, 100], tables: {} }]));
   });
 });
