@@ -222,6 +222,26 @@ paths:
               schema:
                 $ref: '#/components/schemas/Preview'
           description: ''
+  /api/admin/areas/pins:
+    get:
+      operationId: adminAreaPins
+      parameters:
+      - in: query
+        name: area
+        schema:
+          type: integer
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pins'
+          description: ''
   /api/admin/areas/stats:
     get:
       operationId: adminAreaStats
@@ -12290,6 +12310,20 @@ components:
       required:
       - lat
       - lng
+    Pins:
+      type: object
+      properties:
+        shops:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShopPin'
+        riders:
+          type: array
+          items:
+            $ref: '#/components/schemas/RiderPin'
+      required:
+      - riders
+      - shops
     Place:
       type: object
       properties:
@@ -13479,6 +13513,24 @@ components:
       - label
       - previous_deliveries
       - previous_earnings
+    RiderPin:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        lat:
+          type: number
+          format: double
+        lng:
+          type: number
+          format: double
+      required:
+      - id
+      - lat
+      - lng
+      - name
     RiderStatus:
       type: object
       properties:
@@ -13880,6 +13932,35 @@ components:
         * `orders` - orders
         * `avg_order_value` - avg_order_value
         * `acceptance_rate` - acceptance_rate
+    ShopPin:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        lat:
+          type: number
+          format: double
+        lng:
+          type: number
+          format: double
+        photo:
+          type:
+          - string
+          - 'null'
+        state:
+          $ref: '#/components/schemas/StateEnum'
+        area_id:
+          type: integer
+      required:
+      - area_id
+      - id
+      - lat
+      - lng
+      - name
+      - photo
+      - state
     ShopReviews:
       type: object
       properties:
@@ -14193,6 +14274,16 @@ components:
           - 'null'
       required:
       - shop_id
+    StateEnum:
+      enum:
+      - open
+      - closed
+      - silent
+      type: string
+      description: |-
+        * `open` - open
+        * `closed` - closed
+        * `silent` - silent
     Stats:
       type: object
       properties:

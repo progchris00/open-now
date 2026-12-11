@@ -417,3 +417,80 @@ class AreaStatsView(APIView):
                 [area_stats(a) for a in Area.objects.order_by("name")], many=True
             ).data
         )
+
+
+# UI16-3: shops at their pins (photo or icon, open state) and riders online,
+# for the Service areas map.
+class ShopPinSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    lat = serializers.FloatField()
+    lng = serializers.FloatField()
+    photo = serializers.CharField(allow_null=True)
+    state = serializers.ChoiceField(choices=["open", "closed", "silent"])
+    area_id = serializers.IntegerField()
+
+
+class RiderPinSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    lat = serializers.FloatField()
+    lng = serializers.FloatField()
+
+
+class PinsSerializer(serializers.Serializer):
+    shops = ShopPinSerializer(many=True)
+    riders = RiderPinSerializer(many=True)
+
+
+class AreaPinsView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminAreaPins",
+        parameters=[OpenApiParameter("area", int, required=False)],
+        responses={200: PinsSerializer},
+    )
+    def get(self, request):
+        from catalog.hours import checkin_on, is_open, local_now
+        from catalog.models import Shop
+        from riders.models import Rider
+
+        shops = Shop.objects.exclude(status=Shop.Status.DISABLED).prefetch_related(
+            "hours"
+        )
+        riders = Rider.objects.filter(
+            status=Rider.Status.APPROVED, online=True, location__isnull=False
+        )
+        area = request.query_params.get("area")
+        if area and area.isdigit():
+            shops = shops.filter(area_id=int(area))
+            riders = riders.filter(area_id=int(area))
+        today = local_now().date()
+        pins = []
+        for shop in shops[:1000]:
+            if checkin_on(shop, today) is None:
+                state = "silent"
+            else:
+                state = "open" if is_open(shop) else "closed"
+            pins.append(
+                {
+                    "id": shop.pk,
+                    "name": shop.name,
+                    "lat": shop.location.y,
+                    "lng": shop.location.x,
+                    "photo": shop.photo_link or None,
+                    "state": state,
+                    "area_id": shop.area_id,
+                }
+            )
+        dots = [
+            {
+                "id": r.pk,
+                "name": r.name or "Rider",
+                "lat": r.location.y,
+                "lng": r.location.x,
+            }
+            for r in riders[:500]
+        ]
+        return Response(PinsSerializer({"shops": pins, "riders": dots}).data)

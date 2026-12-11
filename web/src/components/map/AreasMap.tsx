@@ -29,6 +29,9 @@ export type AreasCallbacks = {
 };
 
 /** UI6-2: a live dot on the map: an order (waiting or moving) or a rider. */
+export type { MapShop } from "./shopMarker";
+import type { MapShop } from "./shopMarker";
+
 export type MapSpot = {
   id: string;
   kind: "waiting" | "moving" | "rider";
@@ -52,6 +55,8 @@ export type AreasHandle = {
   spots?: (spots: MapSpot[]) => void;
   /** UI15-8: zoom to these areas. */
   focus?: (ids: AreaCircle["id"][]) => void;
+  /** UI16-3: shops at their pins. */
+  shops?: (shops: MapShop[]) => void;
   destroy: () => void;
 };
 
@@ -69,6 +74,8 @@ type AreasMapProps = Partial<AreasCallbacks> & {
   selected: AreaCircle["id"] | null;
   /** UI15-8: the areas to zoom to (changes when the admin picks one or all). */
   focus?: AreaCircle["id"][];
+  /** UI16-3: shops to show at their pins (photo or icon). */
+  shops?: MapShop[];
   driver?: AreasDriver;
   config?: MapConfig;
 };
@@ -85,6 +92,7 @@ export function AreasMap({
   spots,
   fallback,
   focus,
+  shops,
   ...callbacks
 }: AreasMapProps) {
   const { styleUrl, rasterUrl } = config ?? mapConfig();
@@ -133,6 +141,17 @@ export function AreasMap({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- circles by value
   }, [key, state]);
+
+  const shopKey = JSON.stringify(shops ?? null);
+  useEffect(() => {
+    if (!shops || state !== "ready") return;
+    try {
+      handle.current?.shops?.(shops);
+    } catch {
+      queueMicrotask(() => setState("error"));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- shops by value
+  }, [shopKey, state]);
 
   const focusKey = JSON.stringify(focus ?? null);
   useEffect(() => {

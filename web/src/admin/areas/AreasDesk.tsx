@@ -17,6 +17,7 @@ import {
   type AdminArea,
   useAdminAreas,
   useAreaPreview,
+  useAreaPins,
   useAreaStats,
   useDeleteArea,
   useSaveArea,
@@ -24,7 +25,7 @@ import {
 import { ApiError, errorMessage } from "@/api/client";
 import { useCities, useProvinces } from "@/api/places";
 import { cn } from "@/lib/cn";
-import { type AreaCircle, type AreasDriver, AreasMap } from "@/components/map/AreasMap";
+import { type AreaCircle, type AreasDriver, AreasMap, type MapShop, type MapSpot } from "@/components/map/AreasMap";
 import type { MapConfig } from "@/components/map/config";
 
 import { Badge } from "../ui/badge";
@@ -713,6 +714,16 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
     }
   };
   const all = focusId === "all";
+  // UI16-3: what shows on the map besides the areas.
+  const [showShops, setShowShops] = useState(true);
+  const [showRiders, setShowRiders] = useState(false);
+  const pins = useAreaPins(typeof focusId === "number" ? focusId : null);
+  const mapShops: MapShop[] = showShops
+    ? (pins.data?.shops ?? []).map((p) => ({ id: p.id, name: p.name, at: { latitude: p.lat, longitude: p.lng }, photo: p.photo, state: p.state }))
+    : [];
+  const mapRiders: MapSpot[] = showRiders
+    ? (pins.data?.riders ?? []).map((r) => ({ id: `rider-${r.id}`, kind: "rider", at: { latitude: r.lat, longitude: r.lng }, label: r.name }))
+    : [];
   const focusStat = typeof focusId === "number" ? stats.data?.find((s) => s.id === focusId) : undefined;
 
   const circles: AreaCircle[] = (areas.data ?? [])
@@ -767,12 +778,31 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
       {all && stats.data && stats.data.length > 0 && <AreasCompared stats={stats.data} onPick={pick} />}
       {!all && focusStat && <AreaFigures stat={focusStat} />}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
-        <div className="lg:sticky lg:top-20">
+        <div className="grid gap-2 lg:sticky lg:top-20">
+          <fieldset className="flex flex-wrap items-center gap-4 text-sm">
+            <legend className="sr-only">Show on map</legend>
+            <span aria-hidden="true" className="font-semibold text-ad-muted">Show on map:</span>
+            <label className="flex items-center gap-1.5">
+              <input type="checkbox" checked={showShops} onChange={(e) => setShowShops(e.target.checked)} className="size-4 accent-[var(--ad-green)]" />
+              Shops
+            </label>
+            <label className="flex items-center gap-1.5">
+              <input type="checkbox" checked={showRiders} onChange={(e) => setShowRiders(e.target.checked)} className="size-4 accent-[var(--ad-green)]" />
+              Riders online
+            </label>
+            <span className="flex items-center gap-3 text-xs text-ad-muted">
+              <span className="flex items-center gap-1"><span aria-hidden="true" className="size-2.5 rounded-full bg-ad-green" />Open</span>
+              <span className="flex items-center gap-1"><span aria-hidden="true" className="size-2.5 rounded-full bg-ad-muted" />Closed</span>
+              <span className="flex items-center gap-1"><span aria-hidden="true" className="size-2.5 rounded-full bg-ad-amber" />No answer</span>
+            </span>
+          </fieldset>
           <AreasMap
             className={all ? "h-[24vh] min-h-48 md:h-[32vh] md:min-h-[16rem] lg:h-[50vh]" : "h-[40vh] min-h-64 md:h-[55vh] md:min-h-[24rem] lg:h-[70vh]"}
             circles={circles}
             selected={draftCircle ? draftCircle.id : null}
             focus={focus}
+            shops={mapShops}
+            spots={mapRiders}
             driver={mapDriver}
             config={mapConfig}
             onSelect={(id) => {
