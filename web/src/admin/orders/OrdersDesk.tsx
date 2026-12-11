@@ -610,6 +610,7 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
             page,
             pageSize: Number(filters.page_size) || 10,
             count: browse.data.count,
+            busy: browse.isPlaceholderData,
             onPage: (next) => setParam("page", next > 1 ? String(next) : ""),
             onPageSize: (size) => {
               try {

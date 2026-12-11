@@ -17,7 +17,11 @@ beforeEach(() => {
   pagerTop = 500;
   frameHeight = 400;
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-    if (this.hasAttribute("data-pager")) return { top: pagerTop, height: 40 } as DOMRect;
+    if (this.hasAttribute("data-pager")) {
+      const top = pagerTop;
+      pagerTop = 300; // after the first measure, the shorter page moved it up
+      return { top, height: 40 } as DOMRect;
+    }
     if (this.hasAttribute("data-table-frame")) return { top: 0, height: frameHeight } as DOMRect;
     return { top: 0, height: 0 } as DOMRect;
   });
@@ -32,11 +36,9 @@ describe("the pager stays in the same place (UI13-1)", () => {
     const user = userEvent.setup();
     render(<Table<Row> {...props} rows={rows(15)} />);
     const nav = screen.getByRole("navigation", { name: "People pages" });
-    await user.click(within(nav).getByRole("button", { name: "Next page" }).closest("button")!);
-    pagerTop = 300;
-    // the layout effect measured after the new rows rendered
+    await user.click(within(nav).getByRole("button", { name: "Next page" }));
     expect(screen.getByText("Showing 11–15 of 15")).toBeTruthy();
-    expect(scrollBy).toHaveBeenCalled();
+    expect(scrollBy).toHaveBeenCalledWith(0, -200);
   });
 
   it("keeps the frame as tall as a full page on a short last page", async () => {

@@ -8,7 +8,7 @@
  * so screen readers still get a table).
  */
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { type ReactNode, useMemo, useRef, useState } from "react";
+import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -40,7 +40,7 @@ type TableProps<Row> = {
   /** UI8-1: start with this search (e.g. from a link). */
   initialQuery?: string;
   /** UI12-2: pages come from the server (Orders); the footer asks for them. */
-  server?: { page: number; pageSize: number; count: number; onPage: (page: number) => void; onPageSize: (size: number) => void };
+  server?: { page: number; pageSize: number; count: number; onPage: (page: number) => void; onPageSize: (size: number) => void; busy?: boolean };
 };
 
 export const PAGE_SIZES = [10, 25, 50, 100];
@@ -90,7 +90,7 @@ function Pager({
   const from = count === 0 ? 0 : (page - 1) * size + 1;
   const to = Math.min(count, page * size);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+    <div data-pager className="flex flex-wrap items-center justify-between gap-3 text-sm">
       <span className="ad-num text-ad-muted">
         Showing {from}–{to} of {count.toLocaleString("en-PH")}
       </span>
@@ -187,14 +187,47 @@ export function Table<Row>({
   const count = server ? server.count : shown.length;
   const pages = Math.max(1, Math.ceil(count / pageSize));
   const current = server ? Math.min(server.page, pages) - 1 : Math.min(page, pages - 1);
-  const visible = server ? shown : shown.slice(current * pageSize, (current + 1) * pageSize);
+  const visible = useMemo(
+    () => (server ? shown : shown.slice(current * pageSize, (current + 1) * pageSize)),
+    [server, shown, current, pageSize],
+  );
+  // UI13-1: the pager stays where it was on screen after a page or size change.
+  const frame = useRef<HTMLDivElement>(null);
+  const anchor = useRef<{ top: number; rows: Row[] } | null>(null);
+  const fullHeight = useRef<number | null>(null);
+  const remember = () => {
+    const pager = top.current?.querySelector("[data-pager]");
+    const at = pager?.getBoundingClientRect().top;
+    // Only when the pager is on screen (a click there), not from the address.
+    anchor.current = at !== undefined && at >= 0 && at <= window.innerHeight ? { top: at, rows: visible } : null;
+  };
+  useLayoutEffect(() => {
+    const box = frame.current;
+    if (box) {
+      // A short last page keeps the height of a full one, so nothing jumps.
+      if (visible.length === pageSize) {
+        box.style.minHeight = "";
+        fullHeight.current = box.getBoundingClientRect().height;
+      } else if (visible.length > 0 && fullHeight.current && current > 0) {
+        box.style.minHeight = `${fullHeight.current}px`;
+      } else {
+        box.style.minHeight = "";
+      }
+    }
+    const was = anchor.current;
+    if (!was || was.rows === visible) return;
+    anchor.current = null;
+    const now = top.current?.querySelector("[data-pager]")?.getBoundingClientRect().top;
+    if (now !== undefined && now !== was.top) window.scrollBy(0, now - was.top);
+  }, [visible, pageSize, current]);
   const goTo = (next: number) => {
+    remember();
     if (server) server.onPage(next);
     else setPage(next - 1);
-    const box = top.current;
-    if (box && box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: "start" });
   };
   const resize = (size: number) => {
+    remember();
+    fullHeight.current = null;
     if (server) return server.onPageSize(size);
     setClientSize(size);
     setPage(0);
@@ -228,7 +261,12 @@ export function Table<Row>({
         typeof empty === "string" ? <EmptyState title={empty} /> : empty
       ) : (
         // UI12-2: no inner vertical scroll; the page scrolls and the header stays put.
-        <div className="rounded-xl border border-ad-line bg-ad-surface max-lg:overflow-x-auto">
+        <div
+          ref={frame}
+          data-table-frame
+          aria-busy={server?.busy || undefined}
+          className={cn("rounded-xl border border-ad-line bg-ad-surface max-lg:overflow-x-auto", server?.busy && "opacity-70")}
+        >
           <table className="w-full border-collapse text-[15px] max-sm:block">
             <caption className="sr-only">{caption}</caption>
             <thead className="z-10 bg-ad-raised lg:sticky lg:top-14 text-left text-sm text-ad-muted max-sm:sr-only">
