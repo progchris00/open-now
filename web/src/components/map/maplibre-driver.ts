@@ -5,6 +5,7 @@ import type { ErrorEvent, MapMouseEvent, StyleSpecification } from "maplibre-gl"
 
 import type { MapDriver, MapHandle, MapPoint } from "./MapPin";
 import type { AreaCircle, AreasDriver, MapSpot } from "./AreasMap";
+import { clusterElement, type MapShop, shopMarkerElement } from "./shopMarker";
 import { circleRing, eastOf, kmBetween } from "./circle";
 import type { MapRoute, PinsDriver } from "./TaskMap";
 
@@ -291,6 +292,75 @@ export const mapLibreAreasDriver: AreasDriver = {
     let edge: maplibregl.Marker | null = null;
     let dragging = false;
     let spots: MapSpot[] = [];
+    // UI16-3: shops at their pins, clustered when zoomed out.
+    let shops: MapShop[] = [];
+    const shopMarkers = new Map<string, maplibregl.Marker>();
+    const shopData = () => ({
+      type: "FeatureCollection" as const,
+      features: shops.map((shop) => ({
+        type: "Feature" as const,
+        properties: { id: shop.id },
+        geometry: { type: "Point" as const, coordinates: lngLat(shop.at) },
+      })),
+    });
+    const popupFor = (shop: MapShop) => {
+      const box = document.createElement("div");
+      box.style.font = "14px/1.4 system-ui, sans-serif";
+      const name = document.createElement("strong");
+      name.textContent = shop.name;
+      const state = document.createElement("div");
+      state.textContent = { open: "Open now", closed: "Closed", silent: "No answer yet" }[shop.state];
+      const link = document.createElement("a");
+      link.href = `/admin/shops/${shop.id}`;
+      link.textContent = "Open shop page →";
+      link.style.fontWeight = "600";
+      link.style.color = "#176b46";
+      box.append(name, state, link);
+      return new maplibregl.Popup({ offset: 20, closeButton: true }).setDOMContent(box);
+    };
+    const drawShops = () => {
+      const source = map.getSource("shops") as maplibregl.GeoJSONSource | undefined;
+      if (!source) return;
+      const seen = new Set<string>();
+      for (const feature of map.querySourceFeatures("shops")) {
+        const props = feature.properties as { cluster?: boolean; cluster_id?: number; point_count?: number; id?: number };
+        const coords = (feature.geometry as { coordinates: [number, number] }).coordinates;
+        const key = props.cluster ? `c${props.cluster_id}` : `s${props.id}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (shopMarkers.has(key)) continue;
+        let element: HTMLElement;
+        if (props.cluster) {
+          element = clusterElement(props.point_count ?? 0);
+          element.addEventListener("click", async (event) => {
+            event.stopPropagation();
+            const zoom = await source.getClusterExpansionZoom(props.cluster_id!);
+            map.easeTo({ center: coords, zoom });
+          });
+          shopMarkers.set(key, new maplibregl.Marker({ element }).setLngLat(coords).addTo(map));
+        } else {
+          const shop = shops.find((row) => row.id === props.id);
+          if (!shop) continue;
+          element = shopMarkerElement(shop);
+          shopMarkers.set(key, new maplibregl.Marker({ element }).setLngLat(coords).setPopup(popupFor(shop)).addTo(map));
+        }
+      }
+      for (const [key, marker] of shopMarkers) {
+        if (!seen.has(key)) {
+          marker.remove();
+          shopMarkers.delete(key);
+        }
+      }
+    };
+    const resetShops = () => {
+      shopMarkers.forEach((marker) => marker.remove());
+      shopMarkers.clear();
+      const source = map.getSource("shops") as maplibregl.GeoJSONSource | undefined;
+      if (!source) return;
+      source.setData(shopData());
+      // Markers come from the rendered source: draw them once the map settles.
+      map.once("idle", drawShops);
+    };
 
     const spotData = () => ({
       type: "FeatureCollection" as const,
@@ -333,6 +403,9 @@ export const mapLibreAreasDriver: AreasDriver = {
         source: "areas",
         paint: { "line-color": "#176b46", "line-width": ["case", ["get", "selected"], 3, 1.5] },
       });
+      map.addSource("shops", { type: "geojson", data: shopData(), cluster: true, clusterRadius: 44, clusterMaxZoom: 15 });
+      // An invisible layer, so the source loads and can be queried for markers.
+      map.addLayer({ id: "shops-anchor", type: "circle", source: "shops", paint: { "circle-radius": 1, "circle-opacity": 0 } });
       map.addSource("spots", { type: "geojson", data: spotData() });
       map.addLayer({
         id: "spots",
@@ -411,17 +484,26 @@ export const mapLibreAreasDriver: AreasDriver = {
       addLayers();
       draw();
       fit();
+      map.once("idle", drawShops);
       onReady();
     });
     map.on("style.load", () => {
       addLayers();
       draw();
     });
+    map.on("moveend", drawShops);
+    map.on("sourcedata", (event) => {
+      if (event.sourceId === "shops" && event.isSourceLoaded) drawShops();
+    });
     map.on("click", "spots", (event) => {
       const id = event.features?.[0]?.properties?.id;
       if (typeof id === "string") callbacks.onSpot?.(id);
     });
+    // UI16-3: a tap on a shop marker opens its card, not the area under it.
+    const onMarker = (event: MapMouseEvent) =>
+      Boolean((event.originalEvent?.target as HTMLElement | null)?.closest?.(".maplibregl-marker"));
     map.on("click", "areas-fill", (event) => {
+      if (onMarker(event)) return;
       if (selected !== null) return; // while editing, a click places the centre
       const id = Number(event.features?.[0]?.properties?.id);
       if (id) callbacks.onSelect(id);
@@ -429,7 +511,7 @@ export const mapLibreAreasDriver: AreasDriver = {
     // UI9-4 picker: while an area is being edited, a click anywhere puts its
     // centre there (the latitude and longitude fields follow).
     map.on("click", (event: MapMouseEvent) => {
-      if (selected === null) return;
+      if (selected === null || onMarker(event)) return;
       callbacks.onMove({ latitude: event.lngLat.lat, longitude: event.lngLat.lng });
     });
     let usingOsm = false;
@@ -462,6 +544,10 @@ export const mapLibreAreasDriver: AreasDriver = {
         spots = next;
         if (map.isStyleLoaded()) draw();
       },
+      shops(next) {
+        shops = next;
+        resetShops();
+      },
       // UI15-8: zoom to these areas (one area, or all of them) after the
       // frame changed size (the map shrinks for All areas).
       focus(ids) {
@@ -476,6 +562,7 @@ export const mapLibreAreasDriver: AreasDriver = {
         });
       },
       destroy() {
+        shopMarkers.forEach((marker) => marker.remove());
         sized?.disconnect();
         middle?.remove();
         edge?.remove();

@@ -86,6 +86,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/areas/pins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminAreaPins"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/areas/stats": {
         parameters: {
             query?: never;
@@ -5750,6 +5766,10 @@ export interface components {
             /** Format: double */
             lng: number;
         };
+        Pins: {
+            shops: components["schemas"]["ShopPin"][];
+            riders: components["schemas"]["RiderPin"][];
+        };
         Place: {
             code: string;
             name: string;
@@ -6193,6 +6213,14 @@ export interface components {
             /** Format: decimal */
             change: string | null;
         };
+        RiderPin: {
+            id: number;
+            name: string;
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lng: number;
+        };
         RiderStatus: {
             status: components["schemas"]["Status9e6Enum"];
             reason: string;
@@ -6336,6 +6364,17 @@ export interface components {
          * @enum {string}
          */
         ShopPagePreferenceFiguresEnum: "sales" | "orders" | "avg_order_value" | "acceptance_rate";
+        ShopPin: {
+            id: number;
+            name: string;
+            /** Format: double */
+            lat: number;
+            /** Format: double */
+            lng: number;
+            photo: string | null;
+            state: components["schemas"]["StateEnum"];
+            area_id: number;
+        };
         ShopReviews: {
             average: string | null;
             count: number | null;
@@ -6458,6 +6497,13 @@ export interface components {
             shop_id: number;
             order_id?: number | null;
         };
+        /**
+         * @description * `open` - open
+         *     * `closed` - closed
+         *     * `silent` - silent
+         * @enum {string}
+         */
+        StateEnum: "open" | "closed" | "silent";
         Stats: {
             members: number;
             given: number;
@@ -6902,6 +6948,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Preview"];
+                };
+            };
+        };
+    };
+    adminAreaPins: {
+        parameters: {
+            query?: {
+                area?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pins"];
                 };
             };
         };

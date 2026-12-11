@@ -132,7 +132,7 @@ test("draws every area as a circle and fits them on load", () => {
   handle.update([KALIBO, NUMANCIA], null);
   mocks.handlers.load();
   expect(onReady).toHaveBeenCalled();
-  expect(mocks.layers).toEqual(["areas-fill", "areas-line", "spots"]);
+  expect(mocks.layers).toEqual(["areas-fill", "areas-line", "shops-anchor", "spots"]);
   expect(features().map((f) => f.properties.id)).toEqual([1, 2]);
   expect(mocks.fitBounds).toHaveBeenCalledOnce();
   expect(mocks.markers).toHaveLength(0);

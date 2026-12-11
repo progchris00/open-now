@@ -39,6 +39,8 @@ export const server = setupServer(
   http.get(`${API}/api/admin/preferences/rider-page`, () =>
     HttpResponse.json({ figures: ["deliveries", "earnings", "avg_fee", "offer_acceptance"], periods: ["yesterday", "week", "month"] }),
   ),
+  // UI16-3: map pins (none by default).
+  http.get(`${API}/api/admin/areas/pins`, () => HttpResponse.json({ shops: [], riders: [] })),
   // UI15-8: area figures (none by default).
   http.get(`${API}/api/admin/areas/stats`, () => HttpResponse.json([])),
   // UI14-4: the audit log and the search load the settings list for its labels.

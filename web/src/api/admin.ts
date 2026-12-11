@@ -235,6 +235,15 @@ export function useAreaStats() {
   return useQuery({ queryKey: ["admin-area-stats"], queryFn: () => unwrap(api.GET("/api/admin/areas/stats")), refetchInterval: 60_000 });
 }
 
+/** UI16-3: shops at their pins and riders online, for the areas map. */
+export function useAreaPins(area: number | null) {
+  return useQuery({
+    queryKey: ["admin-area-pins", area],
+    queryFn: () => unwrap(api.GET("/api/admin/areas/pins", { params: { query: area ? { area } : {} } })),
+    refetchInterval: 60_000,
+  });
+}
+
 /** UI15-7: the Riders page list and one rider's page. */
 export function useRiderList(query: ShopListQuery) {
   return useQuery({
