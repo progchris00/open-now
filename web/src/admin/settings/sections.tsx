@@ -7,7 +7,7 @@
  * ("Applies to everyone") come from the server (settings_store.registry).
  */
 import type { LucideIcon } from "lucide-react";
-import { ClipboardList, LayoutDashboard, Search, Table2 } from "lucide-react";
+import { ClipboardList, LayoutDashboard, Search } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import type { ComponentType } from "react";
 
@@ -19,7 +19,7 @@ import { OrdersTableChoices } from "./OrdersTableChoices";
 import { SearchChoices } from "./SearchChoices";
 import { TablesChoices } from "./TablesChoices";
 
-export type SectionTab = { id: string; label: string; component: ComponentType };
+export type SectionTab = { id: string; label: string; component: ComponentType; keywords?: string[] };
 export type PersonalSection = {
   id: string;
   label: string;
@@ -52,31 +52,24 @@ export const PERSONAL_SECTIONS: PersonalSection[] = [
   },
   {
     id: "orders-page",
-    label: "Orders page",
-    summary: "The columns and filters on the Orders page.",
+    label: "Orders",
+    summary: "The columns and filters on the Orders page, and rows per page in every table.",
     scope: "you",
     icon: ClipboardList,
-    keywords: ["columns", "filters", "order table", "rename column", "rider filter", "total filter"],
+    keywords: ["orders page"],
     tabs: [
-      { id: "columns", label: "Columns", component: OrdersTableChoices },
-      { id: "filters", label: "Filters", component: OrdersFiltersChoices },
+      { id: "columns", label: "Columns", component: OrdersTableChoices, keywords: ["columns", "order table", "rename column"] },
+      { id: "filters", label: "Filters", component: OrdersFiltersChoices, keywords: ["filters", "rider filter", "total filter"] },
+      { id: "tables", label: "Tables", component: TablesChoices, keywords: ["tables", "rows per page", "page size", "pagination", "rows"] },
     ],
-  },
-  {
-    id: "tables",
-    label: "Tables",
-    summary: "How many rows each table shows per page.",
-    scope: "you",
-    icon: Table2,
-    keywords: ["rows per page", "page size", "pagination", "rows"],
-    component: TablesChoices,
   },
 ];
 
-/** Old addresses (before UI14-2) map to the merged Orders page. */
+/** Old addresses map to the Orders section's tabs. */
 const OLD: Record<string, { section: string; tab: string }> = {
   "orders-table": { section: "orders-page", tab: "columns" },
   "orders-filters": { section: "orders-page", tab: "filters" },
+  tables: { section: "orders-page", tab: "tables" },
 };
 
 export function resolveSection(section: string | null, tab: string | null): { section: string | null; tab: string | null } {
@@ -90,7 +83,7 @@ export function sectionHref(id: string, tab?: string | null) {
   return `/admin/settings?section=${id}${tab ? `&tab=${tab}` : ""}`;
 }
 
-/** A personal section's content; tabs (Orders page) switch by address. */
+/** A personal section's content; tabs (Orders) switch by address. */
 export function PersonalPane({ section, tab }: { section: PersonalSection; tab: string | null }) {
   const router = useRouter();
   const pathname = usePathname();
