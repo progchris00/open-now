@@ -67,6 +67,8 @@ def test_areas_carry_their_region(api, admin, area) -> None:
     aklan = Province.objects.get(name="Aklan")
     area.province_place = aklan
     area.save(update_fields=["province_place"])
-    row = next(r for r in api(admin).get("/api/admin/areas").json() if r["id"] == area.pk)
+    row = next(
+        r for r in api(admin).get("/api/admin/areas").json() if r["id"] == area.pk
+    )
     assert row["region_code"] == aklan.region_id
     assert row["region_name"] == aklan.region.name
