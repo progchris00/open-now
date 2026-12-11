@@ -763,6 +763,22 @@ SETTINGS: dict[str, Spec] = {
     "idempotency_key_days": Spec(
         "data", "Remember offline taps", "days", min=1, whole=True
     ),
+    "poke_sms_enabled": Spec(
+        "shops",
+        "Text a shop when poked",
+        "switch",
+        subgroup="Approval and check-in",
+        danger=True,
+    ),
+    "poke_cooldown_minutes": Spec(
+        "shops",
+        "Wait between pokes",
+        "minutes",
+        subgroup="Approval and check-in",
+        min=5,
+        max=240,
+        whole=True,
+    ),
 }
 
 

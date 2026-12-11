@@ -161,6 +161,15 @@ def shops_today(area: Area) -> list[dict]:
         (c.shop_id, c.date): c.answer
         for c in DailyCheckIn.objects.filter(shop__in=shops, date__gte=days[0])
     }
+    # UI15-5: today's pokes per shop, in one query.
+    from catalog.models import ShopPoke
+
+    start = local_now().replace(hour=0, minute=0, second=0, microsecond=0)
+    pokes: dict[int, list] = {}
+    for p in ShopPoke.objects.filter(shop__in=shops, created_at__gte=start).order_by(
+        "created_at"
+    ):
+        pokes.setdefault(p.shop_id, []).append(p.created_at)
     rows = []
     for shop in shops:
         checkin = checkin_on(shop, today)
@@ -194,6 +203,8 @@ def shops_today(area: Area) -> list[dict]:
                 "last_7": [
                     {"date": d, "answer": answers.get((shop.pk, d))} for d in days
                 ],
+                "last_poke_at": (pokes.get(shop.pk) or [None])[-1],
+                "pokes_today": len(pokes.get(shop.pk, [])),
             }
         )
     return rows

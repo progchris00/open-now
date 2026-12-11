@@ -17,6 +17,7 @@ from audit.log import record
 from catalog.hours import checkin_on, local_now
 from catalog.models import DailyCheckIn
 from catalog.services import require_role
+from ops.pokes import answered, open_poke_at
 from settings_store.cache import get_setting
 
 from .services import (
@@ -120,6 +121,7 @@ class CheckInSerializer(serializers.Serializer):
     # it is answered the merchant sees only the check-in.
     window_opens_at = serializers.DateTimeField(allow_null=True)
     must_answer = serializers.BooleanField()
+    poked_at = serializers.DateTimeField(allow_null=True)
 
 
 def hours_body(shop) -> dict:
@@ -165,6 +167,8 @@ def checkin_body(shop, now=None) -> dict:
         "usual_opens": usual.opens if usual else None,
         "usual_closes": usual.closes if usual else None,
         "usual_closed": usual.closed if usual else True,
+        # UI15-5: an admin asked; the app pops up the check-in.
+        "poked_at": None if today else open_poke_at(shop),
     }
 
 
@@ -225,6 +229,7 @@ class CheckInView(APIView):
             )
         try:
             check_in(shop, body.to_answer(), by=request.user)
+            answered(shop)
         except CheckInError as error:
             return Response({"code": error.code, "detail": str(error)}, status=409)
         if changing:

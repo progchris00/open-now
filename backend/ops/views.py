@@ -247,6 +247,9 @@ class ShopTodaySerializer(serializers.Serializer):
     province = serializers.CharField(allow_blank=True)
     province_code = serializers.CharField(allow_blank=True)
     last_7 = DayAnswerSerializer(many=True)
+    # UI15-5
+    last_poke_at = serializers.DateTimeField(allow_null=True)
+    pokes_today = serializers.IntegerField()
 
 
 class PauseSerializer(serializers.Serializer):
@@ -473,3 +476,73 @@ class ReportView(APIView):
         data = query.validated_data
         report = pilot_report(data["start"], data["end"], data.get("area"))
         return Response(ReportSerializer(report).data)
+
+
+# UI15-5: poke shops that haven't checked in.
+class PokeResultSerializer(serializers.Serializer):
+    poked_at = serializers.DateTimeField()
+    next_at = serializers.DateTimeField()
+
+
+class PokeManyRequestSerializer(serializers.Serializer):
+    ids = serializers.ListField(
+        child=serializers.IntegerField(), min_length=1, max_length=500
+    )
+
+
+class PokeManyResultSerializer(serializers.Serializer):
+    poked = serializers.ListField(child=serializers.IntegerField())
+    skipped = serializers.IntegerField()
+
+
+class ShopPokeView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminPokeShop",
+        request=None,
+        responses={201: PokeResultSerializer},
+    )
+    def post(self, request, id: int):
+        from catalog.models import Shop
+
+        from .pokes import PokeError, next_poke_at, poke
+
+        shop = get_object_or_404(Shop.objects.select_related("owner__account"), pk=id)
+        try:
+            item = poke(shop, by=request.user)
+        except PokeError as error:
+            return Response(
+                {"code": error.code, "detail": str(error)}, status=error.status
+            )
+        return Response(
+            PokeResultSerializer(
+                {"poked_at": item.created_at, "next_at": next_poke_at(shop)}
+            ).data,
+            status=201,
+        )
+
+
+class ShopPokeManyView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminPokeShops",
+        request=PokeManyRequestSerializer,
+        responses={200: PokeManyResultSerializer},
+    )
+    def post(self, request):
+        from catalog.models import Shop
+
+        from .pokes import poke_many
+
+        body = PokeManyRequestSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        shops = (
+            Shop.objects.filter(pk__in=body.validated_data["ids"])
+            .select_related("owner__account")
+            .order_by("pk")
+        )
+        poked, skipped = poke_many(shops, by=request.user)
+        skipped += len(set(body.validated_data["ids"])) - len(poked) - skipped
+        return Response({"poked": poked, "skipped": skipped})

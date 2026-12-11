@@ -472,3 +472,22 @@ class PaymentQr(models.Model):
 
     def __str__(self) -> str:
         return f"{self.get_provider_display()} QR of {self.shop}"
+
+
+class ShopPoke(models.Model):
+    """UI15-5: an admin reminded a shop to answer today's check-in. Answering
+    the check-in marks the day's pokes answered."""
+
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name="pokes")
+    by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    answered_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]

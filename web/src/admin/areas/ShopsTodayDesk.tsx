@@ -7,11 +7,11 @@
  * come from Settings → Today's shops view. A row opens the shop's day.
  * With one area chosen, the whole area can be paused or resumed.
  */
-import { MapPin, MessageSquare, Phone } from "lucide-react";
+import { Bell, MapPin, MessageSquare, Phone } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 
-import { usePauseArea, useShopsToday, useShopsTodayPref } from "@/api/admin";
+import { usePauseArea, usePokeShop, usePokeShops, useShopsToday, useShopsTodayPref } from "@/api/admin";
 import { type Area, useAreas } from "@/api/catalog";
 import { errorMessage } from "@/api/client";
 import { cn } from "@/lib/cn";
@@ -33,7 +33,12 @@ type Row = {
   lat?: number; lng?: number; phone?: string;
   hours_today?: string; checked_in_at?: string | null; area_id?: number; area_name?: string; category?: string;
   barangay?: string; city?: string; province?: string; last_7?: Day[];
+  last_poke_at?: string | null; pokes_today?: number;
 };
+
+/** UI15-5: the same shop can be poked again after this many minutes (server default). */
+const POKE_COOLDOWN_MIN = 15;
+const minutesAgo = (iso: string) => Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
 
 /** UI5-1: a maps link for the shop's pin (opens the phone's map app). */
 export const mapLink = (r: Pick<Row, "lat" | "lng">) =>
@@ -185,6 +190,7 @@ export function ShopsTodayDesk() {
     checked_in_at: { key: "checked_in_at", header: "Checked in at", cell: (r) => <span className="ad-num">{r.checked_in_at ? clock(r.checked_in_at) : "—"}</span>, sortBy: (r) => r.checked_in_at ?? "" },
     now: { key: "now", header: "Now", cell: (r) => <Badge tone={r.is_open ? "green" : "neutral"}>{r.is_open ? "Open" : "Closed"}</Badge> },
     reach: { key: "reach", header: "Reach", cell: (r) => <ReachIcons row={r} /> },
+    poke: { key: "poke", header: "Poke", cell: (r) => <PokeButton row={r} /> },
     area: { key: "area", header: "Area", cell: (r) => r.area_name ?? "", sortBy: (r) => r.area_name ?? "" },
     barangay: { key: "barangay", header: "Barangay", cell: (r) => r.barangay ?? "", sortBy: (r) => r.barangay ?? "" },
     category: { key: "category", header: "Type", cell: (r) => r.category ?? "" },
@@ -231,6 +237,10 @@ export function ShopsTodayDesk() {
           );
         })}
       </div>
+      {(() => {
+        const silent = narrowed.filter((r) => !r.answer);
+        return silent.length > 0 && cards.includes("no_answer") ? <PokeAll rows={silent} /> : null;
+      })()}
       {filters.length > 0 && (
         <div className="flex flex-wrap items-end gap-3">
           {filters.includes("location") && <LocationFilter where={where} onChange={(w) => go(whereParams(w))} />}
@@ -378,6 +388,17 @@ function ShopDayModal({ row, onClose }: { row: Row; onClose: () => void }) {
             </p>
           </section>
         )}
+        {!row.answer && (
+          <section aria-labelledby="day-poke" className="grid gap-2">
+            <h3 id="day-poke" className="font-bold">
+              Poke
+            </h3>
+            <p className="text-sm text-ad-muted">
+              {row.pokes_today ? `Poked ${row.pokes_today} ${row.pokes_today === 1 ? "time" : "times"} today, last at ${clock(row.last_poke_at!)}.` : "Not poked today."}
+            </p>
+            <PokeButton row={row} wide />
+          </section>
+        )}
         <section aria-labelledby="day-reach" className="flex flex-wrap items-center gap-2">
           <h3 id="day-reach" className="sr-only">
             Reach
@@ -400,5 +421,75 @@ function ShopDayModal({ row, onClose }: { row: Row; onClose: () => void }) {
         </section>
       </div>
     </Modal>
+  );
+}
+
+/** UI15-5: remind one shop that hasn't answered; asks first, then waits out the cooldown. */
+function PokeButton({ row, wide = false }: { row: Row; wide?: boolean }) {
+  const poke = usePokeShop();
+  const confirm = useAdminConfirm();
+  const toast = useToast();
+  if (row.answer) return null;
+  const ago = row.last_poke_at ? minutesAgo(row.last_poke_at) : null;
+  const waiting = ago !== null && ago < POKE_COOLDOWN_MIN;
+  const since = ago === 0 ? "just now" : `${ago} min ago`;
+  const go = async () => {
+    const answer = await confirm({
+      title: `Poke ${row.name} to check in?`,
+      body: "They get a notification, and the check-in pops up in their app even while they're using it.",
+      confirmLabel: "Poke",
+    });
+    if (!answer.ok) return;
+    poke.mutate(row.id, {
+      onSuccess: () => toast(`${row.name} was poked.`),
+      onError: (error) => toast(errorMessage(error, `${row.name} could not be poked.`)),
+    });
+  };
+  return (
+    <span className="inline-flex items-center gap-2">
+      <Button
+        variant={wide ? "secondary" : "quiet"}
+        size="sm"
+        aria-label={wide ? undefined : `Poke ${row.name} to check in${waiting ? `, poked ${since}` : ""}`}
+        title={waiting ? `Poked ${since}` : "Remind them to check in"}
+        disabled={waiting || poke.isPending}
+        onClick={() => void go()}
+      >
+        <Bell aria-hidden="true" className="size-4" />
+        {wide && `Poke ${row.name} to check in`}
+      </Button>
+      {waiting && <span className="text-xs text-ad-muted">Poked {since}</span>}
+    </span>
+  );
+}
+
+/** UI15-5: poke every shop that hasn't answered (in the current location and search). */
+function PokeAll({ rows }: { rows: Row[] }) {
+  const poke = usePokeShops();
+  const confirm = useAdminConfirm();
+  const toast = useToast();
+  const n = rows.length;
+  const go = async () => {
+    const answer = await confirm({
+      title: `Poke ${n} ${n === 1 ? "shop" : "shops"} to check in?`,
+      body: "Shops poked in the last few minutes are skipped.",
+      confirmLabel: "Poke all",
+    });
+    if (!answer.ok) return;
+    poke.mutate(
+      rows.map((r) => r.id),
+      {
+        onSuccess: (data) => toast(`Poked ${data.poked.length}${data.skipped ? `, skipped ${data.skipped}` : ""}.`),
+        onError: (error) => toast(errorMessage(error, "The shops could not be poked.")),
+      },
+    );
+  };
+  return (
+    <div>
+      <Button variant="secondary" size="sm" disabled={poke.isPending} onClick={() => void go()}>
+        <Bell aria-hidden="true" className="size-4" />
+        {n === 1 ? "Poke the 1 shop that hasn't answered" : `Poke all ${n} shops that haven't answered`}
+      </Button>
+    </div>
   );
 }

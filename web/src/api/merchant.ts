@@ -102,10 +102,12 @@ export function useSetHours() {
   });
 }
 
-export function useCheckIn() {
+/** UI15-5: pass an interval to keep checking (an admin's poke pops up). */
+export function useCheckIn(refetchInterval?: number) {
   return useQuery({
     queryKey: ["merchant-checkin"],
     queryFn: () => unwrap(api.GET("/api/merchant/checkin")),
+    refetchInterval,
   });
 }
 

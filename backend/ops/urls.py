@@ -33,6 +33,12 @@ urlpatterns = [
         "admin/orders/<int:id>", views.OrderTimelineView.as_view(), name="admin-order"
     ),
     path("admin/shops-today", views.ShopsTodayView.as_view(), name="admin-shops-today"),
+    path("admin/shops/poke", views.ShopPokeManyView.as_view(), name="admin-shops-poke"),
+    path(
+        "admin/shops/<int:id>/poke",
+        views.ShopPokeView.as_view(),
+        name="admin-shop-poke",
+    ),
     path("admin/areas", area_views.AdminAreaListView.as_view(), name="admin-areas"),
     path(
         "admin/areas/<int:id>",
