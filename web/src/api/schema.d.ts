@@ -814,6 +814,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/preferences/tables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminTablesPreference"];
+        put: operations["adminSetTablesPreference"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/reports": {
         parameters: {
             query?: never;
@@ -4046,6 +4062,17 @@ export interface components {
             /** @default false */
             cancel: boolean;
         };
+        /**
+         * @description * `5` - 5
+         *     * `10` - 10
+         *     * `15` - 15
+         *     * `20` - 20
+         *     * `25` - 25
+         *     * `50` - 50
+         *     * `100` - 100
+         * @enum {integer}
+         */
+        DefaultEnum: 5 | 10 | 15 | 20 | 25 | 50 | 100;
         Delete: {
             confirm: string;
         };
@@ -5749,6 +5776,17 @@ export interface components {
             area: number;
             name: string;
         };
+        /**
+         * @description * `5` - 5
+         *     * `10` - 10
+         *     * `15` - 15
+         *     * `20` - 20
+         *     * `25` - 25
+         *     * `50` - 50
+         *     * `100` - 100
+         * @enum {integer}
+         */
+        SizesEnum: 5 | 10 | 15 | 20 | 25 | 50 | 100;
         StaffError: {
             code: string;
             detail: string;
@@ -5787,6 +5825,13 @@ export interface components {
             /** Format: decimal */
             door_amount: string;
             cash_issue: string;
+        };
+        TablesPreference: {
+            default: components["schemas"]["DefaultEnum"];
+            sizes: components["schemas"]["SizesEnum"][];
+            tables?: {
+                [key: string]: 5 | 10 | 15 | 20 | 25 | 50 | 100;
+            };
         };
         Task: {
             readonly id: number;
@@ -7468,6 +7513,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchPreference"];
+                };
+            };
+        };
+    };
+    adminTablesPreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TablesPreference"];
+                };
+            };
+        };
+    };
+    adminSetTablesPreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TablesPreference"];
+                "application/x-www-form-urlencoded": components["schemas"]["TablesPreference"];
+                "multipart/form-data": components["schemas"]["TablesPreference"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TablesPreference"];
                 };
             };
         };

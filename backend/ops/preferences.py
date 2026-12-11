@@ -254,3 +254,83 @@ class OrdersTablePreferenceView(APIView):
         }
         pref.save(update_fields=["dashboard", "updated_at"])
         return Response({"columns": orders_table_for(request.user)})
+
+
+# UI13-2: rows per page, per admin: a default, the sizes offered in the pager,
+# and a size per table (keyed by a short slug such as "orders").
+ROW_SIZES = [5, 10, 15, 20, 25, 50, 100]
+DEFAULT_TABLES = {"default": 10, "sizes": [10, 25, 50, 100], "tables": {}}
+TABLE_KEY = r"^[a-z0-9-]{1,60}$"
+
+
+def tables_for(user) -> dict:
+    pref = AdminPreference.objects.filter(user=user).first()
+    saved = (pref.dashboard if pref else {}).get("tables")
+    if not isinstance(saved, dict):
+        return {**DEFAULT_TABLES, "tables": {}}
+    raw = saved.get("sizes")
+    sizes = sorted({n for n in raw if n in ROW_SIZES}) if isinstance(raw, list) else []
+    if not sizes:
+        return {**DEFAULT_TABLES, "tables": {}}
+    default = saved.get("default")
+    if default not in sizes:
+        default = sizes[0]
+    tables = saved.get("tables") if isinstance(saved.get("tables"), dict) else {}
+    return {
+        "default": default,
+        "sizes": sizes,
+        "tables": {
+            k: v for k, v in tables.items() if isinstance(k, str) and v in sizes
+        },
+    }
+
+
+class TablesPreferenceSerializer(serializers.Serializer):
+    default = serializers.ChoiceField(choices=ROW_SIZES)
+    sizes = serializers.ListField(
+        child=serializers.ChoiceField(choices=ROW_SIZES), min_length=1
+    )
+    tables = serializers.DictField(
+        child=serializers.ChoiceField(choices=ROW_SIZES), required=False
+    )
+
+    def validate(self, attrs):
+        import re
+
+        sizes = sorted(set(attrs["sizes"]))
+        if attrs["default"] not in sizes:
+            raise serializers.ValidationError({"default": "Tick the default size too."})
+        tables = attrs.get("tables") or {}
+        if len(tables) > 40:
+            raise serializers.ValidationError({"tables": "Too many tables."})
+        for key, size in tables.items():
+            if not re.match(TABLE_KEY, key):
+                raise serializers.ValidationError({"tables": "Unknown table."})
+            if size not in sizes:
+                raise serializers.ValidationError(
+                    {"tables": "Each table's size must be one of the sizes offered."}
+                )
+        return {"default": attrs["default"], "sizes": sizes, "tables": tables}
+
+
+class TablesPreferenceView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminTablesPreference", responses=TablesPreferenceSerializer
+    )
+    def get(self, request):
+        return Response(tables_for(request.user))
+
+    @extend_schema(
+        operation_id="adminSetTablesPreference",
+        request=TablesPreferenceSerializer,
+        responses=TablesPreferenceSerializer,
+    )
+    def put(self, request):
+        body = TablesPreferenceSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        pref, _ = AdminPreference.objects.get_or_create(user=request.user)
+        pref.dashboard = {**pref.dashboard, "tables": body.validated_data}
+        pref.save(update_fields=["dashboard", "updated_at"])
+        return Response(tables_for(request.user))

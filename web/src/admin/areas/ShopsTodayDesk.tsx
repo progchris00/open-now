@@ -218,6 +218,7 @@ export function ShopsTodayDesk() {
       ) : (
         <Table
           caption={`Shops in ${area?.name ?? "this area"} today`}
+          prefKey="shops-today"
           rows={filterRows(rows, filter)}
           columns={columns}
           rowKey={(r) => r.id}

@@ -813,6 +813,26 @@ export function useMarkDelivered() {
   });
 }
 
+/** UI13-2: rows per page (default, sizes offered, per table). */
+export type TablesPref = { default: number; sizes: number[]; tables: Record<string, number> };
+export function useTablesPref(enabled = true) {
+  return useQuery({
+    queryKey: ["admin-tables-pref"],
+    queryFn: () => unwrap(api.GET("/api/admin/preferences/tables")) as Promise<TablesPref>,
+    staleTime: 5 * 60_000,
+    enabled,
+  });
+}
+
+export function useSetTablesPref() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: TablesPref) =>
+      unwrap(api.PUT("/api/admin/preferences/tables", { body: body as never })) as Promise<TablesPref>,
+    onSuccess: (data) => client.setQueryData(["admin-tables-pref"], data),
+  });
+}
+
 /** UI11-5: this admin's orders table columns (order, names). */
 export type OrderColumnPref = { key: string; label?: string };
 export function useOrdersTable() {

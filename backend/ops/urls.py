@@ -98,6 +98,11 @@ urlpatterns = [
         preferences.OrdersTablePreferenceView.as_view(),
         name="admin-orders-table-preference",
     ),
+    path(
+        "admin/preferences/tables",
+        preferences.TablesPreferenceView.as_view(),
+        name="admin-tables-preference",
+    ),
     path("admin/search", search.AdminSearchView.as_view(), name="admin-search"),
     path("admin/figures", figures.FigureListView.as_view(), name="admin-figures"),
     path(

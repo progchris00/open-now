@@ -13,6 +13,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { useAdminCounts } from "@/api/admin";
 import { useMe } from "@/api/auth";
 
+import { TablePrefsProvider } from "../ui/tablePrefs";
 import { AdminRoot, useAdminTheme } from "../AdminRoot";
 import { AdminLogo } from "./AdminLogo";
 import { ProfileMenu } from "./ProfileMenu";
@@ -104,7 +105,9 @@ function Frame({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main id="content" tabIndex={-1} className="min-w-0 px-4 py-6 md:px-6 md:py-8 xl:px-8">
-          <div className="mx-auto max-w-[1440px]">{children}</div>
+          <div className="mx-auto max-w-[1440px]">
+            <TablePrefsProvider enabled={signedIn}>{children}</TablePrefsProvider>
+          </div>
         </main>
       </div>
       {menu && (

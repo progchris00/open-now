@@ -272,6 +272,7 @@ export function BillsDesk() {
       ) : (
         <Table
           caption={`Shop income and bills for ${formatMonth(month)}`}
+          prefKey="shop-income"
           rows={rows}
           columns={columns}
           rowKey={(r) => r.shop_id}
