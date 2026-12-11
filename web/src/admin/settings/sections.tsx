@@ -7,7 +7,7 @@
  * ("Applies to everyone") come from the server (settings_store.registry).
  */
 import type { LucideIcon } from "lucide-react";
-import { ClipboardList, LayoutDashboard, Rows3, Search } from "lucide-react";
+import { ClipboardList, LayoutDashboard, Rows3, Search, Store } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { type ComponentType, useEffect, useRef } from "react";
 
@@ -18,6 +18,7 @@ import { OrdersFiltersChoices } from "./OrdersFiltersChoices";
 import { OrdersTableChoices } from "./OrdersTableChoices";
 import { SearchChoices } from "./SearchChoices";
 import { TablesChoices } from "./TablesChoices";
+import { TodayCardsChoices, TodayColumnsChoices, TodayFiltersChoices } from "./TodayChoices";
 
 export type SectionTab = { id: string; label: string; component: ComponentType; keywords?: string[] };
 export type PersonalSection = {
@@ -60,6 +61,19 @@ export const PERSONAL_SECTIONS: PersonalSection[] = [
     tabs: [
       { id: "columns", label: "What each order shows", component: OrdersTableChoices, keywords: ["columns", "order table", "rename column", "details"] },
       { id: "filters", label: "Ways to narrow the list", component: OrdersFiltersChoices, keywords: ["filters", "rider filter", "total filter", "narrow"] },
+    ],
+  },
+  {
+    id: "today-view",
+    label: "Today's shops view",
+    summary: "The cards, details and filters on Today's shops.",
+    scope: "you",
+    icon: Store,
+    keywords: ["today's shops", "shops today", "check-in"],
+    tabs: [
+      { id: "cards", label: "Summary cards", component: TodayCardsChoices, keywords: ["cards", "open today", "no answer"] },
+      { id: "columns", label: "What each shop shows", component: TodayColumnsChoices, keywords: ["columns", "hours", "reach"] },
+      { id: "filters", label: "Ways to narrow the list", component: TodayFiltersChoices, keywords: ["filters", "location"] },
     ],
   },
   {

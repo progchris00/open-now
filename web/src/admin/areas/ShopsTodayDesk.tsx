@@ -1,35 +1,68 @@
 "use client";
 
 /**
- * UI4-6 Today's shops: each shop's check-in answer for today in one area,
- * filtered by answer (shops that haven't answered first, in amber), and
- * pausing or resuming the whole area with the reason customers see.
+ * UI4-6 / UI15-4 Today's shops. Summary cards (Open today, Open now, Closed
+ * today, No answer yet, All shops) filter the table; the Location filter
+ * covers every area, one area or a PSGC place. Cards, columns and filters
+ * come from Settings → Today's shops view. A row opens the shop's day.
+ * With one area chosen, the whole area can be paused or resumed.
  */
+import { MapPin, MessageSquare, Phone } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
 
-import { usePauseArea, useShopsToday } from "@/api/admin";
+import { usePauseArea, useShopsToday, useShopsTodayPref } from "@/api/admin";
 import { type Area, useAreas } from "@/api/catalog";
 import { errorMessage } from "@/api/client";
+import { cn } from "@/lib/cn";
 
 import { Badge, type Tone } from "../ui/badge";
 import { adButton, Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
-import { Select } from "../ui/field";
+import { Input, Select } from "../ui/field";
+import { LocationFilter, whereFrom, whereParams } from "../ui/LocationFilter";
+import { Modal } from "../ui/modal";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
-import { Tabs } from "../ui/tabs";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
 
+type Day = { date: string; answer: string | null };
 type Row = {
   id: number; name: string; status: string; answer: string | null; reason: string; message: string; is_open: boolean;
   lat?: number; lng?: number; phone?: string;
+  hours_today?: string; checked_in_at?: string | null; area_id?: number; area_name?: string; category?: string;
+  barangay?: string; city?: string; province?: string; last_7?: Day[];
 };
 
 /** UI5-1: a maps link for the shop's pin (opens the phone's map app). */
 export const mapLink = (r: Pick<Row, "lat" | "lng">) =>
   r.lat === undefined || r.lng === undefined ? null : `https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}`;
 export type Filter = "silent" | "open" | "closed" | "all";
+/** UI15-4: the summary cards (also the table's filter). */
+export type Card = "open_today" | "open_now" | "closed_today" | "no_answer" | "all";
+export const CARD_LABELS: Record<Card, string> = {
+  open_today: "Open today",
+  open_now: "Open now",
+  closed_today: "Closed today",
+  no_answer: "No answer yet",
+  all: "All shops",
+};
+export const CARD_HELP: Record<Card, string> = {
+  open_today: "Answered usual or different hours",
+  open_now: "Open at this minute",
+  closed_today: "Answered closed today",
+  no_answer: "Hasn't answered today's question",
+  all: "Every shop in the location",
+};
+export function cardRows(rows: Row[], card: Card): Row[] {
+  if (card === "open_today") return rows.filter((r) => r.answer === "usual" || r.answer === "different");
+  if (card === "open_now") return rows.filter((r) => r.is_open);
+  if (card === "closed_today") return rows.filter((r) => r.answer === "closed");
+  if (card === "no_answer") return rows.filter((r) => !r.answer);
+  return rows;
+}
+const OLD_SHOW: Record<string, Card> = { silent: "no_answer", open: "open_now", closed: "closed_today", all: "all" };
 
 const ANSWERS: Record<string, [string, Tone]> = {
   usual: ["Usual hours", "green"],
@@ -103,62 +136,62 @@ export function ShopsTodayDesk() {
   const pathname = usePathname();
   const params = useSearchParams();
   const areas = useAreas();
-  const picked = Number(params.get("area")) || null;
-  const areaId = (picked && areas.data?.some((a) => a.id === picked) ? picked : null) ?? areas.data?.[0]?.id ?? null;
-  const area = areas.data?.find((a) => a.id === areaId);
-  const shops = useShopsToday(areaId);
-  const raw = params.get("show");
-  const filter: Filter = raw === "open" || raw === "closed" || raw === "all" ? raw : "silent";
+  const pref = useShopsTodayPref();
+  const where = whereFrom(params);
+  const area = where.area ? areas.data?.find((a) => a.id === where.area) : undefined;
+  const shops = useShopsToday(where);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("");
+  const [open, setOpen] = useState<Row | null>(null);
+  const raw = params.get("show") ?? "";
+  const card: Card = (raw in CARD_LABELS ? raw : OLD_SHOW[raw]) as Card || "no_answer";
 
   const go = (changes: Record<string, string>) => {
-    const query = new URLSearchParams(params.toString());
-    for (const [key, value] of Object.entries(changes)) query.set(key, value);
-    router.replace(`${pathname}?${query.toString()}`, { scroll: false });
+    const next = new URLSearchParams(params.toString());
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    const text = next.toString();
+    router.replace(text ? `${pathname}?${text}` : pathname, { scroll: false });
   };
 
-  const rows = shops.data ?? [];
-  const silent = filterRows(rows, "silent").length;
-  const columns: Column<Row>[] = [
-    { key: "name", header: "Shop", cell: (r) => <span className="font-semibold">{r.name}</span>, sortBy: (r) => r.name },
-    {
-      key: "answer",
+  const rows = useMemo(() => (shops.data ?? []) as Row[], [shops.data]);
+  const cards = (pref.data?.cards ?? ["open_today", "open_now", "closed_today", "no_answer", "all"]) as Card[];
+  const filters = pref.data?.filters ?? ["location", "search"];
+  const narrowed = rows.filter(
+    (r) =>
+      (!query.trim() || `${r.name} ${r.barangay ?? ""} ${r.city ?? ""}`.toLowerCase().includes(query.trim().toLowerCase())) &&
+      (!category || r.category === category),
+  );
+  const shown = cardRows(narrowed, card);
+  const categories = [...new Set(rows.map((r) => r.category).filter(Boolean))] as string[];
+
+  const ALL: Record<string, Column<Row>> = {
+    shop: { key: "shop", header: "Shop", cell: (r) => <span className="font-semibold">{r.name}</span>, sortBy: (r) => r.name },
+    checkin: {
+      key: "checkin",
       header: "Check-in",
       cell: (r) => {
         const answer = r.answer ? ANSWERS[r.answer] : null;
         return (
-          <span className="grid gap-1">
+          <span className="grid gap-1" title={[r.reason && `Private reason: ${r.reason}`, r.message && `Message: “${r.message}”`].filter(Boolean).join("\n") || undefined}>
             {answer ? <Badge tone={answer[1]}>{answer[0]}</Badge> : <Badge tone="amber">No answer yet</Badge>}
-            {r.reason && <span className="text-sm text-ad-muted">Private reason: {r.reason}</span>}
-            {r.message && <span className="text-sm text-ad-muted">Message to customers: “{r.message}”</span>}
           </span>
         );
       },
     },
-    { key: "open", header: "Now", cell: (r) => <Badge tone={r.is_open ? "green" : "neutral"}>{r.is_open ? "Open" : "Closed"}</Badge> },
-    {
-      key: "reach",
-      header: "Reach",
-      cell: (r) => {
-        const map = mapLink(r);
-        return (
-          <span className="flex flex-wrap items-center gap-2">
-            {r.phone ? (
-              <a className={adButton({ variant: "secondary", size: "sm" })} href={`tel:${r.phone}`} aria-label={`Call ${r.name}, ${r.phone}`}>
-                Call <span className="ad-num text-ad-muted">{r.phone}</span>
-              </a>
-            ) : (
-              <span className="text-sm text-ad-muted">No number</span>
-            )}
-            {map && (
-              <a className={adButton({ variant: "quiet", size: "sm" })} href={map} target="_blank" rel="noreferrer" aria-label={`Map of ${r.name}`}>
-                Map
-              </a>
-            )}
-          </span>
-        );
-      },
-    },
-  ];
+    hours: { key: "hours", header: "Hours today", cell: (r) => <span className="ad-num whitespace-nowrap">{r.hours_today ?? "—"}</span> },
+    checked_in_at: { key: "checked_in_at", header: "Checked in at", cell: (r) => <span className="ad-num">{r.checked_in_at ? clock(r.checked_in_at) : "—"}</span>, sortBy: (r) => r.checked_in_at ?? "" },
+    now: { key: "now", header: "Now", cell: (r) => <Badge tone={r.is_open ? "green" : "neutral"}>{r.is_open ? "Open" : "Closed"}</Badge> },
+    reach: { key: "reach", header: "Reach", cell: (r) => <ReachIcons row={r} /> },
+    area: { key: "area", header: "Area", cell: (r) => r.area_name ?? "", sortBy: (r) => r.area_name ?? "" },
+    barangay: { key: "barangay", header: "Barangay", cell: (r) => r.barangay ?? "", sortBy: (r) => r.barangay ?? "" },
+    category: { key: "category", header: "Type", cell: (r) => r.category ?? "" },
+  };
+  const columns: Column<Row>[] = (pref.data?.columns ?? [{ key: "shop" }, { key: "checkin" }, { key: "hours" }, { key: "checked_in_at" }, { key: "now" }, { key: "reach" }])
+    .filter((c) => ALL[c.key])
+    .map((c) => ({ ...ALL[c.key], header: c.label || ALL[c.key].header }));
 
   if (areas.isPending) return <Skeleton label="Loading areas" lines={5} />;
   if (areas.isError) return <ErrorState message="Areas could not be loaded." onRetry={() => void areas.refetch()} />;
@@ -169,69 +202,203 @@ export function ShopsTodayDesk() {
         title="Today's shops"
         description="Who checked in, who is open now, and who hasn't answered."
         actions={area && <PauseArea area={area} />}
-      >
-          <label className="flex items-center gap-2 text-ad-muted">
-            Area
-            <Select className="w-auto" value={String(areaId ?? "")} onChange={(e) => go({ area: e.target.value })}>
-              {areas.data.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                  {a.paused ? " (paused)" : ""}
-                </option>
-              ))}
-            </Select>
-          </label>
-      </PageHeader>
+      />
       {area?.paused && (
         <p role="status" className="rounded-xl bg-ad-red-soft px-4 py-3 font-semibold text-ad-red">
           Ordering in {area.name} is paused. Customers see: “{area.pause_reason}”
         </p>
       )}
-      {shops.data && rows.length > 0 && (
-        <p className="text-[17px] text-ad-muted">
-          <strong className="ad-num text-ad-ink">{filterRows(rows, "open").length}</strong> of{" "}
-          <strong className="ad-num text-ad-ink">{rows.length}</strong> shops open now.{" "}
-          {silent > 0 ? (
-            <span className="text-ad-amber-ink">
-              {silent} {silent === 1 ? "hasn't" : "haven't"} checked in.
-            </span>
-          ) : (
-            "Every shop has checked in."
+      <div role="group" aria-label="Today at a glance" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+        {cards.map((key) => {
+          const n = cardRows(narrowed, key).length;
+          const current = key === card;
+          return (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={current}
+              title={CARD_HELP[key]}
+              onClick={() => go({ show: key === "no_answer" ? "" : key })}
+              className={cn(
+                "grid gap-1 rounded-xl border bg-ad-surface p-4 text-left hover:border-ad-green",
+                current ? "border-ad-green ring-2 ring-ad-green/30" : "border-ad-line",
+                key === "no_answer" && n > 0 && "bg-ad-amber-soft",
+              )}
+            >
+              <span className={cn("text-sm font-semibold", key === "no_answer" && n > 0 ? "text-ad-amber-ink" : "text-ad-muted")}>{CARD_LABELS[key]}</span>{" "}
+              <strong className="ad-num text-[28px] leading-none">{shops.data ? n : "–"}</strong>
+            </button>
+          );
+        })}
+      </div>
+      {filters.length > 0 && (
+        <div className="flex flex-wrap items-end gap-3">
+          {filters.includes("location") && <LocationFilter where={where} onChange={(w) => go(whereParams(w))} />}
+          {filters.includes("search") && (
+            <label className="grid gap-1 text-sm font-semibold">
+              Find a shop
+              <Input type="search" placeholder="Shop or barangay" value={query} onChange={(e) => setQuery(e.target.value)} className="w-56" />
+            </label>
           )}
-        </p>
+          {filters.includes("category") && (
+            <label className="grid gap-1 text-sm font-semibold">
+              Type
+              <Select className="w-auto" value={category} onChange={(e) => setCategory(e.target.value)}>
+                <option value="">Every type</option>
+                {categories.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </Select>
+            </label>
+          )}
+        </div>
       )}
-      <Tabs
-        label="Show"
-        value={filter}
-        onChange={(value) => go({ show: value })}
-        tabs={[
-          { value: "silent", label: "No answer yet", count: silent },
-          { value: "open", label: "Open now" },
-          { value: "closed", label: "Closed" },
-          { value: "all", label: "All" },
-        ]}
-      />
       {shops.isPending ? (
         <Skeleton label="Loading shops" lines={5} />
       ) : shops.isError ? (
         <ErrorState message="Shops could not be loaded." onRetry={() => void shops.refetch()} />
       ) : (
         <Table
-          caption={`Shops in ${area?.name ?? "this area"} today`}
+          caption={area ? `Shops in ${area.name} today` : "Shops today"}
           prefKey="shops-today"
-          rows={filterRows(rows, filter)}
+          rows={shown}
           columns={columns}
           rowKey={(r) => r.id}
           rowLabel={(r) => r.name}
-          empty={
-            rows.length === 0
-              ? "No shops in this area."
-              : filter === "silent"
-                ? "Every shop has checked in."
-                : "No shops match."
-          }
+          onOpen={(r) => setOpen(r)}
+          openKey={open?.id ?? null}
+          empty={rows.length === 0 ? "No shops in this location." : card === "no_answer" ? "Every shop has checked in." : "No shops match."}
         />
       )}
+      {open && <ShopDayModal row={open} onClose={() => setOpen(null)} />}
     </div>
+  );
+}
+
+const clock = (iso: string) =>
+  new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
+
+/** Call, text and map as icons; the number isn't printed (it's in the link). */
+function ReachIcons({ row }: { row: Row }) {
+  const map = mapLink(row);
+  const icon = "inline-grid size-9 place-content-center rounded-lg text-ad-ink hover:bg-ad-raised";
+  return (
+    <span className="flex items-center gap-1">
+      {row.phone ? (
+        <>
+          <a className={icon} href={`tel:${row.phone}`} aria-label={`Call ${row.name}`} title={`Call ${row.phone}`}>
+            <Phone aria-hidden="true" className="size-4" />
+          </a>
+          <a className={icon} href={`sms:${row.phone}`} aria-label={`Text ${row.name}`} title={`Text ${row.phone}`}>
+            <MessageSquare aria-hidden="true" className="size-4" />
+          </a>
+        </>
+      ) : (
+        <span className="text-sm text-ad-muted">No number</span>
+      )}
+      {map && (
+        <a className={icon} href={map} target="_blank" rel="noreferrer" aria-label={`Map of ${row.name}`} title="Open in maps">
+          <MapPin aria-hidden="true" className="size-4" />
+        </a>
+      )}
+    </span>
+  );
+}
+
+const DOT: Record<string, [string, string]> = {
+  usual: ["bg-ad-green", "Usual hours"],
+  different: ["bg-ad-blue", "Different hours"],
+  closed: ["bg-ad-muted", "Closed"],
+};
+
+/** UI15-4: one shop's day, in the style of the order modal. */
+function ShopDayModal({ row, onClose }: { row: Row; onClose: () => void }) {
+  const answer = row.answer ? ANSWERS[row.answer] : null;
+  const map = mapLink(row);
+  const place = [row.barangay, row.city, row.province].filter(Boolean).join(", ");
+  return (
+    <Modal title={row.name} subtitle={[row.area_name, place].filter(Boolean).join(" · ")} onClose={onClose}>
+      <div className="grid gap-5 p-5">
+        <section aria-labelledby="day-today" className="grid gap-2">
+          <h3 id="day-today" className="font-bold">
+            Today
+          </h3>
+          <dl className="grid grid-cols-[9rem_minmax(0,1fr)] gap-x-4 gap-y-2 text-[15px]">
+            <dt className="text-ad-muted">Answer</dt>
+            <dd>{answer ? <Badge tone={answer[1]}>{answer[0]}</Badge> : <Badge tone="amber">No answer yet</Badge>}</dd>
+            <dt className="text-ad-muted">Hours</dt>
+            <dd className="ad-num">{row.hours_today ?? "—"}</dd>
+            <dt className="text-ad-muted">Checked in at</dt>
+            <dd className="ad-num">{row.checked_in_at ? clock(row.checked_in_at) : "—"}</dd>
+            <dt className="text-ad-muted">Now</dt>
+            <dd>
+              <Badge tone={row.is_open ? "green" : "neutral"}>{row.is_open ? "Open" : "Closed"}</Badge>
+            </dd>
+            {row.reason && (
+              <>
+                <dt className="text-ad-muted">Private reason</dt>
+                <dd>{row.reason}</dd>
+              </>
+            )}
+            {row.message && (
+              <>
+                <dt className="text-ad-muted">Message to customers</dt>
+                <dd>“{row.message}”</dd>
+              </>
+            )}
+          </dl>
+        </section>
+        {row.last_7 && (
+          <section aria-labelledby="day-week" className="grid gap-2">
+            <h3 id="day-week" className="font-bold">
+              Last 7 days
+            </h3>
+            <ul aria-label="Last 7 days" className="flex flex-wrap gap-3">
+              {row.last_7.map((d) => {
+                const [tone, words] = d.answer ? DOT[d.answer] : ["bg-ad-amber", "No answer"];
+                const day = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" }).format(new Date(`${d.date}T00:00:00Z`));
+                return (
+                  <li key={d.date} className="grid justify-items-center gap-1 text-xs text-ad-muted" title={`${d.date}: ${words}`}>
+                    <span aria-hidden="true" className={cn("size-4 rounded-full", tone)} />
+                    <span>{day}</span>
+                    <span className="sr-only">{words}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <p aria-hidden="true" className="flex flex-wrap gap-3 text-xs text-ad-muted">
+              {[...Object.values(DOT), ["bg-ad-amber", "No answer"] as [string, string]].map(([tone, words]) => (
+                <span key={words} className="inline-flex items-center gap-1">
+                  <span className={cn("size-2.5 rounded-full", tone)} />
+                  {words}
+                </span>
+              ))}
+            </p>
+          </section>
+        )}
+        <section aria-labelledby="day-reach" className="flex flex-wrap items-center gap-2">
+          <h3 id="day-reach" className="sr-only">
+            Reach
+          </h3>
+          {row.phone && (
+            <>
+              <a className={adButton({ variant: "secondary", size: "sm" })} href={`tel:${row.phone}`}>
+                <Phone aria-hidden="true" className="size-4" /> Call
+              </a>
+              <a className={adButton({ variant: "secondary", size: "sm" })} href={`sms:${row.phone}`}>
+                <MessageSquare aria-hidden="true" className="size-4" /> Text
+              </a>
+            </>
+          )}
+          {map && (
+            <a className={adButton({ variant: "quiet", size: "sm" })} href={map} target="_blank" rel="noreferrer">
+              <MapPin aria-hidden="true" className="size-4" /> Map
+            </a>
+          )}
+        </section>
+      </div>
+    </Modal>
   );
 }

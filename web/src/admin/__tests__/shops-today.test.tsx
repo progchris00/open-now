@@ -36,7 +36,7 @@ beforeEach(() => {
   server.use(
     http.get(`${API}/api/areas`, () => HttpResponse.json(AREAS)),
     http.get(`${API}/api/admin/shops-today`, ({ request }) =>
-      HttpResponse.json(new URL(request.url).searchParams.get("area") === "1" ? ROWS : []),
+      HttpResponse.json(["1", null].includes(new URL(request.url).searchParams.get("area")) ? ROWS : []),
     ),
     http.post(`${API}/api/admin/areas/:id/pause`, async ({ request }) => {
       pauses.push(await request.json());
@@ -57,32 +57,31 @@ describe("today's shops (UI4-6)", () => {
     expect(filterRows(ROWS, "all")).toHaveLength(3);
   });
 
-  it("opens on the shops that haven't answered, with a one-line summary", async () => {
+  it("opens on the shops that haven't answered (UI15-4: every location)", async () => {
     render();
-    const table = await screen.findByRole("table", { name: "Shops in Kalibo today" });
+    const table = await screen.findByRole("table", { name: "Shops today" });
     expect(within(table).getAllByRole("row")).toHaveLength(2);
     expect(within(table).getByText("No answer yet").className).toContain("text-ad-amber-ink");
-    expect(screen.getByText(/shops open now/).textContent).toBe("1 of 3 shops open now. 1 hasn't checked in.");
-    expect(within(screen.getByRole("tab", { name: /No answer yet/ })).getByText("1")).toBeTruthy();
   });
 
-  it("all: private reason and the message to customers", async () => {
+  it("all: the private reason and the message to customers show on hover", async () => {
     nav.search = "show=all";
     render();
-    expect(await screen.findByText("Private reason: Sick")).toBeTruthy();
-    expect(screen.getByText("Message to customers: “Back tomorrow”")).toBeTruthy();
+    const row = await screen.findByRole("row", { name: "Bakery" });
+    expect(row.querySelector("[title]")?.getAttribute("title")).toBe("Private reason: Sick\nMessage: “Back tomorrow”");
   });
 
-  it("area and filter go through the URL", async () => {
+  it("location and card go through the URL; the old ?show=open still works", async () => {
     const user = userEvent.setup();
     render();
-    await user.selectOptions(await screen.findByLabelText("Area"), "2");
+    await user.selectOptions(await screen.findByLabelText("Location"), "area:2");
     expect(router.replace).toHaveBeenLastCalledWith("/admin/shops-today?area=2", { scroll: false });
-    await user.click(screen.getByRole("tab", { name: "Open now" }));
-    expect(router.replace).toHaveBeenLastCalledWith("/admin/shops-today?show=open", { scroll: false });
+    await user.click(within(screen.getByRole("group", { name: "Today at a glance" })).getByRole("button", { name: /Open now/ }));
+    expect(router.replace).toHaveBeenLastCalledWith("/admin/shops-today?show=open_now", { scroll: false });
   });
 
   it("pausing needs a reason and shows before and after", async () => {
+    nav.search = "area=1";
     const user = userEvent.setup();
     render();
     await user.click(await screen.findByRole("button", { name: "Pause Kalibo" }));
@@ -99,7 +98,7 @@ describe("today's shops (UI4-6)", () => {
     const user = userEvent.setup();
     render();
     expect(await screen.findByText("Ordering in Banga is paused. Customers see: “Power outage”")).toBeTruthy();
-    expect(await screen.findByText("No shops in this area.")).toBeTruthy();
+    expect(await screen.findByText("No shops in this location.")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Resume Banga" }));
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Resume ordering" }));
     expect(await screen.findByText("Banga: ordering resumed")).toBeTruthy();
@@ -136,12 +135,12 @@ describe("map and call (UI5-1)", () => {
   it("call and map links per shop; no number says so", async () => {
     nav.search = "show=all";
     render();
-    const row = (await screen.findByText("Kape Kalibo")).closest("tr")!;
-    expect(within(row).getByRole("link", { name: "Call Kape Kalibo, +639171110000" }).getAttribute("href")).toBe("tel:+639171110000");
+    const row = await screen.findByRole("row", { name: "Kape Kalibo" });
+    expect(within(row).getByRole("link", { name: "Call Kape Kalibo" }).getAttribute("href")).toBe("tel:+639171110000");
     expect(within(row).getByRole("link", { name: "Map of Kape Kalibo" }).getAttribute("href")).toBe(
       "https://www.google.com/maps/search/?api=1&query=11.7,122.36",
     );
-    expect(within(screen.getByText("Inasal Haus").closest("tr")!).getByText("No number")).toBeTruthy();
+    expect(within(screen.getByRole("row", { name: "Inasal Haus" })).getByText("No number")).toBeTruthy();
     expect(mapLink({})).toBeNull();
   });
 });

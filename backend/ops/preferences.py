@@ -396,3 +396,116 @@ class OrdersFiltersPreferenceView(APIView):
         }
         pref.save(update_fields=["dashboard", "updated_at"])
         return Response({"filters": orders_filters_for(request.user)})
+
+
+# UI15-4: Today's shops, per admin: summary cards, table columns, filters.
+TODAY_CARDS = ["open_today", "open_now", "closed_today", "no_answer", "all"]
+TODAY_COLUMNS = [
+    "shop",
+    "checkin",
+    "hours",
+    "checked_in_at",
+    "now",
+    "reach",
+    "poke",
+    "area",
+    "barangay",
+    "category",
+]
+DEFAULT_TODAY_COLUMNS = [
+    "shop",
+    "checkin",
+    "hours",
+    "checked_in_at",
+    "now",
+    "reach",
+    "poke",
+]
+TODAY_FILTERS = ["location", "search", "category"]
+DEFAULT_TODAY_FILTERS = ["location", "search"]
+
+
+def shops_today_for(user) -> dict:
+    pref = AdminPreference.objects.filter(user=user).first()
+    saved = (pref.dashboard if pref else {}).get("shops_today")
+    saved = saved if isinstance(saved, dict) else {}
+    cards = _clean(saved.get("cards"), TODAY_CARDS, TODAY_CARDS, 1)
+    columns = []
+    seen: set[str] = set()
+    for item in saved.get("columns") or []:
+        key = item.get("key") if isinstance(item, dict) else None
+        if key in TODAY_COLUMNS and key not in seen:
+            seen.add(key)
+            row = {"key": key}
+            if isinstance(item.get("label"), str) and item["label"].strip():
+                row["label"] = item["label"].strip()
+            columns.append(row)
+    if not columns or columns[0]["key"] != "shop":
+        columns = [{"key": k} for k in DEFAULT_TODAY_COLUMNS]
+    raw = saved.get("filters")
+    filters = (
+        list(dict.fromkeys(k for k in raw if k in TODAY_FILTERS))
+        if isinstance(raw, list)
+        else list(DEFAULT_TODAY_FILTERS)
+    )
+    return {"cards": cards, "columns": columns, "filters": filters}
+
+
+class TodayColumnSerializer(serializers.Serializer):
+    key = serializers.ChoiceField(choices=TODAY_COLUMNS)
+    label = serializers.CharField(min_length=2, max_length=24, required=False)
+
+
+class ShopsTodayPreferenceSerializer(serializers.Serializer):
+    cards = serializers.ListField(
+        child=serializers.ChoiceField(choices=TODAY_CARDS), min_length=1
+    )
+    columns = TodayColumnSerializer(many=True)
+    filters = serializers.ListField(
+        child=serializers.ChoiceField(choices=TODAY_FILTERS), allow_empty=True
+    )
+
+    def validate(self, attrs):
+        keys = [c["key"] for c in attrs["columns"]]
+        for field, values in (
+            ("cards", attrs["cards"]),
+            ("columns", keys),
+            ("filters", attrs["filters"]),
+        ):
+            if len(set(values)) != len(values):
+                raise serializers.ValidationError({field: "Each one only once."})
+        if not keys or keys[0] != "shop":
+            raise serializers.ValidationError({"columns": "Shop stays first."})
+        return attrs
+
+
+class ShopsTodayPreferenceView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminShopsTodayPreference",
+        responses=ShopsTodayPreferenceSerializer,
+    )
+    def get(self, request):
+        return Response(shops_today_for(request.user))
+
+    @extend_schema(
+        operation_id="adminSetShopsTodayPreference",
+        request=ShopsTodayPreferenceSerializer,
+        responses=ShopsTodayPreferenceSerializer,
+    )
+    def put(self, request):
+        body = ShopsTodayPreferenceSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        data = body.validated_data
+        pref, _ = AdminPreference.objects.get_or_create(user=request.user)
+        pref.dashboard = {
+            **pref.dashboard,
+            "shops_today": {
+                "cards": data["cards"],
+                "columns": [dict(c) for c in data["columns"]],
+                "filters": data["filters"],
+            },
+        }
+        pref.save(update_fields=["dashboard", "updated_at"])
+        return Response(shops_today_for(request.user))
