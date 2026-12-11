@@ -86,6 +86,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/areas/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminAreaStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/audit": {
         parameters: {
             query?: never;
@@ -3781,6 +3797,9 @@ export interface components {
             readonly id: number;
             name: string;
             province: string;
+            readonly province_code: string | null;
+            readonly city_codes: string[];
+            readonly cities: string[];
             /** Format: double */
             readonly lat: number;
             /** Format: double */
@@ -4069,10 +4088,24 @@ export interface components {
             /** @default false */
             confirm: boolean;
             barangays?: string[];
+            province_code?: string;
+            city_codes?: string[];
         };
         AreaShops: {
             area: components["schemas"]["Area"];
             shops: components["schemas"]["ListedShop"][];
+        };
+        AreaStats: {
+            id: number;
+            name: string;
+            shops: number;
+            shops_open_today: number;
+            riders: number;
+            riders_online: number;
+            barangays: number;
+            customers: number;
+            orders_week: number;
+            orders_7d: number[];
         };
         AreaWait: {
             area: string;
@@ -5510,6 +5543,8 @@ export interface components {
             /** @default false */
             confirm: boolean;
             barangays?: string[];
+            province_code?: string;
+            city_codes?: string[];
         };
         PatchedChangeStaff: {
             active?: boolean;
@@ -6865,6 +6900,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Preview"];
+                };
+            };
+        };
+    };
+    adminAreaStats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AreaStats"][];
                 };
             };
         };

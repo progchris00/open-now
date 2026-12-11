@@ -230,6 +230,11 @@ export function useSetShopPagePref() {
   });
 }
 
+/** UI15-8: each area's figures for the Areas page. */
+export function useAreaStats() {
+  return useQuery({ queryKey: ["admin-area-stats"], queryFn: () => unwrap(api.GET("/api/admin/areas/stats")), refetchInterval: 60_000 });
+}
+
 /** UI15-7: the Riders page list and one rider's page. */
 export function useRiderList(query: ShopListQuery) {
   return useQuery({

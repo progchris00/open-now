@@ -17,10 +17,12 @@ import {
   type AdminArea,
   useAdminAreas,
   useAreaPreview,
+  useAreaStats,
   useDeleteArea,
   useSaveArea,
 } from "@/api/admin";
 import { ApiError, errorMessage } from "@/api/client";
+import { useCities, useProvinces } from "@/api/places";
 import { cn } from "@/lib/cn";
 import { type AreaCircle, type AreasDriver, AreasMap } from "@/components/map/AreasMap";
 import type { MapConfig } from "@/components/map/config";
@@ -30,7 +32,7 @@ import { kmBetween } from "@/components/map/circle";
 
 import { Button } from "../ui/button";
 import { useAdminConfirm as useConfirm } from "../ui/confirm";
-import { Field, Input, Textarea } from "../ui/field";
+import { Field, Input, Select, Textarea } from "../ui/field";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { PageHeader } from "../ui/page-header";
 
@@ -44,10 +46,13 @@ type Draft = {
   base: string;
   perKm: string;
   minFee: string;
+  /** UI15-8: the PSGC province and the cities/municipalities covered. */
+  provinceCode: string;
+  cityCodes: string[];
 };
 
 const EMPTY: Draft = {
-  name: "", province: "", lat: "", lng: "", radius: "10", barangays: "", base: "", perKm: "", minFee: "",
+  name: "", province: "", lat: "", lng: "", radius: "10", barangays: "", base: "", perKm: "", minFee: "", provinceCode: "", cityCodes: [],
 };
 
 const money = (value: string | null | undefined) => (value == null ? "" : String(Number(value)));
@@ -81,6 +86,8 @@ function draftOf(area: AdminArea): Draft {
     base: money(area.delivery_base_fee),
     perKm: money(area.delivery_per_km),
     minFee: money(area.delivery_min_fee),
+    provinceCode: area.province_code ?? "",
+    cityCodes: area.city_codes ?? [],
   };
 }
 
@@ -266,6 +273,58 @@ export function overlaps(circle: AreaCircle, all: AreaCircle[]): AreaCircle[] {
   );
 }
 
+/** UI15-8: the PSGC province and the cities/municipalities the area covers. */
+function PlacesCovered({ draft, setDraft, error }: { draft: Draft; setDraft: (d: Draft) => void; error?: string }) {
+  const provinces = useProvinces();
+  const cities = useCities(draft.provinceCode);
+  return (
+    <section aria-labelledby="area-places" className="grid gap-3">
+      <h3 id="area-places" className="text-sm font-semibold tracking-wide text-ad-muted uppercase">
+        Places covered
+      </h3>
+      <Field label="Province" error={error}>
+        <Select
+          required={!draft.province}
+          value={draft.provinceCode}
+          onChange={(e) => {
+            const p = provinces.data?.find((x) => x.code === e.target.value);
+            setDraft({ ...draft, provinceCode: e.target.value, province: p?.name ?? draft.province, cityCodes: [] });
+          }}
+        >
+          <option value="">{draft.province && !draft.provinceCode ? `${draft.province} (choose from the list)` : "Choose province"}</option>
+          {provinces.data?.map((p) => (
+            <option key={p.code} value={p.code}>
+              {p.name}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      {draft.provinceCode && (
+        <fieldset className="grid gap-1">
+          <legend className="mb-1 text-sm font-semibold">Cities and municipalities</legend>
+          <div className="grid max-h-48 gap-0.5 overflow-y-auto rounded-lg border border-ad-line p-2 sm:grid-cols-2">
+            {cities.data?.map((c) => {
+              const on = draft.cityCodes.includes(c.code);
+              return (
+                <label key={c.code} className="flex items-center gap-2 rounded px-1.5 py-1 text-sm hover:bg-ad-raised">
+                  <input
+                    type="checkbox"
+                    checked={on}
+                    onChange={() => setDraft({ ...draft, cityCodes: on ? draft.cityCodes.filter((x) => x !== c.code) : [...draft.cityCodes, c.code] })}
+                    className="size-4 accent-[var(--ad-green)]"
+                  />
+                  {c.name}
+                </label>
+              );
+            })}
+          </div>
+          <p className="text-sm text-ad-muted">{draft.cityCodes.length} chosen. Shops and riders there count toward this area.</p>
+        </fieldset>
+      )}
+    </section>
+  );
+}
+
 function AreaForm({ area, draft, setDraft, onDone, clashes = [] }: FormProps) {
   const [locating, setLocating] = useState<string | null>(null);
   const useMyLocation = () => {
@@ -301,6 +360,7 @@ function AreaForm({ area, draft, setDraft, onDone, clashes = [] }: FormProps) {
       delivery_base_fee: orNull(draft.base) as unknown as string,
       delivery_per_km: orNull(draft.perKm) as unknown as string,
       delivery_min_fee: orNull(draft.minFee) as unknown as string,
+      ...(draft.provinceCode ? { province_code: draft.provinceCode, city_codes: draft.cityCodes } : {}),
       ...(confirm ? { confirm: true } : {}),
     };
     save.mutate(
@@ -327,13 +387,20 @@ function AreaForm({ area, draft, setDraft, onDone, clashes = [] }: FormProps) {
         send(false);
       }}
     >
-      <div className="grid gap-3 md:grid-cols-2">
+      <section aria-labelledby="area-name" className="grid gap-3">
+        <h3 id="area-name" className="text-sm font-semibold tracking-wide text-ad-muted uppercase">
+          Area name
+        </h3>
         <Field label="Name" error={problem("name")}>
           <Input required value={draft.name} onChange={set("name")} />
         </Field>
-        <Field label="Province" error={problem("province")}>
-          <Input required value={draft.province} onChange={set("province")} />
-        </Field>
+      </section>
+      <PlacesCovered draft={draft} setDraft={setDraft} error={problem("province")} />
+      <section aria-labelledby="area-map" className="grid gap-3">
+        <h3 id="area-map" className="text-sm font-semibold tracking-wide text-ad-muted uppercase">
+          Coverage on the map
+        </h3>
+      <div className="grid gap-3 md:grid-cols-2">
         <Field label="Center latitude" error={problem("lat")}>
           <Input required inputMode="decimal" value={draft.lat} onChange={set("lat")} />
         </Field>
@@ -357,6 +424,13 @@ function AreaForm({ area, draft, setDraft, onDone, clashes = [] }: FormProps) {
         <Field label="Barangays" error={problem("barangays")} hint="One per line. Customers pick from these at checkout.">
           <Textarea rows={4} value={draft.barangays} onChange={set("barangays")} />
         </Field>
+      </div>
+      </section>
+      <section aria-labelledby="area-fees" className="grid gap-3">
+        <h3 id="area-fees" className="text-sm font-semibold tracking-wide text-ad-muted uppercase">
+          Delivery fees
+        </h3>
+      <div className="grid gap-3 md:grid-cols-2">
         <Field label="Delivery base fee (₱)" error={problem("base")} hint="Empty: the global setting.">
           <Input inputMode="decimal" value={draft.base} onChange={set("base")} />
         </Field>
@@ -367,6 +441,7 @@ function AreaForm({ area, draft, setDraft, onDone, clashes = [] }: FormProps) {
           <Input inputMode="decimal" value={draft.minFee} onChange={set("minFee")} />
         </Field>
       </div>
+      </section>
       {draft.base !== "" && draft.perKm !== "" && (
         <p className="text-sm text-ad-muted">
           Example: 2.5 km → ₱
@@ -396,7 +471,7 @@ function AreaForm({ area, draft, setDraft, onDone, clashes = [] }: FormProps) {
           {errorMessage(save.error, "The area could not be saved.")}
         </p>
       )}
-      <div className="flex gap-2">
+      <div className="sticky bottom-0 -mx-4 flex gap-2 border-t border-ad-line bg-ad-surface px-4 py-3">
         <Button type="submit" disabled={save.isPending}>
           Save area
         </Button>
@@ -430,7 +505,7 @@ function AreaRow({ area, selected, onEdit }: { area: AdminArea; selected: boolea
         {barangays === 1 ? "barangay" : "barangays"}
       </p>
       {!selected && (
-        <Button variant="secondary" size="sm" className="justify-self-start" onClick={onEdit}>
+        <Button variant="secondary" size="sm" className="justify-self-start" aria-label={`Edit ${area.name}`} onClick={onEdit}>
           Edit
         </Button>
       )}
@@ -442,12 +517,131 @@ type Editing = { id: number | "new"; draft: Draft } | null;
 
 type ScreenProps = { mapDriver?: AreasDriver; mapConfig?: MapConfig };
 
+const FOCUS_KEY = "openow.admin.areas.focus";
+function savedFocus(): number | "all" | null {
+  try {
+    const raw = localStorage.getItem(FOCUS_KEY);
+    return raw === "all" ? "all" : Number(raw) || null;
+  } catch {
+    return null;
+  }
+}
+
+type Stat = NonNullable<ReturnType<typeof useAreaStats>["data"]>[number];
+/** Fewer than 1 rider per 5 shops is flagged. */
+const fewRiders = (s: Stat) => s.shops > 0 && s.riders * 5 < s.shops;
+const BARS = ["w-0", "w-[10%]", "w-[20%]", "w-[30%]", "w-[40%]", "w-[50%]", "w-[60%]", "w-[70%]", "w-[80%]", "w-[90%]", "w-full"];
+const SPARK = ["h-0.5", "h-[10%]", "h-[20%]", "h-[30%]", "h-[40%]", "h-[50%]", "h-[60%]", "h-[70%]", "h-[80%]", "h-[90%]", "h-full"];
+
+function Spark({ values, label }: { values: number[]; label: string }) {
+  const top = Math.max(1, ...values);
+  return (
+    <span role="img" aria-label={label} className="flex h-8 items-end gap-0.5">
+      {values.map((v, i) => (
+        <span key={i} className={cn("w-1.5 rounded-t bg-ad-green/70", SPARK[Math.round((v / top) * 10)])} />
+      ))}
+    </span>
+  );
+}
+
+/** UI15-8: one area's figures. */
+function AreaFigures({ stat }: { stat: Stat }) {
+  const cards: [string, number, string][] = [
+    ["Shops", stat.shops, `${stat.shops_open_today} open today`],
+    ["Riders", stat.riders, `${stat.riders_online} online now`],
+    ["Barangays", stat.barangays, "covered"],
+    ["Customers", stat.customers, "ordered in 90 days"],
+    ["Orders this week", stat.orders_week, "last 7 days"],
+  ];
+  return (
+    <section role="group" aria-label={`${stat.name} at a glance`} className="grid gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+        {cards.map(([label, n, sub]) => (
+          <div key={label} className="grid gap-1 rounded-xl border border-ad-line bg-ad-surface p-4">
+            <span className="text-sm font-semibold text-ad-muted">{label}</span>
+            <strong className="ad-num text-[26px] leading-none">{n.toLocaleString("en-PH")}</strong>
+            <span className="text-xs text-ad-muted">{sub}</span>
+            {label === "Orders this week" && <Spark values={stat.orders_7d} label={`Orders per day: ${stat.orders_7d.join(", ")}`} />}
+          </div>
+        ))}
+      </div>
+      <p className={cn("text-sm", fewRiders(stat) ? "font-semibold text-ad-amber-ink" : "text-ad-muted")}>
+        {stat.riders} {stat.riders === 1 ? "rider" : "riders"} for {stat.shops} {stat.shops === 1 ? "shop" : "shops"}
+        {fewRiders(stat) ? ". Few riders for this many shops." : "."}
+      </p>
+    </section>
+  );
+}
+
+/** UI15-8: every area side by side. */
+function AreasCompared({ stats, onPick }: { stats: Stat[]; onPick: (id: number) => void }) {
+  const top = (key: "shops" | "riders" | "customers" | "orders_week") => Math.max(1, ...stats.map((s) => s[key]));
+  const bar = (n: number, max: number) => (
+    <span className="flex items-center gap-2">
+      <span className="h-2 w-24 overflow-hidden rounded-full bg-ad-raised">
+        <span className={cn("block h-full rounded-full bg-ad-green", BARS[Math.round((n / max) * 10)])} />
+      </span>
+      <span className="ad-num">{n.toLocaleString("en-PH")}</span>
+    </span>
+  );
+  return (
+    <div className="overflow-x-auto rounded-xl border border-ad-line bg-ad-surface">
+      <table className="w-full text-[15px]">
+        <caption className="sr-only">Areas compared</caption>
+        <thead className="bg-ad-raised text-left text-sm text-ad-muted">
+          <tr>
+            {["Area", "Shops", "Riders", "Customers", "Orders this week", "Trend"].map((h) => (
+              <th key={h} scope="col" className="px-3 py-2 font-semibold">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {stats.map((s) => (
+            <tr key={s.id} aria-label={s.name} className="border-t border-ad-line">
+              <th scope="row" className="px-3 py-2.5 text-left">
+                <button type="button" className="font-semibold text-ad-ink hover:underline" onClick={() => onPick(s.id)}>
+                  {s.name}
+                </button>
+                {fewRiders(s) && <span className="ml-2 text-xs font-semibold text-ad-amber-ink">Few riders</span>}
+              </th>
+              <td className="px-3 py-2.5">{bar(s.shops, top("shops"))}</td>
+              <td className="px-3 py-2.5">{bar(s.riders, top("riders"))}</td>
+              <td className="px-3 py-2.5">{bar(s.customers, top("customers"))}</td>
+              <td className="px-3 py-2.5">{bar(s.orders_week, top("orders_week"))}</td>
+              <td className="px-3 py-2.5">
+                <Spark values={s.orders_7d} label={`${s.name} orders per day: ${s.orders_7d.join(", ")}`} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
   const areas = useAdminAreas();
+  const stats = useAreaStats();
   const [editing, setEditing] = useState<Editing>(null);
+  const [picked, setPicked] = useState<number | "all" | null>(savedFocus);
   const area = areas.data?.find((row) => row.id === editing?.id);
   const edit = (row: AdminArea) => setEditing({ id: row.id, draft: draftOf(row) });
   const setDraft = (draft: Draft) => setEditing((now) => (now ? { ...now, draft } : now));
+  // UI15-8: one area (the last chosen, or the first) or all of them.
+  const focusId: number | "all" | null =
+    picked === "all" ? "all" : areas.data?.some((a) => a.id === picked) ? picked : (areas.data?.[0]?.id ?? null);
+  const pick = (next: number | "all") => {
+    setPicked(next);
+    try {
+      localStorage.setItem(FOCUS_KEY, String(next));
+    } catch {
+      // Private mode: not remembered.
+    }
+  };
+  const all = focusId === "all";
+  const focusStat = typeof focusId === "number" ? stats.data?.find((s) => s.id === focusId) : undefined;
 
   const circles: AreaCircle[] = (areas.data ?? [])
     .filter((row) => row.id !== editing?.id)
@@ -460,6 +654,16 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
     }));
   const draftCircle = editing ? circleOf(editing.draft, editing.id) : null;
   if (draftCircle) circles.push(draftCircle);
+  // While editing, the map zooms to the area being edited.
+  const focus = editing
+    ? typeof editing.id === "number"
+      ? [editing.id]
+      : undefined
+    : all
+      ? (areas.data ?? []).map((a) => a.id)
+      : focusId
+        ? [focusId]
+        : undefined;
 
   return (
     <section aria-labelledby="areas-heading" className="grid gap-6">
@@ -474,18 +678,35 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
         }
         actions={!editing && <Button onClick={() => setEditing({ id: "new", draft: EMPTY })}>Add area</Button>}
       />
-      {/* UI5-6: the map first, full width; the form and the list below it. */}
+      {areas.data && areas.data.length > 0 && (
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          Show
+          <Select className="w-auto" value={String(focusId ?? "")} onChange={(e) => pick(e.target.value === "all" ? "all" : Number(e.target.value))}>
+            {areas.data.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+            <option value="all">All areas</option>
+          </Select>
+        </label>
+      )}
+      {/* UI5-6 / UI15-8: the map first; smaller for All areas to make room for the comparison. */}
       <div className="grid gap-6">
         <div>
           <AreasMap
-            className="h-[40vh] min-h-64 md:h-[55vh] md:min-h-[24rem]"
+            className={all ? "h-[24vh] min-h-48 md:h-[32vh] md:min-h-[16rem]" : "h-[40vh] min-h-64 md:h-[55vh] md:min-h-[24rem]"}
             circles={circles}
             selected={draftCircle ? draftCircle.id : null}
+            focus={focus}
             driver={mapDriver}
             config={mapConfig}
             onSelect={(id) => {
               const row = areas.data?.find((candidate) => candidate.id === id);
-              if (row && !editing) edit(row);
+              if (row && !editing) {
+                pick(row.id);
+                edit(row);
+              }
             }}
             onMove={(center) =>
               editing &&
@@ -494,32 +715,45 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
             onResize={(km) => editing && setDraft({ ...editing.draft, radius: round(km, 1) })}
           />
         </div>
-        <div className={cn("grid content-start gap-6", editing && "lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]")}>
-          {editing && (
-            <div className="rounded-xl border border-ad-line bg-ad-surface p-4 lg:order-2 lg:self-start">
-              <h2 className="mb-3 text-[19px] font-bold">{area ? `Edit ${area.name}` : "New area"}</h2>
-              <AreaForm
-                key={String(editing.id)}
-                area={area}
-                draft={editing.draft}
-                setDraft={setDraft}
-                onDone={() => setEditing(null)}
-                clashes={draftCircle ? overlaps(draftCircle, circles).map((c) => c.name) : []}
-              />
-            </div>
-          )}
-          <div className={cn("grid content-start gap-3", !editing && "md:grid-cols-2 xl:grid-cols-3")}>
+        {all && stats.data && stats.data.length > 0 && <AreasCompared stats={stats.data} onPick={pick} />}
+        {!all && focusStat && <AreaFigures stat={focusStat} />}
+        <div className={cn("grid content-start gap-3", "md:grid-cols-2 xl:grid-cols-3")}>
           {areas.isPending && <Skeleton label="Loading areas" lines={5} />}
-          {areas.isError && (
-            <ErrorState message="Areas could not be loaded." onRetry={() => void areas.refetch()} />
-          )}
+          {areas.isError && <ErrorState message="Areas could not be loaded." onRetry={() => void areas.refetch()} />}
           {areas.data?.length === 0 && <EmptyState title="No areas yet." />}
           {areas.data?.map((row) => (
             <AreaRow key={row.id} area={row} selected={row.id === editing?.id} onEdit={() => edit(row)} />
           ))}
-          </div>
         </div>
       </div>
+      {editing && (
+        // UI15-8: edit in a side panel; the map stays usable beside it on wide screens.
+        <div
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby="area-panel"
+          className="fixed inset-x-0 bottom-0 z-40 grid max-h-[75vh] grid-rows-[auto_minmax(0,1fr)] rounded-t-2xl border border-ad-line bg-ad-surface shadow-2xl lg:inset-y-0 lg:right-0 lg:left-auto lg:max-h-none lg:w-[30rem] lg:rounded-none lg:rounded-l-2xl"
+        >
+          <header className="flex items-center justify-between gap-2 border-b border-ad-line px-4 py-3">
+            <h2 id="area-panel" className="text-[19px] font-bold">
+              {area ? `Edit ${area.name}` : "New area"}
+            </h2>
+            <Button variant="quiet" size="sm" onClick={() => setEditing(null)}>
+              Close
+            </Button>
+          </header>
+          <div className="overflow-y-auto px-4 pt-3">
+            <AreaForm
+              key={String(editing.id)}
+              area={area}
+              draft={editing.draft}
+              setDraft={setDraft}
+              onDone={() => setEditing(null)}
+              clashes={draftCircle ? overlaps(draftCircle, circles).map((c) => c.name) : []}
+            />
+          </div>
+        </div>
+      )}
     </section>
   );
 }
