@@ -222,6 +222,23 @@ paths:
               schema:
                 $ref: '#/components/schemas/Preview'
           description: ''
+  /api/admin/areas/stats:
+    get:
+      operationId: adminAreaStats
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AreaStats'
+          description: ''
   /api/admin/audit:
     get:
       operationId: getAdminAudit
@@ -7241,6 +7258,21 @@ components:
         province:
           type: string
           maxLength: 120
+        province_code:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        city_codes:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        cities:
+          type: array
+          items:
+            type: string
+          readOnly: true
         lat:
           type: number
           format: double
@@ -7288,11 +7320,14 @@ components:
           readOnly: true
       required:
       - barangays
+      - cities
+      - city_codes
       - id
       - lat
       - lng
       - name
       - province
+      - province_code
       - shops
     AdminCode:
       type: object
@@ -8076,6 +8111,15 @@ components:
           items:
             type: string
             maxLength: 120
+        province_code:
+          type: string
+          maxLength: 9
+        city_codes:
+          type: array
+          items:
+            type: string
+            maxLength: 9
+          maxItems: 200
       required:
       - lat
       - lng
@@ -8094,6 +8138,42 @@ components:
       required:
       - area
       - shops
+    AreaStats:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        shops:
+          type: integer
+        shops_open_today:
+          type: integer
+        riders:
+          type: integer
+        riders_online:
+          type: integer
+        barangays:
+          type: integer
+        customers:
+          type: integer
+        orders_week:
+          type: integer
+        orders_7d:
+          type: array
+          items:
+            type: integer
+      required:
+      - barangays
+      - customers
+      - id
+      - name
+      - orders_7d
+      - orders_week
+      - riders
+      - riders_online
+      - shops
+      - shops_open_today
     AreaWait:
       type: object
       properties:
@@ -11709,6 +11789,15 @@ components:
           items:
             type: string
             maxLength: 120
+        province_code:
+          type: string
+          maxLength: 9
+        city_codes:
+          type: array
+          items:
+            type: string
+            maxLength: 9
+          maxItems: 200
     PatchedChangeStaff:
       type: object
       properties:

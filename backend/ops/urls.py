@@ -42,6 +42,9 @@ urlpatterns = [
     ),
     path("admin/areas", area_views.AdminAreaListView.as_view(), name="admin-areas"),
     path(
+        "admin/areas/stats", area_views.AreaStatsView.as_view(), name="admin-area-stats"
+    ),
+    path(
         "admin/areas/<int:id>",
         area_views.AdminAreaDetailView.as_view(),
         name="admin-area",

@@ -62,7 +62,7 @@ async function openEdit() {
 
 describe("area edit (UI5-2)", () => {
   it("checks the draft before it reaches the map or the server", () => {
-    const ok = { name: "A", province: "B", lat: "11.7", lng: "122.36", radius: "5", barangays: "", base: "", perKm: "", minFee: "" };
+    const ok = { name: "A", province: "B", lat: "11.7", lng: "122.36", radius: "5", barangays: "", base: "", perKm: "", minFee: "", provinceCode: "", cityCodes: [] };
     expect(checkDraft(ok)).toEqual({});
     expect(checkDraft({ ...ok, lat: "122.36" }).lat).toBe("Latitude is between -90 and 90.");
     expect(checkDraft({ ...ok, lng: "200" }).lng).toBe("Longitude is between -180 and 180.");

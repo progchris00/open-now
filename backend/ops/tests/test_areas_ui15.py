@@ -30,7 +30,10 @@ def test_area_saves_the_places_it_covers(api, admin, area) -> None:
     assert sorted(data["city_codes"]) == sorted([kalibo.pk, numancia.pk])
     bad = client.patch(
         f"/api/admin/areas/{area.pk}",
-        {"province_code": kalibo.province_id, "city_codes": ["137401000"]},  # not in Aklan
+        {
+            "province_code": kalibo.province_id,
+            "city_codes": ["137401000"],
+        },  # not in Aklan
         format="json",
     )
     assert bad.status_code == 400
@@ -44,7 +47,9 @@ def test_area_figures(api, admin, area, food) -> None:
     area.cities.add(City.objects.get(name="Kalibo"))
     shop = make_shop(area, food)
     make_order(shop, status="delivered")
-    Rider.objects.create(user=make_user("rider"), area=area, status="approved", online=True)
+    Rider.objects.create(
+        user=make_user("rider"), area=area, status="approved", online=True
+    )
     rows = {r["id"]: r for r in api(admin).get("/api/admin/areas/stats").json()}
     row = rows[area.pk]
     assert row["shops"] == 1 and row["shops_open_today"] == 1

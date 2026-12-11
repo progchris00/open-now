@@ -462,6 +462,19 @@ export const mapLibreAreasDriver: AreasDriver = {
         spots = next;
         if (map.isStyleLoaded()) draw();
       },
+      // UI15-8: zoom to these areas (one area, or all of them) after the
+      // frame changed size (the map shrinks for All areas).
+      focus(ids) {
+        const chosen = circles.filter((circle) => ids.includes(circle.id));
+        if (chosen.length === 0) return;
+        requestAnimationFrame(() => {
+          map.resize();
+          const bounds = new maplibregl.LngLatBounds();
+          chosen.forEach((circle) => circleRing(circle.center, circle.radiusKm, 8).forEach((p) => bounds.extend(p)));
+          map.fitBounds(bounds, { padding: 32, maxZoom: 14, duration: 400 });
+          fitted = true;
+        });
+      },
       destroy() {
         sized?.disconnect();
         middle?.remove();

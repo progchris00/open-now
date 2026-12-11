@@ -43,7 +43,7 @@ describe("AreasDesk (UI4-6 port) (A3)", () => {
     await screen.findByRole("article", { name: "Kalibo" });
     await userEvent.click(screen.getByRole("button", { name: "Add area" }));
     await userEvent.type(screen.getByLabelText("Name"), "Ibajay");
-    await userEvent.type(screen.getByLabelText("Province"), "Aklan");
+    await userEvent.selectOptions(screen.getByLabelText("Province"), await screen.findByRole("option", { name: "Aklan" }));
     await userEvent.type(screen.getByLabelText("Center latitude"), "11.82");
     await userEvent.type(screen.getByLabelText("Center longitude"), "122.16");
     await userEvent.clear(screen.getByLabelText("Radius (km)"));
@@ -70,7 +70,7 @@ describe("AreasDesk (UI4-6 port) (A3)", () => {
     );
     renderWithQuery(<AdminRoot><AreasDesk /></AdminRoot>);
     const row = await screen.findByRole("article", { name: "Kalibo" });
-    await userEvent.click(within(row).getByRole("button", { name: "Edit" }));
+    await userEvent.click(within(row).getByRole("button", { name: /^Edit/ }));
     await userEvent.clear(screen.getByLabelText("Radius (km)"));
     await userEvent.type(screen.getByLabelText("Radius (km)"), "2");
     await userEvent.click(screen.getByRole("button", { name: "Save area" }));
@@ -92,7 +92,7 @@ describe("AreasDesk (UI4-6 port) fees (A4)", () => {
     );
     renderWithQuery(<AdminRoot><AreasDesk /></AdminRoot>);
     const row = await screen.findByRole("article", { name: "Kalibo" });
-    await userEvent.click(within(row).getByRole("button", { name: "Edit" }));
+    await userEvent.click(within(row).getByRole("button", { name: /^Edit/ }));
     await userEvent.type(screen.getByLabelText("Delivery base fee (₱)"), "25");
     await userEvent.type(screen.getByLabelText("Delivery fee per km (₱)"), "8");
     expect(screen.getByText(/2.5 km → ₱45.00/)).toBeTruthy();

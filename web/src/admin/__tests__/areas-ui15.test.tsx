@@ -67,9 +67,10 @@ describe("Areas (UI15-8)", () => {
   it("edit opens a side panel in sections, with the places it covers", async () => {
     const user = userEvent.setup();
     render();
+    await screen.findByRole("article", { name: "Kalibo" });
     await user.click(await screen.findByRole("button", { name: "Edit Kalibo" }));
     const panel = screen.getByRole("dialog", { name: "Edit Kalibo" });
-    for (const name of ["Name", "Places covered", "Coverage on the map", "Delivery fees"]) {
+    for (const name of ["Area name", "Places covered", "Coverage on the map", "Delivery fees"]) {
       expect(within(panel).getByRole("heading", { name })).toBeTruthy();
     }
     await user.selectOptions(within(panel).getByLabelText("Province"), "060400000");

@@ -69,14 +69,14 @@ describe("AreasDesk (UI4-6 port) map (AD1)", () => {
     await screen.findByRole("article", { name: "Kalibo" });
     expect(map.seen.at(-1)?.circles.map((c) => c.name)).toEqual(["Kalibo"]);
     expect(map.seen.at(-1)?.selected).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: "Edit" }));
+    await userEvent.click(screen.getByRole("button", { name: /^Edit/ }));
     expect(map.seen.at(-1)?.selected).toBe(1);
   });
 
   it("dragging moves and resizes the area and previews the change", async () => {
     const map = fakeDriver();
     renderWithQuery(<AdminRoot><AreasDesk mapDriver={map.driver} mapConfig={CONFIG} /></AdminRoot>);
-    await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Edit/ }));
     act(() => map.drag().onMove({ latitude: 11.75, longitude: 122.4 }));
     act(() => map.drag().onResize(6.4));
     expect((screen.getByLabelText("Center latitude") as HTMLInputElement).value).toBe("11.75");
@@ -104,7 +104,7 @@ describe("AreasDesk (UI4-6 port) map (AD1)", () => {
 
   it("deletes an unused area after typing DELETE", async () => {
     renderWithQuery(<AdminRoot><AreasDesk mapConfig={{ styleUrl: "", rasterUrl: "" }} /></AdminRoot>);
-    await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Edit/ }));
     await userEvent.click(screen.getByRole("button", { name: "Delete area" }));
     const dialog = await screen.findByRole("alertdialog");
     const go = within(dialog).getByRole("button", { name: "Delete area" });
@@ -117,7 +117,7 @@ describe("AreasDesk (UI4-6 port) map (AD1)", () => {
   it("an area with shops offers Turn off instead of Delete", async () => {
     server.use(http.get(`${API}/api/admin/areas`, () => HttpResponse.json([{ ...KALIBO, shops: 4 }])));
     renderWithQuery(<AdminRoot><AreasDesk mapConfig={{ styleUrl: "", rasterUrl: "" }} /></AdminRoot>);
-    await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Edit/ }));
     expect(screen.queryByRole("button", { name: "Delete area" })).toBeNull();
     expect(screen.getByText(/4 shops use this area/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Turn off area" })).toBeTruthy();

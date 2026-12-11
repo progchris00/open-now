@@ -50,6 +50,8 @@ export type AreasMountOptions = {
 export type AreasHandle = {
   update: (circles: AreaCircle[], selected: AreaCircle["id"] | null) => void;
   spots?: (spots: MapSpot[]) => void;
+  /** UI15-8: zoom to these areas. */
+  focus?: (ids: AreaCircle["id"][]) => void;
   destroy: () => void;
 };
 
@@ -65,6 +67,8 @@ type AreasMapProps = Partial<AreasCallbacks> & {
   className?: string;
   circles: AreaCircle[];
   selected: AreaCircle["id"] | null;
+  /** UI15-8: the areas to zoom to (changes when the admin picks one or all). */
+  focus?: AreaCircle["id"][];
   driver?: AreasDriver;
   config?: MapConfig;
 };
@@ -80,6 +84,7 @@ export function AreasMap({
   readOnly = false,
   spots,
   fallback,
+  focus,
   ...callbacks
 }: AreasMapProps) {
   const { styleUrl, rasterUrl } = config ?? mapConfig();
@@ -128,6 +133,17 @@ export function AreasMap({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- circles by value
   }, [key, state]);
+
+  const focusKey = JSON.stringify(focus ?? null);
+  useEffect(() => {
+    if (!focus || state !== "ready") return;
+    try {
+      handle.current?.focus?.(focus);
+    } catch {
+      queueMicrotask(() => setState("error"));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- focus by value
+  }, [focusKey, state, className]);
 
   const spotKey = JSON.stringify(spots ?? null);
   useEffect(() => {
