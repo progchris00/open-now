@@ -10,6 +10,7 @@ import {
   History,
   LayoutDashboard,
   MapPin,
+  MessagesSquare,
   MessageSquareWarning,
   ReceiptText,
   Settings,
@@ -37,6 +38,7 @@ export type AdminPage = {
 export const PAGES: AdminPage[] = [
   { label: "Dashboard", href: "/admin", group: "Today", icon: LayoutDashboard, key: "d" },
   { label: "Orders", href: "/admin/orders", group: "Today", icon: ClipboardList, key: "o" },
+  { label: "Messages", href: "/admin/messages", group: "Today", icon: MessagesSquare },
   { label: "Today's shops", href: "/admin/shops-today", group: "Today", icon: CalendarCheck, key: "t" },
   { label: "Shops", href: "/admin/shops", group: "People and places", icon: Store },
   { label: "Riders", href: "/admin/riders", group: "People and places", icon: Bike },

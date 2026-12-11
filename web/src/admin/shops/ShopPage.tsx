@@ -15,6 +15,7 @@ import { StaffPanel } from "@/features/admin/StaffPanel";
 import { cn } from "@/lib/cn";
 
 import { ShopStatusActions } from "../approvals/ApprovalsDesk";
+import { MessageButton } from "../messages/MessageButton";
 import { Badge } from "../ui/badge";
 import { adButton } from "../ui/button";
 import { ErrorState, Skeleton } from "../ui/states";
@@ -205,6 +206,7 @@ export function ShopPage({ id }: { id: number }) {
         </div>
         <div className="flex flex-wrap gap-2">
           <ShopStatusActions shop={s} />
+          <MessageButton party={{ shop: s.id }} name={s.name} />
           <a className={adButton({ variant: "secondary", size: "sm" })} href={`tel:${s.owner_mobile}`}>
             <Phone aria-hidden="true" className="size-4" /> Call
           </a>
