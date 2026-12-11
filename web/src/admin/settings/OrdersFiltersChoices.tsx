@@ -23,9 +23,9 @@ export function OrdersFiltersChoices() {
   if (pref.isError) return <ErrorState message="Your filters could not be loaded." onRetry={() => void pref.refetch()} />;
   return (
     <SortableChoiceList
-      title="Orders filters"
+      title="Ways to narrow the list"
       headingId="orders-filters"
-      intro="The filters above your Orders table and their order. Drag ⋮⋮ to reorder. Search and the view tabs always show. Only you see this choice."
+      intro="Choose the filters above your orders and their order. Drag ⋮⋮ to reorder. Search and the view tabs always show."
       noun="filter"
       allKeys={[...ORDER_FILTER_KEYS]}
       nameOf={(k) => (known(k) ? ORDER_FILTER_LABELS[k] : k)}

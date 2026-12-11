@@ -9,7 +9,7 @@
 import type { LucideIcon } from "lucide-react";
 import { ClipboardList, LayoutDashboard, Search } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import type { ComponentType } from "react";
+import { type ComponentType, useEffect, useRef } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -52,15 +52,15 @@ export const PERSONAL_SECTIONS: PersonalSection[] = [
   },
   {
     id: "orders-page",
-    label: "Orders",
-    summary: "The columns and filters on the Orders page, and rows per page in every table.",
+    label: "Orders view",
+    summary: "How the Orders page looks for you, and how many rows every table shows.",
     scope: "you",
     icon: ClipboardList,
-    keywords: ["orders page"],
+    keywords: ["orders page", "orders"],
     tabs: [
-      { id: "columns", label: "Columns", component: OrdersTableChoices, keywords: ["columns", "order table", "rename column"] },
-      { id: "filters", label: "Filters", component: OrdersFiltersChoices, keywords: ["filters", "rider filter", "total filter"] },
-      { id: "tables", label: "Tables", component: TablesChoices, keywords: ["tables", "rows per page", "page size", "pagination", "rows"] },
+      { id: "columns", label: "What each order shows", component: OrdersTableChoices, keywords: ["columns", "order table", "rename column", "details"] },
+      { id: "filters", label: "Ways to narrow the list", component: OrdersFiltersChoices, keywords: ["filters", "rider filter", "total filter", "narrow"] },
+      { id: "tables", label: "Rows per page", component: TablesChoices, keywords: ["tables", "rows per page", "page size", "pagination", "rows"] },
     ],
   },
 ];
@@ -87,6 +87,11 @@ export function sectionHref(id: string, tab?: string | null) {
 export function PersonalPane({ section, tab }: { section: PersonalSection; tab: string | null }) {
   const router = useRouter();
   const pathname = usePathname();
+  const strip = useRef<HTMLDivElement>(null);
+  // On narrow screens the tab row scrolls; keep the chosen tab in view.
+  useEffect(() => {
+    strip.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [tab]);
   if (!section.tabs) {
     const Component = section.component!;
     return <Component />;
@@ -95,7 +100,7 @@ export function PersonalPane({ section, tab }: { section: PersonalSection; tab: 
   const Active = active.component;
   return (
     <div className="grid gap-4">
-      <div role="tablist" aria-label={section.label} className="flex gap-1 border-b border-ad-line">
+      <div ref={strip} role="tablist" aria-label={section.label} className="flex gap-1 overflow-x-auto border-b border-ad-line">
         {section.tabs.map((t) => (
           <button
             key={t.id}
@@ -106,7 +111,7 @@ export function PersonalPane({ section, tab }: { section: PersonalSection; tab: 
             aria-controls={`panel-${t.id}`}
             onClick={() => router.replace(`${pathname}?section=${section.id}&tab=${t.id}`, { scroll: false })}
             className={cn(
-              "-mb-px min-h-10 border-b-2 px-3 font-semibold",
+              "-mb-px min-h-10 shrink-0 border-b-2 px-3 font-semibold whitespace-nowrap",
               t.id === active.id ? "border-ad-green text-ad-green" : "border-transparent text-ad-muted hover:text-ad-ink",
             )}
           >

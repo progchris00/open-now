@@ -38,9 +38,9 @@ export function OrdersTableChoices() {
   if (pref.isError) return <ErrorState message="Your columns could not be loaded." onRetry={() => void pref.refetch()} />;
   return (
     <SortableChoiceList
-      title="Orders table"
+      title="What each order shows"
       headingId="orders-table"
-      intro="The columns on the Orders page, their order and their names. Drag ⋮⋮ to reorder. Only you see this choice."
+      intro="Pick, order and rename the details in each row of your Orders page. Drag ⋮⋮ to reorder."
       noun="column"
       allKeys={ORDER_COLUMN_KEYS}
       nameOf={nameOf}
