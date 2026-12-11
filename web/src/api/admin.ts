@@ -230,6 +230,46 @@ export function useSetShopPagePref() {
   });
 }
 
+/** UI15-7: the Riders page list and one rider's page. */
+export function useRiderList(query: ShopListQuery) {
+  return useQuery({
+    queryKey: ["admin-riders", query],
+    queryFn: () => unwrap(api.GET("/api/admin/riders", { params: { query: { ...query, area: query.area ? String(query.area) : undefined } } })),
+  });
+}
+
+export function useAdminRider(id: number) {
+  return useQuery({ queryKey: ["admin-rider", id], queryFn: () => unwrap(api.GET("/api/admin/riders/{id}", { params: { path: { id } } })) });
+}
+
+export function useRiderOverview(id: number, periods: string[]) {
+  return useQuery({
+    queryKey: ["admin-rider-overview", id, periods],
+    queryFn: () => unwrap(api.GET("/api/admin/riders/{id}/overview", { params: { path: { id }, query: { periods: periods.join(",") } } })),
+    enabled: periods.length > 0,
+  });
+}
+
+export function useRiderDeliveries(id: number) {
+  return useQuery({ queryKey: ["admin-rider-deliveries", id], queryFn: () => unwrap(api.GET("/api/admin/riders/{id}/deliveries", { params: { path: { id } } })) });
+}
+
+export function useRiderPagePref() {
+  return useQuery({
+    queryKey: ["admin-rider-page-pref"],
+    queryFn: () => unwrap(api.GET("/api/admin/preferences/rider-page")) as Promise<ShopPagePref>,
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useSetRiderPagePref() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ShopPagePref) => unwrap(api.PUT("/api/admin/preferences/rider-page", { body: body as never })) as Promise<ShopPagePref>,
+    onSuccess: (data) => client.setQueryData(["admin-rider-page-pref"], data),
+  });
+}
+
 /** UI15-5: poke a shop (or several) that hasn't checked in. */
 export function usePokeShop() {
   const client = useQueryClient();

@@ -91,9 +91,45 @@ class RiderSerializer(serializers.ModelSerializer):
 
 class AdminRiderSerializer(RiderSerializer):
     mobile = serializers.CharField(source="user.account.mobile", read_only=True)
+    # UI15-7: where the rider lives, for the Riders page filter.
+    city_code = serializers.SerializerMethodField()
+    province_code = serializers.SerializerMethodField()
 
     class Meta(RiderSerializer.Meta):
-        fields = [*RiderSerializer.Meta.fields, "mobile", "created_at", "paused_until"]
+        fields = [
+            *RiderSerializer.Meta.fields,
+            "mobile",
+            "created_at",
+            "paused_until",
+            "city_code",
+            "province_code",
+        ]
+
+    def get_city_code(self, rider) -> str | None:
+        return rider.place.city_id if rider.place else None
+
+    def get_province_code(self, rider) -> str | None:
+        return rider.place.city.province_id if rider.place else None
+
+
+class AdminRiderDetailSerializer(AdminRiderSerializer):
+    lat = serializers.SerializerMethodField()
+    lng = serializers.SerializerMethodField()
+
+    class Meta(AdminRiderSerializer.Meta):
+        fields = [
+            *AdminRiderSerializer.Meta.fields,
+            "approved_at",
+            "location_at",
+            "lat",
+            "lng",
+        ]
+
+    def get_lat(self, rider) -> float | None:
+        return rider.location.y if rider.location else None
+
+    def get_lng(self, rider) -> float | None:
+        return rider.location.x if rider.location else None
 
 
 class SignUpSerializer(serializers.Serializer):
@@ -255,14 +291,30 @@ class AdminRiderListView(APIView):
 
     @extend_schema(
         operation_id="adminListRiders",
-        parameters=[OpenApiParameter("status", str, required=False)],
+        parameters=[
+            OpenApiParameter(name, str, required=False)
+            for name in ("status", "q", "area", "province", "city", "barangay")
+        ],
         responses={200: AdminRiderSerializer(many=True)},
     )
     def get(self, request):
-        riders = admin_riders()
-        wanted = request.query_params.get("status")
+        riders = admin_riders().select_related("place__city__province")
+        params = request.query_params
+        wanted = params.get("status")
         if wanted:
             riders = riders.filter(status=wanted)
+        # UI15-7: search, area and PSGC place.
+        if params.get("q"):
+            riders = riders.filter(name__icontains=params["q"].strip()[:80])
+        if (params.get("area") or "").isdigit():
+            riders = riders.filter(area_id=int(params["area"]))
+        for key, field in (
+            ("province", "place__city__province_id"),
+            ("city", "place__city_id"),
+            ("barangay", "place_id"),
+        ):
+            if params.get(key):
+                riders = riders.filter(**{field: params[key]})
         riders = sorted(
             riders[:500], key=lambda r: (r.status != Rider.Status.PENDING, r.created_at)
         )

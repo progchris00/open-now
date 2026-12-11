@@ -1650,6 +1650,47 @@ paths:
               schema:
                 $ref: '#/components/schemas/OrdersTable'
           description: ''
+  /api/admin/preferences/rider-page:
+    get:
+      operationId: adminRiderPagePreference
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiderPagePreference'
+          description: ''
+    put:
+      operationId: adminSetRiderPagePreference
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RiderPagePreference'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RiderPagePreference'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RiderPagePreference'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiderPagePreference'
+          description: ''
   /api/admin/preferences/search:
     get:
       operationId: adminSearchPreference
@@ -1990,6 +2031,26 @@ paths:
       operationId: adminListRiders
       parameters:
       - in: query
+        name: area
+        schema:
+          type: string
+      - in: query
+        name: barangay
+        schema:
+          type: string
+      - in: query
+        name: city
+        schema:
+          type: string
+      - in: query
+        name: province
+        schema:
+          type: string
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
         name: status
         schema:
           type: string
@@ -2006,6 +2067,27 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/AdminRider'
+          description: ''
+  /api/admin/riders/{id}:
+    get:
+      operationId: adminRider
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminRiderDetail'
           description: ''
   /api/admin/riders/{id}/approve:
     post:
@@ -2030,6 +2112,54 @@ paths:
           description: ''
         '409':
           description: Not ready
+  /api/admin/riders/{id}/deliveries:
+    get:
+      operationId: adminRiderDeliveries
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RiderDelivery'
+          description: ''
+  /api/admin/riders/{id}/overview:
+    get:
+      operationId: adminRiderOverview
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: periods
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiderOverview'
+          description: ''
   /api/admin/riders/{id}/photos/{kind}:
     get:
       operationId: adminRiderPhoto
@@ -7393,9 +7523,20 @@ components:
           - string
           - 'null'
           format: date-time
+        city_code:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        province_code:
+          type:
+          - string
+          - 'null'
+          readOnly: true
       required:
       - area
       - area_name
+      - city_code
       - created_at
       - has_license
       - has_selfie
@@ -7404,6 +7545,108 @@ components:
       - orientation_done
       - orientation_url
       - place_label
+      - province_code
+    AdminRiderDetail:
+      type: object
+      description: The rider's own record. The photos themselves are never returned.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        place:
+          type:
+          - string
+          - 'null'
+        place_label:
+          type: string
+          readOnly: true
+        area:
+          type: integer
+        area_name:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/ShopStatusEnum'
+        online:
+          type: boolean
+        cash_on_hand:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        has_license:
+          type: boolean
+          readOnly: true
+        has_selfie:
+          type: boolean
+          readOnly: true
+        orientation_done:
+          type: boolean
+          readOnly: true
+        orientation_url:
+          type: string
+          readOnly: true
+        mobile:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        paused_until:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        city_code:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        province_code:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        approved_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        location_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        lat:
+          type:
+          - number
+          - 'null'
+          format: double
+          readOnly: true
+        lng:
+          type:
+          - number
+          - 'null'
+          format: double
+          readOnly: true
+      required:
+      - area
+      - area_name
+      - city_code
+      - created_at
+      - has_license
+      - has_selfie
+      - id
+      - lat
+      - lng
+      - mobile
+      - orientation_done
+      - orientation_url
+      - place_label
+      - province_code
     AdminShop:
       type: object
       properties:
@@ -9306,18 +9549,6 @@ components:
         * `money` - money
         * `minutes` - minutes
         * `percent` - percent
-    FiguresEnum:
-      enum:
-      - sales
-      - orders
-      - avg_order_value
-      - acceptance_rate
-      type: string
-      description: |-
-        * `sales` - sales
-        * `orders` - orders
-        * `avg_order_value` - avg_order_value
-        * `acceptance_rate` - acceptance_rate
     Filters:
       type: object
       properties:
@@ -13040,6 +13271,113 @@ components:
       - orientation_done
       - orientation_url
       - place_label
+    RiderDelivery:
+      type: object
+      properties:
+        id:
+          type: integer
+        shop_name:
+          type: string
+        barangay:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        delivery_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - barangay
+      - created_at
+      - delivery_fee
+      - id
+      - shop_name
+    RiderOverview:
+      type: object
+      properties:
+        periods:
+          type: array
+          items:
+            $ref: '#/components/schemas/RiderPeriod'
+        offer_acceptance:
+          type:
+          - integer
+          - 'null'
+        cash_on_hand:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - cash_on_hand
+      - offer_acceptance
+      - periods
+    RiderPagePreference:
+      type: object
+      properties:
+        figures:
+          type: array
+          items:
+            $ref: '#/components/schemas/RiderPagePreferenceFiguresEnum'
+          minItems: 1
+        periods:
+          type: array
+          items:
+            $ref: '#/components/schemas/PeriodsEnum'
+          minItems: 1
+      required:
+      - figures
+      - periods
+    RiderPagePreferenceFiguresEnum:
+      enum:
+      - deliveries
+      - earnings
+      - avg_fee
+      - offer_acceptance
+      type: string
+      description: |-
+        * `deliveries` - deliveries
+        * `earnings` - earnings
+        * `avg_fee` - avg_fee
+        * `offer_acceptance` - offer_acceptance
+    RiderPeriod:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        deliveries:
+          type: integer
+        earnings:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        avg_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        previous_deliveries:
+          type: integer
+        previous_earnings:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        change:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,1})?$
+      required:
+      - avg_fee
+      - change
+      - deliveries
+      - earnings
+      - key
+      - label
+      - previous_deliveries
+      - previous_earnings
     RiderStatus:
       type: object
       properties:
@@ -13419,7 +13757,7 @@ components:
         figures:
           type: array
           items:
-            $ref: '#/components/schemas/FiguresEnum'
+            $ref: '#/components/schemas/ShopPagePreferenceFiguresEnum'
           minItems: 1
         periods:
           type: array
@@ -13429,6 +13767,18 @@ components:
       required:
       - figures
       - periods
+    ShopPagePreferenceFiguresEnum:
+      enum:
+      - sales
+      - orders
+      - avg_order_value
+      - acceptance_rate
+      type: string
+      description: |-
+        * `sales` - sales
+        * `orders` - orders
+        * `avg_order_value` - avg_order_value
+        * `acceptance_rate` - acceptance_rate
     ShopReviews:
       type: object
       properties:

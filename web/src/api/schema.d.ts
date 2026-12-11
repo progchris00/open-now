@@ -830,6 +830,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/preferences/rider-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminRiderPagePreference"];
+        put: operations["adminSetRiderPagePreference"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/preferences/search": {
         parameters: {
             query?: never;
@@ -1008,6 +1024,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/riders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminRider"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/riders/{id}/approve": {
         parameters: {
             query?: never;
@@ -1018,6 +1050,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["adminApproveRider"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/riders/{id}/deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminRiderDeliveries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/riders/{id}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminRiderOverview"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3819,6 +3883,40 @@ export interface components {
             readonly created_at: string;
             /** Format: date-time */
             paused_until?: string | null;
+            readonly city_code: string | null;
+            readonly province_code: string | null;
+        };
+        /** @description The rider's own record. The photos themselves are never returned. */
+        AdminRiderDetail: {
+            readonly id: number;
+            name?: string;
+            place?: string | null;
+            readonly place_label: string;
+            area: number;
+            readonly area_name: string;
+            status?: components["schemas"]["ShopStatusEnum"];
+            online?: boolean;
+            /** Format: decimal */
+            cash_on_hand?: string;
+            readonly has_license: boolean;
+            readonly has_selfie: boolean;
+            readonly orientation_done: boolean;
+            readonly orientation_url: string;
+            readonly mobile: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            paused_until?: string | null;
+            readonly city_code: string | null;
+            readonly province_code: string | null;
+            /** Format: date-time */
+            approved_at?: string | null;
+            /** Format: date-time */
+            location_at?: string | null;
+            /** Format: double */
+            readonly lat: number | null;
+            /** Format: double */
+            readonly lng: number | null;
         };
         AdminShop: {
             readonly id: number;
@@ -4561,14 +4659,6 @@ export interface components {
          * @enum {string}
          */
         FigureValueKindEnum: "count" | "money" | "minutes" | "percent";
-        /**
-         * @description * `sales` - sales
-         *     * `orders` - orders
-         *     * `avg_order_value` - avg_order_value
-         *     * `acceptance_rate` - acceptance_rate
-         * @enum {string}
-         */
-        FiguresEnum: "sales" | "orders" | "avg_order_value" | "acceptance_rate";
         Filters: {
             area?: number[];
             shop?: number;
@@ -6025,6 +6115,47 @@ export interface components {
             readonly orientation_done: boolean;
             readonly orientation_url: string;
         };
+        RiderDelivery: {
+            id: number;
+            shop_name: string;
+            barangay: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: decimal */
+            delivery_fee: string;
+        };
+        RiderOverview: {
+            periods: components["schemas"]["RiderPeriod"][];
+            offer_acceptance: number | null;
+            /** Format: decimal */
+            cash_on_hand: string;
+        };
+        RiderPagePreference: {
+            figures: components["schemas"]["RiderPagePreferenceFiguresEnum"][];
+            periods: components["schemas"]["PeriodsEnum"][];
+        };
+        /**
+         * @description * `deliveries` - deliveries
+         *     * `earnings` - earnings
+         *     * `avg_fee` - avg_fee
+         *     * `offer_acceptance` - offer_acceptance
+         * @enum {string}
+         */
+        RiderPagePreferenceFiguresEnum: "deliveries" | "earnings" | "avg_fee" | "offer_acceptance";
+        RiderPeriod: {
+            key: string;
+            label: string;
+            deliveries: number;
+            /** Format: decimal */
+            earnings: string;
+            /** Format: decimal */
+            avg_fee: string;
+            previous_deliveries: number;
+            /** Format: decimal */
+            previous_earnings: string;
+            /** Format: decimal */
+            change: string | null;
+        };
         RiderStatus: {
             status: components["schemas"]["Status9e6Enum"];
             reason: string;
@@ -6157,9 +6288,17 @@ export interface components {
             detail: string;
         };
         ShopPagePreference: {
-            figures: components["schemas"]["FiguresEnum"][];
+            figures: components["schemas"]["ShopPagePreferenceFiguresEnum"][];
             periods: components["schemas"]["PeriodsEnum"][];
         };
+        /**
+         * @description * `sales` - sales
+         *     * `orders` - orders
+         *     * `avg_order_value` - avg_order_value
+         *     * `acceptance_rate` - acceptance_rate
+         * @enum {string}
+         */
+        ShopPagePreferenceFiguresEnum: "sales" | "orders" | "avg_order_value" | "acceptance_rate";
         ShopReviews: {
             average: string | null;
             count: number | null;
@@ -8066,6 +8205,50 @@ export interface operations {
             };
         };
     };
+    adminRiderPagePreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiderPagePreference"];
+                };
+            };
+        };
+    };
+    adminSetRiderPagePreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RiderPagePreference"];
+                "application/x-www-form-urlencoded": components["schemas"]["RiderPagePreference"];
+                "multipart/form-data": components["schemas"]["RiderPagePreference"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiderPagePreference"];
+                };
+            };
+        };
+    };
     adminSearchPreference: {
         parameters: {
             query?: never;
@@ -8381,6 +8564,11 @@ export interface operations {
     adminListRiders: {
         parameters: {
             query?: {
+                area?: string;
+                barangay?: string;
+                city?: string;
+                province?: string;
+                q?: string;
                 status?: string;
             };
             header?: never;
@@ -8395,6 +8583,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminRider"][];
+                };
+            };
+        };
+    };
+    adminRider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRiderDetail"];
                 };
             };
         };
@@ -8424,6 +8633,50 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    adminRiderDeliveries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiderDelivery"][];
+                };
+            };
+        };
+    };
+    adminRiderOverview: {
+        parameters: {
+            query?: {
+                periods?: string;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiderOverview"];
+                };
             };
         };
     };
