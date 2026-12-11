@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { open } from "./tests/ready";
+import { open, pickPlace } from "./tests/ready";
 import { orderCode, seed, signIn } from "./tests/seed";
 
 
@@ -23,7 +23,7 @@ test("a rider orders food and goes back to rider mode", async ({ browser, baseUR
   await page.getByRole("link", { name: /View cart/ }).first().click();
   await page.getByRole("link", { name: "Checkout" }).click();
   await page.getByLabel("Full name").fill("Rider Ordering");
-  await page.getByLabel("Barangay").fill("Poblacion");
+  await pickPlace(page);
   await page.getByLabel("Street and house number").fill("1 Rizal St.");
   await page.getByLabel("Landmark").fill("Gate");
   await page.getByRole("button", { name: "Use my location" }).click();

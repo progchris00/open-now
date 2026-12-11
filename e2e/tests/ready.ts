@@ -20,3 +20,14 @@ export async function clickUntilGone(button: Locator, timeout = 30_000) {
     await expect(button).toHaveCount(0, { timeout: 5_000 });
   }).toPass({ timeout });
 }
+
+/** UI15-3: choose Province → City/Municipality → Barangay in a PlacePicker. */
+export async function pickPlace(page: Page, barangay = "Poblacion", city = "Kalibo", province = "Aklan") {
+  await page.getByRole("combobox", { name: "Province" }).selectOption({ label: province });
+  const cityBox = page.getByRole("combobox", { name: "City / Municipality" });
+  await expect(cityBox.locator("option", { hasText: city })).toHaveCount(1);
+  await cityBox.selectOption({ label: city });
+  const barangayBox = page.getByRole("combobox", { name: "Barangay" });
+  await expect(barangayBox.locator("option", { hasText: new RegExp(`^${barangay}$`) })).toHaveCount(1);
+  await barangayBox.selectOption({ label: barangay });
+}
