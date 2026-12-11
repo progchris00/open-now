@@ -54,7 +54,6 @@ export function OrdersTableChoices() {
       resetBody="Your order and names go back to the default. Save to keep it."
       addBody="It shows at the end of your Orders table; drag it to change its place."
       removeBody="It stops showing on your Orders table. You can add it back any time."
-      saveLabel="Save columns"
       saving={save.isPending}
       onSave={(rows, done) =>
         save.mutate(rows, {

@@ -70,7 +70,7 @@ describe("Settings → Orders filters (UI13-3)", () => {
     await user.click(within(menu).getByRole("menuitem", { name: /Rider/ }));
     await user.click(within(screen.getByRole("alertdialog", { name: "Add the Rider filter?" })).getByRole("button", { name: "Add filter" }));
     expect(screen.getByText("Unsaved changes")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Save filters" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
     await vi.waitFor(() => expect(saved).toEqual([{ filters: ["date", "status", "area", "payment", "problem", "rider"] }]));
   });
 });

@@ -69,7 +69,7 @@ describe("Orders table settings polish (UI12-1)", () => {
     const list = screen.getByRole("list", { name: "Columns shown" });
     expect(within(list).getAllByRole("listitem").at(-1)!.getAttribute("data-key")).toBe("rider");
     expect(screen.getByText("Unsaved changes")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Save columns" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
     await vi.waitFor(() => expect(screen.queryByText("Unsaved changes")).toBeNull());
     expect(saved).toEqual([{ columns: [{ key: "id" }, { key: "shop" }, { key: "status" }, { key: "rider" }] }]);
   });

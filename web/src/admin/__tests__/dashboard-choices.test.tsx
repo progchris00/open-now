@@ -39,7 +39,7 @@ describe("choose the dashboard (UI7-6)", () => {
     const figures = await screen.findByRole("group", { name: /Dashboard figures/ });
     await user.click(within(figures).getByRole("checkbox", { name: "Riders online" }));
     await user.click(within(figures).getByRole("button", { name: "Move Riders online up" }));
-    await user.click(screen.getByRole("button", { name: "Save dashboard" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
     expect(saved).toEqual([
       { figures: ["orders", "sales", "delivery_minutes", "riders_online", "cancelled_share"], cash: ["cash_with_riders", "bills_collected_this_month", "bills_due"] },
     ]);
@@ -53,7 +53,7 @@ describe("choose the dashboard (UI7-6)", () => {
       await user.click(within(figures).getByRole("checkbox", { name }));
     }
     expect(screen.getByText("Choose at least 2 figures.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Save dashboard" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: "Save" }).hasAttribute("disabled")).toBe(true);
     const cash = screen.getByRole("group", { name: /Cash & payments/ });
     for (const name of ["Overdue bills", "Payments to check"]) {
       await user.click(within(cash).getByRole("checkbox", { name }));
@@ -85,7 +85,7 @@ describe("drag to reorder (UI8-4)", () => {
     await user.keyboard("{ArrowUp}{ArrowUp}");
     await user.keyboard(" ");
     expect(screen.getByRole("status", { name: "Reorder" }).textContent).toBe("Dropped Average delivery at position 1 of 4.");
-    await user.click(screen.getByRole("button", { name: "Save dashboard" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
     expect(saved.at(-1)).toEqual({
       figures: ["delivery_minutes", "orders", "sales", "cancelled_share"],
       cash: ["cash_with_riders", "bills_collected_this_month", "bills_due"],
@@ -99,7 +99,7 @@ describe("drag to reorder (UI8-4)", () => {
     within(figures).getByRole("button", { name: "Drag Sales (delivered) to reorder" }).focus();
     await user.keyboard(" {ArrowDown}{Escape}");
     expect(screen.getByRole("status", { name: "Reorder" }).textContent).toBe("Cancelled. Sales (delivered) stays at position 2 of 4.");
-    await user.click(screen.getByRole("button", { name: "Save dashboard" }));
-    expect((saved.at(-1) as { figures: string[] }).figures).toEqual(["orders", "sales", "delivery_minutes", "cancelled_share"]);
+    // Nothing changed, so there is nothing to save (UI14-3 save bar).
+    expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

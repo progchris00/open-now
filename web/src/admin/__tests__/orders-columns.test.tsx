@@ -42,7 +42,7 @@ describe("Settings → Orders table (UI11-5)", () => {
     await user.click(within(list).getByRole("button", { name: "Move Rider up" }));
     await user.click(within(list).getByRole("button", { name: "Delete Shop column" }));
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Remove column" }));
-    await user.click(screen.getByRole("button", { name: "Save columns" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
     await vi.waitFor(() =>
       expect(saved).toEqual([{ columns: [{ key: "id" }, { key: "rider" }, { key: "status", label: "State" }] }]),
     );

@@ -56,7 +56,8 @@ describe("Settings layout (UI14-3)", () => {
     const yours = within(navEl).getByRole("group", { name: "Your console" });
     expect(within(yours).getAllByRole("link").map((l) => l.textContent)).toEqual(["Dashboard", "Search", "Orders page", "Tables"]);
     const rules = within(navEl).getByRole("group", { name: "Platform rules" });
-    expect(await within(rules).findByRole("link", { name: "Delivery & riders, 2 settings" })).toBeTruthy();
+    const delivery = (await within(rules).findAllByRole("link")).find((l) => l.textContent?.startsWith("Delivery & riders"))!;
+    expect(delivery.textContent?.replace(/\s+/g, " ")).toBe("Delivery & riders, 2 settings");
     // Empty groups (Orders here, and Other) are not listed.
     expect(within(rules).queryByRole("link", { name: /^Other/ })).toBeNull();
   });
