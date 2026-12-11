@@ -8,7 +8,10 @@
 import { useEffect, useRef, useState } from "react";
 
 import { type MapConfig, mapConfig } from "./config";
-import { mapLibreDriver } from "./maplibre-driver";
+import { lazyMapDriver } from "./lazy-drivers";
+
+/** UI16-7: MapLibre loads only when a map mounts. */
+const DEFAULT_DRIVER = lazyMapDriver();
 
 export type MapPoint = {
   latitude: number;
@@ -52,7 +55,7 @@ type MapStatus = "unset" | "loading" | "ready" | "error";
 const UNAVAILABLE = "Map unavailable – use the address and landmark.";
 
 export function MapPin({
-  driver = mapLibreDriver,
+  driver = DEFAULT_DRIVER,
   config,
   center,
   pin,

@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import { useEffect, useRef, useState } from "react";
 
 import { type MapConfig, mapConfig } from "./config";
-import { mapLibreAreasDriver } from "./maplibre-driver";
+import { lazyAreasDriver } from "./lazy-drivers";
 import type { MapPoint } from "./MapPin";
 
 export type AreaCircle = {
@@ -31,6 +31,9 @@ export type AreasCallbacks = {
 /** UI6-2: a live dot on the map: an order (waiting or moving) or a rider. */
 export type { MapShop } from "./shopMarker";
 import type { MapShop } from "./shopMarker";
+
+/** UI16-7: MapLibre loads only when a map mounts. */
+const DEFAULT_DRIVER = lazyAreasDriver();
 
 export type MapSpot = {
   id: string;
@@ -85,7 +88,7 @@ const HINT = "use the latitude, longitude and radius fields.";
 export function AreasMap({
   circles,
   selected,
-  driver = mapLibreAreasDriver,
+  driver = DEFAULT_DRIVER,
   config,
   className,
   readOnly = false,

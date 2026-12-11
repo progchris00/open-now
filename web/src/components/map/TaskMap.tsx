@@ -10,8 +10,11 @@
 import { useEffect, useRef, useState } from "react";
 
 import { type MapConfig, mapConfig } from "./config";
-import { mapLibrePinsDriver } from "./maplibre-driver";
+import { lazyPinsDriver } from "./lazy-drivers";
 import type { MapPoint } from "./MapPin";
+
+/** UI16-7: MapLibre loads only when a map mounts. */
+const DEFAULT_DRIVER = lazyPinsDriver();
 
 export type TaskPin = { point: MapPoint; kind: "shop" | "drop"; label: string };
 
@@ -47,7 +50,7 @@ type TaskMapProps = {
 export function TaskMap({
   shop,
   dropOff,
-  driver = mapLibrePinsDriver,
+  driver = DEFAULT_DRIVER,
   config,
   route = null,
   rider = null,
