@@ -19,8 +19,8 @@ import {
   useAdminRiders,
   useAssignRider,
   useSetRiderStatus,
-  useAdminAreas,
   useMarkDelivered,
+  useOrdersFilters,
   useOrdersTable,
   useBrowseOrders,
   useDispatchList,
@@ -40,6 +40,8 @@ import { DEFAULT_ORDER_COLUMNS } from "./columns";
 import { CustomerTimeline, Receipt } from "./OrderStory";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
+import { activeFilters, FilterBar } from "./FilterBar";
+import { DEFAULT_ORDER_FILTERS, ORDER_FILTER_KEYS, type OrderFilterKey } from "./filters";
 import { readPick, resolveSize, savePick, useTablePrefs } from "../ui/tablePrefs";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
@@ -353,26 +355,6 @@ const VIEWS = [
   { value: "ended", label: "Cancelled or failed" },
 ] as const;
 
-const STATUS_OPTIONS = [
-  ["new", "New"],
-  ["accepted", "Accepted"],
-  ["preparing", "Preparing"],
-  ["ready", "Ready"],
-  ["with_rider", "With rider"],
-  ["delivered", "Delivered"],
-  ["cancelled", "Cancelled"],
-  ["rejected", "Rejected"],
-  ["failed", "Failed delivery"],
-] as const;
-
-const DATES = [
-  ["", "Any time"],
-  ["today", "Today"],
-  ["yesterday", "Yesterday"],
-  ["7d", "Last 7 days"],
-  ["month", "This month"],
-] as const;
-
 const manilaDay = (t: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(t);
 
 /** A date preset as Manila from/to days. */
@@ -409,7 +391,6 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
   const tablePref = useOrdersTable();
   const dispatch = useDispatchList();
   const riders = useAdminRiders();
-  const areas = useAdminAreas();
   const openId = orderKey(open) ?? (open === null ? initialId : null);
   const [now] = useState(() => Date.now());
   const tablePrefs = useTablePrefs();
@@ -424,23 +405,37 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
     area: params.get("area") ?? "",
     payment: params.get("payment") ?? "",
     problem: params.get("problem") ?? "",
+    shop: params.get("shop") ?? "",
+    rider: params.get("rider") ?? "",
+    discount: params.get("discount") ?? "",
+    total_min: params.get("total_min") ?? "",
+    total_max: params.get("total_max") ?? "",
+    delivered_from: params.get("delivered_from") ?? "",
+    delivered_to: params.get("delivered_to") ?? "",
     page: params.get("page") ?? "",
     // UI12-2: rows per page, 10 unless chosen (kept in the address and this browser).
     page_size: params.get("page_size") ?? String(resolveSize("orders", tablePrefs, readPick("orders"))),
     ...dateRange(preset, now),
   };
   const browse = useBrowseOrders(filters);
-  const filtering = Boolean(filters.status || filters.area || filters.payment || filters.problem || preset);
+  const filtering = activeFilters(params).length > 0;
+  const filterPref = useOrdersFilters();
+  const shownFilters = ((filterPref.data?.filters as string[] | undefined) ?? DEFAULT_ORDER_FILTERS).filter((k): k is OrderFilterKey =>
+    (ORDER_FILTER_KEYS as readonly string[]).includes(k),
+  );
 
-  const setParam = (key: string, value: string) => {
+  const setParams = (updates: Record<string, string>) => {
     const query = new URLSearchParams(params.toString());
-    if (value) query.set(key, value);
-    else query.delete(key);
+    for (const [key, value] of Object.entries(updates)) {
+      if (value) query.set(key, value);
+      else query.delete(key);
+    }
     query.delete("tab");
-    if (key !== "page") query.delete("page");
+    if (!("page" in updates)) query.delete("page");
     const text = query.toString();
     router.replace(text ? `${pathname}?${text}` : pathname, { scroll: false });
   };
+  const setParam = (key: string, value: string) => setParams({ [key]: value });
   const clearFilters = () => {
     setQ("");
     router.replace(view ? `${pathname}?view=${view}` : pathname, { scroll: false });
@@ -525,51 +520,7 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
             <Input type="search" placeholder="Order #, customer name or phone, shop" value={q} onChange={(e) => setQ(e.target.value)} />
           </Field>
         </div>
-        <Field label="Status">
-          <Select value={filters.status} onChange={(e) => setParam("status", e.target.value)}>
-            <option value="">Any status</option>
-            {STATUS_OPTIONS.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label="Date">
-          <Select value={preset} onChange={(e) => setParam("date", e.target.value)}>
-            {DATES.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label="Area">
-          <Select value={filters.area} onChange={(e) => setParam("area", e.target.value)}>
-            <option value="">Every area</option>
-            {(areas.data ?? []).map((a) => (
-              <option key={a.id} value={String(a.id)}>
-                {a.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label="Payment">
-          <Select value={filters.payment} onChange={(e) => setParam("payment", e.target.value)}>
-            <option value="">Any payment</option>
-            <option value="cod">Cash on delivery</option>
-            <option value="online">Online</option>
-          </Select>
-        </Field>
-        <label className="flex min-h-10 items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={filters.problem === "1"}
-            onChange={(e) => setParam("problem", e.target.checked ? "1" : "")}
-            className="size-4 accent-[var(--ad-green)]"
-          />
-          Has a problem
-        </label>
+        <FilterBar shown={shownFilters} params={params} set={setParams} />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="text-ad-muted">
@@ -583,9 +534,14 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
             </>
           )}
         </span>
-        <Link href="/admin/settings?section=orders-table" className="text-sm font-semibold text-ad-green hover:underline">
-          Choose columns in Settings
-        </Link>
+        <span className="flex flex-wrap gap-x-4">
+          <Link href="/admin/settings?section=orders-filters" className="text-sm font-semibold text-ad-green hover:underline">
+            Choose filters
+          </Link>
+          <Link href="/admin/settings?section=orders-table" className="text-sm font-semibold text-ad-green hover:underline">
+            Choose columns in Settings
+          </Link>
+        </span>
       </div>
       {browse.isPending ? (
         <Skeleton label="Loading orders" lines={6} />

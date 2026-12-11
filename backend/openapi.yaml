@@ -1286,6 +1286,18 @@ paths:
         schema:
           type: string
       - in: query
+        name: delivered_from
+        schema:
+          type: string
+      - in: query
+        name: delivered_to
+        schema:
+          type: string
+      - in: query
+        name: discount
+        schema:
+          type: string
+      - in: query
         name: from
         schema:
           type: string
@@ -1310,6 +1322,10 @@ paths:
         schema:
           type: string
       - in: query
+        name: rider
+        schema:
+          type: string
+      - in: query
         name: shop
         schema:
           type: string
@@ -1319,6 +1335,14 @@ paths:
           type: string
       - in: query
         name: to
+        schema:
+          type: string
+      - in: query
+        name: total_max
+        schema:
+          type: string
+      - in: query
+        name: total_min
         schema:
           type: string
       - in: query
@@ -1449,6 +1473,47 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DashboardPreference'
+          description: ''
+  /api/admin/preferences/orders-filters:
+    get:
+      operationId: adminOrdersFiltersPreference
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrdersFilters'
+          description: ''
+    put:
+      operationId: adminSetOrdersFiltersPreference
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrdersFilters'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrdersFilters'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrdersFilters'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrdersFilters'
           description: ''
   /api/admin/preferences/orders-table:
     get:
@@ -8551,6 +8616,30 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/FiltersStatusEnum'
+    FiltersEnum:
+      enum:
+      - date
+      - status
+      - area
+      - payment
+      - problem
+      - shop
+      - rider
+      - discount
+      - total
+      - delivered
+      type: string
+      description: |-
+        * `date` - date
+        * `status` - status
+        * `area` - area
+        * `payment` - payment
+        * `problem` - problem
+        * `shop` - shop
+        * `rider` - rider
+        * `discount` - discount
+        * `total` - total
+        * `delivered` - delivered
     FiltersStatusEnum:
       enum:
       - new
@@ -10495,6 +10584,15 @@ components:
       - shop_barangay
       - shop_name
       - total
+    OrdersFilters:
+      type: object
+      properties:
+        filters:
+          type: array
+          items:
+            $ref: '#/components/schemas/FiltersEnum'
+      required:
+      - filters
     OrdersTable:
       type: object
       properties:

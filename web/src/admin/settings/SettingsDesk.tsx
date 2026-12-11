@@ -24,6 +24,7 @@ import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
 import { DashboardChoices } from "./DashboardChoices";
+import { OrdersFiltersChoices } from "./OrdersFiltersChoices";
 import { OrdersTableChoices } from "./OrdersTableChoices";
 import { TablesChoices } from "./TablesChoices";
 import { SearchChoices } from "./SearchChoices";
@@ -159,6 +160,7 @@ const PERSONAL: Section[] = [
   { id: "dashboard", label: "Dashboard", summary: "What your dashboard shows.", personal: true },
   { id: "search", label: "Search", summary: "What the search at the top looks through.", personal: true },
   { id: "orders-table", label: "Orders table", summary: "The columns on the Orders page.", personal: true },
+  { id: "orders-filters", label: "Orders filters", summary: "The filters above the Orders table.", personal: true },
   { id: "tables", label: "Tables", summary: "How many rows each table shows per page.", personal: true },
 ];
 
@@ -279,6 +281,8 @@ function Panes() {
           <SearchChoices />
         ) : active === "orders-table" ? (
           <OrdersTableChoices />
+        ) : active === "orders-filters" ? (
+          <OrdersFiltersChoices />
         ) : active === "tables" ? (
           <TablesChoices />
         ) : (

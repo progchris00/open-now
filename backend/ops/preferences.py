@@ -334,3 +334,65 @@ class TablesPreferenceView(APIView):
         pref.dashboard = {**pref.dashboard, "tables": body.validated_data}
         pref.save(update_fields=["dashboard", "updated_at"])
         return Response(tables_for(request.user))
+
+
+# UI13-3: which filters show on the Orders page, and in what order. An empty
+# list is allowed (only search and the view tabs show).
+ORDER_FILTERS = [
+    "date",
+    "status",
+    "area",
+    "payment",
+    "problem",
+    "shop",
+    "rider",
+    "discount",
+    "total",
+    "delivered",
+]
+DEFAULT_ORDER_FILTERS = ORDER_FILTERS[:5]
+
+
+def orders_filters_for(user) -> list[str]:
+    pref = AdminPreference.objects.filter(user=user).first()
+    saved = (pref.dashboard if pref else {}).get("orders_filters")
+    if not isinstance(saved, list):
+        return list(DEFAULT_ORDER_FILTERS)
+    return list(dict.fromkeys(k for k in saved if k in ORDER_FILTERS))
+
+
+class OrdersFiltersSerializer(serializers.Serializer):
+    filters = serializers.ListField(
+        child=serializers.ChoiceField(choices=ORDER_FILTERS), allow_empty=True
+    )
+
+    def validate_filters(self, filters):
+        if len(set(filters)) != len(filters):
+            raise serializers.ValidationError("Each filter only once.")
+        return filters
+
+
+class OrdersFiltersPreferenceView(APIView):
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminOrdersFiltersPreference", responses=OrdersFiltersSerializer
+    )
+    def get(self, request):
+        return Response({"filters": orders_filters_for(request.user)})
+
+    @extend_schema(
+        operation_id="adminSetOrdersFiltersPreference",
+        request=OrdersFiltersSerializer,
+        responses=OrdersFiltersSerializer,
+    )
+    def put(self, request):
+        body = OrdersFiltersSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        pref, _ = AdminPreference.objects.get_or_create(user=request.user)
+        pref.dashboard = {
+            **pref.dashboard,
+            "orders_filters": body.validated_data["filters"],
+        }
+        pref.save(update_fields=["dashboard", "updated_at"])
+        return Response({"filters": orders_filters_for(request.user)})

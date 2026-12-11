@@ -7,11 +7,12 @@ import type { components } from "./schema";
 export type AdminShop = components["schemas"]["AdminShop"];
 export type ShopStatusChange = components["schemas"]["ShopStatus"];
 
-export function useAdminShops() {
+export function useAdminShops(enabled = true) {
   return useQuery({
     queryKey: ["admin-shops"],
     queryFn: () => unwrap(api.GET("/api/admin/shops")),
     refetchInterval: 30_000,
+    enabled,
   });
 }
 
@@ -786,7 +787,26 @@ export function useOwnerReset() {
 /** UI9-2: the orders list, filtered on the server and paged. */
 export type BrowseRow = components["schemas"]["BrowseRow"];
 export type OrderFilters = Partial<
-  Record<"q" | "status" | "view" | "from" | "to" | "area" | "shop" | "payment" | "problem" | "page" | "page_size", string>
+  Record<
+    | "q"
+    | "status"
+    | "view"
+    | "from"
+    | "to"
+    | "area"
+    | "shop"
+    | "payment"
+    | "problem"
+    | "rider"
+    | "discount"
+    | "total_min"
+    | "total_max"
+    | "delivered_from"
+    | "delivered_to"
+    | "page"
+    | "page_size",
+    string
+  >
 >;
 export function useBrowseOrders(filters: OrderFilters) {
   const query = Object.fromEntries(Object.entries(filters).filter(([, v]) => v)) as OrderFilters;
@@ -810,6 +830,24 @@ export function useMarkDelivered() {
       void client.invalidateQueries({ queryKey: ["admin-order", id] });
       void client.invalidateQueries({ queryKey: ["admin-orders-browse"] });
     },
+  });
+}
+
+/** UI13-3: which filters show on the Orders page, in order. */
+export function useOrdersFilters() {
+  return useQuery({
+    queryKey: ["admin-orders-filters"],
+    queryFn: () => unwrap(api.GET("/api/admin/preferences/orders-filters")),
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useSetOrdersFilters() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (filters: string[]) =>
+      unwrap(api.PUT("/api/admin/preferences/orders-filters", { body: { filters: filters as never } })),
+    onSuccess: (data) => client.setQueryData(["admin-orders-filters"], data),
   });
 }
 

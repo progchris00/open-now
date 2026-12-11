@@ -782,6 +782,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/preferences/orders-filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminOrdersFiltersPreference"];
+        put: operations["adminSetOrdersFiltersPreference"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/preferences/orders-table": {
         parameters: {
             query?: never;
@@ -4228,6 +4244,20 @@ export interface components {
             status?: components["schemas"]["FiltersStatusEnum"][];
         };
         /**
+         * @description * `date` - date
+         *     * `status` - status
+         *     * `area` - area
+         *     * `payment` - payment
+         *     * `problem` - problem
+         *     * `shop` - shop
+         *     * `rider` - rider
+         *     * `discount` - discount
+         *     * `total` - total
+         *     * `delivered` - delivered
+         * @enum {string}
+         */
+        FiltersEnum: "date" | "status" | "area" | "payment" | "problem" | "shop" | "rider" | "discount" | "total" | "delivered";
+        /**
          * @description * `new` - new
          *     * `accepted` - accepted
          *     * `preparing` - preparing
@@ -4995,6 +5025,9 @@ export interface components {
             readonly audit: {
                 [key: string]: unknown;
             }[];
+        };
+        OrdersFilters: {
+            filters: components["schemas"]["FiltersEnum"][];
         };
         OrdersTable: {
             columns: components["schemas"]["OrderColumn"][];
@@ -7291,15 +7324,21 @@ export interface operations {
         parameters: {
             query?: {
                 area?: string;
+                delivered_from?: string;
+                delivered_to?: string;
+                discount?: string;
                 from?: string;
                 page?: string;
                 page_size?: string;
                 payment?: string;
                 problem?: string;
                 q?: string;
+                rider?: string;
                 shop?: string;
                 status?: string;
                 to?: string;
+                total_max?: string;
+                total_min?: string;
                 view?: string;
             };
             header?: never;
@@ -7425,6 +7464,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DashboardPreference"];
+                };
+            };
+        };
+    };
+    adminOrdersFiltersPreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrdersFilters"];
+                };
+            };
+        };
+    };
+    adminSetOrdersFiltersPreference: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrdersFilters"];
+                "application/x-www-form-urlencoded": components["schemas"]["OrdersFilters"];
+                "multipart/form-data": components["schemas"]["OrdersFilters"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrdersFilters"];
                 };
             };
         };
