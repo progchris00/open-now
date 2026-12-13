@@ -51,7 +51,10 @@ export function useSupportSend() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (body: string) => unwrap(api.POST("/api/support-chat", { body: { body } })),
-    onSuccess: () => void client.invalidateQueries({ queryKey: ["support-chat"] }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["support-chat"] });
+      void client.invalidateQueries({ queryKey: ["support-chat-unread"] });
+    },
   });
 }
 
@@ -59,4 +62,9 @@ export function useSupportSend() {
 export async function sendToParty(party: { shop?: number; rider?: number }, body: string) {
   const thread = await unwrap(api.GET("/api/admin/inbox/threads/for", { params: { query: party } }));
   return unwrap(api.POST("/api/admin/inbox/threads/{id}/messages", { params: { path: { id: thread.id } }, body: { body } }));
+}
+
+/** UI18-2: the shop's or rider's unread messages from Openow (top-bar badge). */
+export function useSupportUnread(enabled: boolean) {
+  return useQuery({ queryKey: ["support-chat-unread"], queryFn: () => unwrap(api.GET("/api/support-chat/unread")), refetchInterval: EVERY, enabled });
 }

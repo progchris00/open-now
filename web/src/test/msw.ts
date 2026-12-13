@@ -39,6 +39,8 @@ export const server = setupServer(
   http.get(`${API}/api/admin/preferences/rider-page`, () =>
     HttpResponse.json({ figures: ["deliveries", "earnings", "avg_fee", "offer_acceptance"], periods: ["yesterday", "week", "month"] }),
   ),
+  // UI18-2: shop and rider support badge.
+  http.get(`${API}/api/support-chat/unread`, () => HttpResponse.json({ unread: 0 })),
   // UI17: the top-bar Messages icon (no conversations by default).
   http.get(`${API}/api/admin/inbox/threads`, () => HttpResponse.json([])),
   // UI16-6: places to fix (none by default).

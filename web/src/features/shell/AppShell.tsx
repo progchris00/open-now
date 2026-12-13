@@ -8,12 +8,13 @@
  * page beside it, never a stretched phone screen. Admin pages use their own frame (src/admin/shell). Layout follows the
  * openow-sample-layout skeletons; the look comes from the design tokens.
  */
-import { Bike, House, MessageCircle, UserRound, Wallet } from "lucide-react";
+import { Bike, House, UserRound, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Bell } from "@/features/notifications/Bell";
+import { SupportIcon } from "@/features/support/SupportIcon";
 import { cn } from "@/lib/cn";
 
 import { isCurrent, NAV, type Role } from "./nav";
@@ -32,7 +33,6 @@ const RIDER_ICONS: Record<string, typeof House> = {
   "/rider": House,
   "/rider/tasks": Bike,
   "/rider/earnings": Wallet,
-  "/rider/support": MessageCircle,
   "/rider/account": UserRound,
 };
 const linkCurrent = "bg-canvas text-ink";
@@ -99,6 +99,7 @@ export function AppShell({ role, header, children }: AppShellProps) {
         <div className="mx-auto flex max-w-[90rem] items-center gap-3 px-4 py-3 xl:gap-4 xl:px-8">
           <Logo />
           <div className="flex min-w-0 flex-1 items-center gap-3">{header}</div>
+          <SupportIcon />
           <Bell />
           {!side && (
             <nav aria-label="Main" className="hidden items-center gap-1 xl:flex">

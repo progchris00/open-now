@@ -345,7 +345,15 @@ export function OrdersBoard() {
   if (orders.isError) {
     return <ErrorState message="Orders could not be loaded." onRetry={() => void orders.refetch()} />;
   }
-  if (orders.data.length === 0) return <EmptyState title="No orders yet today." />;
+  if (orders.data.length === 0) {
+    // UI18-2: the page keeps its heading when there are no orders (axe).
+    return (
+      <section className="grid gap-4">
+        <h1 className="text-2xl font-bold">Orders</h1>
+        <EmptyState title="No orders yet today." />
+      </section>
+    );
+  }
 
   return (
     <div className="grid gap-4">
