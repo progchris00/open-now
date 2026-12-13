@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { DocumentViewer } from "@/components/ui/document-viewer";
 import { Field, Input, Select } from "@/components/ui/field";
+import { DateInput } from "@/components/ui/date-input";
 
 export const KIND_LABEL: Record<DocumentKind, string> = {
   owner_id: "Owner's government ID",
@@ -69,7 +70,7 @@ export function DocumentsCard() {
           </Select>
         </Field>
         <Field label="Expires on" hint="If the document has an expiry date.">
-          <Input type="date" value={expires} onChange={(e) => setExpires(e.target.value)} />
+          <DateInput value={expires} onChange={setExpires} />
         </Field>
         <Field label="Photo of the document">
           <Input

@@ -50,7 +50,7 @@ describe("DateInput (UI19-2)", () => {
     expect(within(dialog).getByText("December 2026")).toBeTruthy();
     const selected = within(dialog).getByRole("gridcell", { selected: true });
     expect(selected.getAttribute("aria-label")).toContain("December 10, 2026");
-    expect(within(dialog).getByRole("button", { name: /December 13, 2026/ }).hasAttribute("disabled")).toBe(true);
+    expect(within(dialog).getByRole("button", { name: /December 13, 2026/ }).getAttribute("aria-disabled")).toBe("true");
     fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
     expect(document.activeElement?.getAttribute("aria-label")).toContain("December 11, 2026");
     await user.keyboard("{Enter}");

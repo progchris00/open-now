@@ -10,7 +10,8 @@ import { useState } from "react";
 import { recordsCsvHref, type RecordsFilters, useMerchantRecords } from "@/api/merchant";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Field, Input, Select } from "@/components/ui/field";
+import { Field, Select } from "@/components/ui/field";
+import { DateInput } from "@/components/ui/date-input";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { formatPeso } from "@/lib/money";
 
@@ -74,10 +75,10 @@ export function RecordsScreen() {
 
       <Card className="grid gap-3 md:grid-cols-3 md:items-end">
         <Field label="From">
-          <Input type="date" value={shown.from} onChange={(event) => change({ from: event.target.value })} />
+          <DateInput value={shown.from} onChange={(from) => change({ from })} />
         </Field>
         <Field label="To">
-          <Input type="date" value={shown.to} onChange={(event) => change({ to: event.target.value })} />
+          <DateInput value={shown.to} onChange={(to) => change({ to })} />
         </Field>
         <Field label="Status">
           <Select value={filters.status} onChange={(event) => change({ status: event.target.value })}>

@@ -27,6 +27,7 @@ import { Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { Drawer } from "../ui/drawer";
 import { Field, Input, Select, Textarea } from "../ui/field";
+import { DateInput } from "@/components/ui/date-input";
 import { Money } from "../ui/money";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
@@ -281,7 +282,7 @@ function Totals() {
     <div className="grid max-w-xl gap-4">
       <div className="max-w-xs">
         <Field label="Day">
-          <Input type="date" value={date} max={localToday()} onChange={(e) => setDate(e.target.value || localToday())} />
+          <DateInput tone="admin" required value={date} max={localToday()} onChange={(v) => setDate(v || localToday())} />
         </Field>
       </div>
       {totals.isPending && <Skeleton label="Loading the day's totals" lines={6} />}
