@@ -12,6 +12,7 @@ import { useState } from "react";
 import { useAdminAreas, useAdminRiders, useAdminShops } from "@/api/admin";
 
 import { Field, Input, Select } from "../ui/field";
+import { DateInput } from "@/components/ui/date-input";
 import { DATES, ORDER_FILTER_LABELS, ORDER_FILTER_PARAMS, type OrderFilterKey, STATUS_OPTIONS } from "./filters";
 
 type Props = {
@@ -196,8 +197,12 @@ export function FilterBar({ shown, params, set }: Props) {
       case "delivered":
         return (
           <div key={k} className="flex items-end gap-2">
-            <Committed label="Delivered from" type="date" value={get("delivered_from")} onCommit={(v) => set({ delivered_from: v })} />
-            <Committed label="Delivered to" type="date" value={get("delivered_to")} onCommit={(v) => set({ delivered_to: v })} />
+            <Field label="Delivered from">
+              <DateInput tone="admin" value={get("delivered_from")} max={get("delivered_to") || undefined} onChange={(v) => set({ delivered_from: v })} />
+            </Field>
+            <Field label="Delivered to">
+              <DateInput tone="admin" value={get("delivered_to")} min={get("delivered_from") || undefined} onChange={(v) => set({ delivered_to: v })} />
+            </Field>
           </div>
         );
       case "problem":

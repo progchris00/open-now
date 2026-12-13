@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/field";
+import { DateInput } from "@/components/ui/date-input";
 
 function datesBetween(from: string, to: string): string[] {
   const out: string[] = [];
@@ -64,10 +65,10 @@ export function ClosuresCard() {
         }}
       >
         <Field label="Closed from">
-          <Input type="date" required value={from} onChange={(e) => setFrom(e.target.value)} />
+          <DateInput required value={from} onChange={setFrom} />
         </Field>
         <Field label="Until (optional)">
-          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          <DateInput value={to} min={from || undefined} onChange={setTo} />
         </Field>
         <Field label="Why (kept private)">
           <Select value={reason} onChange={(e) => setReason(e.target.value as ClosureReason)}>

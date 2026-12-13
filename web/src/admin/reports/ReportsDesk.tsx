@@ -15,7 +15,8 @@ import { cn } from "@/lib/cn";
 
 import { adButton } from "../ui/button";
 import { DayBars } from "../ui/DayBars";
-import { Field, Input, Select } from "../ui/field";
+import { Field, Select } from "../ui/field";
+import { DateInput, DatePresets } from "@/components/ui/date-input";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { PageHeader } from "../ui/page-header";
 
@@ -92,11 +93,21 @@ export function ReportsDesk() {
         }
       >
           <Field label="From">
-            <Input type="date" value={range.start} onChange={(e) => go("start", e.target.value)} />
+            <DateInput tone="admin" value={range.start} onChange={(v) => go("start", v)} />
           </Field>
           <Field label="To">
-            <Input type="date" value={range.end} onChange={(e) => go("end", e.target.value)} />
+            <DateInput tone="admin" value={range.end} onChange={(v) => go("end", v)} />
           </Field>
+          <DatePresets
+            tone="admin"
+            className="self-end"
+            onPick={([start, end]) => {
+              const query = new URLSearchParams(params.toString());
+              query.set("start", start);
+              query.set("end", end);
+              router.replace(`${pathname}?${query.toString()}`, { scroll: false });
+            }}
+          />
           <Field label="Area">
             <Select value={String(area ?? "")} onChange={(e) => go("area", e.target.value)}>
               <option value="">All areas</option>

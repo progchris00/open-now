@@ -15,7 +15,8 @@ import { auditAction, describeKey, formatValue } from "@/features/admin/settings
 import { changedKeys, KINDS, ofKind } from "./words";
 import { useOpenParam } from "../shell/useOpen";
 import { Drawer } from "../ui/drawer";
-import { Field, Input, Select } from "../ui/field";
+import { Field, Select } from "../ui/field";
+import { DateInput, DatePresets } from "@/components/ui/date-input";
 import { PageHeader } from "../ui/page-header";
 import { formatPhone } from "../ui/phone";
 import { ErrorState, Skeleton } from "../ui/states";
@@ -91,11 +92,19 @@ export function AuditDesk() {
           </Select>
         </Field>
         <Field label="From">
-          <Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
+          <DateInput tone="admin" value={from} max={to || undefined} onChange={setFrom} />
         </Field>
         <Field label="To">
-          <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
+          <DateInput tone="admin" value={to} min={from || undefined} onChange={setTo} />
         </Field>
+        <DatePresets
+          tone="admin"
+          className="self-end"
+          onPick={([a, b]) => {
+            setFrom(a);
+            setTo(b);
+          }}
+        />
       </PageHeader>
       {body}
       {entry && (
