@@ -813,20 +813,23 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
           </>
         }
         actions={!editing && <Button onClick={() => setEditing({ id: "new", draft: EMPTY })}>Add area</Button>}
-      />
-      {areas.data && areas.data.length > 0 && (
-        <label className="flex items-center gap-2 text-sm font-semibold">
-          Show
-          <Select className="w-auto" value={String(focusId ?? "")} onChange={(e) => pick(e.target.value === "all" ? "all" : Number(e.target.value))}>
-            {areas.data.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-            <option value="all">All areas</option>
-          </Select>
-        </label>
-      )}
+      >
+        {/* UI21-5: the page's one filter, in the header's filter row; it sets
+            the figures, the map focus and the comparison below. */}
+        {areas.data && areas.data.length > 0 && (
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            Area
+            <Select className="w-auto" value={String(focusId ?? "")} onChange={(e) => pick(e.target.value === "all" ? "all" : Number(e.target.value))}>
+              <option value="all">All areas</option>
+              {areas.data.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </Select>
+          </label>
+        )}
+      </PageHeader>
       {/* UI16-2: figures on top; the map on the left, the areas on the right. */}
       {all && stats.data && stats.data.length > 0 && <AreasCompared stats={stats.data} onPick={pick} />}
       {!all && focusStat && <AreaFigures stat={focusStat} />}
