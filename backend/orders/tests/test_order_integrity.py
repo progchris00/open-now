@@ -311,6 +311,10 @@ def test_timers_queued_only_after_commit(
         order, _ = place_sample(customer, menu)
 
     assert code_timers == [], "queued before the transaction committed"
+    # UI20-3: live hints for the admins' pages are after-commit too; skip them.
+    from core.events import without_hints
+
+    callbacks = without_hints(callbacks)
     assert len(callbacks) == 1
     callbacks[0]()
     assert code_timers == [{"args": [order.pk], "countdown": 5 * 60 + 5}]
@@ -320,6 +324,7 @@ def test_timers_queued_only_after_commit(
         mark_confirmed(order.pk)
 
     assert queued == []
+    callbacks = without_hints(callbacks)
     assert len(callbacks) == 1
     callbacks[0]()
     assert queued == [{"args": [order.pk], "countdown": 7 * 60}]
@@ -378,7 +383,9 @@ def test_replay_does_not_queue_a_second_timer(customer, menu) -> None:
     with TestCase.captureOnCommitCallbacks(execute=False) as second:
         place_sample(customer, menu, idempotency_key=key)
 
-    assert (len(first), len(second)) == (1, 0)
+    from core.events import without_hints
+
+    assert (len(without_hints(first)), len(without_hints(second))) == (1, 0)
 
 
 def test_accept_timer_task_leaves_the_order_for_s2_16(customer, menu) -> None:

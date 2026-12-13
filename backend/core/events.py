@@ -58,7 +58,18 @@ def _send(channel: str, kind: str) -> None:
 
 def publish(channel: str, kind: str) -> None:
     """Send `kind` to `channel` once the current transaction commits."""
-    transaction.on_commit(lambda: _send(channel, kind), robust=True)
+
+    def hint() -> None:
+        _send(channel, kind)
+
+    # Marked, so tests counting their own after-commit work can skip hints.
+    hint.live_hint = True  # type: ignore[attr-defined]
+    transaction.on_commit(hint, robust=True)
+
+
+def without_hints(callbacks) -> list:
+    """The after-commit callbacks that aren't live hints (for tests)."""
+    return [c for c in callbacks if not getattr(c, "live_hint", False)]
 
 
 def to_user(user, kind: str) -> None:
