@@ -295,7 +295,7 @@ describe("root, confirm and toast (UI4-0)", () => {
     const dialog = screen.getByRole("alertdialog", { name: "Hide review?" });
     expect(within(dialog).getByText("Shown")).toBeTruthy();
     expect(within(dialog).getByText("Hidden")).toBeTruthy();
-    expect(within(dialog).getByText(/recorded in the audit log/)).toBeTruthy();
+    expect(within(dialog).queryByText(/audit log/)).toBeNull(); // UI19-3
     const go = within(dialog).getByRole("button", { name: "Hide review" }) as HTMLButtonElement;
     expect(go.disabled).toBe(true);
     await userEvent.click(within(dialog).getByLabelText("Other"));
