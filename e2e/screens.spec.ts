@@ -119,7 +119,22 @@ test("every screen is accessible and responsive at 390, 768 and 1440 px (admin a
       const sideways = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
       );
-      if (sideways > 1) problems.push(`${where}: scrolls sideways by ${sideways}px`);
+      if (sideways > 1) {
+        // Name the deepest element that sticks out, so a failure says what to fix.
+        const culprit = await page.evaluate(() => {
+          const name = (el: Element) =>
+            `${el.tagName.toLowerCase()}.${String(el.getAttribute("class") ?? "").split(" ").slice(0, 5).join(".")} "${(el.textContent ?? "").trim().slice(0, 24)}"`;
+          const all = [...document.querySelectorAll("body *")];
+          const out = all.filter((el) => el.getBoundingClientRect().right > window.innerWidth + 0.5);
+          const wide = all.filter((el) => {
+            const style = getComputedStyle(el);
+            return style.overflowX === "visible" && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0;
+          });
+          const deepest = (list: Element[]) => list.filter((el) => !list.some((o) => o !== el && el.contains(o)));
+          return `out: ${deepest(out).slice(0, 3).map(name).join(" | ")}; wide: ${deepest(wide).slice(0, 3).map((el) => `${name(el)} ${el.scrollWidth}>${el.clientWidth}`).join(" | ")}`;
+        });
+        problems.push(`${where}: scrolls sideways by ${sideways}px (${culprit})`);
+      }
 
       // UI7-7: on the dashboard nothing may run under the side column.
       if (screen.path === "/admin" && viewport.width >= 1280) {

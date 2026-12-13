@@ -5123,6 +5123,16 @@ export interface components {
             cash_income: string;
             /** Format: decimal */
             fees_owed: string;
+            /** Format: decimal */
+            billed: string;
+            /** Format: decimal */
+            collected: string;
+            /** Format: decimal */
+            still_open: string;
+            shops_billed: number;
+            overdue_count: number;
+            open_count: number;
+            paid_count: number;
         };
         Inquiry: {
             readonly id: number;

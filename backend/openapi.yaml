@@ -10393,13 +10393,40 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        billed:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        collected:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        still_open:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        shops_billed:
+          type: integer
+        overdue_count:
+          type: integer
+        open_count:
+          type: integer
+        paid_count:
+          type: integer
       required:
+      - billed
       - cash_income
+      - collected
       - delivered_orders
       - discounts
       - fees_owed
       - income
       - online_income
+      - open_count
+      - overdue_count
+      - paid_count
+      - shops_billed
+      - still_open
     Inquiry:
       type: object
       properties:
