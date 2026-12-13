@@ -4,26 +4,27 @@
  * UI7-3 The audit log, on its own page (was a tab in Settings). Every
  * recorded change, in words, filterable by kind of action and by date
  * (Manila), searchable, opening in a drawer with before → after and the
- * technical target.
+ * technical target. UI23-3: only the changes, in plain words (labels, ₱,
+ * dates, Yes/No); ids and bookkeeping left out, secrets never shown; the
+ * codes only under "Technical details". Kind is a Show list with counts.
  */
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { type AuditEntry, useAudit, useSettings } from "@/api/admin";
-import { auditAction, describeKey, formatValue } from "@/features/admin/settings/catalog";
+import { describeKey, formatValue } from "@/features/admin/settings/catalog";
 
-import { changedKeys, KINDS, ofKind } from "./words";
+import { changedKeys, changeLine, KINDS, ofKind, phrase, visibleChanges } from "./words";
 import { useOpenParam } from "../shell/useOpen";
 import { Drawer } from "../ui/drawer";
-import { Field, Select } from "../ui/field";
+import { Field, Input } from "../ui/field";
+import { FilterRail, ShowFilter } from "../ui/tracker";
 import { DateRangeInput } from "@/components/ui/date-range-input";
 import { PageHeader } from "../ui/page-header";
 import { formatPhone } from "../ui/phone";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
 
-const show = (value: unknown) =>
-  value === undefined || value === null || value === "" ? "empty" : typeof value === "object" ? JSON.stringify(value) : String(value);
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" });
 const manilaDay = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date(iso));
@@ -36,6 +37,25 @@ export function inRange(iso: string, from: string, to: string): boolean {
 
 const who = (r: AuditEntry) => (r.who_phone ? formatPhone(r.who_phone) : r.who_label || "System");
 
+/** The action alone (for row labels and the drawer title). */
+const phraseOnly = (r: AuditEntry) => phrase({ what: r.what, target_id: r.target_id });
+
+/** Settings keep their own units; everything else goes through the plain-word helpers. */
+function changesOf(r: AuditEntry) {
+  if (r.what === "setting.value") {
+    return [{ key: "value", label: describeKey(r.target_id).label, before: formatValue(r.target_id, r.before), after: formatValue(r.target_id, r.after) }];
+  }
+  return visibleChanges(r.before, r.after);
+}
+
+function lineOf(r: AuditEntry): string {
+  if (r.what === "setting.value") return `${formatValue(r.target_id, r.before)} → ${formatValue(r.target_id, r.after)}`;
+  return changeLine(r.before, r.after);
+}
+
+const searchable = (r: AuditEntry) =>
+  `${phrase(r)} ${lineOf(r)} ${r.who_label} ${r.who_phone ?? ""} ${r.target_label ?? ""} ${describeKey(r.target_id).label}`;
+
 export function AuditDesk() {
   const audit = useAudit("");
   // UI14-4: loads the server's setting labels, so changes read in its words.
@@ -43,6 +63,7 @@ export function AuditDesk() {
   const params = useSearchParams();
   const [open, setOpen] = useOpenParam();
   const [kind, setKind] = useState("all");
+  const [q, setQ] = useState(params.get("q") ?? "");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const id = Number(open?.match(/^audit-(\d+)$/)?.[1]) || null;
@@ -51,13 +72,24 @@ export function AuditDesk() {
   if (audit.isPending) body = <Skeleton label="Loading the audit log" lines={8} />;
   else if (audit.isError) body = <ErrorState message="The audit log could not be loaded." onRetry={() => void audit.refetch()} />;
   else {
-    const rows = audit.data.filter((r) => ofKind(r.what, kind) && inRange(r.when, from, to));
+    const needle = q.trim().toLowerCase();
+    const rows = audit.data.filter(
+      (r) => ofKind(r.what, kind) && inRange(r.when, from, to) && (!needle || searchable(r).toLowerCase().includes(needle)),
+    );
     const columns: Column<AuditEntry>[] = [
-      { key: "what", header: "What", cell: (r) => auditAction(r.what), sortBy: (r) => r.what },
       {
-        key: "target",
-        header: "On",
-        cell: (r) => (r.what === "setting.value" ? describeKey(r.target_id).label : `${r.target_type} #${r.target_id}`),
+        key: "what",
+        header: "What changed",
+        cell: (r) => {
+          const line = lineOf(r);
+          return (
+            <span className="grid gap-0.5">
+              <span className="font-semibold">{phrase(r)}</span>
+              {line && <span className="line-clamp-2 text-sm text-ad-muted">{line}</span>}
+            </span>
+          );
+        },
+        sortBy: (r) => phrase(r),
       },
       { key: "who", header: "Who", cell: (r) => <span className="ad-num">{who(r)}</span>, sortBy: (r) => who(r) },
       { key: "when", header: "When", cell: (r) => when(r.when), sortBy: (r) => r.when },
@@ -68,12 +100,10 @@ export function AuditDesk() {
         rows={rows}
         columns={columns}
         rowKey={(r) => r.id}
-        rowLabel={(r) => `${auditAction(r.what)} by ${who(r)}`}
+        rowLabel={(r) => phraseOnly(r)}
         onOpen={(r) => setOpen(`audit-${r.id}`)}
         openKey={id}
-        searchText={(r) => `${r.what} ${r.target_type} ${r.target_id} ${r.who_label} ${r.who_phone ?? ""} ${describeKey(r.target_id).label}`}
         empty="Nothing recorded for these filters."
-        initialQuery={params.get("q") ?? ""}
       />
     );
   }
@@ -81,42 +111,57 @@ export function AuditDesk() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader title="Audit log" description="Every change made in Openow: who did it, when, and what it was before and after.">
-        <Field label="Kind">
-          <Select value={kind} onChange={(e) => setKind(e.target.value)}>
-            {KINDS.map((k) => (
-              <option key={k.value} value={k.value}>
-                {k.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        {/* UI22-0: one range field (presets inside); still two values. */}
-        <Field label="Dates" className="w-full sm:w-72">
-          <DateRangeInput
-            tone="admin"
-            from={from}
-            to={to}
-            onChange={(a, b) => {
-              setFrom(a);
-              setTo(b);
-            }}
+      <PageHeader title="Audit log" description="Every change made in Openow: who did it, when, and what it was before and after." />
+      <FilterRail
+        filters={
+          <ShowFilter
+            label="Kind"
+            value={kind}
+            onChange={setKind}
+            options={KINDS.map((k) => ({
+              value: k.value,
+              label: k.label,
+              count: audit.data ? audit.data.filter((r) => ofKind(r.what, k.value) && inRange(r.when, from, to)).length : undefined,
+            }))}
           />
-        </Field>
-      </PageHeader>
-      {body}
+        }
+        bar={
+          <>
+            <label className="grid min-w-0 grid-cols-1 gap-1 text-sm font-semibold">
+              Search the audit log
+              <Input type="search" placeholder="Who, what or which shop" value={q} onChange={(e) => setQ(e.target.value)} />
+            </label>
+            {/* UI22-0: one range field (presets inside); still two values. */}
+            <Field label="Dates" className="w-full sm:w-72">
+              <DateRangeInput
+                tone="admin"
+                from={from}
+                to={to}
+                onChange={(a, b) => {
+                  setFrom(a);
+                  setTo(b);
+                }}
+              />
+            </Field>
+          </>
+        }
+      >
+        {body}
+      </FilterRail>
       {entry && (
-        <Drawer title={auditAction(entry.what)} onClose={() => setOpen(null)}>
+        <Drawer title={phraseOnly(entry)} onClose={() => setOpen(null)}>
           <div className="grid gap-4">
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
               <dt className="text-ad-muted">Who</dt>
-              <dd className="ad-num">{who(entry)}{entry.who_label && entry.who_phone ? ` (${entry.who_label})` : ""}</dd>
+              <dd className="ad-num">{who(entry)}{entry.who_label && entry.who_phone && entry.who_label.replace(/\D/g, "") !== entry.who_phone.replace(/\D/g, "") ? ` (${entry.who_label})` : ""}</dd>
               <dt className="text-ad-muted">When</dt>
               <dd>{when(entry.when)}</dd>
-              <dt className="text-ad-muted">Target</dt>
-              <dd className="font-mono text-xs">
-                {entry.target_type} #{entry.target_id}
-              </dd>
+              {entry.target_label && (
+                <>
+                  <dt className="text-ad-muted">On</dt>
+                  <dd>{entry.target_label}</dd>
+                </>
+              )}
             </dl>
             <table className="w-full">
               <caption className="sr-only">What changed</caption>
@@ -128,19 +173,25 @@ export function AuditDesk() {
                 </tr>
               </thead>
               <tbody>
-                {changedKeys(entry.before, entry.after).map((row) => (
+                {changesOf(entry).map((row) => (
                   <tr key={row.key} className="border-t border-ad-line align-top">
-                    <th scope="row" className="py-1.5 pr-2 text-left font-medium">{row.key}</th>
-                    <td className="py-1.5 pr-2 break-all text-ad-red">
-                      {entry.what === "setting.value" ? formatValue(entry.target_id, row.before) : show(row.before)}
-                    </td>
-                    <td className="py-1.5 break-all text-ad-green">
-                      {entry.what === "setting.value" ? formatValue(entry.target_id, row.after) : show(row.after)}
-                    </td>
+                    <th scope="row" className="py-1.5 pr-2 text-left font-medium">
+                      {row.label}
+                    </th>
+                    <td className="py-1.5 pr-2 break-words text-ad-red">{row.before}</td>
+                    <td className="py-1.5 break-words text-ad-green">{row.after}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            {changesOf(entry).length === 0 && <p className="text-sm text-ad-muted">Nothing to compare: this was an action, not an edit.</p>}
+            <details className="rounded-lg border border-ad-line px-3 py-2 text-sm">
+              <summary className="cursor-pointer font-semibold text-ad-muted">Technical details</summary>
+              <p className="mt-2 font-mono text-xs">{entry.what}</p>
+              <p className="font-mono text-xs">
+                {entry.target_type} #{entry.target_id}
+              </p>
+            </details>
           </div>
         </Drawer>
       )}
