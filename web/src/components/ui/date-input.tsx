@@ -87,6 +87,8 @@ const TONES = {
     hover: "hover:bg-ad-raised",
     picked: "bg-ad-green text-ad-on-fill hover:bg-ad-green",
     today: "ring-2 ring-ad-green",
+    range: "bg-ad-green-soft",
+    edge: "bg-ad-green-soft font-semibold text-ad-green",
   },
   app: {
     box: "rounded-control border border-field bg-surface text-ink",
@@ -95,6 +97,8 @@ const TONES = {
     hover: "hover:bg-canvas",
     picked: "bg-brand text-white hover:bg-brand",
     today: "ring-2 ring-brand",
+    range: "bg-brand/10",
+    edge: "bg-brand/15 font-semibold text-brand",
   },
 };
 
@@ -109,9 +113,12 @@ type DateInputProps = {
   className?: string;
   "aria-describedby"?: string;
   "aria-invalid"?: boolean;
+  /** UI20-5: the other end of a from–to pair, so the days between are shaded. */
+  rangeStart?: string;
+  rangeEnd?: string;
 };
 
-export function DateInput({ id, value, onChange, min, max, required, tone = "app", className, ...aria }: DateInputProps) {
+export function DateInput({ id, value, onChange, min, max, required, tone = "app", className, rangeStart, rangeEnd, ...aria }: DateInputProps) {
   const t = TONES[tone];
   const [draft, setDraft] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -121,6 +128,13 @@ export function DateInput({ id, value, onChange, min, max, required, tone = "app
   const toggle = useRef<HTMLButtonElement>(null);
   const grid = useRef<HTMLDivElement>(null);
 
+  const lo = rangeStart ?? value;
+  const hi = rangeEnd ?? value;
+  const paired = rangeStart !== undefined || rangeEnd !== undefined;
+  const inRange = (day: string): "edge" | "between" | undefined => {
+    if (!paired || !lo || !hi || lo > hi || day === value || day < lo || day > hi) return undefined;
+    return day === lo || day === hi ? "edge" : "between";
+  };
   const allowed = (day: string) => (!min || day >= min) && (!max || day <= max);
 
   useEffect(() => {
@@ -240,6 +254,7 @@ export function DateInput({ id, value, onChange, min, max, required, tone = "app
                 {row.map((day) => {
                   const inMonth = day.slice(0, 7) === focus.slice(0, 7);
                   const selected = day === value;
+                  const range = inRange(day);
                   return (
                     <div key={day} role="gridcell" aria-selected={selected} aria-label={longName(day)}>
                       <button
@@ -247,6 +262,7 @@ export function DateInput({ id, value, onChange, min, max, required, tone = "app
                         data-day={day}
                         tabIndex={day === focus ? 0 : -1}
                         aria-disabled={!allowed(day) || undefined}
+                        data-range={range}
                         aria-label={longName(day)}
                         aria-current={day === today ? "date" : undefined}
                         onClick={() => pick(day)}
@@ -254,6 +270,8 @@ export function DateInput({ id, value, onChange, min, max, required, tone = "app
                           "grid size-9 w-full place-items-center rounded-full text-sm tabular-nums aria-disabled:cursor-not-allowed aria-disabled:opacity-30",
                           t.hover,
                           !inMonth && t.muted,
+                          range === "between" && t.range,
+                          range === "edge" && t.edge,
                           day === today && !selected && t.today,
                           selected && t.picked,
                         )}

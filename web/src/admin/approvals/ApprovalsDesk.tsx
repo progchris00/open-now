@@ -6,6 +6,7 @@
  * Payment QRs (every shop is on the Shops page). j / k move through the queue; after a decision
  * the next one opens. The chosen one lives in the URL (?open=shop-3).
  */
+import { Bike, QrCode, Store } from "lucide-react";
 import { Check, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
@@ -579,9 +580,9 @@ export function ApprovalsDesk() {
               value={tab}
               onChange={(value) => setTab(value as Tab)}
               options={[
-                { value: "shops", label: "Shops", count: waitingShops.length },
-                { value: "riders", label: "Riders", count: waitingRiders.length },
-                { value: "qrs", label: "Payment QRs", count: qrs.data?.length },
+                { value: "shops", label: "Shops", icon: Store, count: waitingShops.length },
+                { value: "riders", label: "Riders", icon: Bike, count: waitingRiders.length },
+                { value: "qrs", label: "Payment QRs", icon: QrCode, count: qrs.data?.length },
               ]}
             />
             {tab !== "qrs" && !loading && !failed && items.length > 0 && (

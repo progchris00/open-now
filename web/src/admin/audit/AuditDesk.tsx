@@ -92,10 +92,10 @@ export function AuditDesk() {
           </Select>
         </Field>
         <Field label="From">
-          <DateInput tone="admin" value={from} max={to || undefined} onChange={setFrom} />
+          <DateInput tone="admin" value={from} max={to || undefined} rangeEnd={to} onChange={setFrom} />
         </Field>
         <Field label="To">
-          <DateInput tone="admin" value={to} min={from || undefined} onChange={setTo} />
+          <DateInput tone="admin" value={to} min={from || undefined} rangeStart={from} onChange={setTo} />
         </Field>
         <DatePresets
           tone="admin"
