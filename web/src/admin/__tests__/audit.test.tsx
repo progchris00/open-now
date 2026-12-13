@@ -39,26 +39,27 @@ describe("audit log page (UI7-3)", () => {
     render();
     expect(screen.getByRole("heading", { level: 1, name: "Audit log" })).toBeTruthy();
     const table = await screen.findByRole("table", { name: "Audit log" });
-    expect(within(table).getByText("Setting changed")).toBeTruthy();
+    expect(within(table).getByText(/Changed “/)).toBeTruthy();
     expect(within(table).getByText("System")).toBeTruthy();
     expect(within(table).getAllByText("+63 917 123 4567").length).toBe(2);
-    await user.click(within(table).getByRole("button", { name: "Area updated" }));
+    await user.click(within(table).getByRole("button", { name: "Updated an area" }));
     expect(router.replace).toHaveBeenCalledWith("/admin/audit?open=audit-8", { scroll: false });
-    await user.type(screen.getByLabelText("Search audit log"), "delivery");
+    await user.type(screen.getByRole("searchbox", { name: "Search the audit log" }), "delivery");
     expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(2);
   });
 
   it("the drawer shows only what changed, the technical target, settings with units", async () => {
     nav.search = "open=audit-8";
     const { unmount } = render();
-    const drawer = await screen.findByRole("dialog", { name: "Area updated" });
+    const drawer = await screen.findByRole("dialog", { name: "Updated an area" });
     const rows = within(within(drawer).getByRole("table")).getAllByRole("row").slice(1);
-    expect(rows.map((r) => r.textContent)).toEqual(["radius_km53"]);
+    // UI23-3: labelled fields; the raw target only under Technical details.
+    expect(rows.map((r) => r.textContent)).toEqual(["Radius (km)53"]);
     expect(within(drawer).getByText("area #2")).toBeTruthy();
     unmount();
     nav.search = "open=audit-9";
     render();
-    const second = await screen.findByRole("dialog", { name: "Setting changed" });
+    const second = await screen.findByRole("dialog", { name: /Changed “/ });
     expect(within(second).getByText("₱35")).toBeTruthy();
     expect(within(second).getByText("₱40")).toBeTruthy();
   });
@@ -67,10 +68,10 @@ describe("audit log page (UI7-3)", () => {
     const user = userEvent.setup();
     render();
     const table = await screen.findByRole("table", { name: "Audit log" });
-    await user.selectOptions(screen.getByLabelText("Kind"), "shop");
+    await user.click(screen.getByRole("radio", { name: /^Shops/ }));
     expect(within(table).getAllByRole("row")).toHaveLength(2);
-    expect(within(table).getByText("Shop approved")).toBeTruthy();
-    await user.selectOptions(screen.getByLabelText("Kind"), "all");
+    expect(within(table).getByText("Approved a shop")).toBeTruthy();
+    await user.click(screen.getByRole("radio", { name: /^Everything/ }));
     // UI22-0: one range field; pick Dec 5 – Dec 31, 2026 in its calendar.
     await user.click(screen.getByLabelText("Dates"));
     const dialog = screen.getByRole("dialog", { name: "Choose dates" });
