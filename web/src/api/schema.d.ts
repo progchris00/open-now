@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/api/admin/area-regions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminAreaRegions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/area-regions/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["adminAreaRegion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/area-waits": {
         parameters: {
             query?: never;
@@ -6279,6 +6311,37 @@ export interface components {
             by_shop: components["schemas"]["CountRow"][];
             by_area: components["schemas"]["CountRow"][];
         };
+        RegionArea: {
+            id: number;
+            name: string;
+            province: string;
+            status: components["schemas"]["RegionAreaStatusEnum"];
+            shops: number;
+            riders: number;
+            cities: number;
+        };
+        /**
+         * @description * `active` - active
+         *     * `paused` - paused
+         *     * `off` - off
+         * @enum {string}
+         */
+        RegionAreaStatusEnum: "active" | "paused" | "off";
+        RegionDetail: {
+            code: string;
+            name: string;
+            areas: components["schemas"]["RegionArea"][];
+        };
+        RegionSummary: {
+            code: string;
+            name: string;
+            area_count: number;
+            active: number;
+            paused: number;
+            shops: number;
+            provinces: string[];
+            preview: components["schemas"]["RegionArea"][];
+        };
         Reject: {
             reason: string;
         };
@@ -7000,6 +7063,46 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    adminAreaRegions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegionSummary"][];
+                };
+            };
+        };
+    };
+    adminAreaRegion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegionDetail"];
+                };
+            };
+        };
+    };
     adminAreaWaits: {
         parameters: {
             query?: {

@@ -10,6 +10,7 @@ from . import (
     order_browse,
     order_export,
     preferences,
+    region_views,
     search,
     shop_page,
     stats,
@@ -41,6 +42,17 @@ urlpatterns = [
         name="admin-shop-poke",
     ),
     path("admin/areas", area_views.AdminAreaListView.as_view(), name="admin-areas"),
+    # UI21-1: areas by region.
+    path(
+        "admin/area-regions",
+        region_views.AreaRegionsView.as_view(),
+        name="admin-area-regions",
+    ),
+    path(
+        "admin/area-regions/<str:code>",
+        region_views.AreaRegionView.as_view(),
+        name="admin-area-region",
+    ),
     path(
         "admin/areas/stats", area_views.AreaStatsView.as_view(), name="admin-area-stats"
     ),
