@@ -29,7 +29,6 @@ describe("AppShell", () => {
     expect(NAV.merchant.map((item) => item.label)).toEqual([
       "Orders",
       "Chat",
-      "Openow support",
       "Balik Suki",
       "Profile",
       "Check-in",
@@ -43,7 +42,6 @@ describe("AppShell", () => {
       "Home",
       "Tasks",
       "Earnings",
-      "Support",
       "Account",
     ]);
     expect(NAV.admin.map((item) => item.label)).toEqual([
