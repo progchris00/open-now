@@ -53,7 +53,7 @@ describe("Messages (UI16-5)", () => {
   it("threads on the left with unread; the conversation on the right; Enter sends", async () => {
     const user = userEvent.setup();
     renderWithQuery(<AdminRoot><MessagesDesk /></AdminRoot>);
-    const list = await screen.findByRole("list", { name: "Conversations" });
+    const list = await screen.findByRole("list", { name: "Chats" });
     expect(within(list).getAllByRole("listitem")).toHaveLength(2);
     expect(within(list).getByRole("button", { name: /Kape Kalibo.*1\s*unread/ })).toBeTruthy();
     await user.click(within(list).getByRole("button", { name: /Kape Kalibo/ }));

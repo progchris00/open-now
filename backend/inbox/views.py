@@ -53,6 +53,18 @@ class SupportThreadSerializer(serializers.Serializer):
     last_at = serializers.DateTimeField(source="last_message_at", allow_null=True)
     unread = serializers.SerializerMethodField()
     read_only = serializers.SerializerMethodField()
+    # UI19-1: Messenger details.
+    last_side = serializers.SerializerMethodField()
+    party_read_at = serializers.DateTimeField(allow_null=True)
+    photo = serializers.SerializerMethodField()
+
+    def get_last_side(self, t) -> str:
+        last = t.messages.order_by("-created_at", "-pk").first()
+        return last.side if last else ""
+
+    def get_photo(self, t) -> str | None:
+        shop = t.shop if t.shop_id else None
+        return shop.photo.url if shop and shop.photo else None
 
     def get_party_kind(self, t) -> str:
         return "shop" if t.shop_id else "rider"

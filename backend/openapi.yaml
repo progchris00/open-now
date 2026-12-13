@@ -14684,13 +14684,29 @@ components:
         read_only:
           type: boolean
           readOnly: true
+        last_side:
+          type: string
+          readOnly: true
+        party_read_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        photo:
+          type:
+          - string
+          - 'null'
+          readOnly: true
       required:
       - id
       - last_at
       - last_message
+      - last_side
       - party_id
       - party_kind
       - party_name
+      - party_read_at
+      - photo
       - read_only
       - unread
     SupportUnread:
