@@ -14,6 +14,11 @@ urlpatterns = [
         name="merchant-inquiries",
     ),
     path(
+        "admin/complaints/summary",
+        views.AdminComplaintSummaryView.as_view(),
+        name="admin-complaints-summary",
+    ),
+    path(
         "admin/complaints", views.AdminComplaintsView.as_view(), name="admin-complaints"
     ),
     path(

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from django.db import transaction
+from django.utils import timezone
 
 from audit.log import record
 from catalog.models import Category, Shop
@@ -64,7 +65,8 @@ def resolve(
         reverse(complaint.order)
     complaint.status = Complaint.Status.RESOLVED
     complaint.resolution = resolution
-    complaint.save(update_fields=["status", "resolution"])
+    complaint.resolved_at = timezone.now()
+    complaint.save(update_fields=["status", "resolution", "resolved_at"])
     record(
         who=by,
         what="complaint.resolved",

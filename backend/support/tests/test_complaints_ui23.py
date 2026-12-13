@@ -21,14 +21,18 @@ def complaint(order, type_="late", age_hours=0):
 
     c = Complaint.objects.create(order=order, type=type_, details="late again")
     if age_hours:
-        Complaint.objects.filter(pk=c.pk).update(created_at=timezone.now() - timedelta(hours=age_hours))
+        Complaint.objects.filter(pk=c.pk).update(
+            created_at=timezone.now() - timedelta(hours=age_hours)
+        )
     return c
 
 
 def test_list_has_shop_and_reporter(api, admin, area, food) -> None:
     shop = make_shop(area, food, name="Kape UI23")
     c = complaint(make_order(shop, make_user("customer")))
-    row = next(r for r in api(admin).get("/api/admin/complaints").json() if r["id"] == c.pk)
+    row = next(
+        r for r in api(admin).get("/api/admin/complaints").json() if r["id"] == c.pk
+    )
     assert row["shop_name"] == "Kape UI23" and row["shop_id"] == shop.pk
     assert "reporter_mobile" in row and row["resolved_at"] is None
 
@@ -54,4 +58,7 @@ def test_summary_counts(api, admin, area, food) -> None:
 
 
 def test_summary_admins_only(api, set_settings) -> None:
-    assert api(make_user("customer")).get("/api/admin/complaints/summary").status_code == 403
+    assert (
+        api(make_user("customer")).get("/api/admin/complaints/summary").status_code
+        == 403
+    )

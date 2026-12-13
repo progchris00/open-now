@@ -361,6 +361,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/complaints/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description UI23-1: the Complaints tiles and Show counts. */
+        get: operations["adminComplaintSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/counts": {
         parameters: {
             query?: never;
@@ -4067,6 +4084,22 @@ export interface components {
         AdminCode: {
             code: string;
         };
+        /** @description UI23-1: the admin list also names the shop and the reporter. */
+        AdminComplaint: {
+            readonly id: number;
+            order: number;
+            type: components["schemas"]["Type6f9Enum"];
+            details: string;
+            readonly status: components["schemas"]["StatusE46Enum"];
+            readonly resolution: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly shop_id: number;
+            readonly shop_name: string;
+            reporter_mobile?: string;
+            /** Format: date-time */
+            resolved_at?: string | null;
+        };
         /** @description UI9-3: one step, with who did it (shop, customer, rider, admin, system). */
         AdminHistory: {
             status: string;
@@ -4660,29 +4693,26 @@ export interface components {
         Complaint: {
             readonly id: number;
             order: number;
-            type: components["schemas"]["ComplaintTypeEnum"];
+            type: components["schemas"]["Type6f9Enum"];
             details: string;
-            readonly status: components["schemas"]["ComplaintStatusEnum"];
+            readonly status: components["schemas"]["StatusE46Enum"];
             readonly resolution: string;
             /** Format: date-time */
             readonly created_at: string;
         };
-        /**
-         * @description * `open` - Open
-         *     * `resolved` - Resolved
-         * @enum {string}
-         */
-        ComplaintStatusEnum: "open" | "resolved";
-        /**
-         * @description * `wrong_item` - Wrong item
-         *     * `missing_item` - Missing item
-         *     * `late` - Very late
-         *     * `rider` - Problem with the rider
-         *     * `not_my_order` - I didn't place this order
-         *     * `other` - Other
-         * @enum {string}
-         */
-        ComplaintTypeEnum: "wrong_item" | "missing_item" | "late" | "rider" | "not_my_order" | "other";
+        ComplaintSummary: {
+            open: number;
+            older_than_day: number;
+            resolved_week: number;
+            resolved: number;
+            all: number;
+            blocked: number;
+            /** Format: double */
+            avg_resolve_hours: number | null;
+            by_type: {
+                [key: string]: number;
+            };
+        };
         Conversation: {
             readonly id: number;
             readonly shop_id: number;
@@ -6820,6 +6850,12 @@ export interface components {
          * @enum {string}
          */
         StatusB9eEnum: "pending" | "approved" | "rejected" | "replaced";
+        /**
+         * @description * `open` - Open
+         *     * `resolved` - Resolved
+         * @enum {string}
+         */
+        StatusE46Enum: "open" | "resolved";
         Step: {
             id: number;
             status: string;
@@ -7039,6 +7075,16 @@ export interface components {
          * @enum {string}
          */
         Type1a8Enum: "customer_payment" | "change" | "shop_payout" | "delivery_payment" | "refund" | "return_fee" | "correction";
+        /**
+         * @description * `wrong_item` - Wrong item
+         *     * `missing_item` - Missing item
+         *     * `late` - Very late
+         *     * `rider` - Problem with the rider
+         *     * `not_my_order` - I didn't place this order
+         *     * `other` - Other
+         * @enum {string}
+         */
+        Type6f9Enum: "wrong_item" | "missing_item" | "late" | "rider" | "not_my_order" | "other";
         /**
          * @description * `order` - order
          *     * `shop` - shop
@@ -7690,7 +7736,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Complaint"][];
+                    "application/json": components["schemas"]["AdminComplaint"][];
                 };
             };
         };
@@ -7718,6 +7764,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Complaint"];
+                };
+            };
+        };
+    };
+    adminComplaintSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComplaintSummary"];
                 };
             };
         };

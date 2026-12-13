@@ -638,7 +638,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Complaint'
+                  $ref: '#/components/schemas/AdminComplaint'
           description: ''
   /api/admin/complaints/{id}/resolve:
     post:
@@ -672,6 +672,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Complaint'
+          description: ''
+  /api/admin/complaints/summary:
+    get:
+      operationId: adminComplaintSummary
+      description: 'UI23-1: the Complaints tiles and Show counts.'
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplaintSummary'
           description: ''
   /api/admin/counts:
     get:
@@ -7692,6 +7708,55 @@ components:
           maxLength: 10
       required:
       - code
+    AdminComplaint:
+      type: object
+      description: 'UI23-1: the admin list also names the shop and the reporter.'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order:
+          type: integer
+        type:
+          $ref: '#/components/schemas/Type6f9Enum'
+        details:
+          type: string
+          maxLength: 1000
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusE46Enum'
+          readOnly: true
+        resolution:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        shop_id:
+          type: integer
+          readOnly: true
+        shop_name:
+          type: string
+          readOnly: true
+        reporter_mobile:
+          type: string
+          maxLength: 13
+        resolved_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - created_at
+      - details
+      - id
+      - order
+      - resolution
+      - shop_id
+      - shop_name
+      - status
+      - type
     AdminHistory:
       type: object
       description: 'UI9-3: one step, with who did it (shop, customer, rider, admin,
@@ -9325,13 +9390,13 @@ components:
         order:
           type: integer
         type:
-          $ref: '#/components/schemas/ComplaintTypeEnum'
+          $ref: '#/components/schemas/Type6f9Enum'
         details:
           type: string
           maxLength: 1000
         status:
           allOf:
-          - $ref: '#/components/schemas/ComplaintStatusEnum'
+          - $ref: '#/components/schemas/StatusE46Enum'
           readOnly: true
         resolution:
           type: string
@@ -9348,30 +9413,39 @@ components:
       - resolution
       - status
       - type
-    ComplaintStatusEnum:
-      enum:
+    ComplaintSummary:
+      type: object
+      properties:
+        open:
+          type: integer
+        older_than_day:
+          type: integer
+        resolved_week:
+          type: integer
+        resolved:
+          type: integer
+        all:
+          type: integer
+        blocked:
+          type: integer
+        avg_resolve_hours:
+          type:
+          - number
+          - 'null'
+          format: double
+        by_type:
+          type: object
+          additionalProperties:
+            type: integer
+      required:
+      - all
+      - avg_resolve_hours
+      - blocked
+      - by_type
+      - older_than_day
       - open
       - resolved
-      type: string
-      description: |-
-        * `open` - Open
-        * `resolved` - Resolved
-    ComplaintTypeEnum:
-      enum:
-      - wrong_item
-      - missing_item
-      - late
-      - rider
-      - not_my_order
-      - other
-      type: string
-      description: |-
-        * `wrong_item` - Wrong item
-        * `missing_item` - Missing item
-        * `late` - Very late
-        * `rider` - Problem with the rider
-        * `not_my_order` - I didn't place this order
-        * `other` - Other
+      - resolved_week
     Conversation:
       type: object
       properties:
@@ -14811,6 +14885,14 @@ components:
         * `approved` - Approved
         * `rejected` - Rejected
         * `replaced` - Replaced
+    StatusE46Enum:
+      enum:
+      - open
+      - resolved
+      type: string
+      description: |-
+        * `open` - Open
+        * `resolved` - Resolved
     Step:
       type: object
       properties:
@@ -15356,6 +15438,22 @@ components:
         * `refund` - Refund
         * `return_fee` - Return fee
         * `correction` - Correction
+    Type6f9Enum:
+      enum:
+      - wrong_item
+      - missing_item
+      - late
+      - rider
+      - not_my_order
+      - other
+      type: string
+      description: |-
+        * `wrong_item` - Wrong item
+        * `missing_item` - Missing item
+        * `late` - Very late
+        * `rider` - Problem with the rider
+        * `not_my_order` - I didn't place this order
+        * `other` - Other
     TypesEnum:
       enum:
       - order

@@ -48,6 +48,8 @@ class Complaint(models.Model):
     )
     resolution = models.TextField(blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
+    # UI23-1: when it was resolved (for the time-to-resolve tile).
+    resolved_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["created_at", "pk"]
