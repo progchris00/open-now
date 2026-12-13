@@ -34,5 +34,5 @@ export function Providers({ children }: { children: ReactNode }) {
 /** UI18-4: the live-updates stream for whoever is signed in. */
 function Live() {
   const me = useMe();
-  return <LiveUpdates signedIn={Boolean(me.data)} />;
+  return <LiveUpdates signedIn={Boolean(me.data)} role={me.data?.role} />;
 }

@@ -10,6 +10,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useSyncExternalStore } from "react";
 
+import { liveAlert } from "./live-alert";
+
 export const LIVE_KEYS: Record<string, string[]> = {
   // A shop or rider got a message from Openow.
   support: ["support-chat", "support-chat-unread"],
@@ -48,7 +50,7 @@ export function useLiveInterval(fast: number) {
   return live ? Math.max(fast, 60_000) : fast;
 }
 
-export function LiveUpdates({ signedIn }: { signedIn: boolean }) {
+export function LiveUpdates({ signedIn, role }: { signedIn: boolean; role?: string }) {
   const client = useQueryClient();
   useEffect(() => {
     if (!signedIn || typeof EventSource === "undefined") return;
@@ -58,12 +60,13 @@ export function LiveUpdates({ signedIn }: { signedIn: boolean }) {
     for (const [kind, keys] of Object.entries(LIVE_KEYS)) {
       source.addEventListener(kind, () => {
         for (const key of keys) void client.invalidateQueries({ queryKey: [key] });
+        liveAlert(kind, role);
       });
     }
     return () => {
       source.close();
       setConnected(false);
     };
-  }, [signedIn, client]);
+  }, [signedIn, role, client]);
   return null;
 }
