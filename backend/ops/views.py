@@ -4,6 +4,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
@@ -476,6 +477,50 @@ class ReportView(APIView):
         data = query.validated_data
         report = pilot_report(data["start"], data["end"], data.get("area"))
         return Response(ReportSerializer(report).data)
+
+
+class ChartQuerySerializer(ReportQuerySerializer):
+    """UI23-4: same dates and area as the report; at most 366 days, never
+    ending in the future; compare=1 adds the previous period (overview)."""
+
+    compare = serializers.BooleanField(required=False, default=False)
+
+    def validate(self, data):
+        from django.utils import timezone
+
+        data = super().validate(data)
+        if (data["end"] - data["start"]).days + 1 > 366:
+            raise serializers.ValidationError("Pick at most 366 days.")
+        if data["end"] > timezone.localdate():
+            raise serializers.ValidationError("The end is in the future.")
+        return data
+
+
+class ReportChartsView(APIView):
+    """UI23-4: one Reports section's chart data (see ops/report_charts.py)."""
+
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminReportCharts",
+        parameters=[ChartQuerySerializer],
+        responses={200: OpenApiTypes.OBJECT},
+    )
+    def get(self, request, section: str):
+        from django.http import Http404
+
+        from .report_charts import SECTIONS, build
+
+        if section not in SECTIONS:
+            raise Http404
+        query = ChartQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        data = query.validated_data
+        return Response(
+            build(
+                section, data["start"], data["end"], data.get("area"), data["compare"]
+            )
+        )
 
 
 # UI15-5: poke shops that haven't checked in.

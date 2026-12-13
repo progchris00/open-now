@@ -445,6 +445,16 @@ export function useReport(query: { start: string; end: string; area?: number }) 
   });
 }
 
+/** UI23-4: one Reports section's chart data (shape per section; see report_charts.py). */
+export type ChartQuery = { start: string; end: string; area?: number; compare?: boolean };
+
+export function useReportCharts(section: string, query: ChartQuery) {
+  return useQuery({
+    queryKey: ["admin-report-charts", section, query],
+    queryFn: () => unwrap(api.GET("/api/admin/reports/charts/{section}", { params: { path: { section }, query } })) as Promise<Record<string, unknown>>,
+  });
+}
+
 
 /** A2: recovery codes left, the authenticator and recent sign-ins. */
 export type AdminSecurity = components["schemas"]["Security"];
