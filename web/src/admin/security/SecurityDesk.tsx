@@ -577,7 +577,7 @@ function Team() {
       </div>
       <p className="text-sm text-ad-muted">
         {iOwn
-          ? "As an owner you can reset another admin's authenticator. It needs a reason, RESET typed and your own code, and is recorded in the audit log."
+          ? "As an owner you can reset another admin's authenticator. It needs a reason, RESET typed and your own code."
           : "Someone lost their authenticator and every recovery code? An owner can reset it here, or the tech lead with reset_admin_mfa."}
       </p>
       {resetting && <OwnerReset id={resetting.id} who={resetting.who} onClose={() => setResetting(null)} />}

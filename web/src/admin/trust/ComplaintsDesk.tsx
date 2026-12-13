@@ -80,7 +80,7 @@ function Resolve({ complaint, onDone }: { complaint: Complaint; onDone: () => vo
         );
       }}
     >
-      <Field label="Resolution" hint="What you did. The customer and the audit log see this.">
+      <Field label="Resolution" hint="What you did. The customer sees this.">
         <Textarea required minLength={5} rows={3} maxLength={500} value={resolution} onChange={(e) => setResolution(e.target.value)} />
       </Field>
       <label className="flex min-h-9 items-start gap-2">

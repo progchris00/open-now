@@ -109,7 +109,7 @@ function CaseDecision({ item, onDone }: { item: CashCase; onDone: () => void }) 
         );
       }}
     >
-      <Field label="Decision note" hint="What you found and decided. Kept in the audit log.">
+      <Field label="Decision note" hint="What you found and decided.">
         <Textarea required rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
       </Field>
       <label className="flex min-h-9 items-center gap-2">

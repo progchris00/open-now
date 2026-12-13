@@ -15,7 +15,7 @@ export const SLIDES = [
   { src: "/admin/slides/shops.svg", title: "Shops from your own town", text: "Sari-sari stores, carinderias and bakeries, open when they say they are." },
   { src: "/admin/slides/riders.svg", title: "Riders who know the barangays", text: "Local riders take each order from the counter to the door." },
   { src: "/admin/slides/cash.svg", title: "Cash on delivery", text: "Customers pay the rider at the door. Every peso is counted back." },
-  { src: "/admin/slides/fair.svg", title: "You keep it fair", text: "Approvals, complaints and settings: the desk decides, and every change is recorded." },
+  { src: "/admin/slides/fair.svg", title: "You keep it fair", text: "Approvals, complaints and settings: the desk decides." },
 ] as const;
 
 export const SLIDE_MS = 6000;

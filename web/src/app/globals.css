@@ -316,3 +316,41 @@
 }
 
 /* ===== UI4 admin console: end ===== */
+
+/*
+ * UI19-4: the pointer cursor on everything clickable, in every app;
+ * not-allowed when it can't be used. Text boxes keep the text cursor and
+ * maps keep their grab hand (their own styles win: more specific).
+ */
+@layer base {
+  button,
+  a[href],
+  summary,
+  select,
+  label[for],
+  [role="button"],
+  [role="tab"],
+  [role="radio"],
+  [role="checkbox"],
+  [role="switch"],
+  [role="menuitem"],
+  [role="option"],
+  [data-thread],
+  tr[data-href],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  input[type="color"],
+  input[type="range"],
+  input[type="submit"],
+  input[type="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
