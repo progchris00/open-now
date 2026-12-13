@@ -44,11 +44,11 @@ describe("Service areas layout (UI16-2)", () => {
     expect(map.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("areas are grouped by region, then province, with counts", async () => {
+  it("areas are grouped by region (busiest first, UI21-4), then province, with counts", async () => {
     render();
     const list = await screen.findByRole("navigation", { name: "Areas by region" });
     const regions = within(list).getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
-    expect(regions).toEqual(["Region IV-A (CALABARZON) 1", "Region VI (Western Visayas) 2"]);
+    expect(regions).toEqual(["Region VI (Western Visayas) 2", "Region IV-A (CALABARZON) 1"]);
     expect(within(list).getByRole("heading", { level: 4, name: /Aklan/ })).toBeTruthy();
   });
 
