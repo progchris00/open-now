@@ -1219,6 +1219,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/reviews/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description UI23-2: the Reviews tiles and Show counts (shown reviews; 30 days for
+         *     the averages and low ratings).
+         */
+        get: operations["adminReviewSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/riders": {
         parameters: {
             query?: never;
@@ -4159,6 +4179,7 @@ export interface components {
         AdminReviewPage: {
             results: components["schemas"]["AdminReview"][];
             next_page: number | null;
+            count: number;
         };
         /** @description The rider's own record. The photos themselves are never returned. */
         AdminRider: {
@@ -6467,6 +6488,20 @@ export interface components {
         ReviewQr: {
             approve: boolean;
             reason?: string;
+        };
+        ReviewSummary: {
+            /** Format: double */
+            shop_average: number | null;
+            /** Format: double */
+            rider_average: number | null;
+            week: number;
+            low: number;
+            hidden: number;
+            no_reply: number;
+            all: number;
+            by_stars: {
+                [key: string]: number;
+            };
         };
         Reward: {
             readonly id: number;
@@ -9284,8 +9319,13 @@ export interface operations {
     adminReviews: {
         parameters: {
             query?: {
+                end?: string;
                 hidden?: number;
                 page?: number;
+                q?: string;
+                show?: string;
+                stars?: number;
+                start?: string;
             };
             header?: never;
             path?: never;
@@ -9326,6 +9366,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    adminReviewSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewSummary"];
+                };
             };
         };
     };

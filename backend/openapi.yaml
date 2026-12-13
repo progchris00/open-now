@@ -2263,6 +2263,10 @@ paths:
       description: Every review, newest first; ?hidden=1 for the hidden ones.
       parameters:
       - in: query
+        name: end
+        schema:
+          type: string
+      - in: query
         name: hidden
         schema:
           type: integer
@@ -2270,6 +2274,22 @@ paths:
         name: page
         schema:
           type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: show
+        schema:
+          type: string
+      - in: query
+        name: stars
+        schema:
+          type: integer
+      - in: query
+        name: start
+        schema:
+          type: string
       tags:
       - admin
       security:
@@ -2311,6 +2331,24 @@ paths:
       responses:
         '200':
           description: No response body
+  /api/admin/reviews/summary:
+    get:
+      operationId: adminReviewSummary
+      description: |-
+        UI23-2: the Reviews tiles and Show counts (shown reviews; 30 days for
+        the averages and low ratings).
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewSummary'
+          description: ''
   /api/admin/riders:
     get:
       operationId: adminListRiders
@@ -7921,7 +7959,10 @@ components:
           type:
           - integer
           - 'null'
+        count:
+          type: integer
       required:
+      - count
       - next_page
       - results
     AdminRider:
@@ -13877,6 +13918,42 @@ components:
           maxLength: 300
       required:
       - approve
+    ReviewSummary:
+      type: object
+      properties:
+        shop_average:
+          type:
+          - number
+          - 'null'
+          format: double
+        rider_average:
+          type:
+          - number
+          - 'null'
+          format: double
+        week:
+          type: integer
+        low:
+          type: integer
+        hidden:
+          type: integer
+        no_reply:
+          type: integer
+        all:
+          type: integer
+        by_stars:
+          type: object
+          additionalProperties:
+            type: integer
+      required:
+      - all
+      - by_stars
+      - hidden
+      - low
+      - no_reply
+      - rider_average
+      - shop_average
+      - week
     Reward:
       type: object
       properties:

@@ -53,9 +53,15 @@ beforeEach(() => {
       return HttpResponse.json({});
     }),
     http.get(`${API}/api/admin/reviews`, ({ request }) => {
-      const hidden = new URL(request.url).searchParams.get("hidden") === "1";
-      return HttpResponse.json({ results: hidden ? [REVIEW(2, true)] : [REVIEW(1)], next_page: null });
+      const hidden = new URL(request.url).searchParams.get("show") === "hidden";
+      return HttpResponse.json({ results: hidden ? [REVIEW(2, true)] : [REVIEW(1)], next_page: null, count: 1 });
     }),
+    http.get(`${API}/api/admin/reviews/summary`, () =>
+      HttpResponse.json({ shop_average: 4, rider_average: null, week: 1, low: 0, hidden: 1, no_reply: 1, all: 1, by_stars: { "1": 0, "2": 0, "3": 0, "4": 1, "5": 0 } }),
+    ),
+    http.get(`${API}/api/admin/complaints/summary`, () =>
+      HttpResponse.json({ open: 1, older_than_day: 0, resolved_week: 0, resolved: 0, all: 1, blocked: 0, avg_resolve_hours: null, by_type: {} }),
+    ),
     http.post(`${API}/api/admin/reviews/:id/hide`, async ({ params, request }) => {
       posts.push({ url: `hide-${params.id}`, body: await request.json() });
       return HttpResponse.json({});
@@ -177,7 +183,8 @@ describe("reviews (UI4-8)", () => {
     const table = await screen.findByRole("table", { name: "Hidden reviews" });
     expect(within(table).getByText("Hidden: Spam")).toBeTruthy();
     expect(within(table).queryByRole("button", { name: "Hide" })).toBeNull();
-    await user.click(screen.getByRole("tab", { name: "Shown" }));
-    expect(router.replace).toHaveBeenLastCalledWith("/admin/reviews?show=shown", { scroll: false });
+    // UI23-2: a Show list; "All shown" clears the param.
+    await user.click(screen.getByRole("radio", { name: /All shown/ }));
+    expect(router.replace).toHaveBeenLastCalledWith("/admin/reviews?", { scroll: false });
   });
 });

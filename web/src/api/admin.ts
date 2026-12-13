@@ -696,10 +696,25 @@ export function useAdminCounts(enabled = true) {
 /** UI2: every review; hide one with a reason. */
 export type AdminReview = components["schemas"]["AdminReview"];
 
-export function useAdminReviews(hidden: 0 | 1, page: number) {
+/** UI23-2: show = all | low | no_reply | hidden; stars 1-5; q; dates. */
+export type ReviewFilters = { show: string; stars: string; q: string; start: string; end: string };
+
+export function useAdminReviews(filters: ReviewFilters, page: number) {
+  const query: Record<string, string | number> = { page, show: filters.show };
+  for (const key of ["stars", "q", "start", "end"] as const) if (filters[key]) query[key] = filters[key];
   return useQuery({
-    queryKey: ["admin-reviews", hidden, page],
-    queryFn: () => unwrap(api.GET("/api/admin/reviews", { params: { query: { hidden, page } } })),
+    queryKey: ["admin-reviews", query],
+    queryFn: () => unwrap(api.GET("/api/admin/reviews", { params: { query } })),
+    placeholderData: (previous) => previous,
+  });
+}
+
+/** UI23-2: the Reviews tiles and Show counts. */
+export function useReviewSummary() {
+  return useQuery({
+    queryKey: ["admin-reviews", "summary"],
+    queryFn: () => unwrap(api.GET("/api/admin/reviews/summary")),
+    refetchInterval: 60_000,
   });
 }
 
