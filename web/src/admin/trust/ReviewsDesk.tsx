@@ -9,7 +9,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import { type AdminReview, useAdminReviews, useHideReview, useReviewSummary } from "@/api/admin";
+import { type AdminReview, pickTiles, useAdminReviews, useHideReview, usePageView, useReviewSummary } from "@/api/admin";
 import { DateRangeInput } from "@/components/ui/date-range-input";
 import { EyeOff, List, MessageSquareOff, ThumbsDown } from "lucide-react";
 import { errorMessage } from "@/api/client";
@@ -43,7 +43,9 @@ export function ReviewsDesk() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const rawShow = params.get("show") ?? "";
+  // UI23-5: no ?show= → this admin's saved list.
+  const view = usePageView("reviews");
+  const rawShow = params.get("show") ?? (view?.list === "all" ? "" : (view?.list ?? ""));
   const show = ["low", "no_reply", "hidden"].includes(rawShow) ? rawShow : "all";
   const rawStars = params.get("stars") ?? "";
   const stars = /^[1-5]$/.test(rawStars) ? rawStars : "";
@@ -137,13 +139,13 @@ export function ReviewsDesk() {
       <StatTiles
         label="Reviews at a glance"
         loading={summary.isPending}
-        tiles={[
+        tiles={pickTiles([
           { key: "shop", label: "Shop rating", value: sum ? (sum.shop_average === null ? "No data" : `${sum.shop_average}★`) : "–", sub: "last 30 days" },
           { key: "rider", label: "Rider rating", value: sum ? (sum.rider_average === null ? "No data" : `${sum.rider_average}★`) : "–", sub: "last 30 days" },
           { key: "week", label: "Reviews this week", value: sum?.week ?? "–" },
           { key: "low", label: "Low ratings", value: sum?.low ?? "–", sub: "1–2★, last 30 days", tone: sum && sum.low > 0 ? "amber" : "plain" },
           { key: "hidden", label: "Hidden", value: sum?.hidden ?? "–" },
-        ]}
+        ], view?.tiles)}
       />
       {summary.isError && <ErrorState message="The totals could not be loaded." onRetry={() => void summary.refetch()} />}
       {hide.isError && (

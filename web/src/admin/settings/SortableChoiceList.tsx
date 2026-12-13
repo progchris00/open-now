@@ -44,6 +44,8 @@ export type ChoiceListProps = {
   addBody: string;
   removeBody: string;
   emptyText?: string;
+  /** UI23-5: at least this many rows to save (a note says so). */
+  min?: number;
   saving: boolean;
   onSave: (rows: ChoiceRow[], done: () => void) => void;
 };
@@ -335,6 +337,7 @@ export function SortableChoiceList(props: ChoiceListProps) {
       <SaveBar
         dirty={dirty}
         saving={props.saving}
+        problem={props.min && rows.length < props.min ? `Keep at least ${props.min} ${noun}s.` : null}
         onSave={() => props.onSave(clean(rows, props), () => setLast(JSON.stringify(clean(rows, props))))}
         onDiscard={() => setRows(JSON.parse(last) as ChoiceRow[])}
         onReset={() => void reset()}

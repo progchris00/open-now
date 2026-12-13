@@ -14,6 +14,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
+import { pickTiles, usePageView } from "@/api/admin";
 import { errorMessage } from "@/api/client";
 import { type AdminComplaint as Complaint, useAdminComplaints, useComplaintSummary, useBlockNumber, useBlocks, useResolveComplaint, useUnblock } from "@/api/support";
 
@@ -217,8 +218,12 @@ export function ComplaintsDesk() {
   const complaints = useAdminComplaints();
   const summary = useComplaintSummary();
   const s = summary.data;
-  const raw = params.get("tab");
+  // UI23-5: no ?tab= → this admin's saved list; their order and blocked-numbers choice.
+  const view = usePageView("complaints");
+  const raw = params.get("tab") ?? view?.list ?? "open";
   const tab: Tab = raw === "resolved" || raw === "all" || raw === "blocks" ? raw : "open";
+  const showBlocks = view?.show_blocks !== false || tab === "blocks";
+  const newestFirst = view?.order === "newest";
   const rawType = params.get("type") ?? "";
   const type = rawType in TYPES ? rawType : "";
   const [q, setQ] = useState("");
@@ -237,7 +242,8 @@ export function ComplaintsDesk() {
   const needle = q.trim().toLowerCase().replace(/^#/, "");
   const digits = needle.replace(/\D/g, "");
   const day = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
-  const shown = rows
+  const shown = [...rows]
+    .sort((a, b) => (newestFirst ? b.created_at.localeCompare(a.created_at) : 0))
     .filter((r) => tab === "all" || (tab === "open" ? r.status === "open" : r.status !== "open"))
     .filter((r) => !type || r.type === type)
     .filter((r) => (!from || day(r.created_at) >= from) && (!to || day(r.created_at) <= to))
@@ -278,13 +284,13 @@ export function ComplaintsDesk() {
       <StatTiles
         label="Complaints at a glance"
         loading={summary.isPending}
-        tiles={[
+        tiles={pickTiles([
           { key: "open", label: "Open now", value: s?.open ?? "–", tone: s && s.open > 0 ? "amber" : "plain" },
           { key: "old", label: "Older than 24 h", value: s?.older_than_day ?? "–", tone: s && s.older_than_day > 0 ? "amber" : "plain" },
           { key: "week", label: "Resolved this week", value: s?.resolved_week ?? "–" },
           { key: "took", label: "Time to resolve", value: s ? (s.avg_resolve_hours === null ? "No data" : `${s.avg_resolve_hours} h`) : "–", sub: "average this month" },
           { key: "blocked", label: "Blocked numbers", value: s?.blocked ?? "–" },
-        ]}
+        ], view?.tiles)}
       />
       {summary.isError && <ErrorState message="The totals could not be loaded." onRetry={() => void summary.refetch()} />}
       <FilterRail
@@ -297,7 +303,7 @@ export function ComplaintsDesk() {
                 { value: "open", label: "Open", icon: Inbox, count: s?.open },
                 { value: "resolved", label: "Resolved", icon: CircleCheck, count: s?.resolved },
                 { value: "all", label: "All", icon: List, count: s?.all },
-                { value: "blocks", label: "Blocked numbers", icon: Ban, count: s?.blocked },
+                ...(showBlocks ? [{ value: "blocks", label: "Blocked numbers", icon: Ban, count: s?.blocked }] : []),
               ]}
             />
             {tab !== "blocks" && (

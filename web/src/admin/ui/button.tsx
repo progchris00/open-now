@@ -49,7 +49,7 @@ export function IconButton({ label, className, type = "button", children, ...pro
       <span
         data-tooltip=""
         aria-hidden="true"
-        className="pointer-events-none absolute max-sm:hidden top-full left-1/2 z-50 mt-1 -translate-x-1/2 rounded-md bg-ad-ink px-2 py-1 text-xs font-semibold whitespace-nowrap text-ad-surface opacity-0 transition-opacity delay-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+        className="pointer-events-none absolute top-full left-1/2 z-50 mt-1 hidden -translate-x-1/2 rounded-md bg-ad-ink px-2 py-1 text-xs font-semibold whitespace-nowrap text-ad-surface sm:group-hover:block sm:group-focus-visible:block"
       >
         {label}
       </span>

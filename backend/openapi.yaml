@@ -1935,6 +1935,56 @@ paths:
               schema:
                 $ref: '#/components/schemas/OrdersTable'
           description: ''
+  /api/admin/preferences/page-views:
+    get:
+      operationId: adminPageViews
+      description: GET every page's view for this admin.
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageViews'
+          description: ''
+  /api/admin/preferences/page-views/{page}:
+    put:
+      operationId: adminSetPageView
+      description: 'The body follows the page: see PAGE_VIEWS in ops/preferences.py.'
+      parameters:
+      - in: path
+        name: page
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoneyPageView'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MoneyPageView'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MoneyPageView'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageViews'
+          description: ''
   /api/admin/preferences/rider-page:
     get:
       operationId: adminRiderPagePreference
@@ -8877,6 +8927,50 @@ components:
       description: |-
         * `open` - Open
         * `paid` - Paid
+    BillsPageView:
+      type: object
+      properties:
+        tiles:
+          type: array
+          items:
+            $ref: '#/components/schemas/BillsPageViewTilesEnum'
+          minItems: 2
+        status:
+          $ref: '#/components/schemas/BillsPageViewStatusEnum'
+        month:
+          $ref: '#/components/schemas/MonthEnum'
+      required:
+      - month
+      - status
+      - tiles
+    BillsPageViewStatusEnum:
+      enum:
+      - auto
+      - all
+      - overdue
+      - open
+      - paid
+      type: string
+      description: |-
+        * `auto` - auto
+        * `all` - all
+        * `overdue` - overdue
+        * `open` - open
+        * `paid` - paid
+    BillsPageViewTilesEnum:
+      enum:
+      - billed
+      - collected
+      - open
+      - overdue
+      - shops
+      type: string
+      description: |-
+        * `billed` - billed
+        * `collected` - collected
+        * `open` - open
+        * `overdue` - overdue
+        * `shops` - shops
     BlankEnum:
       enum:
       - ''
@@ -9532,6 +9626,49 @@ components:
       - open
       - resolved
       - resolved_week
+    ComplaintsPageView:
+      type: object
+      properties:
+        tiles:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComplaintsPageViewTilesEnum'
+          minItems: 2
+        list:
+          $ref: '#/components/schemas/ComplaintsPageViewListEnum'
+        order:
+          $ref: '#/components/schemas/OrderEnum'
+        show_blocks:
+          type: boolean
+      required:
+      - list
+      - order
+      - show_blocks
+      - tiles
+    ComplaintsPageViewListEnum:
+      enum:
+      - open
+      - resolved
+      - all
+      type: string
+      description: |-
+        * `open` - open
+        * `resolved` - resolved
+        * `all` - all
+    ComplaintsPageViewTilesEnum:
+      enum:
+      - open
+      - old
+      - week
+      - took
+      - blocked
+      type: string
+      description: |-
+        * `open` - open
+        * `old` - old
+        * `week` - week
+        * `took` - took
+        * `blocked` - blocked
     Conversation:
       type: object
       properties:
@@ -11221,6 +11358,45 @@ components:
       - id
       - sender_name
       - side
+    MoneyPageView:
+      type: object
+      properties:
+        tiles:
+          type: array
+          items:
+            $ref: '#/components/schemas/MoneyPageViewTilesEnum'
+          minItems: 2
+        list:
+          $ref: '#/components/schemas/MoneyPageViewListEnum'
+      required:
+      - list
+      - tiles
+    MoneyPageViewListEnum:
+      enum:
+      - cash
+      - payments
+      - returns
+      - totals
+      type: string
+      description: |-
+        * `cash` - cash
+        * `payments` - payments
+        * `returns` - returns
+        * `totals` - totals
+    MoneyPageViewTilesEnum:
+      enum:
+      - cash
+      - payments
+      - returns
+      - carry
+      - today
+      type: string
+      description: |-
+        * `cash` - cash
+        * `payments` - payments
+        * `returns` - returns
+        * `carry` - carry
+        * `today` - today
     MoneySummary:
       type: object
       properties:
@@ -11244,6 +11420,14 @@ components:
       - collected_today
       - payments_to_check
       - returns_waiting
+    MonthEnum:
+      enum:
+      - last_full
+      - this
+      type: string
+      description: |-
+        * `last_full` - last_full
+        * `this` - this
     MyOrderReview:
       type: object
       description: 'C9: the customer''s own review of the order.'
@@ -11827,6 +12011,14 @@ components:
           type: integer
       required:
       - to_review
+    OrderEnum:
+      enum:
+      - oldest
+      - newest
+      type: string
+      description: |-
+        * `oldest` - oldest
+        * `newest` - newest
     OrderForEnum:
       enum:
       - me
@@ -12269,6 +12461,25 @@ components:
       - code
       - confirm
       - reason
+    PageViews:
+      type: object
+      properties:
+        money:
+          $ref: '#/components/schemas/MoneyPageView'
+        bills:
+          $ref: '#/components/schemas/BillsPageView'
+        complaints:
+          $ref: '#/components/schemas/ComplaintsPageView'
+        reviews:
+          $ref: '#/components/schemas/ReviewsPageView'
+        reports:
+          $ref: '#/components/schemas/ReportsPageView'
+      required:
+      - bills
+      - complaints
+      - money
+      - reports
+      - reviews
     PanelEnum:
       enum:
       - figures
@@ -13486,6 +13697,18 @@ components:
       - product_id
       - quantity
       - unit_price
+    RangeEnum:
+      enum:
+      - '7'
+      - '30'
+      - '90'
+      - month
+      type: string
+      description: |-
+        * `7` - 7
+        * `30` - 30
+        * `90` - 90
+        * `month` - month
     Rating:
       type: object
       properties:
@@ -13859,6 +14082,19 @@ components:
       - preparation
       - start
       - undos
+    ReportsPageView:
+      type: object
+      properties:
+        section:
+          $ref: '#/components/schemas/SectionEnum'
+        range:
+          $ref: '#/components/schemas/RangeEnum'
+        compare:
+          type: boolean
+      required:
+      - compare
+      - range
+      - section
     ResendCode:
       type: object
       properties:
@@ -13999,6 +14235,45 @@ components:
       - rider_average
       - shop_average
       - week
+    ReviewsPageView:
+      type: object
+      properties:
+        tiles:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewsPageViewTilesEnum'
+          minItems: 2
+        list:
+          $ref: '#/components/schemas/ReviewsPageViewListEnum'
+      required:
+      - list
+      - tiles
+    ReviewsPageViewListEnum:
+      enum:
+      - all
+      - low
+      - no_reply
+      - hidden
+      type: string
+      description: |-
+        * `all` - all
+        * `low` - low
+        * `no_reply` - no_reply
+        * `hidden` - hidden
+    ReviewsPageViewTilesEnum:
+      enum:
+      - shop
+      - rider
+      - week
+      - low
+      - hidden
+      type: string
+      description: |-
+        * `shop` - shop
+        * `rider` - rider
+        * `week` - week
+        * `low` - low
+        * `hidden` - hidden
     Reward:
       type: object
       properties:
@@ -14366,6 +14641,28 @@ components:
       required:
       - body
       - title
+    SectionEnum:
+      enum:
+      - overview
+      - orders
+      - sales
+      - speed
+      - delivery
+      - customers
+      - money
+      - trust
+      - shops
+      type: string
+      description: |-
+        * `overview` - overview
+        * `orders` - orders
+        * `sales` - sales
+        * `speed` - speed
+        * `delivery` - delivery
+        * `customers` - customers
+        * `money` - money
+        * `trust` - trust
+        * `shops` - shops
     Security:
       type: object
       properties:
