@@ -8,6 +8,13 @@
 		file_server
 	}
 
+	# UI18-4: the live-updates stream goes to the events service, unbuffered.
+	handle /api/events {
+		reverse_proxy events:8000 {
+			flush_interval -1
+		}
+	}
+
 	handle /api/* {
 		# G1: refuse huge uploads at the edge; photos are compressed in the
 		# browser first and every stored image is far smaller.

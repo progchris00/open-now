@@ -5,6 +5,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { compressImage } from "@/lib/compress-image";
+import { useLiveInterval } from "@/lib/live";
 
 import { api, unwrap } from "./client";
 import type { components } from "./schema";
@@ -32,7 +33,8 @@ async function payload(out: Outgoing) {
 }
 
 export function useInboxThreads() {
-  return useQuery({ queryKey: ["inbox-threads"], queryFn: () => unwrap(api.GET("/api/admin/inbox/threads")), refetchInterval: EVERY });
+  const every = useLiveInterval(EVERY);
+  return useQuery({ queryKey: ["inbox-threads"], queryFn: () => unwrap(api.GET("/api/admin/inbox/threads")), refetchInterval: every });
 }
 
 export function useInboxThreadFor(party: { shop?: number; rider?: number }, enabled = true) {
@@ -44,11 +46,12 @@ export function useInboxThreadFor(party: { shop?: number; rider?: number }, enab
 }
 
 export function useInboxMessages(id: number | null) {
+  const every = useLiveInterval(EVERY);
   return useQuery({
     queryKey: ["inbox-messages", id],
     queryFn: () => unwrap(api.GET("/api/admin/inbox/threads/{id}/messages", { params: { path: { id: id! } } })),
     enabled: id !== null,
-    refetchInterval: EVERY,
+    refetchInterval: every,
   });
 }
 
@@ -64,7 +67,8 @@ export function useInboxSend(id: number) {
 }
 
 export function useSupportChat() {
-  return useQuery({ queryKey: ["support-chat"], queryFn: () => unwrap(api.GET("/api/support-chat")), refetchInterval: EVERY });
+  const every = useLiveInterval(EVERY);
+  return useQuery({ queryKey: ["support-chat"], queryFn: () => unwrap(api.GET("/api/support-chat")), refetchInterval: every });
 }
 
 export function useSupportSend() {
@@ -86,5 +90,6 @@ export async function sendToParty(party: { shop?: number; rider?: number }, body
 
 /** UI18-2: the shop's or rider's unread messages from Openow (top-bar badge). */
 export function useSupportUnread(enabled: boolean) {
-  return useQuery({ queryKey: ["support-chat-unread"], queryFn: () => unwrap(api.GET("/api/support-chat/unread")), refetchInterval: EVERY, enabled });
+  const every = useLiveInterval(EVERY);
+  return useQuery({ queryKey: ["support-chat-unread"], queryFn: () => unwrap(api.GET("/api/support-chat/unread")), refetchInterval: every, enabled });
 }

@@ -15,7 +15,9 @@ def published(monkeypatch):
 
     sent: list[tuple[str, str]] = []
     monkeypatch.setattr(events.transaction, "on_commit", lambda fn, robust=True: fn())
-    monkeypatch.setattr(events, "_send", lambda channel, kind: sent.append((channel, kind)))
+    monkeypatch.setattr(
+        events, "_send", lambda channel, kind: sent.append((channel, kind))
+    )
     return sent
 
 
@@ -37,7 +39,11 @@ def test_support_messages_publish_both_ways(api, admin, area, food, published) -
     shop = make_shop(area, food, name="Kape")
     client = api(admin)
     thread = client.get("/api/admin/inbox/threads/for", {"shop": shop.pk}).json()
-    client.post(f"/api/admin/inbox/threads/{thread['id']}/messages", {"body": "Hi"}, format="json")
+    client.post(
+        f"/api/admin/inbox/threads/{thread['id']}/messages",
+        {"body": "Hi"},
+        format="json",
+    )
     assert (f"user:{shop.owner.pk}", "support") in published
     assert (f"user:{shop.owner.pk}", "notification") in published
     published.clear()
@@ -45,7 +51,9 @@ def test_support_messages_publish_both_ways(api, admin, area, food, published) -
     assert ("admins", "inbox") in published
 
 
-def test_a_redis_outage_never_breaks_the_request(api, admin, area, food, monkeypatch) -> None:
+def test_a_redis_outage_never_breaks_the_request(
+    api, admin, area, food, monkeypatch
+) -> None:
     import core.events as events
 
     monkeypatch.setattr(events.transaction, "on_commit", lambda fn, robust=True: fn())

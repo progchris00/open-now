@@ -34,6 +34,9 @@ services:
   api:
     <<: *backend-production
     image: openow-api:${OPENOW_RELEASE:-dev}
+  events:
+    <<: *backend-production
+    image: openow-api:${OPENOW_RELEASE:-dev}
   worker:
     <<: *backend-production
     image: openow-api:${OPENOW_RELEASE:-dev}
