@@ -33,7 +33,7 @@ beforeEach(() => {
     http.get(`${API}/api/admin/reports`, () => HttpResponse.json(REPORT)),
     http.get(`${API}/api/admin/reports/daily`, () => HttpResponse.json([])),
     http.get(`${API}/api/admin/reports/charts/:section`, ({ params, request }) => {
-      sections.push(`${params.section}${new URL(request.url).searchParams.get("compare") === "1" ? "+compare" : ""}`);
+      sections.push(`${params.section}${["1", "true"].includes(new URL(request.url).searchParams.get("compare") ?? "") ? "+compare" : ""}`);
       if (params.section === "overview")
         return HttpResponse.json({
           bucket: "day",

@@ -109,6 +109,11 @@ urlpatterns = [
     ),
     path("admin/reports", views.ReportView.as_view(), name="admin-reports"),
     path(
+        "admin/reports/charts/<str:section>",
+        views.ReportChartsView.as_view(),
+        name="admin-report-charts",
+    ),
+    path(
         "admin/reports/daily",
         live_views.DailyReportView.as_view(),
         name="admin-reports-daily",

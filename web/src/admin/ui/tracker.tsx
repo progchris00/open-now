@@ -22,14 +22,17 @@ export function StatTiles({
   label,
   tiles,
   loading = false,
+  columns = 5,
 }: {
   label: string;
   tiles: Tile[];
   loading?: boolean;
+  /** UI23-4: 3 for six tiles in a narrow column (two even rows). */
+  columns?: 3 | 5;
 }) {
   return (
     <section role="group" aria-label={label}>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+      <ul className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3", columns === 5 && "xl:grid-cols-5")}>
         {tiles.map((t) => (
           <li
             key={t.key}

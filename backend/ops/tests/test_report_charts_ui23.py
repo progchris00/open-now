@@ -8,7 +8,6 @@ import pytest
 from django.utils import timezone
 
 from catalog.tests.factories import make_shop, make_user
-from ops.report_charts import SECTIONS, bucket_of, keys
 from ops.tests.test_ops import make_order
 
 URL = "/api/admin/reports/charts"
@@ -21,10 +20,16 @@ def admin(set_settings):
 
 def query(days=7, **extra):
     end = timezone.localdate()
-    return {"start": (end - timedelta(days=days - 1)).isoformat(), "end": end.isoformat(), **extra}
+    return {
+        "start": (end - timedelta(days=days - 1)).isoformat(),
+        "end": end.isoformat(),
+        **extra,
+    }
 
 
 def test_every_section_answers_with_filled_periods(api, admin) -> None:
+    from ops.report_charts import SECTIONS
+
     shop = make_shop(name="Chart UI23")
     make_order(shop, status="delivered")
     make_order(shop, status="cancelled")
@@ -53,7 +58,9 @@ def test_orders_and_overview_figures(api, admin) -> None:
     assert client.get(f"{URL}/overview", query(days=1)).json()["previous"] is None
 
 
-def test_long_ranges_group_by_week() -> None:
+def test_long_ranges_group_by_week(set_settings) -> None:
+    from ops.report_charts import bucket_of, keys
+
     start, end = date(2026, 1, 1), date(2026, 12, 13)
     assert bucket_of(start, end) == "week"
     weeks = keys(start, end, "week")
