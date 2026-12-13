@@ -35,6 +35,9 @@ export const LIVE_KEYS: Record<string, string[]> = {
     "admin-dispatch",
     "admin-alerts",
     "admin-audit",
+    // UI22-1: Cash & payments.
+    "admin-money",
+    "admin-cash-cases",
   ],
   // UI20-3 (admins): a shop, rider, document or QR changed (Approvals).
   approvals: ["admin-area-regions", "admin-area-region", "admin-counts", "admin-shops", "admin-riders", "admin-payment-qrs", "admin-shop-documents", "admin-shop", "admin-rider"],

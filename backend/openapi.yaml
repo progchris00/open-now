@@ -1254,6 +1254,10 @@ paths:
         name: page
         schema:
           type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
       tags:
       - admin
       security:
@@ -1285,6 +1289,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReturnPage'
+          description: ''
+  /api/admin/money/summary:
+    get:
+      operationId: adminMoneySummary
+      description: 'UI22-1: the Cash & payments tiles, in one call.'
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MoneySummary'
           description: ''
   /api/admin/money/totals:
     get:
@@ -11014,6 +11034,29 @@ components:
       - id
       - sender_name
       - side
+    MoneySummary:
+      type: object
+      properties:
+        cash_problems:
+          type: integer
+        payments_to_check:
+          type: integer
+        returns_waiting:
+          type: integer
+        cash_with_riders:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        collected_today:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - cash_problems
+      - cash_with_riders
+      - collected_today
+      - payments_to_check
+      - returns_waiting
     MyOrderReview:
       type: object
       description: 'C9: the customer''s own review of the order.'
@@ -12440,7 +12483,10 @@ components:
           type:
           - integer
           - 'null'
+        count:
+          type: integer
       required:
+      - count
       - next_page
       - results
     PaymentQr:
@@ -13658,7 +13704,10 @@ components:
           type:
           - integer
           - 'null'
+        count:
+          type: integer
       required:
+      - count
       - next_page
       - results
     ReturnRow:

@@ -88,6 +88,11 @@ urlpatterns = [
         name="admin-money-returns",
     ),
     path(
+        "admin/money/summary",
+        money_views.MoneySummaryView.as_view(),
+        name="admin-money-summary",
+    ),
+    path(
         "admin/money/totals",
         money_views.MoneyTotalsView.as_view(),
         name="admin-money-totals",

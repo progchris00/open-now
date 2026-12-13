@@ -23,7 +23,9 @@ def shop(set_settings):
 
 def test_pages_carry_the_true_count(api, admin, shop) -> None:
     for _ in range(55):
-        make_order(shop, status="new", payment_method="online", payment_status="disputed")
+        make_order(
+            shop, status="new", payment_method="online", payment_status="disputed"
+        )
     page = api(admin).get(f"{URL}/payments").json()
     assert page["count"] == 55 and len(page["results"]) == 50
     make_order(shop, status="failed")
@@ -32,8 +34,12 @@ def test_pages_carry_the_true_count(api, admin, shop) -> None:
 
 def test_search_by_order_or_shop(api, admin, shop) -> None:
     other = make_shop(name="Kape Kalibo")
-    a = make_order(shop, status="new", payment_method="online", payment_status="disputed")
-    b = make_order(other, status="new", payment_method="online", payment_status="disputed")
+    a = make_order(
+        shop, status="new", payment_method="online", payment_status="disputed"
+    )
+    b = make_order(
+        other, status="new", payment_method="online", payment_status="disputed"
+    )
     client = api(admin)
     by_shop = client.get(f"{URL}/payments", {"q": "kape"}).json()
     assert [r["id"] for r in by_shop["results"]] == [b.pk] and by_shop["count"] == 1
@@ -52,7 +58,12 @@ def test_summary_for_the_tiles(api, admin, shop) -> None:
     paid = make_order(shop, status="delivered")
     record(paid, "customer_payment", "250.00", "customer", "rider")
     rider_user = make_user("rider")
-    Rider.objects.create(user=rider_user, area=shop.area, status="approved", cash_on_hand=Decimal("120.00"))
+    Rider.objects.create(
+        user=rider_user,
+        area=shop.area,
+        status="approved",
+        cash_on_hand=Decimal("120.00"),
+    )
     data = api(admin).get(f"{URL}/summary").json()
     assert data["payments_to_check"] == 1
     assert data["returns_waiting"] == 1

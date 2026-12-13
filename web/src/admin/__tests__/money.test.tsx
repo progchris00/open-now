@@ -100,7 +100,8 @@ describe("cash & payments (UI4-7)", () => {
     const user = userEvent.setup();
     render(<CashDesk />);
     const table = await screen.findByRole("table", { name: "Cash problems" });
-    expect(within(screen.getByRole("tab", { name: /Cash problems/ })).getByText("1")).toBeTruthy();
+    // UI22-1: the lists are a Show list (counts come from the summary).
+    expect(screen.getByRole("radio", { name: /Cash problems/ }).getAttribute("aria-checked")).toBe("true");
     await user.click(within(table).getByRole("button", { name: "#41" }));
     expect(router.replace).toHaveBeenCalledWith("/admin/money?open=case-41", { scroll: false });
   });
