@@ -73,11 +73,18 @@ function blinkTitle(count: number) {
   const original = document.title;
   const alert = `(${count}) New order`;
   blink = setInterval(() => {
+    // The page (or a test's document) can be gone before the timer fires.
+    if (typeof document === "undefined") {
+      if (blink) clearInterval(blink);
+      blink = null;
+      return;
+    }
     document.title = document.title === alert ? original : alert;
   }, 1000);
   const stop = () => {
     if (blink) clearInterval(blink);
     blink = null;
+    if (typeof document === "undefined") return;
     document.title = original;
     window.removeEventListener("focus", stop);
   };
