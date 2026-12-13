@@ -37,7 +37,7 @@ import { Badge, type Tone } from "../ui/badge";
 import { Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
-import { ShowFilter, StatTiles } from "../ui/tracker";
+import { FilterRail, ShowFilter, StatTiles } from "../ui/tracker";
 import { MessageButton } from "../messages/MessageButton";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
@@ -570,36 +570,44 @@ export function ApprovalsDesk() {
           },
         ]}
       />
-      <ShowFilter
-        label="Queue"
-        value={tab}
-        onChange={(value) => setTab(value as Tab)}
-        options={[
-          { value: "shops", label: "Shops", count: waitingShops.length },
-          { value: "riders", label: "Riders", count: waitingRiders.length },
-          { value: "qrs", label: "Payment QRs", count: qrs.data?.length },
-        ]}
-      />
-      {tab === "qrs" ? (
-        <PaymentQrApprovals />
-      ) : loading ? (
-        <Skeleton label="Loading approvals" lines={6} />
-      ) : failed ? (
-        <ErrorState
-          message={tab === "riders" ? "Riders could not be loaded." : "Shops could not be loaded."}
-          onRetry={() => void (tab === "riders" ? riders.refetch() : shops.refetch())}
-        />
-      ) : items.length === 0 ? (
-        <EmptyState title="Nothing is waiting." />
-      ) : (
-        <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
-          <Queue label={tab === "riders" ? "Riders waiting" : "Shops waiting"} items={items} open={current} onOpen={setOpen} late={late} />
+      {/* UI19-5: the Queue choice and the waiting list on the left; the decision on the right. */}
+      <FilterRail
+        filters={
+          <>
+            <ShowFilter
+              label="Queue"
+              value={tab}
+              onChange={(value) => setTab(value as Tab)}
+              options={[
+                { value: "shops", label: "Shops", count: waitingShops.length },
+                { value: "riders", label: "Riders", count: waitingRiders.length },
+                { value: "qrs", label: "Payment QRs", count: qrs.data?.length },
+              ]}
+            />
+            {tab !== "qrs" && !loading && !failed && items.length > 0 && (
+              <Queue label={tab === "riders" ? "Riders waiting" : "Shops waiting"} items={items} open={current} onOpen={setOpen} late={late} />
+            )}
+          </>
+        }
+      >
+        {tab === "qrs" ? (
+          <PaymentQrApprovals />
+        ) : loading ? (
+          <Skeleton label="Loading approvals" lines={6} />
+        ) : failed ? (
+          <ErrorState
+            message={tab === "riders" ? "Riders could not be loaded." : "Shops could not be loaded."}
+            onRetry={() => void (tab === "riders" ? riders.refetch() : shops.refetch())}
+          />
+        ) : items.length === 0 ? (
+          <EmptyState title="Nothing is waiting." />
+        ) : (
           <div className="rounded-xl border border-ad-line bg-ad-surface p-5 pb-5">
             {shop && <ShopDetail key={shop.id} shop={shop} onDecided={next} />}
             {rider && <RiderDetail key={rider.id} rider={rider} onDecided={next} />}
           </div>
-        </div>
-      )}
+        )}
+      </FilterRail>
     </div>
   );
 }

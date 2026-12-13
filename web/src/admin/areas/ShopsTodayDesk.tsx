@@ -26,7 +26,7 @@ import { Modal } from "../ui/modal";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
 import { useToast } from "../ui/toast";
-import { ShowFilter, StatTiles } from "../ui/tracker";
+import { FilterRail, ShowFilter, StatTiles } from "../ui/tracker";
 import { PageHeader } from "../ui/page-header";
 
 type Day = { date: string; answer: string | null };
@@ -230,7 +230,9 @@ export function ShopsTodayDesk() {
           };
         })}
       />
-      <div className="flex flex-wrap items-end gap-3">
+      <FilterRail
+        filters={
+          <>
         <ShowFilter
           value={card}
           onChange={(value) => go({ show: value === "no_answer" ? "" : value })}
@@ -246,7 +248,7 @@ export function ShopsTodayDesk() {
           {filters.includes("search") && (
             <label className="grid gap-1 text-sm font-semibold">
               Find a shop
-              <Input type="search" placeholder="Shop or barangay" value={query} onChange={(e) => setQuery(e.target.value)} className="w-56" />
+              <Input type="search" placeholder="Shop or barangay" value={query} onChange={(e) => setQuery(e.target.value)} />
             </label>
           )}
           {filters.includes("category") && (
@@ -264,13 +266,15 @@ export function ShopsTodayDesk() {
           )}
             </>
           )}
-          <div className="ml-auto self-end">
+          </>
+        }
+      >
+          <div className="flex justify-end empty:hidden">
             {(() => {
               const silent = narrowed.filter((r) => !r.answer);
               return silent.length > 0 && cards.includes("no_answer") ? <PokeAll rows={silent} /> : null;
             })()}
           </div>
-      </div>
       {shops.isPending ? (
         <Skeleton label="Loading shops" lines={5} />
       ) : shops.isError ? (
@@ -288,6 +292,7 @@ export function ShopsTodayDesk() {
           empty={rows.length === 0 ? "No shops in this location." : card === "no_answer" ? "Every shop has checked in." : "No shops match."}
         />
       )}
+      </FilterRail>
       {open && <ShopDayModal row={open} onClose={() => setOpen(null)} />}
     </div>
   );

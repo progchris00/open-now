@@ -5,13 +5,27 @@
  * state), and a separate "Show" filter (a radio group of pills with counts)
  * that narrows the table below. Arrow keys move the choice.
  */
-import { type KeyboardEvent, useRef } from "react";
+import { type KeyboardEvent, type ReactNode, useId, useRef } from "react";
 
 import { cn } from "@/lib/cn";
 
-export type Tile = { key: string; label: string; value: number | string; sub?: string; tone?: "amber" | "plain" };
+export type Tile = {
+  key: string;
+  label: string;
+  value: number | string;
+  sub?: string;
+  tone?: "amber" | "plain";
+};
 
-export function StatTiles({ label, tiles, loading = false }: { label: string; tiles: Tile[]; loading?: boolean }) {
+export function StatTiles({
+  label,
+  tiles,
+  loading = false,
+}: {
+  label: string;
+  tiles: Tile[];
+  loading?: boolean;
+}) {
   return (
     <section role="group" aria-label={label}>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
@@ -23,8 +37,21 @@ export function StatTiles({ label, tiles, loading = false }: { label: string; ti
               t.tone === "amber" && "border-ad-amber/40 bg-ad-amber-soft",
             )}
           >
-            <span className={cn("text-sm font-semibold", t.tone === "amber" ? "text-ad-amber-ink" : "text-ad-muted")}>{t.label}</span>{" "}
-            <strong className="ad-num text-[28px] leading-none">{loading ? "–" : typeof t.value === "number" ? t.value.toLocaleString("en-PH") : t.value}</strong>
+            <span
+              className={cn(
+                "text-sm font-semibold",
+                t.tone === "amber" ? "text-ad-amber-ink" : "text-ad-muted",
+              )}
+            >
+              {t.label}
+            </span>{" "}
+            <strong className="ad-num text-[28px] leading-none">
+              {loading
+                ? "–"
+                : typeof t.value === "number"
+                  ? t.value.toLocaleString("en-PH")
+                  : t.value}
+            </strong>
             {t.sub && (
               <>
                 {" "}
@@ -40,10 +67,26 @@ export function StatTiles({ label, tiles, loading = false }: { label: string; ti
 
 export type ShowOption = { value: string; label: string; count?: number };
 
-export function ShowFilter({ label = "Show", options, value, onChange }: { label?: string; options: ShowOption[]; value: string; onChange: (value: string) => void }) {
+export function ShowFilter({
+  label = "Show",
+  options,
+  value,
+  onChange,
+}: {
+  label?: string;
+  options: ShowOption[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const labelId = useId();
   const onKey = (event: KeyboardEvent, index: number) => {
-    const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+    const step =
+      event.key === "ArrowRight" || event.key === "ArrowDown"
+        ? 1
+        : event.key === "ArrowLeft" || event.key === "ArrowUp"
+          ? -1
+          : 0;
     if (!step) return;
     event.preventDefault();
     const next = (index + step + options.length) % options.length;
@@ -51,11 +94,16 @@ export function ShowFilter({ label = "Show", options, value, onChange }: { label
     refs.current[next]?.focus();
   };
   return (
-    <div className="grid gap-1">
-      <span id="show-filter" className="text-sm font-semibold">
+    <div className="grid min-w-0 gap-1">
+      <span id={labelId} className="text-sm font-semibold">
         {label}
       </span>
-      <div role="radiogroup" aria-labelledby="show-filter" className="flex flex-wrap gap-1 rounded-xl bg-ad-raised p-1">
+      {/* UI19-5: a vertical list in the left rail; a scrollable chip row on phones. */}
+      <div
+        role="radiogroup"
+        aria-labelledby={labelId}
+        className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0"
+      >
         {options.map((o, i) => {
           const on = o.value === value;
           return (
@@ -71,21 +119,55 @@ export function ShowFilter({ label = "Show", options, value, onChange }: { label
               onKeyDown={(e) => onKey(e, i)}
               onClick={() => onChange(o.value)}
               className={cn(
-                "inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold",
-                on ? "bg-ad-surface text-ad-ink shadow-sm" : "text-ad-muted hover:text-ad-ink",
+                "inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold whitespace-nowrap",
+                "lg:w-full lg:justify-between lg:rounded-lg lg:border-0 lg:border-l-4 lg:pl-3",
+                on
+                  ? "border-ad-green bg-ad-green-soft text-ad-green"
+                  : "border-ad-line text-ad-muted hover:bg-ad-raised hover:text-ad-ink lg:border-transparent",
               )}
             >
               {o.label}
               {o.count !== undefined && (
                 <>
                   {" "}
-                  <span className="ad-num rounded-full bg-ad-raised px-1.5 text-xs">{o.count}</span>
+                  <span
+                    className={cn(
+                      "ad-num rounded-full px-1.5 text-xs",
+                      on ? "bg-ad-surface" : "bg-ad-raised",
+                    )}
+                  >
+                    {o.count}
+                  </span>
                 </>
               )}
             </button>
           );
         })}
       </div>
+    </div>
+  );
+}
+
+/**
+ * UI19-5: filters on the left (a sticky rail beside the list on desktop;
+ * above it on phones), so the Show choice reads like the sidebar.
+ */
+export function FilterRail({
+  filters,
+  children,
+}: {
+  filters: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="grid gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-6">
+      <aside
+        aria-label="Filters"
+        className="grid min-w-0 gap-4 rounded-xl border border-ad-line bg-ad-surface p-3 lg:sticky lg:top-20 [&_input]:w-full [&_select]:w-full"
+      >
+        {filters}
+      </aside>
+      <div className="grid min-w-0 content-start gap-3">{children}</div>
     </div>
   );
 }
