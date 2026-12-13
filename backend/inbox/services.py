@@ -97,14 +97,24 @@ def _limit(user) -> None:
 
 
 @transaction.atomic
-def send(thread: Thread, user, body: str, *, side: str) -> Message:
+def send(thread: Thread, user, body: str, *, side: str, photo=None) -> Message:
     if read_only(thread):
         raise InboxError("read_only", "This conversation is closed.", 409)
+    body = (body or "").strip()
+    if not body and photo is None:
+        raise InboxError("empty", "Write a message or add a photo.", 400)
+    content = None
+    if photo is not None:
+        from catalog.photos import prepared
+
+        # UI18-3: checked and re-encoded like every upload (core.images).
+        content, extension = prepared(photo, "pickup_photo_max_mb", "document")
     _limit(user)
     now = timezone.now()
-    message = Message.objects.create(
-        thread=thread, side=side, author=user, body=body.strip()
-    )
+    message = Message(thread=thread, side=side, author=user, body=body)
+    if content is not None:
+        message.photo.save(f"thread-{thread.pk}{extension}", content, save=False)
+    message.save()
     thread.last_message_at = now
     if side == Message.Side.ADMIN:
         thread.admin_read_at = now
@@ -118,7 +128,7 @@ def send(thread: Thread, user, body: str, *, side: str) -> Message:
                 person,
                 kind="support_message",
                 title="Openow support",
-                body=message.body[:140],
+                body=message.body[:140] or "Sent a photo",
                 link=link,
             )
     return message

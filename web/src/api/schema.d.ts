@@ -3891,6 +3891,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/support-photos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description UI18-3: a message's photo, for admins and the thread's shop or rider. */
+        get: operations["supportPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -6690,6 +6707,7 @@ export interface components {
             body: string;
             /** Format: date-time */
             created_at: string;
+            readonly photo_url: string | null;
         };
         SupportOwnThread: {
             id: number;
@@ -6697,7 +6715,9 @@ export interface components {
             messages: components["schemas"]["SupportMessage"][];
         };
         SupportSend: {
-            body: string;
+            body?: string;
+            /** Format: uri */
+            photo?: string;
         };
         SupportThread: {
             id: number;
@@ -7867,10 +7887,9 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": components["schemas"]["SupportSend"];
-                "application/x-www-form-urlencoded": components["schemas"]["SupportSend"];
                 "multipart/form-data": components["schemas"]["SupportSend"];
             };
         };
@@ -14353,10 +14372,9 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": components["schemas"]["SupportSend"];
-                "application/x-www-form-urlencoded": components["schemas"]["SupportSend"];
                 "multipart/form-data": components["schemas"]["SupportSend"];
             };
         };
@@ -14387,6 +14405,26 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SupportUnread"];
                 };
+            };
+        };
+    };
+    supportPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -9,6 +9,8 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
+from catalog.models import private_storage
+
 
 class Thread(models.Model):
     shop = models.OneToOneField(
@@ -53,7 +55,12 @@ class Message(models.Model):
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"
     )
-    body = models.CharField(max_length=1000)
+    body = models.CharField(max_length=1000, blank=True)
+    # UI18-3: an optional photo (permit, receipt), private: only the admins
+    # and the thread's shop or rider can open it.
+    photo = models.FileField(
+        storage=private_storage, upload_to="support-photos/%Y/%m/", blank=True
+    )
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:

@@ -27,7 +27,9 @@ def photo(kind="JPEG", name="permit.jpg"):
 def test_shop_sends_a_photo_and_only_the_two_sides_open_it(api, admin, area, food):
     shop = make_shop(area, food, name="Kape")
     owner = api(shop.owner)
-    sent = owner.post("/api/support-chat", {"body": "", "photo": photo()}, format="multipart")
+    sent = owner.post(
+        "/api/support-chat", {"body": "", "photo": photo()}, format="multipart"
+    )
     assert sent.status_code == 201, sent.json()
     url = sent.json()["photo_url"]
     assert url and url.startswith("/api/support-photos/")
