@@ -11,13 +11,15 @@
  * the change does. An unused area can be deleted; one in use is turned off.
  * UI4-6: the same behaviour in the admin console's own design.
  */
-import { Pencil, X } from "lucide-react";
+import { ChevronRight, Pencil, X } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import {
   type AdminArea,
   useAdminAreas,
   useAreaPreview,
+  useAreaRegions,
   useAreaPins,
   useAreaStats,
   useDeleteArea,
@@ -38,7 +40,7 @@ import { Field, Input, Select, Textarea } from "../ui/field";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { PageHeader } from "../ui/page-header";
 
-import { RegionsPreview } from "./Regions";
+import { regionHref } from "./Regions";
 
 type Draft = {
   name: string;
@@ -535,6 +537,14 @@ type Editing = { id: number | "new"; draft: Draft } | null;
 type ScreenProps = { mapDriver?: AreasDriver; mapConfig?: MapConfig };
 
 const FOCUS_KEY = "openow.admin.areas.focus";
+function linkedArea(): number | null {
+  try {
+    return Number(new URLSearchParams(window.location.search).get("area")) || null;
+  } catch {
+    return null;
+  }
+}
+
 function savedFocus(): number | "all" | null {
   try {
     // UI21-3: "Edit" on a region page opens /admin/areas?area=<id>.
@@ -641,7 +651,15 @@ function AreasCompared({ stats, onPick }: { stats: Stat[]; onPick: (id: number) 
   );
 }
 
-/** UI16-2: the areas grouped by region, then province; each region folds. */
+/**
+ * UI16-2: the areas grouped by region, then province; each region folds.
+ * UI21-4: this is the page's one region list: the 3 busiest regions, up to 5
+ * areas each (plus the one being edited), "See all" per region and a link to
+ * every region. Editing stays here (the pencil on each area).
+ */
+const TOP_REGIONS = 3;
+const AREAS_PER_REGION = 5;
+
 function AreasByRegion({
   areas,
   editingId,
@@ -654,48 +672,70 @@ function AreasByRegion({
   onShow: (a: AdminArea) => void;
 }) {
   const [closed, setClosed] = useState<string[]>([]);
-  const regions = new Map<string, Map<string, AdminArea[]>>();
+  const allRegions = useAreaRegions();
+  const totalRegions = (allRegions.data ?? []).filter((r) => r.code !== "none").length;
+  const regions = new Map<string, { code: string; list: AdminArea[] }>();
   for (const a of areas) {
-    const region = a.region_name || "Other";
-    const provinces = regions.get(region) ?? new Map<string, AdminArea[]>();
-    provinces.set(a.province, [...(provinces.get(a.province) ?? []), a]);
-    regions.set(region, provinces);
+    const region = a.region_name || "No region yet";
+    const entry = regions.get(region) ?? { code: a.region_code || "none", list: [] };
+    entry.list.push(a);
+    regions.set(region, entry);
   }
-  const sorted = [...regions.entries()].sort(([a], [b]) => (a === "Other" ? 1 : b === "Other" ? -1 : a.localeCompare(b)));
+  const ranked = [...regions.entries()].sort(([an, a], [bn, b]) => b.list.length - a.list.length || an.localeCompare(bn));
+  const shown = ranked.filter(([, r], i) => i < TOP_REGIONS || r.list.some((a) => a.id === editingId));
   return (
     <nav aria-label="Areas by region" className="grid gap-4">
       <h2 className="text-[19px] font-bold">Areas</h2>
-      {sorted.map(([region, provinces]) => {
-        const count = [...provinces.values()].reduce((n, list) => n + list.length, 0);
+      {shown.map(([region, { code, list }]) => {
         const open = !closed.includes(region);
+        const sortedAreas = [...list].sort((a, b) => a.name.localeCompare(b.name));
+        const visible = sortedAreas.filter((a, i) => i < AREAS_PER_REGION || a.id === editingId);
+        const provinces = new Map<string, AdminArea[]>();
+        for (const a of visible) provinces.set(a.province, [...(provinces.get(a.province) ?? []), a]);
         return (
           <section key={region} className="grid gap-2">
             <h3 className="text-sm font-semibold tracking-wide text-ad-muted uppercase">
               <button
                 type="button"
                 aria-expanded={open}
-                onClick={() => setClosed((list) => (open ? [...list, region] : list.filter((r) => r !== region)))}
+                onClick={() => setClosed((now) => (open ? [...now, region] : now.filter((r) => r !== region)))}
                 className="flex w-full items-center justify-between gap-2 text-left hover:text-ad-ink"
               >
-                {region} <span className="ad-num rounded-full bg-ad-raised px-2 text-xs">{count}</span>
+                {region} <span className="ad-num rounded-full bg-ad-raised px-2 text-xs">{list.length}</span>
               </button>
             </h3>
             {open &&
               [...provinces.entries()]
                 .sort(([a], [b]) => a.localeCompare(b))
-                .map(([province, list]) => (
+                .map(([province, rows]) => (
                   <div key={province} className="grid gap-2 pl-2">
                     <h4 className="text-sm font-semibold">{province}</h4>
-                    {list
-                      .sort((a, b) => a.name.localeCompare(b.name))
-                      .map((row) => (
-                        <AreaRow key={row.id} area={row} selected={row.id === editingId} onEdit={() => onEdit(row)} onShow={() => onShow(row)} />
-                      ))}
+                    {rows.map((row) => (
+                      <AreaRow key={row.id} area={row} selected={row.id === editingId} onEdit={() => onEdit(row)} onShow={() => onShow(row)} />
+                    ))}
                   </div>
                 ))}
+            {open && (
+              <Link
+                href={regionHref(code)}
+                aria-label={`${list.length === 1 ? "See 1 area" : `See all ${list.length} areas`} in ${region}`}
+                className="inline-flex items-center gap-1 justify-self-start pl-2 text-sm font-semibold text-ad-green hover:underline"
+              >
+                {list.length === 1 ? "See 1 area" : `See all ${list.length} areas`}
+                <ChevronRight aria-hidden="true" className="size-4" />
+              </Link>
+            )}
           </section>
         );
       })}
+      {totalRegions > 0 && (
+        <div className="border-t border-ad-line pt-3">
+          <Link href="/admin/areas/regions" className="inline-flex items-center gap-1 text-sm font-semibold text-ad-green hover:underline">
+            View all regions ({totalRegions})
+            <ChevronRight aria-hidden="true" className="size-4" />
+          </Link>
+        </div>
+      )}
     </nav>
   );
 }
@@ -705,6 +745,13 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
   const stats = useAreaStats();
   const [editing, setEditing] = useState<Editing>(null);
   const [picked, setPicked] = useState<number | "all" | null>(savedFocus);
+  // UI21-4: "Edit" on a region page (?area=<id>) opens that area's editor.
+  const [linked, setLinked] = useState<number | null>(linkedArea);
+  if (linked && areas.data) {
+    const row = areas.data.find((a) => a.id === linked);
+    setLinked(null);
+    if (row && !editing) setEditing({ id: row.id, draft: draftOf(row) });
+  }
   const area = areas.data?.find((row) => row.id === editing?.id);
   const edit = (row: AdminArea) => setEditing({ id: row.id, draft: draftOf(row) });
   const setDraft = (draft: Draft) => setEditing((now) => (now ? { ...now, draft } : now));
@@ -767,8 +814,6 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
         }
         actions={!editing && <Button onClick={() => setEditing({ id: "new", draft: EMPTY })}>Add area</Button>}
       />
-      {/* UI21: the three busiest regions; all regions on their own page. */}
-      <RegionsPreview />
       {areas.data && areas.data.length > 0 && (
         <label className="flex items-center gap-2 text-sm font-semibold">
           Show

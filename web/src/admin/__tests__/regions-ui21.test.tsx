@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { API, server } from "@/test/msw";
 import { renderWithQuery } from "@/test/render";
 
-import { AllRegionsDesk, RegionsPreview } from "../areas/Regions";
+import { AllRegionsDesk } from "../areas/Regions";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/admin/areas" }));
 
@@ -35,18 +35,9 @@ beforeEach(() => {
   server.use(http.get(`${API}/api/admin/area-regions`, () => HttpResponse.json(ROWS)));
 });
 
+// UI21-4: the Areas page's own region cards were merged into its Areas list
+// (areas-merged-ui21.test.tsx).
 describe("areas by region (UI21-2)", () => {
-  it("the Areas page shows only the 3 busiest regions, each linking to its page", async () => {
-    renderWithQuery(<RegionsPreview />);
-    const section = await screen.findByRole("region", { name: "By region" });
-    const cards = await within(section).findAllByRole("article");
-    expect(cards.map((c) => within(c).getByRole("heading").textContent)).toEqual(["CALABARZON", "Western Visayas", "NCR"]);
-    const first = cards[0];
-    expect(within(first).getAllByRole("listitem")).toHaveLength(5);
-    expect(within(first).getByRole("link", { name: "See all 7 areas in CALABARZON" }).getAttribute("href")).toBe("/admin/areas/regions/040000000");
-    expect(within(section).getByRole("link", { name: /View all regions/ }).getAttribute("href")).toBe("/admin/areas/regions");
-  });
-
   it("the all-regions page lists every region; empty ones say so; search narrows", async () => {
     const user = userEvent.setup();
     renderWithQuery(<AllRegionsDesk />);
@@ -59,9 +50,4 @@ describe("areas by region (UI21-2)", () => {
     expect(screen.getAllByRole("article").map((a) => a.getAttribute("aria-label"))).toEqual(["Western Visayas", "Central Visayas"]);
   });
 
-  it("no areas anywhere: a plain note instead of cards", async () => {
-    server.use(http.get(`${API}/api/admin/area-regions`, () => HttpResponse.json([REGION("010000000", "Ilocos Region", 0)])));
-    renderWithQuery(<RegionsPreview />);
-    expect(await screen.findByText("No areas yet. Add one below.")).toBeTruthy();
-  });
 });

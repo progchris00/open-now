@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * UI21: areas grouped by PH region. The Areas page shows the three busiest
- * regions (RegionsPreview); /admin/areas/regions lists every region
- * (AllRegionsDesk); each card links to the region's own page.
+ * UI21: areas grouped by PH region. /admin/areas/regions lists every region
+ * (AllRegionsDesk); each card links to the region's own page. (The Areas
+ * page's own list shows the 3 busiest regions, UI21-4.)
  */
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
@@ -72,39 +72,6 @@ function RegionCard({ region, level = 3 }: { region: Region; level?: 2 | 3 }) {
         </>
       )}
     </article>
-  );
-}
-
-/** On the Areas page: the three regions with the most areas. */
-export function RegionsPreview() {
-  const regions = useAreaRegions();
-  const all = regions.data ?? [];
-  const top = all.filter((r) => r.code !== "none" && r.area_count > 0).slice(0, 3);
-  const total = all.filter((r) => r.code !== "none").length;
-  return (
-    <section aria-labelledby="by-region" className="grid gap-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="by-region" className="text-[19px] font-bold">
-          By region
-        </h2>
-        {total > 0 && (
-          <Link href="/admin/areas/regions" className="inline-flex items-center gap-1 text-sm font-semibold text-ad-green hover:underline">
-            View all regions ({total})
-            <ChevronRight aria-hidden="true" className="size-4" />
-          </Link>
-        )}
-      </div>
-      {regions.isPending && <Skeleton label="Loading regions" lines={3} />}
-      {regions.isError && <ErrorState message="Regions could not be loaded." onRetry={() => void regions.refetch()} />}
-      {regions.data && top.length === 0 && <p className="text-sm text-ad-muted">No areas yet. Add one below.</p>}
-      {top.length > 0 && (
-        <div className="grid gap-3 md:grid-cols-3">
-          {top.map((r) => (
-            <RegionCard key={r.code} region={r} />
-          ))}
-        </div>
-      )}
-    </section>
   );
 }
 
