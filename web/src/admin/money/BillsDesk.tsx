@@ -6,6 +6,8 @@
  * the drawer (?open=shop-3) with its bill, Record payment and its orders.
  * Every total comes from the server; nothing is added up here.
  */
+import { manilaToday } from "@/components/ui/date-input";
+import { MonthInput } from "@/components/ui/month-input";
 import { Download } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -234,7 +236,8 @@ export function BillsDesk() {
         }
       >
         <Field label="Month">
-          <Input type="month" value={month.slice(0, 7)} onChange={(e) => e.target.value && go({ month: e.target.value })} />
+          {/* UI22-0: our month picker (no future months), not the browser's box. */}
+          <MonthInput tone="admin" value={month.slice(0, 7)} max={manilaToday().slice(0, 7)} onChange={(m) => m && go({ month: m })} />
         </Field>
       </PageHeader>
       {income.data?.so_far && (

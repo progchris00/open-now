@@ -13,7 +13,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/field";
-import { DateInput } from "@/components/ui/date-input";
+import { manilaToday } from "@/components/ui/date-input";
+import { DateRangeInput } from "@/components/ui/date-range-input";
 
 function datesBetween(from: string, to: string): string[] {
   const out: string[] = [];
@@ -64,12 +65,23 @@ export function ClosuresCard() {
           );
         }}
       >
-        <Field label="Closed from">
-          <DateInput required value={from} rangeEnd={to} onChange={setFrom} />
-        </Field>
-        <Field label="Until (optional)">
-          <DateInput value={to} min={from || undefined} rangeStart={from} onChange={setTo} />
-        </Field>
+        {/* UI22-0: one range field (a single day is fine). */}
+        <div className="grid gap-1.5 md:col-span-2">
+          <span id="closure-dates" className="font-bold">
+            Closed on
+          </span>
+          <DateRangeInput
+            id="closure-dates-field"
+            labelledBy="closure-dates"
+            min={manilaToday()}
+            from={from}
+            to={to}
+            onChange={(a, b) => {
+              setFrom(a);
+              setTo(b);
+            }}
+          />
+        </div>
         <Field label="Why (kept private)">
           <Select value={reason} onChange={(e) => setReason(e.target.value as ClosureReason)}>
             <option value="holiday">Holiday</option>

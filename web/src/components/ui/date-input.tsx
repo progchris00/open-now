@@ -6,27 +6,28 @@
  * calendar is a popover (a bottom sheet on phones) with the WAI-ARIA date
  * grid keys: arrows by day/week, PageUp/PageDown by month, Home/End to the
  * week's ends, Enter picks, Esc closes. Values stay YYYY-MM-DD (Manila days).
+ * UI22-0: the kit's base; MonthInput and DateRangeInput reuse its helpers.
  */
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
 
-type Tone = "admin" | "app";
+export type Tone = "admin" | "app";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const iso = (y: number, m: number, d: number) => `${y}-${pad(m)}-${pad(d)}`;
-const toUTC = (value: string) => {
+export const toUTC = (value: string) => {
   const [y, m, d] = value.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d));
 };
 const fromUTC = (date: Date) => iso(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
-const addDays = (value: string, days: number) => {
+export const addDays = (value: string, days: number) => {
   const date = toUTC(value);
   date.setUTCDate(date.getUTCDate() + days);
   return fromUTC(date);
 };
-const addMonths = (value: string, months: number) => {
+export const addMonths = (value: string, months: number) => {
   const date = toUTC(value);
   const day = date.getUTCDate();
   date.setUTCDate(1);
@@ -58,12 +59,12 @@ const shown = (value: string) => {
   const [y, m, d] = value.split("-");
   return `${m}/${d}/${y}`;
 };
-const longName = (value: string) =>
+export const longName = (value: string) =>
   new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(toUTC(value));
-const monthName = (value: string) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", year: "numeric" }).format(toUTC(value));
+export const monthName = (value: string) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", year: "numeric" }).format(toUTC(value));
 
 /** Monday-first weeks covering the month of `value`. */
-function weeks(value: string): string[][] {
+export function weeks(value: string): string[][] {
   const first = `${value.slice(0, 7)}-01`;
   const offset = (toUTC(first).getUTCDay() + 6) % 7;
   let day = addDays(first, -offset);
@@ -79,7 +80,7 @@ function weeks(value: string): string[][] {
   return rows;
 }
 
-const TONES = {
+export const TONES = {
   admin: {
     box: "rounded-lg border border-ad-field bg-ad-surface text-ad-ink",
     pop: "border-ad-line bg-ad-surface text-ad-ink",

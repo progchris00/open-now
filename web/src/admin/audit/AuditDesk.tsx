@@ -16,7 +16,7 @@ import { changedKeys, KINDS, ofKind } from "./words";
 import { useOpenParam } from "../shell/useOpen";
 import { Drawer } from "../ui/drawer";
 import { Field, Select } from "../ui/field";
-import { DateInput, DatePresets } from "@/components/ui/date-input";
+import { DateRangeInput } from "@/components/ui/date-range-input";
 import { PageHeader } from "../ui/page-header";
 import { formatPhone } from "../ui/phone";
 import { ErrorState, Skeleton } from "../ui/states";
@@ -91,20 +91,18 @@ export function AuditDesk() {
             ))}
           </Select>
         </Field>
-        <Field label="From">
-          <DateInput tone="admin" value={from} max={to || undefined} rangeEnd={to} onChange={setFrom} />
+        {/* UI22-0: one range field (presets inside); still two values. */}
+        <Field label="Dates" className="w-full sm:w-72">
+          <DateRangeInput
+            tone="admin"
+            from={from}
+            to={to}
+            onChange={(a, b) => {
+              setFrom(a);
+              setTo(b);
+            }}
+          />
         </Field>
-        <Field label="To">
-          <DateInput tone="admin" value={to} min={from || undefined} rangeStart={from} onChange={setTo} />
-        </Field>
-        <DatePresets
-          tone="admin"
-          className="self-end"
-          onPick={([a, b]) => {
-            setFrom(a);
-            setTo(b);
-          }}
-        />
       </PageHeader>
       {body}
       {entry && (
