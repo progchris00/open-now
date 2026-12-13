@@ -96,7 +96,7 @@ export function ShowFilter({
     refs.current[next]?.focus();
   };
   return (
-    <div className="grid min-w-0 gap-1">
+    <div className="grid min-w-0 grid-cols-1 gap-1">
       <span id={labelId} className="text-sm font-semibold">
         {label}
       </span>
@@ -171,7 +171,7 @@ export function FilterRail({
     <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-6">
       <aside
         aria-label="Filters"
-        className="grid min-w-0 gap-4 rounded-xl border border-ad-line bg-ad-surface p-3 lg:sticky lg:top-20 [&_input]:w-full [&_select]:w-full"
+        className="grid min-w-0 grid-cols-1 gap-4 rounded-xl border border-ad-line bg-ad-surface p-3 lg:sticky lg:top-20 [&_input]:w-full [&_select]:w-full"
       >
         {filters}
       </aside>
@@ -180,7 +180,7 @@ export function FilterRail({
           <div
             role="search"
             aria-label="Search and filters"
-            className="flex flex-wrap items-end gap-x-4 gap-y-3 rounded-xl border border-ad-line bg-ad-surface p-3 [&>*]:min-w-0 [&>*:has(input[type=search])]:flex-1 [&_input]:w-full [&_select]:w-full [&_select]:sm:w-56"
+            className="flex flex-wrap items-end gap-x-4 gap-y-3 rounded-xl border border-ad-line bg-ad-surface p-3 [&>*]:min-w-0 [&>*:has(input[type=search])]:flex-[1_1_14rem] [&_input]:w-full [&_select]:w-full [&_select]:sm:w-56"
           >
             {bar}
           </div>
