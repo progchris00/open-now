@@ -100,11 +100,11 @@ export function ShowFilter({
       <span id={labelId} className="text-sm font-semibold">
         {label}
       </span>
-      {/* UI19-5: a vertical list in the left rail; a scrollable chip row on phones. */}
+      {/* UI21: a chip row in the filter bar above the table (scrolls on phones). */}
       <div
         role="radiogroup"
         aria-labelledby={labelId}
-        className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0"
+        className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1"
       >
         {options.map((o, i) => {
           const on = o.value === value;
@@ -122,10 +122,9 @@ export function ShowFilter({
               onClick={() => onChange(o.value)}
               className={cn(
                 "inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold whitespace-nowrap",
-                "lg:w-full lg:justify-between lg:rounded-lg lg:border-0 lg:border-l-4 lg:pl-3",
                 on
                   ? "border-ad-green bg-ad-green-soft text-ad-green"
-                  : "border-ad-line text-ad-muted hover:bg-ad-raised hover:text-ad-ink lg:border-transparent",
+                  : "border-ad-line text-ad-muted hover:bg-ad-raised hover:text-ad-ink",
               )}
             >
               <span className="inline-flex items-center gap-2">
@@ -154,8 +153,8 @@ export function ShowFilter({
 }
 
 /**
- * UI19-5: filters on the left (a sticky rail beside the list on desktop;
- * above it on phones), so the Show choice reads like the sidebar.
+ * UI21: the filters (Show, search, selects) in a full-width bar above the
+ * list, so the table keeps the whole width. (UI19-5 had them in a left rail.)
  */
 export function FilterRail({
   filters,
@@ -165,10 +164,11 @@ export function FilterRail({
   children: ReactNode;
 }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-6">
+    <div className="grid min-w-0 gap-4">
+      {/* UI21: the filters sit above the table, across the whole width. */}
       <aside
         aria-label="Filters"
-        className="grid min-w-0 gap-4 rounded-xl border border-ad-line bg-ad-surface p-3 lg:sticky lg:top-20 [&_input]:w-full [&_select]:w-full"
+        className="flex min-w-0 flex-wrap items-end gap-x-6 gap-y-3 rounded-xl border border-ad-line bg-ad-surface p-3 [&>*]:min-w-0 [&_input]:w-full [&_input]:sm:w-64 [&_select]:w-full [&_select]:sm:w-56"
       >
         {filters}
       </aside>

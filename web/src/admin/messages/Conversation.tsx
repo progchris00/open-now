@@ -49,7 +49,7 @@ export function Conversation({ id, name, readOnly = false, seenAt = null }: { id
     );
   };
   return (
-    <div className="grid h-full min-h-0 grid-rows-[minmax(0,1fr)_auto]">
+    <div className="grid h-full min-h-0 min-w-0 grid-rows-[minmax(0,1fr)_auto]">
       <div role="log" aria-label={`Messages with ${name}`} className="grid content-start gap-1 overflow-y-auto p-4">
         {messages.isPending && <Skeleton label="Loading messages" lines={4} />}
         {messages.isError && <ErrorState message="Messages could not be loaded." onRetry={() => void messages.refetch()} />}
@@ -107,7 +107,7 @@ export function Conversation({ id, name, readOnly = false, seenAt = null }: { id
               }
             }}
             placeholder="Aa"
-            className="max-h-32 min-h-10 flex-1 resize-none rounded-[20px] border border-ad-line bg-ad-raised px-4 py-2"
+            className="max-h-32 min-h-10 w-full min-w-0 flex-1 resize-none rounded-[20px] border border-ad-line bg-ad-raised px-4 py-2"
           />
           <button
             type="submit"
