@@ -15,7 +15,9 @@ describe("Show filter on the left (UI19-5)", () => {
     );
     const rail = screen.getByRole("complementary", { name: "Filters" });
     const group = within(rail).getByRole("radiogroup", { name: "Show" });
-    expect(group.className).toContain("lg:flex-col");
+    // UI21: a horizontal row above the table, not a left column.
+    expect(group.className).not.toContain("lg:flex-col");
+    expect(rail.parentElement?.className).not.toContain("lg:grid-cols");
     expect(screen.getByRole("table", { name: "Rows" })).toBeTruthy();
     expect(rail.compareDocumentPosition(screen.getByRole("table")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
