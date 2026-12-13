@@ -75,10 +75,10 @@ export function RecordsScreen() {
 
       <Card className="grid gap-3 md:grid-cols-3 md:items-end">
         <Field label="From">
-          <DateInput value={shown.from} onChange={(from) => change({ from })} />
+          <DateInput value={shown.from} rangeEnd={shown.to} onChange={(from) => change({ from })} />
         </Field>
         <Field label="To">
-          <DateInput value={shown.to} onChange={(to) => change({ to })} />
+          <DateInput value={shown.to} rangeStart={shown.from} onChange={(to) => change({ to })} />
         </Field>
         <Field label="Status">
           <Select value={filters.status} onChange={(event) => change({ status: event.target.value })}>

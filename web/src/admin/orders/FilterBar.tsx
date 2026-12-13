@@ -198,10 +198,10 @@ export function FilterBar({ shown, params, set }: Props) {
         return (
           <div key={k} className="flex items-end gap-2">
             <Field label="Delivered from">
-              <DateInput tone="admin" value={get("delivered_from")} max={get("delivered_to") || undefined} onChange={(v) => set({ delivered_from: v })} />
+              <DateInput tone="admin" value={get("delivered_from")} max={get("delivered_to") || undefined} rangeEnd={get("delivered_to")} onChange={(v) => set({ delivered_from: v })} />
             </Field>
             <Field label="Delivered to">
-              <DateInput tone="admin" value={get("delivered_to")} min={get("delivered_from") || undefined} onChange={(v) => set({ delivered_to: v })} />
+              <DateInput tone="admin" value={get("delivered_to")} min={get("delivered_from") || undefined} rangeStart={get("delivered_from")} onChange={(v) => set({ delivered_to: v })} />
             </Field>
           </div>
         );

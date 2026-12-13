@@ -93,10 +93,10 @@ export function ReportsDesk() {
         }
       >
           <Field label="From">
-            <DateInput tone="admin" value={range.start} onChange={(v) => go("start", v)} />
+            <DateInput tone="admin" value={range.start} rangeEnd={range.end} onChange={(v) => go("start", v)} />
           </Field>
           <Field label="To">
-            <DateInput tone="admin" value={range.end} onChange={(v) => go("end", v)} />
+            <DateInput tone="admin" value={range.end} rangeStart={range.start} onChange={(v) => go("end", v)} />
           </Field>
           <DatePresets
             tone="admin"

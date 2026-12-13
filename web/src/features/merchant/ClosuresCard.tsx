@@ -65,10 +65,10 @@ export function ClosuresCard() {
         }}
       >
         <Field label="Closed from">
-          <DateInput required value={from} onChange={setFrom} />
+          <DateInput required value={from} rangeEnd={to} onChange={setFrom} />
         </Field>
         <Field label="Until (optional)">
-          <DateInput value={to} min={from || undefined} onChange={setTo} />
+          <DateInput value={to} min={from || undefined} rangeStart={from} onChange={setTo} />
         </Field>
         <Field label="Why (kept private)">
           <Select value={reason} onChange={(e) => setReason(e.target.value as ClosureReason)}>

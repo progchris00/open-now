@@ -5,6 +5,7 @@
  * orders, paused, waiting approval) filter the list; the Location filter and
  * a search narrow it; a row opens the shop's own page.
  */
+import { CircleCheck, CirclePause, Hourglass, Store } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
@@ -28,10 +29,10 @@ export const SHOP_STATUS: Record<string, [string, Tone]> = {
   disabled: ["Disabled", "neutral"],
 };
 const CARDS = [
-  { key: "", label: "All shops" },
-  { key: "approved", label: "Open for orders" },
-  { key: "paused", label: "Paused" },
-  { key: "pending", label: "Waiting approval" },
+  { key: "", label: "All shops", icon: Store },
+  { key: "approved", label: "Open for orders", icon: CircleCheck },
+  { key: "paused", label: "Paused", icon: CirclePause },
+  { key: "pending", label: "Waiting approval", icon: Hourglass },
 ];
 
 export function ShopsDesk() {
@@ -143,6 +144,7 @@ export function ShopsDesk() {
               options={CARDS.map((c) => ({
                 value: c.key,
                 label: c.key ? c.label : "All",
+                icon: c.icon,
                 count: shops.data
                   ? c.key
                     ? rows.filter((s) => s.status === c.key).length

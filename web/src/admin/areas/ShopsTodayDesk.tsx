@@ -7,6 +7,7 @@
  * come from Settings → Today's shops view. A row opens the shop's day.
  * With one area chosen, the whole area can be paused or resumed.
  */
+import { CalendarCheck, CalendarX, CircleHelp, DoorOpen, type LucideIcon, Store } from "lucide-react";
 import { Bell, MapPin, MessageSquare, Phone } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -54,6 +55,14 @@ export const CARD_LABELS: Record<Card, string> = {
   closed_today: "Closed today",
   no_answer: "No answer yet",
   all: "All shops",
+};
+/** UI20-5: icons for the Show filter. */
+const CARD_ICONS: Record<Card, LucideIcon> = {
+  no_answer: CircleHelp,
+  open_now: DoorOpen,
+  open_today: CalendarCheck,
+  closed_today: CalendarX,
+  all: Store,
 };
 export const CARD_HELP: Record<Card, string> = {
   open_today: "Answered usual or different hours",
@@ -239,6 +248,7 @@ export function ShopsTodayDesk() {
           options={(["no_answer", "open_now", "open_today", "closed_today", "all"] as Card[]).map((key) => ({
             value: key,
             label: key === "all" ? "All" : CARD_LABELS[key],
+            icon: CARD_ICONS[key],
             count: shops.data ? cardRows(narrowed, key).length : undefined,
           }))}
         />

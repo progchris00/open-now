@@ -5,6 +5,7 @@
  * waiting approval, paused) filter the list; Location (where they live, or
  * their area) and a search narrow it; a row opens the rider's page.
  */
+import { Bike, CircleCheck, CirclePause, Hourglass, type LucideIcon, Radio } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
@@ -27,20 +28,22 @@ export const RIDER_STATUS: Record<string, [string, Tone]> = {
   pending: ["Waiting approval", "blue"],
   disabled: ["Disabled", "neutral"],
 };
-const CARDS: { key: string; label: string; match: (r: Row) => boolean }[] = [
-  { key: "", label: "All riders", match: () => true },
-  { key: "approved", label: "Approved", match: (r) => r.status === "approved" },
+const CARDS: { key: string; label: string; icon: LucideIcon; match: (r: Row) => boolean }[] = [
+  { key: "", label: "All riders", icon: Bike, match: () => true },
+  { key: "approved", label: "Approved", icon: CircleCheck, match: (r) => r.status === "approved" },
   {
     key: "online",
     label: "Online now",
+    icon: Radio,
     match: (r) => Boolean(r.online) && r.status === "approved",
   },
   {
     key: "pending",
     label: "Waiting approval",
+    icon: Hourglass,
     match: (r) => r.status === "pending",
   },
-  { key: "paused", label: "Paused", match: (r) => r.status === "paused" },
+  { key: "paused", label: "Paused", icon: CirclePause, match: (r) => r.status === "paused" },
 ];
 
 export function RidersDesk() {
@@ -138,6 +141,7 @@ export function RidersDesk() {
               options={CARDS.map((c) => ({
                 value: c.key,
                 label: c.key ? c.label : "All",
+                icon: c.icon,
                 count: riders.data ? rows.filter(c.match).length : undefined,
               }))}
             />

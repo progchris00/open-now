@@ -5,6 +5,7 @@
  * state), and a separate "Show" filter (a radio group of pills with counts)
  * that narrows the table below. Arrow keys move the choice.
  */
+import type { LucideIcon } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useId, useRef } from "react";
 
 import { cn } from "@/lib/cn";
@@ -65,7 +66,8 @@ export function StatTiles({
   );
 }
 
-export type ShowOption = { value: string; label: string; count?: number };
+/** UI20-5: an optional icon before the label (decorative). */
+export type ShowOption = { value: string; label: string; count?: number; icon?: LucideIcon };
 
 export function ShowFilter({
   label = "Show",
@@ -126,7 +128,10 @@ export function ShowFilter({
                   : "border-ad-line text-ad-muted hover:bg-ad-raised hover:text-ad-ink lg:border-transparent",
               )}
             >
-              {o.label}
+              <span className="inline-flex items-center gap-2">
+                {o.icon && <o.icon aria-hidden="true" className="size-4 shrink-0" />}
+                {o.label}
+              </span>
               {o.count !== undefined && (
                 <>
                   {" "}
