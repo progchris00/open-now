@@ -55,7 +55,7 @@ describe("Messages page, Messenger style (UI19-1)", () => {
     expect(await within(log).findByText("Are you there?")).toBeTruthy();
     expect(log.querySelectorAll("[data-divider]").length).toBe(2);
     expect(log.querySelectorAll("[data-group]").length).toBe(2);
-    expect(within(log).getByText("Seen")).toBeTruthy();
+    expect(within(log).getByText(/Seen/)).toBeTruthy(); // UI20-4: "Seen ✓✓"
     const details = screen.getByRole("complementary", { name: "Details" });
     expect(within(details).getByRole("link", { name: "Open shop page" }).getAttribute("href")).toBe("/admin/shops/5");
   });
