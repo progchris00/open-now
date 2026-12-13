@@ -37,7 +37,7 @@ export const LIVE_KEYS: Record<string, string[]> = {
     "admin-audit",
   ],
   // UI20-3 (admins): a shop, rider, document or QR changed (Approvals).
-  approvals: ["admin-counts", "admin-shops", "admin-riders", "admin-payment-qrs", "admin-shop-documents", "admin-shop", "admin-rider"],
+  approvals: ["admin-area-regions", "admin-area-region", "admin-counts", "admin-shops", "admin-riders", "admin-payment-qrs", "admin-shop-documents", "admin-shop", "admin-rider"],
   // UI20-3 (admins): a shop answered its check-in (Today's shops).
   checkins: ["admin-shops-today", "admin-shop-checkins", "admin-dashboard", "admin-glance"],
   // Any notification: pokes, new orders, offers, order updates.
