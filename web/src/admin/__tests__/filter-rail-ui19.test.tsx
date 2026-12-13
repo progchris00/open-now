@@ -15,9 +15,7 @@ describe("Show filter on the left (UI19-5)", () => {
     );
     const rail = screen.getByRole("complementary", { name: "Filters" });
     const group = within(rail).getByRole("radiogroup", { name: "Show" });
-    // UI21: a horizontal row above the table, not a left column.
-    expect(group.className).not.toContain("lg:flex-col");
-    expect(rail.parentElement?.className).not.toContain("lg:grid-cols");
+    expect(group.className).toContain("lg:flex-col");
     expect(screen.getByRole("table", { name: "Rows" })).toBeTruthy();
     expect(rail.compareDocumentPosition(screen.getByRole("table")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -25,5 +23,29 @@ describe("Show filter on the left (UI19-5)", () => {
   it.each(["approvals/ApprovalsDesk", "areas/ShopsTodayDesk", "shops/ShopsDesk", "riders/RidersDesk"])("%s uses the rail", (file) => {
     const source = readFileSync(join(__dirname, "..", `${file}.tsx`), "utf8");
     expect(source).toContain("<FilterRail");
+  });
+});
+
+describe("search and filters above the table (UI21)", () => {
+  it("Show stays in the left rail; the bar sits above the table, across its width", () => {
+    render(
+      <FilterRail
+        filters={<ShowFilter value="a" onChange={vi.fn()} options={[{ value: "a", label: "All" }]} />}
+        bar={
+          <label>
+            Find a shop
+            <input type="search" />
+          </label>
+        }
+      >
+        <table aria-label="Rows" />
+      </FilterRail>,
+    );
+    const rail = screen.getByRole("complementary", { name: "Filters" });
+    expect(within(rail).getByRole("radiogroup", { name: "Show" })).toBeTruthy();
+    expect(within(rail).queryByRole("searchbox")).toBeNull();
+    const bar = screen.getByRole("search", { name: "Search and filters" });
+    expect(within(bar).getByRole("searchbox", { name: "Find a shop" })).toBeTruthy();
+    expect(bar.compareDocumentPosition(screen.getByRole("table", { name: "Rows" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

@@ -152,6 +152,10 @@ export function ShopsDesk() {
                   : undefined,
               }))}
             />
+          </>
+        }
+        bar={
+          <>
             <LocationFilter
               where={where}
               onChange={(w) => go(whereParams(w))}

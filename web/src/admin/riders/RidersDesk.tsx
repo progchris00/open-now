@@ -145,6 +145,10 @@ export function RidersDesk() {
                 count: riders.data ? rows.filter(c.match).length : undefined,
               }))}
             />
+          </>
+        }
+        bar={
+          <>
             <LocationFilter
               where={where}
               onChange={(w) => go(whereParams(w))}
