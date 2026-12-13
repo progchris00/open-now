@@ -74,7 +74,7 @@ def notify(
             return found
     try:
         with transaction.atomic():
-            return Notification.objects.create(
+            created = Notification.objects.create(
                 user=user,
                 kind=kind[:40],
                 title=title[:120],
@@ -84,6 +84,11 @@ def notify(
             )
     except IntegrityError:
         return Notification.objects.filter(user=user, event_key=event_key).first()
+    # UI18-4: the person's open apps refresh at once (pokes, orders, offers).
+    from core.events import to_user
+
+    to_user(user, "notification")
+    return created
 
 
 def from_sms(*, to: str, message: str, event_key: str, template: str) -> None:

@@ -241,6 +241,8 @@ CELERY_BEAT_SCHEDULE = {
     },
 }
 CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://127.0.0.1:6379/0")
+# UI18-4: instant updates (Redis pub/sub; channels are not per database).
+EVENTS_REDIS_URL = os.getenv("EVENTS_REDIS_URL", CELERY_BROKER_URL)
 CELERY_RESULT_BACKEND = os.getenv(
     "CELERY_RESULT_BACKEND",
     CELERY_BROKER_URL,

@@ -121,9 +121,14 @@ def send(thread: Thread, user, body: str, *, side: str, photo=None) -> Message:
     else:
         thread.party_read_at = now
     thread.save(update_fields=["last_message_at", "admin_read_at", "party_read_at"])
+    from core.events import to_admins, to_user
+
+    if side == Message.Side.PARTY:
+        to_admins("inbox")
     if side == Message.Side.ADMIN:
         link = "/rider/support" if thread.rider_id else "/merchant/support"
         for person in party_users(thread):
+            to_user(person, "support")
             notify(
                 person,
                 kind="support_message",

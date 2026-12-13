@@ -1,0 +1,69 @@
+"use client";
+
+/**
+ * UI18-4: instant updates. One Server-Sent Events stream per signed-in tab
+ * (/api/events); each event names what changed and the matching queries
+ * refetch at once. Polling stays as the fallback: slower while the stream is
+ * up (liveInterval), back to normal when it drops. The browser reconnects by
+ * itself (the server asks for 5 s).
+ */
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useSyncExternalStore } from "react";
+
+export const LIVE_KEYS: Record<string, string[]> = {
+  // A shop or rider got a message from Openow.
+  support: ["support-chat", "support-chat-unread"],
+  // A shop or rider wrote to Openow (admins).
+  inbox: ["inbox-threads", "inbox-messages"],
+  // Any notification: pokes, new orders, offers, order updates.
+  notification: [
+    "notifications",
+    "notifications-unread",
+    "shop-orders",
+    "merchant-checkin",
+    "rider-offer",
+    "rider-task",
+    "rider-me",
+    "my-orders",
+    "my-order",
+  ],
+};
+
+let connected = false;
+const listeners = new Set<() => void>();
+function setConnected(next: boolean) {
+  if (connected === next) return;
+  connected = next;
+  listeners.forEach((fn) => fn());
+}
+export const liveState = () => connected;
+const subscribe = (fn: () => void) => {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+};
+
+/** The polling interval: `fast` when the stream is down, a minute when it is up. */
+export function useLiveInterval(fast: number) {
+  const live = useSyncExternalStore(subscribe, liveState, () => false);
+  return live ? Math.max(fast, 60_000) : fast;
+}
+
+export function LiveUpdates({ signedIn }: { signedIn: boolean }) {
+  const client = useQueryClient();
+  useEffect(() => {
+    if (!signedIn || typeof EventSource === "undefined") return;
+    const source = new EventSource("/api/events", { withCredentials: true });
+    source.onopen = () => setConnected(true);
+    source.onerror = () => setConnected(false);
+    for (const [kind, keys] of Object.entries(LIVE_KEYS)) {
+      source.addEventListener(kind, () => {
+        for (const key of keys) void client.invalidateQueries({ queryKey: [key] });
+      });
+    }
+    return () => {
+      source.close();
+      setConnected(false);
+    };
+  }, [signedIn, client]);
+  return null;
+}
