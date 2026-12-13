@@ -6,7 +6,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { API, server } from "@/test/msw";
 import { renderWithQuery } from "@/test/render";
 
+import { AdminRoot } from "../AdminRoot";
 import { ReviewsDesk } from "../trust/ReviewsDesk";
+
+const render = () => renderWithQuery(<AdminRoot><ReviewsDesk /></AdminRoot>);
 
 let search = "";
 vi.mock("next/navigation", () => ({
@@ -36,7 +39,7 @@ beforeEach(() => {
 
 describe("Reviews (UI23-2)", () => {
   it("tiles from the summary; no rider ratings says so; low ratings in amber", async () => {
-    renderWithQuery(<ReviewsDesk />);
+    render();
     const tiles = await screen.findByRole("group", { name: "Reviews at a glance" });
     await within(tiles).findByText("4.2★");
     expect(within(tiles).getByText("No data")).toBeTruthy();
@@ -45,7 +48,7 @@ describe("Reviews (UI23-2)", () => {
 
   it("Show and Stars lists with counts go to the server", async () => {
     const user = userEvent.setup();
-    renderWithQuery(<ReviewsDesk />);
+    render();
     const rail = await screen.findByRole("complementary", { name: "Filters" });
     expect((await within(rail).findByRole("radio", { name: /Low ratings/ })).textContent).toContain("3");
     expect(within(rail).getByRole("radio", { name: /5★/ }).textContent).toContain("23");
@@ -56,7 +59,7 @@ describe("Reviews (UI23-2)", () => {
   it("search reaches the server", async () => {
     search = "show=low&stars=1";
     const user = userEvent.setup();
-    renderWithQuery(<ReviewsDesk />);
+    render();
     await user.type(await screen.findByRole("searchbox", { name: "Find a review" }), "lola");
     await vi.waitFor(() => expect(queries.some((q) => q.get("q") === "lola" && q.get("show") === "low" && q.get("stars") === "1")).toBe(true));
   });

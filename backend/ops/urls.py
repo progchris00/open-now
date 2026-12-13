@@ -75,6 +75,11 @@ urlpatterns = [
     path("admin/cash-cases", views.CashCasesView.as_view(), name="admin-cash-cases"),
     path("admin/counts", admin_ui_views.AdminCountsView.as_view(), name="admin-counts"),
     path(
+        "admin/reviews/summary",
+        admin_ui_views.AdminReviewSummaryView.as_view(),
+        name="admin-reviews-summary",
+    ),
+    path(
         "admin/reviews", admin_ui_views.AdminReviewsView.as_view(), name="admin-reviews"
     ),
     path(
