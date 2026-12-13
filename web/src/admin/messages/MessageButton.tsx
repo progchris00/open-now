@@ -1,12 +1,12 @@
 "use client";
 
 /** UI16-5: "Message" on a shop's or rider's page opens the conversation in a side drawer. */
-import { MessagesSquare } from "lucide-react";
+import { MessagesSquare, X } from "lucide-react";
 import { useId, useState } from "react";
 
 import { useInboxThreadFor } from "@/api/inbox";
 
-import { Button } from "../ui/button";
+import { Button, IconButton } from "../ui/button";
 import { Conversation } from "./Conversation";
 
 export function MessageButton({ party, name, size = "sm" }: { party: { shop?: number; rider?: number }; name: string; size?: "sm" | "md" }) {
@@ -29,9 +29,9 @@ export function MessageButton({ party, name, size = "sm" }: { party: { shop?: nu
             <h2 id={id} className="font-bold">
               Messages with {name}
             </h2>
-            <Button variant="quiet" size="sm" onClick={() => setOpen(false)}>
-              Close
-            </Button>
+            <IconButton label="Close" onClick={() => setOpen(false)}>
+              <X aria-hidden="true" className="size-5" />
+            </IconButton>
           </header>
           {thread.data ? <Conversation id={thread.data.id} name={name} readOnly={thread.data.read_only} /> : <p className="p-4 text-ad-muted">Opening…</p>}
         </div>

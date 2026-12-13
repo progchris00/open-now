@@ -1,8 +1,9 @@
+import { RotateCw } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 
-import { Button } from "./button";
+import { IconButton } from "./button";
 
 const WIDTHS = ["w-full", "w-5/6", "w-2/3", "w-3/4"];
 
@@ -33,9 +34,9 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
     <div role="alert" className="grid justify-items-start gap-2 rounded-xl bg-ad-red-soft p-4 text-ad-red">
       <p className="font-semibold">{message}</p>
       {onRetry && (
-        <Button variant="secondary" size="sm" onClick={onRetry}>
-          Try again
-        </Button>
+        <IconButton label="Try again" className="border border-ad-line" onClick={onRetry}>
+          <RotateCw aria-hidden="true" className="size-4" />
+        </IconButton>
       )}
     </div>
   );

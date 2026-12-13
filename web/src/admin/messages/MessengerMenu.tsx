@@ -6,7 +6,7 @@
  * search and filters; a conversation opens as a chat window docked at the
  * bottom right (two at most; full screen on phones).
  */
-import { MessageCircle, Minus, X } from "lucide-react";
+import { MessageCircle, Minus, RotateCw, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type KeyboardEvent, useId, useRef, useState } from "react";
@@ -16,6 +16,7 @@ import { type InboxThread, useInboxThreads } from "@/api/inbox";
 import { cn } from "@/lib/cn";
 
 import { useAdminTheme } from "../AdminRoot";
+import { IconButton } from "../ui/button";
 import { Avatar } from "./Avatar";
 import { Conversation } from "./Conversation";
 import { preview, shortAgo } from "./MessagesDesk";
@@ -126,10 +127,10 @@ export function MessengerMenu() {
           </div>
           {threads.isError ? (
             <p className="p-3 text-sm">
-              Couldn&apos;t load messages ·{" "}
-              <button type="button" className="font-semibold underline" onClick={() => void threads.refetch()}>
-                Try again
-              </button>
+              Couldn&apos;t load messages{" "}
+              <IconButton label="Try again" className="size-8 align-middle" onClick={() => void threads.refetch()}>
+                <RotateCw aria-hidden="true" className="size-4" />
+              </IconButton>
             </p>
           ) : threads.isPending ? (
             <p className="p-3 text-sm text-ad-muted">Loading…</p>
