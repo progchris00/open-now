@@ -10,6 +10,7 @@ export const ADMIN_TABLES: { key: string; label: string }[] = [
   { key: "riders", label: "Riders" },
   { key: "deliveries", label: "A rider's deliveries" },
   { key: "shops-today", label: "Shops today" },
+  { key: "region-areas", label: "A region's areas" },
   { key: "shop-income", label: "Shop income and bills" },
   { key: "bills", label: "Bills" },
   { key: "online-payments-that-need-you", label: "Online payments" },
