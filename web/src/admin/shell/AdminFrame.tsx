@@ -12,6 +12,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 
 import { useAdminCounts } from "@/api/admin";
 import { useMe } from "@/api/auth";
+import { PhClock } from "@/components/clock/PhClock";
 
 import { TablePrefsProvider } from "../ui/tablePrefs";
 import { AdminRoot, useAdminTheme } from "../AdminRoot";
@@ -78,6 +79,11 @@ function Frame({ children }: { children: ReactNode }) {
           </span>
           {/* UI7-1: search on the right, then the profile circle. */}
           <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
+            {/* UI19-7: Philippine date and time, left of the search (time only on phones). */}
+            <span title="PH time" className="text-ad-muted">
+              <PhClock className="hidden lg:inline" />
+              <PhClock compact className="lg:hidden" />
+            </span>
             <button
               ref={searchButton}
               type="button"
