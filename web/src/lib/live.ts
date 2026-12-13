@@ -17,6 +17,25 @@ export const LIVE_KEYS: Record<string, string[]> = {
   support: ["support-chat", "support-chat-unread"],
   // A shop or rider wrote to Openow (admins).
   inbox: ["inbox-threads", "inbox-messages"],
+  // UI20-3 (admins): an order was placed or moved on.
+  orders: [
+    "admin-orders",
+    "admin-orders-table",
+    "admin-orders-browse",
+    "admin-order",
+    "admin-dashboard",
+    "admin-live-map",
+    "admin-glance",
+    "admin-stats",
+    "admin-counts",
+    "admin-dispatch",
+    "admin-alerts",
+    "admin-audit",
+  ],
+  // UI20-3 (admins): a shop, rider, document or QR changed (Approvals).
+  approvals: ["admin-counts", "admin-shops", "admin-riders", "admin-payment-qrs", "admin-shop-documents", "admin-shop", "admin-rider"],
+  // UI20-3 (admins): a shop answered its check-in (Today's shops).
+  checkins: ["admin-shops-today", "admin-shop-checkins", "admin-dashboard", "admin-glance"],
   // Any notification: pokes, new orders, offers, order updates.
   notification: [
     "notifications",

@@ -49,6 +49,13 @@ describe("instant updates (UI18-4)", () => {
     act(() => source.emit("notification"));
     expect(spy).toHaveBeenCalledWith({ queryKey: ["notifications-unread"] });
     expect(spy).toHaveBeenCalledWith({ queryKey: ["shop-orders"] });
+    // UI20-3: admins' pages.
+    act(() => source.emit("orders"));
+    expect(spy).toHaveBeenCalledWith({ queryKey: ["admin-orders-table"] });
+    act(() => source.emit("checkins"));
+    expect(spy).toHaveBeenCalledWith({ queryKey: ["admin-shops-today"] });
+    act(() => source.emit("approvals"));
+    expect(spy).toHaveBeenCalledWith({ queryKey: ["admin-counts"] });
     act(() => source.onerror?.());
     expect(liveState()).toBe(false);
     rerender(
