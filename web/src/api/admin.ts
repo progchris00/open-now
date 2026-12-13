@@ -230,6 +230,35 @@ export function useSetShopPagePref() {
   });
 }
 
+/** UI23-5: each admin's page views (tiles and what each page opens on). */
+export type PageViews = components["schemas"]["PageViews"];
+export type PageName = keyof PageViews;
+
+export function usePageViews() {
+  return useQuery({ queryKey: ["admin-page-views"], queryFn: () => unwrap(api.GET("/api/admin/preferences/page-views")), staleTime: 60_000 });
+}
+
+/** One page's saved view, or undefined while loading (the page uses its defaults meanwhile). */
+export function usePageView<P extends PageName>(page: P): PageViews[P] | undefined {
+  return usePageViews().data?.[page];
+}
+
+export function useSetPageView() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ page, body }: { page: PageName; body: PageViews[PageName] }) =>
+      unwrap(api.PUT("/api/admin/preferences/page-views/{page}", { params: { path: { page } }, body: body as never })) as Promise<PageViews>,
+    onSuccess: (data) => client.setQueryData(["admin-page-views"], data),
+  });
+}
+
+/** UI23-5: the saved tiles, in order (all tiles while loading). */
+export function pickTiles<T extends { key: string }>(tiles: T[], saved: readonly string[] | undefined): T[] {
+  if (!saved) return tiles;
+  const chosen = saved.map((key) => tiles.find((t) => t.key === key)).filter((t): t is T => Boolean(t));
+  return chosen.length >= 2 ? chosen : tiles;
+}
+
 /** UI15-8: each area's figures for the Areas page. */
 export function useAreaStats() {
   return useQuery({ queryKey: ["admin-area-stats"], queryFn: () => unwrap(api.GET("/api/admin/areas/stats")), refetchInterval: 60_000 });

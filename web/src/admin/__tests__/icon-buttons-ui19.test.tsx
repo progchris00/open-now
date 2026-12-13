@@ -33,7 +33,9 @@ describe("icons instead of words for utility buttons (UI19-6)", () => {
     const tip = button.querySelector("[data-tooltip]");
     expect(tip?.textContent).toBe("Close");
     expect(tip?.getAttribute("aria-hidden")).toBe("true");
-    expect(tip?.className).toContain("group-hover:opacity-100");
-    expect(tip?.className).toContain("group-focus-visible:opacity-100");
+    // UI23-5: out of the layout until shown (a hidden tip never widens the page).
+    expect(tip?.className).toContain("hidden");
+    expect(tip?.className).toContain("group-hover:block");
+    expect(tip?.className).toContain("group-focus-visible:block");
   });
 });

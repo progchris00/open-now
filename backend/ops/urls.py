@@ -163,6 +163,16 @@ urlpatterns = [
         name="admin-shop-page-preference",
     ),
     path(
+        "admin/preferences/page-views",
+        preferences.PageViewsView.as_view(),
+        name="admin-page-views",
+    ),
+    path(
+        "admin/preferences/page-views/<str:page>",
+        preferences.PageViewView.as_view(),
+        name="admin-page-view",
+    ),
+    path(
         "admin/preferences/rider-page",
         preferences.RiderPagePreferenceView.as_view(),
         name="admin-rider-page-preference",

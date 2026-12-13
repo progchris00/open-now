@@ -11,7 +11,7 @@
  */
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import { dailyCsvUrl, useDailyReport, useReport, useReportCharts } from "@/api/admin";
+import { dailyCsvUrl, usePageView, useDailyReport, useReport, useReportCharts } from "@/api/admin";
 import { useAreas } from "@/api/catalog";
 import { orderStatus } from "@/features/admin/ui/status";
 import { cn } from "@/lib/cn";
@@ -63,6 +63,13 @@ function Figure({ label, value, note }: { label: string; value: string; note?: s
       <dd className="ad-num font-semibold">{value}</dd>
     </div>
   );
+}
+
+/** UI23-5: the saved default range's start ("7", "30", "90" days or "month"). */
+export function startFor(range: string | undefined, now = new Date()): string | null {
+  if (!range || range === "7") return null;
+  if (range === "month") return iso(new Date(now.getFullYear(), now.getMonth(), 1));
+  return iso(new Date(now.getTime() - (Number(range) - 1) * 86_400_000));
 }
 
 /** "▲ 20% vs previous", good or bad by what the figure means (not by the sign). */
@@ -119,7 +126,9 @@ export function ReportsDesk() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const range = rangeOf(params.get("start"), params.get("end"));
+  // UI23-5: no dates / section / compare in the URL → this admin's saved view.
+  const view = usePageView("reports");
+  const range = rangeOf(params.get("start") ?? startFor(view?.range), params.get("end"));
   const area = Number(params.get("area")) || undefined;
   const areas = useAreas();
   const query = { start: range.start, end: range.end, ...(area ? { area } : {}) };
@@ -132,9 +141,9 @@ export function ReportsDesk() {
     router.replace(`${pathname}?${query.toString()}`, { scroll: false });
   };
   const data = range.problem ? undefined : report.data;
-  const rawSection = params.get("section") ?? "";
+  const rawSection = params.get("section") ?? view?.section ?? "";
   const section: Section = SECTIONS.some((x) => x.value === rawSection) ? (rawSection as Section) : "overview";
-  const compare = params.get("compare") !== "0";
+  const compare = params.has("compare") ? params.get("compare") !== "0" : view?.compare !== false;
   const statuses = data ? Object.entries(data.by_status).sort((a, b) => b[1] - a[1]) : [];
 
   return (

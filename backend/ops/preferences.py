@@ -615,3 +615,146 @@ class RiderPagePreferenceView(APIView):
         pref.dashboard = {**pref.dashboard, "rider_page": dict(body.validated_data)}
         pref.save(update_fields=["dashboard", "updated_at"])
         return Response(rider_page_for(request.user))
+
+
+# UI23-5: per-admin page views. View-only (what shows first, which tiles):
+# never rules or money logic. Unknown or stale values fall back to defaults.
+PAGE_VIEWS: dict[str, dict] = {
+    "money": {
+        "tiles": (["cash", "payments", "returns", "carry", "today"], 2),
+        "list": ["cash", "payments", "returns", "totals"],
+    },
+    "bills": {
+        "tiles": (["billed", "collected", "open", "overdue", "shops"], 2),
+        "status": ["auto", "all", "overdue", "open", "paid"],
+        "month": ["last_full", "this"],
+    },
+    "complaints": {
+        "tiles": (["open", "old", "week", "took", "blocked"], 2),
+        "list": ["open", "resolved", "all"],
+        "order": ["oldest", "newest"],
+        "show_blocks": bool,
+    },
+    "reviews": {
+        "tiles": (["shop", "rider", "week", "low", "hidden"], 2),
+        "list": ["all", "low", "no_reply", "hidden"],
+    },
+    "reports": {
+        "section": [
+            "overview",
+            "orders",
+            "sales",
+            "speed",
+            "delivery",
+            "customers",
+            "money",
+            "trust",
+            "shops",
+        ],
+        "range": ["7", "30", "90", "month"],
+        "compare": bool,
+    },
+}
+PAGE_DEFAULTS = {
+    "money": {"list": "cash"},
+    "bills": {"status": "auto", "month": "last_full"},
+    "complaints": {"list": "open", "order": "oldest", "show_blocks": True},
+    "reviews": {"list": "all"},
+    "reports": {"section": "overview", "range": "7", "compare": True},
+}
+
+
+def _page_value(page: str, field: str, value):
+    rule = PAGE_VIEWS[page][field]
+    if isinstance(rule, tuple):
+        allowed, least = rule
+        kept = _clean(value, allowed, allowed, least)
+        return kept
+    if rule is bool:
+        return value if isinstance(value, bool) else PAGE_DEFAULTS[page][field]
+    return value if value in rule else PAGE_DEFAULTS[page][field]
+
+
+def page_views_for(user) -> dict:
+    pref = AdminPreference.objects.filter(user=user).first()
+    saved = (pref.dashboard if pref else {}).get("page_views")
+    saved = saved if isinstance(saved, dict) else {}
+    out = {}
+    for page, fields in PAGE_VIEWS.items():
+        mine = saved.get(page)
+        mine = mine if isinstance(mine, dict) else {}
+        out[page] = {
+            field: _page_value(page, field, mine.get(field)) for field in fields
+        }
+    return out
+
+
+def _tiles_field(allowed: list[str], least: int):
+    return serializers.ListField(
+        child=serializers.ChoiceField(choices=allowed), min_length=least
+    )
+
+
+def _page_serializer(page: str) -> type[serializers.Serializer]:
+    fields = {}
+    for field, rule in PAGE_VIEWS[page].items():
+        if isinstance(rule, tuple):
+            fields[field] = _tiles_field(*rule)
+        elif rule is bool:
+            fields[field] = serializers.BooleanField()
+        else:
+            fields[field] = serializers.ChoiceField(choices=rule)
+
+    def validate(self, attrs):
+        tiles = attrs.get("tiles")
+        if tiles is not None and len(set(tiles)) != len(tiles):
+            raise serializers.ValidationError({"tiles": "Each one only once."})
+        return attrs
+
+    name = f"{page.title()}PageViewSerializer"
+    return type(name, (serializers.Serializer,), {**fields, "validate": validate})
+
+
+PAGE_SERIALIZERS = {page: _page_serializer(page) for page in PAGE_VIEWS}
+PageViewsSerializer = type(
+    "PageViewsSerializer",
+    (serializers.Serializer,),
+    {page: serializer() for page, serializer in PAGE_SERIALIZERS.items()},
+)
+
+
+class PageViewsView(APIView):
+    """GET every page's view for this admin."""
+
+    permission_classes = [IsAdmin]
+
+    @extend_schema(operation_id="adminPageViews", responses=PageViewsSerializer)
+    def get(self, request):
+        return Response(page_views_for(request.user))
+
+
+class PageViewView(APIView):
+    """PUT one page's view (the whole page's choices); answers with all pages."""
+
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminSetPageView",
+        request=PAGE_SERIALIZERS["money"],
+        responses=PageViewsSerializer,
+        description="The body follows the page: see PAGE_VIEWS in ops/preferences.py.",
+    )
+    def put(self, request, page: str):
+        from django.http import Http404
+
+        if page not in PAGE_SERIALIZERS:
+            raise Http404
+        body = PAGE_SERIALIZERS[page](data=request.data)
+        body.is_valid(raise_exception=True)
+        pref, _ = AdminPreference.objects.get_or_create(user=request.user)
+        views = pref.dashboard.get("page_views")
+        views = dict(views) if isinstance(views, dict) else {}
+        views[page] = dict(body.validated_data)
+        pref.dashboard = {**pref.dashboard, "page_views": views}
+        pref.save(update_fields=["dashboard", "updated_at"])
+        return Response(page_views_for(request.user))

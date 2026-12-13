@@ -14,7 +14,7 @@ import { CircleCheck, Clock, Download, Store, TriangleAlert } from "lucide-react
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import { type Bill, type IncomeRow, useAdminBills, useRecordPayment, useShopIncome, useShopIncomeOrders } from "@/api/admin";
+import { type Bill, type IncomeRow, pickTiles, useAdminBills, usePageView, useRecordPayment, useShopIncome, useShopIncomeOrders } from "@/api/admin";
 import { errorMessage } from "@/api/client";
 import { formatDay, formatMonth } from "@/lib/money";
 
@@ -186,10 +186,12 @@ export function BillsDesk() {
   const pathname = usePathname();
   const params = useSearchParams();
   const [open, setOpen] = useOpenParam();
-  const month = monthParam(params.get("month"));
-  const raw = params.get("bills");
-  const filter: BillFilter = raw === "overdue" || raw === "open" || raw === "paid" ? raw : "all";
+  // UI23-5: no ?month= / ?bills= → this admin's saved view.
+  const view = usePageView("bills");
+  const month = params.get("month") || view?.month !== "this" ? monthParam(params.get("month")) : `${manilaToday().slice(0, 7)}-01`;
   const income = useShopIncome(month);
+  const raw = params.get("bills") ?? (view?.status === "auto" || !view ? ((income.data?.totals.overdue_count ?? 0) > 0 ? "overdue" : "all") : view.status);
+  const filter: BillFilter = raw === "overdue" || raw === "open" || raw === "paid" ? raw : "all";
   const bills = useAdminBills(month);
   const go = (changes: Record<string, string>) => {
     const query = new URLSearchParams(params.toString());
@@ -253,13 +255,13 @@ export function BillsDesk() {
       <StatTiles
         label={`${formatMonth(month)} at a glance`}
         loading={income.isPending}
-        tiles={[
+        tiles={pickTiles([
           { key: "billed", label: "Billed", value: peso(t?.billed) },
           { key: "collected", label: "Collected", value: peso(t?.collected) },
           { key: "open", label: "Still open", value: peso(t?.still_open) },
           { key: "overdue", label: "Overdue", value: t?.overdue_count ?? "–", tone: t && t.overdue_count > 0 ? "amber" : "plain" },
           { key: "shops", label: "Shops billed", value: t?.shops_billed ?? "–" },
-        ]}
+        ], view?.tiles)}
       />
       {income.data && all.length > 0 && (
         <p className="text-[17px] text-ad-muted">

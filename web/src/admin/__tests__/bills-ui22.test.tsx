@@ -67,6 +67,8 @@ describe("Monthly bills (UI22-2)", () => {
   });
 
   it("search narrows the shops", async () => {
+    // UI23-5: the page opens on Overdue when there are any; ask for all shops.
+    search = "month=2026-11-01&bills=all";
     const { default: userEvent } = await import("@testing-library/user-event");
     const user = userEvent.setup();
     renderWithQuery(<BillsDesk />);

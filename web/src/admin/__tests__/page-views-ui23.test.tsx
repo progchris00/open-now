@@ -70,9 +70,8 @@ describe("page views in Settings (UI23-5)", () => {
     const user = userEvent.setup();
     renderWithQuery(<AdminRoot><SettingsDesk /></AdminRoot>);
     await screen.findByRole("heading", { name: "Tiles on top" });
-    await user.click(screen.getAllByRole("button", { name: /^Remove/ })[0]);
-    const confirm = await screen.findByRole("alertdialog").catch(() => null);
-    if (confirm) await user.click(within(confirm).getByRole("button", { name: /Remove/ }));
+    await user.click(screen.getByRole("button", { name: "Delete Collected today tile" }));
+    await user.click(await screen.findByRole("button", { name: "Remove tile" }));
     expect(await screen.findByText("Keep at least 2 tiles.")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);
   });

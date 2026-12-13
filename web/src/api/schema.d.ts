@@ -1041,6 +1041,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/preferences/page-views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description GET every page's view for this admin. */
+        get: operations["adminPageViews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/preferences/page-views/{page}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description The body follows the page: see PAGE_VIEWS in ops/preferences.py. */
+        put: operations["adminSetPageView"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/preferences/rider-page": {
         parameters: {
             query?: never;
@@ -4496,6 +4530,29 @@ export interface components {
          * @enum {string}
          */
         BillStatusEnum: "open" | "paid";
+        BillsPageView: {
+            tiles: components["schemas"]["BillsPageViewTilesEnum"][];
+            status: components["schemas"]["BillsPageViewStatusEnum"];
+            month: components["schemas"]["MonthEnum"];
+        };
+        /**
+         * @description * `auto` - auto
+         *     * `all` - all
+         *     * `overdue` - overdue
+         *     * `open` - open
+         *     * `paid` - paid
+         * @enum {string}
+         */
+        BillsPageViewStatusEnum: "auto" | "all" | "overdue" | "open" | "paid";
+        /**
+         * @description * `billed` - billed
+         *     * `collected` - collected
+         *     * `open` - open
+         *     * `overdue` - overdue
+         *     * `shops` - shops
+         * @enum {string}
+         */
+        BillsPageViewTilesEnum: "billed" | "collected" | "open" | "overdue" | "shops";
         /** @enum {unknown} */
         BlankEnum: "";
         Block: {
@@ -4751,6 +4808,28 @@ export interface components {
                 [key: string]: number;
             };
         };
+        ComplaintsPageView: {
+            tiles: components["schemas"]["ComplaintsPageViewTilesEnum"][];
+            list: components["schemas"]["ComplaintsPageViewListEnum"];
+            order: components["schemas"]["OrderEnum"];
+            show_blocks: boolean;
+        };
+        /**
+         * @description * `open` - open
+         *     * `resolved` - resolved
+         *     * `all` - all
+         * @enum {string}
+         */
+        ComplaintsPageViewListEnum: "open" | "resolved" | "all";
+        /**
+         * @description * `open` - open
+         *     * `old` - old
+         *     * `week` - week
+         *     * `took` - took
+         *     * `blocked` - blocked
+         * @enum {string}
+         */
+        ComplaintsPageViewTilesEnum: "open" | "old" | "week" | "took" | "blocked";
         Conversation: {
             readonly id: number;
             readonly shop_id: number;
@@ -5454,6 +5533,27 @@ export interface components {
             read_at?: string | null;
             readonly sender_name: string;
         };
+        MoneyPageView: {
+            tiles: components["schemas"]["MoneyPageViewTilesEnum"][];
+            list: components["schemas"]["MoneyPageViewListEnum"];
+        };
+        /**
+         * @description * `cash` - cash
+         *     * `payments` - payments
+         *     * `returns` - returns
+         *     * `totals` - totals
+         * @enum {string}
+         */
+        MoneyPageViewListEnum: "cash" | "payments" | "returns" | "totals";
+        /**
+         * @description * `cash` - cash
+         *     * `payments` - payments
+         *     * `returns` - returns
+         *     * `carry` - carry
+         *     * `today` - today
+         * @enum {string}
+         */
+        MoneyPageViewTilesEnum: "cash" | "payments" | "returns" | "carry" | "today";
         MoneySummary: {
             cash_problems: number;
             payments_to_check: number;
@@ -5463,6 +5563,12 @@ export interface components {
             /** Format: decimal */
             collected_today: string;
         };
+        /**
+         * @description * `last_full` - last_full
+         *     * `this` - this
+         * @enum {string}
+         */
+        MonthEnum: "last_full" | "this";
         /** @description C9: the customer's own review of the order. */
         MyOrderReview: {
             id: number;
@@ -5681,6 +5787,12 @@ export interface components {
             to_review: number;
         };
         /**
+         * @description * `oldest` - oldest
+         *     * `newest` - newest
+         * @enum {string}
+         */
+        OrderEnum: "oldest" | "newest";
+        /**
          * @description * `me` - Just me
          *     * `family` - Family
          *     * `group` - Office or group
@@ -5846,6 +5958,13 @@ export interface components {
             reason: string;
             confirm: string;
             code: string;
+        };
+        PageViews: {
+            money: components["schemas"]["MoneyPageView"];
+            bills: components["schemas"]["BillsPageView"];
+            complaints: components["schemas"]["ComplaintsPageView"];
+            reviews: components["schemas"]["ReviewsPageView"];
+            reports: components["schemas"]["ReportsPageView"];
         };
         /**
          * @description * `figures` - figures
@@ -6325,6 +6444,14 @@ export interface components {
             /** Format: decimal */
             unit_price: string;
         };
+        /**
+         * @description * `7` - 7
+         *     * `30` - 30
+         *     * `90` - 90
+         *     * `month` - month
+         * @enum {string}
+         */
+        RangeEnum: "7" | "30" | "90" | "month";
         Rating: {
             average: string | null;
             count: number;
@@ -6468,6 +6595,11 @@ export interface components {
             cash: components["schemas"]["CashReport"];
             undos: components["schemas"]["UndoCount"][];
         };
+        ReportsPageView: {
+            section: components["schemas"]["SectionEnum"];
+            range: components["schemas"]["RangeEnum"];
+            compare: boolean;
+        };
         ResendCode: {
             /** Format: date-time */
             resend_after: string | null;
@@ -6520,6 +6652,27 @@ export interface components {
                 [key: string]: number;
             };
         };
+        ReviewsPageView: {
+            tiles: components["schemas"]["ReviewsPageViewTilesEnum"][];
+            list: components["schemas"]["ReviewsPageViewListEnum"];
+        };
+        /**
+         * @description * `all` - all
+         *     * `low` - low
+         *     * `no_reply` - no_reply
+         *     * `hidden` - hidden
+         * @enum {string}
+         */
+        ReviewsPageViewListEnum: "all" | "low" | "no_reply" | "hidden";
+        /**
+         * @description * `shop` - shop
+         *     * `rider` - rider
+         *     * `week` - week
+         *     * `low` - low
+         *     * `hidden` - hidden
+         * @enum {string}
+         */
+        ReviewsPageViewTilesEnum: "shop" | "rider" | "week" | "low" | "hidden";
         Reward: {
             readonly id: number;
             product: number;
@@ -6659,6 +6812,19 @@ export interface components {
             title: string;
             body: string;
         };
+        /**
+         * @description * `overview` - overview
+         *     * `orders` - orders
+         *     * `sales` - sales
+         *     * `speed` - speed
+         *     * `delivery` - delivery
+         *     * `customers` - customers
+         *     * `money` - money
+         *     * `trust` - trust
+         *     * `shops` - shops
+         * @enum {string}
+         */
+        SectionEnum: "overview" | "orders" | "sales" | "speed" | "delivery" | "customers" | "money" | "trust" | "shops";
         Security: {
             recovery_codes_left: number;
             /** Format: date-time */
@@ -9021,6 +9187,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrdersTable"];
+                };
+            };
+        };
+    };
+    adminPageViews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageViews"];
+                };
+            };
+        };
+    };
+    adminSetPageView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoneyPageView"];
+                "application/x-www-form-urlencoded": components["schemas"]["MoneyPageView"];
+                "multipart/form-data": components["schemas"]["MoneyPageView"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageViews"];
                 };
             };
         };

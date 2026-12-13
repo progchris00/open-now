@@ -40,7 +40,7 @@ describe("settings sections come from one list (UI14-2)", () => {
       expect(s.label && s.summary && s.keywords.length).toBeTruthy();
       expect(s.scope).toBe("you");
     }
-    expect(PERSONAL_SECTIONS.map((s) => s.id)).toEqual(["dashboard", "search", "orders-page", "today-view", "shop-page", "rider-page", "rows-per-page"]);
+    expect(PERSONAL_SECTIONS.map((s) => s.id)).toEqual(["dashboard", "search", "orders-page", "today-view", "shop-page", "rider-page", "cash-view", "bills-view", "complaints-view", "reviews-view", "reports-view", "rows-per-page"]);
   });
 
   it("old section ids still land in the right place", () => {

@@ -21,6 +21,8 @@ import {
   useMoneyReturns,
   useMoneySummary,
   useMoneyTotals,
+  usePageView,
+  pickTiles,
 } from "@/api/admin";
 import { errorMessage } from "@/api/client";
 
@@ -317,7 +319,10 @@ export function CashDesk() {
   const pathname = usePathname();
   const params = useSearchParams();
   const raw = params.get("tab");
-  const tab: Tab = raw === "payments" || raw === "returns" || raw === "totals" ? raw : "cash";
+  // UI23-5: no ?tab= → the list this admin chose in Settings.
+  const view = usePageView("money");
+  const pick = raw ?? view?.list ?? "cash";
+  const tab: Tab = pick === "payments" || pick === "returns" || pick === "totals" ? pick : "cash";
   const summary = useMoneySummary();
   const [q, setQ] = useState("");
   const [date, setDate] = useState(() => localToday());
@@ -328,13 +333,13 @@ export function CashDesk() {
       <StatTiles
         label="Money at a glance"
         loading={summary.isPending}
-        tiles={[
+        tiles={pickTiles([
           { key: "cash", label: "Cash problems", value: s?.cash_problems ?? "–", tone: s && s.cash_problems > 0 ? "amber" : "plain" },
           { key: "payments", label: "Payments to check", value: s?.payments_to_check ?? "–", tone: s && s.payments_to_check > 0 ? "amber" : "plain" },
           { key: "returns", label: "Returns waiting", value: s?.returns_waiting ?? "–" },
           { key: "carry", label: "Cash riders carry", value: peso(s?.cash_with_riders) },
           { key: "today", label: "Collected today", value: peso(s?.collected_today) },
-        ]}
+        ], view?.tiles)}
       />
       {summary.isError && <ErrorState message="The totals could not be loaded." onRetry={() => void summary.refetch()} />}
       <FilterRail

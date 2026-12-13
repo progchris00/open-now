@@ -7,7 +7,7 @@
  * ("Applies to everyone") come from the server (settings_store.registry).
  */
 import type { LucideIcon } from "lucide-react";
-import { Bike, ChartColumn, ClipboardList, LayoutDashboard, Rows3, Search, Store } from "lucide-react";
+import { Bike, ChartColumn, ChartLine, ClipboardList, LayoutDashboard, MessageSquareWarning, ReceiptText, Rows3, Search, Star, Store, Wallet } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { type ComponentType, useEffect, useRef } from "react";
 
@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 
 import { DashboardChoices } from "./DashboardChoices";
 import { OrdersFiltersChoices } from "./OrdersFiltersChoices";
+import { StartChoices, TileChoices } from "./PageViewChoices";
 import { OrdersTableChoices } from "./OrdersTableChoices";
 import { SearchChoices } from "./SearchChoices";
 import { RiderFiguresChoices, RiderPeriodsChoices, ShopFiguresChoices, ShopPeriodsChoices } from "./ShopPageChoices";
@@ -100,6 +101,64 @@ export const PERSONAL_SECTIONS: PersonalSection[] = [
       { id: "figures", label: "What the overview shows", component: RiderFiguresChoices, keywords: ["figures", "earnings", "deliveries", "offers"] },
       { id: "periods", label: "Periods to compare", component: RiderPeriodsChoices, keywords: ["yesterday", "week", "month", "periods"] },
     ],
+  },
+  // UI23-5: page views (tiles and what each page opens on).
+  {
+    id: "cash-view",
+    label: "Cash & payments view",
+    summary: "The tiles on Cash & payments and the list it opens on.",
+    scope: "you",
+    icon: Wallet,
+    keywords: ["cash & payments", "money", "tiles", "cash problems", "payments"],
+    tabs: [
+      { id: "tiles", label: "Tiles on top", component: () => <TileChoices page="money" />, keywords: ["tiles", "figures"] },
+      { id: "start", label: "What it opens on", component: () => <StartChoices page="money" />, keywords: ["first list", "default"] },
+    ],
+  },
+  {
+    id: "bills-view",
+    label: "Monthly bills view",
+    summary: "The tiles on Monthly bills, and the status and month it opens on.",
+    scope: "you",
+    icon: ReceiptText,
+    keywords: ["monthly bills", "bills", "tiles", "overdue", "month"],
+    tabs: [
+      { id: "tiles", label: "Tiles on top", component: () => <TileChoices page="bills" />, keywords: ["tiles", "figures"] },
+      { id: "start", label: "What it opens on", component: () => <StartChoices page="bills" />, keywords: ["status", "month", "default"] },
+    ],
+  },
+  {
+    id: "complaints-view",
+    label: "Complaints view",
+    summary: "The tiles on Complaints, the list it opens on and its order.",
+    scope: "you",
+    icon: MessageSquareWarning,
+    keywords: ["complaints", "tiles", "oldest first", "blocked numbers"],
+    tabs: [
+      { id: "tiles", label: "Tiles on top", component: () => <TileChoices page="complaints" />, keywords: ["tiles", "figures"] },
+      { id: "start", label: "What it opens on", component: () => <StartChoices page="complaints" />, keywords: ["order", "default", "blocked"] },
+    ],
+  },
+  {
+    id: "reviews-view",
+    label: "Reviews view",
+    summary: "The tiles on Reviews and the list it opens on.",
+    scope: "you",
+    icon: Star,
+    keywords: ["reviews", "ratings", "tiles", "low ratings"],
+    tabs: [
+      { id: "tiles", label: "Tiles on top", component: () => <TileChoices page="reviews" />, keywords: ["tiles", "figures"] },
+      { id: "start", label: "What it opens on", component: () => <StartChoices page="reviews" />, keywords: ["default"] },
+    ],
+  },
+  {
+    id: "reports-view",
+    label: "Reports view",
+    summary: "The section, dates and comparison Reports opens with.",
+    scope: "you",
+    icon: ChartLine,
+    keywords: ["reports", "charts", "dates", "compare", "previous period"],
+    component: () => <StartChoices page="reports" />,
   },
   {
     id: "rows-per-page",
