@@ -168,7 +168,7 @@ export function FilterRail({
   children: ReactNode;
 }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-6">
+    <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-6">
       <aside
         aria-label="Filters"
         className="grid min-w-0 gap-4 rounded-xl border border-ad-line bg-ad-surface p-3 lg:sticky lg:top-20 [&_input]:w-full [&_select]:w-full"

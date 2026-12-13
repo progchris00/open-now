@@ -82,7 +82,8 @@ function Frame({ children }: { children: ReactNode }) {
             {/* UI19-7: Philippine date and time, left of the search (time only on phones). */}
             <span title="PH time" className="text-ad-muted">
               <PhClock className="hidden lg:inline" />
-              <PhClock compact className="lg:hidden" />
+              {/* UI22: hidden on the narrowest phones (under 380 px) so the bar never widens the page. */}
+              <PhClock compact className="lg:hidden max-[380px]:hidden" />
             </span>
             <button
               ref={searchButton}
