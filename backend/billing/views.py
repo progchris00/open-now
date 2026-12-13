@@ -148,6 +148,14 @@ class IncomeTotalsSerializer(serializers.Serializer):
     online_income = serializers.DecimalField(max_digits=14, decimal_places=2)
     cash_income = serializers.DecimalField(max_digits=14, decimal_places=2)
     fees_owed = serializers.DecimalField(max_digits=14, decimal_places=2)
+    # UI22-2: the month's bills (tiles and Show counts).
+    billed = serializers.DecimalField(max_digits=14, decimal_places=2)
+    collected = serializers.DecimalField(max_digits=14, decimal_places=2)
+    still_open = serializers.DecimalField(max_digits=14, decimal_places=2)
+    shops_billed = serializers.IntegerField()
+    overdue_count = serializers.IntegerField()
+    open_count = serializers.IntegerField()
+    paid_count = serializers.IntegerField()
 
 
 class IncomeSerializer(serializers.Serializer):

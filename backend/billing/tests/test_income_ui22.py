@@ -43,12 +43,28 @@ def test_bill_totals(api, admin, area, food) -> None:
     late = bill(a, "300", date(2026, 12, 1))  # due before today → overdue
     bill(b, "200", date(2999, 1, 1))  # still open
     paid = bill(c, "100", date(2026, 12, 7), status="paid")
-    BillPayment.objects.create(bill=paid, amount=Decimal("100"), receipt_number="R1", coordinator="X", recorded_by=admin)
-    BillPayment.objects.create(bill=late, amount=Decimal("50"), receipt_number="R2", coordinator="X", recorded_by=admin)
+    BillPayment.objects.create(
+        bill=paid,
+        amount=Decimal("100"),
+        receipt_number="R1",
+        coordinator="X",
+        recorded_by=admin,
+    )
+    BillPayment.objects.create(
+        bill=late,
+        amount=Decimal("50"),
+        receipt_number="R2",
+        coordinator="X",
+        recorded_by=admin,
+    )
 
     totals = api(admin).get(URL, {"month": NOV}).json()["totals"]
     assert totals["billed"] == "600.00"
     assert totals["collected"] == "150.00"
     assert totals["still_open"] == "450.00"  # 250 overdue + 200 open
     assert totals["shops_billed"] == 3
-    assert (totals["overdue_count"], totals["open_count"], totals["paid_count"]) == (1, 1, 1)
+    assert (totals["overdue_count"], totals["open_count"], totals["paid_count"]) == (
+        1,
+        1,
+        1,
+    )

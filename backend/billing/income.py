@@ -88,6 +88,31 @@ def income_rows(month: date) -> dict:
     keys = ("income", "discounts", "online_income", "cash_income", "fees_owed")
     totals = {key: sum((row[key] for row in rows), ZERO) for key in keys}
     totals["delivered_orders"] = sum(row["delivered_orders"] for row in rows)
+    # UI22-2: the month's bills for the tiles (every bill of the month, paid
+    # amounts summed in the database).
+    month_bills = MonthlyBill.objects.filter(month=month).annotate(
+        paid_sum=_sum("payments__amount")
+    )
+    billed = collected = still_open = ZERO
+    counts = {"open": 0, "overdue": 0, "paid": 0}
+    for b in month_bills:
+        billed += b.total
+        collected += b.paid_sum
+        state = b.status
+        if b.status == MonthlyBill.Status.OPEN:
+            still_open += b.total - b.paid_sum
+            if b.due_date < today:
+                state = "overdue"
+        counts[state] = counts.get(state, 0) + 1
+    totals.update(
+        billed=billed,
+        collected=collected,
+        still_open=still_open,
+        shops_billed=len(month_bills),
+        overdue_count=counts["overdue"],
+        open_count=counts["open"],
+        paid_count=counts["paid"],
+    )
     return {
         "month": month,
         "so_far": next_month(month) > today,

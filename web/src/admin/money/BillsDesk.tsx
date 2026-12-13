@@ -5,10 +5,12 @@
  * Openow. The month and the bill filter live in the URL; a shop opens in
  * the drawer (?open=shop-3) with its bill, Record payment and its orders.
  * Every total comes from the server; nothing is added up here.
+ * UI22-2: tiles for the month, the status as a Show list on the left (counts
+ * from the server), Month and search above the table.
  */
 import { manilaToday } from "@/components/ui/date-input";
 import { MonthInput } from "@/components/ui/month-input";
-import { Download } from "lucide-react";
+import { CircleCheck, Clock, Download, Store, TriangleAlert } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
@@ -25,7 +27,7 @@ import { Field, Input } from "../ui/field";
 import { Money } from "../ui/money";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
-import { Tabs } from "../ui/tabs";
+import { FilterRail, ShowFilter, StatTiles } from "../ui/tracker";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
 
@@ -176,6 +178,9 @@ function ShopDrawer({ row, bill, month, soFar }: { row: IncomeRow; bill?: Bill; 
   );
 }
 
+const peso = (value: string | undefined) =>
+  value === undefined ? "–" : `₱${Number(value).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
 export function BillsDesk() {
   const router = useRouter();
   const pathname = usePathname();
@@ -195,7 +200,11 @@ export function BillsDesk() {
 
   const all = income.data?.rows ?? [];
   const rows = filter === "all" ? all : all.filter((r) => r.bill_status === filter);
+  const t = income.data?.totals;
   const overdue = all.filter((r) => r.bill_status === "overdue").length;
+  const [q, setQ] = useState("");
+  const needle = q.trim().toLowerCase();
+  const shown = needle ? rows.filter((r) => r.shop_name.toLowerCase().includes(needle)) : rows;
   const openId = shopKey(open);
   const openRow = all.find((r) => r.shop_id === openId);
   const billOf = (row: IncomeRow) => bills.data?.find((bill) => bill.id === row.bill_id);
@@ -234,17 +243,24 @@ export function BillsDesk() {
             Export CSV
           </a>
         }
-      >
-        <Field label="Month">
-          {/* UI22-0: our month picker (no future months), not the browser's box. */}
-          <MonthInput tone="admin" value={month.slice(0, 7)} max={manilaToday().slice(0, 7)} onChange={(m) => m && go({ month: m })} />
-        </Field>
-      </PageHeader>
+      />
       {income.data?.so_far && (
         <p role="status" className="rounded-xl bg-ad-blue-soft px-4 py-2 text-ad-blue">
           {formatMonth(month)} is still running: the figures are so far.
         </p>
       )}
+      {/* UI22-2: the month at a glance (every figure from the server). */}
+      <StatTiles
+        label={`${formatMonth(month)} at a glance`}
+        loading={income.isPending}
+        tiles={[
+          { key: "billed", label: "Billed", value: peso(t?.billed) },
+          { key: "collected", label: "Collected", value: peso(t?.collected) },
+          { key: "open", label: "Still open", value: peso(t?.still_open) },
+          { key: "overdue", label: "Overdue", value: t?.overdue_count ?? "–", tone: t && t.overdue_count > 0 ? "amber" : "plain" },
+          { key: "shops", label: "Shops billed", value: t?.shops_billed ?? "–" },
+        ]}
+      />
       {income.data && all.length > 0 && (
         <p className="text-[17px] text-ad-muted">
           In {formatMonth(month)}, shops earned <Money value={income.data.totals.income} className="font-bold text-ad-ink" /> from{" "}
@@ -257,39 +273,54 @@ export function BillsDesk() {
           )}
         </p>
       )}
-      <Tabs
-        label="Bills"
-        value={filter}
-        onChange={(value) => go({ bills: value })}
-        tabs={[
-          { value: "all", label: "All shops" },
-          { value: "overdue", label: "Overdue", count: overdue },
-          { value: "open", label: "Open" },
-          { value: "paid", label: "Paid" },
-        ]}
-      />
-      {income.isPending ? (
-        <Skeleton label="Adding up the month" lines={6} />
-      ) : income.isError ? (
-        <ErrorState message="Bills could not be loaded." onRetry={() => void income.refetch()} />
-      ) : (
-        <Table
-          caption={`Shop income and bills for ${formatMonth(month)}`}
-          prefKey="shop-income"
-          rows={rows}
-          columns={columns}
-          rowKey={(r) => r.shop_id}
-          rowLabel={(r) => r.shop_name}
-          onOpen={(r) => setOpen(`shop-${r.shop_id}`)}
-          openKey={openId}
-          searchText={(r) => r.shop_name}
-          empty={all.length === 0 ? "No delivered orders this month." : "No bills match."}
-        />
-      )}
       <p className="text-sm text-ad-muted">
         Income is the items total of delivered orders after discounts, without the delivery fee (the rider&apos;s) and the service fee
         (Openow&apos;s). Failed and cancelled orders never count.
       </p>
+      <FilterRail
+        filters={
+          <ShowFilter
+            value={filter}
+            onChange={(value) => go({ bills: value })}
+            options={[
+              { value: "all", label: "All shops", icon: Store, count: income.data ? all.length : undefined },
+              { value: "overdue", label: "Overdue", icon: TriangleAlert, count: t?.overdue_count },
+              { value: "open", label: "Open", icon: Clock, count: t?.open_count },
+              { value: "paid", label: "Paid", icon: CircleCheck, count: t?.paid_count },
+            ]}
+          />
+        }
+        bar={
+          <>
+            <Field label="Month">
+              {/* UI22-0: our month picker (no future months), not the browser's box. */}
+              <MonthInput tone="admin" value={month.slice(0, 7)} max={manilaToday().slice(0, 7)} onChange={(m) => m && go({ month: m })} />
+            </Field>
+            <label className="grid gap-1 text-sm font-semibold">
+              Find a shop
+              <Input type="search" placeholder="Shop name" value={q} onChange={(e) => setQ(e.target.value)} />
+            </label>
+          </>
+        }
+      >
+        {income.isPending ? (
+          <Skeleton label="Adding up the month" lines={6} />
+        ) : income.isError ? (
+          <ErrorState message="Bills could not be loaded." onRetry={() => void income.refetch()} />
+        ) : (
+          <Table
+            caption={`Shop income and bills for ${formatMonth(month)}`}
+            prefKey="shop-income"
+            rows={shown}
+            columns={columns}
+            rowKey={(r) => r.shop_id}
+            rowLabel={(r) => r.shop_name}
+            onOpen={(r) => setOpen(`shop-${r.shop_id}`)}
+            openKey={openId}
+            empty={all.length === 0 ? "No delivered orders this month." : "No bills match."}
+          />
+        )}
+      </FilterRail>
       {openRow && (
         <Drawer title={`${openRow.shop_name}, ${formatMonth(month)}`} onClose={() => setOpen(null)}>
           <ShopDrawer row={openRow} bill={billOf(openRow)} month={month} soFar={Boolean(income.data?.so_far)} />

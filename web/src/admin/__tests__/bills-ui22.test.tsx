@@ -41,6 +41,7 @@ describe("Monthly bills (UI22-2)", () => {
   it("tiles from the server's totals; Overdue amber", async () => {
     renderWithQuery(<BillsDesk />);
     const tiles = await screen.findByRole("group", { name: "November 2026 at a glance" });
+    await within(tiles).findByText("₱900.00");
     expect(within(tiles).getByText("Billed").parentElement?.textContent).toContain("900");
     expect(within(tiles).getByText("Collected").parentElement?.textContent).toContain("300");
     expect(within(tiles).getByText("Overdue").closest("li")?.className).toContain("amber");
@@ -49,6 +50,7 @@ describe("Monthly bills (UI22-2)", () => {
   it("status is a Show list on the left with counts; month and search above the table", async () => {
     renderWithQuery(<BillsDesk />);
     const rail = await screen.findByRole("complementary", { name: "Filters" });
+    await screen.findByRole("table");
     expect(within(rail).getByRole("radio", { name: /Overdue/ }).textContent).toContain("1");
     expect(within(rail).getByRole("radio", { name: /Paid/ }).textContent).toContain("1");
     expect(screen.queryByRole("tablist")).toBeNull();
