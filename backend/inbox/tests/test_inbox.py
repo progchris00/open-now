@@ -107,3 +107,17 @@ def test_limits_and_read_only(api, admin, area, food, monkeypatch) -> None:
         .status_code
         == 409
     )
+
+
+def test_thread_list_has_messenger_details(api, admin, area, food) -> None:
+    """UI19-1: who wrote last ("You: "), when the party read it ("Seen"), and the photo."""
+    shop = make_shop(area, food, name="Kape")
+    client = api(admin)
+    thread = thread_for(client, shop=shop.pk)
+    assert thread["photo"] is None and thread["party_read_at"] is None
+    client.post(f"/api/admin/inbox/threads/{thread['id']}/messages", {"body": "Hi"}, format="json")
+    row = next(t for t in client.get("/api/admin/inbox/threads").json() if t["id"] == thread["id"])
+    assert row["last_side"] == "admin" and row["party_read_at"] is None
+    api(shop.owner).get("/api/support-chat")
+    row = next(t for t in client.get("/api/admin/inbox/threads").json() if t["id"] == thread["id"])
+    assert row["party_read_at"] is not None
