@@ -131,15 +131,93 @@ class NotMineView(APIView):
         )
 
 
+class AdminComplaintSerializer(ComplaintSerializer):
+    """UI23-1: the admin list also names the shop and the reporter."""
+
+    shop_id = serializers.IntegerField(source="order.shop_id", read_only=True)
+    shop_name = serializers.CharField(source="order.shop.name", read_only=True)
+
+    class Meta(ComplaintSerializer.Meta):
+        fields = ComplaintSerializer.Meta.fields + [
+            "shop_id",
+            "shop_name",
+            "reporter_mobile",
+            "resolved_at",
+        ]
+
+
 class AdminComplaintsView(APIView):
     permission_classes = [IsAdmin]
 
     @extend_schema(
-        operation_id="adminComplaints", responses={200: ComplaintSerializer(many=True)}
+        operation_id="adminComplaints",
+        responses={200: AdminComplaintSerializer(many=True)},
     )
     def get(self, request):
-        complaints = Complaint.objects.order_by("status", "created_at")[:300]
-        return Response(ComplaintSerializer(complaints, many=True).data)
+        complaints = Complaint.objects.select_related("order__shop").order_by(
+            "status", "created_at"
+        )[:500]
+        return Response(AdminComplaintSerializer(complaints, many=True).data)
+
+
+class ComplaintSummarySerializer(serializers.Serializer):
+    open = serializers.IntegerField()
+    older_than_day = serializers.IntegerField()
+    resolved_week = serializers.IntegerField()
+    resolved = serializers.IntegerField()
+    all = serializers.IntegerField()
+    blocked = serializers.IntegerField()
+    avg_resolve_hours = serializers.FloatField(allow_null=True)
+    by_type = serializers.DictField(child=serializers.IntegerField())
+
+
+class AdminComplaintSummaryView(APIView):
+    """UI23-1: the Complaints tiles and Show counts."""
+
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminComplaintSummary",
+        responses={200: ComplaintSummarySerializer},
+    )
+    def get(self, request):
+        from datetime import timedelta
+
+        from django.db.models import Avg, Count, F
+        from django.utils import timezone
+
+        now = timezone.now()
+        open_ = Complaint.objects.filter(status=Complaint.Status.OPEN)
+        resolved = Complaint.objects.filter(status=Complaint.Status.RESOLVED)
+        month = timezone.localtime(now).replace(
+            day=1, hour=0, minute=0, second=0, microsecond=0
+        )
+        took = resolved.filter(
+            resolved_at__isnull=False, resolved_at__gte=month
+        ).aggregate(t=Avg(F("resolved_at") - F("created_at")))["t"]
+        by_type = dict(
+            open_.values_list("type").annotate(n=Count("pk")).values_list("type", "n")
+        )
+        return Response(
+            ComplaintSummarySerializer(
+                {
+                    "open": open_.count(),
+                    "older_than_day": open_.filter(
+                        created_at__lt=now - timedelta(hours=24)
+                    ).count(),
+                    "resolved_week": resolved.filter(
+                        resolved_at__gte=now - timedelta(days=7)
+                    ).count(),
+                    "resolved": resolved.count(),
+                    "all": Complaint.objects.count(),
+                    "blocked": BlockedNumber.objects.filter(active=True).count(),
+                    "avg_resolve_hours": round(took.total_seconds() / 3600, 1)
+                    if took
+                    else None,
+                    "by_type": by_type,
+                }
+            ).data
+        )
 
 
 class AdminResolveView(APIView):

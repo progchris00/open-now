@@ -84,7 +84,8 @@ describe("complaints (UI4-8)", () => {
     render(<ComplaintsDesk />);
     const table = await screen.findByRole("table", { name: "Complaints" });
     expect(within(table).getAllByRole("row")).toHaveLength(2);
-    expect(within(screen.getByRole("tab", { name: /Open/ })).getByText("1")).toBeTruthy();
+    // UI23-1: a Show list (counts come from the summary).
+    expect(screen.getByRole("radio", { name: /^Open/ }).getAttribute("aria-checked")).toBe("true");
     await user.click(within(table).getByRole("button", { name: "Something was missing" }));
     expect(router.replace).toHaveBeenCalledWith("/admin/complaints?open=complaint-5", { scroll: false });
   });

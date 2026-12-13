@@ -7,6 +7,7 @@ import { api, unwrap } from "./client";
 import type { components } from "./schema";
 
 export type Complaint = components["schemas"]["Complaint"];
+export type AdminComplaint = components["schemas"]["AdminComplaint"];
 export type Block = components["schemas"]["Block"];
 export type Inquiry = components["schemas"]["Inquiry"];
 
@@ -50,6 +51,15 @@ export function useAdminComplaints() {
   return useQuery({
     queryKey: ["admin-complaints"],
     queryFn: () => unwrap(api.GET("/api/admin/complaints")),
+  });
+}
+
+/** UI23-1: the Complaints tiles and Show counts. */
+export function useComplaintSummary() {
+  return useQuery({
+    queryKey: ["admin-complaints", "summary"],
+    queryFn: () => unwrap(api.GET("/api/admin/complaints/summary")),
+    refetchInterval: 60_000,
   });
 }
 

@@ -6,14 +6,16 @@
  * (?open=complaint-5) to resolve it with a written resolution and, when the
  * customer was refunded, the refund flag (which takes back the order's
  * Balik Suki points). Blocked numbers: block with a reason, unblock with a
- * confirm.
+ * confirm. UI23-1: tiles, the lists and the complaint types as Show lists
+ * on the left (true counts from the server), search and dates above.
  */
+import { Ban, CircleCheck, Inbox, List } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { errorMessage } from "@/api/client";
-import { type Complaint, useAdminComplaints, useBlockNumber, useBlocks, useResolveComplaint, useUnblock } from "@/api/support";
+import { type AdminComplaint as Complaint, useAdminComplaints, useComplaintSummary, useBlockNumber, useBlocks, useResolveComplaint, useUnblock } from "@/api/support";
 
 import { useOpenParam } from "../shell/useOpen";
 import { Badge } from "../ui/badge";
@@ -23,7 +25,8 @@ import { Drawer } from "../ui/drawer";
 import { Field, Input, Textarea } from "../ui/field";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
-import { Tabs } from "../ui/tabs";
+import { FilterRail, ShowFilter, StatTiles } from "../ui/tracker";
+import { DateRangeInput } from "@/components/ui/date-range-input";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
 
@@ -200,34 +203,70 @@ function Blocks() {
   );
 }
 
+/** "3 h", "2 d": how long a complaint has waited. */
+export function age(created: string, now: number): string {
+  const hours = Math.max(0, Math.floor((now - new Date(created).getTime()) / 3_600_000));
+  return hours < 24 ? `${hours} h` : `${Math.floor(hours / 24)} d`;
+}
+
 export function ComplaintsDesk() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const [open, setOpen] = useOpenParam();
   const complaints = useAdminComplaints();
+  const summary = useComplaintSummary();
+  const s = summary.data;
   const raw = params.get("tab");
   const tab: Tab = raw === "resolved" || raw === "all" || raw === "blocks" ? raw : "open";
+  const rawType = params.get("type") ?? "";
+  const type = rawType in TYPES ? rawType : "";
+  const [q, setQ] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const go = (changes: Record<string, string>) => {
+    const query = new URLSearchParams(params.toString());
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) query.set(key, value);
+      else query.delete(key);
+    }
+    query.delete("open");
+    router.replace(`${pathname}?${query.toString()}`, { scroll: false });
+  };
   const rows = complaints.data ?? [];
-  const openCount = rows.filter((r) => r.status === "open").length;
-  const shown = rows.filter((r) => tab === "all" || (tab === "open" ? r.status === "open" : r.status !== "open"));
+  const needle = q.trim().toLowerCase().replace(/^#/, "");
+  const digits = needle.replace(/\D/g, "");
+  const day = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
+  const shown = rows
+    .filter((r) => tab === "all" || (tab === "open" ? r.status === "open" : r.status !== "open"))
+    .filter((r) => !type || r.type === type)
+    .filter((r) => (!from || day(r.created_at) >= from) && (!to || day(r.created_at) <= to))
+    .filter(
+      (r) =>
+        !needle ||
+        String(r.order) === needle ||
+        r.shop_name.toLowerCase().includes(needle) ||
+        r.details.toLowerCase().includes(needle) ||
+        (digits.length >= 4 && (r.reporter_mobile ?? "").replace(/\D/g, "").slice(-10).includes(digits.slice(-10))),
+    );
   const openId = complaintKey(open);
   const chosen = rows.find((r) => r.id === openId);
   const now = complaints.dataUpdatedAt;
 
   const columns: Column<Complaint>[] = [
     { key: "type", header: "Complaint", cell: (c) => TYPES[c.type] ?? c.type, sortBy: (c) => c.type },
+    { key: "shop", header: "Shop", cell: (c) => c.shop_name || "—", sortBy: (c) => c.shop_name },
     { key: "order", header: "Order", cell: (c) => `#${c.order}`, sortBy: (c) => c.order },
     { key: "details", header: "What they said", cell: (c) => <span className="line-clamp-2">{c.details}</span>, wide: true },
     {
       key: "age",
-      header: "Reported",
-      cell: (c) => {
-        const hours = Math.floor((now - new Date(c.created_at).getTime()) / 3_600_000);
-        return (
-          <span className={c.status === "open" && hours >= 24 ? "font-semibold text-ad-amber-ink" : undefined}>{when(c.created_at)}</span>
-        );
-      },
+      header: "Waiting",
+      cell: (c) =>
+        c.status === "open" ? (
+          <Badge tone={now - new Date(c.created_at).getTime() >= 86_400_000 ? "amber" : "neutral"}>{age(c.created_at, now)}</Badge>
+        ) : (
+          <span className="text-sm text-ad-muted">{when(c.created_at)}</span>
+        ),
       sortBy: (c) => c.created_at,
     },
     { key: "state", header: "State", cell: (c) => <Badge tone={c.status === "open" ? "amber" : "green"}>{c.status === "open" ? "Open" : "Resolved"}</Badge> },
@@ -236,36 +275,86 @@ export function ComplaintsDesk() {
   return (
     <div className="grid gap-6">
       <PageHeader title={<>Complaints</>} description={<>What customers reported about their orders, and numbers blocked for abuse.</>} />
-      <Tabs
-        label="Complaints"
-        value={tab}
-        onChange={(next) => router.replace(`${pathname}?tab=${next}`, { scroll: false })}
-        tabs={[
-          { value: "open", label: "Open", count: openCount },
-          { value: "resolved", label: "Resolved" },
-          { value: "all", label: "All" },
-          { value: "blocks", label: "Blocked numbers" },
+      <StatTiles
+        label="Complaints at a glance"
+        loading={summary.isPending}
+        tiles={[
+          { key: "open", label: "Open now", value: s?.open ?? "–", tone: s && s.open > 0 ? "amber" : "plain" },
+          { key: "old", label: "Older than 24 h", value: s?.older_than_day ?? "–", tone: s && s.older_than_day > 0 ? "amber" : "plain" },
+          { key: "week", label: "Resolved this week", value: s?.resolved_week ?? "–" },
+          { key: "took", label: "Time to resolve", value: s ? (s.avg_resolve_hours === null ? "No data" : `${s.avg_resolve_hours} h`) : "–", sub: "average this month" },
+          { key: "blocked", label: "Blocked numbers", value: s?.blocked ?? "–" },
         ]}
       />
-      {tab === "blocks" ? (
-        <Blocks />
-      ) : complaints.isPending ? (
-        <Skeleton label="Loading complaints" lines={5} />
-      ) : complaints.isError ? (
-        <ErrorState message="Complaints could not be loaded." onRetry={() => void complaints.refetch()} />
-      ) : (
-        <Table
-          caption="Complaints"
-          rows={shown}
-          columns={columns}
-          rowKey={(c) => c.id}
-          rowLabel={(c) => `Complaint on order #${c.order}`}
-          onOpen={(c) => setOpen(`complaint-${c.id}`)}
-          openKey={openId}
-          searchText={(c) => `${c.order} ${c.details} ${TYPES[c.type] ?? ""}`}
-          empty={tab === "open" ? "No open complaints." : "No complaints."}
-        />
-      )}
+      {summary.isError && <ErrorState message="The totals could not be loaded." onRetry={() => void summary.refetch()} />}
+      <FilterRail
+        filters={
+          <>
+            <ShowFilter
+              value={tab}
+              onChange={(next) => go({ tab: next })}
+              options={[
+                { value: "open", label: "Open", icon: Inbox, count: s?.open },
+                { value: "resolved", label: "Resolved", icon: CircleCheck, count: s?.resolved },
+                { value: "all", label: "All", icon: List, count: s?.all },
+                { value: "blocks", label: "Blocked numbers", icon: Ban, count: s?.blocked },
+              ]}
+            />
+            {tab !== "blocks" && (
+              <ShowFilter
+                label="Type"
+                value={type}
+                onChange={(next) => go({ type: next })}
+                options={[
+                  { value: "", label: "Every type" },
+                  ...Object.entries(TYPES).map(([value, label]) => ({ value, label, count: tab === "open" ? (s?.by_type[value] ?? 0) : undefined })),
+                ]}
+              />
+            )}
+          </>
+        }
+        bar={
+          tab === "blocks" ? undefined : (
+            <>
+              <label className="grid min-w-0 grid-cols-1 gap-1 text-sm font-semibold">
+                Find a complaint
+                <Input type="search" placeholder="Order #, shop, phone or words" value={q} onChange={(e) => setQ(e.target.value)} />
+              </label>
+              <Field label="Dates" className="w-full sm:w-72">
+                <DateRangeInput
+                  tone="admin"
+                  from={from}
+                  to={to}
+                  onChange={(a, b) => {
+                    setFrom(a);
+                    setTo(b);
+                  }}
+                />
+              </Field>
+            </>
+          )
+        }
+      >
+        {tab === "blocks" ? (
+          <Blocks />
+        ) : complaints.isPending ? (
+          <Skeleton label="Loading complaints" lines={5} />
+        ) : complaints.isError ? (
+          <ErrorState message="Complaints could not be loaded." onRetry={() => void complaints.refetch()} />
+        ) : (
+          <Table
+            caption="Complaints"
+            prefKey="complaints"
+            rows={shown}
+            columns={columns}
+            rowKey={(c) => c.id}
+            rowLabel={(c) => `Complaint on order #${c.order}`}
+            onOpen={(c) => setOpen(`complaint-${c.id}`)}
+            openKey={openId}
+            empty={needle || type || from ? "No complaints match." : tab === "open" ? "No open complaints." : "No complaints."}
+          />
+        )}
+      </FilterRail>
       {chosen && (
         <Drawer title={TYPES[chosen.type] ?? "Complaint"} onClose={() => setOpen(null)}>
           <div className="grid gap-5">
@@ -273,8 +362,13 @@ export function ComplaintsDesk() {
               <Link href={`/admin/orders?open=order-${chosen.order}`} className="font-semibold text-ad-blue hover:underline">
                 Order #{chosen.order}
               </Link>
-              , reported {when(chosen.created_at)}
+              {chosen.shop_name ? `, ${chosen.shop_name}` : ""}, reported {when(chosen.created_at)}
             </p>
+            {rows.filter((r) => r.id !== chosen.id && r.shop_id === chosen.shop_id).length > 0 && (
+              <p className="text-sm text-ad-muted">
+                Other complaints about this shop: {rows.filter((r) => r.id !== chosen.id && r.shop_id === chosen.shop_id).length}
+              </p>
+            )}
             <blockquote className="rounded-xl bg-ad-raised px-4 py-3">{chosen.details}</blockquote>
             {chosen.status === "open" ? (
               <Resolve key={chosen.id} complaint={chosen} onDone={() => setOpen(null)} />
