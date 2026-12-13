@@ -38,6 +38,8 @@ import { Field, Input, Select, Textarea } from "../ui/field";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { PageHeader } from "../ui/page-header";
 
+import { RegionsPreview } from "./Regions";
+
 type Draft = {
   name: string;
   province: string;
@@ -762,6 +764,8 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
         }
         actions={!editing && <Button onClick={() => setEditing({ id: "new", draft: EMPTY })}>Add area</Button>}
       />
+      {/* UI21: the three busiest regions; all regions on their own page. */}
+      <RegionsPreview />
       {areas.data && areas.data.length > 0 && (
         <label className="flex items-center gap-2 text-sm font-semibold">
           Show

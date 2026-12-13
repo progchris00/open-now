@@ -491,6 +491,23 @@ export function useAdminAreas() {
   });
 }
 
+/** UI21: areas grouped by PH region (busiest first; "none" = no region yet). */
+export function useAreaRegions() {
+  return useQuery({
+    queryKey: ["admin-area-regions"],
+    queryFn: () => unwrap(api.GET("/api/admin/area-regions")),
+  });
+}
+
+/** UI21: one region and all its areas. */
+export function useAreaRegion(code: string) {
+  return useQuery({
+    queryKey: ["admin-area-region", code],
+    queryFn: () => unwrap(api.GET("/api/admin/area-regions/{code}", { params: { path: { code } } })),
+    retry: false,
+  });
+}
+
 /** AD1: what moving or resizing an area would do, before saving. */
 export function useAreaPreview(id: number | undefined, at: { lat: number; lng: number; radius: number } | null) {
   return useQuery({
