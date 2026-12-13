@@ -47,7 +47,7 @@ beforeEach(() => {
 
 describe("Messages (UI16-5)", () => {
   it("is in the admin nav", () => {
-    expect(PAGES.some((p) => p.href === "/admin/messages")).toBe(true);
+    expect(PAGES.some((p) => p.href === "/admin/messages")).toBe(true); // UI17: reached from the top bar
   });
 
   it("threads on the left with unread; the conversation on the right; Enter sends", async () => {
