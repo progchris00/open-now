@@ -43,6 +43,8 @@ describe("audit log in plain words (UI23-3)", () => {
     expect(rows.map((r) => r.label)).toEqual(["Status", "Password"]);
     expect(rows[1].before).toBe("hidden");
     expect(rows[1].after).toBe("changed");
+    // A new record lists its fields, not "empty → 3 details".
+    expect(visibleChanges(null, { amount: "50", reason: "change", order_id: 4 }).map((r) => `${r.label}: ${r.after}`)).toEqual(["Amount: ₱50.00", "Reason: Change"]);
   });
 
   it("the table says what changed in a sentence, never codes", async () => {

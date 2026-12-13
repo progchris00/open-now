@@ -101,3 +101,97 @@ export function phrase(row: Wordable): string {
   const words = PHRASES[row.what] ?? auditAction(row.what);
   return row.target_label ? `${words}: ${row.target_label}` : words;
 }
+
+/* UI23-3: only the changes, in plain words. */
+
+/** Fields an admin never needs to read: ids and bookkeeping. */
+const INTERNAL = /^(id|pk|.+_id|.+_ids|updated_at|created_at|modified_at|version|idempotency_key|request_fingerprint)$/;
+/** Fields whose values must never print (only that they changed). */
+const SECRET = /(password|token|secret|hash|totp|recovery|otp|pin)/i;
+const MONEY = /(fee|fees|total|amount|price|subscription|bill|change|discount|income|balance|paid|owed|cash_on_hand)$/;
+
+const LABELS: Record<string, string> = {
+  is_active: "Active",
+  active: "Active",
+  radius_km: "Radius (km)",
+  mobile: "Mobile number",
+  name: "Name",
+  status: "Status",
+  role: "Role",
+  hidden: "Hidden",
+  hidden_reason: "Why hidden",
+  paused: "Paused",
+  opens_at: "Opens at",
+  closes_at: "Closes at",
+  cash_on_hand: "Cash on hand",
+  delivery_fee: "Delivery fee",
+  service_fee: "Service fee",
+  due_date: "Due date",
+  receipt_number: "Receipt number",
+};
+
+/** "radius_km" → "Radius (km)", "is_active" → "Active", "shop_reply" → "Shop reply". */
+export function fieldLabel(key: string): string {
+  if (LABELS[key]) return LABELS[key];
+  const words = key
+    .replace(/^is_/, "")
+    .replace(/_(km|m|min|kg)$/, " ($1)")
+    .replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+const sentence = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
+
+/** A value as a person reads it. */
+export function humanValue(key: string, value: unknown): string {
+  if (value === undefined || value === null || value === "") return "empty";
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (Array.isArray(value)) {
+    if (value.length === 0) return "none";
+    return value.length <= 3 && value.every((v) => typeof v !== "object") ? value.map((v) => humanValue(key, v)).join(", ") : `${value.length} items`;
+  }
+  if (typeof value === "object") {
+    const n = Object.keys(value as object).length;
+    return `${n} ${n === 1 ? "detail" : "details"}`;
+  }
+  const text = String(value);
+  if (MONEY.test(key) && /^-?\d+(\.\d+)?$/.test(text)) {
+    return `₱${Number(text).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+  if (/^\d{4}-\d{2}-\d{2}T/.test(text) && !Number.isNaN(Date.parse(text))) {
+    return new Date(text).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" });
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    return new Date(`${text}T00:00:00Z`).toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "UTC" });
+  }
+  if (/^[a-z]+(_[a-z]+)*$/.test(text)) return sentence(text.replaceAll("_", " "));
+  return text;
+}
+
+export type Change = { key: string; label: string; before: string; after: string };
+
+/** What changed, labelled and formatted; bookkeeping left out, secrets masked. */
+export function visibleChanges(before: unknown, after: unknown): Change[] {
+  // A record made or removed: compare its fields against nothing.
+  const isObject = (v: unknown) => typeof v === "object" && v !== null && !Array.isArray(v);
+  const empty = (v: unknown) => v === null || v === undefined;
+  if (empty(before) && isObject(after)) before = {};
+  if (empty(after) && isObject(before)) after = {};
+  return changedKeys(before, after)
+    .filter((row) => !INTERNAL.test(row.key))
+    .map((row) =>
+      SECRET.test(row.key)
+        ? { key: row.key, label: fieldLabel(row.key), before: "hidden", after: "changed" }
+        : { key: row.key, label: fieldLabel(row.key), before: humanValue(row.key, row.before), after: humanValue(row.key, row.after) },
+    );
+}
+
+/** One line for the table: "Status: Open → Paused" (+ "and 2 more"). */
+export function changeLine(before: unknown, after: unknown): string {
+  if ((before === null || before === undefined) && (after === null || after === undefined)) return "";
+  const rows = visibleChanges(before, after);
+  if (rows.length === 0) return "";
+  const first = rows[0];
+  const text = first.before === "empty" && first.key !== "value" ? `${first.label}: ${first.after}` : `${first.label}: ${first.before} → ${first.after}`;
+  return rows.length > 1 ? `${text}, and ${rows.length - 1} more` : text;
+}

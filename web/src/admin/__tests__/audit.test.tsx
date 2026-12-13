@@ -42,7 +42,7 @@ describe("audit log page (UI7-3)", () => {
     expect(within(table).getByText(/Changed “/)).toBeTruthy();
     expect(within(table).getByText("System")).toBeTruthy();
     expect(within(table).getAllByText("+63 917 123 4567").length).toBe(2);
-    await user.click(within(table).getByRole("button", { name: "Updated an area" }));
+    await user.click(within(table).getByRole("button", { name: /^Updated an area/ }));
     expect(router.replace).toHaveBeenCalledWith("/admin/audit?open=audit-8", { scroll: false });
     await user.type(screen.getByRole("searchbox", { name: "Search the audit log" }), "delivery");
     expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(2);
