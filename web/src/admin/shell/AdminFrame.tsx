@@ -17,6 +17,7 @@ import { TablePrefsProvider } from "../ui/tablePrefs";
 import { AdminRoot, useAdminTheme } from "../AdminRoot";
 import { AdminLogo } from "./AdminLogo";
 import { ProfileMenu } from "./ProfileMenu";
+import { MessengerMenu } from "../messages/MessengerMenu";
 import { IconButton } from "../ui/button";
 import { Drawer } from "../ui/drawer";
 import { CommandPalette } from "./CommandPalette";
@@ -93,6 +94,7 @@ function Frame({ children }: { children: ReactNode }) {
               <span className="sr-only sm:hidden">Search</span>
               <kbd className="ml-auto hidden rounded border border-ad-line px-1.5 text-xs md:inline">Ctrl K</kbd>
             </button>
+            {signedIn && <MessengerMenu />}
             {signedIn && <ProfileMenu />}
             <IconButton label={waiting ? `Menu, ${waiting} waiting` : "Menu"} className="relative md:hidden" onClick={() => setMenu(true)}>
               <Menu aria-hidden="true" className="size-5" />
