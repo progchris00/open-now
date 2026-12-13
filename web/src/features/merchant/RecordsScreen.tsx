@@ -11,7 +11,7 @@ import { recordsCsvHref, type RecordsFilters, useMerchantRecords } from "@/api/m
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Select } from "@/components/ui/field";
-import { DateInput } from "@/components/ui/date-input";
+import { DateRangeInput } from "@/components/ui/date-range-input";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { formatPeso } from "@/lib/money";
 
@@ -74,12 +74,13 @@ export function RecordsScreen() {
       </div>
 
       <Card className="grid gap-3 md:grid-cols-3 md:items-end">
-        <Field label="From">
-          <DateInput value={shown.from} rangeEnd={shown.to} onChange={(from) => change({ from })} />
-        </Field>
-        <Field label="To">
-          <DateInput value={shown.to} rangeStart={shown.from} onChange={(to) => change({ to })} />
-        </Field>
+        {/* UI22-0: one range field. */}
+        <div className="grid gap-1.5 md:col-span-2">
+          <span id="records-dates" className="font-bold">
+            Dates
+          </span>
+          <DateRangeInput id="records-dates-field" labelledBy="records-dates" from={shown.from} to={shown.to} onChange={(from, to) => change({ from, to })} />
+        </div>
         <Field label="Status">
           <Select value={filters.status} onChange={(event) => change({ status: event.target.value })}>
             {STATUSES.map(([value, label]) => (

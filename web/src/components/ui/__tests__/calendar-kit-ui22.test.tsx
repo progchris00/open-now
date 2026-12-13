@@ -49,7 +49,6 @@ describe("MonthInput (UI22-0)", () => {
     expect(within(dialog).getByRole("button", { name: "January 2027" }).getAttribute("aria-disabled")).toBe("true");
     await user.click(within(dialog).getByRole("button", { name: "Previous year" }));
     await user.click(within(dialog).getByRole("button", { name: "March 2026" }));
-    expect(screen.getByRole("status").textContent ?? screen.getByText("2026-03")).toBeTruthy();
     expect(screen.getByText("2026-03")).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
   });

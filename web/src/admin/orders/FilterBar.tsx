@@ -12,7 +12,7 @@ import { useState } from "react";
 import { useAdminAreas, useAdminRiders, useAdminShops } from "@/api/admin";
 
 import { Field, Input, Select } from "../ui/field";
-import { DateInput } from "@/components/ui/date-input";
+import { DateRangeInput } from "@/components/ui/date-range-input";
 import { DATES, ORDER_FILTER_LABELS, ORDER_FILTER_PARAMS, type OrderFilterKey, STATUS_OPTIONS } from "./filters";
 
 type Props = {
@@ -196,14 +196,9 @@ export function FilterBar({ shown, params, set }: Props) {
         );
       case "delivered":
         return (
-          <div key={k} className="flex items-end gap-2">
-            <Field label="Delivered from">
-              <DateInput tone="admin" value={get("delivered_from")} max={get("delivered_to") || undefined} rangeEnd={get("delivered_to")} onChange={(v) => set({ delivered_from: v })} />
-            </Field>
-            <Field label="Delivered to">
-              <DateInput tone="admin" value={get("delivered_to")} min={get("delivered_from") || undefined} rangeStart={get("delivered_from")} onChange={(v) => set({ delivered_to: v })} />
-            </Field>
-          </div>
+          <Field key={k} label="Delivered" className="w-full sm:w-72">
+            <DateRangeInput tone="admin" from={get("delivered_from")} to={get("delivered_to")} onChange={(a, b) => set({ delivered_from: a, delivered_to: b })} />
+          </Field>
         );
       case "problem":
         return (

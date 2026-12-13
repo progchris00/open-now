@@ -16,7 +16,7 @@ import { cn } from "@/lib/cn";
 import { adButton } from "../ui/button";
 import { DayBars } from "../ui/DayBars";
 import { Field, Select } from "../ui/field";
-import { DateInput, DatePresets } from "@/components/ui/date-input";
+import { DateRangeInput } from "@/components/ui/date-range-input";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { PageHeader } from "../ui/page-header";
 
@@ -92,22 +92,23 @@ export function ReportsDesk() {
           )
         }
       >
-          <Field label="From">
-            <DateInput tone="admin" value={range.start} rangeEnd={range.end} onChange={(v) => go("start", v)} />
+          {/* UI22-0: one range field; at most a year (the report's limit). */}
+          <Field label="Dates" className="w-full sm:w-72">
+            <DateRangeInput
+              tone="admin"
+              maxDays={366}
+              from={range.start}
+              to={range.end}
+              onChange={(start, end) => {
+                const query = new URLSearchParams(params.toString());
+                if (start) query.set("start", start);
+                else query.delete("start");
+                if (end) query.set("end", end);
+                else query.delete("end");
+                router.replace(`${pathname}?${query.toString()}`, { scroll: false });
+              }}
+            />
           </Field>
-          <Field label="To">
-            <DateInput tone="admin" value={range.end} rangeStart={range.start} onChange={(v) => go("end", v)} />
-          </Field>
-          <DatePresets
-            tone="admin"
-            className="self-end"
-            onPick={([start, end]) => {
-              const query = new URLSearchParams(params.toString());
-              query.set("start", start);
-              query.set("end", end);
-              router.replace(`${pathname}?${query.toString()}`, { scroll: false });
-            }}
-          />
           <Field label="Area">
             <Select value={String(area ?? "")} onChange={(e) => go("area", e.target.value)}>
               <option value="">All areas</option>

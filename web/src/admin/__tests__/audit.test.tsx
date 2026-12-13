@@ -71,7 +71,17 @@ describe("audit log page (UI7-3)", () => {
     expect(within(table).getAllByRole("row")).toHaveLength(2);
     expect(within(table).getByText("Shop approved")).toBeTruthy();
     await user.selectOptions(screen.getByLabelText("Kind"), "all");
-    await user.type(screen.getByLabelText("From"), "2026-12-05");
+    // UI22-0: one range field; pick Dec 5 – Dec 31, 2026 in its calendar.
+    await user.click(screen.getByLabelText("Dates"));
+    const dialog = screen.getByRole("dialog", { name: "Choose dates" });
+    for (let i = 0; i < 36 && !within(dialog).queryByRole("grid", { name: "December 2026" }); i++) {
+      const before = within(dialog).getAllByRole("grid")[0].getAttribute("aria-label") ?? "";
+      await user.click(within(dialog).getByRole("button", { name: new Date(`${before} 1`) > new Date("2026-12-01") ? "Previous month" : "Next month" }));
+    }
+    const grid = within(dialog).getByRole("grid", { name: "December 2026" });
+    await user.click(within(grid).getByRole("button", { name: /December 5, 2026/ }));
+    await user.click(within(grid).getByRole("button", { name: /December 31, 2026/ }));
+    await user.click(within(dialog).getByRole("button", { name: "Apply" }));
     expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(3);
   });
 
