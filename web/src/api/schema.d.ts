@@ -539,6 +539,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/inbox/threads/{id}/typing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description UI20-4: tell the shop or rider that Openow is typing (no storage). */
+        post: operations["adminInboxTyping"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/inbox/threads/for": {
         parameters: {
             query?: never;
@@ -3875,6 +3892,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/support-chat/typing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description UI20-4: tell the admins this shop or rider is typing. */
+        post: operations["supportChatTyping"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/support-chat/unread": {
         parameters: {
             query?: never;
@@ -6712,6 +6746,8 @@ export interface components {
         SupportOwnThread: {
             id: number;
             read_only: boolean;
+            /** Format: date-time */
+            admin_read_at: string | null;
             messages: components["schemas"]["SupportMessage"][];
         };
         SupportSend: {
@@ -7901,6 +7937,26 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SupportMessage"];
                 };
+            };
+        };
+    };
+    adminInboxTyping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -14386,6 +14442,24 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SupportMessage"];
                 };
+            };
+        };
+    };
+    supportChatTyping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -10,6 +10,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useSyncExternalStore } from "react";
 
+import { noteTyping } from "@/components/chat/typing";
+
 import { liveAlert } from "./live-alert";
 
 export const LIVE_KEYS: Record<string, string[]> = {
@@ -17,6 +19,8 @@ export const LIVE_KEYS: Record<string, string[]> = {
   support: ["support-chat", "support-chat-unread"],
   // A shop or rider wrote to Openow (admins).
   inbox: ["inbox-threads", "inbox-messages"],
+  // UI20-4: the other side read my messages ("Seen ✓✓"); no alert.
+  seen: ["support-chat", "inbox-threads", "inbox-messages"],
   // UI20-3 (admins): an order was placed or moved on.
   orders: [
     "admin-orders",
@@ -82,6 +86,16 @@ export function LiveUpdates({ signedIn, role }: { signedIn: boolean; role?: stri
         liveAlert(kind, role);
       });
     }
+    // UI20-4: "typing…" hints (no refetch, no alert).
+    source.addEventListener("typing", (event) => {
+      let thread: number | undefined;
+      try {
+        thread = (JSON.parse((event as MessageEvent).data) as { thread?: number }).thread;
+      } catch {
+        thread = undefined;
+      }
+      noteTyping(thread ? `thread:${thread}` : "support");
+    });
     return () => {
       source.close();
       setConnected(false);

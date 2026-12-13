@@ -1001,6 +1001,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/SupportMessage'
           description: ''
+  /api/admin/inbox/threads/{id}/typing:
+    post:
+      operationId: adminInboxTyping
+      description: 'UI20-4: tell the shop or rider that Openow is typing (no storage).'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/admin/inbox/threads/for:
     get:
       operationId: adminInboxThreadFor
@@ -7352,6 +7370,18 @@ paths:
               schema:
                 $ref: '#/components/schemas/SupportMessage'
           description: ''
+  /api/support-chat/typing:
+    post:
+      operationId: supportChatTyping
+      description: 'UI20-4: tell the admins this shop or rider is typing.'
+      tags:
+      - support-chat
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/support-chat/unread:
     get:
       operationId: supportChatUnread
@@ -14657,11 +14687,17 @@ components:
           type: integer
         read_only:
           type: boolean
+        admin_read_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
         messages:
           type: array
           items:
             $ref: '#/components/schemas/SupportMessage'
       required:
+      - admin_read_at
       - id
       - messages
       - read_only

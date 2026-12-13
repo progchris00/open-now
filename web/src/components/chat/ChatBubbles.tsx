@@ -91,7 +91,8 @@ export function ChatBubbles({
               </div>
             );
           })}
-          {mine && seen && gi === groups.length - 1 && <span className={cn("px-1 text-xs", tone.muted)}>Seen</span>}
+          {/* UI20-4: ticks under my last message. */}
+          {mine && gi === groups.length - 1 && <span className={cn("px-1 text-xs", tone.muted)}>{seen ? "Seen ✓✓" : "Sent ✓"}</span>}
         </div>
       </div>
     );

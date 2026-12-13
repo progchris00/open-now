@@ -23,8 +23,10 @@ ADMINS = "admins"
 
 
 def frame(kind: str) -> bytes:
-    """One SSE message."""
-    return f"event: {kind}\ndata: {{}}\n\n".encode()
+    """One SSE message. "typing|12" carries a thread id (UI20-4)."""
+    name, _, thread = kind.partition("|")
+    data = f'{{"thread": {int(thread)}}}' if thread.isdigit() else "{}"
+    return f"event: {name}\ndata: {data}\n\n".encode()
 
 
 def channels_for(user) -> list[str]:

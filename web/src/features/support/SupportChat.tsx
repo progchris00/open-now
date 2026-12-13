@@ -14,11 +14,13 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { APP_TONE, ChatBubbles } from "@/components/chat/ChatBubbles";
+import { TypingLine, useSendTyping } from "@/components/chat/typing";
 
 export function SupportChat() {
   const chat = useSupportChat();
   const send = useSupportSend();
   const [text, setText] = useState("");
+  const typing = useSendTyping("support");
   // UI18-3: one photo per message, optional.
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -50,7 +52,8 @@ export function SupportChat() {
       </div>
       <div role="log" aria-label="Messages with Openow" className="grid max-h-[60vh] min-h-48 content-start gap-1 overflow-y-auto rounded-control bg-canvas p-3">
         {chat.data.messages.length === 0 && <p className="text-center text-sm text-muted">No messages yet. Ask Openow anything.</p>}
-        <ChatBubbles messages={chat.data.messages} mySide="party" tone={APP_TONE} />
+        <ChatBubbles messages={chat.data.messages} mySide="party" seenAt={chat.data.admin_read_at} tone={APP_TONE} />
+        <TypingLine channel="support" who="Openow" className="text-xs text-muted italic" />
         <div ref={end} />
       </div>
       {chat.data.read_only ? (
@@ -91,7 +94,10 @@ export function SupportChat() {
             rows={2}
             maxLength={1000}
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => {
+              if (e.target.value.trim()) typing(!text.trim());
+              setText(e.target.value);
+            }}
             className="min-h-11 flex-1 rounded-control border border-field bg-surface px-3 py-2"
             placeholder="Write to Openow"
           />

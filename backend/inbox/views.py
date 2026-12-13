@@ -133,6 +133,8 @@ class SupportUnreadSerializer(serializers.Serializer):
 class SupportOwnThreadSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     read_only = serializers.BooleanField()
+    # UI20-4: when Openow last read it ("Seen ✓✓" on the shop's side).
+    admin_read_at = serializers.DateTimeField(allow_null=True)
     messages = SupportMessageSerializer(many=True)
 
 
@@ -258,7 +260,12 @@ class OwnThreadView(APIView):
         )
         return Response(
             SupportOwnThreadSerializer(
-                {"id": thread.pk, "read_only": read_only(thread), "messages": rows}
+                {
+                    "id": thread.pk,
+                    "read_only": read_only(thread),
+                    "admin_read_at": thread.admin_read_at,
+                    "messages": rows,
+                }
             ).data
         )
 
@@ -304,3 +311,44 @@ class SupportPhotoView(APIView):
         if not message.photo or not allowed:
             raise Http404
         return private_file(message.photo)
+
+
+def typing_allowed(user) -> bool:
+    """UI20-4: at most one typing hint a second per person (the browser sends
+    one every 3 s, plus one when a new message starts)."""
+    from django.core.cache import cache
+
+    return cache.add(f"inbox-typing:{user.pk}", 1, timeout=1)
+
+
+class AdminTypingView(APIView):
+    """UI20-4: tell the shop or rider that Openow is typing (no storage)."""
+
+    permission_classes = [IsAdmin]
+
+    @extend_schema(operation_id="adminInboxTyping", request=None, responses={204: None})
+    def post(self, request, id: int):
+        from core.events import to_user
+
+        thread = get_object_or_404(threads(), pk=id)
+        if typing_allowed(request.user):
+            for person in party_users(thread):
+                to_user(person, "typing")
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class OwnTypingView(APIView):
+    """UI20-4: tell the admins this shop or rider is typing."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        operation_id="supportChatTyping", request=None, responses={204: None}
+    )
+    def post(self, request):
+        from core.events import to_admins
+
+        thread = mine(request)
+        if typing_allowed(request.user):
+            to_admins(f"typing|{thread.pk}")
+        return Response(status=status.HTTP_204_NO_CONTENT)

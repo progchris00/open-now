@@ -12,7 +12,7 @@ from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.http import HttpResponse, StreamingHttpResponse
 
-from .events import PREFIX, channels_for
+from .events import PREFIX, channels_for, frame
 
 HEARTBEAT = 20
 
@@ -32,8 +32,7 @@ async def stream(channels: list[str]):
             if message is None:
                 yield b": keep-alive\n\n"
                 continue
-            kind = message["data"].decode()[:40]
-            yield f"event: {kind}\ndata: {{}}\n\n".encode()
+            yield frame(message["data"].decode()[:40])
     finally:
         await pubsub.aclose()
         await client.aclose()

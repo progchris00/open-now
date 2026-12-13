@@ -23,6 +23,14 @@ urlpatterns = [
     ),
     path("support-chat", views.OwnThreadView.as_view(), name="support-chat"),
     path(
+        "support-chat/typing", views.OwnTypingView.as_view(), name="support-chat-typing"
+    ),
+    path(
+        "admin/inbox/threads/<int:id>/typing",
+        views.AdminTypingView.as_view(),
+        name="admin-inbox-typing",
+    ),
+    path(
         "support-photos/<int:id>",
         views.SupportPhotoView.as_view(),
         name="support-photo",
