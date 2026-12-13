@@ -148,6 +148,16 @@ def unread(thread: Thread, side: str) -> int:
 
 
 def mark_read(thread: Thread, side: str) -> None:
+    had_unread = unread(thread, side) > 0
     field = "admin_read_at" if side == Message.Side.ADMIN else "party_read_at"
     setattr(thread, field, timezone.now())
     thread.save(update_fields=[field])
+    if had_unread:
+        # UI20-4: the other side's "Sent ✓" turns into "Seen ✓✓" at once.
+        from core.events import to_admins, to_user
+
+        if side == Message.Side.ADMIN:
+            for person in party_users(thread):
+                to_user(person, "seen")
+        else:
+            to_admins("seen")

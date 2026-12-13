@@ -14,6 +14,7 @@ import { AttachButton, PhotoPreview } from "@/components/chat/PhotoAttach";
 import { errorMessage } from "@/api/client";
 import { useInboxMessages, useInboxSend } from "@/api/inbox";
 import { ADMIN_TONE, ChatBubbles } from "@/components/chat/ChatBubbles";
+import { TypingLine, useSendTyping } from "@/components/chat/typing";
 
 import { ErrorState, Skeleton } from "../ui/states";
 
@@ -22,6 +23,7 @@ export function Conversation({ id, name, readOnly = false, seenAt = null }: { id
   const messages = useInboxMessages(id);
   const send = useInboxSend(id);
   const [text, setText] = useState("");
+  const typing = useSendTyping(id);
   // UI18-3: one photo per message, optional.
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -53,6 +55,7 @@ export function Conversation({ id, name, readOnly = false, seenAt = null }: { id
         {messages.isError && <ErrorState message="Messages could not be loaded." onRetry={() => void messages.refetch()} />}
         {messages.data?.length === 0 && <p className="text-center text-sm text-ad-muted">Say hi to {name}.</p>}
         {messages.data && <ChatBubbles messages={messages.data} mySide="admin" seenAt={seenAt} tone={ADMIN_TONE} />}
+        <TypingLine channel={`thread:${id}`} who={name} className="text-xs text-ad-muted italic" />
         <div ref={end} />
       </div>
       {readOnly ? (
@@ -93,7 +96,10 @@ export function Conversation({ id, name, readOnly = false, seenAt = null }: { id
             rows={1}
             maxLength={1000}
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => {
+              if (e.target.value.trim()) typing(!text.trim());
+              setText(e.target.value);
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
