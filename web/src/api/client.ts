@@ -36,9 +36,25 @@ export function csrfToken(): string {
   return match ? decodeURIComponent(match[1]) : "";
 }
 
+/**
+ * UI20-1: a brand-new session may write before anything set the cookie (it
+ * comes with GET /api/auth/me). Then get it first, once for all writes.
+ */
+let fetchingToken: Promise<unknown> | null = null;
+function ensureToken(): Promise<unknown> {
+  fetchingToken ??= globalThis
+    .fetch(new Request(`${sameOrigin()}/api/auth/me`, { credentials: "include" }))
+    .catch(() => undefined)
+    .finally(() => {
+      fetchingToken = null;
+    });
+  return fetchingToken;
+}
+
 const csrf: Middleware = {
-  onRequest({ request }) {
+  async onRequest({ request }) {
     if (!SAFE_METHODS.has(request.method)) {
+      if (!csrfToken() && typeof document !== "undefined") await ensureToken();
       request.headers.set("X-CSRFToken", csrfToken());
     }
     return request;

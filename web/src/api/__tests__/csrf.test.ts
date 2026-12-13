@@ -33,4 +33,21 @@ describe("CSRF", () => {
     expect(fetchMock.mock.calls[0][0].headers.get("X-CSRFToken")).toBe("tok");
     expect(fetchMock.mock.calls[1][0].headers.get("X-CSRFToken")).toBeNull();
   });
+
+  it("UI20-1: without the cookie, the first write gets it once from /api/auth/me", async () => {
+    const urls: string[] = [];
+    const fetchMock = vi.fn<(request: Request) => Promise<Response>>(async (request) => {
+      urls.push(`${request.method} ${new URL(request.url).pathname}`);
+      if (request.url.endsWith("/api/auth/me")) document.cookie = "csrftoken=fresh; path=/";
+      return new Response(null, { status: 204 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await Promise.all([api.POST("/api/auth/logout"), api.POST("/api/auth/logout")]);
+
+    expect(urls.filter((u) => u === "GET /api/auth/me")).toHaveLength(1);
+    expect(urls[0]).toBe("GET /api/auth/me");
+    const writes = fetchMock.mock.calls.map((c) => c[0]).filter((r) => r.method === "POST");
+    expect(writes.map((r) => r.headers.get("X-CSRFToken"))).toEqual(["fresh", "fresh"]);
+  });
 });
