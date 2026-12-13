@@ -296,7 +296,7 @@ export function BillsDesk() {
               {/* UI22-0: our month picker (no future months), not the browser's box. */}
               <MonthInput tone="admin" value={month.slice(0, 7)} max={manilaToday().slice(0, 7)} onChange={(m) => m && go({ month: m })} />
             </Field>
-            <label className="grid gap-1 text-sm font-semibold">
+            <label className="grid min-w-0 grid-cols-1 gap-1 text-sm font-semibold">
               Find a shop
               <Input type="search" placeholder="Shop name" value={q} onChange={(e) => setQ(e.target.value)} />
             </label>

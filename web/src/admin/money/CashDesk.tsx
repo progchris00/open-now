@@ -356,7 +356,7 @@ export function CashDesk() {
               <DateInput tone="admin" required value={date} max={localToday()} onChange={(v) => setDate(v || localToday())} />
             </Field>
           ) : (
-            <label className="grid gap-1 text-sm font-semibold">
+            <label className="grid min-w-0 grid-cols-1 gap-1 text-sm font-semibold">
               Find an order or shop
               <Input type="search" placeholder="Order # or shop" value={q} onChange={(e) => setQ(e.target.value)} />
             </label>
