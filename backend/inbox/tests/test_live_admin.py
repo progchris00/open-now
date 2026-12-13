@@ -14,7 +14,9 @@ def published(monkeypatch):
 
     sent: list[tuple[str, str]] = []
     monkeypatch.setattr(events.transaction, "on_commit", lambda fn, robust=True: fn())
-    monkeypatch.setattr(events, "_send", lambda channel, kind: sent.append((channel, kind)))
+    monkeypatch.setattr(
+        events, "_send", lambda channel, kind: sent.append((channel, kind))
+    )
     return sent
 
 
@@ -25,7 +27,7 @@ def test_shops_and_checkins_publish(area, food, published, set_settings) -> None
     shop = make_shop(area, food, name="Kape")
     assert ("admins", "approvals") in published
     published.clear()
-    DailyCheckIn.objects.create(shop=shop, date=local_now().date(), open_today=True)
+    DailyCheckIn.objects.create(shop=shop, date=local_now().date(), answer="open")
     assert ("admins", "checkins") in published
 
 
