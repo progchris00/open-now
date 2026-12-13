@@ -5,6 +5,7 @@
  * and confirms before → after. The sign-in number changes in steps: the
  * authenticator code and the new number, then the code texted to it.
  */
+import { Pencil } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { useChangeNumber, useSendNumberCode, useUpdateName } from "@/api/account";
@@ -12,7 +13,7 @@ import { useMe } from "@/api/auth";
 import { errorMessage } from "@/api/client";
 
 import { initialOf } from "../shell/ProfileMenu";
-import { Button } from "../ui/button";
+import { Button, IconButton } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { Drawer } from "../ui/drawer";
 import { Field, Input } from "../ui/field";
@@ -71,9 +72,9 @@ function NameCard({ name }: { name: string }) {
       title="Your name"
       action={
         !editing && (
-          <Button variant="secondary" size="sm" aria-label="Edit name" onClick={() => (setText(name), setEditing(true))}>
-            Edit
-          </Button>
+          <IconButton label="Edit name" className="text-ad-green" onClick={() => (setText(name), setEditing(true))}>
+            <Pencil aria-hidden="true" className="size-4" />
+          </IconButton>
         )
       }
     >

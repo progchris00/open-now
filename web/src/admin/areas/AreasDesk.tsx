@@ -11,6 +11,7 @@
  * the change does. An unused area can be deleted; one in use is turned off.
  * UI4-6: the same behaviour in the admin console's own design.
  */
+import { Pencil, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import {
@@ -31,7 +32,7 @@ import type { MapConfig } from "@/components/map/config";
 import { Badge } from "../ui/badge";
 import { kmBetween } from "@/components/map/circle";
 
-import { Button } from "../ui/button";
+import { Button, IconButton } from "../ui/button";
 import { useAdminConfirm as useConfirm } from "../ui/confirm";
 import { Field, Input, Select, Textarea } from "../ui/field";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
@@ -519,9 +520,9 @@ function AreaRow({ area, selected, onEdit, onShow }: { area: AdminArea; selected
         {barangays === 1 ? "barangay" : "barangays"}
       </p>
       {!selected && (
-        <Button variant="secondary" size="sm" className="justify-self-start" aria-label={`Edit ${area.name}`} onClick={onEdit}>
-          Edit
-        </Button>
+        <IconButton label={`Edit ${area.name}`} className="justify-self-start text-ad-green" onClick={onEdit}>
+          <Pencil aria-hidden="true" className="size-4" />
+        </IconButton>
       )}
     </article>
   );
@@ -845,9 +846,9 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
             <h2 id="area-panel" className="text-[19px] font-bold">
               {area ? `Edit ${area.name}` : "New area"}
             </h2>
-            <Button variant="quiet" size="sm" onClick={() => setEditing(null)}>
-              Close
-            </Button>
+            <IconButton label="Close" onClick={() => setEditing(null)}>
+              <X aria-hidden="true" className="size-5" />
+            </IconButton>
           </header>
           <div className="overflow-y-auto px-4 pt-3">
             <AreaForm

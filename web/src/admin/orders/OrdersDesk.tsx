@@ -7,6 +7,7 @@
  * can be shared. A row opens the order (?open=order-41) with Assign rider
  * while it has none.
  */
+import { Link2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -31,7 +32,7 @@ import { orderStatus, waited, when } from "@/features/admin/ui/status";
 
 import { useOpenParam } from "../shell/useOpen";
 import { Badge, type Tone } from "../ui/badge";
-import { adButton, Button } from "../ui/button";
+import { adButton, Button, IconButton } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { Modal } from "../ui/modal";
 import { Field, Input, Select } from "../ui/field";
@@ -264,13 +265,9 @@ function OrderDetail({ id, dispatch, riders }: { id: number; dispatch?: Dispatch
           <a href={`tel:${data.customer_mobile}`} className={adButton({ variant: "secondary", size: "sm" })}>
             Call {data.customer_mobile}
           </a>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => void navigator.clipboard?.writeText(`${window.location.origin}/admin/orders?open=order-${data.id}`)}
-          >
-            Copy link
-          </Button>
+          <IconButton label="Copy link" onClick={() => void navigator.clipboard?.writeText(`${window.location.origin}/admin/orders?open=order-${data.id}`)}>
+            <Link2 aria-hidden="true" className="size-4" />
+          </IconButton>
         </div>
       </section>
       {(data.cash_issue || dispatch || canOverride) && (

@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 import type { OrderTimeline } from "@/api/admin";
 import { cn } from "@/lib/cn";
 
-import { Button } from "../ui/button";
+import { Button, IconButton } from "../ui/button";
 
 type History = OrderTimeline["history"][number];
 
@@ -306,15 +306,15 @@ export function Receipt({ order }: { order: OrderTimeline }) {
         <Button variant="secondary" size="sm" onClick={() => window.print()}>
           <Printer aria-hidden="true" className="size-4" /> Print
         </Button>
-        <Button
-          variant="secondary"
-          size="sm"
+        <IconButton
+          label="Copy as text"
+          className="border border-ad-line"
           onClick={() => {
             void navigator.clipboard?.writeText(receiptText(order)).then(() => setCopied(true));
           }}
         >
-          <Copy aria-hidden="true" className="size-4" /> Copy as text
-        </Button>
+          <Copy aria-hidden="true" className="size-4" />
+        </IconButton>
         {copied && (
           <span role="status" className="self-center text-xs text-ad-green">
             Copied
