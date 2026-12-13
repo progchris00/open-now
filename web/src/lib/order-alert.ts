@@ -53,7 +53,7 @@ export const setOrderSound = (on: boolean) => setFlag(SOUND_KEY, on);
 export const browserNotificationsOn = () => flag(BROWSER_KEY, false);
 export const setBrowserNotifications = (on: boolean) => setFlag(BROWSER_KEY, on);
 
-function beep() {
+export function beep() {
   try {
     const context = new AudioContext();
     const tone = context.createOscillator();

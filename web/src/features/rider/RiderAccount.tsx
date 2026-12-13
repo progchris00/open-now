@@ -13,6 +13,7 @@ import { useGoOffline, useRiderMe } from "@/api/rider";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { AlertSettings } from "@/features/merchant/AlertSettings";
 import { useConfirm } from "@/components/ui/confirm";
 import { Field, Select } from "@/components/ui/field";
 import { MAP_APPS, type MapApp, readMapApp, saveMapApp } from "@/lib/directions";
@@ -57,6 +58,10 @@ export function RiderAccount() {
       <h1 className="text-2xl font-bold">Account</h1>
       <Card>
         <CustomerModeSwitch />
+      </Card>
+      {/* UI20-2: a chime and desktop notifications for offers and messages. */}
+      <Card>
+        <AlertSettings who="rider" />
       </Card>
       <Card className="grid gap-2">
         <dl>

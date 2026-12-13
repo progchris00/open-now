@@ -13,6 +13,8 @@ import { useMe } from "@/api/auth";
 import { errorMessage } from "@/api/client";
 
 import { initialOf } from "../shell/ProfileMenu";
+import { AlertSettings } from "@/features/merchant/AlertSettings";
+
 import { Button, IconButton } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { Drawer } from "../ui/drawer";
@@ -228,6 +230,10 @@ export function ProfileDesk() {
             </div>
           </div>
           <NameCard key={who?.name ?? ""} name={who?.name ?? ""} />
+          {/* UI20-2: a chime and desktop notifications for new messages. */}
+          <section className="rounded-xl border border-ad-line bg-ad-surface p-5">
+            <AlertSettings who="admin" tone="admin" />
+          </section>
           <Card
             title="Mobile number"
             action={
