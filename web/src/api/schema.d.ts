@@ -719,6 +719,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/money/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description UI22-1: the Cash & payments tiles, in one call. */
+        get: operations["adminMoneySummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/money/totals": {
         parameters: {
             query?: never;
@@ -5359,6 +5376,15 @@ export interface components {
             read_at?: string | null;
             readonly sender_name: string;
         };
+        MoneySummary: {
+            cash_problems: number;
+            payments_to_check: number;
+            returns_waiting: number;
+            /** Format: decimal */
+            cash_with_riders: string;
+            /** Format: decimal */
+            collected_today: string;
+        };
         /** @description C9: the customer's own review of the order. */
         MyOrderReview: {
             id: number;
@@ -5905,6 +5931,7 @@ export interface components {
         PaymentPage: {
             results: components["schemas"]["PaymentRow"][];
             next_page: number | null;
+            count: number;
         };
         PaymentQr: {
             readonly id: number;
@@ -6375,6 +6402,7 @@ export interface components {
         ReturnPage: {
             results: components["schemas"]["ReturnRow"][];
             next_page: number | null;
+            count: number;
         };
         ReturnRow: {
             id: number;
@@ -8274,6 +8302,7 @@ export interface operations {
         parameters: {
             query?: {
                 page?: number;
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -8308,6 +8337,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReturnPage"];
+                };
+            };
+        };
+    };
+    adminMoneySummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoneySummary"];
                 };
             };
         };

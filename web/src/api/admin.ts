@@ -651,17 +651,26 @@ export type MoneyPayment = components["schemas"]["PaymentRow"];
 export type MoneyReturn = components["schemas"]["ReturnRow"];
 export type MoneyTotals = components["schemas"]["Totals"];
 
-export function useMoneyPayments(page: number) {
+export function useMoneyPayments(page: number, q = "") {
   return useQuery({
-    queryKey: ["admin-money", "payments", page],
-    queryFn: () => unwrap(api.GET("/api/admin/money/payments", { params: { query: { page } } })),
+    queryKey: ["admin-money", "payments", page, q],
+    queryFn: () => unwrap(api.GET("/api/admin/money/payments", { params: { query: { page, ...(q ? { q } : {}) } } })),
   });
 }
 
-export function useMoneyReturns(page: number) {
+/** UI22-1: the Cash & payments tiles. */
+export function useMoneySummary() {
   return useQuery({
-    queryKey: ["admin-money", "returns", page],
-    queryFn: () => unwrap(api.GET("/api/admin/money/returns", { params: { query: { page } } })),
+    queryKey: ["admin-money", "summary"],
+    queryFn: () => unwrap(api.GET("/api/admin/money/summary")),
+    refetchInterval: 60_000,
+  });
+}
+
+export function useMoneyReturns(page: number, q = "") {
+  return useQuery({
+    queryKey: ["admin-money", "returns", page, q],
+    queryFn: () => unwrap(api.GET("/api/admin/money/returns", { params: { query: { page, ...(q ? { q } : {}) } } })),
   });
 }
 

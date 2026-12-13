@@ -1,12 +1,14 @@
 "use client";
 
 /**
- * UI4-7 Cash & payments: the daily money check. Tabs (in the URL): Cash
- * problems, Online payments, Returns, Day totals. A cash problem opens in
+ * UI4-7 Cash & payments: the daily money check. Lists (in the URL): Cash
+ * problems, Online payments, Returns, Day totals. UI22-1: tiles on top, the
+ * lists as a Show list on the left (true counts), search above the list. A cash problem opens in
  * the drawer (?open=case-41) with the order's cash records and the
  * decision: a note, and an optional correcting record (never an edit).
  * Totals come from the server only; nothing is added up here.
  */
+import { ArrowLeftRight, CalendarDays, CreditCard, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -17,6 +19,7 @@ import {
   useDecideCashCase,
   useMoneyPayments,
   useMoneyReturns,
+  useMoneySummary,
   useMoneyTotals,
 } from "@/api/admin";
 import { errorMessage } from "@/api/client";
@@ -31,7 +34,7 @@ import { DateInput } from "@/components/ui/date-input";
 import { Money } from "../ui/money";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
-import { Tabs } from "../ui/tabs";
+import { FilterRail, ShowFilter, StatTiles } from "../ui/tracker";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
 
@@ -149,7 +152,7 @@ function CaseDecision({ item, onDone }: { item: CashCase; onDone: () => void }) 
   );
 }
 
-function CashProblems() {
+function CashProblems({ q }: { q: string }) {
   const cases = useCashCases();
   const [open, setOpen] = useOpenParam();
   const openId = caseKey(open);
@@ -163,17 +166,19 @@ function CashProblems() {
   if (cases.isPending) return <Skeleton label="Loading cash problems" lines={5} />;
   if (cases.isError) return <ErrorState message="Cash problems could not be loaded." onRetry={() => void cases.refetch()} />;
   const item = cases.data.find((c) => c.id === openId);
+  const needle = q.trim().toLowerCase().replace(/^#/, "");
+  const rows = needle ? cases.data.filter((c) => String(c.id) === needle || c.shop_name.toLowerCase().includes(needle)) : cases.data;
   return (
     <>
       <Table
         caption="Cash problems"
-        rows={cases.data}
+        rows={rows}
         columns={columns}
         rowKey={(c) => c.id}
         rowLabel={(c) => `Order #${c.id}`}
         onOpen={(c) => setOpen(`case-${c.id}`)}
         openKey={openId}
-        empty="No cash problems. Every shop has confirmed its cash."
+        empty={needle ? "No cash problem matches." : "No cash problems. Every shop has confirmed its cash."}
       />
       {openId !== null && (
         <Drawer title={`Cash problem, order #${openId}`} onClose={() => setOpen(null)}>
@@ -216,9 +221,9 @@ function CashProblems() {
   );
 }
 
-function Payments() {
+function Payments({ q }: { q: string }) {
   const [page, setPage] = useState(1);
-  const rows = useMoneyPayments(page);
+  const rows = useMoneyPayments(page, q);
   if (rows.isPending) return <Skeleton label="Loading payments" lines={5} />;
   if (rows.isError) return <ErrorState message="Payments could not be loaded." onRetry={() => void rows.refetch()} />;
   type Row = (typeof rows.data.results)[number];
@@ -246,9 +251,9 @@ function Payments() {
   );
 }
 
-function Returns() {
+function Returns({ q }: { q: string }) {
   const [page, setPage] = useState(1);
-  const rows = useMoneyReturns(page);
+  const rows = useMoneyReturns(page, q);
   if (rows.isPending) return <Skeleton label="Loading returns" lines={5} />;
   if (rows.isError) return <ErrorState message="Returns could not be loaded." onRetry={() => void rows.refetch()} />;
   type Row = (typeof rows.data.results)[number];
@@ -275,16 +280,10 @@ export const LEDGER = [
   ["Openow fees", "openow_fees"],
 ] as const;
 
-function Totals() {
-  const [date, setDate] = useState(() => localToday());
+function Totals({ date }: { date: string }) {
   const totals = useMoneyTotals(date);
   return (
     <div className="grid max-w-xl gap-4">
-      <div className="max-w-xs">
-        <Field label="Day">
-          <DateInput tone="admin" required value={date} max={localToday()} onChange={(v) => setDate(v || localToday())} />
-        </Field>
-      </div>
       {totals.isPending && <Skeleton label="Loading the day's totals" lines={6} />}
       {totals.isError && <ErrorState message="Totals could not be loaded." onRetry={() => void totals.refetch()} />}
       {totals.data && (
@@ -310,32 +309,65 @@ function Totals() {
   );
 }
 
+const peso = (value: string | undefined) =>
+  value === undefined ? "–" : `₱${Number(value).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
 export function CashDesk() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const raw = params.get("tab");
   const tab: Tab = raw === "payments" || raw === "returns" || raw === "totals" ? raw : "cash";
-  const cases = useCashCases();
-  const payments = useMoneyPayments(1);
+  const summary = useMoneySummary();
+  const [q, setQ] = useState("");
+  const [date, setDate] = useState(() => localToday());
+  const s = summary.data;
   return (
     <div className="grid gap-6">
       <PageHeader title={<>Cash &amp; payments</>} description={<>The daily money check: cash problems, online payments that need you, returns and the day&apos;s totals.</>} />
-      <Tabs
-        label="Money views"
-        value={tab}
-        onChange={(next) => router.replace(`${pathname}?tab=${next}`, { scroll: false })}
-        tabs={[
-          { value: "cash", label: "Cash problems", count: cases.data?.length },
-          { value: "payments", label: "Online payments", count: payments.data?.results.length },
-          { value: "returns", label: "Returns" },
-          { value: "totals", label: "Day totals" },
+      <StatTiles
+        label="Money at a glance"
+        loading={summary.isPending}
+        tiles={[
+          { key: "cash", label: "Cash problems", value: s?.cash_problems ?? "–", tone: s && s.cash_problems > 0 ? "amber" : "plain" },
+          { key: "payments", label: "Payments to check", value: s?.payments_to_check ?? "–", tone: s && s.payments_to_check > 0 ? "amber" : "plain" },
+          { key: "returns", label: "Returns waiting", value: s?.returns_waiting ?? "–" },
+          { key: "carry", label: "Cash riders carry", value: peso(s?.cash_with_riders) },
+          { key: "today", label: "Collected today", value: peso(s?.collected_today) },
         ]}
       />
-      {tab === "cash" && <CashProblems />}
-      {tab === "payments" && <Payments />}
-      {tab === "returns" && <Returns />}
-      {tab === "totals" && <Totals />}
+      {summary.isError && <ErrorState message="The totals could not be loaded." onRetry={() => void summary.refetch()} />}
+      <FilterRail
+        filters={
+          <ShowFilter
+            value={tab}
+            onChange={(next) => router.replace(`${pathname}?tab=${next}`, { scroll: false })}
+            options={[
+              { value: "cash", label: "Cash problems", icon: TriangleAlert, count: s?.cash_problems },
+              { value: "payments", label: "Online payments", icon: CreditCard, count: s?.payments_to_check },
+              { value: "returns", label: "Returns", icon: ArrowLeftRight, count: s?.returns_waiting },
+              { value: "totals", label: "Day totals", icon: CalendarDays },
+            ]}
+          />
+        }
+        bar={
+          tab === "totals" ? (
+            <Field label="Day">
+              <DateInput tone="admin" required value={date} max={localToday()} onChange={(v) => setDate(v || localToday())} />
+            </Field>
+          ) : (
+            <label className="grid gap-1 text-sm font-semibold">
+              Find an order or shop
+              <Input type="search" placeholder="Order # or shop" value={q} onChange={(e) => setQ(e.target.value)} />
+            </label>
+          )
+        }
+      >
+        {tab === "cash" && <CashProblems q={q} />}
+        {tab === "payments" && <Payments q={q} />}
+        {tab === "returns" && <Returns q={q} />}
+        {tab === "totals" && <Totals date={date} />}
+      </FilterRail>
     </div>
   );
 }

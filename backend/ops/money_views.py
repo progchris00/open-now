@@ -35,6 +35,17 @@ def page_of(request, queryset):
 
 
 PAGE_PARAM = OpenApiParameter("page", int, required=False)
+# UI22-1: find by order number ("#123" or "123") or shop name.
+Q_PARAM = OpenApiParameter("q", str, required=False)
+
+
+def searched(request, orders):
+    q = (request.query_params.get("q") or "").strip().lstrip("#")
+    if not q:
+        return orders
+    if q.isdigit():
+        return orders.filter(Q(pk=int(q)) | Q(shop__name__icontains=q))
+    return orders.filter(shop__name__icontains=q)
 
 
 class PaymentRowSerializer(serializers.Serializer):
@@ -52,6 +63,8 @@ class PaymentRowSerializer(serializers.Serializer):
 class PaymentPageSerializer(serializers.Serializer):
     results = PaymentRowSerializer(many=True)
     next_page = serializers.IntegerField(allow_null=True)
+    # UI22-1: every matching row, not just this page.
+    count = serializers.IntegerField()
 
 
 PROBLEM = {
@@ -82,12 +95,15 @@ class MoneyPaymentsView(APIView):
 
     @extend_schema(
         operation_id="adminMoneyPayments",
-        parameters=[PAGE_PARAM],
+        parameters=[PAGE_PARAM, Q_PARAM],
         responses={200: PaymentPageSerializer},
     )
     def get(self, request):
-        orders = (
-            payments_needing_admin().select_related("shop").order_by("created_at", "pk")
+        orders = searched(
+            request,
+            payments_needing_admin()
+            .select_related("shop")
+            .order_by("created_at", "pk"),
         )
         rows, next_page = page_of(request, orders)
         results = [
@@ -105,7 +121,9 @@ class MoneyPaymentsView(APIView):
             for order in rows
         ]
         return Response(
-            PaymentPageSerializer({"results": results, "next_page": next_page}).data
+            PaymentPageSerializer(
+                {"results": results, "next_page": next_page, "count": orders.count()}
+            ).data
         )
 
 
@@ -120,6 +138,7 @@ class ReturnRowSerializer(serializers.Serializer):
 class ReturnPageSerializer(serializers.Serializer):
     results = ReturnRowSerializer(many=True)
     next_page = serializers.IntegerField(allow_null=True)
+    count = serializers.IntegerField()
 
 
 class MoneyReturnsView(APIView):
@@ -142,6 +161,7 @@ class MoneyReturnsView(APIView):
             )
             .order_by("created_at", "pk")
         )
+        orders = searched(request, orders)
         rows, next_page = page_of(request, orders)
         results = [
             {
@@ -154,7 +174,9 @@ class MoneyReturnsView(APIView):
             for order in rows
         ]
         return Response(
-            ReturnPageSerializer({"results": results, "next_page": next_page}).data
+            ReturnPageSerializer(
+                {"results": results, "next_page": next_page, "count": orders.count()}
+            ).data
         )
 
 
@@ -203,3 +225,45 @@ class MoneyTotalsView(APIView):
         except KeyError, ValueError:
             day = timezone.localdate()
         return Response(TotalsSerializer(day_totals(day)).data)
+
+
+class MoneySummarySerializer(serializers.Serializer):
+    cash_problems = serializers.IntegerField()
+    payments_to_check = serializers.IntegerField()
+    returns_waiting = serializers.IntegerField()
+    cash_with_riders = serializers.DecimalField(max_digits=12, decimal_places=2)
+    collected_today = serializers.DecimalField(max_digits=12, decimal_places=2)
+
+
+class MoneySummaryView(APIView):
+    """UI22-1: the Cash & payments tiles, in one call."""
+
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminMoneySummary", responses={200: MoneySummarySerializer}
+    )
+    def get(self, request):
+        from riders.models import Rider
+
+        from .services import cash_cases
+
+        return Response(
+            MoneySummarySerializer(
+                {
+                    "cash_problems": cash_cases().count(),
+                    "payments_to_check": payments_needing_admin().count(),
+                    "returns_waiting": Order.objects.filter(
+                        status=Order.Status.FAILED, returned_at__isnull=True
+                    ).count(),
+                    # Everything riders hold, online or not.
+                    "cash_with_riders": Rider.objects.aggregate(t=Sum("cash_on_hand"))[
+                        "t"
+                    ]
+                    or ZERO,
+                    "collected_today": day_totals(timezone.localdate())[
+                        "cash_collected"
+                    ],
+                }
+            ).data
+        )
