@@ -3,6 +3,44 @@ info:
   title: OpenNow API
   version: 0.1.0
 paths:
+  /api/admin/area-regions:
+    get:
+      operationId: adminAreaRegions
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RegionSummary'
+          description: ''
+  /api/admin/area-regions/{code}:
+    get:
+      operationId: adminAreaRegion
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegionDetail'
+          description: ''
   /api/admin/area-waits:
     get:
       operationId: adminAreaWaits
@@ -13453,6 +13491,88 @@ components:
       - by_area
       - by_customer
       - by_shop
+    RegionArea:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        province:
+          type: string
+        status:
+          $ref: '#/components/schemas/RegionAreaStatusEnum'
+        shops:
+          type: integer
+        riders:
+          type: integer
+        cities:
+          type: integer
+      required:
+      - cities
+      - id
+      - name
+      - province
+      - riders
+      - shops
+      - status
+    RegionAreaStatusEnum:
+      enum:
+      - active
+      - paused
+      - 'off'
+      type: string
+      description: |-
+        * `active` - active
+        * `paused` - paused
+        * `off` - off
+    RegionDetail:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        areas:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegionArea'
+      required:
+      - areas
+      - code
+      - name
+    RegionSummary:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        area_count:
+          type: integer
+        active:
+          type: integer
+        paused:
+          type: integer
+        shops:
+          type: integer
+        provinces:
+          type: array
+          items:
+            type: string
+        preview:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegionArea'
+      required:
+      - active
+      - area_count
+      - code
+      - name
+      - paused
+      - preview
+      - provinces
+      - shops
     Reject:
       type: object
       properties:

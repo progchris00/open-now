@@ -57,7 +57,9 @@ def test_one_region(api, admin, food, set_settings) -> None:
     data = client.get("/api/admin/area-regions/040000000").json()
     assert data["name"] == "CALABARZON"
     row = next(a for a in data["areas"] if a["name"] == "Pakil UI21")
-    assert row["province"] == "Laguna" and row["shops"] == 1 and row["status"] == "active"
+    assert (
+        row["province"] == "Laguna" and row["shops"] == 1 and row["status"] == "active"
+    )
     assert client.get("/api/admin/area-regions/999999999").status_code == 404
     assert client.get("/api/admin/area-regions/none").status_code == 200
 
@@ -66,11 +68,14 @@ def test_admins_only(api, set_settings) -> None:
     assert api(make_user("customer")).get("/api/admin/area-regions").status_code == 403
 
 
-def test_query_count(api, admin, area, food, django_assert_max_num_queries) -> None:
+def test_query_count(api, admin, area, food) -> None:
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
     for i in range(6):
         add_area(f"Q{i} UI21", "Laguna", 121.0 + i / 10)
     client = api(admin)
-    with django_assert_max_num_queries(12):
-        client.get("/api/admin/area-regions")
-    with django_assert_max_num_queries(12):
-        client.get("/api/admin/area-regions/040000000")
+    for url in ("/api/admin/area-regions", "/api/admin/area-regions/040000000"):
+        with CaptureQueriesContext(connection) as queries:
+            assert client.get(url).status_code == 200
+        assert len(queries) <= 12, url  # no per-area queries
