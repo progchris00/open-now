@@ -139,7 +139,7 @@ export function MessengerMenu() {
           ) : !shown.length ? (
             <p className="p-3 text-sm text-ad-muted">No conversations match.</p>
           ) : (
-            <ul aria-label="Latest conversations" className="grid">
+            <ul aria-label="Latest conversations" className="grid min-w-0 grid-cols-1">
               {shown.map((t) => (
                 <li key={t.id}>
                   <button

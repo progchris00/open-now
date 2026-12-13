@@ -201,10 +201,10 @@ export function MessagesDesk() {
         {/* Chat */}
         <section
           aria-label={open ? `Chat with ${open.party_name}` : "No chat open"}
-          className={cn("grid min-h-0", !open && "max-lg:hidden")}
+          className={cn("grid min-h-0 min-w-0", !open && "max-lg:hidden")}
         >
           {open ? (
-            <div className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)]">
+            <div className="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)]">
               <header className="flex items-center gap-3 border-b border-ad-line px-3 py-2">
                 <button
                   type="button"
