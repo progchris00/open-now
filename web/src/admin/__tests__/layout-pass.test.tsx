@@ -7,7 +7,8 @@ import { describe, expect, it } from "vitest";
 import { PageHeader } from "../ui/page-header";
 
 const PAGES = [
-  "approvals/ApprovalsDesk", "areas/AreasDesk", "areas/ShopsTodayDesk", "desk/Desk", "money/BillsDesk",
+  "approvals/ApprovalsDesk", "areas/AreasDesk",
+  "areas/RegionDesk", "areas/ShopsTodayDesk", "desk/Desk", "money/BillsDesk",
   "money/CashDesk", "orders/OrdersDesk", "reports/ReportsDesk", "security/SecurityDesk",
   "settings/SettingsDesk", "trust/ComplaintsDesk", "trust/ReviewsDesk",
 ];

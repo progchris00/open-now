@@ -537,6 +537,9 @@ type ScreenProps = { mapDriver?: AreasDriver; mapConfig?: MapConfig };
 const FOCUS_KEY = "openow.admin.areas.focus";
 function savedFocus(): number | "all" | null {
   try {
+    // UI21-3: "Edit" on a region page opens /admin/areas?area=<id>.
+    const linked = Number(new URLSearchParams(window.location.search).get("area"));
+    if (linked) return linked;
     const raw = localStorage.getItem(FOCUS_KEY);
     return raw === "all" ? "all" : Number(raw) || null;
   } catch {
