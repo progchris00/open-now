@@ -252,6 +252,10 @@ export function ShopsTodayDesk() {
             count: shops.data ? cardRows(narrowed, key).length : undefined,
           }))}
         />
+          </>
+        }
+        bar={filters.length > 0 ? (
+          <>
           {filters.length > 0 && (
             <>
           {filters.includes("location") && <LocationFilter where={where} onChange={(w) => go(whereParams(w))} />}
@@ -277,7 +281,7 @@ export function ShopsTodayDesk() {
             </>
           )}
           </>
-        }
+        ) : undefined}
       >
           <div className="flex justify-end empty:hidden">
             {(() => {

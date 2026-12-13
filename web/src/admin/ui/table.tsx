@@ -231,7 +231,7 @@ export function Table<Row>({
   };
 
   return (
-    <div ref={top} className="grid scroll-mt-20 gap-3">
+    <div ref={top} className="grid min-w-0 scroll-mt-20 grid-cols-1 gap-3">
       {searchText && (
         <div className="max-w-xs">
           <label className="sr-only" htmlFor={`search-${caption}`}>
@@ -257,11 +257,11 @@ export function Table<Row>({
           ref={frame}
           data-table-frame
           aria-busy={server?.busy || undefined}
-          className={cn("rounded-xl border border-ad-line bg-ad-surface max-lg:overflow-x-auto", server?.busy && "opacity-70")}
+          className={cn("rounded-xl border border-ad-line bg-ad-surface max-2xl:overflow-x-auto", server?.busy && "opacity-70")}
         >
           <table className="w-full border-collapse text-[15px] max-sm:block">
             <caption className="sr-only">{caption}</caption>
-            <thead className="z-10 bg-ad-raised lg:sticky lg:top-14 text-left text-sm text-ad-muted max-sm:sr-only">
+            <thead className="z-10 bg-ad-raised 2xl:sticky 2xl:top-14 text-left text-sm text-ad-muted max-sm:sr-only">
               <tr>
                 {columns.map((column) => {
                   const active = sort?.key === column.key;
