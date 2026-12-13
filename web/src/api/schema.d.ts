@@ -6709,6 +6709,10 @@ export interface components {
             last_at: string | null;
             readonly unread: number;
             readonly read_only: boolean;
+            readonly last_side: string;
+            /** Format: date-time */
+            party_read_at: string | null;
+            readonly photo: string | null;
         };
         SupportUnread: {
             unread: number;

@@ -11,15 +11,12 @@ import { useEffect, useRef, useState } from "react";
 
 import { errorMessage } from "@/api/client";
 import { useInboxMessages, useInboxSend } from "@/api/inbox";
-import { cn } from "@/lib/cn";
+import { ADMIN_TONE, ChatBubbles } from "@/components/chat/ChatBubbles";
 
-import { Button } from "../ui/button";
 import { ErrorState, Skeleton } from "../ui/states";
 
-const when = (iso: string) =>
-  new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 
-export function Conversation({ id, name, readOnly = false }: { id: number; name: string; readOnly?: boolean }) {
+export function Conversation({ id, name, readOnly = false, seenAt = null }: { id: number; name: string; readOnly?: boolean; seenAt?: string | null }) {
   const messages = useInboxMessages(id);
   const send = useInboxSend(id);
   const [text, setText] = useState("");
@@ -38,21 +35,11 @@ export function Conversation({ id, name, readOnly = false }: { id: number; name:
   };
   return (
     <div className="grid h-full min-h-0 grid-rows-[minmax(0,1fr)_auto]">
-      <div role="log" aria-label={`Messages with ${name}`} className="grid content-start gap-2 overflow-y-auto p-4">
+      <div role="log" aria-label={`Messages with ${name}`} className="grid content-start gap-1 overflow-y-auto p-4">
         {messages.isPending && <Skeleton label="Loading messages" lines={4} />}
         {messages.isError && <ErrorState message="Messages could not be loaded." onRetry={() => void messages.refetch()} />}
-        {messages.data?.length === 0 && <p className="text-center text-sm text-ad-muted">No messages yet. Say hello.</p>}
-        {messages.data?.map((m) => {
-          const mine = m.side === "admin";
-          return (
-            <div key={m.id} className={cn("grid max-w-[80%] gap-0.5", mine ? "justify-self-end text-right" : "justify-self-start")}>
-              <span className="text-xs text-ad-muted">
-                {m.author} · {when(m.created_at)}
-              </span>
-              <p className={cn("rounded-2xl px-3 py-2 text-left whitespace-pre-wrap", mine ? "bg-ad-green text-ad-on-fill" : "bg-ad-raised")}>{m.body}</p>
-            </div>
-          );
-        })}
+        {messages.data?.length === 0 && <p className="text-center text-sm text-ad-muted">Say hi to {name}.</p>}
+        {messages.data && <ChatBubbles messages={messages.data} mySide="admin" seenAt={seenAt} tone={ADMIN_TONE} />}
         <div ref={end} />
       </div>
       {readOnly ? (
@@ -80,12 +67,17 @@ export function Conversation({ id, name, readOnly = false }: { id: number; name:
                 go();
               }
             }}
-            placeholder={`Message ${name}`}
-            className="max-h-32 min-h-10 flex-1 resize-y rounded-lg border border-ad-line bg-ad-surface px-3 py-2"
+            placeholder="Aa"
+            className="max-h-32 min-h-10 flex-1 resize-none rounded-[20px] border border-ad-line bg-ad-raised px-4 py-2"
           />
-          <Button type="submit" aria-label="Send" disabled={!text.trim() || send.isPending}>
-            <Send aria-hidden="true" className="size-4" />
-          </Button>
+          <button
+            type="submit"
+            aria-label="Send"
+            disabled={!text.trim() || send.isPending}
+            className="grid size-10 shrink-0 place-items-center rounded-full text-ad-green hover:bg-ad-green-soft disabled:opacity-40"
+          >
+            <Send aria-hidden="true" className="size-5" />
+          </button>
           {send.isError && (
             <p role="alert" className="text-sm text-ad-red">
               {errorMessage(send.error, "Not sent. Try again.")}

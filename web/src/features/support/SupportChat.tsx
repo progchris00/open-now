@@ -11,10 +11,7 @@ import { useSupportChat, useSupportSend } from "@/api/inbox";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ErrorState, LoadingState } from "@/components/ui/states";
-import { cn } from "@/lib/cn";
-
-const when = (iso: string) =>
-  new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
+import { APP_TONE, ChatBubbles } from "@/components/chat/ChatBubbles";
 
 export function SupportChat() {
   const chat = useSupportChat();
@@ -38,19 +35,9 @@ export function SupportChat() {
         <h1 className="text-2xl font-bold">Openow support</h1>
         <p className="text-muted">Messages from Openow&apos;s team. Reply here any time.</p>
       </div>
-      <div role="log" aria-label="Messages with Openow" className="grid max-h-[60vh] min-h-48 content-start gap-2 overflow-y-auto rounded-control bg-canvas p-3">
+      <div role="log" aria-label="Messages with Openow" className="grid max-h-[60vh] min-h-48 content-start gap-1 overflow-y-auto rounded-control bg-canvas p-3">
         {chat.data.messages.length === 0 && <p className="text-center text-sm text-muted">No messages yet. Ask Openow anything.</p>}
-        {chat.data.messages.map((m) => {
-          const mine = m.side === "party";
-          return (
-            <div key={m.id} className={cn("grid max-w-[85%] gap-0.5", mine ? "justify-self-end text-right" : "justify-self-start")}>
-              <span className="text-xs text-muted">
-                {m.author} · {when(m.created_at)}
-              </span>
-              <p className={cn("rounded-2xl px-3 py-2 text-left whitespace-pre-wrap", mine ? "bg-brand text-white" : "bg-surface")}>{m.body}</p>
-            </div>
-          );
-        })}
+        <ChatBubbles messages={chat.data.messages} mySide="party" tone={APP_TONE} />
         <div ref={end} />
       </div>
       {chat.data.read_only ? (

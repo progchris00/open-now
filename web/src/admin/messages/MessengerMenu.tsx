@@ -16,20 +16,14 @@ import { type InboxThread, useInboxThreads } from "@/api/inbox";
 import { cn } from "@/lib/cn";
 
 import { useAdminTheme } from "../AdminRoot";
+import { Avatar } from "./Avatar";
 import { Conversation } from "./Conversation";
+import { preview, shortAgo } from "./MessagesDesk";
 
 const FILTERS = ["All", "Unread", "Shops", "Riders"] as const;
 type Filter = (typeof FILTERS)[number];
 const MAX_WINDOWS = 2;
 
-const ago = (iso: string | null) => {
-  if (!iso) return "";
-  const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
-  if (minutes < 1) return "now";
-  if (minutes < 60) return `${minutes}m`;
-  if (minutes < 60 * 24) return `${Math.round(minutes / 60)}h`;
-  return `${Math.round(minutes / 1440)}d`;
-};
 
 function matches(thread: InboxThread, filter: Filter, query: string) {
   if (filter === "Unread" && thread.unread === 0) return false;
@@ -153,13 +147,11 @@ export function MessengerMenu() {
                     onClick={() => openChat(t)}
                     className="flex w-full items-center gap-3 rounded-lg p-2 text-left hover:bg-ad-bg"
                   >
-                    <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-ad-green-soft font-bold text-ad-green">
-                      {t.party_name.charAt(0).toUpperCase()}
-                    </span>
+                    <Avatar name={t.party_name} photo={t.photo} />
                     <span className="min-w-0 flex-1">
                       <span className={cn("block truncate", t.unread > 0 && "font-bold")}>{t.party_name}</span>
                       <span className={cn("block truncate text-sm", t.unread > 0 ? "font-semibold text-ad-ink" : "text-ad-muted")}>
-                        {t.last_message} · {ago(t.last_at)}
+                        {preview(t)} · {shortAgo(t.last_at)}
                       </span>
                     </span>
                     {t.unread > 0 && (
@@ -193,9 +185,7 @@ export function MessengerMenu() {
                 )}
               >
                 <header className="flex items-center gap-2 border-b border-ad-line p-2">
-                  <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-ad-green-soft text-sm font-bold text-ad-green">
-                    {thread.party_name.charAt(0).toUpperCase()}
-                  </span>
+                  <Avatar name={thread.party_name} photo={thread.photo} size="sm" />
                   <h2 className="min-w-0 flex-1 truncate font-semibold">{thread.party_name}</h2>
                   <button
                     type="button"
@@ -216,7 +206,7 @@ export function MessengerMenu() {
                 </header>
                 {!min && (
                   <div className="min-h-0 flex-1 p-2">
-                    <Conversation id={thread.id} name={thread.party_name} readOnly={thread.read_only} />
+                    <Conversation id={thread.id} name={thread.party_name} readOnly={thread.read_only} seenAt={thread.party_read_at} />
                   </div>
                 )}
               </section>
