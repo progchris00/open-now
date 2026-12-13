@@ -34,7 +34,7 @@ export function StatTiles({
           <li
             key={t.key}
             className={cn(
-              "grid gap-1 rounded-xl border border-ad-line bg-ad-surface p-4",
+              "grid min-w-0 gap-1 rounded-xl border border-ad-line bg-ad-surface p-4 max-sm:p-3",
               t.tone === "amber" && "border-ad-amber/40 bg-ad-amber-soft",
             )}
           >
@@ -46,7 +46,7 @@ export function StatTiles({
             >
               {t.label}
             </span>{" "}
-            <strong className="ad-num text-[28px] leading-none">
+            <strong className="ad-num text-[28px] leading-none [overflow-wrap:anywhere] max-sm:text-[22px]">
               {loading
                 ? "–"
                 : typeof t.value === "number"
