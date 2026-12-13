@@ -82,9 +82,10 @@ export function RegionDesk({ code }: { code: string }) {
       key: "edit",
       header: "Edit",
       cell: (a) => (
-        <Link href={`/admin/areas?area=${a.id}`} aria-label={`Edit ${a.name}`} className="font-semibold text-ad-green hover:underline">
+        // A full load, so the Areas page reads ?area= and opens the editor (UI21-4).
+        <a href={`/admin/areas?area=${a.id}`} aria-label={`Edit ${a.name}`} className="font-semibold text-ad-green hover:underline">
           Edit
-        </Link>
+        </a>
       ),
     },
   ];
