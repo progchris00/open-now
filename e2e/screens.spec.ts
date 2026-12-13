@@ -119,7 +119,21 @@ test("every screen is accessible and responsive at 390, 768 and 1440 px (admin a
       const sideways = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
       );
-      if (sideways > 1) problems.push(`${where}: scrolls sideways by ${sideways}px`);
+      if (sideways > 1) {
+        // Name the deepest element that sticks out, so a failure says what to fix.
+        const culprit = await page.evaluate(() => {
+          const out = [...document.querySelectorAll("body *")].filter((el) => {
+            const box = el.getBoundingClientRect();
+            return box.width > 0 && box.right > window.innerWidth + 0.5 && !el.closest("[class*=overflow-x-auto]");
+          });
+          const deepest = out.filter((el) => !out.some((other) => other !== el && el.contains(other)));
+          return deepest
+            .slice(0, 2)
+            .map((el) => `${el.tagName.toLowerCase()}.${String(el.getAttribute("class") ?? "").split(" ").slice(0, 4).join(".")} "${(el.textContent ?? "").trim().slice(0, 30)}"`)
+            .join(" | ");
+        });
+        problems.push(`${where}: scrolls sideways by ${sideways}px (${culprit})`);
+      }
 
       // UI7-7: on the dashboard nothing may run under the side column.
       if (screen.path === "/admin" && viewport.width >= 1280) {
