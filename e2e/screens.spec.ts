@@ -124,7 +124,7 @@ test("every screen is accessible and responsive at 390, 768 and 1440 px (admin a
         const culprit = await page.evaluate(() => {
           const out = [...document.querySelectorAll("body *")].filter((el) => {
             const box = el.getBoundingClientRect();
-            return box.width > 0 && box.right > window.innerWidth + 0.5 && !el.closest("[class*=overflow-x-auto]");
+            return box.width > 0 && box.right > window.innerWidth + 0.5 && !el.parentElement?.closest("[class*=overflow-x-auto]");
           });
           const deepest = out.filter((el) => !out.some((other) => other !== el && el.contains(other)));
           return deepest
