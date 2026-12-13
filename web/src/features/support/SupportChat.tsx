@@ -6,6 +6,8 @@
  */
 import { useEffect, useRef, useState } from "react";
 
+import { AttachButton, PhotoPreview } from "@/components/chat/PhotoAttach";
+
 import { errorMessage } from "@/api/client";
 import { useSupportChat, useSupportSend } from "@/api/inbox";
 import { Button } from "@/components/ui/button";
@@ -17,6 +19,9 @@ export function SupportChat() {
   const chat = useSupportChat();
   const send = useSupportSend();
   const [text, setText] = useState("");
+  // UI18-3: one photo per message, optional.
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const count = chat.data?.messages.length ?? 0;
   useEffect(() => {
@@ -26,8 +31,16 @@ export function SupportChat() {
   if (chat.isError) return <ErrorState message="Openow support could not be loaded." onRetry={() => void chat.refetch()} />;
   const go = () => {
     const body = text.trim();
-    if (!body || send.isPending) return;
-    send.mutate(body, { onSuccess: () => setText("") });
+    if ((!body && !photo) || send.isPending) return;
+    send.mutate(
+      { body, photo },
+      {
+        onSuccess: () => {
+          setText("");
+          setPhoto(null);
+        },
+      },
+    );
   };
   return (
     <Card className="mx-auto grid w-full max-w-2xl gap-3">
@@ -43,6 +56,17 @@ export function SupportChat() {
       {chat.data.read_only ? (
         <p className="text-sm text-muted">Your account is disabled, so you can&apos;t reply here. Call Openow if you need help.</p>
       ) : (
+        <div className="grid gap-2">
+          {(photo || photoError) && (
+            <div className="flex items-center gap-3 px-3 pt-2">
+              {photo && <PhotoPreview file={photo} onRemove={() => setPhoto(null)} />}
+              {photoError && (
+                <p role="alert" className="text-sm text-red-700">
+                  {photoError}
+                </p>
+              )}
+            </div>
+          )}
         <form
           className="flex items-end gap-2"
           onSubmit={(e) => {
@@ -50,6 +74,15 @@ export function SupportChat() {
             go();
           }}
         >
+          <AttachButton
+            className="text-brand hover:bg-canvas"
+            disabled={send.isPending}
+            onPick={(file) => {
+              setPhoto(file);
+              setPhotoError(null);
+            }}
+            onError={setPhotoError}
+          />
           <label className="sr-only" htmlFor="support-compose">
             Message Openow
           </label>
@@ -62,10 +95,11 @@ export function SupportChat() {
             className="min-h-11 flex-1 rounded-control border border-field bg-surface px-3 py-2"
             placeholder="Write to Openow"
           />
-          <Button type="submit" disabled={!text.trim() || send.isPending}>
+          <Button type="submit" disabled={(!text.trim() && !photo) || send.isPending}>
             Send
           </Button>
         </form>
+        </div>
       )}
       {send.isError && (
         <p role="alert" className="text-sm text-danger">

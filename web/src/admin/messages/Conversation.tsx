@@ -9,6 +9,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { AttachButton, PhotoPreview } from "@/components/chat/PhotoAttach";
+
 import { errorMessage } from "@/api/client";
 import { useInboxMessages, useInboxSend } from "@/api/inbox";
 import { ADMIN_TONE, ChatBubbles } from "@/components/chat/ChatBubbles";
@@ -20,6 +22,9 @@ export function Conversation({ id, name, readOnly = false, seenAt = null }: { id
   const messages = useInboxMessages(id);
   const send = useInboxSend(id);
   const [text, setText] = useState("");
+  // UI18-3: one photo per message, optional.
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const count = messages.data?.length ?? 0;
   const client = useQueryClient();
@@ -30,8 +35,16 @@ export function Conversation({ id, name, readOnly = false, seenAt = null }: { id
   }, [count, client]);
   const go = () => {
     const body = text.trim();
-    if (!body || send.isPending) return;
-    send.mutate(body, { onSuccess: () => setText("") });
+    if ((!body && !photo) || send.isPending) return;
+    send.mutate(
+      { body, photo },
+      {
+        onSuccess: () => {
+          setText("");
+          setPhoto(null);
+        },
+      },
+    );
   };
   return (
     <div className="grid h-full min-h-0 grid-rows-[minmax(0,1fr)_auto]">
@@ -45,6 +58,17 @@ export function Conversation({ id, name, readOnly = false, seenAt = null }: { id
       {readOnly ? (
         <p className="border-t border-ad-line p-3 text-sm text-ad-muted">This shop or rider is disabled, so the conversation is closed.</p>
       ) : (
+        <div className="grid gap-2">
+          {(photo || photoError) && (
+            <div className="flex items-center gap-3 px-3 pt-2">
+              {photo && <PhotoPreview file={photo} onRemove={() => setPhoto(null)} />}
+              {photoError && (
+                <p role="alert" className="text-sm text-red-700">
+                  {photoError}
+                </p>
+              )}
+            </div>
+          )}
         <form
           className="flex items-end gap-2 border-t border-ad-line p-3"
           onSubmit={(e) => {
@@ -52,6 +76,15 @@ export function Conversation({ id, name, readOnly = false, seenAt = null }: { id
             go();
           }}
         >
+          <AttachButton
+            className="text-ad-green hover:bg-ad-green-soft"
+            disabled={send.isPending}
+            onPick={(file) => {
+              setPhoto(file);
+              setPhotoError(null);
+            }}
+            onError={setPhotoError}
+          />
           <label className="sr-only" htmlFor={`compose-${id}`}>
             Message {name}
           </label>
@@ -73,7 +106,7 @@ export function Conversation({ id, name, readOnly = false, seenAt = null }: { id
           <button
             type="submit"
             aria-label="Send"
-            disabled={!text.trim() || send.isPending}
+            disabled={(!text.trim() && !photo) || send.isPending}
             className="grid size-10 shrink-0 place-items-center rounded-full text-ad-green hover:bg-ad-green-soft disabled:opacity-40"
           >
             <Send aria-hidden="true" className="size-5" />
@@ -84,6 +117,7 @@ export function Conversation({ id, name, readOnly = false, seenAt = null }: { id
             </p>
           )}
         </form>
+        </div>
       )}
     </div>
   );

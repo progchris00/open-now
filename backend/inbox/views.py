@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers, status
 from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.parsers import JSONParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -21,6 +22,7 @@ from .services import (
     mark_read,
     own_thread,
     party_name,
+    party_users,
     read_only,
     send,
     thread_for_rider,
@@ -35,13 +37,49 @@ class SupportMessageSerializer(serializers.Serializer):
     author = serializers.SerializerMethodField()
     body = serializers.CharField()
     created_at = serializers.DateTimeField()
+    photo_url = serializers.SerializerMethodField()
 
     def get_author(self, message) -> str:
         return author_label(message)
 
+    def get_photo_url(self, message) -> str | None:
+        return f"/api/support-photos/{message.pk}" if message.photo else None
+
 
 class SupportSendSerializer(serializers.Serializer):
-    body = serializers.CharField(max_length=1000, trim_whitespace=True)
+    body = serializers.CharField(
+        max_length=1000, trim_whitespace=True, required=False, allow_blank=True
+    )
+    # UI18-3: JPEG, PNG or WebP; checked and compressed on the server.
+    photo = serializers.FileField(required=False)
+
+    def validate(self, attrs):
+        if not (attrs.get("body") or "").strip() and not attrs.get("photo"):
+            raise ValidationError({"body": "Write a message or add a photo."})
+        return attrs
+
+
+def deliver(request, thread, side):
+    """Send text and/or a photo; a bad photo is a 400 with its code."""
+    from core.images import ImageError
+
+    body = SupportSendSerializer(data=request.data)
+    body.is_valid(raise_exception=True)
+    try:
+        message = send(
+            thread,
+            request.user,
+            body.validated_data.get("body", ""),
+            side=side,
+            photo=body.validated_data.get("photo"),
+        )
+    except ImageError as error:
+        return Response({"code": error.code, "detail": str(error)}, status=400)
+    except InboxError as error:
+        return refused(error)
+    return Response(
+        SupportMessageSerializer(message).data, status=status.HTTP_201_CREATED
+    )
 
 
 class SupportThreadSerializer(serializers.Serializer):
@@ -77,7 +115,9 @@ class SupportThreadSerializer(serializers.Serializer):
 
     def get_last_message(self, t) -> str:
         last = t.messages.order_by("-created_at", "-pk").first()
-        return last.body[:120] if last else ""
+        if last is None:
+            return ""
+        return last.body[:120] or "📷 Photo"
 
     def get_unread(self, t) -> int:
         return unread(t, Message.Side.ADMIN)
@@ -149,6 +189,7 @@ class AdminThreadForView(APIView):
 
 class AdminMessagesView(APIView):
     permission_classes = [IsAdmin]
+    parser_classes = [JSONParser, MultiPartParser]
 
     @extend_schema(
         operation_id="adminInboxMessages",
@@ -164,25 +205,15 @@ class AdminMessagesView(APIView):
 
     @extend_schema(
         operation_id="adminInboxSend",
-        request=SupportSendSerializer,
+        request={
+            "application/json": SupportSendSerializer,
+            "multipart/form-data": SupportSendSerializer,
+        },
         responses={201: SupportMessageSerializer},
     )
     def post(self, request, id: int):
         thread = get_object_or_404(threads(), pk=id)
-        body = SupportSendSerializer(data=request.data)
-        body.is_valid(raise_exception=True)
-        try:
-            message = send(
-                thread,
-                request.user,
-                body.validated_data["body"],
-                side=Message.Side.ADMIN,
-            )
-        except InboxError as error:
-            return refused(error)
-        return Response(
-            SupportMessageSerializer(message).data, status=status.HTTP_201_CREATED
-        )
+        return deliver(request, thread, Message.Side.ADMIN)
 
 
 class AdminUnreadView(APIView):
@@ -208,6 +239,7 @@ def mine(request) -> Thread:
 
 class OwnThreadView(APIView):
     permission_classes = [IsAuthenticated]
+    parser_classes = [JSONParser, MultiPartParser]
 
     @extend_schema(
         operation_id="supportChat",
@@ -232,25 +264,15 @@ class OwnThreadView(APIView):
 
     @extend_schema(
         operation_id="supportChatSend",
-        request=SupportSendSerializer,
+        request={
+            "application/json": SupportSendSerializer,
+            "multipart/form-data": SupportSendSerializer,
+        },
         responses={201: SupportMessageSerializer},
     )
     def post(self, request):
         thread = mine(request)
-        body = SupportSendSerializer(data=request.data)
-        body.is_valid(raise_exception=True)
-        try:
-            message = send(
-                thread,
-                request.user,
-                body.validated_data["body"],
-                side=Message.Side.PARTY,
-            )
-        except InboxError as error:
-            return refused(error)
-        return Response(
-            SupportMessageSerializer(message).data, status=status.HTTP_201_CREATED
-        )
+        return deliver(request, thread, Message.Side.PARTY)
 
 
 class OwnUnreadView(APIView):
@@ -262,3 +284,23 @@ class OwnUnreadView(APIView):
     def get(self, request):
         thread = mine(request)
         return Response({"unread": unread(thread, Message.Side.PARTY)})
+
+
+class SupportPhotoView(APIView):
+    """UI18-3: a message's photo, for admins and the thread's shop or rider."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(operation_id="supportPhoto", responses={200: None})
+    def get(self, request, id: int):
+        from django.http import Http404
+
+        from core.private_files import private_file
+
+        message = get_object_or_404(Message.objects.select_related("thread"), pk=id)
+        allowed = IsAdmin().has_permission(request, self) or request.user in (
+            party_users(message.thread)
+        )
+        if not message.photo or not allowed:
+            raise Http404
+        return private_file(message.photo)

@@ -23,6 +23,11 @@ urlpatterns = [
     ),
     path("support-chat", views.OwnThreadView.as_view(), name="support-chat"),
     path(
+        "support-photos/<int:id>",
+        views.SupportPhotoView.as_view(),
+        name="support-photo",
+    ),
+    path(
         "support-chat/unread", views.OwnUnreadView.as_view(), name="support-chat-unread"
     ),
 ]

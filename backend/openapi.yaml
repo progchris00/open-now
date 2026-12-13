@@ -988,13 +988,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SupportSend'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/SupportSend'
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/SupportSend'
-        required: true
       security:
       - cookieAuth: []
       - basicAuth: []
@@ -7343,13 +7339,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SupportSend'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/SupportSend'
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/SupportSend'
-        required: true
       security:
       - cookieAuth: []
       - basicAuth: []
@@ -7375,6 +7367,25 @@ paths:
               schema:
                 $ref: '#/components/schemas/SupportUnread'
           description: ''
+  /api/support-photos/{id}:
+    get:
+      operationId: supportPhoto
+      description: 'UI18-3: a message''s photo, for admins and the thread''s shop
+        or rider.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - support-photos
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: No response body
 components:
   schemas:
     Acceptance:
@@ -14627,11 +14638,17 @@ components:
         created_at:
           type: string
           format: date-time
+        photo_url:
+          type:
+          - string
+          - 'null'
+          readOnly: true
       required:
       - author
       - body
       - created_at
       - id
+      - photo_url
       - side
     SupportOwnThread:
       type: object
@@ -14654,8 +14671,9 @@ components:
         body:
           type: string
           maxLength: 1000
-      required:
-      - body
+        photo:
+          type: string
+          format: uri
     SupportThread:
       type: object
       properties:

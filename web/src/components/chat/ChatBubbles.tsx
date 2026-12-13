@@ -6,7 +6,7 @@
  */
 import { cn } from "@/lib/cn";
 
-export type ChatMessage = { id: number; side: string; author: string; body: string; created_at: string };
+export type ChatMessage = { id: number; side: string; author: string; body: string; created_at: string; photo_url?: string | null };
 
 const GAP_MS = 15 * 60_000;
 const EMOJI_ONLY = /^(\p{Extended_Pictographic}|\p{Emoji_Component}|\s){1,8}$/u;
@@ -63,11 +63,19 @@ export function ChatBubbles({
           {!mine && <span className={cn("px-3 text-xs", tone.muted)}>{group.author}</span>}
           {group.items.map((m, i) => {
             const big = EMOJI_ONLY.test(m.body.trim());
+            const photo = m.photo_url ? (
+              <a key={`p${m.id}`} href={m.photo_url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-[18px]">
+                {/* eslint-disable-next-line @next/next/no-img-element -- private, signed-in photo */}
+                <img src={m.photo_url} alt={mine ? "Photo you sent" : `Photo from ${group.author}`} loading="lazy" className="max-h-64 w-auto max-w-full object-cover" />
+              </a>
+            ) : null;
+            if (!m.body) return photo;
             const first = i === 0;
             const last = i === group.items.length - 1;
             return (
+              <div key={m.id} className={cn("grid gap-1", mine ? "justify-items-end" : "justify-items-start")}>
+              {photo}
               <p
-                key={m.id}
                 title={divider(m.created_at)}
                 className={cn(
                   "text-left break-words whitespace-pre-wrap [overflow-wrap:anywhere]",
@@ -80,6 +88,7 @@ export function ChatBubbles({
               >
                 {m.body}
               </p>
+              </div>
             );
           })}
           {mine && seen && gi === groups.length - 1 && <span className={cn("px-1 text-xs", tone.muted)}>Seen</span>}
