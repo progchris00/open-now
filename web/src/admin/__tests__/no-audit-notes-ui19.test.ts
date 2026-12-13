@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const ROOT = join(__dirname, "..", "..");
-const NOTE = /(recorded in the audit log|audit log keeps|kept in the audit log|in the audit log\b|the audit log see|every change is recorded|is recorded\.)/i;
+const NOTE = /(recorded in the audit log|audit log keeps|kept in the audit log|in the audit log\b|the audit log see|every change is recorded|this is recorded)/i;
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

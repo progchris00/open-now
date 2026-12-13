@@ -7,7 +7,6 @@
  * The server checks the bounds and its message is shown. Audit: every
  * recorded change, searchable, opening in a drawer with before → after.
  */
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
@@ -281,15 +280,7 @@ export function SettingsDesk() {
     <div className="grid gap-6">
       <PageHeader
         title="Settings"
-        description={
-          <>
-            How Openow runs, and how your console looks. Every change is recorded in the{" "}
-            <Link href="/admin/audit" className="font-semibold text-ad-green hover:underline">
-              audit log
-            </Link>
-            .
-          </>
-        }
+        description="How Openow runs, and how your console looks."
       />
       <Panes />
     </div>

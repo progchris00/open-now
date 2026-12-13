@@ -52,7 +52,7 @@ function NameCard({ name }: { name: string }) {
     if (next === name) return setEditing(false);
     const answer = await confirm({
       title: "Change your name?",
-      body: "Other admins see your name in the audit log.",
+      body: "Other admins see your name next to your changes.",
       change: { before: name || "Not set", after: next },
       confirmLabel: "Change name",
     });

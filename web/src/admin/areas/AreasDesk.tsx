@@ -193,7 +193,7 @@ function DeleteArea({ area, onDone }: { area: AdminArea; onDone: () => void }) {
   const onDelete = async () => {
     const answer = await confirm({
       title: `Delete ${area.name}?`,
-      body: "The area is removed for good. The audit log keeps a record.",
+      body: "The area is removed for good.",
       confirmLabel: "Delete area",
       danger: true,
       typeToConfirm: "DELETE",

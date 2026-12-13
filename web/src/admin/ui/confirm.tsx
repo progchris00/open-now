@@ -2,7 +2,7 @@
 
 /**
  * UI4: risky actions confirm with what changes (before → after), a reason
- * when one is needed, or a typed word, and say that the action is recorded.
+ * when one is needed, or a typed word.
  * Same promise API as the shared G2 confirm.
  */
 import { createContext, type ReactNode, useCallback, useContext, useId, useRef, useState } from "react";
@@ -90,7 +90,6 @@ function ConfirmDialog({ pending, onDone }: { pending: Pending; onDone: (result:
             <Input value={typed} onChange={(event) => setTyped(event.target.value)} autoComplete="off" />
           </label>
         )}
-        <p className="text-sm text-ad-muted">This is recorded in the audit log.</p>
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="secondary" onClick={cancel}>
             Cancel
