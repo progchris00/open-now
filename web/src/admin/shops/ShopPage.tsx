@@ -9,6 +9,7 @@ import { ArrowLeft, MessageSquare, Phone } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
+import { CheckInCalendar } from "./CheckInCalendar";
 import { useAdminShop, useShopCheckIns, useShopOverview, useShopPagePref, useShopProducts } from "@/api/admin";
 import { ShopDocuments } from "@/features/admin/ShopDocuments";
 import { StaffPanel } from "@/features/admin/StaffPanel";
@@ -34,6 +35,8 @@ const TABS: { value: Tab; label: string }[] = [
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 const peso = (v: string | number) => `₱${Number(v).toLocaleString("en-PH", { maximumFractionDigits: 0 })}`;
+
+const manilaToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date());
 
 function hhmm(t: string | null | undefined) {
   if (!t) return "";
@@ -137,17 +140,20 @@ function Menu({ id }: { id: number }) {
 
 function Hours({ id, hours }: { id: number; hours: { day: number; opens: string | null; closes: string | null; closed: boolean }[] }) {
   const days = useShopCheckIns(id);
-  const DOT: Record<string, string> = { usual: "bg-ad-green", different: "bg-ad-blue", closed: "bg-ad-muted" };
+  const todayIndex = (new Date(`${manilaToday()}T00:00:00Z`).getUTCDay() + 6) % 7;
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
-      <section aria-labelledby="week-hours" className="grid gap-2">
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+      <section aria-labelledby="week-hours" className="grid content-start gap-2">
         <h2 id="week-hours" className="font-bold">
           Usual hours
         </h2>
-        <dl className="grid grid-cols-[8rem_minmax(0,1fr)] gap-y-1.5 text-[15px]">
+        <dl className="grid content-start grid-cols-[8rem_minmax(0,1fr)] gap-y-1.5 text-[15px]">
           {hours.map((h) => (
             <div key={h.day} className="contents">
-              <dt className="text-ad-muted">{DAYS[h.day]}</dt>
+              <dt className={h.day === todayIndex ? "font-semibold text-ad-ink" : "text-ad-muted"}>
+                {DAYS[h.day]}
+                {h.day === todayIndex && <span className="sr-only"> (today)</span>}
+              </dt>
               <dd className="ad-num">{h.closed || !h.opens ? "Closed" : `${hhmm(h.opens)} – ${hhmm(h.closes)}`}</dd>
             </div>
           ))}
@@ -157,21 +163,13 @@ function Hours({ id, hours }: { id: number; hours: { day: number; opens: string 
         <h2 id="checkins" className="font-bold">
           Check-ins, last 30 days
         </h2>
-        {days.data && (
-          <>
-            <ul aria-label="Check-ins, last 30 days" className="grid grid-cols-10 gap-1.5">
-              {days.data.map((d) => (
-                <li key={d.date} title={`${d.date}: ${d.answer ?? "no answer"}`} className={cn("aspect-square rounded", d.answer ? DOT[d.answer] : "bg-ad-amber")}>
-                  <span className="sr-only">
-                    {d.date}: {d.answer ?? "no answer"}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="text-sm text-ad-muted">
-              Answered {days.data.filter((d) => d.answer).length} of 30 days.
-            </p>
-          </>
+        {/* UI25-4: a calendar with real dates, not squares. */}
+        {days.isError ? (
+          <p className="text-ad-muted">Check-ins could not be loaded.</p>
+        ) : days.data ? (
+          <CheckInCalendar days={days.data} hours={hours} today={manilaToday()} />
+        ) : (
+          <p className="text-ad-muted">Loading check-ins…</p>
         )}
       </section>
     </div>
