@@ -5,8 +5,8 @@
  * state), and a separate "Show" filter (a radio group of pills with counts)
  * that narrows the table below. Arrow keys move the choice.
  */
-import type { LucideIcon } from "lucide-react";
-import { type KeyboardEvent, type ReactNode, useId, useRef } from "react";
+import { ChevronDown, type LucideIcon, SlidersHorizontal } from "lucide-react";
+import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -41,20 +41,9 @@ export function StatTiles({
               t.tone === "amber" && "border-ad-amber/40 bg-ad-amber-soft",
             )}
           >
-            <span
-              className={cn(
-                "text-sm font-semibold",
-                t.tone === "amber" ? "text-ad-amber-ink" : "text-ad-muted",
-              )}
-            >
-              {t.label}
-            </span>{" "}
+            <span className={cn("text-sm font-semibold", t.tone === "amber" ? "text-ad-amber-ink" : "text-ad-muted")}>{t.label}</span>{" "}
             <strong className="ad-num text-[28px] leading-none [overflow-wrap:anywhere] max-sm:text-[22px]">
-              {loading
-                ? "–"
-                : typeof t.value === "number"
-                  ? t.value.toLocaleString("en-PH")
-                  : t.value}
+              {loading ? "–" : typeof t.value === "number" ? t.value.toLocaleString("en-PH") : t.value}
             </strong>
             {t.sub && (
               <>
@@ -85,13 +74,12 @@ export function ShowFilter({
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const labelId = useId();
+  const listId = useId();
+  // UI25-2: on phones one button names the choice and opens the list.
+  const [open, setOpen] = useState(false);
+  const current = options.find((o) => o.value === value) ?? options[0];
   const onKey = (event: KeyboardEvent, index: number) => {
-    const step =
-      event.key === "ArrowRight" || event.key === "ArrowDown"
-        ? 1
-        : event.key === "ArrowLeft" || event.key === "ArrowUp"
-          ? -1
-          : 0;
+    const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
     if (!step) return;
     event.preventDefault();
     const next = (index + step + options.length) % options.length;
@@ -100,15 +88,27 @@ export function ShowFilter({
   };
   return (
     <div className="grid min-w-0 grid-cols-1 gap-1">
-      <span id={labelId} className="text-sm font-semibold">
+      <span id={labelId} className="text-sm font-semibold max-lg:sr-only">
         {label}
       </span>
-      {/* UI19-5: a vertical list in the left rail; a scrollable chip row on phones. */}
-      <div
-        role="radiogroup"
-        aria-labelledby={labelId}
-        className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0"
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen((o) => !o)}
+        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-ad-field bg-ad-surface px-3 text-left font-semibold lg:hidden"
       >
+        <span className="inline-flex min-w-0 items-center gap-2">
+          {current?.icon && <current.icon aria-hidden="true" className="size-4 shrink-0" />}
+          <span className="truncate">
+            {label}: {current?.label}
+            {current?.count !== undefined && <span className="ad-num font-normal text-ad-muted">, {current.count}</span>}
+          </span>
+        </span>
+        <ChevronDown aria-hidden="true" className={cn("size-4 shrink-0 transition-transform", open && "rotate-180")} />
+      </button>
+      {/* UI19-5: a vertical list in the left rail; on phones it opens under the button. */}
+      <div id={listId} role="radiogroup" aria-labelledby={labelId} className={cn("flex flex-col gap-1", !open && "max-lg:hidden")}>
         {options.map((o, i) => {
           const on = o.value === value;
           return (
@@ -122,13 +122,13 @@ export function ShowFilter({
               aria-checked={on}
               tabIndex={on ? 0 : -1}
               onKeyDown={(e) => onKey(e, i)}
-              onClick={() => onChange(o.value)}
+              onClick={() => {
+                onChange(o.value);
+                setOpen(false);
+              }}
               className={cn(
-                "inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold whitespace-nowrap",
-                "lg:w-full lg:justify-between lg:rounded-lg lg:border-0 lg:border-l-4 lg:pl-3",
-                on
-                  ? "border-ad-green bg-ad-green-soft text-ad-green"
-                  : "border-ad-line text-ad-muted hover:bg-ad-raised hover:text-ad-ink lg:border-transparent",
+                "inline-flex min-h-11 w-full shrink-0 items-center justify-between gap-1.5 rounded-lg border-0 border-l-4 pl-3 pr-3 text-sm font-semibold lg:min-h-10",
+                on ? "border-ad-green bg-ad-green-soft text-ad-green" : "border-transparent text-ad-muted hover:bg-ad-raised hover:text-ad-ink",
               )}
             >
               <span className="inline-flex items-center gap-2">
@@ -138,14 +138,7 @@ export function ShowFilter({
               {o.count !== undefined && (
                 <>
                   {" "}
-                  <span
-                    className={cn(
-                      "ad-num rounded-full px-1.5 text-xs",
-                      on ? "bg-ad-surface" : "bg-ad-raised",
-                    )}
-                  >
-                    {o.count}
-                  </span>
+                  <span className={cn("ad-num rounded-full px-1.5 text-xs", on ? "bg-ad-surface" : "bg-ad-raised")}>{o.count}</span>
                 </>
               )}
             </button>
@@ -163,13 +156,17 @@ export function ShowFilter({
 export function FilterRail({
   filters,
   bar,
+  active,
   children,
 }: {
   filters: ReactNode;
   /** UI21: search and other filters, in a bar above the table (full width). */
   bar?: ReactNode;
+  /** UI25-2: how many bar filters are set (shown on the phone Filters button). */
+  active?: number;
   children: ReactNode;
 }) {
+  const [open, setOpen] = useState(false);
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-6">
       <aside
@@ -180,12 +177,25 @@ export function FilterRail({
       </aside>
       <div className="grid min-w-0 grid-cols-1 content-start gap-3">
         {bar && (
+          // UI25-2: the search on its own row, the filters below it. On phones the
+          // filters fold behind "Filters"; the search and set-filter chips stay.
           <div
             role="search"
             aria-label="Search and filters"
-            className="flex flex-wrap items-end gap-x-4 gap-y-3 rounded-xl border border-ad-line bg-ad-surface p-3 [&>*]:min-w-0 [&>*:has(input[type=search])]:flex-[1_1_14rem] [&_input]:w-full [&_select]:w-full [&_select]:sm:w-56"
+            data-open={open ? "" : undefined}
+            className="flex flex-wrap items-end gap-x-4 gap-y-3 rounded-xl border border-ad-line bg-ad-surface p-3 [&>*]:min-w-0 [&>*:has(input[type=search])]:basis-full [&_input]:w-full [&_select]:w-full [&_select]:sm:w-52 max-sm:[&:not([data-open])>*:not(:has(input[type=search])):not([data-keep])]:hidden"
           >
             {bar}
+            <button
+              type="button"
+              data-keep=""
+              aria-expanded={open}
+              onClick={() => setOpen((o) => !o)}
+              className="inline-flex min-h-11 basis-full items-center justify-center gap-2 rounded-lg border border-ad-field bg-ad-surface px-3 font-semibold sm:hidden"
+            >
+              <SlidersHorizontal aria-hidden="true" className="size-4" />
+              {active ? `Filters · ${active}` : "Filters"}
+            </button>
           </div>
         )}
         {children}

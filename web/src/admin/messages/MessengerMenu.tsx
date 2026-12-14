@@ -6,7 +6,7 @@
  * search and filters; a conversation opens as a chat window docked at the
  * bottom right (two at most; full screen on phones).
  */
-import { MessageCircle, Minus, RotateCw, X } from "lucide-react";
+import { MessageCircle, Minus, RotateCw, Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type KeyboardEvent, useId, useRef, useState } from "react";
@@ -103,14 +103,17 @@ export function MessengerMenu() {
               See all in Messages
             </Link>
           </div>
-          <input
-            type="search"
-            aria-label="Search shops or riders"
-            placeholder="Search shops or riders"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="mb-2 min-h-10 w-full rounded-full border border-ad-line bg-ad-bg px-3 text-sm"
-          />
+          <span className="relative mb-2 block">
+            <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ad-muted" />
+            <input
+              type="search"
+              aria-label="Search shops or riders"
+              placeholder="Search shops or riders"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="min-h-10 w-full rounded-full border border-ad-line bg-ad-bg pr-3 pl-9 text-sm"
+            />
+          </span>
           <div role="radiogroup" aria-label="Show" className="mb-2 flex flex-wrap gap-1">
             {FILTERS.map((f) => (
               <button

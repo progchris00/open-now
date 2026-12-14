@@ -11,6 +11,7 @@ import {
   ExternalLink,
   PanelRightClose,
   PanelRightOpen,
+  Search,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -117,14 +118,17 @@ export function MessagesDesk() {
         >
           <div className="grid gap-2 p-3">
             <h2 className="text-2xl font-bold">Chats</h2>
-            <input
-              type="search"
-              aria-label="Search chats"
-              placeholder="Search Messages"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="min-h-10 rounded-full border-0 bg-ad-raised px-4 text-sm"
-            />
+            <span className="relative block">
+              <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ad-muted" />
+              <input
+                type="search"
+                aria-label="Search chats"
+                placeholder="Search Messages"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="min-h-10 w-full rounded-full border-0 bg-ad-raised pr-4 pl-9 text-sm"
+              />
+            </span>
             <div
               role="radiogroup"
               aria-label="Show"
