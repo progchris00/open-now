@@ -87,6 +87,7 @@ describe("Today's shops, reorganised (UI15-4)", () => {
     render();
     await screen.findByRole("table");
     expect(asked.at(-1)?.get("area")).toBeNull();
+    await user.click(await screen.findByRole("button", { name: /^Filters/ })); // UI26-2: filters open in a popup
     const location = screen.getByLabelText("Location");
     await user.selectOptions(location, "area:1");
     expect(router.replace).toHaveBeenLastCalledWith("/admin/shops-today?area=1", { scroll: false });

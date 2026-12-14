@@ -74,6 +74,7 @@ describe("today's shops (UI4-6)", () => {
   it("location and card go through the URL; the old ?show=open still works", async () => {
     const user = userEvent.setup();
     render();
+    await user.click(await screen.findByRole("button", { name: /^Filters/ })); // UI26-2: filters open in a popup
     await user.selectOptions(await screen.findByLabelText("Location"), "area:2");
     expect(router.replace).toHaveBeenLastCalledWith("/admin/shops-today?area=2", { scroll: false });
     await user.click(within(screen.getByRole("radiogroup", { name: "Show" })).getByRole("radio", { name: /Open now/ }));

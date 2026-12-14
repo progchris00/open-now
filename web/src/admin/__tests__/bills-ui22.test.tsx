@@ -1,4 +1,5 @@
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -48,6 +49,7 @@ describe("Monthly bills (UI22-2)", () => {
   });
 
   it("status is a Show list on the left with counts; month and search above the table", async () => {
+    const user = userEvent.setup();
     renderWithQuery(<BillsDesk />);
     const rail = await screen.findByRole("complementary", { name: "Filters" });
     await screen.findByRole("table");
@@ -55,7 +57,8 @@ describe("Monthly bills (UI22-2)", () => {
     expect(within(rail).getByRole("radio", { name: /Paid/ }).textContent).toContain("1");
     expect(screen.queryByRole("tablist")).toBeNull();
     const bar = screen.getByRole("search", { name: "Search and filters" });
-    expect(within(bar).getByLabelText("Month")).toBeTruthy();
+    await user.click(await screen.findByRole("button", { name: /^Filters/ })); // UI26-2: filters open in a popup
+    expect(screen.getByLabelText("Month")).toBeTruthy();
     expect(within(bar).getByRole("searchbox", { name: "Find a shop" })).toBeTruthy();
   });
 

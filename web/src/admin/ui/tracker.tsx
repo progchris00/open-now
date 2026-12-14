@@ -6,11 +6,12 @@
  * that narrows the table below. Arrow keys move the choice.
  */
 import { ChevronDown, type LucideIcon, SlidersHorizontal } from "lucide-react";
-import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
 
-import { IconButton } from "./button";
+import { Button, IconButton } from "./button";
+import { useFocusTrap } from "./focus";
 
 export type Tile = {
   key: string;
@@ -161,6 +162,7 @@ export function FilterRail({
   search,
   actions,
   active = 0,
+  onClear,
   children,
 }: {
   filters: ReactNode;
@@ -170,12 +172,30 @@ export function FilterRail({
   search?: ReactNode;
   /** UI26: icon buttons/links at the end of the search row. */
   actions?: ReactNode;
-  /** How many filters are set (the filter icon's badge; the panel starts open). */
+  /** How many filters are set (the filter icon's badge). */
   active?: number;
+  /** UI26-2: "Clear all" in the popup (shown when filters are set). */
+  onClear?: () => void;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(active > 0);
+  // UI26-2: the filters open in a popup (a popover; a bottom sheet on phones), never under the row.
+  const [open, setOpen] = useState(false);
   const panelId = useId();
+  const headingId = useId();
+  const panel = useRef<HTMLDivElement>(null);
+  const icon = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useFocusTrap(panel, open, close);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (panel.current?.contains(target) || icon.current?.contains(target)) return;
+      setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [open]);
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-6">
       <aside
@@ -187,14 +207,16 @@ export function FilterRail({
       <div className="grid min-w-0 grid-cols-1 content-start gap-3">
         {search || actions ? (
           <div role="search" aria-label="Search and filters" className="grid min-w-0 gap-3 rounded-xl border border-ad-line bg-ad-surface p-3">
-            <div data-row="" className="flex min-w-0 items-center gap-2 max-sm:gap-1">
+            <div data-row="" className="relative flex min-w-0 items-center gap-2 max-sm:gap-1">
               <div className="min-w-0 flex-1 sm:min-w-40 [&_input]:w-full">{search}</div>
               {bar && (
                 <IconButton
+                  ref={icon}
                   label={active ? `Filters, ${active} set` : "Filters"}
                   tipAlign={actions ? "center" : "end"}
                   aria-expanded={open}
-                  aria-controls={panelId}
+                  aria-controls={open ? panelId : undefined}
+                  aria-haspopup="dialog"
                   onClick={() => setOpen((o) => !o)}
                   className={cn("border", open || active ? "border-ad-green bg-ad-green-soft text-ad-green" : "border-ad-field")}
                 >
@@ -207,16 +229,35 @@ export function FilterRail({
                 </IconButton>
               )}
               {actions}
+              {bar && open && (
+                <>
+                  <div aria-hidden="true" className="fixed inset-0 z-40 bg-black/30 sm:hidden" />
+                  <div
+                    ref={panel}
+                    id={panelId}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby={headingId}
+                    className="z-50 grid gap-3 border border-ad-line bg-ad-surface p-4 shadow-xl max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[80vh] max-sm:overflow-y-auto max-sm:rounded-t-2xl sm:absolute sm:top-full sm:right-0 sm:mt-2 sm:w-[26rem] sm:max-w-full sm:rounded-xl"
+                  >
+                    <h2 id={headingId} className="text-lg font-bold">
+                      Filters
+                    </h2>
+                    <div className="grid gap-3 [&>*]:min-w-0 [&_input:not([type=checkbox]):not([type=radio])]:w-full [&_select]:w-full">{bar}</div>
+                    <div className="flex items-center justify-end gap-2 border-t border-ad-line pt-3">
+                      {onClear && active > 0 && (
+                        <Button variant="quiet" size="sm" onClick={onClear}>
+                          Clear all
+                        </Button>
+                      )}
+                      <Button size="sm" onClick={close}>
+                        Done
+                      </Button>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
-            {bar && (
-              <div
-                id={panelId}
-                hidden={!open}
-                className="flex flex-wrap items-end gap-x-4 gap-y-3 border-t border-ad-line pt-3 [&>*]:min-w-0 [&_input]:w-full [&_select]:w-full [&_select]:sm:w-52"
-              >
-                {bar}
-              </div>
-            )}
           </div>
         ) : (
           bar && (

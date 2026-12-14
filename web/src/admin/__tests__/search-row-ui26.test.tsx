@@ -39,13 +39,7 @@ describe("one search row: search, filter icon, action icons (UI26)", () => {
     expect(screen.getByRole("combobox", { name: "Area" })).toBeTruthy();
   });
 
-  it("with a filter set, the icon says how many and the panel starts open", () => {
-    render(rail(2));
-    const toggle = screen.getByRole("button", { name: "Filters, 2 set" });
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(toggle.textContent).toContain("2");
-    expect(screen.getByRole("combobox", { name: "Area" })).toBeTruthy();
-  });
+  // UI26-2: the filters now open in a popup that starts closed (filter-popup-ui26.test.tsx).
 
   it("icon buttons and icon links show their name on hover", () => {
     render(

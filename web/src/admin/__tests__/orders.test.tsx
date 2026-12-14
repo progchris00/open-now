@@ -177,6 +177,7 @@ describe("orders page (UI4-4)", () => {
     const user = userEvent.setup();
     render();
     await screen.findByRole("table", { name: "Orders" });
+    await user.click(await screen.findByRole("button", { name: /^Filters/ })); // UI26-2: filters open in a popup
     await user.selectOptions(screen.getByLabelText("Status"), "delivered");
     expect(router.replace).toHaveBeenLastCalledWith("/admin/orders?status=delivered", { scroll: false });
     nav.search = "status=delivered&payment=online&date=7d&area=1";

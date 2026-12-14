@@ -531,6 +531,7 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
       {/* UI24-1: like Shops: the views on the left, search and filters above the table. */}
       <FilterRail
         active={activeFilters(params).length}
+        onClear={clearFilters}
         filters={
           <ShowFilter
             value={VIEWS.some((v) => v.value === view) ? view : ""}
