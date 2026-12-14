@@ -700,6 +700,15 @@ export function useMoneyPayments(page: number, q = "") {
 }
 
 /** UI22-1: the Cash & payments tiles. */
+/** UI25-3: the Orders tiles; refreshed by live order events ("admin-orders"). */
+export function useOrdersSummary() {
+  return useQuery({
+    queryKey: ["admin-orders", "summary"],
+    queryFn: () => unwrap(api.GET("/api/admin/orders/summary")),
+    refetchInterval: 60_000,
+  });
+}
+
 export function useMoneySummary() {
   return useQuery({
     queryKey: ["admin-money", "summary"],

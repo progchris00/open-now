@@ -1696,6 +1696,23 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/admin/orders/summary:
+    get:
+      operationId: adminOrdersSummary
+      description: 'UI25-3: the Orders tiles: today (Manila) and what is open right
+        now.'
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrdersSummary'
+          description: ''
   /api/admin/payment-qrs:
     get:
       operationId: adminListPaymentQrs
@@ -12416,6 +12433,52 @@ components:
         * `discount` - discount
         * `total` - total
         * `delivered` - delivered
+    OrdersPageView:
+      type: object
+      properties:
+        tiles:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrdersPageViewTilesEnum'
+          minItems: 2
+      required:
+      - tiles
+    OrdersPageViewTilesEnum:
+      enum:
+      - today
+      - needs_rider
+      - in_progress
+      - delivered
+      - ended
+      type: string
+      description: |-
+        * `today` - today
+        * `needs_rider` - needs_rider
+        * `in_progress` - in_progress
+        * `delivered` - delivered
+        * `ended` - ended
+    OrdersSummary:
+      type: object
+      properties:
+        orders_today:
+          type: integer
+        same_day_last_week:
+          type: integer
+        needs_rider:
+          type: integer
+        in_progress:
+          type: integer
+        delivered_today:
+          type: integer
+        ended_today:
+          type: integer
+      required:
+      - delivered_today
+      - ended_today
+      - in_progress
+      - needs_rider
+      - orders_today
+      - same_day_last_week
     OrdersTable:
       type: object
       properties:
@@ -12472,12 +12535,15 @@ components:
           $ref: '#/components/schemas/ComplaintsPageView'
         reviews:
           $ref: '#/components/schemas/ReviewsPageView'
+        orders:
+          $ref: '#/components/schemas/OrdersPageView'
         reports:
           $ref: '#/components/schemas/ReportsPageView'
       required:
       - bills
       - complaints
       - money
+      - orders
       - reports
       - reviews
     PanelEnum:

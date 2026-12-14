@@ -18,7 +18,14 @@ import { type ChoiceRow, SortableChoiceList } from "./SortableChoiceList";
 
 type Option = [value: string, label: string, help?: string];
 
-const TILES: Record<"money" | "bills" | "complaints" | "reviews", Record<string, [string, string]>> = {
+const TILES: Record<"money" | "bills" | "complaints" | "reviews" | "orders", Record<string, [string, string]>> = {
+  orders: {
+    today: ["Orders today", "Placed today, vs the same day last week"],
+    needs_rider: ["Needs a rider now", "Ready orders with no rider"],
+    in_progress: ["In progress now", "Accepted and on their way"],
+    delivered: ["Delivered today", "Placed today and delivered"],
+    ended: ["Cancelled or failed today", "Placed today and ended"],
+  },
   money: {
     cash: ["Cash problems", "Orders whose cash didn't match"],
     payments: ["Payments to check", "Online payments that need you"],
@@ -66,6 +73,7 @@ const START: Record<PageName, { field: string; label: string; options: Option[] 
     { field: "show_blocks", label: "Blocked numbers in the list", options: [["true", "Show"], ["false", "Hide"]] },
   ],
   reviews: [{ field: "list", label: "Open on", options: [["all", "All shown"], ["low", "Low ratings"], ["no_reply", "No reply from shop"], ["hidden", "Hidden"]] }],
+  orders: [],
   reports: [
     {
       field: "section",
@@ -88,6 +96,7 @@ const START: Record<PageName, { field: string; label: string; options: Option[] 
 };
 
 export const PAGE_TITLES: Record<PageName, string> = {
+  orders: "Orders",
   money: "Cash & payments",
   bills: "Monthly bills",
   complaints: "Complaints",
@@ -161,6 +170,7 @@ export function StartChoices({ page }: { page: PageName }) {
     bills: { status: "auto", month: "last_full" },
     complaints: { list: "open", order: "oldest", show_blocks: true },
     reviews: { list: "all" },
+    orders: {},
     reports: { section: "overview", range: "7", compare: true },
   };
   return (

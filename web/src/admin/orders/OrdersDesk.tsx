@@ -26,6 +26,9 @@ import {
   useBrowseOrders,
   useDispatchList,
   useOrderTimeline,
+  useOrdersSummary,
+  usePageView,
+  pickTiles,
 } from "@/api/admin";
 import { ApiError, errorMessage } from "@/api/client";
 import { orderStatus, waited, when } from "@/features/admin/ui/status";
@@ -43,7 +46,7 @@ import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
 import { ExportMenu } from "./ExportMenu";
 import { activeFilters, FilterBar } from "./FilterBar";
-import { FilterRail, ShowFilter } from "../ui/tracker";
+import { FilterRail, ShowFilter, StatTiles } from "../ui/tracker";
 import { DEFAULT_ORDER_FILTERS, ORDER_FILTER_KEYS, type OrderFilterKey } from "./filters";
 import { readPick, resolveSize, savePick, useTablePrefs } from "../ui/tablePrefs";
 import { useToast } from "../ui/toast";
@@ -334,6 +337,14 @@ function MarkDelivered({ id }: { id: number }) {
 }
 
 /** UI9-2: quick views over the one orders table ("Needs a rider" is a chip). */
+/** UI25-3: "▲ 20% vs last week" (same weekday), or nothing when last week had none. */
+export function weekChange(now: number | undefined, before: number | undefined): string | undefined {
+  if (now === undefined || !before) return undefined;
+  const pct = Math.round(((now - before) / before) * 100);
+  if (pct === 0) return "Same as last week";
+  return `${pct > 0 ? "▲" : "▼"} ${Math.abs(pct)}% vs last week`;
+}
+
 const VIEW_ICONS: Record<string, LucideIcon> = { "": List, needs_rider: Bike, in_progress: Clock, delivered: CircleCheck, ended: CircleX };
 
 const VIEWS = [
@@ -492,10 +503,32 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
   const page = data?.page ?? 1;
 
   const dispatchRow = dispatch.data?.find((o) => o.id === openId);
+  const summary = useOrdersSummary();
+  const ordersView = usePageView("orders");
 
   return (
     <div className="grid gap-6">
       <PageHeader title="Orders" description="Every order, its rider and its story. Give waiting orders a rider." />
+      {/* UI25-3: today's figures on top, like every other list page. */}
+      <StatTiles
+        label="Orders at a glance"
+        loading={summary.isPending}
+        tiles={pickTiles(
+          [
+            { key: "today", label: "Orders today", value: summary.data?.orders_today ?? "–", sub: weekChange(summary.data?.orders_today, summary.data?.same_day_last_week) },
+            {
+              key: "needs_rider",
+              label: "Needs a rider now",
+              value: summary.data?.needs_rider ?? "–",
+              tone: summary.data && summary.data.needs_rider > 0 ? "amber" : undefined,
+            },
+            { key: "in_progress", label: "In progress now", value: summary.data?.in_progress ?? "–" },
+            { key: "delivered", label: "Delivered today", value: summary.data?.delivered_today ?? "–" },
+            { key: "ended", label: "Cancelled or failed today", value: summary.data?.ended_today ?? "–" },
+          ],
+          ordersView?.tiles,
+        )}
+      />
       {/* UI24-1: like Shops: the views on the left, search and filters above the table. */}
       <FilterRail
         active={activeFilters(params).length}

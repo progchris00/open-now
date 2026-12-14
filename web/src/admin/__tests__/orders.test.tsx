@@ -139,6 +139,21 @@ describe("orders page (UI4-4)", () => {
     expect(browsed.at(-1)!.get("view")).toBe("needs_rider");
   });
 
+  it("tiles on top: today's figures; Needs a rider opens that view (UI25-3)", async () => {
+    server.use(
+      http.get(`${API}/api/admin/orders/summary`, () =>
+        HttpResponse.json({ orders_today: 12, same_day_last_week: 10, needs_rider: 2, in_progress: 4, delivered_today: 7, ended_today: 1 }),
+      ),
+    );
+    nav.search = "";
+    render();
+    const tiles = await screen.findByRole("group", { name: "Orders at a glance" });
+    expect(await within(tiles).findByText("12")).toBeTruthy();
+    expect(within(tiles).getByText(/▲ 20% vs last week/)).toBeTruthy();
+    expect(within(tiles).getByText("Needs a rider now")).toBeTruthy();
+    expect(within(tiles).getByText("Delivered today")).toBeTruthy();
+  });
+
   it("choosing a view keeps the search and filters but drops the page", async () => {
     nav.search = "view=delivered&area=1&page=3";
     const user = userEvent.setup();

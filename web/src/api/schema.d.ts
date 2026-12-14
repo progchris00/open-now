@@ -913,6 +913,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/orders/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description UI25-3: the Orders tiles: today (Manila) and what is open right now. */
+        get: operations["adminOrdersSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/payment-qrs": {
         parameters: {
             query?: never;
@@ -5946,6 +5963,26 @@ export interface components {
          * @enum {string}
          */
         OrdersFiltersFiltersEnum: "date" | "status" | "area" | "payment" | "problem" | "shop" | "rider" | "discount" | "total" | "delivered";
+        OrdersPageView: {
+            tiles: components["schemas"]["OrdersPageViewTilesEnum"][];
+        };
+        /**
+         * @description * `today` - today
+         *     * `needs_rider` - needs_rider
+         *     * `in_progress` - in_progress
+         *     * `delivered` - delivered
+         *     * `ended` - ended
+         * @enum {string}
+         */
+        OrdersPageViewTilesEnum: "today" | "needs_rider" | "in_progress" | "delivered" | "ended";
+        OrdersSummary: {
+            orders_today: number;
+            same_day_last_week: number;
+            needs_rider: number;
+            in_progress: number;
+            delivered_today: number;
+            ended_today: number;
+        };
         OrdersTable: {
             columns: components["schemas"]["OrderColumn"][];
         };
@@ -5964,6 +6001,7 @@ export interface components {
             bills: components["schemas"]["BillsPageView"];
             complaints: components["schemas"]["ComplaintsPageView"];
             reviews: components["schemas"]["ReviewsPageView"];
+            orders: components["schemas"]["OrdersPageView"];
             reports: components["schemas"]["ReportsPageView"];
         };
         /**
@@ -8944,6 +8982,25 @@ export interface operations {
                     "text/csv": string;
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                     "application/pdf": string;
+                };
+            };
+        };
+    };
+    adminOrdersSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrdersSummary"];
                 };
             };
         };
