@@ -225,7 +225,7 @@ export function FilterBar({ shown, params, set }: Props) {
         </Link>
       )}
       {hiddenActive.length > 0 && (
-        <div className="flex basis-full flex-wrap items-center gap-2" aria-label="Filters set but not in your bar" role="group">
+        <div data-keep="" className="flex basis-full flex-wrap items-center gap-2" aria-label="Filters set but not in your bar" role="group">
           {hiddenActive.map((k) => (
             <span key={k} className="inline-flex min-h-8 items-center gap-1 rounded-full border border-ad-line bg-ad-raised pl-3 pr-1 text-sm">
               <span className="text-ad-muted">{ORDER_FILTER_LABELS[k]}:</span> {describe(k)}

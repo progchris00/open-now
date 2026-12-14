@@ -15,7 +15,7 @@ describe("Show filter on the left (UI19-5)", () => {
     );
     const rail = screen.getByRole("complementary", { name: "Filters" });
     const group = within(rail).getByRole("radiogroup", { name: "Show" });
-    expect(group.className).toContain("lg:flex-col");
+    expect(group.className).toContain("flex-col") // UI25-2: vertical everywhere; on phones it opens under a button;
     expect(screen.getByRole("table", { name: "Rows" })).toBeTruthy();
     expect(rail.compareDocumentPosition(screen.getByRole("table")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });

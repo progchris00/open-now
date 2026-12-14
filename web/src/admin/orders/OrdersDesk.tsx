@@ -498,6 +498,7 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
       <PageHeader title="Orders" description="Every order, its rider and its story. Give waiting orders a rider." />
       {/* UI24-1: like Shops: the views on the left, search and filters above the table. */}
       <FilterRail
+        active={activeFilters(params).length}
         filters={
           <ShowFilter
             value={VIEWS.some((v) => v.value === view) ? view : ""}
