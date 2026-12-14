@@ -22,6 +22,9 @@ from .money_views import PAGE_PARAM, page_of, payments_needing_admin
 
 class CountsSerializer(serializers.Serializer):
     approvals = serializers.IntegerField()
+    # UI27-1: the two kinds apart (approvals is their sum).
+    shops_pending = serializers.IntegerField()
+    riders_pending = serializers.IntegerField()
     needs_rider = serializers.IntegerField()
     complaints = serializers.IntegerField()
     payments = serializers.IntegerField()
@@ -35,9 +38,12 @@ class AdminCountsView(APIView):
 
     @extend_schema(operation_id="adminCounts", responses={200: CountsSerializer})
     def get(self, request):
+        shops_pending = Shop.objects.filter(status=Shop.Status.PENDING).count()
+        riders_pending = Rider.objects.filter(status=Rider.Status.PENDING).count()
         data = {
-            "approvals": Shop.objects.filter(status=Shop.Status.PENDING).count()
-            + Rider.objects.filter(status=Rider.Status.PENDING).count(),
+            "approvals": shops_pending + riders_pending,
+            "shops_pending": shops_pending,
+            "riders_pending": riders_pending,
             "needs_rider": Order.objects.filter(
                 needs_dispatch=True, rider__isnull=True, status=Order.Status.READY
             ).count(),

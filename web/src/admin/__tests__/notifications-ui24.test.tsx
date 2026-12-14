@@ -17,6 +17,7 @@ vi.mock("next/navigation", () => ({
 
 let counts: Record<string, number> = {};
 let fail = false;
+let audit: URLSearchParams[] = [];
 const entry = (id: number, minutesAgo: number) => ({
   id, who: 1, who_label: "Ana", who_phone: null, what: "shop.approved", target_type: "shop", target_id: String(id), target_label: `Shop ${id}`,
   before: null, after: null, when: new Date(Date.now() - minutesAgo * 60_000).toISOString(),
@@ -24,11 +25,15 @@ const entry = (id: number, minutesAgo: number) => ({
 
 beforeEach(() => {
   localStorage.clear();
+  audit = [];
   fail = false;
-  counts = { approvals: 2, needs_rider: 3, complaints: 0, payments: 1, bills_overdue: 0 };
+  counts = { approvals: 2, shops_pending: 1, riders_pending: 1, needs_rider: 3, complaints: 0, payments: 1, bills_overdue: 0 };
   server.use(
     http.get(`${API}/api/admin/counts`, () => (fail ? HttpResponse.json({}, { status: 500 }) : HttpResponse.json(counts))),
-    http.get(`${API}/api/admin/audit`, () => HttpResponse.json([entry(1, 5), entry(2, 90)])),
+    http.get(`${API}/api/admin/audit`, ({ request }) => {
+      audit.push(new URL(request.url).searchParams);
+      return HttpResponse.json([entry(1, 5), entry(2, 90)]);
+    }),
   );
 });
 
@@ -47,14 +52,24 @@ describe("Notifications in the top bar (UI24-2)", () => {
     const panel = screen.getByRole("dialog", { name: "Notifications" });
     const needs = within(panel).getByRole("list", { name: "Needs you" });
     const links = within(needs).getAllByRole("link");
-    expect(links.map((l) => l.getAttribute("href"))).toEqual(["/admin/approvals", "/admin/orders?view=needs_rider", "/admin/money?tab=payments"]);
+    // UI27-1: shops and riders apart, each to its own list.
+    expect(links.map((l) => l.getAttribute("href"))).toEqual([
+      "/admin/approvals?tab=shops",
+      "/admin/approvals?tab=riders",
+      "/admin/orders?view=needs_rider",
+      "/admin/money?tab=payments",
+    ]);
+    expect(links.map((l) => l.textContent)).toEqual(["1shop waiting for approval", "1rider waiting for approval", "3orders need a rider", "1online payment to check"]);
+    expect(within(needs).queryByText(/shop or rider/)).toBeNull();
     expect(within(needs).queryByText(/complaint/i)).toBeNull();
     expect((await within(panel).findAllByText(/Approved a shop/)).length).toBe(2);
-    expect(within(panel).getByRole("link", { name: /Audit log/ }).getAttribute("href")).toBe("/admin/audit");
+    expect(within(panel).getByRole("link", { name: "See all notifications" }).getAttribute("href")).toBe("/admin/notifications");
+    // UI27-1: the latest 5.
+    expect(audit.at(-1)?.get("limit")).toBe("5");
   });
 
   it("all clear when nothing waits; Esc closes and focus returns", async () => {
-    counts = { approvals: 0, needs_rider: 0, complaints: 0, payments: 0, bills_overdue: 0 };
+    counts = { approvals: 0, shops_pending: 0, riders_pending: 0, needs_rider: 0, complaints: 0, payments: 0, bills_overdue: 0 };
     const user = userEvent.setup();
     show();
     const bell = await screen.findByRole("button", { name: "Notifications" });

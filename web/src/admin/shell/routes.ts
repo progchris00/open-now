@@ -3,6 +3,7 @@
  * same as before; only the grouping and names are the console's own.
  */
 import {
+  Bell,
   Bike,
   CalendarCheck,
   ChartColumn,
@@ -39,6 +40,7 @@ export const PAGES: AdminPage[] = [
   { label: "Dashboard", href: "/admin", group: "Today", icon: LayoutDashboard, key: "d" },
   { label: "Orders", href: "/admin/orders", group: "Today", icon: ClipboardList, key: "o" },
   { label: "Messages", href: "/admin/messages", group: "Today", icon: MessagesSquare, rail: false },
+  { label: "Notifications", href: "/admin/notifications", group: "Today", icon: Bell, rail: false },
   { label: "Today's shops", href: "/admin/shops-today", group: "Today", icon: CalendarCheck, key: "t" },
   { label: "Shops", href: "/admin/shops", group: "People and places", icon: Store },
   { label: "Riders", href: "/admin/riders", group: "People and places", icon: Bike },
@@ -83,7 +85,8 @@ export const BAR_CAP = 10;
 export type WaitingLine = Queue & { count: number; share: number };
 
 /** Queues with work, most urgent first (weight × count, then weight). */
-export function waitingLines(counts: AdminCounts): WaitingLine[] {
+/** UI27: only the queue counts matter here (shops/riders apart are optional). */
+export function waitingLines(counts: Partial<AdminCounts>): WaitingLine[] {
   return QUEUES.map((queue) => ({
     ...queue,
     count: counts[queue.key] ?? 0,

@@ -48,6 +48,10 @@ def test_counts_change_with_the_work(api, admin) -> None:
     )
     after = counts(api, admin)
     assert after["approvals"] == before["approvals"] + 1
+    # UI27-1: shops and riders apart, for a specific "Needs you".
+    assert after["shops_pending"] == before["shops_pending"] + 1
+    assert after["riders_pending"] == before["riders_pending"]
+    assert after["approvals"] == after["shops_pending"] + after["riders_pending"]
     assert after["needs_rider"] == before["needs_rider"] + 1
     assert after["payments"] == before["payments"] + 1
     assert after["bills_overdue"] == before["bills_overdue"] + 1

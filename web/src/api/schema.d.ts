@@ -4876,6 +4876,8 @@ export interface components {
         };
         Counts: {
             approvals: number;
+            shops_pending: number;
+            riders_pending: number;
             needs_rider: number;
             complaints: number;
             payments: number;

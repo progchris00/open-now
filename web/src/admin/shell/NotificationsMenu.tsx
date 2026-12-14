@@ -13,44 +13,16 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { useAdminCounts, useAudit } from "@/api/admin";
 
+import { ago, markSeen, NEEDS, readSeen } from "../notifications/shared";
 import { phrase } from "../audit/words";
 import { formatPhone } from "../ui/phone";
-
-const SEEN_KEY = "openow-admin-notif-seen";
-
-const NEEDS: { key: "approvals" | "needs_rider" | "complaints" | "payments" | "bills_overdue"; href: string; one: string; many: string }[] = [
-  { key: "approvals", href: "/admin/approvals", one: "shop or rider waiting for approval", many: "shops or riders waiting for approval" },
-  { key: "needs_rider", href: "/admin/orders?view=needs_rider", one: "order needs a rider", many: "orders need a rider" },
-  { key: "complaints", href: "/admin/complaints", one: "open complaint", many: "open complaints" },
-  { key: "payments", href: "/admin/money?tab=payments", one: "online payment to check", many: "online payments to check" },
-  { key: "bills_overdue", href: "/admin/bills?bills=overdue", one: "overdue bill", many: "overdue bills" },
-];
-
-function readSeen(): number {
-  try {
-    const raw = localStorage.getItem(SEEN_KEY);
-    return raw ? Date.parse(raw) || Infinity : Infinity;
-  } catch {
-    return Infinity; // no storage: nothing is marked New
-  }
-}
-
-function ago(iso: string, now = Date.now()): string {
-  const min = Math.max(0, Math.round((now - Date.parse(iso)) / 60_000));
-  if (min < 1) return "just now";
-  if (min < 60) return `${min} min ago`;
-  const h = Math.round(min / 60);
-  if (h < 24) return `${h} h ago`;
-  const d = Math.round(h / 24);
-  return `${d} ${d === 1 ? "day" : "days"} ago`;
-}
 
 export function NotificationsMenu() {
   const counts = useAdminCounts();
   const pathname = usePathname();
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
-  const activity = useAudit("", open, { limit: 8 });
+  const activity = useAudit("", open, { limit: 5 });
   const [seen, setSeen] = useState<number>(Infinity);
   const button = useRef<HTMLButtonElement>(null);
   const panelId = useId();
@@ -60,11 +32,7 @@ export function NotificationsMenu() {
   const toggle = () => {
     if (open) return setOpenOn(null);
     setSeen(readSeen());
-    try {
-      localStorage.setItem(SEEN_KEY, new Date().toISOString());
-    } catch {
-      /* no storage */
-    }
+    markSeen();
     setOpenOn(pathname);
   };
   // Esc closes from anywhere while open; focus goes back to the bell.
@@ -146,8 +114,8 @@ export function NotificationsMenu() {
               <h3 id={`${panelId}-recent`} className="text-sm font-semibold text-ad-muted">
                 Recent activity
               </h3>
-              <Link href="/admin/audit" onClick={() => setOpenOn(null)} className="text-sm font-semibold text-ad-green hover:underline">
-                See all in Audit log
+              <Link href="/admin/notifications" onClick={() => setOpenOn(null)} className="text-sm font-semibold text-ad-green hover:underline">
+                See all notifications
               </Link>
             </div>
             {activity.isError ? (
@@ -163,7 +131,7 @@ export function NotificationsMenu() {
               <p className="text-sm text-ad-muted">No activity yet.</p>
             ) : (
               <ul aria-label="Recent activity" className="grid gap-1">
-                {activity.data.slice(0, 8).map((row) => {
+                {activity.data.slice(0, 5).map((row) => {
                   const words = phrase(row);
                   const isNew = Date.parse(row.when) > seen;
                   return (

@@ -9760,6 +9760,10 @@ components:
       properties:
         approvals:
           type: integer
+        shops_pending:
+          type: integer
+        riders_pending:
+          type: integer
         needs_rider:
           type: integer
         complaints:
@@ -9774,6 +9778,8 @@ components:
       - complaints
       - needs_rider
       - payments
+      - riders_pending
+      - shops_pending
     CurrentOffer:
       type: object
       properties:
