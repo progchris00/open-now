@@ -639,6 +639,10 @@ PAGE_VIEWS: dict[str, dict] = {
         "tiles": (["shop", "rider", "week", "low", "hidden"], 2),
         "list": ["all", "low", "no_reply", "hidden"],
     },
+    # UI25-3: the Orders tiles.
+    "orders": {
+        "tiles": (["today", "needs_rider", "in_progress", "delivered", "ended"], 2),
+    },
     "reports": {
         "section": [
             "overview",
@@ -661,6 +665,7 @@ PAGE_DEFAULTS = {
     "complaints": {"list": "open", "order": "oldest", "show_blocks": True},
     "reviews": {"list": "all"},
     "reports": {"section": "overview", "range": "7", "compare": True},
+    "orders": {},
 }
 
 

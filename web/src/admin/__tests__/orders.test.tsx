@@ -147,7 +147,7 @@ describe("orders page (UI4-4)", () => {
     );
     nav.search = "";
     render();
-    const tiles = await screen.findByRole("region", { name: "Orders at a glance" });
+    const tiles = await screen.findByRole("group", { name: "Orders at a glance" });
     expect(await within(tiles).findByText("12")).toBeTruthy();
     expect(within(tiles).getByText(/▲ 20% vs last week/)).toBeTruthy();
     expect(within(tiles).getByText("Needs a rider now")).toBeTruthy();

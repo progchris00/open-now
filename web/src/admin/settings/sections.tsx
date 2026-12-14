@@ -63,6 +63,8 @@ export const PERSONAL_SECTIONS: PersonalSection[] = [
     tabs: [
       { id: "columns", label: "What each order shows", component: OrdersTableChoices, keywords: ["columns", "order table", "rename column", "details"] },
       { id: "filters", label: "Ways to narrow the list", component: OrdersFiltersChoices, keywords: ["filters", "rider filter", "total filter", "narrow"] },
+      // UI25-3
+      { id: "tiles", label: "Tiles on top", component: () => <TileChoices page="orders" />, keywords: ["tiles", "figures", "orders today"] },
     ],
   },
   {

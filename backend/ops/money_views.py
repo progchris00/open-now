@@ -267,3 +267,45 @@ class MoneySummaryView(APIView):
                 }
             ).data
         )
+
+
+class OrdersSummarySerializer(serializers.Serializer):
+    orders_today = serializers.IntegerField()
+    same_day_last_week = serializers.IntegerField()
+    needs_rider = serializers.IntegerField()
+    in_progress = serializers.IntegerField()
+    delivered_today = serializers.IntegerField()
+    ended_today = serializers.IntegerField()
+
+
+class OrdersSummaryView(APIView):
+    """UI25-3: the Orders tiles: today (Manila) and what is open right now."""
+
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminOrdersSummary", responses={200: OrdersSummarySerializer}
+    )
+    def get(self, request):
+        from datetime import timedelta
+
+        from .order_browse import ENDED, VIEWS
+
+        today = timezone.localdate()
+        placed_today = Order.objects.filter(created_at__date=today)
+        return Response(
+            OrdersSummarySerializer(
+                {
+                    "orders_today": placed_today.count(),
+                    "same_day_last_week": Order.objects.filter(
+                        created_at__date=today - timedelta(days=7)
+                    ).count(),
+                    "needs_rider": Order.objects.filter(VIEWS["needs_rider"]).count(),
+                    "in_progress": Order.objects.filter(VIEWS["in_progress"]).count(),
+                    "delivered_today": placed_today.filter(
+                        status=Order.Status.DELIVERED
+                    ).count(),
+                    "ended_today": placed_today.filter(status__in=ENDED).count(),
+                }
+            ).data
+        )

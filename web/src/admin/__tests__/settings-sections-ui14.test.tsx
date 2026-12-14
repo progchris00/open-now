@@ -57,7 +57,7 @@ describe("settings sections come from one list (UI14-2)", () => {
     const user = userEvent.setup();
     render();
     const tabs = await screen.findByRole("tablist", { name: "Orders view" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["What each order shows", "Ways to narrow the list"]);
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["What each order shows", "Ways to narrow the list", "Tiles on top"]);
     expect(await screen.findByRole("heading", { name: "What each order shows" })).toBeTruthy();
     await user.click(within(tabs).getByRole("tab", { name: "Ways to narrow the list" }));
     expect(router.replace).toHaveBeenCalledWith("/admin/settings?section=orders-page&tab=filters", { scroll: false });
