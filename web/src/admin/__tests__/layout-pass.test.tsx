@@ -45,6 +45,6 @@ describe("one page template (UI5-7)", () => {
   it("the frame is up to 1440 px wide with the same gutters", () => {
     const frame = readFileSync("src/admin/shell/AdminFrame.tsx", "utf8");
     expect(frame).toContain("max-w-[1440px]");
-    expect(frame).toContain("px-4 py-6 md:px-6 md:py-8 xl:px-8");
+    expect(frame).toContain("px-4 py-6 max-[400px]:px-3 max-[400px]:py-4 md:px-6 md:py-8 xl:px-8"); // UI25-1: tighter on small phones
   });
 });

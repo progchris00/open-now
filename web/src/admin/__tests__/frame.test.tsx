@@ -124,8 +124,13 @@ describe("frame (UI4-2)", () => {
   it("the phone menu opens the rail in a sheet and closes on navigation", async () => {
     const user = userEvent.setup();
     render();
-    await user.click(await screen.findByRole("button", { name: /^Menu/ }));
+    const menu = await screen.findByRole("button", { name: /^Menu/ });
+    // UI25-1: the menu is the first control in the top bar, and its sheet comes from the left.
+    const bar = menu.closest("header")!;
+    expect(within(bar).getAllByRole("button")[0]).toBe(menu);
+    await user.click(menu);
     const sheet = screen.getByRole("dialog", { name: "Openow admin" });
+    expect(sheet.parentElement?.className).toContain("justify-start");
     await user.click(within(sheet).getByRole("link", { name: "Reports" }));
     expect(screen.queryByRole("dialog", { name: "Openow admin" })).toBeNull();
   });

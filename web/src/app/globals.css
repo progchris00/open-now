@@ -265,6 +265,12 @@
     opacity: 0;
   }
 }
+@keyframes ad-slide-left {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
 @keyframes ad-draw {
   from {
     stroke-dashoffset: 1;
