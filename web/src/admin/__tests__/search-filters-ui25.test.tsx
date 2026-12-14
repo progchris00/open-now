@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
@@ -48,18 +48,7 @@ describe("search on its own, filters below, glass everywhere (UI25-2)", () => {
     expect(screen.getByRole("textbox", { name: "Name" }).parentElement?.querySelector("svg")).toBeNull();
   });
 
-  it("the search takes the whole first row; on phones the filters fold behind a Filters button with a count", async () => {
-    const user = userEvent.setup();
-    render(<Page />);
-    const bar = screen.getByRole("search", { name: "Search and filters" });
-    expect(bar.className).toContain("[&>*:has(input[type=search])]:basis-full");
-    const toggle = within(bar).getByRole("button", { name: "Filters · 1" });
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(bar.getAttribute("data-open")).toBeNull();
-    await user.click(toggle);
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(bar.getAttribute("data-open")).toBe("");
-  });
+  // UI26 replaced the phone-only Filters button with the filter icon on every size (search-row-ui26.test.tsx).
 
   it("on phones Show is one button naming the choice; it opens the list and closes on a pick", async () => {
     const user = userEvent.setup();

@@ -1,4 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
+import Link from "next/link";
 import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/cn";
@@ -31,28 +32,50 @@ export function Button({ className, variant, size, type = "button", ...props }: 
   return <button type={type} className={cn(adButton({ variant, size }), className)} {...props} />;
 }
 
-type IconButtonProps = Omit<ComponentProps<"button">, "aria-label"> & {
-  /** Icon-only buttons must say what they do. */
-  label: string;
-};
+type Tip = { label: string; tipAlign?: "center" | "end" };
 
-export function IconButton({ label, className, type = "button", children, ...props }: IconButtonProps) {
+/** UI19-6 / UI26: the hover label (mouse hover and keyboard focus; never on phones). */
+function HoverLabel({ label, tipAlign = "center" }: Tip) {
+  return (
+    <span
+      data-tooltip=""
+      aria-hidden="true"
+      className={cn(
+        "pointer-events-none absolute top-full z-50 mt-1 hidden rounded-md bg-ad-ink px-2 py-1 text-xs font-semibold whitespace-nowrap text-ad-surface sm:group-hover:block sm:group-focus-visible:block sm:group-aria-expanded:hidden!",
+        tipAlign === "end" ? "right-0" : "left-1/2 -translate-x-1/2",
+      )}
+    >
+      {label}
+    </span>
+  );
+}
+
+const iconClass = "group relative inline-grid size-10 shrink-0 place-content-center rounded-lg text-ad-ink hover:bg-ad-raised pointer-coarse:size-11";
+
+type IconButtonProps = Omit<ComponentProps<"button">, "aria-label"> &
+  Tip & {
+    /** Icon-only buttons must say what they do. */
+    label: string;
+  };
+
+export function IconButton({ label, tipAlign, className, type = "button", children, ...props }: IconButtonProps) {
   // UI19-6: the name is the label; a tooltip shows it on hover and keyboard focus.
   return (
-    <button
-      type={type}
-      aria-label={label}
-      className={cn("group relative inline-grid size-10 place-content-center rounded-lg text-ad-ink hover:bg-ad-raised pointer-coarse:size-11", className)}
-      {...props}
-    >
+    <button type={type} aria-label={label} className={cn(iconClass, className)} {...props}>
       {children}
-      <span
-        data-tooltip=""
-        aria-hidden="true"
-        className="pointer-events-none absolute top-full left-1/2 z-50 mt-1 hidden -translate-x-1/2 rounded-md bg-ad-ink px-2 py-1 text-xs font-semibold whitespace-nowrap text-ad-surface sm:group-hover:block sm:group-focus-visible:block"
-      >
-        {label}
-      </span>
+      <HoverLabel label={label} tipAlign={tipAlign} />
     </button>
+  );
+}
+
+type IconLinkProps = Omit<ComponentProps<typeof Link>, "aria-label"> & Tip;
+
+/** UI26: an icon-only link, named and with the same hover label. */
+export function IconLink({ label, tipAlign, className, children, ...props }: IconLinkProps) {
+  return (
+    <Link aria-label={label} className={cn(iconClass, "text-ad-green", className)} {...props}>
+      {children}
+      <HoverLabel label={label} tipAlign={tipAlign} />
+    </Link>
   );
 }

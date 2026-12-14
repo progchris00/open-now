@@ -355,17 +355,17 @@ export function CashDesk() {
             ]}
           />
         }
+        search={
+          tab === "totals" ? undefined : (
+            <Input type="search" aria-label="Find an order or shop" placeholder="Order # or shop" value={q} onChange={(e) => setQ(e.target.value)} />
+          )
+        }
         bar={
           tab === "totals" ? (
             <Field label="Day">
               <DateInput tone="admin" required value={date} max={localToday()} onChange={(v) => setDate(v || localToday())} />
             </Field>
-          ) : (
-            <label className="grid min-w-0 grid-cols-1 gap-1 text-sm font-semibold">
-              Find an order or shop
-              <Input type="search" placeholder="Order # or shop" value={q} onChange={(e) => setQ(e.target.value)} />
-            </label>
-          )
+          ) : undefined
         }
       >
         {tab === "cash" && <CashProblems q={q} />}

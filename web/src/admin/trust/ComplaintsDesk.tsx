@@ -319,13 +319,15 @@ export function ComplaintsDesk() {
             )}
           </>
         }
+        search={
+          tab === "blocks" ? undefined : (
+            <Input type="search" aria-label="Find a complaint" placeholder="Order #, shop, phone or words" value={q} onChange={(e) => setQ(e.target.value)} />
+          )
+        }
+        active={from || to ? 1 : 0}
         bar={
           tab === "blocks" ? undefined : (
             <>
-              <label className="grid min-w-0 grid-cols-1 gap-1 text-sm font-semibold">
-                Find a complaint
-                <Input type="search" placeholder="Order #, shop, phone or words" value={q} onChange={(e) => setQ(e.target.value)} />
-              </label>
               <Field label="Dates" className="w-full sm:w-72">
                 <DateRangeInput
                   tone="admin"

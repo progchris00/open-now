@@ -154,23 +154,10 @@ export function ShopsDesk() {
             />
           </>
         }
-        bar={
-          <>
-            <LocationFilter
-              where={where}
-              onChange={(w) => go(whereParams(w))}
-            />
-            <label className="grid gap-1 text-sm font-semibold">
-              Find a shop
-              <Input
-                type="search"
-                placeholder="Shop or barangay"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </label>
-          </>
-        }
+        // UI26: search · filter icon in one row; the location under the icon.
+        search={<Input type="search" aria-label="Find a shop" placeholder="Shop or barangay" value={query} onChange={(e) => setQuery(e.target.value)} />}
+        active={where.area || where.province ? 1 : 0}
+        bar={<LocationFilter where={where} onChange={(w) => go(whereParams(w))} />}
       >
         {shops.isPending ? (
           <Skeleton label="Loading shops" lines={6} />

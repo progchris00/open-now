@@ -147,23 +147,10 @@ export function RidersDesk() {
             />
           </>
         }
-        bar={
-          <>
-            <LocationFilter
-              where={where}
-              onChange={(w) => go(whereParams(w))}
-            />
-            <label className="grid gap-1 text-sm font-semibold">
-              Find a rider
-              <Input
-                type="search"
-                placeholder="Name or number"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </label>
-          </>
-        }
+        // UI26: search · filter icon in one row; the location under the icon.
+        search={<Input type="search" aria-label="Find a rider" placeholder="Name or number" value={query} onChange={(e) => setQuery(e.target.value)} />}
+        active={where.area || where.province ? 1 : 0}
+        bar={<LocationFilter where={where} onChange={(w) => go(whereParams(w))} />}
       >
         {riders.isPending ? (
           <Skeleton label="Loading riders" lines={6} />

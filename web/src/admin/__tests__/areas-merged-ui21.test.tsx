@@ -1,3 +1,4 @@
+import userEvent from "@testing-library/user-event";
 import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -62,9 +63,11 @@ describe("one region list on the Areas page (UI21-4)", () => {
     expect(await screen.findByRole("dialog", { name: "Edit Cebu" })).toBeTruthy();
   });
 
-  it("UI21-5: the Area filter is in the page header's filter row, All areas first", async () => {
+  it("UI26: the Area filter is an icon beside Add area; its menu lists All areas first", async () => {
+    const user = userEvent.setup();
     render();
     const header = (await screen.findByRole("heading", { level: 1, name: "Service areas" })).closest("header")!;
+    await user.click(await within(header).findByRole("button", { name: /^Filter by area/ }));
     const select = await within(header).findByRole("combobox", { name: "Area" });
     expect([...(select as HTMLSelectElement).options].map((o) => o.text)[0]).toBe("All areas");
     expect(screen.queryByRole("combobox", { name: "Show" })).toBeNull();

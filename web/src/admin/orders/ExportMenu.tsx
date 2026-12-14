@@ -107,13 +107,14 @@ export function ExportMenu({ count, filters, params }: { count: number; filters:
       <Button
         variant="secondary"
         size="sm"
+        className="min-h-10 shrink-0"
         aria-haspopup="menu"
         aria-expanded={open}
         disabled={count === 0 || busy}
         title={count === 0 ? "Nothing to export" : undefined}
         onClick={() => setOpen((v) => !v)}
       >
-        <Download aria-hidden="true" className="size-4" /> {busy ? "Exporting…" : "Export"}
+        <Download aria-hidden="true" className="size-4" /> <span className="max-[400px]:sr-only">{busy ? "Exporting…" : "Export"}</span>
       </Button>
       {open && (
         <div role="menu" aria-label="Export as" className="absolute right-0 z-30 mt-1 grid w-48 gap-0.5 rounded-xl border border-ad-line bg-ad-surface p-1.5 shadow-lg">

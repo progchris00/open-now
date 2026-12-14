@@ -10,6 +10,8 @@ import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from "rea
 
 import { cn } from "@/lib/cn";
 
+import { IconButton } from "./button";
+
 export type Tile = {
   key: string;
   label: string;
@@ -156,17 +158,24 @@ export function ShowFilter({
 export function FilterRail({
   filters,
   bar,
-  active,
+  search,
+  actions,
+  active = 0,
   children,
 }: {
   filters: ReactNode;
-  /** UI21: search and other filters, in a bar above the table (full width). */
+  /** The filters (a panel under the search row when `search` is given). */
   bar?: ReactNode;
-  /** UI25-2: how many bar filters are set (shown on the phone Filters button). */
+  /** UI26: the search box; with it, row 1 is search · filter icon · actions. */
+  search?: ReactNode;
+  /** UI26: icon buttons/links at the end of the search row. */
+  actions?: ReactNode;
+  /** How many filters are set (the filter icon's badge; the panel starts open). */
   active?: number;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(active > 0);
+  const panelId = useId();
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-6">
       <aside
@@ -176,27 +185,49 @@ export function FilterRail({
         {filters}
       </aside>
       <div className="grid min-w-0 grid-cols-1 content-start gap-3">
-        {bar && (
-          // UI25-2: the search on its own row, the filters below it. On phones the
-          // filters fold behind "Filters"; the search and set-filter chips stay.
-          <div
-            role="search"
-            aria-label="Search and filters"
-            data-open={open ? "" : undefined}
-            className="flex flex-wrap items-end gap-x-4 gap-y-3 rounded-xl border border-ad-line bg-ad-surface p-3 [&>*]:min-w-0 [&>*:has(input[type=search])]:basis-full [&_input]:w-full [&_select]:w-full [&_select]:sm:w-52 max-sm:[&:not([data-open])>*:not(:has(input[type=search])):not([data-keep])]:hidden"
-          >
-            {bar}
-            <button
-              type="button"
-              data-keep=""
-              aria-expanded={open}
-              onClick={() => setOpen((o) => !o)}
-              className="inline-flex min-h-11 basis-full items-center justify-center gap-2 rounded-lg border border-ad-field bg-ad-surface px-3 font-semibold sm:hidden"
-            >
-              <SlidersHorizontal aria-hidden="true" className="size-4" />
-              {active ? `Filters · ${active}` : "Filters"}
-            </button>
+        {search || actions ? (
+          <div role="search" aria-label="Search and filters" className="grid min-w-0 gap-3 rounded-xl border border-ad-line bg-ad-surface p-3">
+            <div data-row="" className="flex min-w-0 items-center gap-2 max-sm:gap-1">
+              <div className="min-w-0 flex-1 sm:min-w-40 [&_input]:w-full">{search}</div>
+              {bar && (
+                <IconButton
+                  label={active ? `Filters, ${active} set` : "Filters"}
+                  tipAlign={actions ? "center" : "end"}
+                  aria-expanded={open}
+                  aria-controls={panelId}
+                  onClick={() => setOpen((o) => !o)}
+                  className={cn("border", open || active ? "border-ad-green bg-ad-green-soft text-ad-green" : "border-ad-field")}
+                >
+                  <SlidersHorizontal aria-hidden="true" className="size-5" />
+                  {active > 0 && (
+                    <span aria-hidden="true" className="ad-num absolute -top-1.5 -right-1.5 min-w-5 rounded-full bg-ad-green px-1 text-center text-xs font-bold text-ad-on-fill">
+                      {active}
+                    </span>
+                  )}
+                </IconButton>
+              )}
+              {actions}
+            </div>
+            {bar && (
+              <div
+                id={panelId}
+                hidden={!open}
+                className="flex flex-wrap items-end gap-x-4 gap-y-3 border-t border-ad-line pt-3 [&>*]:min-w-0 [&_input]:w-full [&_select]:w-full [&_select]:sm:w-52"
+              >
+                {bar}
+              </div>
+            )}
           </div>
+        ) : (
+          bar && (
+            <div
+              role="search"
+              aria-label="Search and filters"
+              className="flex flex-wrap items-end gap-x-4 gap-y-3 rounded-xl border border-ad-line bg-ad-surface p-3 [&>*]:min-w-0 [&_input]:w-full [&_select]:w-full [&_select]:sm:w-52"
+            >
+              {bar}
+            </div>
+          )
         )}
         {children}
       </div>

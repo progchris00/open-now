@@ -55,6 +55,7 @@ describe("Areas (UI15-8)", () => {
     const user = userEvent.setup();
     render();
     await screen.findByRole("group", { name: "Kalibo at a glance" });
+    await user.click(screen.getByRole("button", { name: /^Filter by area/ })); // UI26: behind the icon
     await user.selectOptions(screen.getByLabelText("Area"), "all"); // UI21-5: was "Show"
     await vi.waitFor(() => expect(focus).toHaveBeenLastCalledWith([1, 2]));
     expect(screen.getByRole("region", { name: "Areas map" }).className).toContain("md:h-[32vh]");

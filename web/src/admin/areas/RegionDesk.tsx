@@ -117,6 +117,8 @@ export function RegionDesk({ code }: { code: string }) {
             ]}
           />
         }
+        search={<Input type="search" aria-label="Find an area" placeholder="Area or province" value={query} onChange={(e) => setQuery(e.target.value)} />}
+        active={province ? 1 : 0}
         bar={
           <>
             <label className="grid gap-1 text-sm font-semibold">
@@ -129,10 +131,6 @@ export function RegionDesk({ code }: { code: string }) {
                   </option>
                 ))}
               </Select>
-            </label>
-            <label className="grid gap-1 text-sm font-semibold">
-              Find an area
-              <Input type="search" placeholder="Area or province" value={query} onChange={(e) => setQuery(e.target.value)} />
             </label>
           </>
         }

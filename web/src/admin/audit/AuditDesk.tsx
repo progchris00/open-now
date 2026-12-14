@@ -125,12 +125,10 @@ export function AuditDesk() {
             }))}
           />
         }
+        search={<Input type="search" aria-label="Search the audit log" placeholder="Who, what or which shop" value={q} onChange={(e) => setQ(e.target.value)} />}
+        active={from || to ? 1 : 0}
         bar={
           <>
-            <label className="grid min-w-0 grid-cols-1 gap-1 text-sm font-semibold">
-              Search the audit log
-              <Input type="search" placeholder="Who, what or which shop" value={q} onChange={(e) => setQ(e.target.value)} />
-            </label>
             {/* UI22-0: one range field (presets inside); still two values. */}
             <Field label="Dates" className="w-full sm:w-72">
               <DateRangeInput

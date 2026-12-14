@@ -7,8 +7,7 @@
  * can be shared. A row opens the order (?open=order-41) with Assign rider
  * while it has none.
  */
-import { Bike, CircleCheck, CircleX, Clock, Link2, List, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import { Bike, CircleCheck, CircleX, Clock, Columns3, Link2, List, ListFilter, type LucideIcon } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -35,7 +34,7 @@ import { orderStatus, waited, when } from "@/features/admin/ui/status";
 
 import { useOpenParam } from "../shell/useOpen";
 import { Badge, type Tone } from "../ui/badge";
-import { adButton, Button, IconButton } from "../ui/button";
+import { adButton, Button, IconButton, IconLink } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { Modal } from "../ui/modal";
 import { Field, Input, Select } from "../ui/field";
@@ -544,15 +543,20 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
             }))}
           />
         }
-        bar={
+        // UI26: search · filters · Export · Choose filters · Choose columns, one row.
+        search={<Input type="search" aria-label="Find an order" placeholder="Order #, customer name or phone, shop" value={q} onChange={(e) => setQ(e.target.value)} />}
+        actions={
           <>
-            <label className="grid min-w-0 grid-cols-1 gap-1 text-sm font-semibold">
-              Find an order
-              <Input type="search" placeholder="Order #, customer name or phone, shop" value={q} onChange={(e) => setQ(e.target.value)} />
-            </label>
-            <FilterBar shown={shownFilters} params={params} set={setParams} />
+            <ExportMenu count={data?.count ?? 0} filters={filters} params={params} />
+            <IconLink className="max-sm:hidden" href="/admin/settings?section=orders-page&tab=filters" label="Choose filters">
+              <ListFilter aria-hidden="true" className="size-5" />
+            </IconLink>
+            <IconLink className="max-sm:hidden" href="/admin/settings?section=orders-page&tab=columns" label="Choose columns" tipAlign="end">
+              <Columns3 aria-hidden="true" className="size-5" />
+            </IconLink>
           </>
         }
+        bar={<FilterBar shown={shownFilters} params={params} set={setParams} />}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <span className="text-ad-muted">
@@ -565,15 +569,6 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
                 </button>
               </>
             )}
-          </span>
-          <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <ExportMenu count={data?.count ?? 0} filters={filters} params={params} />
-            <Link href="/admin/settings?section=orders-page&tab=filters" className="text-sm font-semibold text-ad-green hover:underline">
-              Choose filters
-            </Link>
-            <Link href="/admin/settings?section=orders-page&tab=columns" className="text-sm font-semibold text-ad-green hover:underline">
-              Choose columns in Settings
-            </Link>
           </span>
         </div>
         {browse.isPending ? (
