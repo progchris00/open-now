@@ -127,6 +127,10 @@ export function AuditDesk() {
         }
         search={<Input type="search" aria-label="Search the audit log" placeholder="Who, what or which shop" value={q} onChange={(e) => setQ(e.target.value)} />}
         active={from || to ? 1 : 0}
+        onClear={() => {
+          setFrom("");
+          setTo("");
+        }}
         bar={
           <>
             {/* UI22-0: one range field (presets inside); still two values. */}

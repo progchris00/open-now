@@ -325,6 +325,10 @@ export function ComplaintsDesk() {
           )
         }
         active={from || to ? 1 : 0}
+        onClear={() => {
+          setFrom("");
+          setTo("");
+        }}
         bar={
           tab === "blocks" ? undefined : (
             <>

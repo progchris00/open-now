@@ -187,6 +187,11 @@ export function ReviewsDesk() {
           />
         }
         active={start || end ? 1 : 0}
+        onClear={() => {
+          setStart("");
+          setEnd("");
+          setPage(1);
+        }}
         bar={
           <>
             <Field label="Dates" className="w-full sm:w-72">

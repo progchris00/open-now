@@ -80,7 +80,9 @@ describe("the Orders filter bar follows the setting (UI13-3)", () => {
 
   it("shows only the chosen filters, in order, including new ones", async () => {
     filters = ["rider", "status", "total"];
+    const user = userEvent.setup();
     render();
+    await user.click(await screen.findByRole("button", { name: /^Filters/ })); // UI26-2: filters open in a popup
     expect(await screen.findByLabelText("Rider")).toBeTruthy();
     expect(screen.getByLabelText("Status")).toBeTruthy();
     expect(screen.getByLabelText("Total from")).toBeTruthy();
@@ -92,6 +94,7 @@ describe("the Orders filter bar follows the setting (UI13-3)", () => {
     nav.search = "area=1";
     const user = userEvent.setup();
     render();
+    await user.click(await screen.findByRole("button", { name: /^Filters/ })); // UI26-2: filters open in a popup
     const chip = await screen.findByRole("button", { name: "Clear Area filter" });
     await vi.waitFor(() => expect(chip.parentElement!.textContent).toContain("Area: Kalibo"));
     await vi.waitFor(() => expect(browsed.at(-1)?.get("area")).toBe("1"));
