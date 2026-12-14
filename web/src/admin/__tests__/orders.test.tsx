@@ -125,15 +125,30 @@ describe("orders page (UI4-4)", () => {
     expect(within(table).getByRole("row", { name: "Order #7" }).textContent).toContain("No name");
   });
 
-  it("quick views: Needs a rider is a chip with its count; the waiting column shows there", async () => {
+  it("quick views: Needs a rider is in the Show list with its count; the waiting column shows there", async () => {
     nav.search = "view=needs_rider";
     render();
-    const chip = await screen.findByRole("link", { name: /Needs a rider 1/ });
-    expect(chip.getAttribute("aria-current")).toBe("page");
+    // UI24-1: the views are the Show list on the left; search and filters sit in the bar above.
+    const rail = await screen.findByRole("complementary", { name: "Filters" });
+    const chip = await within(rail).findByRole("radio", { name: /Needs a rider\s*1/ });
+    expect(chip.getAttribute("aria-checked")).toBe("true");
+    expect(within(screen.getByRole("search", { name: "Search and filters" })).getByRole("searchbox", { name: "Find an order" })).toBeTruthy();
     const table = await screen.findByRole("table", { name: "Orders" });
     expect(within(table).getAllByRole("columnheader").map((h) => h.textContent)).toContain("Waiting");
     expect(within(table).getByRole("row", { name: "Order #41" }).textContent).toContain("25 min");
     expect(browsed.at(-1)!.get("view")).toBe("needs_rider");
+  });
+
+  it("choosing a view keeps the search and filters but drops the page", async () => {
+    nav.search = "view=delivered&area=1&page=3";
+    const user = userEvent.setup();
+    render();
+    const rail = await screen.findByRole("complementary", { name: "Filters" });
+    await user.click(await within(rail).findByRole("radio", { name: /In progress/ }));
+    const url = String(router.replace.mock.calls.at(-1)?.[0] ?? router.push.mock.calls.at(-1)?.[0]);
+    expect(url).toContain("view=in_progress");
+    expect(url).toContain("area=1");
+    expect(url).not.toContain("page=3");
   });
 
   it("the old ?tab=needs-rider link lands on the Needs-a-rider view", async () => {

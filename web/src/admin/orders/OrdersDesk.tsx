@@ -7,7 +7,7 @@
  * can be shared. A row opens the order (?open=order-41) with Assign rider
  * while it has none.
  */
-import { Link2 } from "lucide-react";
+import { Bike, CircleCheck, CircleX, Clock, Link2, List, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -43,6 +43,7 @@ import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
 import { ExportMenu } from "./ExportMenu";
 import { activeFilters, FilterBar } from "./FilterBar";
+import { FilterRail, ShowFilter } from "../ui/tracker";
 import { DEFAULT_ORDER_FILTERS, ORDER_FILTER_KEYS, type OrderFilterKey } from "./filters";
 import { readPick, resolveSize, savePick, useTablePrefs } from "../ui/tablePrefs";
 import { useToast } from "../ui/toast";
@@ -62,10 +63,7 @@ function StatusBadge({ status, noRider }: { status?: string; noRider?: boolean }
 export function ridersFor(order: Pick<DispatchRow, "area">, riders: AdminRider[]): AdminRider[] {
   return riders
     .filter((r) => r.status === "approved" && r.area === order.area)
-    .sort(
-      (a, b) =>
-        Number(Boolean(b.online)) - Number(Boolean(a.online)) || Number(b.cash_on_hand ?? 0) - Number(a.cash_on_hand ?? 0),
-    );
+    .sort((a, b) => Number(Boolean(b.online)) - Number(Boolean(a.online)) || Number(b.cash_on_hand ?? 0) - Number(a.cash_on_hand ?? 0));
 }
 
 /** UI5-1: at or under this, a rider may not have change for a big bill. */
@@ -129,10 +127,7 @@ function HoldRider({ rider, riders }: { rider: AdminRider; riders: AdminRider[] 
             reasons: HOLD_REASONS,
           });
           if (!answer.ok || !answer.reason) return;
-          hold.mutate(
-            { id: rider.id, status: "paused", reason: answer.reason, hold: length },
-            { onSuccess: () => toast(`${riderName(rider)} is on hold`) },
-          );
+          hold.mutate({ id: rider.id, status: "paused", reason: answer.reason, hold: length }, { onSuccess: () => toast(`${riderName(rider)} is on hold`) });
         }}
       >
         Hold rider
@@ -175,10 +170,7 @@ function AssignRider({ order, riders }: { order: DispatchRow; riders: AdminRider
               body: chosen.online ? undefined : `${riderName(chosen)} is offline right now.`,
             });
             if (!answer.ok) return;
-            assign.mutate(
-              { order: order.id, rider: chosen.id },
-              { onSuccess: () => toast(`Rider assigned to order #${order.id}`) },
-            );
+            assign.mutate({ order: order.id, rider: chosen.id }, { onSuccess: () => toast(`Rider assigned to order #${order.id}`) });
           }}
         >
           <Field label="Rider" hint="Online riders first, then by cash on hand.">
@@ -194,8 +186,8 @@ function AssignRider({ order, riders }: { order: DispatchRow; riders: AdminRider
           </Field>
           {chosen && Number(chosen.cash_on_hand ?? 0) <= LOW_CASH && (
             <p className="rounded-lg bg-ad-surface p-2 text-sm text-ad-amber-ink">
-              {riderName(chosen)} has ₱{Number(chosen.cash_on_hand ?? 0).toLocaleString("en-PH")} on hand and may not have change
-              for this ₱{Number(order.total).toLocaleString("en-PH")} order.
+              {riderName(chosen)} has ₱{Number(chosen.cash_on_hand ?? 0).toLocaleString("en-PH")} on hand and may not have change for this ₱
+              {Number(order.total).toLocaleString("en-PH")} order.
             </p>
           )}
           <div className="flex flex-wrap gap-2">
@@ -236,7 +228,6 @@ export function stepsOf(order: OrderTimeline): Step[] {
     })),
   ].sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
 }
-
 
 function OrderDetail({ id, dispatch, riders }: { id: number; dispatch?: DispatchRow; riders: AdminRider[] }) {
   const order = useOrderTimeline(id);
@@ -288,9 +279,7 @@ function OrderDetail({ id, dispatch, riders }: { id: number; dispatch?: Dispatch
       <div className="grid gap-4 border-t border-ad-line pt-4 text-sm sm:grid-cols-2">
         <section aria-label="Delivery details" className="grid content-start gap-1">
           <h3 className="font-bold">Delivery</h3>
-          <p>
-            {[data.street, data.barangay].filter(Boolean).join(", ") || "–"}
-          </p>
+          <p>{[data.street, data.barangay].filter(Boolean).join(", ") || "–"}</p>
           {data.landmark && <p className="text-ad-muted">Landmark: {data.landmark}</p>}
           {data.delivery_note && <p className="text-ad-muted">Note: {data.delivery_note}</p>}
         </section>
@@ -345,6 +334,8 @@ function MarkDelivered({ id }: { id: number }) {
 }
 
 /** UI9-2: quick views over the one orders table ("Needs a rider" is a chip). */
+const VIEW_ICONS: Record<string, LucideIcon> = { "": List, needs_rider: Bike, in_progress: Clock, delivered: CircleCheck, ended: CircleX };
+
 const VIEWS = [
   { value: "", label: "All" },
   { value: "needs_rider", label: "Needs a rider" },
@@ -365,11 +356,8 @@ export function dateRange(preset: string, now = Date.now()): { from?: string; to
   return {};
 }
 
-
 const placed = (iso: string) =>
-  new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(
-    new Date(iso),
-  );
+  new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 
 function useDebounced(value: string, ms = 300) {
   const [settled, setSettled] = useState(value);
@@ -441,7 +429,12 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
   // UI11-5: each admin's columns (order and names) from Settings → Orders table.
   const ALL: Record<string, Column<BrowseRow>> = {
     id: { key: "id", header: "Order", cell: (o) => `#${o.id}`, sortBy: (o) => o.id },
-    placed: { key: "placed", header: "Placed", cell: (o) => <span className="ad-num whitespace-nowrap">{placed(o.created_at)}</span>, sortBy: (o) => o.created_at },
+    placed: {
+      key: "placed",
+      header: "Placed",
+      cell: (o) => <span className="ad-num whitespace-nowrap">{placed(o.created_at)}</span>,
+      sortBy: (o) => o.created_at,
+    },
     waiting: { key: "waiting", header: "Waiting", cell: (o) => <span className="ad-num font-semibold text-ad-amber-ink">{waited(o.created_at, now)}</span> },
     shop: { key: "shop", header: "Shop", cell: (o) => o.shop_name, sortBy: (o) => o.shop_name },
     location: {
@@ -467,17 +460,33 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
       ),
     },
     status: { key: "status", header: "Status", cell: (o) => (o.needs_rider ? <Badge tone="amber">Needs a rider</Badge> : <StatusBadge status={o.status} />) },
-    total: { key: "total", header: "Total", align: "right", cell: (o) => <span className="text-ad-muted"><Money value={o.total} /></span>, sortBy: (o) => Number(o.total) },
+    total: {
+      key: "total",
+      header: "Total",
+      align: "right",
+      cell: (o) => (
+        <span className="text-ad-muted">
+          <Money value={o.total} />
+        </span>
+      ),
+      sortBy: (o) => Number(o.total),
+    },
     payment: { key: "payment", header: "Payment", cell: (o) => (o.payment_method === "online" ? "Online" : "Cash") },
     rider: { key: "rider", header: "Rider", cell: (o) => o.rider_name || <span className="text-ad-muted">–</span> },
     items: { key: "items", header: "Items", align: "right", cell: (o) => <span className="ad-num">{o.items_count}</span> },
     discount: { key: "discount", header: "Senior/PWD", cell: (o) => (o.senior_pwd ? <Badge tone="blue">Yes</Badge> : "") },
-    delivered_at: { key: "delivered_at", header: "Delivered at", cell: (o) => (o.delivered_at ? <span className="ad-num whitespace-nowrap">{placed(o.delivered_at)}</span> : "–") },
+    delivered_at: {
+      key: "delivered_at",
+      header: "Delivered at",
+      cell: (o) => (o.delivered_at ? <span className="ad-num whitespace-nowrap">{placed(o.delivered_at)}</span> : "–"),
+    },
   };
-  const chosen = ((tablePref.data?.columns as { key: string; label?: string }[] | undefined) ??
-    DEFAULT_ORDER_COLUMNS.map((key) => ({ key }))).filter((c) => ALL[c.key]);
+  const chosen = ((tablePref.data?.columns as { key: string; label?: string }[] | undefined) ?? DEFAULT_ORDER_COLUMNS.map((key) => ({ key }))).filter(
+    (c) => ALL[c.key],
+  );
   // The Needs-a-rider view always shows how long each order has waited.
-  const withWaiting = view === "needs_rider" && !chosen.some((c) => c.key === "waiting") ? [...chosen.slice(0, 2), { key: "waiting" }, ...chosen.slice(2)] : chosen;
+  const withWaiting =
+    view === "needs_rider" && !chosen.some((c) => c.key === "waiting") ? [...chosen.slice(0, 2), { key: "waiting" }, ...chosen.slice(2)] : chosen;
   const columns: Column<BrowseRow>[] = withWaiting.map((c: { key: string; label?: string }) => ({ ...ALL[c.key], header: c.label || ALL[c.key].header }));
   const data = browse.data;
   const page = data?.page ?? 1;
@@ -487,88 +496,80 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
   return (
     <div className="grid gap-6">
       <PageHeader title="Orders" description="Every order, its rider and its story. Give waiting orders a rider." />
-      <nav aria-label="Order views" className="flex flex-wrap gap-2">
-        {VIEWS.map((v) => {
-          const count = v.value && data ? data.views[v.value as keyof typeof data.views] : undefined;
-          const current = view === v.value;
-          return (
-            <Link
-              key={v.label}
-              href={v.value ? `${pathname}?view=${v.value}` : pathname}
-              aria-current={current ? "page" : undefined}
-              className={cn(
-                "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold",
-                current ? "border-ad-green bg-ad-green-soft text-ad-green" : "border-ad-line text-ad-muted hover:text-ad-ink",
-              )}
-            >
-              {v.label}
-              {count !== undefined && count > 0 && " "}
-              {count !== undefined && count > 0 && (
-                <span className={cn("ad-num rounded-full px-1.5 text-xs", v.value === "needs_rider" ? "bg-ad-amber-soft text-ad-amber-ink" : "bg-ad-raised")}>
-                  {count}
-                </span>
-              )}
+      {/* UI24-1: like Shops: the views on the left, search and filters above the table. */}
+      <FilterRail
+        filters={
+          <ShowFilter
+            value={VIEWS.some((v) => v.value === view) ? view : ""}
+            onChange={(next) => setParams({ view: next })}
+            options={VIEWS.map((v) => ({
+              value: v.value,
+              label: v.label,
+              icon: VIEW_ICONS[v.value],
+              count: v.value && data ? data.views[v.value as keyof typeof data.views] : undefined,
+            }))}
+          />
+        }
+        bar={
+          <>
+            <label className="grid min-w-0 grid-cols-1 gap-1 text-sm font-semibold">
+              Find an order
+              <Input type="search" placeholder="Order #, customer name or phone, shop" value={q} onChange={(e) => setQ(e.target.value)} />
+            </label>
+            <FilterBar shown={shownFilters} params={params} set={setParams} />
+          </>
+        }
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <span className="text-ad-muted">
+            {data ? `${data.count.toLocaleString("en-PH")} ${data.count === 1 ? "order" : "orders"}` : " "}
+            {(filtering || q) && (
+              <>
+                {" · "}
+                <button type="button" onClick={clearFilters} className="font-semibold text-ad-green hover:underline">
+                  Clear filters
+                </button>
+              </>
+            )}
+          </span>
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <ExportMenu count={data?.count ?? 0} filters={filters} params={params} />
+            <Link href="/admin/settings?section=orders-page&tab=filters" className="text-sm font-semibold text-ad-green hover:underline">
+              Choose filters
             </Link>
-          );
-        })}
-      </nav>
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="min-w-56 flex-1 basis-64">
-          <Field label="Find an order">
-            <Input type="search" placeholder="Order #, customer name or phone, shop" value={q} onChange={(e) => setQ(e.target.value)} />
-          </Field>
+            <Link href="/admin/settings?section=orders-page&tab=columns" className="text-sm font-semibold text-ad-green hover:underline">
+              Choose columns in Settings
+            </Link>
+          </span>
         </div>
-        <FilterBar shown={shownFilters} params={params} set={setParams} />
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <span className="text-ad-muted">
-          {data ? `${data.count.toLocaleString("en-PH")} ${data.count === 1 ? "order" : "orders"}` : " "}
-          {(filtering || q) && (
-            <>
-              {" · "}
-              <button type="button" onClick={clearFilters} className="font-semibold text-ad-green hover:underline">
-                Clear filters
-              </button>
-            </>
-          )}
-        </span>
-        <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <ExportMenu count={data?.count ?? 0} filters={filters} params={params} />
-          <Link href="/admin/settings?section=orders-page&tab=filters" className="text-sm font-semibold text-ad-green hover:underline">
-            Choose filters
-          </Link>
-          <Link href="/admin/settings?section=orders-page&tab=columns" className="text-sm font-semibold text-ad-green hover:underline">
-            Choose columns in Settings
-          </Link>
-        </span>
-      </div>
-      {browse.isPending ? (
-        <Skeleton label="Loading orders" lines={6} />
-      ) : browse.isError ? (
-        <ErrorState message="Orders could not be loaded." onRetry={() => void browse.refetch()} />
-      ) : (
-        <Table
-          caption="Orders"
-          rows={browse.data.results}
-          columns={columns}
-          rowKey={(o) => o.id}
-          rowLabel={(o) => `Order #${o.id}`}
-          onOpen={(o) => setOpen(`order-${o.id}`)}
-          openKey={openId}
-          server={{
-            page,
-            pageSize: Number(filters.page_size) || 10,
-            count: browse.data.count,
-            busy: browse.isPlaceholderData,
-            onPage: (next) => setParam("page", next > 1 ? String(next) : ""),
-            onPageSize: (size) => {
-              savePick("orders", size);
-              setParam("page_size", String(size));
-            },
-          }}
-          empty={view === "needs_rider" && !filtering && !q ? "Every order has a rider." : "No orders match these filters."}
-        />
-      )}
+        {browse.isPending ? (
+          <Skeleton label="Loading orders" lines={6} />
+        ) : browse.isError ? (
+          <ErrorState message="Orders could not be loaded." onRetry={() => void browse.refetch()} />
+        ) : (
+          <Table
+            caption="Orders"
+            rows={browse.data.results}
+            columns={columns}
+            rowKey={(o) => o.id}
+            rowLabel={(o) => `Order #${o.id}`}
+            onOpen={(o) => setOpen(`order-${o.id}`)}
+            openKey={openId}
+            server={{
+              page,
+              pageSize: Number(filters.page_size) || 10,
+              count: browse.data.count,
+              busy: browse.isPlaceholderData,
+              onPage: (next) => setParam("page", next > 1 ? String(next) : ""),
+              onPageSize: (size) => {
+                savePick("orders", size);
+                setParam("page_size", String(size));
+              },
+            }}
+            empty={view === "needs_rider" && !filtering && !q ? "Every order has a rider." : "No orders match these filters."}
+          />
+        )}
+      </FilterRail>
       {openId !== null && (
         <Modal title={`Order #${openId}`} onClose={() => setOpen(null)}>
           <OrderDetail id={openId} dispatch={dispatchRow} riders={riders.data ?? []} />
