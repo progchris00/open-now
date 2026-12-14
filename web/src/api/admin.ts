@@ -480,6 +480,8 @@ export type ChartQuery = { start: string; end: string; area?: number; compare?: 
 export function useReportCharts(section: string, query: ChartQuery) {
   return useQuery({
     queryKey: ["admin-report-charts", section, query],
+    // One retry: a failing section shows its own Retry quickly.
+    retry: 1,
     queryFn: () => unwrap(api.GET("/api/admin/reports/charts/{section}", { params: { path: { section }, query } })) as Promise<Record<string, unknown>>,
   });
 }
