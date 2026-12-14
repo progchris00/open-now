@@ -28,7 +28,9 @@ def test_today_and_now(api, admin, set_settings) -> None:
     make_order(shop, status="accepted")
     make_order(shop, status="ready", needs_dispatch=True)
     old = make_order(shop, status="delivered")
-    Order.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=7))
+    Order.objects.filter(pk=old.pk).update(
+        created_at=timezone.now() - timedelta(days=7)
+    )
     body = api(admin).get(URL).json()
     assert body["orders_today"] == 5
     assert body["delivered_today"] == 2
