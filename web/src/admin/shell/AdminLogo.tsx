@@ -39,7 +39,7 @@ export function AdminLogo({ variant = "rail", onNavigate }: { variant?: "rail" |
           priority
         />
       ) : (
-        <span className="font-semibold text-ad-ink">Admin</span>
+        <span className="font-semibold text-ad-ink max-[400px]:sr-only">Admin</span>
       )}
     </Link>
   );

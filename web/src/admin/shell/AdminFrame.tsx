@@ -74,12 +74,21 @@ function Frame({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <div className="grid min-w-0 grid-rows-[auto_1fr]">
-        <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-ad-line bg-ad-bg/95 px-4 py-2 max-[350px]:gap-1 max-[350px]:px-2 backdrop-blur md:px-6">
+        <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-ad-line bg-ad-bg/95 px-4 py-2 max-[400px]:gap-1 max-[400px]:px-3 backdrop-blur md:px-6">
+          {/* UI25-1: on phones the menu comes first (left), then the logo mark. */}
+          <IconButton label={waiting ? `Menu, ${waiting} waiting` : "Menu"} className="relative -ml-1 shrink-0 md:hidden" onClick={() => setMenu(true)}>
+              <Menu aria-hidden="true" className="size-5" />
+              {waiting > 0 && (
+                <span aria-hidden="true" className="ad-num absolute -top-0.5 -right-0.5 rounded-full bg-ad-amber px-1 text-xs font-bold text-ad-ink">
+                  {waiting}
+                </span>
+              )}
+            </IconButton>
           <span className="md:hidden">
             <AdminLogo variant="bar" />
           </span>
           {/* UI7-1: search on the right, then the profile circle. */}
-          <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2 max-[350px]:gap-1">
+          <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2 max-[400px]:gap-1">
             {/* UI19-7: Philippine date and time, left of the search (time only on phones). */}
             <span title="PH time" className="text-ad-muted">
               <PhClock className="hidden lg:inline" />
@@ -105,24 +114,16 @@ function Frame({ children }: { children: ReactNode }) {
             {signedIn && <MessengerMenu />}
             {signedIn && <NotificationsMenu />}
             {signedIn && <ProfileMenu />}
-            <IconButton label={waiting ? `Menu, ${waiting} waiting` : "Menu"} className="relative md:hidden" onClick={() => setMenu(true)}>
-              <Menu aria-hidden="true" className="size-5" />
-              {waiting > 0 && (
-                <span aria-hidden="true" className="ad-num absolute -top-0.5 -right-0.5 rounded-full bg-ad-amber px-1 text-xs font-bold text-ad-ink">
-                  {waiting}
-                </span>
-              )}
-            </IconButton>
           </div>
         </header>
-        <main id="content" tabIndex={-1} className="min-w-0 px-4 py-6 md:px-6 md:py-8 xl:px-8">
+        <main id="content" tabIndex={-1} className="min-w-0 px-4 py-6 max-[400px]:px-3 max-[400px]:py-4 md:px-6 md:py-8 xl:px-8">
           <div className="mx-auto max-w-[1440px]">
             <TablePrefsProvider enabled={signedIn}>{children}</TablePrefsProvider>
           </div>
         </main>
       </div>
       {menu && (
-        <Drawer title="Openow admin" onClose={() => setMenu(false)}>
+        <Drawer side="left" title="Openow admin" onClose={() => setMenu(false)}>
           <WorkRail counts={counts.data} failed={counts.isError} onNavigate={() => setMenu(false)} />
         </Drawer>
       )}
