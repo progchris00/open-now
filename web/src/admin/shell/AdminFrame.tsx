@@ -84,7 +84,7 @@ function Frame({ children }: { children: ReactNode }) {
             <span title="PH time" className="text-ad-muted">
               <PhClock className="hidden lg:inline" />
               {/* UI22: hidden on the narrowest phones (under 380 px) so the bar never widens the page. */}
-              <PhClock compact className="lg:hidden max-[380px]:hidden" />
+              <PhClock compact className="lg:hidden max-[430px]:hidden" />
             </span>
             <button
               ref={searchButton}

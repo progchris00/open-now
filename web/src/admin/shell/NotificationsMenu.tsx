@@ -172,7 +172,7 @@ export function NotificationsMenu() {
                         {isNew && (
                           <span className="mt-0.5 shrink-0 rounded-full bg-ad-green-soft px-1.5 text-xs font-bold text-ad-green">New</span>
                         )}
-                        <span className="min-w-0 [overflow-wrap:anywhere]">{words}</span>
+                        <span className="min-w-0 wrap-anywhere">{words}</span>
                       </span>
                       <span className="text-xs text-ad-muted">
                         {(row.who_phone ? formatPhone(row.who_phone) : row.who_label) || "System"} · {ago(row.when)}
