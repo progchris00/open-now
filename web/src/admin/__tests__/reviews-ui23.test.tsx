@@ -63,4 +63,18 @@ describe("Reviews (UI23-2)", () => {
     await user.type(await screen.findByRole("searchbox", { name: "Find a review" }), "lola");
     await vi.waitFor(() => expect(queries.some((q) => q.get("q") === "lola" && q.get("show") === "low" && q.get("stars") === "1")).toBe(true));
   });
+
+  it("a review opens in a drawer with everything about it; Close returns (UI27-0)", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render();
+    const table = await screen.findByRole("table", { name: "Reviews" });
+    await user.click(within(table).getByRole("row", { name: "Ana C. on Lola's Kitchen" }));
+    expect(search).toContain("open=review-1");
+    rerender(<AdminRoot><ReviewsDesk /></AdminRoot>);
+    const drawer = await screen.findByRole("dialog", { name: "Ana C.'s review of Lola's Kitchen" });
+    expect(within(drawer).getByText("ok")).toBeTruthy();
+    expect(within(drawer).getByText("No reply from the shop yet.")).toBeTruthy();
+    expect(within(drawer).getByRole("link", { name: "Open order #101" }).getAttribute("href")).toBe("/admin/orders?open=order-101");
+    expect(within(drawer).getByRole("button", { name: "Hide review" })).toBeTruthy();
+  });
 });
