@@ -6,6 +6,7 @@
  * UI23-2: tiles, Show (All / Low / No reply / Hidden) and Stars lists on the
  * left with counts, search and dates above; every filter runs on the server.
  */
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
@@ -22,6 +23,7 @@ import { type Column, Table } from "../ui/table";
 import { Field, Input } from "../ui/field";
 import { FilterRail, ShowFilter, StatTiles } from "../ui/tracker";
 import { useToast } from "../ui/toast";
+import { Drawer } from "../ui/drawer";
 import { PageHeader } from "../ui/page-header";
 
 export const REASONS = ["Abuse or insults", "Spam", "Personal information", "Not about this order", "Other"];
@@ -64,6 +66,14 @@ export function ReviewsDesk() {
       else query.delete(key);
     }
     setPage(1);
+    router.replace(`${pathname}?${query.toString()}`, { scroll: false });
+  };
+  // UI27-0: a review opens in a drawer (?open=review-<id>), page kept.
+  const openId = Number((params.get("open") ?? "").replace(/^review-/, "")) || null;
+  const setOpen = (id: number | null) => {
+    const query = new URLSearchParams(params.toString());
+    if (id) query.set("open", `review-${id}`);
+    else query.delete("open");
     router.replace(`${pathname}?${query.toString()}`, { scroll: false });
   };
   const filtered = Boolean(stars || q.trim() || start);
@@ -225,6 +235,8 @@ export function ReviewsDesk() {
               columns={columns}
               rowKey={(r) => r.id}
               rowLabel={(r) => `${r.name} on ${r.shop_name}`}
+              onOpen={(r) => setOpen(r.id)}
+              openKey={openId}
               empty={filtered ? "No reviews match." : hidden ? "No hidden reviews." : show === "all" ? "No reviews yet." : "No reviews here."}
             />
             {(page > 1 || reviews.data.next_page) && (
@@ -241,6 +253,50 @@ export function ReviewsDesk() {
           </>
         )}
       </FilterRail>
+      {(() => {
+        const r = reviews.data?.results.find((x) => x.id === openId);
+        if (!r) return null;
+        return (
+          <Drawer title={`${r.name}'s review of ${r.shop_name}`} onClose={() => setOpen(null)}>
+            <div className="grid gap-5">
+              <section aria-label="Ratings" className="grid gap-1">
+                <Stars value={r.shop_rating} label="Shop" />
+                <span className="text-sm text-ad-muted">{r.rider_rating !== null ? `Rider ${r.rider_rating} of 5` : "No rider rating"}</span>
+              </section>
+              <section aria-labelledby="review-words" className="grid gap-1">
+                <h3 id="review-words" className="font-bold">
+                  What the customer wrote
+                </h3>
+                <p className="whitespace-pre-line">{r.comment || <span className="text-ad-muted">No comment</span>}</p>
+                <p className="text-sm text-ad-muted">
+                  {r.name} · {new Date(r.created_at).toLocaleString("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium", timeStyle: "short" })}
+                </p>
+              </section>
+              <section aria-labelledby="review-reply" className="grid gap-1">
+                <h3 id="review-reply" className="font-bold">
+                  The shop&apos;s reply
+                </h3>
+                <p className="whitespace-pre-line">{r.shop_reply || <span className="text-ad-muted">No reply from the shop yet.</span>}</p>
+              </section>
+              {r.hidden && (
+                <Badge tone="red" className="justify-self-start">
+                  Hidden: {r.hidden_reason}
+                </Badge>
+              )}
+              <div className="flex flex-wrap items-center gap-3">
+                <Link href={`/admin/orders?open=order-${r.order_id}`} className="font-semibold text-ad-green hover:underline">
+                  Open order #{r.order_id}
+                </Link>
+                {!r.hidden && (
+                  <Button variant="danger" size="sm" disabled={hide.isPending} onClick={() => void onHide(r)}>
+                    Hide review
+                  </Button>
+                )}
+              </div>
+            </div>
+          </Drawer>
+        );
+      })()}
     </div>
   );
 }
