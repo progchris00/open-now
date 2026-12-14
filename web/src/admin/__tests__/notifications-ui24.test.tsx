@@ -1,0 +1,86 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { API, server } from "@/test/msw";
+import { renderWithQuery } from "@/test/render";
+
+import { AdminRoot } from "../AdminRoot";
+import { NotificationsMenu } from "../shell/NotificationsMenu";
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/admin",
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+let counts: Record<string, number> = {};
+let fail = false;
+const entry = (id: number, minutesAgo: number) => ({
+  id, who: 1, who_label: "Ana", who_phone: null, what: "shop.approved", target_type: "shop", target_id: String(id), target_label: `Shop ${id}`,
+  before: null, after: null, when: new Date(Date.now() - minutesAgo * 60_000).toISOString(),
+});
+
+beforeEach(() => {
+  localStorage.clear();
+  fail = false;
+  counts = { approvals: 2, needs_rider: 3, complaints: 0, payments: 1, bills_overdue: 0 };
+  server.use(
+    http.get(`${API}/api/admin/counts`, () => (fail ? HttpResponse.json({}, { status: 500 }) : HttpResponse.json(counts))),
+    http.get(`${API}/api/admin/audit`, () => HttpResponse.json([entry(1, 5), entry(2, 90)])),
+  );
+});
+
+const show = () => renderWithQuery(<AdminRoot><NotificationsMenu /></AdminRoot>);
+
+describe("Notifications in the top bar (UI24-2)", () => {
+  it("the bell's badge and name say how much is waiting", async () => {
+    show();
+    expect(await screen.findByRole("button", { name: "Notifications, 6 waiting" })).toBeTruthy();
+  });
+
+  it("the panel lists only what needs you, each with a link", async () => {
+    const user = userEvent.setup();
+    show();
+    await user.click(await screen.findByRole("button", { name: /Notifications/ }));
+    const panel = screen.getByRole("dialog", { name: "Notifications" });
+    const needs = within(panel).getByRole("list", { name: "Needs you" });
+    const links = within(needs).getAllByRole("link");
+    expect(links.map((l) => l.getAttribute("href"))).toEqual(["/admin/approvals", "/admin/orders?view=needs_rider", "/admin/money?tab=payments"]);
+    expect(within(needs).queryByText(/complaint/i)).toBeNull();
+    expect(await within(panel).findByText(/Approved a shop/)).toBeTruthy();
+    expect(within(panel).getByRole("link", { name: /Audit log/ }).getAttribute("href")).toBe("/admin/audit");
+  });
+
+  it("all clear when nothing waits; Esc closes and focus returns", async () => {
+    counts = { approvals: 0, needs_rider: 0, complaints: 0, payments: 0, bills_overdue: 0 };
+    const user = userEvent.setup();
+    show();
+    const bell = await screen.findByRole("button", { name: "Notifications" });
+    await user.click(bell);
+    expect(await screen.findByText("Nothing needs you right now.")).toBeTruthy();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(bell);
+  });
+
+  it("a failed load shows Retry, never all clear", async () => {
+    fail = true;
+    const user = userEvent.setup();
+    show();
+    await user.click(await screen.findByRole("button", { name: /Notifications/ }));
+    expect(await screen.findByText("Couldn't load notifications.", {}, { timeout: 4000 })).toBeTruthy();
+    expect(screen.queryByText("Nothing needs you right now.")).toBeNull();
+  });
+
+  it("activity newer than the last look is marked New", async () => {
+    localStorage.setItem("openow-admin-notif-seen", new Date(Date.now() - 30 * 60_000).toISOString());
+    const user = userEvent.setup();
+    show();
+    await user.click(await screen.findByRole("button", { name: /Notifications/ }));
+    const items = await screen.findAllByRole("listitem", { name: /Approved a shop/ });
+    expect(items[0].textContent).toContain("New");
+    expect(items[1].textContent).not.toContain("New");
+  });
+});
