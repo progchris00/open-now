@@ -18,6 +18,7 @@ import { TablePrefsProvider } from "../ui/tablePrefs";
 import { AdminRoot, useAdminTheme } from "../AdminRoot";
 import { AdminLogo } from "./AdminLogo";
 import { ProfileMenu } from "./ProfileMenu";
+import { NotificationsMenu } from "./NotificationsMenu";
 import { MessengerMenu } from "../messages/MessengerMenu";
 import { IconButton } from "../ui/button";
 import { Drawer } from "../ui/drawer";
@@ -73,17 +74,17 @@ function Frame({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <div className="grid min-w-0 grid-rows-[auto_1fr]">
-        <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-ad-line bg-ad-bg/95 px-4 py-2 backdrop-blur md:px-6">
+        <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-ad-line bg-ad-bg/95 px-4 py-2 max-[350px]:gap-1 max-[350px]:px-2 backdrop-blur md:px-6">
           <span className="md:hidden">
             <AdminLogo variant="bar" />
           </span>
           {/* UI7-1: search on the right, then the profile circle. */}
-          <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
+          <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2 max-[350px]:gap-1">
             {/* UI19-7: Philippine date and time, left of the search (time only on phones). */}
             <span title="PH time" className="text-ad-muted">
               <PhClock className="hidden lg:inline" />
               {/* UI22: hidden on the narrowest phones (under 380 px) so the bar never widens the page. */}
-              <PhClock compact className="lg:hidden max-[380px]:hidden" />
+              <PhClock compact className="lg:hidden max-[430px]:hidden" />
             </span>
             <button
               ref={searchButton}
@@ -102,6 +103,7 @@ function Frame({ children }: { children: ReactNode }) {
               <kbd className="ml-auto hidden rounded border border-ad-line px-1.5 text-xs md:inline">Ctrl K</kbd>
             </button>
             {signedIn && <MessengerMenu />}
+            {signedIn && <NotificationsMenu />}
             {signedIn && <ProfileMenu />}
             <IconButton label={waiting ? `Menu, ${waiting} waiting` : "Menu"} className="relative md:hidden" onClick={() => setMenu(true)}>
               <Menu aria-hidden="true" className="size-5" />
