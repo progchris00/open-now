@@ -11,9 +11,9 @@
  * the change does. An unused area can be deleted; one in use is turned off.
  * UI4-6: the same behaviour in the admin console's own design.
  */
-import { ChevronRight, Pencil, X } from "lucide-react";
+import { ChevronRight, Pencil, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import {
   type AdminArea,
@@ -812,23 +812,28 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
             can&apos;t overlap.
           </>
         }
-        actions={!editing && <Button onClick={() => setEditing({ id: "new", draft: EMPTY })}>Add area</Button>}
+        // UI26: the Area filter is an icon beside "Add area"; it opens a small menu.
+        actions={
+          <>
+            {areas.data && areas.data.length > 0 && (
+              <AreaFilter label={focusId ? (areas.data.find((x) => x.id === focusId)?.name ?? "") : ""}>
+                  <label className="grid gap-1 text-sm font-semibold">
+                    Area
+                    <Select value={String(focusId ?? "")} onChange={(e) => pick(e.target.value === "all" ? "all" : Number(e.target.value))}>
+                      <option value="all">All areas</option>
+                      {areas.data.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.name}
+                        </option>
+                      ))}
+                    </Select>
+                  </label>
+              </AreaFilter>
+            )}
+            {!editing && <Button onClick={() => setEditing({ id: "new", draft: EMPTY })}>Add area</Button>}
+          </>
+        }
       >
-        {/* UI21-5: the page's one filter, in the header's filter row; it sets
-            the figures, the map focus and the comparison below. */}
-        {areas.data && areas.data.length > 0 && (
-          <label className="flex items-center gap-2 text-sm font-semibold">
-            Area
-            <Select className="w-auto" value={String(focusId ?? "")} onChange={(e) => pick(e.target.value === "all" ? "all" : Number(e.target.value))}>
-              <option value="all">All areas</option>
-              {areas.data.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </Select>
-          </label>
-        )}
       </PageHeader>
       {/* UI16-2: figures on top; the map on the left, the areas on the right. */}
       {all && stats.data && stats.data.length > 0 && <AreasCompared stats={stats.data} onPick={pick} />}
@@ -918,5 +923,54 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
         </div>
       )}
     </section>
+  );
+}
+
+/** UI26: a filter icon with a small menu (Esc or a click outside closes it). */
+function AreaFilter({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    const onDown = (e: MouseEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onDown);
+    };
+  }, [open]);
+  return (
+    <div ref={box} className="relative">
+      <IconButton
+        ref={button}
+        label={label ? `Filter by area, 1 set: ${label}` : "Filter by area"}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((o) => !o)}
+        className={cn("border", label ? "border-ad-green bg-ad-green-soft text-ad-green" : "border-ad-field")}
+      >
+        <SlidersHorizontal aria-hidden="true" className="size-5" />
+        {label && (
+          <span aria-hidden="true" className="ad-num absolute -top-1.5 -right-1.5 min-w-5 rounded-full bg-ad-green px-1 text-center text-xs font-bold text-ad-on-fill">
+            1
+          </span>
+        )}
+      </IconButton>
+      {open && (
+        <div id={id} role="group" aria-label="Filter by area" className="absolute right-0 z-40 mt-2 w-64 rounded-xl border border-ad-line bg-ad-surface p-3 shadow-lg max-sm:right-auto max-sm:left-0">
+          {children}
+        </div>
+      )}
+    </div>
   );
 }

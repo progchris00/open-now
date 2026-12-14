@@ -8,7 +8,7 @@
  * With one area chosen, the whole area can be paused or resumed.
  */
 import { CalendarCheck, CalendarX, CircleHelp, DoorOpen, type LucideIcon, Store } from "lucide-react";
-import { Bell, MapPin, MessageSquare, Phone } from "lucide-react";
+import { Bell, BellRing, MapPin, MessageSquare, Phone } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 
@@ -19,7 +19,7 @@ import { cn } from "@/lib/cn";
 
 import { MessageButton } from "../messages/MessageButton";
 import { Badge, type Tone } from "../ui/badge";
-import { adButton, Button } from "../ui/button";
+import { adButton, Button, IconButton } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { Input, Select } from "../ui/field";
 import { LocationFilter, whereFrom, whereParams } from "../ui/LocationFilter";
@@ -254,41 +254,38 @@ export function ShopsTodayDesk() {
         />
           </>
         }
-        bar={filters.length > 0 ? (
-          <>
-          {filters.length > 0 && (
+        // UI26: search · filter icon · Poke-all icon in one row.
+        search={
+          filters.includes("search") ? (
+            <Input type="search" aria-label="Find a shop" placeholder="Shop or barangay" value={query} onChange={(e) => setQuery(e.target.value)} />
+          ) : undefined
+        }
+        active={(where.area || where.province ? 1 : 0) + (category ? 1 : 0)}
+        actions={(() => {
+          const silent = narrowed.filter((r) => !r.answer);
+          return silent.length > 0 && cards.includes("no_answer") ? <PokeAll rows={silent} /> : null;
+        })()}
+        bar={
+          filters.includes("location") || filters.includes("category") ? (
             <>
-          {filters.includes("location") && <LocationFilter where={where} onChange={(w) => go(whereParams(w))} />}
-          {filters.includes("search") && (
-            <label className="grid gap-1 text-sm font-semibold">
-              Find a shop
-              <Input type="search" placeholder="Shop or barangay" value={query} onChange={(e) => setQuery(e.target.value)} />
-            </label>
-          )}
-          {filters.includes("category") && (
-            <label className="grid gap-1 text-sm font-semibold">
-              Type
-              <Select className="w-auto" value={category} onChange={(e) => setCategory(e.target.value)}>
-                <option value="">Every type</option>
-                {categories.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </Select>
-            </label>
-          )}
+              {filters.includes("location") && <LocationFilter where={where} onChange={(w) => go(whereParams(w))} />}
+              {filters.includes("category") && (
+                <label className="grid gap-1 text-sm font-semibold">
+                  Type
+                  <Select className="w-auto" value={category} onChange={(e) => setCategory(e.target.value)}>
+                    <option value="">Every type</option>
+                    {categories.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </Select>
+                </label>
+              )}
             </>
-          )}
-          </>
-        ) : undefined}
+          ) : undefined
+        }
       >
-          <div className="flex justify-end empty:hidden">
-            {(() => {
-              const silent = narrowed.filter((r) => !r.answer);
-              return silent.length > 0 && cards.includes("no_answer") ? <PokeAll rows={silent} /> : null;
-            })()}
-          </div>
       {shops.isPending ? (
         <Skeleton label="Loading shops" lines={5} />
       ) : shops.isError ? (
@@ -510,12 +507,19 @@ function PokeAll({ rows }: { rows: Row[] }) {
       },
     );
   };
+  // UI26: an icon in the search row; the hover label says what it does.
   return (
-    <div>
-      <Button variant="secondary" size="sm" disabled={poke.isPending} onClick={() => void go()}>
-        <Bell aria-hidden="true" className="size-4" />
-        {n === 1 ? "Poke the 1 shop that hasn't answered" : `Poke all ${n} shops that haven't answered`}
-      </Button>
-    </div>
+    <IconButton
+      label={n === 1 ? "Poke the 1 shop that hasn't answered" : `Poke all ${n} shops that haven't answered`}
+      tipAlign="end"
+      disabled={poke.isPending}
+      onClick={() => void go()}
+      className="border border-ad-amber/50 bg-ad-amber-soft text-ad-amber-ink"
+    >
+      <BellRing aria-hidden="true" className="size-5" />
+      <span aria-hidden="true" className="ad-num absolute -top-1.5 -right-1.5 min-w-5 rounded-full bg-ad-amber px-1 text-center text-xs font-bold text-ad-ink">
+        {n}
+      </span>
+    </IconButton>
   );
 }

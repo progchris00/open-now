@@ -116,7 +116,9 @@ describe("the Orders filter bar follows the setting (UI13-3)", () => {
 
   it("no filters chosen: a link to add them in Settings", async () => {
     filters = [];
+    const user = userEvent.setup();
     render();
+    await user.click(await screen.findByRole("button", { name: /^Filters/ })); // UI26: filters sit behind the icon
     expect(await screen.findByRole("link", { name: "Add filters in Settings" })).toBeTruthy();
   });
 });

@@ -73,6 +73,7 @@ describe("audit log page (UI7-3)", () => {
     expect(within(table).getByText("Approved a shop")).toBeTruthy();
     await user.click(screen.getByRole("radio", { name: /^Everything/ }));
     // UI22-0: one range field; pick Dec 5 – Dec 31, 2026 in its calendar.
+    await user.click(screen.getByRole("button", { name: /^Filters/ })); // UI26: filters sit behind the icon
     await user.click(screen.getByLabelText("Dates"));
     const dialog = screen.getByRole("dialog", { name: "Choose dates" });
     for (let i = 0; i < 36 && !within(dialog).queryByRole("grid", { name: "December 2026" }); i++) {

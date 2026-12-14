@@ -174,20 +174,21 @@ export function ReviewsDesk() {
             />
           </>
         }
+        search={
+          <Input
+            type="search"
+            aria-label="Find a review"
+            placeholder="Shop, order # or words"
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setPage(1);
+            }}
+          />
+        }
+        active={start || end ? 1 : 0}
         bar={
           <>
-            <label className="grid min-w-0 grid-cols-1 gap-1 text-sm font-semibold">
-              Find a review
-              <Input
-                type="search"
-                placeholder="Shop, order # or words"
-                value={q}
-                onChange={(e) => {
-                  setQ(e.target.value);
-                  setPage(1);
-                }}
-              />
-            </label>
             <Field label="Dates" className="w-full sm:w-72">
               <DateRangeInput
                 tone="admin"

@@ -49,6 +49,7 @@ describe("one region's page (UI21-3)", () => {
     expect(within(table).queryByText("Pakil")).toBeNull();
     expect(within(table).getByText("Paete")).toBeTruthy();
     await user.click(screen.getByRole("radio", { name: /All/ }));
+    await user.click(screen.getByRole("button", { name: /^Filters/ })); // UI26: filters sit behind the icon
     await user.selectOptions(screen.getByRole("combobox", { name: "Province" }), "Batangas");
     expect(within(table).queryByText("Pakil")).toBeNull();
     await user.selectOptions(screen.getByRole("combobox", { name: "Province" }), "");

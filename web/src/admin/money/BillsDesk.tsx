@@ -292,16 +292,14 @@ export function BillsDesk() {
             ]}
           />
         }
+        search={<Input type="search" aria-label="Find a shop" placeholder="Shop name" value={q} onChange={(e) => setQ(e.target.value)} />}
+        active={params.get("month") ? 1 : 0}
         bar={
           <>
             <Field label="Month">
               {/* UI22-0: our month picker (no future months), not the browser's box. */}
               <MonthInput tone="admin" value={month.slice(0, 7)} max={manilaToday().slice(0, 7)} onChange={(m) => m && go({ month: m })} />
             </Field>
-            <label className="grid min-w-0 grid-cols-1 gap-1 text-sm font-semibold">
-              Find a shop
-              <Input type="search" placeholder="Shop name" value={q} onChange={(e) => setQ(e.target.value)} />
-            </label>
           </>
         }
       >
