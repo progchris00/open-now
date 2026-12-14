@@ -33,8 +33,10 @@ beforeEach(() => {
       HttpResponse.json({ approvals: 2, shops_pending: 2, riders_pending: 0, needs_rider: 0, complaints: 1, payments: 0, bills_overdue: 0 }),
     ),
     http.get(`${API}/api/admin/audit`, ({ request }) => {
-      limits.push(new URL(request.url).searchParams.get("limit") ?? "");
-      return HttpResponse.json([entry(1, 60_000), entry(2, DAY + 60_000, "order.cancelled", "Order #9"), entry(3, 5 * DAY)]);
+      const limit = Number(new URL(request.url).searchParams.get("limit"));
+      limits.push(String(limit));
+      const older = Array.from({ length: 70 }, (_, i) => entry(10 + i, (6 + i) * DAY));
+      return HttpResponse.json([entry(1, 60_000), entry(2, DAY + 60_000, "order.cancelled", "Order #9"), entry(3, 5 * DAY), ...older].slice(0, limit));
     }),
   );
 });
@@ -60,19 +62,20 @@ describe("Notifications page (UI27-2)", () => {
     render();
     expect(await screen.findByRole("heading", { name: "Today" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Yesterday" })).toBeTruthy();
-    expect(limits.at(-1)).toBe("50");
+    // 50 shown; one extra asked for, to know there is more.
+    expect(limits.at(-1)).toBe("51");
     await user.click(screen.getByRole("button", { name: "Show more" }));
-    await vi.waitFor(() => expect(limits.at(-1)).toBe("100"));
+    await vi.waitFor(() => expect(limits.at(-1)).toBe("101"));
   });
 
   it("New marks entries since the last look; Mark all as seen clears it", async () => {
     localStorage.setItem("openow-admin-notif-seen", new Date(Date.now() - 30 * 60_000).toISOString());
     const user = userEvent.setup();
     render();
-    const fresh = await screen.findByRole("listitem", { name: /Approved a shop: Shop 1/ });
+    const fresh = await screen.findByRole("listitem", { name: /Approved a shop: Shop 1$/ });
     expect(fresh.textContent).toContain("New");
     await user.click(screen.getByRole("button", { name: "Mark all as seen" }));
-    expect(screen.getByRole("listitem", { name: /Approved a shop: Shop 1/ }).textContent).not.toContain("New");
+    expect(screen.getByRole("listitem", { name: /Approved a shop: Shop 1$/ }).textContent).not.toContain("New");
   });
 
   it("Show narrows to a kind; search finds words", async () => {
