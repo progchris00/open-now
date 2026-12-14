@@ -49,7 +49,7 @@ describe("Notifications in the top bar (UI24-2)", () => {
     const links = within(needs).getAllByRole("link");
     expect(links.map((l) => l.getAttribute("href"))).toEqual(["/admin/approvals", "/admin/orders?view=needs_rider", "/admin/money?tab=payments"]);
     expect(within(needs).queryByText(/complaint/i)).toBeNull();
-    expect(await within(panel).findByText(/Approved a shop/)).toBeTruthy();
+    expect((await within(panel).findAllByText(/Approved a shop/)).length).toBe(2);
     expect(within(panel).getByRole("link", { name: /Audit log/ }).getAttribute("href")).toBe("/admin/audit");
   });
 
