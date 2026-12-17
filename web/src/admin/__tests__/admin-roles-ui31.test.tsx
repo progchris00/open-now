@@ -1,0 +1,67 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { API, server } from "@/test/msw";
+import { renderWithQuery } from "@/test/render";
+
+import { AdminRoot } from "../AdminRoot";
+import { SecurityDesk } from "../security/SecurityDesk";
+import { AdminFrame } from "../shell/AdminFrame";
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/admin/security",
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+let myAccess = "full";
+let changed: unknown[] = [];
+const team = () => [
+  { id: 1, is_owner: false, admin_access: myAccess, name: "Ana Reyes", mobile: "+639171234567", status: "active", authenticator_on: true, last_sign_in: null, you: true },
+  { id: 2, is_owner: false, admin_access: "full", name: "Ben Cruz", mobile: "+639181112222", status: "active", authenticator_on: true, last_sign_in: null, you: false },
+];
+
+beforeEach(() => {
+  myAccess = "full";
+  changed = [];
+  server.use(
+    http.get(`${API}/api/auth/me`, () =>
+      HttpResponse.json({ role: "admin", mobile: "+639171234567", name: "Ana", status: "active", mfa_verified: true, admin_access: myAccess }),
+    ),
+    http.get(`${API}/api/admin/counts`, () => HttpResponse.json({})),
+    http.get(`${API}/api/admin/team`, () => HttpResponse.json(team())),
+    http.post(`${API}/api/admin/team/:id/access`, async ({ params, request }) => {
+      const body = (await request.json()) as { access: string };
+      changed.push({ id: Number(params.id), ...body });
+      return HttpResponse.json({ ...team()[1], admin_access: body.access });
+    }),
+  );
+});
+
+describe("admin roles (UI31-7)", () => {
+  it("a Full admin sees each role and can change another admin's, with a confirm", async () => {
+    renderWithQuery(<AdminRoot><SecurityDesk initialTab="team" /></AdminRoot>);
+    const table = await screen.findByRole("table", { name: "Admin team" });
+    expect(within(table).queryByRole("combobox", { name: /Role for Ana Reyes/ })).toBeNull(); // not your own
+    await userEvent.selectOptions(within(table).getByRole("combobox", { name: "Role for Ben Cruz" }), "support");
+    const confirm = await screen.findByRole("alertdialog", { name: "Change Ben Cruz to Support?" });
+    await userEvent.click(within(confirm).getByRole("button", { name: "Change role" }));
+    await vi.waitFor(() => expect(changed).toEqual([{ id: 2, access: "support" }]));
+  });
+
+  it("a Support admin sees roles but can't change them", async () => {
+    myAccess = "support";
+    renderWithQuery(<AdminRoot><SecurityDesk initialTab="team" /></AdminRoot>);
+    const table = await screen.findByRole("table", { name: "Admin team" });
+    expect(within(table).getAllByText("Support").length).toBeGreaterThan(0);
+    expect(within(table).queryByRole("combobox")).toBeNull();
+  });
+
+  it("a Support admin is told what their role allows", async () => {
+    myAccess = "support";
+    renderWithQuery(<AdminFrame><p>page</p></AdminFrame>);
+    expect(await screen.findByText(/Support access: you can see everything/)).toBeTruthy();
+  });
+});
