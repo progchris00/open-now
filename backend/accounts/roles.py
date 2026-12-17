@@ -136,6 +136,10 @@ VIEW_CAP: dict[str, frozenset[str]] = {
     # Full only.
     "settings_store.views.admin_setting": frozenset({"settings"}),
     "accounts.views.AdminAccessView": frozenset({"team"}),
+    # UI34-2: adding admins, setup links, switching admins off or on.
+    "accounts.views.AdminTeamView": frozenset({"team"}),
+    "accounts.views.AdminResendInviteView": frozenset({"team"}),
+    "accounts.views.AdminStatusView": frozenset({"team"}),
     "accounts.views.AdminOwnerResetView": frozenset({"team"}),
 }
 
