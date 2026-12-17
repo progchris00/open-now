@@ -19,6 +19,7 @@ import { PageHeader } from "../ui/page-header";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
 import { FilterRail, ShowFilter, StatTiles } from "../ui/tracker";
+import { SavedViews } from "../ui/SavedViews";
 
 type Row = NonNullable<ReturnType<typeof useShopList>["data"]>[number];
 
@@ -136,6 +137,7 @@ export function ShopsDesk() {
         }))}
       />
       <FilterRail
+        actions={<SavedViews page="shops" />}
         filters={
           <>
             <ShowFilter

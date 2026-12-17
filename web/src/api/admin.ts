@@ -248,6 +248,27 @@ export function usePageView<P extends PageName>(page: P): PageViews[P] | undefin
   return usePageViews().data?.[page];
 }
 
+/** UI31-6: an admin's saved views (named filter sets) on one page. */
+export type SavedViewPage = "shops" | "riders" | "complaints";
+export type SavedView = { name: string; query: string };
+
+export function useSavedViews(page: SavedViewPage, enabled = true) {
+  return useQuery({
+    queryKey: ["admin-saved-views", page],
+    queryFn: () => unwrap(api.GET("/api/admin/preferences/saved-views/{page}", { params: { path: { page } } })),
+    enabled,
+  });
+}
+
+export function useSetSavedViews(page: SavedViewPage) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (views: SavedView[]) =>
+      unwrap(api.PUT("/api/admin/preferences/saved-views/{page}", { params: { path: { page } }, body: views })),
+    onSuccess: (views) => client.setQueryData(["admin-saved-views", page], views),
+  });
+}
+
 export function useSetPageView() {
   const client = useQueryClient();
   return useMutation({

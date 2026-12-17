@@ -2068,6 +2068,69 @@ paths:
               schema:
                 $ref: '#/components/schemas/RiderPagePreference'
           description: ''
+  /api/admin/preferences/saved-views/{page}:
+    get:
+      operationId: getAdminSavedViews
+      parameters:
+      - in: path
+        name: page
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SavedView'
+          description: ''
+    put:
+      operationId: putAdminSavedViews
+      parameters:
+      - in: path
+        name: page
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/SavedView'
+          application/x-www-form-urlencoded:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/SavedView'
+          multipart/form-data:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/SavedView'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SavedView'
+          description: ''
   /api/admin/preferences/search:
     get:
       operationId: adminSearchPreference
@@ -14653,6 +14716,19 @@ components:
       - line
       - minutes
       - reason
+    SavedView:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 40
+          minLength: 1
+        query:
+          type: string
+          maxLength: 500
+      required:
+      - name
+      - query
     SearchGroup:
       type: object
       properties:

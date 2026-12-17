@@ -31,6 +31,7 @@ import { FilterRail, ShowFilter, StatTiles } from "../ui/tracker";
 import { DateRangeInput } from "@/components/ui/date-range-input";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
+import { SavedViews } from "../ui/SavedViews";
 
 export const TYPES: Record<string, string> = {
   wrong_item: "Wrong item",
@@ -357,6 +358,7 @@ export function ComplaintsDesk() {
       />
       {summary.isError && <ErrorState message="The totals could not be loaded." onRetry={() => void summary.refetch()} />}
       <FilterRail
+        actions={<SavedViews page="complaints" />}
         filters={
           <>
             <ShowFilter
