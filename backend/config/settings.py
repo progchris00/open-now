@@ -272,3 +272,8 @@ CSRF_COOKIE_SAMESITE = "Lax"
 from core.observability import init_sentry  # noqa: E402
 
 init_sentry(os.environ)
+
+# UI28-2: secure cookies, HSTS and safe headers (HTTPS-only flags in production).
+from core.security_settings import security_settings  # noqa: E402
+
+globals().update(security_settings(DJANGO_ENV))

@@ -1,5 +1,22 @@
+{
+	# UI28-2: the server's own Caddy (HTTPS) sits in front on the private
+	# network; trust its X-Forwarded-Proto so Django knows the page is HTTPS.
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
 :80 {
 	encode zstd gzip
+
+	# UI28-2: safe headers on every response.
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(self), microphone=(), geolocation=(self), payment=()"
+		-Server
+	}
 
 	# Public product and shop photos (M3), straight from the shared volume.
 	handle /media/* {
