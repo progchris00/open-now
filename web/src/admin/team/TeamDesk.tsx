@@ -8,14 +8,28 @@
  */
 import { useState } from "react";
 
-import { useAdminRoles, useAdminTeam, useOwnerReset, useSetAdminAccess } from "@/api/admin";
+import { UserPlus } from "lucide-react";
+
+import {
+  type AdminRoleKey,
+  useAddAdmin,
+  useAdminRoles,
+  useAdminTeam,
+  useOwnerReset,
+  useResendInvite,
+  useSetAdminAccess,
+  useSetAdminStatus,
+} from "@/api/admin";
 import { errorMessage } from "@/api/client";
 
+import { Can, useCan } from "../shell/useRole";
+import { validMobile } from "../trust/ComplaintsDesk";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { Drawer } from "../ui/drawer";
 import { Field, Input, Select } from "../ui/field";
+import { Modal } from "../ui/modal";
 import { OtpInput } from "../ui/otp";
 import { PageHeader } from "../ui/page-header";
 import { formatPhone } from "../ui/phone";
@@ -116,6 +130,7 @@ function RoleCell({ member, canChange }: { member: { id: number; name: string; m
 }
 
 function Team() {
+  const canManage = useCan("team");
   const [everyone, setEveryone] = useState(false);
   const team = useAdminTeam(everyone);
   const [resetting, setResetting] = useState<{ id: number; who: string } | null>(null);
@@ -123,9 +138,10 @@ function Team() {
   if (team.isError) return <ErrorState message="The admin team could not be loaded." onRetry={() => void team.refetch()} />;
   const iOwn = team.data.some((m) => m.you && m.is_owner);
   const iAmFull = team.data.some((m) => m.you && m.admin_access === "full");
+  const actions = iOwn || canManage;
   return (
-    <section aria-label="Admin team" className="grid gap-3">
-      <div className="overflow-x-auto rounded-xl border border-ad-line bg-ad-surface">
+    <section aria-label="Admin team" className="grid min-w-0 gap-3">
+      <div className="relative overflow-x-auto rounded-xl border border-ad-line bg-ad-surface">
         <table aria-label="Admin team" className="w-full text-left text-[15px]">
           <thead className="bg-ad-raised text-sm text-ad-muted">
             <tr>
@@ -134,7 +150,7 @@ function Team() {
               <th scope="col" className="px-4 py-2">Role</th>
               <th scope="col" className="px-4 py-2">Authenticator</th>
               <th scope="col" className="px-4 py-2">Last sign-in</th>
-              {iOwn && (
+              {actions && (
                 <th scope="col" className="px-4 py-2">
                   <span className="sr-only">Actions</span>
                 </th>
@@ -150,6 +166,7 @@ function Team() {
                     {m.you && <Badge tone="green">You</Badge>}
                     {m.is_owner && <Badge>Owner</Badge>}
                     {m.status !== "active" && <Badge tone="neutral">Switched off</Badge>}
+                    {m.status === "active" && m.set_up === false && <Badge tone="amber">Waiting for setup</Badge>}
                   </span>
                 </td>
                 <td className="ad-num px-4 py-2.5 whitespace-nowrap">{formatPhone(m.mobile)}</td>
@@ -160,17 +177,22 @@ function Team() {
                   {m.authenticator_on ? <Badge tone="green">On</Badge> : <Badge tone="amber">Not set up</Badge>}
                 </td>
                 <td className="ad-num px-4 py-2.5 whitespace-nowrap">{m.last_sign_in ? when(m.last_sign_in) : "Never"}</td>
-                {iOwn && (
+                {actions && (
                   <td className="px-4 py-2.5 text-right">
                     {!m.you && (
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        aria-label={`Reset authenticator for ${formatPhone(m.mobile)}`}
-                        onClick={() => setResetting({ id: m.id, who: m.name || formatPhone(m.mobile) })}
-                      >
-                        Reset
-                      </Button>
+                      <span className="flex flex-wrap justify-end gap-2">
+                        {canManage && <ManageButtons member={m} />}
+                        {iOwn && (
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            aria-label={`Reset authenticator for ${formatPhone(m.mobile)}`}
+                            onClick={() => setResetting({ id: m.id, who: m.name || formatPhone(m.mobile) })}
+                          >
+                            Reset
+                          </Button>
+                        )}
+                      </span>
                     )}
                   </td>
                 )}
@@ -194,10 +216,174 @@ function Team() {
 }
 
 
+type Member = { id: number; name: string; mobile: string; status: string; set_up?: boolean };
+
+/** UI34-2: resend the setup link (before they've set up) and switch off or on. Full only. */
+function ManageButtons({ member }: { member: Member }) {
+  const resend = useResendInvite();
+  const status = useSetAdminStatus();
+  const confirm = useAdminConfirm();
+  const toast = useToast();
+  const who = member.name || formatPhone(member.mobile);
+  const active = member.status === "active";
+  return (
+    <>
+      {active && member.set_up === false && (
+        <Button
+          variant="secondary"
+          size="sm"
+          aria-label={`Resend setup link to ${who}`}
+          disabled={resend.isPending}
+          onClick={() =>
+            resend.mutate(member.id, {
+              onSuccess: () => toast(`New setup link sent to ${who}. The old one no longer works.`),
+              onError: (error) => toast(errorMessage(error, "The link could not be sent.")),
+            })
+          }
+        >
+          Resend setup link
+        </Button>
+      )}
+      <Button
+        variant="secondary"
+        size="sm"
+        aria-label={`${active ? "Switch off" : "Switch on"} ${who}`}
+        disabled={status.isPending}
+        onClick={async () => {
+          const answer = await confirm({
+            title: `${active ? "Switch off" : "Switch on"} ${who}?`,
+            body: active
+              ? "They can't sign in, and every device they're signed in on is signed out. Their role stays, so you can switch them on again later."
+              : "They can sign in again, with the same role as before.",
+            confirmLabel: active ? "Switch off" : "Switch on",
+            danger: active,
+          });
+          if (!answer.ok) return;
+          status.mutate(
+            { id: member.id, active: !active },
+            {
+              onSuccess: () => toast(active ? `${who} is switched off` : `${who} is switched on`),
+              onError: (error) => toast(errorMessage(error, "That didn't work.")),
+            },
+          );
+        }}
+      >
+        {active ? "Switch off" : "Switch on"}
+      </Button>
+    </>
+  );
+}
+
+const MOBILE_PROBLEM = "Enter an 11-digit mobile number starting with 09.";
+
+/** UI34-2: name, mobile and role (Viewer unless chosen). Afterwards the setup link, once. */
+function AddAdmin() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>
+        <UserPlus aria-hidden="true" className="size-4" />
+        Add admin
+      </Button>
+      {open && <AddAdminModal onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function AddAdminModal({ onClose }: { onClose: () => void }) {
+  const add = useAddAdmin();
+  const roles = useAdminRoles();
+  const toast = useToast();
+  const [name, setName] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [access, setAccess] = useState<AdminRoleKey>("viewer");
+  const [tried, setTried] = useState(false);
+  const nameProblem = tried && !name.trim() ? "Enter their name." : null;
+  const mobileProblem = tried && !validMobile(mobile) ? MOBILE_PROBLEM : null;
+  const done = add.data;
+  const role = roles.data?.find((r) => r.key === access);
+  return (
+    <Modal title="Add an admin" onClose={onClose}>
+      {done ? (
+        <div className="grid gap-4">
+          <p role="status" className="rounded-lg bg-ad-green-soft p-3 text-ad-green">
+            {done.member.name || "They"} {done.member.name ? "is" : "are"} added as {role?.label ?? access}. We texted a setup link to{" "}
+            {formatPhone(done.member.mobile)}. It works once, for 24 hours.
+          </p>
+          <p className="text-sm text-ad-muted">Text not arriving? Send them the link another way. It is shown only now.</p>
+          <Input readOnly aria-label="Setup link" value={done.setup_url} onFocus={(event) => event.currentTarget.select()} />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="secondary"
+              onClick={() =>
+                void navigator.clipboard
+                  ?.writeText(done.setup_url)
+                  .then(() => toast("Setup link copied"))
+                  .catch(() => toast("Copy didn't work. Select the link and copy it."))
+              }
+            >
+              Copy setup link
+            </Button>
+            <Button onClick={onClose}>Done</Button>
+          </div>
+        </div>
+      ) : (
+        <form
+          noValidate
+          className="grid gap-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setTried(true);
+            if (!name.trim() || !validMobile(mobile)) return;
+            add.mutate({ name: name.trim(), mobile: mobile.trim(), access });
+          }}
+        >
+          <Field label="Name" error={nameProblem}>
+            <Input value={name} onChange={(event) => setName(event.target.value)} autoComplete="off" maxLength={80} />
+          </Field>
+          <Field label="Mobile" hint="Their own number. It can't already have an Openow account." error={mobileProblem}>
+            <Input value={mobile} onChange={(event) => setMobile(event.target.value)} inputMode="tel" autoComplete="off" />
+          </Field>
+          <Field label="Role" hint={role?.summary}>
+            <Select value={access} onChange={(event) => setAccess(event.target.value as AdminRoleKey)}>
+              {(roles.data ?? [{ key: "viewer", label: "Viewer" }]).map((r) => (
+                <option key={r.key} value={r.key}>
+                  {r.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          {add.isError && (
+            <p role="alert" className="text-ad-red">
+              {errorMessage(add.error, "The admin could not be added.")}
+            </p>
+          )}
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="secondary" type="button" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={add.isPending}>
+              Add admin
+            </Button>
+          </div>
+        </form>
+      )}
+    </Modal>
+  );
+}
+
 export function TeamDesk() {
   return (
     <div className="grid gap-6">
-      <PageHeader title="Admin team" description="Who has admin access, and what each person can change." />
+      <PageHeader
+        title="Admin team"
+        description="Who has admin access, and what each person can change."
+        actions={
+          <Can cap="team">
+            <AddAdmin />
+          </Can>
+        }
+      />
       <Team />
     </div>
   );

@@ -1680,6 +1680,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description UI34-2: a new admin sets their password from the setup link. Public;
+         *     10 tries per address per 15 minutes.
+         */
+        post: operations["adminSetup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/shops": {
         parameters: {
             query?: never;
@@ -1946,7 +1966,8 @@ export interface paths {
         /** @description UI8-8: everyone with admin access, read-only. */
         get: operations["adminTeam"];
         put?: never;
-        post?: never;
+        /** @description UI34-2: a Full admin adds an admin; they get a setup link by text. */
+        post: operations["adminInvite"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1974,6 +1995,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/team/{id}/invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description UI34-2: a new setup link for an admin who hasn't set up yet; the old
+         *     link stops working.
+         */
+        post: operations["adminResendInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/team/{id}/reset-authenticator": {
         parameters: {
             query?: never;
@@ -1985,6 +2026,26 @@ export interface paths {
         put?: never;
         /** @description UI10-7: an owner resets another admin's authenticator. */
         post: operations["adminOwnerResetAuthenticator"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/team/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description UI34-2: a Full admin switches another admin off (no sign-in, every
+         *     session ended) or back on. Never yourself; never the last active Full.
+         */
+        post: operations["adminSetStatus"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4270,6 +4331,16 @@ export interface components {
             readonly by_role: string;
             readonly by_name: string;
         };
+        AdminInvite: {
+            name: string;
+            mobile: string;
+            /** @default viewer */
+            access: components["schemas"]["AccessEnum"];
+        };
+        AdminInvited: {
+            member: components["schemas"]["TeamMember"];
+            setup_url: string;
+        };
         AdminLogin: {
             mobile: string;
             password: string;
@@ -4383,6 +4454,13 @@ export interface components {
             summary: string;
             caps: string[];
         };
+        AdminSetup: {
+            token: string;
+            password: string;
+        };
+        AdminSetupLink: {
+            setup_url: string;
+        };
         AdminShop: {
             readonly id: number;
             name: string;
@@ -4486,6 +4564,9 @@ export interface components {
             refunds_this_month: string;
             slowest_area: string | null;
             slowest_area_minutes: number | null;
+        };
+        AdminStatus: {
+            active: boolean;
         };
         Alerts: {
             new_device: boolean;
@@ -7313,6 +7394,7 @@ export interface components {
             /** Format: date-time */
             last_sign_in: string | null;
             you: boolean;
+            set_up: boolean;
         };
         ThisMonth: {
             /** Format: date */
@@ -10512,6 +10594,54 @@ export interface operations {
             };
         };
     };
+    adminSetup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminSetup"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdminSetup"];
+                "multipart/form-data": components["schemas"]["AdminSetup"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+        };
+    };
     adminListShops: {
         parameters: {
             query?: {
@@ -10974,6 +11104,55 @@ export interface operations {
             };
         };
     };
+    adminInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminInvite"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdminInvite"];
+                "multipart/form-data": components["schemas"]["AdminInvite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminInvited"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+        };
+    };
     adminSetAccess: {
         parameters: {
             query?: never;
@@ -11025,6 +11204,51 @@ export interface operations {
             };
         };
     };
+    adminResendInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSetupLink"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+        };
+    };
     adminOwnerResetAuthenticator: {
         parameters: {
             query?: never;
@@ -11048,6 +11272,57 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+        };
+    };
+    adminSetStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminStatus"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdminStatus"];
+                "multipart/form-data": components["schemas"]["AdminStatus"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamMember"];
+                };
             };
             400: {
                 headers: {

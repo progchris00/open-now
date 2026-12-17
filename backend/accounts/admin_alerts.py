@@ -138,3 +138,31 @@ def access_changed(target_mobile: str, access: str) -> None:
         message=f"Openow admin: your role is now {words}",
         event_key=f"admin-access:{target_mobile}:{int(timezone.now().timestamp())}",
     )
+
+
+def admin_invited(target_mobile: str, url: str, access: str) -> None:
+    """UI34-2: the setup link for a new admin."""
+    from .roles import LABELS
+
+    _text(
+        to=target_mobile,
+        message=(
+            f"Openow admin: you were added as {LABELS.get(access, access)}. "
+            f"Set your password within 24 hours: {url}"
+        ),
+        event_key=f"admin-invite:{target_mobile}:{int(timezone.now().timestamp())}",
+    )
+
+
+def admin_switched(target_mobile: str, active: bool) -> None:
+    """UI34-2: an admin was switched off or back on."""
+    words = (
+        "switched back on. You can sign in again."
+        if active
+        else "switched off. You can no longer sign in."
+    )
+    _text(
+        to=target_mobile,
+        message=f"Openow admin: your admin access was {words}",
+        event_key=f"admin-status:{target_mobile}:{int(timezone.now().timestamp())}",
+    )

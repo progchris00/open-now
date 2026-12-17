@@ -1099,6 +1099,39 @@ export function useAdminRoles() {
   });
 }
 
+/** UI34-2: a Full admin adds an admin; they get a setup link by text. */
+export function useAddAdmin() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { name: string; mobile: string; access: AdminRoleKey }) => unwrap(api.POST("/api/admin/team", { body })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-team"] }),
+  });
+}
+
+/** UI34-2: a new setup link for an admin who hasn't set up yet. */
+export function useResendInvite() {
+  return useMutation({
+    mutationFn: (id: number) => unwrap(api.POST("/api/admin/team/{id}/invite", { params: { path: { id } } })),
+  });
+}
+
+/** UI34-2: switch an admin off (no sign-in, sessions ended) or back on. */
+export function useSetAdminStatus() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, active }: { id: number; active: boolean }) =>
+      unwrap(api.POST("/api/admin/team/{id}/status", { params: { path: { id } }, body: { active } })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-team"] }),
+  });
+}
+
+/** UI34-2: a new admin sets their password from the setup link (public). */
+export function useAdminSetup() {
+  return useMutation({
+    mutationFn: (body: { token: string; password: string }) => unwrap(api.POST("/api/admin/setup", { body })),
+  });
+}
+
 /** UI31-7: a Full admin sets another admin's access. */
 export function useSetAdminAccess() {
   const client = useQueryClient();

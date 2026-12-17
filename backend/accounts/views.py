@@ -21,6 +21,7 @@ from settings_store.cache import get_setting
 from .admin_auth import REFUSED as ADMIN_REFUSED
 from .admin_auth import AdminSignInError, start_login
 from .admin_auth import verify_code as verify_admin_code
+from .management.commands.reset_admin_mfa import end_sessions
 from .models import Account
 from .permissions import account_of
 from .phone import InvalidMobile, normalize_mobile
@@ -516,6 +517,34 @@ class TeamMemberSerializer(serializers.Serializer):
     authenticator_on = serializers.BooleanField()
     last_sign_in = serializers.DateTimeField(allow_null=True)
     you = serializers.BooleanField()
+    # UI34-2: False until they've used their setup link.
+    set_up = serializers.BooleanField()
+
+
+class AdminInviteSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=80)
+    mobile = serializers.CharField(max_length=20)
+    access = serializers.ChoiceField(
+        choices=[
+            "full",
+            "support",
+            "finance",
+            "operations",
+            "onboarding",
+            "trust",
+            "viewer",
+        ],
+        default="viewer",
+    )
+
+
+class AdminSetupLinkSerializer(serializers.Serializer):
+    setup_url = serializers.CharField()
+
+
+class AdminInvitedSerializer(serializers.Serializer):
+    member = TeamMemberSerializer()
+    setup_url = serializers.CharField()
 
 
 class AdminAlertsView(APIView):
@@ -593,10 +622,279 @@ class AdminTeamView(APIView):
                 "authenticator_on": a.user_id in on,
                 "last_sign_in": last.get(a.mobile),
                 "you": a.user_id == request.user.pk,
+                "set_up": a.user.has_usable_password(),
             }
             for a in admins
         ]
         return Response(TeamMemberSerializer(rows, many=True).data)
+
+    @extend_schema(
+        operation_id="adminInvite",
+        request=AdminInviteSerializer,
+        responses={201: AdminInvitedSerializer, **REFUSED},
+    )
+    def post(self, request):
+        """UI34-2: a Full admin adds an admin; they get a setup link by text."""
+        from django.contrib.auth import get_user_model
+        from django.db import transaction
+
+        from audit.log import record
+
+        from .admin_alerts import admin_invited
+        from .admin_invites import INVITES_PER_HOUR, new_link, over_limit
+
+        body = AdminInviteSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            number = normalize_mobile(body.validated_data["mobile"])
+        except InvalidMobile as error:
+            return Response(
+                {"code": "bad_mobile", "detail": str(error)},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if over_limit(f"admin-invite:{request.user.pk}", INVITES_PER_HOUR, 3600):
+            return Response(
+                {
+                    "code": "too_many",
+                    "detail": "Too many new admins at once. Try again in an hour.",
+                },
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        User = get_user_model()  # noqa: N806
+        if (
+            Account.objects.filter(mobile=number).exists()
+            or User.objects.filter(username=number).exists()
+        ):
+            return Response(
+                {
+                    "code": "number_taken",
+                    "detail": "That number already has an Openow account. "
+                    "Admins use a separate number.",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        access = body.validated_data["access"]
+        with transaction.atomic():
+            user = User.objects.create_user(username=number)
+            user.set_unusable_password()
+            user.save(update_fields=["password"])
+            account = Account.objects.create(
+                user=user,
+                mobile=number,
+                name=body.validated_data["name"].strip(),
+                role=Account.Role.ADMIN,
+                admin_access=access,
+            )
+            url = new_link(account, request.user)
+            record(
+                who=request.user,
+                what="admin.invited",
+                target=account,
+                before={},
+                after={"admin_access": access},
+            )
+        admin_invited(number, url, access)
+        return Response(
+            {"member": member_row(account, request), "setup_url": url},
+            status=status.HTTP_201_CREATED,
+        )
+
+
+def member_row(a: Account, request) -> dict:
+    """One Admin team row (UI34-2), for answers about a single admin."""
+    from .models import AdminAuthenticator, AdminSignInAttempt
+
+    last = (
+        AdminSignInAttempt.objects.filter(mobile=a.mobile, ok=True)
+        .order_by("-when")
+        .values_list("when", flat=True)
+        .first()
+    )
+    return TeamMemberSerializer(
+        {
+            "id": a.pk,
+            "is_owner": a.is_owner,
+            "admin_access": a.admin_access,
+            "name": a.name or "",
+            "mobile": a.mobile,
+            "status": a.status,
+            "authenticator_on": AdminAuthenticator.objects.filter(
+                user_id=a.user_id, confirmed_at__isnull=False
+            ).exists(),
+            "last_sign_in": last,
+            "you": a.user_id == request.user.pk,
+            "set_up": a.user.has_usable_password(),
+        }
+    ).data
+
+
+class AdminResendInviteView(APIView):
+    """UI34-2: a new setup link for an admin who hasn't set up yet; the old
+    link stops working."""
+
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminResendInvite",
+        request=None,
+        responses={200: AdminSetupLinkSerializer, **REFUSED},
+    )
+    def post(self, request, id: int):
+        from django.shortcuts import get_object_or_404
+
+        from audit.log import record
+
+        from .admin_alerts import admin_invited
+        from .admin_invites import INVITES_PER_HOUR, new_link, over_limit
+
+        target = get_object_or_404(
+            Account.objects.select_related("user"), pk=id, role=Account.Role.ADMIN
+        )
+        if target.user.has_usable_password():
+            return Response(
+                {
+                    "code": "already_set_up",
+                    "detail": "They have already set a password.",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if over_limit(f"admin-invite:{request.user.pk}", INVITES_PER_HOUR, 3600):
+            return Response(
+                {
+                    "code": "too_many",
+                    "detail": "Too many links at once. Try again in an hour.",
+                },
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        url = new_link(target, request.user)
+        record(who=request.user, what="admin.invite_resent", target=target)
+        admin_invited(target.mobile, url, target.admin_access)
+        return Response({"setup_url": url})
+
+
+class AdminStatusSerializer(serializers.Serializer):
+    active = serializers.BooleanField()
+
+
+class AdminStatusView(APIView):
+    """UI34-2: a Full admin switches another admin off (no sign-in, every
+    session ended) or back on. Never yourself; never the last active Full."""
+
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminSetStatus",
+        request=AdminStatusSerializer,
+        responses={200: TeamMemberSerializer, **REFUSED},
+    )
+    def post(self, request, id: int):
+        from django.db import transaction
+        from django.shortcuts import get_object_or_404
+
+        from audit.log import record
+
+        from .admin_alerts import admin_switched
+        from .models import AdminSession
+
+        body = AdminStatusSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        active = body.validated_data["active"]
+        with transaction.atomic():
+            target = get_object_or_404(
+                Account.objects.select_for_update().select_related("user"),
+                pk=id,
+                role=Account.Role.ADMIN,
+            )
+            if target.user_id == request.user.pk:
+                return Response(
+                    {"code": "self", "detail": "Ask another Full admin to do this."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            was = target.status == Account.Status.ACTIVE
+            if was == active:
+                return Response(member_row(target, request))
+            if not active and target.admin_access == "full":
+                fulls = list(
+                    Account.objects.select_for_update()
+                    .filter(
+                        role=Account.Role.ADMIN,
+                        admin_access="full",
+                        status=Account.Status.ACTIVE,
+                    )
+                    .values_list("pk", flat=True)
+                )
+                if fulls == [target.pk]:
+                    return Response(
+                        {
+                            "code": "last_full",
+                            "detail": "At least one admin must keep Full access.",
+                        },
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+            target.status = Account.Status.ACTIVE if active else Account.Status.DISABLED
+            target.save(update_fields=["status"])
+            target.user.is_active = active
+            target.user.save(update_fields=["is_active"])
+            if not active:
+                end_sessions(target.user_id)
+                AdminSession.objects.filter(user_id=target.user_id).delete()
+            record(
+                who=request.user,
+                what="admin.switched_on" if active else "admin.switched_off",
+                target=target,
+                before={"status": "active" if was else "disabled"},
+                after={"status": target.status},
+            )
+        admin_switched(target.mobile, active)
+        return Response(member_row(target, request))
+
+
+class AdminSetupSerializer(serializers.Serializer):
+    token = serializers.CharField(max_length=200)
+    password = serializers.CharField(max_length=200)
+
+
+class AdminSetupView(APIView):
+    """UI34-2: a new admin sets their password from the setup link. Public;
+    10 tries per address per 15 minutes."""
+
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+
+    @extend_schema(
+        operation_id="adminSetup",
+        request=AdminSetupSerializer,
+        responses={200: None, **REFUSED},
+    )
+    def post(self, request):
+        from .admin_invites import (
+            SETUP_TRIES,
+            SETUP_WINDOW,
+            SetupError,
+            over_limit,
+            use_link,
+        )
+
+        forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
+        ip = forwarded.split(",")[0].strip() or request.META.get("REMOTE_ADDR", "")
+        if over_limit(f"admin-setup:{ip}", SETUP_TRIES, SETUP_WINDOW):
+            return Response(
+                {
+                    "code": "too_many",
+                    "detail": "Too many tries. Wait 15 minutes and try again.",
+                },
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        body = AdminSetupSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            use_link(body.validated_data["token"], body.validated_data["password"])
+        except SetupError as error:
+            return Response(
+                {"code": error.code, "detail": error.message},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response({"done": True})
 
 
 class AdminAccessSerializer(serializers.Serializer):
@@ -735,6 +1033,7 @@ class AdminAccessView(APIView):
                 "authenticator_on": False,
                 "last_sign_in": None,
                 "you": a.user_id == request.user.pk,
+                "set_up": a.user.has_usable_password(),
             }
         ).data
 

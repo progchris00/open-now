@@ -266,7 +266,7 @@ function Sessions() {
   );
 }
 
-function strength(password: string): string | null {
+export function strength(password: string): string | null {
   if (!password) return null;
   if (password.length < 12) return "Too short: use at least 12 characters.";
   return password.length >= 16 || /\s/.test(password) ? "Strong." : "Good. Longer is stronger: try a few words.";

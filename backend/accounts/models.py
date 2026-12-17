@@ -306,3 +306,27 @@ class AdminSignInAttempt(models.Model):
 
     class Meta:
         ordering = ["-when", "-pk"]
+
+
+class AdminInvite(models.Model):
+    """UI34-2: a one-time link for a new admin to set their password.
+
+    Only a SHA-256 of the token is kept. A link works once, for 24 hours;
+    sending a new one deletes the old. The authenticator is still set up at
+    the first sign-in, so a leaked link alone can't get anyone in.
+    """
+
+    account = models.ForeignKey(
+        Account, on_delete=models.CASCADE, related_name="admin_invites"
+    )
+    token_hash = models.CharField(max_length=64, unique=True)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)

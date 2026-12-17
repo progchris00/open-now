@@ -145,7 +145,8 @@ function Frame({ children }: { children: ReactNode }) {
 
 export function AdminFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  if (pathname === "/admin/login") return <>{children}</>;
+  // UI34-2: the setup page, like sign-in, is for people not signed in yet.
+  if (pathname === "/admin/login" || pathname === "/admin/setup") return <>{children}</>;
   return (
     <AdminRoot>
       <Frame>{children}</Frame>

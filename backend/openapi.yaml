@@ -3181,6 +3181,49 @@ paths:
                 items:
                   $ref: '#/components/schemas/SettingGroup'
           description: ''
+  /api/admin/setup:
+    post:
+      operationId: adminSetup
+      description: |-
+        UI34-2: a new admin sets their password from the setup link. Public;
+        10 tries per address per 15 minutes.
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminSetup'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminSetup'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminSetup'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
   /api/admin/shops:
     get:
       operationId: adminListShops
@@ -3684,6 +3727,51 @@ paths:
                 items:
                   $ref: '#/components/schemas/TeamMember'
           description: ''
+    post:
+      operationId: adminInvite
+      description: 'UI34-2: a Full admin adds an admin; they get a setup link by text.'
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminInvite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminInvite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminInvite'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminInvited'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
   /api/admin/team/{id}/access:
     post:
       operationId: adminSetAccess
@@ -3739,6 +3827,48 @@ paths:
               schema:
                 $ref: '#/components/schemas/SignInError'
           description: ''
+  /api/admin/team/{id}/invite:
+    post:
+      operationId: adminResendInvite
+      description: |-
+        UI34-2: a new setup link for an admin who hasn't set up yet; the old
+        link stops working.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSetupLink'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
   /api/admin/team/{id}/reset-authenticator:
     post:
       operationId: adminOwnerResetAuthenticator
@@ -3769,6 +3899,60 @@ paths:
       responses:
         '200':
           description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+  /api/admin/team/{id}/status:
+    post:
+      operationId: adminSetStatus
+      description: |-
+        UI34-2: a Full admin switches another admin off (no sign-in, every
+        session ended) or back on. Never yourself; never the last active Full.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminStatus'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminStatus'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminStatus'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamMember'
+          description: ''
         '400':
           content:
             application/json:
@@ -8142,6 +8326,32 @@ components:
       - reason
       - status
       - undo
+    AdminInvite:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        mobile:
+          type: string
+          maxLength: 20
+        access:
+          allOf:
+          - $ref: '#/components/schemas/AccessEnum'
+          default: viewer
+      required:
+      - mobile
+      - name
+    AdminInvited:
+      type: object
+      properties:
+        member:
+          $ref: '#/components/schemas/TeamMember'
+        setup_url:
+          type: string
+      required:
+      - member
+      - setup_url
     AdminLogin:
       type: object
       properties:
@@ -8481,6 +8691,25 @@ components:
       - key
       - label
       - summary
+    AdminSetup:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 200
+        password:
+          type: string
+          maxLength: 200
+      required:
+      - password
+      - token
+    AdminSetupLink:
+      type: object
+      properties:
+        setup_url:
+          type: string
+      required:
+      - setup_url
     AdminShop:
       type: object
       properties:
@@ -8804,6 +9033,13 @@ components:
       - slowest_area_minutes
       - top_shops
       - waiting_for_rider
+    AdminStatus:
+      type: object
+      properties:
+        active:
+          type: boolean
+      required:
+      - active
     Alerts:
       type: object
       properties:
@@ -15963,6 +16199,8 @@ components:
           format: date-time
         you:
           type: boolean
+        set_up:
+          type: boolean
       required:
       - admin_access
       - authenticator_on
@@ -15971,6 +16209,7 @@ components:
       - last_sign_in
       - mobile
       - name
+      - set_up
       - status
       - you
     ThisMonth:
