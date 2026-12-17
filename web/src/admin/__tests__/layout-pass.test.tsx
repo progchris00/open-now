@@ -10,7 +10,7 @@ const PAGES = [
   "approvals/ApprovalsDesk", "areas/AreasDesk",
   "areas/RegionDesk", "areas/ShopsTodayDesk", "desk/Desk", "money/BillsDesk",
   "money/CashDesk", "orders/OrdersDesk", "reports/ReportsDesk", "security/SecurityDesk",
-  "settings/SettingsDesk", "trust/ComplaintsDesk", "trust/ReviewsDesk",
+  "settings/SettingsDesk", "team/TeamDesk", "trust/ComplaintsDesk", "trust/ReviewsDesk",
 ];
 
 describe("one page template (UI5-7)", () => {
@@ -37,7 +37,7 @@ describe("one page template (UI5-7)", () => {
       expect(source, page).not.toMatch(/<h1[\s>]/);
     }
     // And no admin page was missed.
-    const desks = ["approvals", "areas", "desk", "money", "orders", "reports", "security", "settings", "trust"]
+    const desks = ["approvals", "areas", "desk", "money", "orders", "reports", "security", "settings", "team", "trust"]
       .flatMap((dir) => readdirSync(join("src/admin", dir)).filter((f) => /Desk\.tsx$/.test(f)).map((f) => `${dir}/${f.replace(".tsx", "")}`));
     expect(desks.sort()).toEqual([...PAGES].sort());
   });

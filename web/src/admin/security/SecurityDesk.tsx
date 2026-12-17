@@ -6,16 +6,15 @@
  * authenticator app, and the recent sign-ins. Losing everything is
  * `manage.py reset_admin_mfa` (decision record 0001).
  */
-import { AlertTriangle, Check } from "lucide-react";
-import { useState } from "react";
+import { AlertTriangle, BellRing, ChevronRight, History as HistoryIcon, KeyRound, LockKeyhole, type LucideIcon, MonitorSmartphone, ShieldCheck, Smartphone, UsersRound } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useId, useState } from "react";
 
 import {
   type AdminSecurity,
   useAdminAlerts,
   useAdminSessions,
-  useAdminRoles, useAdminTeam,
-  useSetAdminAccess,
-  useOwnerReset,
   useSetAdminAlerts,
   useChangePassword,
   useEndOtherSessions,
@@ -30,13 +29,11 @@ import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { Drawer } from "../ui/drawer";
-import { Field, Input, Select } from "../ui/field";
+import { Field, Input } from "../ui/field";
 import { OtpInput } from "../ui/otp";
-import { formatPhone } from "../ui/phone";
 import { ErrorState, Skeleton } from "../ui/states";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
-import { Tabs } from "../ui/tabs";
 import { RecoveryCodesPanel } from "./RecoveryCodesPanel";
 
 export const ALL_CODES = 10;
@@ -146,103 +143,61 @@ function NewAuthenticator() {
   );
 }
 
-type Tab = "overview" | "two-step" | "sessions" | "password" | "history" | "alerts" | "team";
+/** UI34-1: each row of the list opens one of these panels (?open=…). */
+export type Panel = "password" | "two-step" | "codes" | "devices" | "alerts" | "history";
+const PANELS: Panel[] = ["password", "two-step", "codes", "devices", "alerts", "history"];
+// Old ?tab= links (UI8-6) still land in the right place.
+const FROM_TAB: Record<string, Panel | null> = {
+  overview: null,
+  "two-step": "two-step",
+  sessions: "devices",
+  password: "password",
+  history: "history",
+  alerts: "alerts",
+};
+const TITLES: Record<Panel, string> = {
+  password: "Password",
+  "two-step": "Two-step sign-in",
+  codes: "Recovery codes",
+  devices: "Devices",
+  alerts: "Sign-in alerts",
+  history: "Sign-in history",
+};
 
-function Checklist({ data, go }: { data: AdminSecurity; go: (tab: Tab) => void }) {
-  const sessions = useAdminSessions();
-  const devices = sessions.data?.length ?? 0;
+function CodesSection({ data }: { data: AdminSecurity }) {
   const low = data.recovery_codes_left <= LOW;
-  const last = data.recent_sign_ins[0];
-  const items = [
-    {
-      ok: Boolean(data.authenticator_since),
-      title: data.authenticator_since ? "Authenticator app is on" : "Set up an authenticator app",
-      detail: data.authenticator_since ? `Since ${when(data.authenticator_since)}.` : "Signing in needs it.",
-      action: data.authenticator_since ? null : { label: "Set it up", tab: "two-step" as Tab },
-    },
-    {
-      ok: !low,
-      title: low ? `Only ${data.recovery_codes_left} recovery codes left` : `${data.recovery_codes_left} recovery codes left`,
-      detail: low ? "Make new ones before you run out." : "Keep them somewhere safe, away from your phone.",
-      action: low ? { label: "Make new codes", tab: "two-step" as Tab } : null,
-    },
-    {
-      ok: true,
-      title: last ? `Last sign-in ${when(last.when)}` : "No sign-ins yet",
-      detail: "Don't recognise one? Make new recovery codes and set up a new app.",
-      action: null,
-    },
-    {
-      ok: true,
-      title: sessions.data ? `Signed in on ${devices} ${devices === 1 ? "device" : "devices"}` : "Checking your devices…",
-      detail: "Sign out any you don't use any more.",
-      action: devices > 1 ? { label: "See devices", tab: "sessions" as Tab } : null,
-    },
-  ];
   return (
-    <section aria-labelledby="overview" className="grid gap-3">
-      <h2 id="overview" className="text-[19px] font-bold">
-        Overview
-      </h2>
-      <ul aria-label="Security checklist" className="divide-y divide-ad-line rounded-xl border border-ad-line bg-ad-surface">
-        {items.map((item) => (
-          <li key={item.title} data-state={item.ok ? "ok" : "todo"} className="flex flex-wrap items-center gap-3 px-4 py-3">
-            <span
-              aria-hidden="true"
-              className={cn(
-                "grid size-8 shrink-0 place-content-center rounded-full",
-                item.ok ? "bg-ad-green-soft text-ad-green" : "bg-ad-amber-soft text-ad-amber-ink",
-              )}
-            >
-              {item.ok ? <Check className="size-4" /> : <AlertTriangle className="size-4" />}
-            </span>
-            <span className="grid min-w-0 flex-1 basis-56">
-              <span className="font-semibold">{item.title}</span>
-              <span className="text-sm text-ad-muted">{item.detail}</span>
-            </span>
-            {item.action && (
-              <Button variant="secondary" size="sm" onClick={() => go(item.action!.tab)}>
-                {item.action.label}
-              </Button>
-            )}
-          </li>
-        ))}
-      </ul>
+    <section aria-labelledby="codes" className="grid gap-4">
+      <div className="flex items-start justify-between gap-2">
+        <h2 id="codes" className="text-[19px] font-bold">
+          Recovery codes
+        </h2>
+        <Badge tone={low ? "amber" : "green"}>{low ? "Running low" : "Enough left"}</Badge>
+      </div>
+      <p className="text-[17px]">
+        <strong className="ad-num">{data.recovery_codes_left}</strong> of {ALL_CODES} left.
+        {low && <span className="text-ad-amber-ink"> Make new ones soon.</span>}
+      </p>
+      <NewCodes left={data.recovery_codes_left} />
     </section>
   );
 }
 
-function TwoStep({ data }: { data: AdminSecurity }) {
-  const low = data.recovery_codes_left <= LOW;
+function AppSection({ data }: { data: AdminSecurity }) {
   return (
-    <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-      <section aria-labelledby="codes" className="grid gap-4 rounded-xl border border-ad-line bg-ad-surface p-5">
-        <div className="flex items-start justify-between gap-2">
-          <h2 id="codes" className="text-[19px] font-bold">
-            Recovery codes
-          </h2>
-          <Badge tone={low ? "amber" : "green"}>{low ? "Running low" : "Enough left"}</Badge>
-        </div>
-        <p className="text-[17px]">
-          <strong className="ad-num">{data.recovery_codes_left}</strong> of {ALL_CODES} left.
-          {low && <span className="text-ad-amber-ink"> Make new ones soon.</span>}
-        </p>
-        <NewCodes left={data.recovery_codes_left} />
-      </section>
-      <section aria-labelledby="app" className="grid gap-4 rounded-xl border border-ad-line bg-ad-surface p-5">
-        <div className="flex items-start justify-between gap-2">
-          <h2 id="app" className="text-[19px] font-bold">
-            Authenticator app
-          </h2>
-          <Badge tone={data.authenticator_since ? "green" : "amber"}>{data.authenticator_since ? "On" : "Not set up"}</Badge>
-        </div>
-        <p className="text-ad-muted">
-          {data.authenticator_since ? `Set up ${when(data.authenticator_since)}.` : "Not set up yet."} Lost every device and code?
-          Ask the tech lead to run reset_admin_mfa.
-        </p>
-        <NewAuthenticator />
-      </section>
-    </div>
+    <section aria-labelledby="app" className="grid gap-4">
+      <div className="flex items-start justify-between gap-2">
+        <h2 id="app" className="text-[19px] font-bold">
+          Authenticator app
+        </h2>
+        <Badge tone={data.authenticator_since ? "green" : "amber"}>{data.authenticator_since ? "On" : "Not set up"}</Badge>
+      </div>
+      <p className="text-ad-muted">
+        {data.authenticator_since ? `Set up ${when(data.authenticator_since)}.` : "Not set up yet."} Lost every device and code? Ask the
+        tech lead to run reset_admin_mfa.
+      </p>
+      <NewAuthenticator />
+    </section>
   );
 }
 
@@ -468,216 +423,202 @@ function Alerts() {
   );
 }
 
-function OwnerReset({ id, who, onClose }: { id: number; who: string; onClose: () => void }) {
-  const reset = useOwnerReset();
-  const toast = useToast();
-  const [reason, setReason] = useState("");
-  const [typed, setTyped] = useState("");
-  const [code, setCode] = useState("");
-  const ready = reason.trim().length >= 3 && typed === "RESET" && code.length === 6;
+type RowSpec = { key: Panel; icon: LucideIcon; title: string; status: string; warn?: boolean };
+
+/** One settings row: icon, title, status line, chevron. The whole row is the button. */
+function Row({ row, onOpen }: { row: RowSpec; onOpen: (key: Panel) => void }) {
+  const Icon = row.icon;
   return (
-    <Drawer title="Reset authenticator" onClose={onClose}>
-      <form
-        className="grid gap-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          reset.mutate(
-            { id, reason: reason.trim(), confirm: typed, code },
-            {
-              onSuccess: () => {
-                toast(`${who}'s authenticator was reset. They were texted.`);
-                onClose();
-              },
-            },
-          );
-        }}
+    <li>
+      <button
+        type="button"
+        data-row={row.key}
+        onClick={() => onOpen(row.key)}
+        className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left hover:bg-ad-raised focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ad-green"
       >
-        <p className="text-ad-muted">
-          {who}&apos;s authenticator app and recovery codes stop working, and they are signed out everywhere. Next time they sign in with
-          their password, they set up a new app. Check it is really them first (call them).
-        </p>
-        <Field label="Reason">
-          <Input value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
-        </Field>
-        <Field label="Type RESET to confirm">
-          <Input value={typed} onChange={(e) => setTyped(e.target.value)} />
-        </Field>
-        <CodeField label="Your authenticator code" value={code} onChange={setCode} />
-        {reset.isError && (
-          <p role="alert" className="text-sm text-ad-red">
-            {errorMessage(reset.error, "The reset did not work.")}
-          </p>
-        )}
-        <Button type="submit" variant="danger" disabled={!ready || reset.isPending}>
-          Reset authenticator
-        </Button>
-      </form>
-    </Drawer>
+        <span aria-hidden="true" className="grid size-9 shrink-0 place-content-center rounded-full bg-ad-raised text-ad-ink">
+          <Icon className="size-[18px]" />
+        </span>
+        <span className="grid min-w-0 flex-1">
+          <span className="font-semibold">{row.title}</span>
+          <span className={cn("text-sm", row.warn ? "text-ad-amber-ink" : "text-ad-muted")}>{row.status}</span>
+        </span>
+        <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-ad-muted" />
+      </button>
+    </li>
   );
 }
 
-/** UI31-7 / UI33-1: a Full admin changes another admin's role (never their own). The roles and
- * what each may do come from the server, so this list never drifts. */
-function RoleCell({ member, canChange }: { member: { id: number; name: string; mobile: string; admin_access: string; you: boolean }; canChange: boolean }) {
-  const set = useSetAdminAccess();
-  const roles = useAdminRoles();
-  const confirm = useAdminConfirm();
-  const toast = useToast();
-  const who = member.name || formatPhone(member.mobile);
-  const labelOf = (key: string) => roles.data?.find((r) => r.key === key)?.label ?? key;
-  if (!canChange || member.you || !roles.data)
-    return <Badge tone={member.admin_access === "full" ? "green" : "neutral"}>{labelOf(member.admin_access)}</Badge>;
+function Group({ label, rows, onOpen }: { label: string; rows: RowSpec[]; onOpen: (key: Panel) => void }) {
+  const id = useId();
   return (
-    <span className="grid gap-1">
-      <Select
-        aria-label={`Role for ${who}`}
-        value={member.admin_access}
-        disabled={set.isPending}
-        onChange={async (event) => {
-          const role = roles.data.find((r) => r.key === event.target.value);
-          if (!role) return;
-          const answer = await confirm({
-            title: `Change ${who} to ${role.label}?`,
-            body: `${role.summary} They can see every page either way.`,
-            confirmLabel: "Change role",
-            change: { before: labelOf(member.admin_access), after: role.label },
-          });
-          if (!answer.ok) return;
-          set.mutate({ id: member.id, access: role.key }, { onSuccess: () => toast(`${who} is now ${role.label}`) });
-        }}
-        className="min-h-9"
-      >
-        {roles.data.map((r) => (
-          <option key={r.key} value={r.key}>
-            {r.label}
-          </option>
-        ))}
-      </Select>
-      {set.isError && <span className="text-sm text-ad-red">{errorMessage(set.error, "The role could not be changed.")}</span>}
-    </span>
-  );
-}
-
-function Team() {
-  const [everyone, setEveryone] = useState(false);
-  const team = useAdminTeam(everyone);
-  const [resetting, setResetting] = useState<{ id: number; who: string } | null>(null);
-  if (team.isPending) return <Skeleton label="Loading the admin team" lines={3} />;
-  if (team.isError) return <ErrorState message="The admin team could not be loaded." onRetry={() => void team.refetch()} />;
-  const iOwn = team.data.some((m) => m.you && m.is_owner);
-  const iAmFull = team.data.some((m) => m.you && m.admin_access === "full");
-  return (
-    <section aria-labelledby="team" className="grid gap-3">
-      <h2 id="team" className="text-[19px] font-bold">
-        Admin team
+    <section aria-labelledby={id} className="grid gap-2">
+      <h2 id={id} className="text-sm font-semibold text-ad-muted">
+        {label}
       </h2>
-      <div className="overflow-x-auto rounded-xl border border-ad-line bg-ad-surface">
-        <table aria-label="Admin team" className="w-full text-left text-[15px]">
-          <thead className="bg-ad-raised text-sm text-ad-muted">
-            <tr>
-              <th scope="col" className="px-4 py-2">Name</th>
-              <th scope="col" className="px-4 py-2">Mobile</th>
-              <th scope="col" className="px-4 py-2">Role</th>
-              <th scope="col" className="px-4 py-2">Authenticator</th>
-              <th scope="col" className="px-4 py-2">Last sign-in</th>
-              {iOwn && (
-                <th scope="col" className="px-4 py-2">
-                  <span className="sr-only">Actions</span>
-                </th>
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {team.data.map((m) => (
-              <tr key={m.mobile} className="border-t border-ad-line">
-                <td className="px-4 py-2.5">
-                  <span className="flex items-center gap-2">
-                    {m.name || <span className="text-ad-muted">No name yet</span>}
-                    {m.you && <Badge tone="green">You</Badge>}
-                    {m.is_owner && <Badge>Owner</Badge>}
-                    {m.status !== "active" && <Badge tone="neutral">Switched off</Badge>}
-                  </span>
-                </td>
-                <td className="ad-num px-4 py-2.5 whitespace-nowrap">{formatPhone(m.mobile)}</td>
-                <td className="px-4 py-2.5">
-                  <RoleCell member={m} canChange={iAmFull} />
-                </td>
-                <td className="px-4 py-2.5">
-                  {m.authenticator_on ? <Badge tone="green">On</Badge> : <Badge tone="amber">Not set up</Badge>}
-                </td>
-                <td className="ad-num px-4 py-2.5 whitespace-nowrap">{m.last_sign_in ? when(m.last_sign_in) : "Never"}</td>
-                {iOwn && (
-                  <td className="px-4 py-2.5 text-right">
-                    {!m.you && (
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        aria-label={`Reset authenticator for ${formatPhone(m.mobile)}`}
-                        onClick={() => setResetting({ id: m.id, who: m.name || formatPhone(m.mobile) })}
-                      >
-                        Reset
-                      </Button>
-                    )}
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <label className="flex min-h-9 items-center gap-2 text-sm">
-        <input type="checkbox" checked={everyone} onChange={(event) => setEveryone(event.target.checked)} className="size-4 accent-ad-green" />
-        Show switched-off admins
-      </label>
-      <p className="text-sm text-ad-muted">
-        {iOwn
-          ? "As an owner you can reset another admin's authenticator. It needs a reason, RESET typed and your own code."
-          : "Someone lost their authenticator and every recovery code? An owner can reset it here, or the tech lead with reset_admin_mfa."}
-      </p>
-      {resetting && <OwnerReset id={resetting.id} who={resetting.who} onClose={() => setResetting(null)} />}
+      <ul aria-label={label} className="divide-y divide-ad-line overflow-hidden rounded-xl border border-ad-line bg-ad-surface">
+        {rows.map((row) => (
+          <Row key={row.key} row={row} onOpen={onOpen} />
+        ))}
+      </ul>
     </section>
   );
 }
 
-/** UI8-6 Security, organised: an overview checklist, two-step sign-in, and the history. */
-export function SecurityDesk({ initialTab = "overview" }: { initialTab?: Tab }) {
+/** What needs doing, on top. Only real risks count: no authenticator, few codes. */
+function SecurityCheck({ data, onOpen }: { data: AdminSecurity; onOpen: (key: Panel) => void }) {
+  const todos: RowSpec[] = [];
+  if (!data.authenticator_since)
+    todos.push({ key: "two-step", icon: Smartphone, title: "Set up an authenticator app", status: "Signing in needs it.", warn: true });
+  if (data.recovery_codes_left <= LOW)
+    todos.push({
+      key: "codes",
+      icon: KeyRound,
+      title: `Only ${data.recovery_codes_left} recovery codes left`,
+      status: "Make new ones before you run out.",
+      warn: true,
+    });
+  const fine = todos.length === 0;
+  return (
+    <section aria-label="Security check" className="overflow-hidden rounded-xl border border-ad-line bg-ad-surface">
+      <div className="flex items-center gap-3 px-4 py-4">
+        <span
+          aria-hidden="true"
+          className={cn("grid size-10 shrink-0 place-content-center rounded-full", fine ? "bg-ad-green-soft text-ad-green" : "bg-ad-amber-soft text-ad-amber-ink")}
+        >
+          {fine ? <ShieldCheck className="size-5" /> : <AlertTriangle className="size-5" />}
+        </span>
+        <span className="grid">
+          <span className="text-[17px] font-bold">{fine ? "Your account is protected" : `${todos.length} ${todos.length === 1 ? "thing" : "things"} to check`}</span>
+          <span className="text-sm text-ad-muted">
+            {fine ? "Authenticator on and enough recovery codes." : "Fix these to keep your admin account safe."}
+          </span>
+        </span>
+      </div>
+      {!fine && (
+        <ul aria-label="Things to check" className="divide-y divide-ad-line border-t border-ad-line">
+          {todos.map((row) => (
+            <Row key={row.title} row={row} onOpen={onOpen} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function alertsWords(value: { new_device: boolean; failed_tries: boolean } | undefined): string {
+  if (!value) return "Checking…";
+  if (value.new_device && value.failed_tries) return "Texts for new devices and failed tries";
+  if (value.new_device) return "Texts for new devices";
+  if (value.failed_tries) return "Texts for failed tries";
+  return "Off";
+}
+
+/**
+ * UI34-1 Security: a settings-style list about your own account. A check
+ * card on top, then rows grouped as sign-in and recovery, and where you're
+ * signed in; each row opens a panel (?open=…). The team has its own page.
+ */
+export function SecurityDesk({ initialOpen }: { initialOpen?: Panel }) {
   const security = useAdminSecurity();
-  const [tab, setTab] = useState<Tab>(initialTab);
+  const sessions = useAdminSessions();
+  const alerts = useAdminAlerts();
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const tab = params.get("tab");
+  const fromUrl = params.get("open") as Panel | null;
+  const [open, setOpenState] = useState<Panel | null>(
+    initialOpen ?? (fromUrl && PANELS.includes(fromUrl) ? fromUrl : tab ? (FROM_TAB[tab] ?? null) : null),
+  );
+  useEffect(() => {
+    if (tab === "team") router.replace("/admin/team");
+  }, [tab, router]);
+  const setOpen = (next: Panel | null) => {
+    setOpenState(next);
+    router.replace(next ? `${pathname}?open=${next}` : pathname, { scroll: false });
+  };
+  const data = security.data;
+  const devices = sessions.data?.length;
+  const last = data?.recent_sign_ins[0];
+  const signIn: RowSpec[] = data
+    ? [
+        { key: "password", icon: LockKeyhole, title: "Password", status: "Change it any time. Your other devices are signed out." },
+        {
+          key: "two-step",
+          icon: Smartphone,
+          title: "Two-step sign-in",
+          status: data.authenticator_since ? `Authenticator app on since ${when(data.authenticator_since)}` : "Not set up",
+          warn: !data.authenticator_since,
+        },
+        {
+          key: "codes",
+          icon: KeyRound,
+          title: "Recovery codes",
+          status: `${data.recovery_codes_left} of ${ALL_CODES} left${data.recovery_codes_left <= LOW ? ", running low" : ""}`,
+          warn: data.recovery_codes_left <= LOW,
+        },
+      ]
+    : [];
+  const where: RowSpec[] = [
+    {
+      key: "devices",
+      icon: MonitorSmartphone,
+      title: "Devices",
+      status: devices === undefined ? "Checking…" : `${devices} ${devices === 1 ? "device" : "devices"}`,
+    },
+    { key: "alerts", icon: BellRing, title: "Sign-in alerts", status: alertsWords(alerts.data) },
+    { key: "history", icon: HistoryIcon, title: "Sign-in history", status: last ? `Last: ${when(last.when)}` : "No sign-ins yet" },
+  ];
   return (
     <div className="grid gap-6">
-      <PageHeader title="Security" description="How your admin account is protected, and what to do next." />
-      <Tabs
-        label="Security"
-        value={tab}
-        onChange={setTab}
-        tabs={[
-          { value: "overview", label: "Overview" },
-          { value: "two-step", label: "Two-step sign-in" },
-          { value: "sessions", label: "Sessions" },
-          { value: "password", label: "Password" },
-          { value: "history", label: "Sign-in history" },
-          { value: "alerts", label: "Alerts" },
-          { value: "team", label: "Admin team" },
-        ]}
-      />
-      {security.isPending && <Skeleton label="Loading security" lines={6} />}
-      {security.isError && <ErrorState message="Security could not be loaded." onRetry={() => void security.refetch()} />}
-      {security.data &&
-        (tab === "overview" ? (
-          <Checklist data={security.data} go={setTab} />
-        ) : tab === "two-step" ? (
-          <TwoStep data={security.data} />
-        ) : tab === "sessions" ? (
-          <Sessions />
-        ) : tab === "password" ? (
-          <PasswordForm />
-        ) : tab === "history" ? (
-          <History />
-        ) : tab === "alerts" ? (
-          <Alerts />
-        ) : (
-          <Team />
-        ))}
+      <PageHeader title="Security" description="Your password, two-step sign-in, and where you're signed in." />
+      <div className="mx-auto grid w-full max-w-[720px] gap-6">
+        {security.isPending && <Skeleton label="Loading security" lines={6} />}
+        {security.isError && <ErrorState message="Security could not be loaded." onRetry={() => void security.refetch()} />}
+        {data && (
+          <>
+            <SecurityCheck data={data} onOpen={setOpen} />
+            <Group label="Sign-in and recovery" rows={signIn} onOpen={setOpen} />
+            <Group label="Where you're signed in" rows={where} onOpen={setOpen} />
+            <section aria-labelledby="team-row" className="grid gap-2">
+              <h2 id="team-row" className="text-sm font-semibold text-ad-muted">
+                Team
+              </h2>
+              <Link
+                href="/admin/team"
+                className="flex min-h-14 items-center gap-3 rounded-xl border border-ad-line bg-ad-surface px-4 py-3 hover:bg-ad-raised focus-visible:outline-2 focus-visible:outline-ad-green"
+              >
+                <span aria-hidden="true" className="grid size-9 shrink-0 place-content-center rounded-full bg-ad-raised">
+                  <UsersRound className="size-[18px]" />
+                </span>
+                <span className="grid min-w-0 flex-1">
+                  <span className="font-semibold">Admin team</span>
+                  <span className="text-sm text-ad-muted">Who has admin access and their roles</span>
+                </span>
+                <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-ad-muted" />
+              </Link>
+            </section>
+            {open && (
+              <Drawer title={TITLES[open]} onClose={() => setOpen(null)}>
+                {open === "password" ? (
+                  <PasswordForm />
+                ) : open === "two-step" ? (
+                  <AppSection data={data} />
+                ) : open === "codes" ? (
+                  <CodesSection data={data} />
+                ) : open === "devices" ? (
+                  <Sessions />
+                ) : open === "alerts" ? (
+                  <Alerts />
+                ) : (
+                  <History />
+                )}
+              </Drawer>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }

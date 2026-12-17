@@ -7,7 +7,7 @@ import { API, server } from "@/test/msw";
 import { renderWithQuery } from "@/test/render";
 
 import { AdminRoot } from "../AdminRoot";
-import { SecurityDesk } from "../security/SecurityDesk";
+import { TeamDesk } from "../team/TeamDesk";
 import { AdminFrame } from "../shell/AdminFrame";
 
 vi.mock("next/navigation", () => ({
@@ -49,7 +49,7 @@ beforeEach(() => {
 
 describe("admin roles (UI31-7)", () => {
   it("a Full admin sees each role and can change another admin's, with a confirm", async () => {
-    renderWithQuery(<AdminRoot><SecurityDesk initialTab="team" /></AdminRoot>);
+    renderWithQuery(<AdminRoot><TeamDesk /></AdminRoot>);
     const table = await screen.findByRole("table", { name: "Admin team" });
     expect(within(table).queryByRole("combobox", { name: /Role for Ana Reyes/ })).toBeNull(); // not your own
     await userEvent.selectOptions(await within(table).findByRole("combobox", { name: "Role for Ben Cruz" }), "support");
@@ -60,7 +60,7 @@ describe("admin roles (UI31-7)", () => {
 
   it("a Support admin sees roles but can't change them", async () => {
     myAccess = "support";
-    renderWithQuery(<AdminRoot><SecurityDesk initialTab="team" /></AdminRoot>);
+    renderWithQuery(<AdminRoot><TeamDesk /></AdminRoot>);
     const table = await screen.findByRole("table", { name: "Admin team" });
     expect((await within(table).findAllByText("Support")).length).toBeGreaterThan(0);
     expect(within(table).queryByRole("combobox")).toBeNull();
@@ -83,7 +83,7 @@ describe("switched-off admins (UI32-2)", () => {
         return HttpResponse.json(all ? [...team(), { ...team()[1], id: 9, name: "Old Admin", status: "disabled" }] : team());
       }),
     );
-    renderWithQuery(<AdminRoot><SecurityDesk initialTab="team" /></AdminRoot>);
+    renderWithQuery(<AdminRoot><TeamDesk /></AdminRoot>);
     const table = await screen.findByRole("table", { name: "Admin team" });
     expect(within(table).queryByText("Old Admin")).toBeNull();
     await userEvent.click(screen.getByRole("checkbox", { name: "Show switched-off admins" }));

@@ -7,7 +7,7 @@ import { API, server } from "@/test/msw";
 import { renderWithQuery } from "@/test/render";
 
 import { AdminRoot } from "../AdminRoot";
-import { SecurityDesk } from "../security/SecurityDesk";
+import { TeamDesk } from "../team/TeamDesk";
 import { AdminFrame } from "../shell/AdminFrame";
 import { Can, useCan } from "../shell/useRole";
 
@@ -89,7 +89,7 @@ describe("admin roles (UI33-1)", () => {
 
   it("a Full admin can pick any of the seven roles", async () => {
     me = { admin_access: "full", admin_caps: ["messages", "complaints", "dispatch", "operations", "approvals", "money", "trust", "export", "settings", "team"] };
-    renderWithQuery(<AdminRoot><SecurityDesk initialTab="team" /></AdminRoot>);
+    renderWithQuery(<AdminRoot><TeamDesk /></AdminRoot>);
     const table = await screen.findByRole("table", { name: "Admin team" });
     const select = await within(table).findByRole("combobox", { name: "Role for Ben Cruz" });
     expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual(ROLES.map((r) => r.label));

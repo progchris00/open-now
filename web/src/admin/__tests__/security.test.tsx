@@ -9,6 +9,13 @@ import { renderWithQuery } from "@/test/render";
 import { AdminRoot } from "../AdminRoot";
 import { codesText, RecoveryCodesPanel } from "../security/RecoveryCodesPanel";
 import { SecurityDesk } from "../security/SecurityDesk";
+import { TeamDesk } from "../team/TeamDesk";
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/admin/security",
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 const CODES = Array.from({ length: 10 }, (_, i) => `abcd-00${String(i).padStart(2, "0")}`);
 let posts: { url: string; body: unknown }[] = [];
@@ -95,14 +102,18 @@ beforeEach(() => {
   serve();
 });
 
-const render = (tab?: "overview" | "two-step" | "sessions" | "password" | "history" | "alerts" | "team") =>
-  renderWithQuery(<AdminRoot><SecurityDesk initialTab={tab ?? "two-step"} /></AdminRoot>);
+// UI34-1: Security is a list; each item opens a panel. The team has its own page.
+const render = (open?: "codes" | "two-step" | "devices" | "password" | "history" | "alerts" | "team") =>
+  open === "team"
+    ? renderWithQuery(<AdminRoot><TeamDesk /></AdminRoot>)
+    : renderWithQuery(<AdminRoot><SecurityDesk initialOpen={open} /></AdminRoot>);
 
 describe("security (UI4-11)", () => {
   it("codes left in words, running low in amber, sign-ins with how", async () => {
-    const { unmount } = render();
-    expect(await screen.findByText("Running low")).toBeTruthy();
-    expect(screen.getByText(/of 10 left/).textContent).toBe("2 of 10 left. Make new ones soon.");
+    const { unmount } = render("codes");
+    const panel = await screen.findByRole("dialog", { name: "Recovery codes" });
+    expect(await within(panel).findByText("Running low")).toBeTruthy();
+    expect(within(panel).getByText(/of 10 left/).textContent).toBe("2 of 10 left. Make new ones soon.");
     unmount();
     render("history");
     const table = await screen.findByRole("table", { name: "Sign-in history" });
@@ -111,7 +122,7 @@ describe("security (UI4-11)", () => {
 
   it("new codes: a six-digit code, a confirm that old codes stop, then shown once", async () => {
     const user = userEvent.setup();
-    render();
+    render("codes");
     const button = await screen.findByRole("button", { name: "Make new recovery codes" });
     expect((button as HTMLButtonElement).disabled).toBe(true);
     await user.type(within(screen.getByRole("group", { name: "Current authenticator code" })).getByLabelText("Digit 1 of 6"), "12a3456");
@@ -126,7 +137,7 @@ describe("security (UI4-11)", () => {
 
   it("a wrong code says so", async () => {
     const user = userEvent.setup();
-    render();
+    render("codes");
     await user.type(within(await screen.findByRole("group", { name: "Current authenticator code" })).getByLabelText("Digit 1 of 6"), "000000");
     await user.click(screen.getByRole("button", { name: "Make new recovery codes" }));
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Make new codes" }));
@@ -135,7 +146,7 @@ describe("security (UI4-11)", () => {
 
   it("new authenticator: current code, then the QR and key, then the new code", async () => {
     const user = userEvent.setup();
-    render();
+    render("two-step");
     await user.type(within(await screen.findByRole("group", { name: "Code from your current app" })).getByLabelText("Digit 1 of 6"), "111111");
     await user.click(screen.getByRole("button", { name: "Set up a new authenticator app" }));
     expect(await screen.findByText("JBSWY3DPEHPK3PXP")).toBeTruthy();
@@ -155,43 +166,56 @@ describe("security (UI4-11)", () => {
   });
 });
 
-describe("security sections (UI8-6)", () => {
-  it("opens on an overview checklist: what is fine and what needs doing", async () => {
-    render("overview");
-    const list = await screen.findByRole("list", { name: "Security checklist" });
-    const items = within(list).getAllByRole("listitem");
-    expect(items.map((li) => li.getAttribute("data-state"))).toEqual(["ok", "todo", "ok", "ok"]);
-    expect(items[0].textContent).toContain("Authenticator app is on");
-    expect(items[1].textContent).toContain("Only 2 recovery codes left");
-    expect(within(items[1]).getByRole("button", { name: "Make new codes" })).toBeTruthy();
-    expect(items[2].textContent).toContain("Last sign-in");
-    expect(await within(list).findByText("Signed in on 2 devices")).toBeTruthy();
+describe("security as a list (UI34-1, was UI8-6 tabs)", () => {
+  it("a check card on top says what needs doing", async () => {
+    render();
+    const check = await screen.findByRole("region", { name: "Security check" });
+    expect(within(check).getByText("1 thing to check")).toBeTruthy();
+    expect(within(check).getByRole("button", { name: /Only 2 recovery codes left/ })).toBeTruthy();
   });
 
-  it("tabs switch between overview, two-step sign-in and history", async () => {
-    const user = userEvent.setup();
-    render("overview");
-    const tabs = await screen.findByRole("tablist", { name: "Security" });
-    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Overview", "Two-step sign-in", "Sessions", "Password", "Sign-in history", "Alerts", "Admin team"]);
-    await user.click(within(tabs).getByRole("tab", { name: "Two-step sign-in" }));
-    expect(screen.getByRole("heading", { name: "Recovery codes" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Authenticator app" })).toBeTruthy();
-    await user.click(within(tabs).getByRole("tab", { name: "Sign-in history" }));
-    expect(screen.getByRole("table", { name: "Sign-in history" })).toBeTruthy();
+  it("all fine: the check card says so", async () => {
+    serve(8);
+    render();
+    const check = await screen.findByRole("region", { name: "Security check" });
+    expect(within(check).getByText("Your account is protected")).toBeTruthy();
   });
 
-  it("the checklist's action jumps to the right section", async () => {
+  it("groups of rows, each with its status, no tabs", async () => {
+    render();
+    expect(screen.queryByRole("tablist")).toBeNull();
+    const signIn = await screen.findByRole("list", { name: "Sign-in and recovery" });
+    expect(within(signIn).getAllByRole("button").map((b) => b.getAttribute("data-row"))).toEqual(["password", "two-step", "codes"]);
+    expect(within(signIn).getByRole("button", { name: /Recovery codes.*2 of 10 left/ })).toBeTruthy();
+    expect(within(signIn).getByRole("button", { name: /Two-step sign-in.*Authenticator app on/ })).toBeTruthy();
+    const where = screen.getByRole("list", { name: "Where you're signed in" });
+    expect(within(where).getAllByRole("button").map((b) => b.getAttribute("data-row"))).toEqual(["devices", "alerts", "history"]);
+    expect(await within(where).findByRole("button", { name: /Devices.*2 devices/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Admin team/ }).getAttribute("href")).toBe("/admin/team");
+  });
+
+  it("a row opens its panel; closing returns to the list", async () => {
     const user = userEvent.setup();
-    render("overview");
-    await user.click(await screen.findByRole("button", { name: "Make new codes" }));
-    expect(await screen.findByRole("heading", { name: "Recovery codes" })).toBeTruthy();
+    render();
+    await user.click(await screen.findByRole("button", { name: /^Sign-in history/ }));
+    const panel = screen.getByRole("dialog", { name: "Sign-in history" });
+    expect(await within(panel).findByRole("table", { name: "Sign-in history" })).toBeTruthy();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: "Sign-in history" })).toBeNull();
+  });
+
+  it("the check card's row opens the right panel", async () => {
+    const user = userEvent.setup();
+    render();
+    await user.click(await screen.findByRole("button", { name: /Only 2 recovery codes left/ }));
+    expect(screen.getByRole("dialog", { name: "Recovery codes" })).toBeTruthy();
   });
 });
 
 describe("sessions, history and password (UI8-7)", () => {
   it("sessions: this device marked, sign out another, or everywhere else", async () => {
     const user = userEvent.setup();
-    render("sessions");
+    render("devices");
     const list = await screen.findByRole("list", { name: "Signed-in devices" });
     const [mine, other] = within(list).getAllByRole("listitem");
     expect(within(mine).getByText("This device")).toBeTruthy();
