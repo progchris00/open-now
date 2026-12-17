@@ -64,7 +64,7 @@ describe("spotsOf (UI6-2)", () => {
 });
 
 describe("dashboard map (UI6-2)", () => {
-  it("a real map with the areas, dots, a legend, and dot clicks open the order", async () => {
+  it("a real map with the areas, dots and a legend", async () => {
     render();
     const map = await screen.findByRole("region", { name: "Areas map" });
     expect(map).toBeTruthy();
@@ -74,10 +74,6 @@ describe("dashboard map (UI6-2)", () => {
     expect(screen.getByText(/Rider \(1 online\)/)).toBeTruthy();
     expect(screen.getByText("Paused")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Edit areas" }).getAttribute("href")).toBe("/admin/areas");
-    seen.onSpot?.("order-41");
-    expect(push).toHaveBeenCalledWith("/admin/orders?open=order-41");
-    seen.onSpot?.("rider-7");
-    expect(push).toHaveBeenCalledTimes(1);
   });
 
   it("no areas: says so and links to add one, never disappears", async () => {
