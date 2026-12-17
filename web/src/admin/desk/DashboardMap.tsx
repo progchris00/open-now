@@ -6,7 +6,7 @@
  * disappears: loading, error and "no areas yet" each have their own state.
  */
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 import { type AdminArea, useAdminAreas, useLiveMap } from "@/api/admin";
 import type { components } from "@/api/schema";
@@ -14,6 +14,7 @@ import { type AreaCircle, type AreasDriver, AreasMap, type MapSpot } from "@/com
 import type { MapConfig } from "@/components/map/config";
 
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
+import { type Spot, SpotModal } from "./SpotModal";
 
 type LiveOrder = components["schemas"]["LiveOrder"];
 type LiveRider = components["schemas"]["LiveRider"];
@@ -59,7 +60,8 @@ function Dot({ className, children }: { className: string; children: React.React
 }
 
 export function DashboardMap({ driver, config }: { driver?: AreasDriver; config?: MapConfig }) {
-  const router = useRouter();
+  // UI29: a dot opens a modal here; the Dashboard stays put.
+  const [spot, setSpot] = useState<Spot | null>(null);
   const areas = useAdminAreas();
   const live = useLiveMap();
 
@@ -93,7 +95,11 @@ export function DashboardMap({ driver, config }: { driver?: AreasDriver; config?
           selected={null}
           spots={spotsOf(orders, riders)}
           onSpot={(id) => {
-            if (id.startsWith("order-")) router.push(`/admin/orders?open=${id}`);
+            const [kind, raw] = id.split("-");
+            const n = Number(raw);
+            if (!n) return;
+            if (kind === "order") setSpot({ kind, id: n, shop: orders.find((o) => o.id === n)?.shop ?? "" });
+            else if (kind === "rider") setSpot({ kind, id: n });
           }}
           fallback="The map could not load. The areas and live counts are listed below."
           driver={driver}
@@ -126,6 +132,7 @@ export function DashboardMap({ driver, config }: { driver?: AreasDriver; config?
         </Link>
       </div>
       {body}
+      {spot && <SpotModal spot={spot} riders={live.data?.riders ?? []} onClose={() => setSpot(null)} />}
     </section>
   );
 }
