@@ -147,6 +147,25 @@ jobs:
       - name: Build web app
         run: pnpm --dir web run build
 
+  security:
+    name: Security scan (known issues in packages)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.3
+      - name: Install Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "26"
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+      - name: Scan web and backend packages
+        run: bash .github/workflows/scripts/security_scan.sh
+
   playwright:
     name: Playwright smoke
     runs-on: ubuntu-latest
