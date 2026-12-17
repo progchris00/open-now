@@ -120,6 +120,13 @@ function Frame({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main id="content" tabIndex={-1} className="min-w-0 px-4 py-6 max-[400px]:px-3 max-[400px]:py-4 md:px-6 md:py-8 xl:px-8">
+          {/* UI31-7: a Support admin knows what their role allows. */}
+          {me.data?.admin_access === "support" && (
+            <p role="note" className="mb-4 rounded-lg bg-ad-raised px-4 py-2 text-sm text-ad-muted">
+              Support access: you can see everything, send messages, resolve complaints and assign riders. Changes to money, settings, areas, approvals and
+              roles need a Full admin.
+            </p>
+          )}
           <div className="mx-auto max-w-[1440px]">
             <TablePrefsProvider enabled={signedIn}>{children}</TablePrefsProvider>
           </div>

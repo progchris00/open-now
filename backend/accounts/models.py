@@ -39,6 +39,13 @@ class Account(models.Model):
     tier = models.CharField(max_length=10, default="basic")
     # UI10-7: an owner admin may reset another admin's authenticator.
     is_owner = models.BooleanField(default=False)
+    # UI31-7: what an admin may change. Support sees everything but only
+    # writes where accounts.permissions.SUPPORT_CAN_WRITE allows.
+    admin_access = models.CharField(
+        max_length=10,
+        choices=[("full", "Full"), ("support", "Support")],
+        default="full",
+    )
 
     class Meta:
         ordering = ["pk"]

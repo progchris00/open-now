@@ -126,3 +126,17 @@ def authenticator_reset(target_mobile: str) -> None:
         ),
         event_key=f"admin-mfa-reset:{target_mobile}:{int(timezone.now().timestamp())}",
     )
+
+
+def access_changed(target_mobile: str, access: str) -> None:
+    """UI31-7: tell an admin their access changed."""
+    words = (
+        "Full access"
+        if access == "full"
+        else "Support access (view, messages, complaints, assigning riders)"
+    )
+    _text(
+        to=target_mobile,
+        message=f"Openow admin: your role is now {words}.",
+        event_key=f"admin-access:{target_mobile}:{int(timezone.now().timestamp())}",
+    )

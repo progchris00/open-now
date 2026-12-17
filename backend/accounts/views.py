@@ -509,6 +509,7 @@ class AlertsSerializer(serializers.Serializer):
 class TeamMemberSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     is_owner = serializers.BooleanField()
+    admin_access = serializers.CharField()
     name = serializers.CharField()
     mobile = serializers.CharField()
     status = serializers.CharField()
@@ -572,6 +573,7 @@ class AdminTeamView(APIView):
             {
                 "id": a.pk,
                 "is_owner": a.is_owner,
+                "admin_access": a.admin_access,
                 "name": a.name or "",
                 "mobile": a.mobile,
                 "status": a.status,
@@ -582,6 +584,96 @@ class AdminTeamView(APIView):
             for a in admins
         ]
         return Response(TeamMemberSerializer(rows, many=True).data)
+
+
+class AdminAccessSerializer(serializers.Serializer):
+    access = serializers.ChoiceField(choices=["full", "support"])
+
+
+class AdminAccessView(APIView):
+    """UI31-7: a Full admin sets another admin's access (Full or Support).
+    Never your own, never the last Full admin; audited and texted."""
+
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminSetAccess",
+        request=AdminAccessSerializer,
+        responses={200: TeamMemberSerializer, **REFUSED},
+    )
+    def post(self, request, id: int):
+        from django.db import transaction
+        from django.shortcuts import get_object_or_404
+
+        from audit.log import record
+
+        from .admin_alerts import access_changed
+        from .permissions import admin_access
+
+        if admin_access(request.user) != "full":
+            return Response(
+                {"code": "full_only", "detail": "Only a Full admin can change roles."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        body = AdminAccessSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        new = body.validated_data["access"]
+        with transaction.atomic():
+            target = get_object_or_404(
+                Account.objects.select_for_update(), pk=id, role=Account.Role.ADMIN
+            )
+            if target.user_id == request.user.pk:
+                return Response(
+                    {
+                        "code": "self",
+                        "detail": "Ask another Full admin to change your role.",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            old = target.admin_access
+            if old == new:
+                return Response(self._row(target, request))
+            if old == "full":
+                fulls = list(
+                    Account.objects.select_for_update()
+                    .filter(role=Account.Role.ADMIN, admin_access="full")
+                    .values_list("pk", flat=True)
+                )
+                if fulls == [target.pk]:
+                    return Response(
+                        {
+                            "code": "last_full",
+                            "detail": "At least one admin must keep Full access.",
+                        },
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+            target.admin_access = new
+            target.save(update_fields=["admin_access"])
+            record(
+                who=request.user,
+                what="admin.access_changed",
+                target=target.user,
+                before={"admin_access": old},
+                after={"admin_access": new},
+            )
+        access_changed(target.mobile, new)
+        return Response(self._row(target, request))
+
+    @staticmethod
+    def _row(a, request):
+        return TeamMemberSerializer(
+            {
+                "id": a.pk,
+                "is_owner": a.is_owner,
+                "admin_access": a.admin_access,
+                "name": a.name or "",
+                "mobile": a.mobile,
+                "status": a.status,
+                "authenticator_on": False,
+                "last_sign_in": None,
+                "you": a.user_id == request.user.pk,
+            }
+        ).data
 
 
 class OwnerResetSerializer(serializers.Serializer):

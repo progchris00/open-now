@@ -31,6 +31,7 @@ beforeEach(() => {
       HttpResponse.json({ role: "admin", mobile: "+639171234567", name: "Ana", status: "active", mfa_verified: true, admin_access: myAccess }),
     ),
     http.get(`${API}/api/admin/counts`, () => HttpResponse.json({})),
+    http.get(`${API}/api/admin/security`, () => HttpResponse.json({ recovery_codes_left: 8, authenticator_since: "2026-12-01T08:00:00+08:00", recent_sign_ins: [] })),
     http.get(`${API}/api/admin/team`, () => HttpResponse.json(team())),
     http.post(`${API}/api/admin/team/:id/access`, async ({ params, request }) => {
       const body = (await request.json()) as { access: string };

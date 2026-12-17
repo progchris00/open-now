@@ -1083,6 +1083,16 @@ export function useAreaWaits(period: "today" | "7d") {
 }
 
 /** UI10-7: an owner resets another admin's authenticator. */
+/** UI31-7: a Full admin sets another admin's access. */
+export function useSetAdminAccess() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, access }: { id: number; access: "full" | "support" }) =>
+      unwrap(api.POST("/api/admin/team/{id}/access", { params: { path: { id } }, body: { access } })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-team"] }),
+  });
+}
+
 export function useOwnerReset() {
   const client = useQueryClient();
   return useMutation({
