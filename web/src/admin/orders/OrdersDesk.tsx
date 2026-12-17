@@ -143,7 +143,7 @@ function HoldRider({ rider, riders }: { rider: AdminRider; riders: AdminRider[] 
   );
 }
 
-function AssignRider({ order, riders }: { order: DispatchRow; riders: AdminRider[] }) {
+export function AssignRider({ order, riders }: { order: DispatchRow; riders: AdminRider[] }) {
   const assign = useAssignRider();
   const confirm = useAdminConfirm();
   const toast = useToast();

@@ -62,7 +62,7 @@ describe("map popup actions (UI31-2)", () => {
     const select = await within(dialog).findByLabelText(/Rider/);
     await userEvent.selectOptions(select, "7");
     await userEvent.click(within(dialog).getByRole("button", { name: "Assign rider" }));
-    const confirm = await screen.findByRole("dialog", { name: /Assign Jun to order #41/ });
+    const confirm = await screen.findByRole("alertdialog", { name: /Assign Jun to order #41/ });
     await userEvent.click(within(confirm).getByRole("button", { name: "Assign rider" }));
     await vi.waitFor(() => expect(assigned).toEqual({ rider: 7 }));
   });

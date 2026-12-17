@@ -7,11 +7,14 @@
  */
 import Link from "next/link";
 
-import { useOrderTimeline } from "@/api/admin";
+import { Phone } from "lucide-react";
+
+import { useAdminRiders, useDispatchList, useOrderTimeline } from "@/api/admin";
 import type { components } from "@/api/schema";
 
 import { ago } from "../notifications/shared";
 import { STATUS_OPTIONS } from "../orders/filters";
+import { AssignRider } from "../orders/OrdersDesk";
 import { Badge } from "../ui/badge";
 import { adButton } from "../ui/button";
 import { Modal } from "../ui/modal";
@@ -30,6 +33,15 @@ function Row({ term, children }: { term: string; children: React.ReactNode }) {
       <dd className="min-w-0 break-words">{children}</dd>
     </>
   );
+}
+
+/** UI31-2: the same Assign rider form as Orders, when this order needs one. */
+function Assign({ id }: { id: number }) {
+  const dispatch = useDispatchList();
+  const riders = useAdminRiders();
+  const row = dispatch.data?.find((r) => r.id === id);
+  if (!row || !riders.data) return null;
+  return <AssignRider order={row} riders={riders.data} />;
 }
 
 function OrderBody({ id }: { id: number }) {
@@ -87,7 +99,15 @@ function OrderBody({ id }: { id: number }) {
           ))}
         </ol>
       )}
-      <div>{open}</div>
+      {!o.rider && <Assign id={id} />}
+      <div className="flex flex-wrap gap-2">
+        {open}
+        {o.customer_mobile && (
+          <a href={`tel:${o.customer_mobile}`} className={adButton({ variant: "secondary", size: "sm" })}>
+            <Phone aria-hidden="true" className="size-4" /> Call customer
+          </a>
+        )}
+      </div>
     </div>
   );
 }

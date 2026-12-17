@@ -92,7 +92,12 @@ export function useAssignRider() {
           body: { rider },
         }),
       ),
-    onSettled: () => client.invalidateQueries({ queryKey: ["admin-dispatch"] }),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: ["admin-dispatch"] });
+      // UI31-2: the Dashboard map popup shows the order and its dot.
+      void client.invalidateQueries({ queryKey: ["admin-order"] });
+      void client.invalidateQueries({ queryKey: ["admin-live-map"] });
+    },
   });
 }
 
