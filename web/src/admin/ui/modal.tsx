@@ -7,7 +7,20 @@ import { type ReactNode, useId, useRef } from "react";
 import { IconButton } from "./button";
 import { useFocusTrap } from "./focus";
 
-export function Modal({ title, subtitle, onClose, children }: { title: string; subtitle?: ReactNode; onClose: () => void; children: ReactNode }) {
+/** size "sm" (UI35): a short form, about 28rem wide, sized to its content on phones too. */
+export function Modal({
+  title,
+  subtitle,
+  onClose,
+  children,
+  size = "lg",
+}: {
+  title: string;
+  subtitle?: ReactNode;
+  onClose: () => void;
+  children: ReactNode;
+  size?: "sm" | "lg";
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
   useFocusTrap(ref, true, onClose);
@@ -20,7 +33,11 @@ export function Modal({ title, subtitle, onClose, children }: { title: string; s
         aria-modal="true"
         aria-labelledby={id}
         tabIndex={-1}
-        className="relative flex h-full w-full max-w-4xl flex-col bg-ad-surface text-ad-ink shadow-2xl sm:h-auto sm:max-h-[90vh] sm:rounded-2xl"
+        className={
+          size === "sm"
+            ? "relative flex max-h-[90vh] w-[calc(100%-2rem)] flex-col rounded-2xl bg-ad-surface text-ad-ink shadow-2xl sm:max-w-md"
+            : "relative flex h-full w-full max-w-4xl flex-col bg-ad-surface text-ad-ink shadow-2xl sm:h-auto sm:max-h-[90vh] sm:rounded-2xl"
+        }
       >
         <div className="flex items-start justify-between gap-3 border-b border-ad-line px-5 py-3">
           <div className="grid min-w-0 gap-0.5">

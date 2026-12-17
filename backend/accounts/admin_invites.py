@@ -1,8 +1,10 @@
-"""UI34-2: adding admins from the app.
+"""UI34-2 / UI35: adding admins from the app.
 
-A Full admin adds someone (name, mobile, role). They get a one-time setup
-link by text to set a password; their first sign-in then sets up the
-authenticator as before. See accounts.models.AdminInvite.
+A Full admin adds someone (name, mobile, role) after a confirm. Only the new
+admin's phone gets the one-time setup link. On that page, in one sitting,
+they set up the authenticator app (start, confirm_app), then a password
+(use_link); then they're signed in with two-step done and shown recovery
+codes once. See accounts.models.AdminInvite.
 """
 
 from __future__ import annotations
@@ -63,32 +65,91 @@ def new_link(account: Account, by) -> str:
     return f"{settings.SITE_URL}/admin/setup?token={raw}"
 
 
-def use_link(raw: str, password: str) -> Account:
-    expired = SetupError(
-        "link_expired",
-        "This link has expired or was already used. "
-        "Ask a Full admin to send a new one.",
+def _open_invite(raw: str, *, lock: bool = False) -> AdminInvite:
+    """The invite behind a link that still works, or link_expired."""
+    rows = AdminInvite.objects.select_related("account__user")
+    if lock:
+        rows = rows.select_for_update()
+    invite = rows.filter(
+        token_hash=_hash(raw or ""),
+        used_at__isnull=True,
+        expires_at__gt=timezone.now(),
+    ).first()
+    if invite is None or (
+        invite.account.role != Account.Role.ADMIN
+        or invite.account.status != Account.Status.ACTIVE
+    ):
+        raise SetupError(
+            "link_expired",
+            "This link has expired or was already used. "
+            "Ask a Full admin to send a new one.",
+        )
+    return invite
+
+
+def start(raw: str) -> dict:
+    """UI35 step 1: who this is, and the authenticator to add (made once and
+    reused on a reload). Once confirmed, the secret is no longer sent."""
+    from .models import AdminAuthenticator
+    from .roles import LABELS
+    from .totp import new_secret, otpauth_url
+
+    account = _open_invite(raw).account
+    authenticator, _ = AdminAuthenticator.objects.get_or_create(
+        user=account.user, defaults={"secret": new_secret()}
     )
+    answer = {
+        "name": account.name or "",
+        "role": account.admin_access,
+        "role_label": LABELS.get(account.admin_access, account.admin_access),
+        "step": "password" if authenticator.confirmed_at else "authenticator",
+    }
+    if not authenticator.confirmed_at:
+        answer["secret"] = authenticator.secret
+        answer["otpauth_url"] = otpauth_url(authenticator.secret, account.mobile)
+    return answer
+
+
+def confirm_app(raw: str, code: str) -> None:
+    """UI35 step 1, done: a code from the app confirms the authenticator now,
+    so a slow password step can't make the code go stale."""
+    from .models import AdminAuthenticator
+    from .totp import matching_step
+
     with transaction.atomic():
-        invite = (
-            AdminInvite.objects.select_for_update()
-            .select_related("account__user")
-            .filter(
-                token_hash=_hash(raw or ""),
-                used_at__isnull=True,
-                expires_at__gt=timezone.now(),
-            )
+        account = _open_invite(raw, lock=True).account
+        authenticator = (
+            AdminAuthenticator.objects.select_for_update()
+            .filter(user=account.user)
             .first()
         )
-        if invite is None:
-            raise expired
+        if authenticator is None:
+            raise SetupError("start_first", "Open the setup link again.")
+        if authenticator.confirmed_at:
+            return
+        step = matching_step(authenticator.secret, code, after=authenticator.last_step)
+        if step is None:
+            raise SetupError("bad_code", "That code is not right. Try the new one.")
+        authenticator.last_step = step
+        authenticator.confirmed_at = timezone.now()
+        authenticator.save(update_fields=["last_step", "confirmed_at"])
+        record(who=account.user, what="admin.mfa_enrolled", target=account)
+
+
+def use_link(raw: str, password: str) -> Account:
+    """UI35 step 2: the password. Needs the authenticator confirmed first."""
+    from .models import AdminAuthenticator
+
+    with transaction.atomic():
+        invite = _open_invite(raw, lock=True)
         account = invite.account
-        if (
-            account.role != Account.Role.ADMIN
-            or account.status != Account.Status.ACTIVE
-        ):
-            raise expired
         user = account.user
+        if not AdminAuthenticator.objects.filter(
+            user=user, confirmed_at__isnull=False
+        ).exists():
+            raise SetupError(
+                "authenticator_first", "Set up the authenticator app first."
+            )
         try:
             validate_password(password, user)
         except DjangoValidationError as error:

@@ -1690,10 +1690,44 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * @description UI34-2: a new admin sets their password from the setup link. Public;
-         *     10 tries per address per 15 minutes.
+         * @description UI34-2 / UI35 step 2: the password. Then they're signed in with
+         *     two-step done, and get their recovery codes once.
          */
         post: operations["adminSetup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/setup/authenticator": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description UI35 step 1, done: a code from the app confirms the authenticator. */
+        post: operations["adminSetupAuthenticator"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/setup/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description UI35 step 1: check the link; who it's for and the authenticator to add. */
+        post: operations["adminSetupStart"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4339,7 +4373,7 @@ export interface components {
         };
         AdminInvited: {
             member: components["schemas"]["TeamMember"];
-            setup_url: string;
+            sent_to: string;
         };
         AdminLogin: {
             mobile: string;
@@ -4458,8 +4492,26 @@ export interface components {
             token: string;
             password: string;
         };
+        AdminSetupCode: {
+            token: string;
+            code: string;
+        };
+        AdminSetupDone: {
+            recovery_codes: string[];
+        };
         AdminSetupLink: {
-            setup_url: string;
+            sent_to: string;
+        };
+        AdminSetupStart: {
+            name: string;
+            role: string;
+            role_label: string;
+            step: components["schemas"]["StepEnum"];
+            secret?: string;
+            otpauth_url?: string;
+        };
+        AdminSetupToken: {
+            token: string;
         };
         AdminShop: {
             readonly id: number;
@@ -7292,6 +7344,12 @@ export interface components {
             door_amount: string;
             cash_issue: string;
         };
+        /**
+         * @description * `authenticator` - authenticator
+         *     * `password` - password
+         * @enum {string}
+         */
+        StepEnum: "authenticator" | "password";
         Suggestion: {
             code: string;
             label: string;
@@ -10609,12 +10667,110 @@ export interface operations {
             };
         };
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSetupDone"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+        };
+    };
+    adminSetupAuthenticator: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminSetupCode"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdminSetupCode"];
+                "multipart/form-data": components["schemas"]["AdminSetupCode"];
+            };
+        };
+        responses: {
             /** @description No response body */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+        };
+    };
+    adminSetupStart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminSetupToken"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdminSetupToken"];
+                "multipart/form-data": components["schemas"]["AdminSetupToken"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSetupStart"];
+                };
             };
             400: {
                 headers: {

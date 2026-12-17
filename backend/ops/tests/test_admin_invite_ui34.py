@@ -36,8 +36,24 @@ def invite(api, by, mobile="09175550001", access="finance", name="Bea Santos"):
     )
 
 
-def token_of(reply) -> str:
-    return reply.data["setup_url"].split("token=", 1)[1]
+def token_of(texts) -> str:
+    """UI35: the link only goes to the new admin's phone, so read the text."""
+    import re
+
+    return re.search(r"token=([\w-]+)", texts[-1]["message"]).group(1)
+
+
+def confirm_app(api, token: str) -> None:
+    """UI35: step 1 of setup, the authenticator app."""
+    from accounts.totp import current_step, totp
+
+    start = api().post("/api/admin/setup/start", {"token": token}, format="json")
+    assert start.status_code == 200, start.data
+    code = totp(start.data["secret"], current_step())
+    reply = api().post(
+        "/api/admin/setup/authenticator", {"token": token, "code": code}, format="json"
+    )
+    assert reply.status_code == 200, reply.data
 
 
 def test_full_admin_adds_an_admin_with_a_role(api, set_settings, texts) -> None:
@@ -50,11 +66,12 @@ def test_full_admin_adds_an_admin_with_a_role(api, set_settings, texts) -> None:
     assert new.role == "admin" and new.admin_access == "finance"
     assert new.name == "Bea Santos" and new.status == "active"
     assert not new.user.has_usable_password()
-    assert reply.data["setup_url"].startswith("http")
-    assert "/admin/setup?token=" in reply.data["setup_url"]
+    # UI35: the link goes only to their phone, never back to the Full admin.
+    assert "setup_url" not in reply.data
+    assert reply.data["sent_to"] == "+639175550001"
     assert reply.data["member"]["set_up"] is False
     assert texts and texts[0]["to"] == "+639175550001"
-    assert reply.data["setup_url"] in texts[0]["message"]
+    assert "/admin/setup?token=" in texts[0]["message"]
     entry = AuditLog.objects.filter(what="admin.invited").latest("when")
     assert entry.after == {"admin_access": "finance"}
 
@@ -101,7 +118,9 @@ def test_setup_link_sets_the_password_once(api, set_settings, texts) -> None:
     from accounts.models import Account
     from audit.models import AuditLog
 
-    token = token_of(invite(api, admin()))
+    invite(api, admin())
+    token = token_of(texts)
+    confirm_app(api, token)
     reply = api().post(
         "/api/admin/setup",
         {"token": token, "password": "a long new admin passphrase"},
@@ -122,7 +141,8 @@ def test_setup_link_sets_the_password_once(api, set_settings, texts) -> None:
 def test_setup_link_expires_after_a_day(api, set_settings, texts) -> None:
     from accounts.models import AdminInvite
 
-    token = token_of(invite(api, admin()))
+    invite(api, admin())
+    token = token_of(texts)
     AdminInvite.objects.update(
         expires_at=AdminInvite.objects.first().expires_at - timedelta(days=2)
     )
@@ -135,7 +155,9 @@ def test_setup_link_expires_after_a_day(api, set_settings, texts) -> None:
 
 
 def test_setup_needs_a_strong_password(api, set_settings, texts) -> None:
-    token = token_of(invite(api, admin()))
+    invite(api, admin())
+    token = token_of(texts)
+    confirm_app(api, token)
     reply = api().post(
         "/api/admin/setup", {"token": token, "password": "short"}, format="json"
     )
@@ -145,7 +167,8 @@ def test_setup_needs_a_strong_password(api, set_settings, texts) -> None:
 def test_tokens_are_stored_hashed(api, set_settings, texts) -> None:
     from accounts.models import AdminInvite
 
-    token = token_of(invite(api, admin()))
+    invite(api, admin())
+    token = token_of(texts)
     stored = AdminInvite.objects.get()
     assert token not in stored.token_hash
     assert len(stored.token_hash) == 64
@@ -155,11 +178,13 @@ def test_resend_kills_the_old_link(api, set_settings, texts) -> None:
     from accounts.models import Account
 
     boss = admin()
-    old = token_of(invite(api, boss))
+    invite(api, boss)
+    old = token_of(texts)
     new_admin = Account.objects.get(mobile="+639175550001")
     reply = api(boss).post(f"{URL}/{new_admin.pk}/invite", format="json")
     assert reply.status_code == 200
-    fresh = token_of(reply)
+    assert "setup_url" not in reply.data
+    fresh = token_of(texts)
     assert fresh != old
     dead = api().post(
         "/api/admin/setup",
@@ -167,6 +192,7 @@ def test_resend_kills_the_old_link(api, set_settings, texts) -> None:
         format="json",
     )
     assert dead.status_code == 400
+    confirm_app(api, fresh)
     ok = api().post(
         "/api/admin/setup",
         {"token": fresh, "password": "a long new admin passphrase"},

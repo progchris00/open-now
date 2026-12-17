@@ -11,9 +11,11 @@ import { AdminSetup } from "../sign-in/AdminSetup";
 import { TeamDesk } from "../team/TeamDesk";
 
 let search = "token=abc123";
+// UI35: after the codes are saved, into the desk.
+const push = vi.fn();
 vi.mock("next/navigation", () => ({
   usePathname: () => "/admin/team",
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ push, replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(search),
 }));
 
@@ -49,13 +51,13 @@ beforeEach(() => {
       const body = await request.json();
       posts.push({ url: "add", body });
       return HttpResponse.json(
-        { member: row({ id: 3, name: "Bea Santos", mobile: "+639175550001", you: false, set_up: false }), setup_url: "https://openow.test/admin/setup?token=xyz" },
+        { member: row({ id: 3, name: "Bea Santos", mobile: "+639175550001", you: false, set_up: false }), sent_to: "+639175550001" },
         { status: 201 },
       );
     }),
     http.post(`${API}/api/admin/team/:id/invite`, ({ params }) => {
       posts.push({ url: `invite-${params.id}`, body: null });
-      return HttpResponse.json({ setup_url: "https://openow.test/admin/setup?token=new" });
+      return HttpResponse.json({ sent_to: "+639181112222" });
     }),
     http.post(`${API}/api/admin/team/:id/status`, async ({ params, request }) => {
       posts.push({ url: `status-${params.id}`, body: await request.json() });
@@ -71,20 +73,40 @@ beforeEach(() => {
 });
 
 describe("adding an admin (UI34-2)", () => {
-  it("name, mobile and role (Viewer by default); then the link to copy", async () => {
+  it("name, mobile and role (Viewer by default); a confirm; then sent, with no link shown (UI35)", async () => {
     const user = userEvent.setup();
     renderWithQuery(<AdminRoot><TeamDesk /></AdminRoot>);
     await user.click(await screen.findByRole("button", { name: "Add admin" }));
     const dialog = screen.getByRole("dialog", { name: "Add an admin" });
+    expect(dialog.className).toContain("sm:max-w-md"); // UI35: a narrow form
     const role = within(dialog).getByLabelText("Role") as HTMLSelectElement;
     await vi.waitFor(() => expect(role.value).toBe("viewer"));
     await user.type(within(dialog).getByLabelText("Name"), "Bea Santos");
     await user.type(within(dialog).getByLabelText("Mobile"), "0917 555 0001");
     await user.selectOptions(role, "finance");
     await user.click(within(dialog).getByRole("button", { name: "Add admin" }));
+    // UI35: nothing is created until they confirm.
+    const confirm = await screen.findByRole("alertdialog", { name: "Add Bea Santos as Finance?" });
+    expect(within(confirm).getByText(/We'll text a setup link to \+63 917 555 0001/)).toBeTruthy();
+    expect(posts).toEqual([]);
+    await user.click(within(confirm).getByRole("button", { name: "Add and send link" }));
     await vi.waitFor(() => expect(posts).toEqual([{ url: "add", body: { name: "Bea Santos", mobile: "0917 555 0001", access: "finance" } }]));
-    expect(await within(dialog).findByText(/We texted a setup link to \+63 917 555 0001/)).toBeTruthy();
-    expect(within(dialog).getByRole("button", { name: "Copy setup link" })).toBeTruthy();
+    expect(await within(dialog).findByText(/The setup link was sent to \+63 917 555 0001/)).toBeTruthy();
+    expect(within(dialog).queryByRole("button", { name: /Copy/ })).toBeNull();
+    expect(within(dialog).queryByLabelText("Setup link")).toBeNull();
+  });
+
+  it("cancelling the confirm adds nobody (UI35)", async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<AdminRoot><TeamDesk /></AdminRoot>);
+    await user.click(await screen.findByRole("button", { name: "Add admin" }));
+    const dialog = screen.getByRole("dialog", { name: "Add an admin" });
+    await user.type(within(dialog).getByLabelText("Name"), "Bea Santos");
+    await user.type(within(dialog).getByLabelText("Mobile"), "09175550001");
+    await user.click(within(dialog).getByRole("button", { name: "Add admin" }));
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Cancel" }));
+    expect(posts).toEqual([]);
+    expect(within(dialog).getByLabelText("Name")).toBeTruthy();
   });
 
   it("the form says what's missing before sending", async () => {
@@ -131,22 +153,78 @@ describe("adding an admin (UI34-2)", () => {
   });
 });
 
-describe("setting up from the link (UI34-2)", () => {
-  it("a new password twice, then sign in", async () => {
+describe("setting up from the link in one sitting (UI35)", () => {
+  let confirmed = false;
+  beforeEach(() => {
+    confirmed = false;
+    server.use(
+      http.post(`${API}/api/admin/setup/start`, async ({ request }) => {
+        const body = (await request.json()) as { token: string };
+        if (body.token === "old") return HttpResponse.json({ code: "link_expired", detail: "expired" }, { status: 400 });
+        return HttpResponse.json(
+          confirmed
+            ? { name: "Bea Santos", role: "finance", role_label: "Finance", step: "password" }
+            : { name: "Bea Santos", role: "finance", role_label: "Finance", step: "authenticator", secret: "JBSWY3DPEHPK3PXP", otpauth_url: "otpauth://totp/Openow?secret=JBSWY3DPEHPK3PXP" },
+        );
+      }),
+      http.post(`${API}/api/admin/setup/authenticator`, async ({ request }) => {
+        const body = (await request.json()) as { code: string };
+        posts.push({ url: "app", body });
+        if (body.code === "000000") return HttpResponse.json({ code: "bad_code", detail: "That code is not right." }, { status: 400 });
+        confirmed = true;
+        return HttpResponse.json({ ok: true });
+      }),
+      http.post(`${API}/api/admin/setup`, async ({ request }) => {
+        posts.push({ url: "setup", body: await request.json() });
+        return HttpResponse.json({ recovery_codes: Array.from({ length: 10 }, (_, i) => `abcd-00${i}`) });
+      }),
+    );
+  });
+
+  it("app, then password, then recovery codes, then the desk", async () => {
     const user = userEvent.setup();
     renderWithQuery(<AdminRoot><AdminSetup /></AdminRoot>);
+    expect(await screen.findByText(/Welcome, Bea Santos/)).toBeTruthy();
+    expect(screen.getByText("Finance")).toBeTruthy();
+    expect(screen.getByText("Step 1 of 3")).toBeTruthy();
+    expect(screen.getByText("JBSWY3DPEHPK3PXP")).toBeTruthy();
+    await user.type(within(screen.getByRole("group", { name: "Code from the app" })).getByLabelText("Digit 1 of 6"), "123456");
+    await user.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(await screen.findByText("Step 2 of 3")).toBeTruthy();
     await user.type(screen.getByLabelText("New password"), "a long new admin passphrase");
     await user.type(screen.getByLabelText("New password again"), "a long new admin passphrase");
     await user.click(screen.getByRole("button", { name: "Set password" }));
-    expect(await screen.findByText(/Password set\. Sign in to set up your authenticator app/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/admin/login");
-    expect(posts).toEqual([{ url: "setup", body: { token: "abc123", password: "a long new admin passphrase" } }]);
+    expect(await screen.findByText("Step 3 of 3")).toBeTruthy();
+    expect(within(screen.getByRole("list", { name: "Recovery codes" })).getAllByRole("listitem")).toHaveLength(10);
+    expect(posts).toEqual([
+      { url: "app", body: { token: "abc123", code: "123456" } },
+      { url: "setup", body: { token: "abc123", password: "a long new admin passphrase" } },
+    ]);
+    await user.click(screen.getByLabelText("I've put them somewhere safe"));
+    await user.click(screen.getByRole("button", { name: "I saved them" }));
+    await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/admin"));
+  });
+
+  it("a wrong code says so and stays on step 1", async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<AdminRoot><AdminSetup /></AdminRoot>);
+    await user.type(within(await screen.findByRole("group", { name: "Code from the app" })).getByLabelText("Digit 1 of 6"), "000000");
+    await user.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(await screen.findByText("That code didn't work. Codes change every 30 seconds.")).toBeTruthy();
+    expect(screen.getByText("Step 1 of 3")).toBeTruthy();
+  });
+
+  it("reopened after the app step, it resumes at the password", async () => {
+    confirmed = true;
+    renderWithQuery(<AdminRoot><AdminSetup /></AdminRoot>);
+    expect(await screen.findByText("Step 2 of 3")).toBeTruthy();
   });
 
   it("short or different passwords are caught before sending", async () => {
+    confirmed = true;
     const user = userEvent.setup();
     renderWithQuery(<AdminRoot><AdminSetup /></AdminRoot>);
-    await user.type(screen.getByLabelText("New password"), "short");
+    await user.type(await screen.findByLabelText("New password"), "short");
     expect(screen.getByText("Too short: use at least 12 characters.")).toBeTruthy();
     await user.clear(screen.getByLabelText("New password"));
     await user.type(screen.getByLabelText("New password"), "a long new admin passphrase");
@@ -158,11 +236,7 @@ describe("setting up from the link (UI34-2)", () => {
 
   it("an old link says to ask for a new one", async () => {
     search = "token=old";
-    const user = userEvent.setup();
     renderWithQuery(<AdminRoot><AdminSetup /></AdminRoot>);
-    await user.type(screen.getByLabelText("New password"), "a long new admin passphrase");
-    await user.type(screen.getByLabelText("New password again"), "a long new admin passphrase");
-    await user.click(screen.getByRole("button", { name: "Set password" }));
     expect(await screen.findByText("This link has expired or was already used. Ask a Full admin to send a new one.")).toBeTruthy();
   });
 
