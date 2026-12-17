@@ -132,7 +132,7 @@ export function Glance({ className }: { className?: string }) {
     <section aria-label="At a glance" className={cn("grid gap-2 rounded-xl border border-ad-line bg-ad-surface p-4", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-[17px] font-bold">At a glance</h2>
-        <div role="radiogroup" aria-label="Period" className="grid grid-cols-4 gap-0.5 rounded-lg bg-ad-raised p-0.5">
+        <div role="radiogroup" aria-label="Period" className="flex max-w-full min-w-0 gap-0.5 rounded-lg bg-ad-raised p-0.5">
           {PERIODS.map((p) => (
             <button
               key={p.value}
@@ -141,7 +141,7 @@ export function Glance({ className }: { className?: string }) {
               aria-checked={period === p.value}
               onClick={() => setPeriod(p.value)}
               className={cn(
-                "min-h-7 rounded-md px-2 text-xs text-ad-muted",
+                "min-h-7 min-w-0 flex-1 rounded-md px-1.5 text-xs whitespace-nowrap text-ad-muted sm:px-2",
                 period === p.value && "bg-ad-surface font-semibold text-ad-ink shadow-sm",
               )}
             >

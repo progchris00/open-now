@@ -197,6 +197,11 @@ export function AuditDesk() {
           </div>
         </Drawer>
       )}
+      {id !== null && audit.isSuccess && !entry && (
+        <Drawer title="Entry not found" onClose={() => setOpen(null)}>
+          <p className="text-sm text-ad-muted">This entry is no longer available.</p>
+        </Drawer>
+      )}
     </div>
   );
 }
