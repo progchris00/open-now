@@ -40,3 +40,20 @@ def test_order_changes_publish(area, food, published, set_settings) -> None:
     published.clear()
     post_save.send(sender=Order, instance=Order(shop=shop), created=True)
     assert published == [("admins", "orders")]
+
+
+def test_new_activity_and_complaints_publish_ui31(published, rollback) -> None:
+    from django.contrib.auth import get_user_model
+    from django.db.models.signals import post_save
+
+    from audit.log import record
+    from support.models import Complaint
+
+    user = get_user_model().objects.create_user(username="ui31-live")
+    published.clear()
+    record(who=user, what="cash.record", target=user, after={"x": 1})
+    assert ("admins", "activity") in published
+
+    published.clear()
+    post_save.send(sender=Complaint, instance=None, created=True)
+    assert ("admins", "activity") in published

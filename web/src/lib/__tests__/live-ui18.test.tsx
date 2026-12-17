@@ -77,3 +77,9 @@ describe("instant updates (UI18-4)", () => {
     ).not.toThrow();
   });
 });
+
+describe("UI31-3: new activity refreshes Needs you and the activity lists", () => {
+  it("maps activity to the audit, counts and complaints queries", () => {
+    expect(LIVE_KEYS.activity).toEqual(expect.arrayContaining(["admin-audit", "admin-counts", "admin-complaints"]));
+  });
+});
