@@ -1108,6 +1108,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/preferences/saved-views/{page}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdminSavedViews"];
+        put: operations["putAdminSavedViews"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/preferences/search": {
         parameters: {
             query?: never;
@@ -6819,6 +6835,10 @@ export interface components {
             minutes: number | null;
             reason: string;
         };
+        SavedView: {
+            name: string;
+            query: string;
+        };
         SearchGroup: {
             type: components["schemas"]["SearchGroupTypeEnum"];
             total: number;
@@ -9346,6 +9366,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RiderPagePreference"];
+                };
+            };
+        };
+    };
+    getAdminSavedViews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedView"][];
+                };
+            };
+        };
+    };
+    putAdminSavedViews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                page: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedView"][];
+                "application/x-www-form-urlencoded": components["schemas"]["SavedView"][];
+                "multipart/form-data": components["schemas"]["SavedView"][];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedView"][];
                 };
             };
         };

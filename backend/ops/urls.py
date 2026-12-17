@@ -11,6 +11,7 @@ from . import (
     order_export,
     preferences,
     region_views,
+    saved_views,
     search,
     shop_page,
     stats,
@@ -166,6 +167,11 @@ urlpatterns = [
         "admin/preferences/shop-page",
         preferences.ShopPagePreferenceView.as_view(),
         name="admin-shop-page-preference",
+    ),
+    path(
+        "admin/preferences/saved-views/<str:page>",
+        saved_views.SavedViewsView.as_view(),
+        name="admin-saved-views",
     ),
     path(
         "admin/preferences/page-views",
