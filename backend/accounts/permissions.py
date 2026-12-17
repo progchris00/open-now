@@ -103,6 +103,10 @@ SUPPORT_CAN_WRITE = frozenset(
 )
 
 
+# UI32-1: reads a Support admin may not make: files of personal data.
+SUPPORT_CANNOT_READ = frozenset({"ops.order_export.OrderExportView"})
+
+
 def admin_access(user) -> str:
     """full | support. Django staff with no admin account count as full."""
     account = account_of(user)
@@ -133,9 +137,12 @@ class IsAdmin(_HasRole):
                 }
             )
         method = getattr(request, "method", "GET")
-        if method not in SAFE_METHODS and admin_access(request.user) == "support":
+        if admin_access(request.user) == "support":
             name = f"{view.__class__.__module__}.{view.__class__.__name__}"
-            if name not in SUPPORT_CAN_WRITE:
+            writing = method not in SAFE_METHODS
+            if (writing and name not in SUPPORT_CAN_WRITE) or (
+                not writing and name in SUPPORT_CANNOT_READ
+            ):
                 raise PermissionDenied(
                     {
                         "code": "support_read_only",

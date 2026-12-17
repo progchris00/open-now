@@ -29,6 +29,7 @@ import { type Column, Table } from "../ui/table";
 import { useToast } from "../ui/toast";
 import { FilterRail, ShowFilter, StatTiles } from "../ui/tracker";
 import { PageHeader } from "../ui/page-header";
+import { FullOnly } from "../shell/useRole";
 
 type Day = { date: string; answer: string | null };
 type Row = {
@@ -218,7 +219,11 @@ export function ShopsTodayDesk() {
       <PageHeader
         title="Today's shops"
         description="Who checked in, who is open now, and who hasn't answered."
-        actions={area && <PauseArea area={area} />}
+        actions={area && (
+          <FullOnly>
+            <PauseArea area={area} />
+          </FullOnly>
+        )}
       />
       {area?.paused && (
         <p role="status" className="rounded-xl bg-ad-red-soft px-4 py-3 font-semibold text-ad-red">

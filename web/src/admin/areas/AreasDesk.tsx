@@ -41,6 +41,7 @@ import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { PageHeader } from "../ui/page-header";
 
 import { regionHref } from "./Regions";
+import { FullOnly, useCanChange } from "../shell/useRole";
 
 type Draft = {
   name: string;
@@ -491,12 +492,17 @@ function AreaForm({ area, draft, setDraft, onDone, clashes = [] }: FormProps) {
           Cancel
         </Button>
       </div>
-      {area && <DeleteArea area={area} onDone={onDone} />}
+      {area && (
+        <FullOnly>
+          <DeleteArea area={area} onDone={onDone} />
+        </FullOnly>
+      )}
     </form>
   );
 }
 
 function AreaRow({ area, selected, onEdit, onShow }: { area: AdminArea; selected: boolean; onEdit: () => void; onShow?: () => void }) {
+  const canChange = useCanChange();
   const barangays = (area.barangays ?? []).length;
   return (
     <article
@@ -523,7 +529,7 @@ function AreaRow({ area, selected, onEdit, onShow }: { area: AdminArea; selected
         {Number(area.radius_km)} km radius, {area.shops} {area.shops === 1 ? "shop" : "shops"}, {barangays}{" "}
         {barangays === 1 ? "barangay" : "barangays"}
       </p>
-      {!selected && (
+      {!selected && canChange && (
         <IconButton label={`Edit ${area.name}`} className="justify-self-start text-ad-green" onClick={onEdit}>
           <Pencil aria-hidden="true" className="size-4" />
         </IconButton>
@@ -741,6 +747,7 @@ function AreasByRegion({
 }
 
 export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
+  const canChange = useCanChange();
   const areas = useAdminAreas();
   const stats = useAreaStats();
   const [editing, setEditing] = useState<Editing>(null);
@@ -830,7 +837,7 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
                   </label>
               </AreaFilter>
             )}
-            {!editing && <Button onClick={() => setEditing({ id: "new", draft: EMPTY })}>Add area</Button>}
+            {!editing && canChange && <Button onClick={() => setEditing({ id: "new", draft: EMPTY })}>Add area</Button>}
           </>
         }
       >

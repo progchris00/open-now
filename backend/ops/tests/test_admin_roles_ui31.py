@@ -194,10 +194,10 @@ def test_support_cannot_export_orders_ui32(api, support) -> None:
     from accounts.permissions import SUPPORT_CANNOT_READ
 
     assert "ops.order_export.OrderExportView" in SUPPORT_CANNOT_READ
-    reply = api(support).get("/api/admin/orders/export")
+    reply = api(support).get("/api/admin/orders/export?file=csv")
     assert reply.status_code == 403
     assert reply.data["code"] == "support_read_only"
 
 
 def test_full_admin_can_export_orders_ui32(api, set_settings) -> None:
-    assert api(admin()).get("/api/admin/orders/export").status_code == 200
+    assert api(admin()).get("/api/admin/orders/export?file=csv").status_code == 200

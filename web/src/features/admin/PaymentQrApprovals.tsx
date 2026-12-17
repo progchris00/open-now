@@ -8,11 +8,14 @@ import { adminPaymentQrUrl, usePendingPaymentQrs, useReviewPaymentQr } from "@/a
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
 import { DocumentViewer } from "@/components/ui/document-viewer";
+import { useCanChange } from "@/admin/shell/useRole";
 
 export function PaymentQrApprovals() {
   const qrs = usePendingPaymentQrs();
   const review = useReviewPaymentQr();
   const confirm = useConfirm();
+  // UI32-1: only Full admins approve payment QRs.
+  const canChange = useCanChange();
   if (!qrs.data?.length) return null;
   return (
     <section aria-label={`Payment QRs (${qrs.data.length})`} className="grid gap-3">
@@ -35,6 +38,7 @@ export function PaymentQrApprovals() {
               {qr.number_last4 ? ` · ending ${qr.number_last4}` : ""}
             </p>
             <p className="text-sm text-muted">Owner: {qr.owner_name || "not set"}</p>
+            {canChange && (
             <div className="flex gap-2">
               <Button size="sm" disabled={review.isPending} onClick={() => review.mutate({ id: qr.id, approve: true })}>
                 Approve
@@ -57,6 +61,7 @@ export function PaymentQrApprovals() {
                 Reject
               </Button>
             </div>
+            )}
           </div>
         </article>
       ))}
