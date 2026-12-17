@@ -21,13 +21,15 @@ beforeEach(() => {
   router.replace.mockReset();
   nav.search = "";
   server.use(
-    http.get(`${API}/api/admin/audit`, () =>
-      HttpResponse.json([
+    http.get(`${API}/api/admin/audit`, ({ request }) => {
+      // UI31-1: dates are filtered on the server.
+      const q = new URL(request.url).searchParams;
+      return HttpResponse.json([
         { id: 9, who: 1, who_label: "Ana", who_phone: "+639171234567", what: "setting.value", target_type: "setting", target_id: "delivery_base_fee", before: 35, after: 40, when: "2026-12-07T02:00:00Z" },
         { id: 8, who: null, who_label: "", who_phone: null, what: "area.updated", target_type: "area", target_id: "2", before: { radius_km: "5", name: "Banga" }, after: { radius_km: "3", name: "Banga" }, when: "2026-12-06T02:00:00Z" },
         { id: 7, who: 1, who_label: "Ana", who_phone: "+639171234567", what: "shop.approved", target_type: "shop", target_id: "4", before: null, after: null, when: "2026-12-01T02:00:00Z" },
-      ]),
-    ),
+      ].filter((r) => inRange(r.when, q.get("start") ?? "", q.get("end") ?? "")));
+    }),
   );
 });
 

@@ -270,24 +270,24 @@ def test_one_entry_by_id_ui30(admin_client) -> None:
 
 def test_search_and_dates_ui31(admin_client) -> None:
     from datetime import datetime
+    from unittest.mock import patch
     from zoneinfo import ZoneInfo
 
     from django.contrib.auth import get_user_model
 
     from accounts.models import Account
     from audit.log import record
-    from audit.models import AuditLog
 
     client, admin = admin_client
     target = get_user_model().objects.create_user(username=f"t-{uuid4().hex}")
     Account.objects.create(user=target, mobile="+639170000111", name="Marites Cruz")
-    a = record(who=admin, what="cash.record", target=target, after={"x": 1})
-    b = record(who=admin, what="shop.approved", target=admin, after={"x": 2})
     manila = ZoneInfo("Asia/Manila")
-    AuditLog.objects.filter(pk=a.pk).update(when=datetime(2026, 1, 5, 1, tzinfo=manila))
-    AuditLog.objects.filter(pk=b.pk).update(
-        when=datetime(2026, 1, 7, 23, tzinfo=manila)
-    )
+    jan5 = datetime(2026, 1, 5, 1, tzinfo=manila)
+    jan7 = datetime(2026, 1, 7, 23, tzinfo=manila)
+    with patch("django.utils.timezone.now", return_value=jan5):
+        a = record(who=admin, what="cash.record", target=target, after={"x": 1})
+    with patch("django.utils.timezone.now", return_value=jan7):
+        b = record(who=admin, what="shop.approved", target=admin, after={"x": 2})
 
     ids = lambda **q: [r["id"] for r in client.get("/api/admin/audit", q).data]  # noqa: E731
 

@@ -303,6 +303,11 @@ paths:
       summary: List audit entries
       parameters:
       - in: query
+        name: end
+        schema:
+          type: string
+        description: Last day, YYYY-MM-DD (Manila).
+      - in: query
         name: group
         schema:
           type: string
@@ -326,6 +331,16 @@ paths:
           type: integer
         description: At most this many, newest first (1-500).
       - in: query
+        name: q
+        schema:
+          type: string
+        description: Search who, the action and the target (2-100 characters).
+      - in: query
+        name: start
+        schema:
+          type: string
+        description: First day, YYYY-MM-DD (Manila).
+      - in: query
         name: target_id
         schema:
           type: string
@@ -333,6 +348,11 @@ paths:
         name: target_type
         schema:
           type: string
+      - in: query
+        name: what
+        schema:
+          type: string
+        description: Comma-separated action codes that also match.
       tags:
       - admin
       security:

@@ -453,8 +453,16 @@ export function useUpdateSetting() {
  * `live` (UI6-3): the dashboard rail refreshes every 30 s while visible.
  * UI7-4: `group` (a kind of action) and `limit` are asked of the server.
  */
-export function useAudit(targetId: string, live = false, extra: { group?: string; limit?: number } = {}) {
+export function useAudit(
+  targetId: string,
+  live = false,
+  extra: { group?: string; limit?: number; q?: string; what?: string[]; start?: string; end?: string } = {},
+) {
   const query = {
+    ...(extra.q ? { q: extra.q } : {}),
+    ...(extra.what?.length ? { what: extra.what.join(",") } : {}),
+    ...(extra.start ? { start: extra.start } : {}),
+    ...(extra.end ? { end: extra.end } : {}),
     ...(targetId ? { target_id: targetId } : {}),
     ...(extra.group && extra.group !== "all" ? { group: extra.group as never } : {}),
     ...(extra.limit ? { limit: extra.limit } : {}),

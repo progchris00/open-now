@@ -7686,14 +7686,22 @@ export interface operations {
     getAdminAudit: {
         parameters: {
             query?: {
+                /** @description Last day, YYYY-MM-DD (Manila). */
+                end?: string;
                 /** @description Only this kind of action. */
                 group?: "area" | "money" | "order" | "rider" | "security" | "shop" | "talk";
                 /** @description Just this entry. */
                 id?: number;
                 /** @description At most this many, newest first (1-500). */
                 limit?: number;
+                /** @description Search who, the action and the target (2-100 characters). */
+                q?: string;
+                /** @description First day, YYYY-MM-DD (Manila). */
+                start?: string;
                 target_id?: string;
                 target_type?: string;
+                /** @description Comma-separated action codes that also match. */
+                what?: string;
             };
             header?: never;
             path?: never;
