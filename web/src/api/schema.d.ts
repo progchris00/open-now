@@ -1936,6 +1936,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/team/{id}/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description UI31-7: a Full admin sets another admin's access (Full or Support).
+         *     Never your own, never the last Full admin; audited and texted.
+         */
+        post: operations["adminSetAccess"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/team/{id}/reset-authenticator": {
         parameters: {
             query?: never;
@@ -4122,6 +4142,12 @@ export interface components {
             /** Format: double */
             share_in_time: number | null;
         };
+        /**
+         * @description * `full` - full
+         *     * `support` - support
+         * @enum {string}
+         */
+        AccessEnum: "full" | "support";
         Account: {
             role?: components["schemas"]["Role28dEnum"];
             mobile: string;
@@ -4130,6 +4156,8 @@ export interface components {
             readonly mfa_verified: boolean;
             /** @description A6: owner | manager | staff at the shop they work at, else None. */
             readonly shop_role: string | null;
+            /** @description UI31-7: full | support for admins, else None. */
+            readonly admin_access: string | null;
         };
         /**
          * @description * `active` - Active
@@ -4157,6 +4185,9 @@ export interface components {
             /** Format: double */
             longitude?: number | null;
             is_default?: boolean;
+        };
+        AdminAccess: {
+            access: components["schemas"]["AccessEnum"];
         };
         AdminArea: {
             readonly id: number;
@@ -4381,6 +4412,8 @@ export interface components {
             readonly mfa_verified: boolean;
             /** @description A6: owner | manager | staff at the shop they work at, else None. */
             readonly shop_role: string | null;
+            /** @description UI31-7: full | support for admins, else None. */
+            readonly admin_access: string | null;
             recovery_codes?: string[];
             recovery_codes_left?: number;
         };
@@ -7239,6 +7272,7 @@ export interface components {
         TeamMember: {
             id: number;
             is_owner: boolean;
+            admin_access: string;
             name: string;
             mobile: string;
             status: string;
@@ -10881,6 +10915,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TeamMember"][];
+                };
+            };
+        };
+    };
+    adminSetAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminAccess"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdminAccess"];
+                "multipart/form-data": components["schemas"]["AdminAccess"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamMember"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInError"];
                 };
             };
         };

@@ -21,10 +21,23 @@ class AccountSerializer(serializers.ModelSerializer):
     # S2-01.2: whether this session passed the admin password + code step.
     mfa_verified = serializers.SerializerMethodField()
     shop_role = serializers.SerializerMethodField()
+    admin_access = serializers.SerializerMethodField()
 
     class Meta:
         model = Account
-        fields = ["role", "mobile", "name", "status", "mfa_verified", "shop_role"]
+        fields = [
+            "role",
+            "mobile",
+            "name",
+            "status",
+            "mfa_verified",
+            "shop_role",
+            "admin_access",
+        ]
+
+    def get_admin_access(self, account) -> str | None:
+        """UI31-7: full | support for admins, else None."""
+        return account.admin_access if account.role == Account.Role.ADMIN else None
 
     def get_shop_role(self, account) -> str | None:
         """A6: owner | manager | staff at the shop they work at, else None."""

@@ -14,6 +14,7 @@ import {
   useAdminAlerts,
   useAdminSessions,
   useAdminTeam,
+  useSetAdminAccess,
   useOwnerReset,
   useSetAdminAlerts,
   useChangePassword,
@@ -29,7 +30,7 @@ import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { Drawer } from "../ui/drawer";
-import { Field, Input } from "../ui/field";
+import { Field, Input, Select } from "../ui/field";
 import { OtpInput } from "../ui/otp";
 import { formatPhone } from "../ui/phone";
 import { ErrorState, Skeleton } from "../ui/states";
@@ -515,12 +516,52 @@ function OwnerReset({ id, who, onClose }: { id: number; who: string; onClose: ()
   );
 }
 
+const ACCESS: Record<string, string> = { full: "Full", support: "Support" };
+
+/** UI31-7: a Full admin changes another admin's role (never their own). */
+function RoleCell({ member, canChange }: { member: { id: number; name: string; mobile: string; admin_access: string; you: boolean }; canChange: boolean }) {
+  const set = useSetAdminAccess();
+  const confirm = useAdminConfirm();
+  const toast = useToast();
+  const who = member.name || formatPhone(member.mobile);
+  if (!canChange || member.you) return <Badge tone={member.admin_access === "full" ? "green" : "neutral"}>{ACCESS[member.admin_access] ?? member.admin_access}</Badge>;
+  return (
+    <span className="grid gap-1">
+      <Select
+        aria-label={`Role for ${who}`}
+        value={member.admin_access}
+        disabled={set.isPending}
+        onChange={async (event) => {
+          const access = event.target.value as "full" | "support";
+          const answer = await confirm({
+            title: `Change ${who} to ${ACCESS[access]}?`,
+            body:
+              access === "support"
+                ? "Support can see every page, send messages, resolve complaints and assign riders. They can't change money, settings, areas, approvals or roles."
+                : "Full can do everything, including changing roles.",
+            confirmLabel: "Change role",
+            change: { before: ACCESS[member.admin_access], after: ACCESS[access] },
+          });
+          if (!answer.ok) return;
+          set.mutate({ id: member.id, access }, { onSuccess: () => toast(`${who} is now ${ACCESS[access]}`) });
+        }}
+        className="min-h-9"
+      >
+        <option value="full">Full</option>
+        <option value="support">Support</option>
+      </Select>
+      {set.isError && <span className="text-sm text-ad-red">{errorMessage(set.error, "The role could not be changed.")}</span>}
+    </span>
+  );
+}
+
 function Team() {
   const team = useAdminTeam();
   const [resetting, setResetting] = useState<{ id: number; who: string } | null>(null);
   if (team.isPending) return <Skeleton label="Loading the admin team" lines={3} />;
   if (team.isError) return <ErrorState message="The admin team could not be loaded." onRetry={() => void team.refetch()} />;
   const iOwn = team.data.some((m) => m.you && m.is_owner);
+  const iAmFull = team.data.some((m) => m.you && m.admin_access === "full");
   return (
     <section aria-labelledby="team" className="grid gap-3">
       <h2 id="team" className="text-[19px] font-bold">
@@ -532,6 +573,7 @@ function Team() {
             <tr>
               <th scope="col" className="px-4 py-2">Name</th>
               <th scope="col" className="px-4 py-2">Mobile</th>
+              <th scope="col" className="px-4 py-2">Role</th>
               <th scope="col" className="px-4 py-2">Authenticator</th>
               <th scope="col" className="px-4 py-2">Last sign-in</th>
               {iOwn && (
@@ -551,7 +593,10 @@ function Team() {
                     {m.is_owner && <Badge>Owner</Badge>}
                   </span>
                 </td>
-                <td className="ad-num px-4 py-2.5">{formatPhone(m.mobile)}</td>
+                <td className="ad-num px-4 py-2.5 whitespace-nowrap">{formatPhone(m.mobile)}</td>
+                <td className="px-4 py-2.5">
+                  <RoleCell member={m} canChange={iAmFull} />
+                </td>
                 <td className="px-4 py-2.5">
                   {m.authenticator_on ? <Badge tone="green">On</Badge> : <Badge tone="amber">Not set up</Badge>}
                 </td>

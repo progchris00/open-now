@@ -3660,6 +3660,60 @@ paths:
                 items:
                   $ref: '#/components/schemas/TeamMember'
           description: ''
+  /api/admin/team/{id}/access:
+    post:
+      operationId: adminSetAccess
+      description: |-
+        UI31-7: a Full admin sets another admin's access (Full or Support).
+        Never your own, never the last Full admin; audited and texted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminAccess'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminAccess'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminAccess'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamMember'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
   /api/admin/team/{id}/reset-authenticator:
     post:
       operationId: adminOwnerResetAuthenticator
@@ -7746,6 +7800,14 @@ components:
       required:
       - average_minutes
       - share_in_time
+    AccessEnum:
+      enum:
+      - full
+      - support
+      type: string
+      description: |-
+        * `full` - full
+        * `support` - support
     Account:
       type: object
       properties:
@@ -7769,7 +7831,14 @@ components:
           description: 'A6: owner | manager | staff at the shop they work at, else
             None.'
           readOnly: true
+        admin_access:
+          type:
+          - string
+          - 'null'
+          description: 'UI31-7: full | support for admins, else None.'
+          readOnly: true
       required:
+      - admin_access
       - mfa_verified
       - mobile
       - shop_role
@@ -7843,6 +7912,13 @@ components:
       - id
       - place_label
       - street
+    AdminAccess:
+      type: object
+      properties:
+        access:
+          $ref: '#/components/schemas/AccessEnum'
+      required:
+      - access
     AdminArea:
       type: object
       properties:
@@ -8527,6 +8603,12 @@ components:
           description: 'A6: owner | manager | staff at the shop they work at, else
             None.'
           readOnly: true
+        admin_access:
+          type:
+          - string
+          - 'null'
+          description: 'UI31-7: full | support for admins, else None.'
+          readOnly: true
         recovery_codes:
           type: array
           items:
@@ -8534,6 +8616,7 @@ components:
         recovery_codes_left:
           type: integer
       required:
+      - admin_access
       - mfa_verified
       - mobile
       - shop_role
@@ -15792,6 +15875,8 @@ components:
           type: integer
         is_owner:
           type: boolean
+        admin_access:
+          type: string
         name:
           type: string
         mobile:
@@ -15808,6 +15893,7 @@ components:
         you:
           type: boolean
       required:
+      - admin_access
       - authenticator_on
       - id
       - is_owner

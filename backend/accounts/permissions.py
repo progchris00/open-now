@@ -8,7 +8,7 @@ which also admits Django staff (people managing the pilot in /admin).
 from __future__ import annotations
 
 from rest_framework.exceptions import PermissionDenied
-from rest_framework.permissions import BasePermission
+from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 from .models import Account
 
@@ -63,6 +63,54 @@ class IsRider(_HasRole):
     role = Account.Role.RIDER
 
 
+# UI31-7: the only admin writes a Support admin may make. Everything else
+# (money, settings, areas, approvals, staff, reviews, blocks, places, roles)
+# is refused with 403 support_read_only. Deny by default: a new view is
+# closed to Support until it is added here.
+SUPPORT_CAN_WRITE = frozenset(
+    {
+        # Messages and complaints.
+        "inbox.views.AdminMessagesView",
+        "inbox.views.AdminTypingView",
+        "support.views.AdminResolveView",
+        # Orders: give a waiting order a rider; nudge shops.
+        "riders.task_views.AdminAssignView",
+        "ops.views.ShopPokeView",
+        "ops.views.ShopPokeManyView",
+        # Their own sign-in and alerts.
+        "accounts.views.AdminPasswordView",
+        "accounts.views.AdminEndSessionView",
+        "accounts.views.AdminEndOtherSessionsView",
+        "accounts.views.AdminAlertsView",
+        "accounts.views.AdminRegenerateCodesView",
+        "accounts.views.AdminNewAuthenticatorView",
+        "accounts.views.AdminConfirmAuthenticatorView",
+        # Their own view choices (per admin, no effect on others).
+        "ops.preferences.DashboardPreferenceView",
+        "ops.preferences.SearchPreferenceView",
+        "ops.preferences.OrdersTablePreferenceView",
+        "ops.preferences.TablesPreferenceView",
+        "ops.preferences.OrdersFiltersPreferenceView",
+        "ops.preferences.ShopsTodayPreferenceView",
+        "ops.preferences.ShopPagePreferenceView",
+        "ops.preferences.PageViewView",
+        "ops.preferences.RiderPagePreferenceView",
+        "ops.saved_views.SavedViewsView",
+        "ops.figures.FigureListView",
+        "ops.figures.FigurePreviewView",
+        "ops.figures.FigureDetailView",
+    }
+)
+
+
+def admin_access(user) -> str:
+    """full | support. Django staff with no admin account count as full."""
+    account = account_of(user)
+    if account is None or account.role != Account.Role.ADMIN:
+        return "full"
+    return account.admin_access or "full"
+
+
 class IsAdmin(_HasRole):
     """An admin who signed in with a password and an authenticator code
     (S2-01.1); a phone-code session gets 403 mfa_required."""
@@ -84,6 +132,16 @@ class IsAdmin(_HasRole):
                     "detail": "Sign in with your password and authenticator code.",
                 }
             )
+        method = getattr(request, "method", "GET")
+        if method not in SAFE_METHODS and admin_access(request.user) == "support":
+            name = f"{view.__class__.__module__}.{view.__class__.__name__}"
+            if name not in SUPPORT_CAN_WRITE:
+                raise PermissionDenied(
+                    {
+                        "code": "support_read_only",
+                        "detail": "Your role can't do this. Ask a Full admin.",
+                    }
+                )
         return True
 
 
