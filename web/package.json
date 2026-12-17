@@ -33,7 +33,7 @@
     "react-hook-form": "7.85.0",
     "recharts": "^3.11.3",
     "tailwind-merge": "3.4.0",
-    "zod": "4.6.0",
+    "zod": "4.6.7",
     "zustand": "5.0.16"
   },
   "devDependencies": {
