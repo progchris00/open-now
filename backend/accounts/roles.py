@@ -74,6 +74,7 @@ ROLE_CAPS: dict[str, frozenset[str]] = {
 # Every admin may change their own sign-in, alerts and view choices.
 OWN_VIEWS = frozenset(
     {
+        "accounts.views.AdminStepUpView",
         "accounts.views.AdminPasswordView",
         "accounts.views.AdminEndSessionView",
         "accounts.views.AdminEndOtherSessionsView",
@@ -142,6 +143,22 @@ VIEW_CAP: dict[str, frozenset[str]] = {
     "accounts.views.AdminStatusView": frozenset({"team"}),
     "accounts.views.AdminOwnerResetView": frozenset({"team"}),
 }
+
+# UI36-1: writes that also need the authenticator code again within the last
+# 10 minutes (accounts/admin_step_up.py): roles, admins, settings and money.
+STEP_UP_VIEWS = frozenset(
+    {
+        "accounts.views.AdminAccessView",
+        "accounts.views.AdminTeamView",
+        "accounts.views.AdminResendInviteView",
+        "accounts.views.AdminStatusView",
+        "accounts.views.AdminOwnerResetView",
+        "settings_store.views.admin_setting",
+        "billing.views.AdminBillPaymentView",
+        "cash.views.CashCorrectionView",
+        "ops.views.CashCaseDecisionView",
+    }
+)
 
 # Reads that need a capability: files of personal data.
 READ_CAP: dict[str, frozenset[str]] = {

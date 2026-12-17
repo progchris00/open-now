@@ -8,6 +8,8 @@
  */
 import createClient, { type Middleware } from "openapi-fetch";
 
+import { stepUp } from "@/admin/step-up/stepUp";
+
 import type { paths } from "./schema";
 
 /** A failed API call, with the HTTP status and the error body the API sent. */
@@ -69,6 +71,8 @@ export const api = createClient<paths>({
   fetch: (request) => globalThis.fetch(request),
 });
 api.use(csrf);
+// UI36-1: after csrf, so a resent request carries the token too.
+api.use(stepUp);
 
 type Result<T> = { data?: T; error?: unknown; response: Response };
 

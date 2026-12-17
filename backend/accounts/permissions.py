@@ -106,6 +106,18 @@ class IsAdmin(_HasRole):
                     "can't do this. Ask a Full admin.",
                 }
             )
+        from .roles import STEP_UP_VIEWS
+
+        if writing and name in STEP_UP_VIEWS:
+            from .admin_step_up import is_fresh
+
+            if not is_fresh(request):
+                raise PermissionDenied(
+                    {
+                        "code": "step_up_required",
+                        "detail": "Enter your authenticator code to continue.",
+                    }
+                )
         return True
 
 

@@ -1214,3 +1214,30 @@ class AdminOwnerResetView(APIView):
         )
         authenticator_reset(target.mobile)
         return Response({"reset": True})
+
+
+class AdminStepUpSerializer(serializers.Serializer):
+    code = serializers.CharField(max_length=40)
+
+
+class AdminStepUpView(APIView):
+    """UI36-1: the authenticator code (or a recovery code) again, before a
+    risky action. Opens a 10-minute window."""
+
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminStepUp",
+        request=AdminStepUpSerializer,
+        responses={200: None, **REFUSED},
+    )
+    def post(self, request):
+        from .admin_step_up import step_up
+
+        body = AdminStepUpSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            step_up(request, body.validated_data["code"])
+        except AdminSignInError as error:
+            return admin_refused(error)
+        return Response({"ok": True})

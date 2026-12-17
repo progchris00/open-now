@@ -6,6 +6,7 @@
  */
 import { createContext, type ReactNode, useContext, useEffect, useState, useSyncExternalStore } from "react";
 
+import { StepUpDialog } from "./step-up/StepUpDialog";
 import { AdminConfirmProvider } from "./ui/confirm";
 import { ToastProvider } from "./ui/toast";
 
@@ -62,7 +63,10 @@ export function AdminRoot({ children }: { children: ReactNode }) {
     <ThemeContext.Provider value={{ theme, mode, setMode }}>
       <div data-admin="" data-theme={theme} className="min-h-screen" suppressHydrationWarning>
         <AdminConfirmProvider>
-          <ToastProvider>{children}</ToastProvider>
+          <ToastProvider>
+            {children}
+            <StepUpDialog />
+          </ToastProvider>
         </AdminConfirmProvider>
       </div>
     </ThemeContext.Provider>

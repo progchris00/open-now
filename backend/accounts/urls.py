@@ -25,6 +25,7 @@ from .views import (
     AdminSetupView,
     AdminSignInHistoryView,
     AdminStatusView,
+    AdminStepUpView,
     AdminTeamView,
     AdminVerifyView,
     LogoutView,
@@ -70,6 +71,7 @@ urlpatterns = [
     ),
     path("admin/team/<int:id>/status", AdminStatusView.as_view(), name="admin-status"),
     path("admin/setup", AdminSetupView.as_view(), name="admin-setup"),
+    path("admin/step-up", AdminStepUpView.as_view(), name="admin-step-up"),
     path("admin/setup/start", AdminSetupStartView.as_view(), name="admin-setup-start"),
     path(
         "admin/setup/authenticator",
