@@ -20,6 +20,7 @@ let stepped = false;
 let calls: string[] = [];
 
 beforeEach(() => {
+  document.cookie = "csrftoken=test";
   stepped = false;
   calls = [];
   server.use(
