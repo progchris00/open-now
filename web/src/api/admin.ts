@@ -467,6 +467,15 @@ export function useAudit(targetId: string, live = false, extra: { group?: string
   });
 }
 
+/** UI30-2: one audit entry by id (for links to entries not loaded). */
+export function useAuditEntry(id: number | null) {
+  return useQuery({
+    queryKey: ["admin-audit", "one", id],
+    queryFn: () => unwrap(api.GET("/api/admin/audit", { params: { query: { id: id ?? 0 } } })),
+    enabled: id !== null,
+  });
+}
+
 export function useReport(query: { start: string; end: string; area?: number }) {
   return useQuery({
     queryKey: ["admin-report", query],

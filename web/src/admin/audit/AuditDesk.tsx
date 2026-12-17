@@ -11,11 +11,12 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import { type AuditEntry, useAudit, useSettings } from "@/api/admin";
+import { type AuditEntry, useAudit, useAuditEntry, useSettings } from "@/api/admin";
 import { describeKey, formatValue } from "@/features/admin/settings/catalog";
 
 import { changedKeys, changeLine, KINDS, ofKind, phrase, visibleChanges } from "./words";
 import { useOpenParam } from "../shell/useOpen";
+import { Button } from "../ui/button";
 import { Drawer } from "../ui/drawer";
 import { Field, Input } from "../ui/field";
 import { FilterRail, ShowFilter } from "../ui/tracker";
@@ -56,8 +57,13 @@ function lineOf(r: AuditEntry): string {
 const searchable = (r: AuditEntry) =>
   `${phrase(r)} ${lineOf(r)} ${r.who_label} ${r.who_phone ?? ""} ${r.target_label ?? ""} ${describeKey(r.target_id).label}`;
 
+/** UI30-2: the newest 100 first; Show more adds 100, up to the API's 500. */
+export const AUDIT_PAGE = 100;
+const AUDIT_MAX = 500;
+
 export function AuditDesk() {
-  const audit = useAudit("");
+  const [limit, setLimit] = useState(AUDIT_PAGE);
+  const audit = useAudit("", false, { limit: limit + 1 });
   // UI14-4: loads the server's setting labels, so changes read in its words.
   useSettings();
   const params = useSearchParams();
@@ -73,7 +79,7 @@ export function AuditDesk() {
   else if (audit.isError) body = <ErrorState message="The audit log could not be loaded." onRetry={() => void audit.refetch()} />;
   else {
     const needle = q.trim().toLowerCase();
-    const rows = audit.data.filter(
+    const rows = audit.data.slice(0, limit).filter(
       (r) => ofKind(r.what, kind) && inRange(r.when, from, to) && (!needle || searchable(r).toLowerCase().includes(needle)),
     );
     const columns: Column<AuditEntry>[] = [
@@ -106,8 +112,30 @@ export function AuditDesk() {
         empty="Nothing recorded for these filters."
       />
     );
+    const more = audit.data.length > limit;
+    if (more || limit >= AUDIT_MAX)
+      body = (
+        <div className="grid gap-3">
+          {body}
+          <div className="flex flex-wrap items-center gap-3 text-sm text-ad-muted">
+            {more && limit < AUDIT_MAX ? (
+              <>
+                <span>Searching the newest {limit} entries. Show more to search further.</span>
+                <Button variant="secondary" size="sm" onClick={() => setLimit((n) => Math.min(n + AUDIT_PAGE, AUDIT_MAX))}>
+                  Show more
+                </Button>
+              </>
+            ) : (
+              more && <span>Showing the newest {AUDIT_MAX}. Use dates to narrow.</span>
+            )}
+          </div>
+        </div>
+      );
   }
-  const entry = audit.data?.find((row) => row.id === id);
+  const loaded = audit.data?.find((row) => row.id === id);
+  // UI30-2: a link to an entry older than what's loaded fetches just that one.
+  const single = useAuditEntry(audit.isSuccess && !loaded ? id : null);
+  const entry = loaded ?? single.data?.find((row) => row.id === id);
 
   return (
     <div className="grid gap-6">
@@ -197,7 +225,7 @@ export function AuditDesk() {
           </div>
         </Drawer>
       )}
-      {id !== null && audit.isSuccess && !entry && (
+      {id !== null && audit.isSuccess && !entry && single.isSuccess && (
         <Drawer title="Entry not found" onClose={() => setOpen(null)}>
           <p className="text-sm text-ad-muted">This entry is no longer available.</p>
         </Drawer>
