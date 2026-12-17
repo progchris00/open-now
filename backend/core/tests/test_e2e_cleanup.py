@@ -187,3 +187,65 @@ def test_audit_history_is_kept(db) -> None:
     assert AuditLog.objects.filter(who=account.user).count() == entries
     others = Account.objects.filter(mobile__startswith="+63999").exclude(pk=account.pk)
     assert not others.exists()
+
+
+def _audited_test_admin():
+    from accounts.models import Account
+    from audit.log import record
+
+    seed()
+    account = Account.objects.filter(mobile__startswith="+63999").first()
+    record(who=account.user, what="product.saved", target=account)
+    return account
+
+
+def test_purge_audit_removes_test_accounts_and_their_entries_ui33(db) -> None:
+    """UI33-2: with --purge-audit --yes on a DEBUG machine, a test account
+    the audit log mentions is deleted together with its entries."""
+    from django.core.management import call_command
+    from django.test import override_settings
+
+    from accounts.models import Account
+    from audit.log import record
+    from audit.models import AuditLog
+    from catalog.tests.factories import make_user
+
+    real = make_user("admin")
+    record(who=real, what="settings.changed", target=real.account)
+    account = _audited_test_admin()
+    real_entries = AuditLog.objects.filter(who=real).count()
+
+    out = StringIO()
+    with override_settings(DEBUG=True):
+        call_command("e2e_cleanup", "--purge-audit", "--yes", stdout=out)
+
+    assert not Account.objects.filter(mobile__startswith="+63999").exists()
+    assert not AuditLog.objects.filter(who_id=account.user_id).exists()
+    assert AuditLog.objects.filter(who=real).count() == real_entries
+    assert "audit entr" in out.getvalue()
+
+
+def test_purge_audit_needs_yes_ui33(db) -> None:
+    from django.core.management import call_command
+    from django.test import override_settings
+
+    from accounts.models import Account
+
+    _audited_test_admin()
+    out = StringIO()
+    with override_settings(DEBUG=True):
+        call_command("e2e_cleanup", "--purge-audit", stdout=out)
+    assert "Would delete" in out.getvalue()
+    assert Account.objects.filter(mobile__startswith="+63999").exists()
+
+
+def test_purge_audit_refused_without_debug_ui33(db, monkeypatch) -> None:
+    """Never on staging: E2E_SEED_ALLOWED alone is not enough."""
+    from django.core.management import call_command
+    from django.core.management.base import CommandError
+    from django.test import override_settings
+
+    _audited_test_admin()
+    monkeypatch.setenv("E2E_SEED_ALLOWED", "true")
+    with override_settings(DEBUG=False), pytest.raises(CommandError, match="DEBUG"):
+        call_command("e2e_cleanup", "--purge-audit", "--yes", stdout=StringIO())
