@@ -8,14 +8,14 @@ import { adminPaymentQrUrl, usePendingPaymentQrs, useReviewPaymentQr } from "@/a
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
 import { DocumentViewer } from "@/components/ui/document-viewer";
-import { useCanChange } from "@/admin/shell/useRole";
+import { useCan } from "@/admin/shell/useRole";
 
 export function PaymentQrApprovals() {
   const qrs = usePendingPaymentQrs();
   const review = useReviewPaymentQr();
   const confirm = useConfirm();
   // UI32-1: only Full admins approve payment QRs.
-  const canChange = useCanChange();
+  const canChange = useCan("approvals");
   if (!qrs.data?.length) return null;
   return (
     <section aria-label={`Payment QRs (${qrs.data.length})`} className="grid gap-3">

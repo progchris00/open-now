@@ -16,6 +16,7 @@ from .views import (
     AdminPasswordView,
     AdminRecoveryView,
     AdminRegenerateCodesView,
+    AdminRolesView,
     AdminSecurityView,
     AdminSessionsView,
     AdminSignInHistoryView,
@@ -56,6 +57,7 @@ urlpatterns = [
     path("admin/security/alerts", AdminAlertsView.as_view(), name="admin-alerts"),
     path("admin/team", AdminTeamView.as_view(), name="admin-team"),
     path("admin/team/<int:id>/access", AdminAccessView.as_view(), name="admin-access"),
+    path("admin/roles", AdminRolesView.as_view(), name="admin-roles"),
     path(
         "admin/team/<int:id>/reset-authenticator",
         AdminOwnerResetView.as_view(),

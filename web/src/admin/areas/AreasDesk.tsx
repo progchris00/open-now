@@ -41,7 +41,7 @@ import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { PageHeader } from "../ui/page-header";
 
 import { regionHref } from "./Regions";
-import { FullOnly, useCanChange } from "../shell/useRole";
+import { Can, useCan } from "../shell/useRole";
 
 type Draft = {
   name: string;
@@ -493,16 +493,16 @@ function AreaForm({ area, draft, setDraft, onDone, clashes = [] }: FormProps) {
         </Button>
       </div>
       {area && (
-        <FullOnly>
+        <Can cap="operations">
           <DeleteArea area={area} onDone={onDone} />
-        </FullOnly>
+        </Can>
       )}
     </form>
   );
 }
 
 function AreaRow({ area, selected, onEdit, onShow }: { area: AdminArea; selected: boolean; onEdit: () => void; onShow?: () => void }) {
-  const canChange = useCanChange();
+  const canChange = useCan("operations");
   const barangays = (area.barangays ?? []).length;
   return (
     <article
@@ -747,7 +747,7 @@ function AreasByRegion({
 }
 
 export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
-  const canChange = useCanChange();
+  const canChange = useCan("operations");
   const areas = useAdminAreas();
   const stats = useAreaStats();
   const [editing, setEditing] = useState<Editing>(null);

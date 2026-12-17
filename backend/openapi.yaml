@@ -2738,6 +2738,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminRider'
           description: ''
+  /api/admin/roles:
+    get:
+      operationId: adminRoles
+      description: 'UI33-1: the roles and what each may change, for the role menu.'
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminRole'
+          description: ''
   /api/admin/search:
     get:
       operationId: adminSearch
@@ -3670,8 +3688,9 @@ paths:
     post:
       operationId: adminSetAccess
       description: |-
-        UI31-7: a Full admin sets another admin's access (Full or Support).
-        Never your own, never the last Full admin; audited and texted.
+        UI31-7 / UI33-1: a Full admin sets another admin's role. Never your
+        own, never the last active Full admin; audited and texted. IsAdmin
+        already limits this to the team capability (Full).
       parameters:
       - in: path
         name: id
@@ -7810,10 +7829,20 @@ components:
       enum:
       - full
       - support
+      - finance
+      - operations
+      - onboarding
+      - trust
+      - viewer
       type: string
       description: |-
         * `full` - full
         * `support` - support
+        * `finance` - finance
+        * `operations` - operations
+        * `onboarding` - onboarding
+        * `trust` - trust
+        * `viewer` - viewer
     Account:
       type: object
       properties:
@@ -7843,8 +7872,17 @@ components:
           - 'null'
           description: 'UI31-7: full | support for admins, else None.'
           readOnly: true
+        admin_caps:
+          type:
+          - array
+          - 'null'
+          items:
+            type: string
+          description: 'UI33-1: what this admin may change (accounts/roles.py).'
+          readOnly: true
       required:
       - admin_access
+      - admin_caps
       - mfa_verified
       - mobile
       - shop_role
@@ -8425,6 +8463,24 @@ components:
       - orientation_url
       - place_label
       - province_code
+    AdminRole:
+      type: object
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        summary:
+          type: string
+        caps:
+          type: array
+          items:
+            type: string
+      required:
+      - caps
+      - key
+      - label
+      - summary
     AdminShop:
       type: object
       properties:
@@ -8615,6 +8671,14 @@ components:
           - 'null'
           description: 'UI31-7: full | support for admins, else None.'
           readOnly: true
+        admin_caps:
+          type:
+          - array
+          - 'null'
+          items:
+            type: string
+          description: 'UI33-1: what this admin may change (accounts/roles.py).'
+          readOnly: true
         recovery_codes:
           type: array
           items:
@@ -8623,6 +8687,7 @@ components:
           type: integer
       required:
       - admin_access
+      - admin_caps
       - mfa_verified
       - mobile
       - shop_role

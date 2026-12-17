@@ -7,7 +7,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { renderWithQuery } from "@/test/render";
 
-import { FullOnly, useCanChange } from "../shell/useRole";
+import { Can as FullOnlyCan, useCan } from "../shell/useRole";
+
+const useCanChange = () => useCan("settings");
+const FullOnly = ({ children }: { children: React.ReactNode }) => <FullOnlyCan cap="settings">{children}</FullOnlyCan>;
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/admin",
@@ -20,7 +23,7 @@ beforeEach(() => {
   access = "full";
   server.use(
     http.get(`${API}/api/auth/me`, () =>
-      HttpResponse.json({ role: "admin", mobile: "+639171234567", name: "Ana", status: "active", mfa_verified: true, admin_access: access }),
+      HttpResponse.json({ role: "admin", mobile: "+639171234567", name: "Ana", status: "active", mfa_verified: true, admin_access: access, admin_caps: access === "support" ? ["messages", "complaints", "dispatch"] : undefined }),
     ),
   );
 });

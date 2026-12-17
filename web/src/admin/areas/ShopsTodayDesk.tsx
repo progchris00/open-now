@@ -29,7 +29,7 @@ import { type Column, Table } from "../ui/table";
 import { useToast } from "../ui/toast";
 import { FilterRail, ShowFilter, StatTiles } from "../ui/tracker";
 import { PageHeader } from "../ui/page-header";
-import { FullOnly } from "../shell/useRole";
+import { Can, useCan } from "../shell/useRole";
 
 type Day = { date: string; answer: string | null };
 type Row = {
@@ -149,6 +149,7 @@ function PauseArea({ area }: { area: Area }) {
 }
 
 export function ShopsTodayDesk() {
+  const canPoke = useCan("dispatch");
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -202,7 +203,7 @@ export function ShopsTodayDesk() {
     checked_in_at: { key: "checked_in_at", header: "Checked in at", cell: (r) => <span className="ad-num">{r.checked_in_at ? clock(r.checked_in_at) : "—"}</span>, sortBy: (r) => r.checked_in_at ?? "" },
     now: { key: "now", header: "Now", cell: (r) => <Badge tone={r.is_open ? "green" : "neutral"}>{r.is_open ? "Open" : "Closed"}</Badge> },
     reach: { key: "reach", header: "Reach", cell: (r) => <ReachIcons row={r} /> },
-    poke: { key: "poke", header: "Poke", cell: (r) => <PokeButton row={r} /> },
+    poke: { key: "poke", header: "Poke", cell: (r) => (canPoke ? <PokeButton row={r} /> : null) },
     area: { key: "area", header: "Area", cell: (r) => r.area_name ?? "", sortBy: (r) => r.area_name ?? "" },
     barangay: { key: "barangay", header: "Barangay", cell: (r) => r.barangay ?? "", sortBy: (r) => r.barangay ?? "" },
     category: { key: "category", header: "Type", cell: (r) => r.category ?? "" },
@@ -220,9 +221,9 @@ export function ShopsTodayDesk() {
         title="Today's shops"
         description="Who checked in, who is open now, and who hasn't answered."
         actions={area && (
-          <FullOnly>
+          <Can cap="operations">
             <PauseArea area={area} />
-          </FullOnly>
+          </Can>
         )}
       />
       {area?.paused && (
@@ -268,7 +269,7 @@ export function ShopsTodayDesk() {
         active={(where.area || where.province ? 1 : 0) + (category ? 1 : 0)}
         actions={(() => {
           const silent = narrowed.filter((r) => !r.answer);
-          return silent.length > 0 && cards.includes("no_answer") ? <PokeAll rows={silent} /> : null;
+          return canPoke && silent.length > 0 && cards.includes("no_answer") ? <PokeAll rows={silent} /> : null;
         })()}
         bar={
           filters.includes("location") || filters.includes("category") ? (
@@ -423,7 +424,9 @@ function ShopDayModal({ row, onClose }: { row: Row; onClose: () => void }) {
             <p className="text-sm text-ad-muted">
               {row.pokes_today ? `Poked ${row.pokes_today} ${row.pokes_today === 1 ? "time" : "times"} today, last at ${clock(row.last_poke_at!)}.` : "Not poked today."}
             </p>
-            <PokeButton row={row} wide />
+            <Can cap="dispatch">
+              <PokeButton row={row} wide />
+            </Can>
           </section>
         )}
         <section aria-labelledby="day-reach" className="flex flex-wrap items-center gap-2">

@@ -12,11 +12,22 @@ from accounts.phone import normalize_mobile
 
 
 class Command(BaseCommand):
-    help = "Set an admin's access: full or support."
+    help = "Set an admin's role (see accounts/roles.py)."
 
     def add_arguments(self, parser):
         parser.add_argument("mobile")
-        parser.add_argument("access", choices=["full", "support"])
+        parser.add_argument(
+            "access",
+            choices=[
+                "full",
+                "support",
+                "finance",
+                "operations",
+                "onboarding",
+                "trust",
+                "viewer",
+            ],
+        )
 
     def handle(self, mobile, access, **options):
         from audit.log import record
@@ -27,7 +38,7 @@ class Command(BaseCommand):
         if account is None:
             raise CommandError("No admin with that number.")
         if (
-            access == "support"
+            access != "full"
             and account.admin_access == "full"
             and account.status == Account.Status.ACTIVE
             and not Account.objects.filter(

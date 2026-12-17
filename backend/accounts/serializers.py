@@ -22,6 +22,7 @@ class AccountSerializer(serializers.ModelSerializer):
     mfa_verified = serializers.SerializerMethodField()
     shop_role = serializers.SerializerMethodField()
     admin_access = serializers.SerializerMethodField()
+    admin_caps = serializers.SerializerMethodField()
 
     class Meta:
         model = Account
@@ -33,11 +34,20 @@ class AccountSerializer(serializers.ModelSerializer):
             "mfa_verified",
             "shop_role",
             "admin_access",
+            "admin_caps",
         ]
 
     def get_admin_access(self, account) -> str | None:
         """UI31-7: full | support for admins, else None."""
         return account.admin_access if account.role == Account.Role.ADMIN else None
+
+    def get_admin_caps(self, account) -> list[str] | None:
+        """UI33-1: what this admin may change (accounts/roles.py)."""
+        if account.role != Account.Role.ADMIN:
+            return None
+        from .roles import caps_of
+
+        return sorted(caps_of(account.admin_access))
 
     def get_shop_role(self, account) -> str | None:
         """A6: owner | manager | staff at the shop they work at, else None."""

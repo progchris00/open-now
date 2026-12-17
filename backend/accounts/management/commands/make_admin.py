@@ -35,8 +35,21 @@ class Command(BaseCommand):
             user.save(update_fields=["password"])
             account = Account.objects.create(user=user, mobile=number)
         before = account.role
+        if before != Account.Role.ADMIN:
+            # UI33-1: a new admin starts as Viewer; a Full admin then picks
+            # their role. The first active admin is Full, so someone can.
+            has_full = (
+                Account.objects.filter(
+                    role=Account.Role.ADMIN,
+                    admin_access="full",
+                    status=Account.Status.ACTIVE,
+                )
+                .exclude(pk=account.pk)
+                .exists()
+            )
+            account.admin_access = "viewer" if has_full else "full"
         account.role = Account.Role.ADMIN
-        account.save(update_fields=["role"])
+        account.save(update_fields=["role", "admin_access"])
         record(
             who=None,
             what="account.made_admin",
@@ -44,7 +57,12 @@ class Command(BaseCommand):
             before={"role": before},
             after={"role": account.role},
         )
-        self.stdout.write(self.style.SUCCESS(f"{number} is now an admin."))
+        self.stdout.write(
+            self.style.SUCCESS(
+                f"{number} is now an admin ({account.admin_access}). Change the "
+                "role in Security > Admin team or with set_admin_access."
+            )
+        )
         self.stdout.write(
             f"Set their password with: python manage.py changepassword "
             f"{account.user.get_username()}"

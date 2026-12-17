@@ -1435,6 +1435,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description UI33-1: the roles and what each may change, for the role menu. */
+        get: operations["adminRoles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/search": {
         parameters: {
             query?: never;
@@ -1946,8 +1963,9 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * @description UI31-7: a Full admin sets another admin's access (Full or Support).
-         *     Never your own, never the last Full admin; audited and texted.
+         * @description UI31-7 / UI33-1: a Full admin sets another admin's role. Never your
+         *     own, never the last active Full admin; audited and texted. IsAdmin
+         *     already limits this to the team capability (Full).
          */
         post: operations["adminSetAccess"];
         delete?: never;
@@ -4145,9 +4163,14 @@ export interface components {
         /**
          * @description * `full` - full
          *     * `support` - support
+         *     * `finance` - finance
+         *     * `operations` - operations
+         *     * `onboarding` - onboarding
+         *     * `trust` - trust
+         *     * `viewer` - viewer
          * @enum {string}
          */
-        AccessEnum: "full" | "support";
+        AccessEnum: "full" | "support" | "finance" | "operations" | "onboarding" | "trust" | "viewer";
         Account: {
             role?: components["schemas"]["Role28dEnum"];
             mobile: string;
@@ -4158,6 +4181,8 @@ export interface components {
             readonly shop_role: string | null;
             /** @description UI31-7: full | support for admins, else None. */
             readonly admin_access: string | null;
+            /** @description UI33-1: what this admin may change (accounts/roles.py). */
+            readonly admin_caps: string[] | null;
         };
         /**
          * @description * `active` - Active
@@ -4352,6 +4377,12 @@ export interface components {
             /** Format: double */
             readonly lng: number | null;
         };
+        AdminRole: {
+            key: string;
+            label: string;
+            summary: string;
+            caps: string[];
+        };
         AdminShop: {
             readonly id: number;
             name: string;
@@ -4414,6 +4445,8 @@ export interface components {
             readonly shop_role: string | null;
             /** @description UI31-7: full | support for admins, else None. */
             readonly admin_access: string | null;
+            /** @description UI33-1: what this admin may change (accounts/roles.py). */
+            readonly admin_caps: string[] | null;
             recovery_codes?: string[];
             recovery_codes_left?: number;
         };
@@ -9979,6 +10012,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminRider"];
+                };
+            };
+        };
+    };
+    adminRoles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminRole"][];
                 };
             };
         };

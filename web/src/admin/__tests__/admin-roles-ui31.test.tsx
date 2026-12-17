@@ -31,6 +31,12 @@ beforeEach(() => {
       HttpResponse.json({ role: "admin", mobile: "+639171234567", name: "Ana", status: "active", mfa_verified: true, admin_access: myAccess }),
     ),
     http.get(`${API}/api/admin/counts`, () => HttpResponse.json({})),
+    http.get(`${API}/api/admin/roles`, () =>
+      HttpResponse.json([
+        { key: "full", label: "Full", summary: "Can change everything, including settings and roles.", caps: [] },
+        { key: "support", label: "Support", summary: "Can message people, resolve complaints, assign riders and poke shops.", caps: [] },
+      ]),
+    ),
     http.get(`${API}/api/admin/security`, () => HttpResponse.json({ recovery_codes_left: 8, authenticator_since: "2026-12-01T08:00:00+08:00", recent_sign_ins: [] })),
     http.get(`${API}/api/admin/team`, () => HttpResponse.json(team())),
     http.post(`${API}/api/admin/team/:id/access`, async ({ params, request }) => {
@@ -46,7 +52,7 @@ describe("admin roles (UI31-7)", () => {
     renderWithQuery(<AdminRoot><SecurityDesk initialTab="team" /></AdminRoot>);
     const table = await screen.findByRole("table", { name: "Admin team" });
     expect(within(table).queryByRole("combobox", { name: /Role for Ana Reyes/ })).toBeNull(); // not your own
-    await userEvent.selectOptions(within(table).getByRole("combobox", { name: "Role for Ben Cruz" }), "support");
+    await userEvent.selectOptions(await within(table).findByRole("combobox", { name: "Role for Ben Cruz" }), "support");
     const confirm = await screen.findByRole("alertdialog", { name: "Change Ben Cruz to Support?" });
     await userEvent.click(within(confirm).getByRole("button", { name: "Change role" }));
     await vi.waitFor(() => expect(changed).toEqual([{ id: 2, access: "support" }]));
@@ -56,7 +62,7 @@ describe("admin roles (UI31-7)", () => {
     myAccess = "support";
     renderWithQuery(<AdminRoot><SecurityDesk initialTab="team" /></AdminRoot>);
     const table = await screen.findByRole("table", { name: "Admin team" });
-    expect(within(table).getAllByText("Support").length).toBeGreaterThan(0);
+    expect((await within(table).findAllByText("Support")).length).toBeGreaterThan(0);
     expect(within(table).queryByRole("combobox")).toBeNull();
   });
 

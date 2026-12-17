@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
 import { DocumentViewer } from "@/components/ui/document-viewer";
-import { useCanChange } from "@/admin/shell/useRole";
+import { useCan } from "@/admin/shell/useRole";
 
 const LABEL = {
   owner_id: "Owner's government ID",
@@ -36,7 +36,7 @@ export function ShopDocuments({ shop }: { shop: AdminShop }) {
   const name = useDecideShopName();
   const confirm = useConfirm();
   // UI32-1: only Full admins decide on names and documents.
-  const canChange = useCanChange();
+  const canChange = useCan("approvals");
 
   return (
     <div className="grid gap-2">

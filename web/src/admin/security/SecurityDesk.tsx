@@ -13,7 +13,7 @@ import {
   type AdminSecurity,
   useAdminAlerts,
   useAdminSessions,
-  useAdminTeam,
+  useAdminRoles, useAdminTeam,
   useSetAdminAccess,
   useOwnerReset,
   useSetAdminAlerts,
@@ -516,15 +516,17 @@ function OwnerReset({ id, who, onClose }: { id: number; who: string; onClose: ()
   );
 }
 
-const ACCESS: Record<string, string> = { full: "Full", support: "Support" };
-
-/** UI31-7: a Full admin changes another admin's role (never their own). */
+/** UI31-7 / UI33-1: a Full admin changes another admin's role (never their own). The roles and
+ * what each may do come from the server, so this list never drifts. */
 function RoleCell({ member, canChange }: { member: { id: number; name: string; mobile: string; admin_access: string; you: boolean }; canChange: boolean }) {
   const set = useSetAdminAccess();
+  const roles = useAdminRoles();
   const confirm = useAdminConfirm();
   const toast = useToast();
   const who = member.name || formatPhone(member.mobile);
-  if (!canChange || member.you) return <Badge tone={member.admin_access === "full" ? "green" : "neutral"}>{ACCESS[member.admin_access] ?? member.admin_access}</Badge>;
+  const labelOf = (key: string) => roles.data?.find((r) => r.key === key)?.label ?? key;
+  if (!canChange || member.you || !roles.data)
+    return <Badge tone={member.admin_access === "full" ? "green" : "neutral"}>{labelOf(member.admin_access)}</Badge>;
   return (
     <span className="grid gap-1">
       <Select
@@ -532,23 +534,24 @@ function RoleCell({ member, canChange }: { member: { id: number; name: string; m
         value={member.admin_access}
         disabled={set.isPending}
         onChange={async (event) => {
-          const access = event.target.value as "full" | "support";
+          const role = roles.data.find((r) => r.key === event.target.value);
+          if (!role) return;
           const answer = await confirm({
-            title: `Change ${who} to ${ACCESS[access]}?`,
-            body:
-              access === "support"
-                ? "Support can see every page, send messages, resolve complaints and assign riders. They can't change money, settings, areas, approvals or roles."
-                : "Full can do everything, including changing roles.",
+            title: `Change ${who} to ${role.label}?`,
+            body: `${role.summary} They can see every page either way.`,
             confirmLabel: "Change role",
-            change: { before: ACCESS[member.admin_access], after: ACCESS[access] },
+            change: { before: labelOf(member.admin_access), after: role.label },
           });
           if (!answer.ok) return;
-          set.mutate({ id: member.id, access }, { onSuccess: () => toast(`${who} is now ${ACCESS[access]}`) });
+          set.mutate({ id: member.id, access: role.key }, { onSuccess: () => toast(`${who} is now ${role.label}`) });
         }}
         className="min-h-9"
       >
-        <option value="full">Full</option>
-        <option value="support">Support</option>
+        {roles.data.map((r) => (
+          <option key={r.key} value={r.key}>
+            {r.label}
+          </option>
+        ))}
       </Select>
       {set.isError && <span className="text-sm text-ad-red">{errorMessage(set.error, "The role could not be changed.")}</span>}
     </span>

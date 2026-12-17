@@ -63,52 +63,9 @@ class IsRider(_HasRole):
     role = Account.Role.RIDER
 
 
-# UI31-7: the only admin writes a Support admin may make. Everything else
-# (money, settings, areas, approvals, staff, reviews, blocks, places, roles)
-# is refused with 403 support_read_only. Deny by default: a new view is
-# closed to Support until it is added here.
-SUPPORT_CAN_WRITE = frozenset(
-    {
-        # Messages and complaints.
-        "inbox.views.AdminMessagesView",
-        "inbox.views.AdminTypingView",
-        "support.views.AdminResolveView",
-        # Orders: give a waiting order a rider; nudge shops.
-        "riders.task_views.AdminAssignView",
-        "ops.views.ShopPokeView",
-        "ops.views.ShopPokeManyView",
-        # Their own sign-in and alerts.
-        "accounts.views.AdminPasswordView",
-        "accounts.views.AdminEndSessionView",
-        "accounts.views.AdminEndOtherSessionsView",
-        "accounts.views.AdminAlertsView",
-        "accounts.views.AdminRegenerateCodesView",
-        "accounts.views.AdminNewAuthenticatorView",
-        "accounts.views.AdminConfirmAuthenticatorView",
-        # Their own view choices (per admin, no effect on others).
-        "ops.preferences.DashboardPreferenceView",
-        "ops.preferences.SearchPreferenceView",
-        "ops.preferences.OrdersTablePreferenceView",
-        "ops.preferences.TablesPreferenceView",
-        "ops.preferences.OrdersFiltersPreferenceView",
-        "ops.preferences.ShopsTodayPreferenceView",
-        "ops.preferences.ShopPagePreferenceView",
-        "ops.preferences.PageViewView",
-        "ops.preferences.RiderPagePreferenceView",
-        "ops.saved_views.SavedViewsView",
-        "ops.figures.FigureListView",
-        "ops.figures.FigurePreviewView",
-        "ops.figures.FigureDetailView",
-    }
-)
-
-
-# UI32-1: reads a Support admin may not make: files of personal data.
-SUPPORT_CANNOT_READ = frozenset({"ops.order_export.OrderExportView"})
-
-
 def admin_access(user) -> str:
-    """full | support. Django staff with no admin account count as full."""
+    """The admin's role (accounts/roles.py). Django staff with no admin
+    account count as full."""
     account = account_of(user)
     if account is None or account.role != Account.Role.ADMIN:
         return "full"
@@ -136,19 +93,19 @@ class IsAdmin(_HasRole):
                     "detail": "Sign in with your password and authenticator code.",
                 }
             )
-        method = getattr(request, "method", "GET")
-        if admin_access(request.user) == "support":
-            name = f"{view.__class__.__module__}.{view.__class__.__name__}"
-            writing = method not in SAFE_METHODS
-            if (writing and name not in SUPPORT_CAN_WRITE) or (
-                not writing and name in SUPPORT_CANNOT_READ
-            ):
-                raise PermissionDenied(
-                    {
-                        "code": "support_read_only",
-                        "detail": "Your role can't do this. Ask a Full admin.",
-                    }
-                )
+        from .roles import LABELS, may
+
+        role = admin_access(request.user)
+        name = f"{view.__class__.__module__}.{view.__class__.__name__}"
+        writing = getattr(request, "method", "GET") not in SAFE_METHODS
+        if not may(role, name, writing):
+            raise PermissionDenied(
+                {
+                    "code": "role_cannot",
+                    "detail": f"Your role ({LABELS.get(role, 'Viewer')}) "
+                    "can't do this. Ask a Full admin.",
+                }
+            )
         return True
 
 

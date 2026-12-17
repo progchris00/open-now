@@ -23,7 +23,7 @@ import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
 import { PERSONAL_SECTIONS, PersonalPane, resolveSection } from "./sections";
 import { type PlatformGroup, ScopeLine, SectionPicker, SettingsNav, SettingsSearch } from "./SettingsLayout";
-import { useCanChange } from "../shell/useRole";
+import { useCan } from "../shell/useRole";
 
 export { changedKeys } from "../audit/AuditDesk";
 
@@ -90,7 +90,7 @@ export function liveProblem(text: string, meta: ReturnType<typeof metaOf>): stri
 function SettingRow({ setting }: { setting: Setting }) {
   const update = useUpdateSetting();
   // UI32-1: Support reads the values; only Full admins change them.
-  const canChange = useCanChange();
+  const canChange = useCan("settings");
   const confirm = useAdminConfirm();
   const toast = useToast();
   const meta = metaOf(setting);

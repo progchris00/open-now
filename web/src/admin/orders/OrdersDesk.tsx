@@ -51,7 +51,7 @@ import { readPick, resolveSize, savePick, useTablePrefs } from "../ui/tablePrefs
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
 import { formatPhone } from "../ui/phone";
-import { FullOnly } from "../shell/useRole";
+import { Can } from "../shell/useRole";
 import { cn } from "@/lib/cn";
 
 const TONE: Record<string, Tone> = { good: "green", warning: "amber", danger: "red", info: "blue", neutral: "neutral" };
@@ -198,9 +198,9 @@ export function AssignRider({ order, riders }: { order: DispatchRow; riders: Adm
               {assign.isPending ? "Assigning…" : "Assign rider"}
             </Button>
             {chosen && (
-              <FullOnly>
+              <Can cap="operations">
                 <HoldRider rider={chosen} riders={riders} />
-              </FullOnly>
+              </Can>
             )}
           </div>
         </form>
@@ -275,11 +275,15 @@ function OrderDetail({ id, dispatch, riders }: { id: number; dispatch?: Dispatch
               Cash problem: {data.cash_issue}
             </p>
           )}
-          {dispatch && <AssignRider order={dispatch} riders={riders} />}
+          {dispatch && (
+            <Can cap="dispatch">
+              <AssignRider order={dispatch} riders={riders} />
+            </Can>
+          )}
           {canOverride && (
-            <FullOnly>
+            <Can cap="operations">
               <MarkDelivered id={data.id} />
-            </FullOnly>
+            </Can>
           )}
         </section>
       )}
@@ -557,9 +561,9 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
         search={<Input type="search" aria-label="Find an order" placeholder="Order #, customer name or phone, shop" value={q} onChange={(e) => setQ(e.target.value)} />}
         actions={
           <>
-            <FullOnly>
+            <Can cap="export">
               <ExportMenu count={data?.count ?? 0} filters={filters} params={params} />
-            </FullOnly>
+            </Can>
             <IconLink className="max-sm:hidden" href="/admin/settings?section=orders-page&tab=filters" label="Choose filters">
               <ListFilter aria-hidden="true" className="size-5" />
             </IconLink>

@@ -17,9 +17,12 @@ import { ADMIN_TONE, ChatBubbles } from "@/components/chat/ChatBubbles";
 import { TypingLine, useSendTyping } from "@/components/chat/typing";
 
 import { ErrorState, Skeleton } from "../ui/states";
+import { useCan } from "../shell/useRole";
 
 
-export function Conversation({ id, name, readOnly = false, seenAt = null }: { id: number; name: string; readOnly?: boolean; seenAt?: string | null }) {
+export function Conversation({ id, name, readOnly: asked = false, seenAt = null }: { id: number; name: string; readOnly?: boolean; seenAt?: string | null }) {
+  // UI33-1: a role without messages reads conversations but can't reply.
+  const readOnly = !useCan("messages") || asked;
   const messages = useInboxMessages(id);
   const send = useInboxSend(id);
   const [text, setText] = useState("");

@@ -1087,11 +1087,23 @@ export function useAreaWaits(period: "today" | "7d") {
 }
 
 /** UI10-7: an owner resets another admin's authenticator. */
+export type AdminRoleKey = "full" | "support" | "finance" | "operations" | "onboarding" | "trust" | "viewer";
+export type AdminRole = { key: AdminRoleKey; label: string; summary: string; caps: string[] };
+
+/** UI33-1: the roles and what each may change (accounts/roles.py). */
+export function useAdminRoles() {
+  return useQuery({
+    queryKey: ["admin-roles"],
+    queryFn: async () => (await unwrap(api.GET("/api/admin/roles"))) as AdminRole[],
+    staleTime: Infinity,
+  });
+}
+
 /** UI31-7: a Full admin sets another admin's access. */
 export function useSetAdminAccess() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, access }: { id: number; access: "full" | "support" }) =>
+    mutationFn: ({ id, access }: { id: number; access: AdminRoleKey }) =>
       unwrap(api.POST("/api/admin/team/{id}/access", { params: { path: { id } }, body: { access } })),
     onSettled: () => client.invalidateQueries({ queryKey: ["admin-team"] }),
   });

@@ -10,7 +10,7 @@ import { Menu, Search } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
-import { useAdminCounts } from "@/api/admin";
+import { useAdminCounts, useAdminRoles } from "@/api/admin";
 import { useMe } from "@/api/auth";
 import { PhClock } from "@/components/clock/PhClock";
 
@@ -120,13 +120,8 @@ function Frame({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main id="content" tabIndex={-1} className="min-w-0 px-4 py-6 max-[400px]:px-3 max-[400px]:py-4 md:px-6 md:py-8 xl:px-8">
-          {/* UI31-7: a Support admin knows what their role allows. */}
-          {me.data?.admin_access === "support" && (
-            <p role="note" className="mb-4 rounded-lg bg-ad-raised px-4 py-2 text-sm text-ad-muted">
-              Support access: you can see everything, send messages, resolve complaints and assign riders. Changes to money, settings, areas, approvals and
-              roles need a Full admin.
-            </p>
-          )}
+          {/* UI31-7 / UI33-1: an admin who isn't Full knows what their role allows. */}
+          {signedIn && me.data?.admin_access && me.data.admin_access !== "full" && <RoleNote access={me.data.admin_access} />}
           <div className="mx-auto max-w-[1440px]">
             <TablePrefsProvider enabled={signedIn}>{children}</TablePrefsProvider>
           </div>
@@ -155,5 +150,16 @@ export function AdminFrame({ children }: { children: ReactNode }) {
     <AdminRoot>
       <Frame>{children}</Frame>
     </AdminRoot>
+  );
+}
+
+function RoleNote({ access }: { access: string }) {
+  const roles = useAdminRoles();
+  const role = roles.data?.find((r) => r.key === access);
+  if (!role) return null;
+  return (
+    <p role="note" className="mb-4 rounded-lg bg-ad-raised px-4 py-2 text-sm text-ad-muted">
+      {role.label} access: you can see everything. {role.summary} Anything else needs a Full admin.
+    </p>
   );
 }
