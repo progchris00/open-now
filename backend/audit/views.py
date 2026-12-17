@@ -1,3 +1,7 @@
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
+
+from django.db.models import Q
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
@@ -6,9 +10,25 @@ from rest_framework.response import Response
 
 from accounts.permissions import IsAdmin
 
-from .labels import KINDS, kind_filter, target_labels
+from .labels import KINDS, kind_filter, target_label_search, target_labels
 from .models import AuditLog
 from .serializers import AuditLogSerializer
+
+MANILA = ZoneInfo("Asia/Manila")
+
+
+def _day(params, name: str) -> date | None:
+    raw = params.get(name)
+    if not raw:
+        return None
+    try:
+        return date.fromisoformat(raw)
+    except ValueError:
+        raise ValidationError({name: "A date, YYYY-MM-DD."}) from None
+
+
+def _manila_midnight(day: date) -> datetime:
+    return datetime(day.year, day.month, day.day, tzinfo=MANILA)
 
 
 class AdminAuditView(ListAPIView):
@@ -24,6 +44,7 @@ class AdminAuditView(ListAPIView):
             if not one.isdigit():
                 raise ValidationError({"id": "A number."})
             queryset = queryset.filter(pk=int(one))
+        queryset = self._search(queryset)
         target_type = self.request.query_params.get("target_type")
         target_id = self.request.query_params.get("target_id")
         if target_type:
@@ -35,6 +56,38 @@ class AdminAuditView(ListAPIView):
             if kind not in KINDS:
                 raise ValidationError({"group": f"One of: {', '.join(KINDS)}."})
             queryset = queryset.filter(kind_filter(kind))
+        return queryset
+
+    def _search(self, queryset):
+        """UI31-1: search and dates over the whole log, not just one page."""
+        params = self.request.query_params
+        q = (params.get("q") or "").strip()
+        codes = [c for c in (params.get("what") or "").split(",") if c][:50]
+        if q:
+            if not 2 <= len(q) <= 100:
+                raise ValidationError({"q": "2 to 100 characters."})
+            match = (
+                Q(who__account__name__icontains=q)
+                | Q(who__username__icontains=q)
+                | Q(what__icontains=q)
+                | Q(target_id=q)
+                | target_label_search(q)
+            )
+            digits = "".join(ch for ch in q if ch.isdigit())
+            if len(digits) >= 4:
+                match |= Q(who__account__mobile__contains=digits)
+            if codes:
+                match |= Q(what__in=codes)
+            queryset = queryset.filter(match)
+        start, end = _day(params, "start"), _day(params, "end")
+        if start and end and start > end:
+            raise ValidationError({"end": "On or after the start."})
+        if start:
+            queryset = queryset.filter(when__gte=_manila_midnight(start))
+        if end:
+            queryset = queryset.filter(
+                when__lt=_manila_midnight(end + timedelta(days=1))
+            )
         return queryset
 
     def list(self, request, *args, **kwargs):
@@ -52,6 +105,34 @@ class AdminAuditView(ListAPIView):
         operation_id="getAdminAudit",
         summary="List audit entries",
         parameters=[
+            OpenApiParameter(
+                name="q",
+                type=str,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="Search who, the action and the target (2-100 characters).",
+            ),
+            OpenApiParameter(
+                name="what",
+                type=str,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="Comma-separated action codes that also match.",
+            ),
+            OpenApiParameter(
+                name="start",
+                type=str,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="First day, YYYY-MM-DD (Manila).",
+            ),
+            OpenApiParameter(
+                name="end",
+                type=str,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="Last day, YYYY-MM-DD (Manila).",
+            ),
             OpenApiParameter(
                 name="id",
                 type=int,

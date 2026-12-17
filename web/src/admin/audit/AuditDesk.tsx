@@ -14,7 +14,9 @@ import { useState } from "react";
 import { type AuditEntry, useAudit, useAuditEntry, useSettings } from "@/api/admin";
 import { describeKey, formatValue } from "@/features/admin/settings/catalog";
 
-import { changedKeys, changeLine, KINDS, ofKind, phrase, visibleChanges } from "./words";
+import { useDebounced } from "@/lib/use-debounced";
+
+import { changedKeys, changeLine, codesMatching, KINDS, ofKind, phrase, visibleChanges } from "./words";
 import { useOpenParam } from "../shell/useOpen";
 import { Button } from "../ui/button";
 import { Drawer } from "../ui/drawer";
@@ -63,7 +65,6 @@ const AUDIT_MAX = 500;
 
 export function AuditDesk() {
   const [limit, setLimit] = useState(AUDIT_PAGE);
-  const audit = useAudit("", false, { limit: limit + 1 });
   // UI14-4: loads the server's setting labels, so changes read in its words.
   useSettings();
   const params = useSearchParams();
@@ -72,6 +73,15 @@ export function AuditDesk() {
   const [q, setQ] = useState(params.get("q") ?? "");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  // UI31-1: a search (2+ letters) or dates ask the server, over the whole log.
+  const term = useDebounced(q.trim(), 300);
+  const serverSearch = term.length >= 2 || Boolean(from || to);
+  const audit = useAudit("", false, {
+    limit: limit + 1,
+    ...(term.length >= 2 ? { q: term.slice(0, 100), what: codesMatching(term) } : {}),
+    ...(from ? { start: from } : {}),
+    ...(to ? { end: to } : {}),
+  });
   const id = Number(open?.match(/^audit-(\d+)$/)?.[1]) || null;
 
   let body: React.ReactNode;
@@ -80,7 +90,7 @@ export function AuditDesk() {
   else {
     const needle = q.trim().toLowerCase();
     const rows = audit.data.slice(0, limit).filter(
-      (r) => ofKind(r.what, kind) && inRange(r.when, from, to) && (!needle || searchable(r).toLowerCase().includes(needle)),
+      (r) => ofKind(r.what, kind) && (serverSearch || (inRange(r.when, from, to) && (!needle || searchable(r).toLowerCase().includes(needle)))),
     );
     const columns: Column<AuditEntry>[] = [
       {
@@ -120,7 +130,7 @@ export function AuditDesk() {
           <div className="flex flex-wrap items-center gap-3 text-sm text-ad-muted">
             {more && limit < AUDIT_MAX ? (
               <>
-                <span>Searching the newest {limit} entries. Show more to search further.</span>
+                <span>{serverSearch ? `Showing the first ${limit} matches.` : `Searching the newest ${limit} entries. Show more to search further.`}</span>
                 <Button variant="secondary" size="sm" onClick={() => setLimit((n) => Math.min(n + AUDIT_PAGE, AUDIT_MAX))}>
                   Show more
                 </Button>

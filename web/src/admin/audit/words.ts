@@ -94,6 +94,16 @@ const PHRASES: Record<string, string> = {
   "number.unblocked": "Unblocked a number",
 };
 
+/** UI31-1: action codes whose plain words contain the search (sent to the server). */
+export function codesMatching(q: string): string[] {
+  const needle = q.trim().toLowerCase();
+  if (needle.length < 2) return [];
+  return Object.entries(PHRASES)
+    .filter(([code, words]) => words.toLowerCase().includes(needle) || code.includes(needle))
+    .map(([code]) => code)
+    .slice(0, 50);
+}
+
 export type Wordable = { what: string; target_id: string; target_label?: string | null };
 
 export function phrase(row: Wordable): string {
