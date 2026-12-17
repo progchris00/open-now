@@ -11,8 +11,8 @@ import {
   History,
   LayoutDashboard,
   MapPin,
-  MessagesSquare,
   MessageSquareWarning,
+  MessagesSquare,
   ReceiptText,
   Settings,
   ShieldCheck,
@@ -20,6 +20,7 @@ import {
   Store,
   UserCheck,
   UserRound,
+  UsersRound,
   Wallet,
 } from "lucide-react";
 
@@ -55,6 +56,7 @@ export const PAGES: AdminPage[] = [
   { label: "Places to fix", href: "/admin/places", group: "System", icon: MapPin, rail: false },
   { label: "Settings", href: "/admin/settings", group: "System", icon: Settings, key: "s", rail: false },
   { label: "Security", href: "/admin/security", group: "System", icon: ShieldCheck, rail: false },
+  { label: "Admin team", href: "/admin/team", group: "System", icon: UsersRound, rail: false },
   { label: "Profile", href: "/admin/profile", group: "System", icon: UserRound, rail: false },
 ];
 

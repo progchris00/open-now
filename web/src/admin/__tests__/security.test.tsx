@@ -111,8 +111,9 @@ const render = (open?: "codes" | "two-step" | "devices" | "password" | "history"
 describe("security (UI4-11)", () => {
   it("codes left in words, running low in amber, sign-ins with how", async () => {
     const { unmount } = render("codes");
-    expect(await screen.findByText("Running low")).toBeTruthy();
-    expect(screen.getByText(/of 10 left/).textContent).toBe("2 of 10 left. Make new ones soon.");
+    const panel = await screen.findByRole("dialog", { name: "Recovery codes" });
+    expect(await within(panel).findByText("Running low")).toBeTruthy();
+    expect(within(panel).getByText(/of 10 left/).textContent).toBe("2 of 10 left. Make new ones soon.");
     unmount();
     render("history");
     const table = await screen.findByRole("table", { name: "Sign-in history" });
