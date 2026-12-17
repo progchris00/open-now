@@ -7688,6 +7688,8 @@ export interface operations {
             query?: {
                 /** @description Only this kind of action. */
                 group?: "area" | "money" | "order" | "rider" | "security" | "shop" | "talk";
+                /** @description Just this entry. */
+                id?: number;
                 /** @description At most this many, newest first (1-500). */
                 limit?: number;
                 target_id?: string;

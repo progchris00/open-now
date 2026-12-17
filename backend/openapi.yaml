@@ -316,6 +316,11 @@ paths:
           - talk
         description: Only this kind of action.
       - in: query
+        name: id
+        schema:
+          type: integer
+        description: Just this entry.
+      - in: query
         name: limit
         schema:
           type: integer

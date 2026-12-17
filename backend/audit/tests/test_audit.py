@@ -251,3 +251,18 @@ def test_audit_filters_by_kind_and_limits(admin_client) -> None:
     assert [e["what"] for e in security] == ["setting.value"]
     assert len(client.get("/api/admin/audit", {**mine, "limit": 2}).data) == 2
     assert client.get("/api/admin/audit", {"group": "nope"}).status_code == 400
+
+
+def test_one_entry_by_id_ui30(admin_client) -> None:
+    from audit.log import record
+
+    client, admin = admin_client
+    first = record(who=admin, what="cash.record", target=admin, after={"a": 1})
+    record(who=admin, what="cash.record", target=admin, after={"a": 2})
+
+    response = client.get("/api/admin/audit", {"id": first.pk})
+    assert response.status_code == 200
+    assert [row["id"] for row in response.data] == [first.pk]
+
+    assert client.get("/api/admin/audit", {"id": "abc"}).status_code == 400
+    assert client.get("/api/admin/audit", {"id": 999999999}).data == []

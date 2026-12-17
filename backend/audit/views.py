@@ -18,6 +18,12 @@ class AdminAuditView(ListAPIView):
 
     def get_queryset(self):
         queryset = super().get_queryset()
+        one = self.request.query_params.get("id")
+        if one is not None:
+            # UI30-2: one entry, for links to entries older than the list.
+            if not one.isdigit():
+                raise ValidationError({"id": "A number."})
+            queryset = queryset.filter(pk=int(one))
         target_type = self.request.query_params.get("target_type")
         target_id = self.request.query_params.get("target_id")
         if target_type:
@@ -46,6 +52,13 @@ class AdminAuditView(ListAPIView):
         operation_id="getAdminAudit",
         summary="List audit entries",
         parameters=[
+            OpenApiParameter(
+                name="id",
+                type=int,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="Just this entry.",
+            ),
             OpenApiParameter(
                 name="target_type",
                 type=str,
