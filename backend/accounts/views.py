@@ -600,12 +600,54 @@ class AdminTeamView(APIView):
 
 
 class AdminAccessSerializer(serializers.Serializer):
-    access = serializers.ChoiceField(choices=["full", "support"])
+    access = serializers.ChoiceField(
+        choices=[
+            "full",
+            "support",
+            "finance",
+            "operations",
+            "onboarding",
+            "trust",
+            "viewer",
+        ]
+    )
+
+
+class AdminRoleSerializer(serializers.Serializer):
+    key = serializers.CharField()
+    label = serializers.CharField()
+    summary = serializers.CharField()
+    caps = serializers.ListField(child=serializers.CharField())
+
+
+class AdminRolesView(APIView):
+    """UI33-1: the roles and what each may change, for the role menu."""
+
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminRoles", responses={200: AdminRoleSerializer(many=True)}
+    )
+    def get(self, request):
+        from .roles import ROLE_CAPS, ROLE_INFO
+
+        return Response(
+            [
+                {
+                    "key": key,
+                    "label": label,
+                    "summary": summary,
+                    "caps": sorted(ROLE_CAPS[key]),
+                }
+                for key, label, summary in ROLE_INFO
+            ]
+        )
 
 
 class AdminAccessView(APIView):
-    """UI31-7: a Full admin sets another admin's access (Full or Support).
-    Never your own, never the last Full admin; audited and texted."""
+    """UI31-7 / UI33-1: a Full admin sets another admin's role. Never your
+    own, never the last active Full admin; audited and texted. IsAdmin
+    already limits this to the team capability (Full)."""
 
     permission_classes = [IsAdmin]
 
@@ -625,7 +667,10 @@ class AdminAccessView(APIView):
 
         if admin_access(request.user) != "full":
             return Response(
-                {"code": "full_only", "detail": "Only a Full admin can change roles."},
+                {
+                    "code": "role_cannot",
+                    "detail": "Only a Full admin can change roles.",
+                },
                 status=status.HTTP_403_FORBIDDEN,
             )
         body = AdminAccessSerializer(data=request.data)

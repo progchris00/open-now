@@ -39,11 +39,20 @@ class Account(models.Model):
     tier = models.CharField(max_length=10, default="basic")
     # UI10-7: an owner admin may reset another admin's authenticator.
     is_owner = models.BooleanField(default=False)
-    # UI31-7: what an admin may change. Support sees everything but only
-    # writes where accounts.permissions.SUPPORT_CAN_WRITE allows.
+    # UI31-7 / UI33-1: the admin's role. Every role sees everything; what
+    # each may change is in accounts/roles.py. make_admin gives new admins
+    # Viewer (the first one Full); the default only matters for old rows.
     admin_access = models.CharField(
-        max_length=10,
-        choices=[("full", "Full"), ("support", "Support")],
+        max_length=12,
+        choices=[
+            ("full", "Full"),
+            ("support", "Support"),
+            ("finance", "Finance"),
+            ("operations", "Operations"),
+            ("onboarding", "Onboarding"),
+            ("trust", "Trust & Safety"),
+            ("viewer", "Viewer"),
+        ],
         default="full",
     )
 

@@ -130,13 +130,11 @@ def authenticator_reset(target_mobile: str) -> None:
 
 def access_changed(target_mobile: str, access: str) -> None:
     """UI31-7: tell an admin their access changed."""
-    words = (
-        "Full access"
-        if access == "full"
-        else "Support access (view, messages, complaints, assigning riders)"
-    )
+    from .roles import LABELS, SUMMARIES
+
+    words = f"{LABELS.get(access, access)}. {SUMMARIES.get(access, '')}".strip()
     _text(
         to=target_mobile,
-        message=f"Openow admin: your role is now {words}.",
+        message=f"Openow admin: your role is now {words}",
         event_key=f"admin-access:{target_mobile}:{int(timezone.now().timestamp())}",
     )

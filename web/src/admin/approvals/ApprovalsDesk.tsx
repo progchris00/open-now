@@ -34,7 +34,7 @@ import { StaffPanel } from "@/features/admin/StaffPanel";
 import { cn } from "@/lib/cn";
 
 import { useOpenParam } from "../shell/useOpen";
-import { FullOnly, useCanChange } from "../shell/useRole";
+import { Can, useCan } from "../shell/useRole";
 import { Badge, type Tone } from "../ui/badge";
 import { BulkBar, type BulkResult, BulkSummary, runBulk, usePicked } from "../ui/bulk";
 import { Button } from "../ui/button";
@@ -277,7 +277,7 @@ function ShopDetail({ shop, onDecided }: { shop: AdminShop; onDecided: () => voi
           </div>
         </details>
       )}
-      <FullOnly>
+      <Can cap="approvals">
       <DecisionBar note={waiting && !shop.has_id_photo ? "Needs: ID photo" : undefined}>
         {waiting && (
           <Button
@@ -333,7 +333,7 @@ function ShopDetail({ shop, onDecided }: { shop: AdminShop; onDecided: () => voi
         {waiting && <AskForMore party={{ shop: shop.id }} name={shop.name} asks={SHOP_ASKS} />}
         {!waiting && <ShopStatusActions shop={shop} />}
       </DecisionBar>
-      </FullOnly>
+      </Can>
     </article>
   );
 }
@@ -393,7 +393,7 @@ function RiderDetail({ rider, onDecided }: { rider: AdminRider; onDecided: () =>
             : errorMessage(reject.error, "The rider could not be rejected.")}
         </p>
       )}
-      <FullOnly>
+      <Can cap="approvals">
       <DecisionBar note={missing.length > 0 ? `Waiting for: ${missing.join(", ")}` : undefined}>
         <Button
           disabled={missing.length > 0 || approve.isPending}
@@ -444,7 +444,7 @@ function RiderDetail({ rider, onDecided }: { rider: AdminRider; onDecided: () =>
         </Button>
         <AskForMore party={{ rider: rider.id }} name={name} asks={RIDER_ASKS} />
       </DecisionBar>
-      </FullOnly>
+      </Can>
     </article>
   );
 }
@@ -557,7 +557,7 @@ export function ApprovalsDesk() {
   const keys = items.map((item) => item.key);
   const current = open && keys.includes(open) ? open : (keys[0] ?? null);
   // UI31-5: approve several ready shops or riders at once (UI32-1: Full only).
-  const canChange = useCanChange();
+  const canChange = useCan("approvals");
   const pick = usePicked();
   const approveShop = useApproveShop();
   const approveRider = useApproveRider();

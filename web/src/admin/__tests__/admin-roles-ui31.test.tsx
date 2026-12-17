@@ -52,7 +52,7 @@ describe("admin roles (UI31-7)", () => {
     renderWithQuery(<AdminRoot><SecurityDesk initialTab="team" /></AdminRoot>);
     const table = await screen.findByRole("table", { name: "Admin team" });
     expect(within(table).queryByRole("combobox", { name: /Role for Ana Reyes/ })).toBeNull(); // not your own
-    await userEvent.selectOptions(within(table).getByRole("combobox", { name: "Role for Ben Cruz" }), "support");
+    await userEvent.selectOptions(await within(table).findByRole("combobox", { name: "Role for Ben Cruz" }), "support");
     const confirm = await screen.findByRole("alertdialog", { name: "Change Ben Cruz to Support?" });
     await userEvent.click(within(confirm).getByRole("button", { name: "Change role" }));
     await vi.waitFor(() => expect(changed).toEqual([{ id: 2, access: "support" }]));
@@ -62,7 +62,7 @@ describe("admin roles (UI31-7)", () => {
     myAccess = "support";
     renderWithQuery(<AdminRoot><SecurityDesk initialTab="team" /></AdminRoot>);
     const table = await screen.findByRole("table", { name: "Admin team" });
-    expect(within(table).getAllByText("Support").length).toBeGreaterThan(0);
+    expect((await within(table).findAllByText("Support")).length).toBeGreaterThan(0);
     expect(within(table).queryByRole("combobox")).toBeNull();
   });
 

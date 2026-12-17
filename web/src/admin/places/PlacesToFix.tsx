@@ -15,14 +15,14 @@ import { useAdminConfirm } from "../ui/confirm";
 import { PageHeader } from "../ui/page-header";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { useToast } from "../ui/toast";
-import { useCanChange } from "../shell/useRole";
+import { useCan } from "../shell/useRole";
 
 const KIND: Record<string, string> = { shop: "Shop", address: "Saved address", order: "Order" };
 
 export function PlacesToFix() {
   const rows = usePlacesUnmatched();
   const fix = useFixPlace();
-  const canChange = useCanChange();
+  const canChange = useCan("operations");
   const confirm = useAdminConfirm();
   const toast = useToast();
   if (rows.isPending) return <Skeleton label="Loading places to fix" lines={6} />;

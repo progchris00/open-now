@@ -20,6 +20,7 @@ import { adButton } from "../ui/button";
 import { Modal } from "../ui/modal";
 import { Money } from "../ui/money";
 import { ErrorState, Skeleton } from "../ui/states";
+import { Can } from "../shell/useRole";
 
 type LiveRider = components["schemas"]["LiveRider"];
 export type Spot = { kind: "order"; id: number; shop: string } | { kind: "rider"; id: number };
@@ -99,7 +100,11 @@ function OrderBody({ id }: { id: number }) {
           ))}
         </ol>
       )}
-      {!o.rider && <Assign id={id} />}
+      {!o.rider && (
+        <Can cap="dispatch">
+          <Assign id={id} />
+        </Can>
+      )}
       <div className="flex flex-wrap gap-2">
         {open}
         {o.customer_mobile && (

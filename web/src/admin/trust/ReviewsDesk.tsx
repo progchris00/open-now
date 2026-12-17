@@ -25,7 +25,7 @@ import { FilterRail, ShowFilter, StatTiles } from "../ui/tracker";
 import { useToast } from "../ui/toast";
 import { Drawer } from "../ui/drawer";
 import { PageHeader } from "../ui/page-header";
-import { useCanChange } from "../shell/useRole";
+import { useCan } from "../shell/useRole";
 
 export const REASONS = ["Abuse or insults", "Spam", "Personal information", "Not about this order", "Other"];
 
@@ -79,7 +79,7 @@ export function ReviewsDesk() {
   };
   const filtered = Boolean(stars || q.trim() || start);
   const hide = useHideReview();
-  const canChange = useCanChange();
+  const canChange = useCan("trust");
   const confirm = useAdminConfirm();
   const toast = useToast();
 

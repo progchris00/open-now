@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
 import { Field, Input, Select } from "@/components/ui/field";
 import { ErrorState, LoadingState } from "@/components/ui/states";
-import { useCanChange } from "@/admin/shell/useRole";
+import { useCan } from "@/admin/shell/useRole";
 
 export function StaffPanel({ shopId, shopName }: { shopId: number; shopName: string }) {
   const staff = useShopStaff(shopId);
@@ -21,7 +21,7 @@ export function StaffPanel({ shopId, shopName }: { shopId: number; shopName: str
   const change = useChangeStaff(shopId);
   const confirm = useConfirm();
   // UI32-1: only Full admins change a shop's staff.
-  const canChange = useCanChange();
+  const canChange = useCan("approvals");
   const [mobile, setMobile] = useState("");
   const [name, setName] = useState("");
   const [role, setRole] = useState<"manager" | "staff">("staff");

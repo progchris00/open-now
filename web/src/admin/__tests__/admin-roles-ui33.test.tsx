@@ -77,7 +77,7 @@ describe("admin roles (UI33-1)", () => {
       </>,
     );
     expect(await screen.findByRole("button", { name: "Record payment" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Approve shop" })).toBeNull();
+    await vi.waitFor(() => expect(screen.queryByRole("button", { name: "Approve shop" })).toBeNull());
   });
 
   it("a Viewer can change nothing", async () => {

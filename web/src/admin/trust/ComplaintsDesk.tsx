@@ -32,7 +32,7 @@ import { DateRangeInput } from "@/components/ui/date-range-input";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
 import { SavedViews } from "../ui/SavedViews";
-import { useCanChange } from "../shell/useRole";
+import { Can, useCan } from "../shell/useRole";
 
 export const TYPES: Record<string, string> = {
   wrong_item: "Wrong item",
@@ -114,7 +114,7 @@ function Blocks() {
   const block = useBlockNumber();
   const unblock = useUnblock();
   // UI32-1: only Full admins block or unblock numbers.
-  const canChange = useCanChange();
+  const canChange = useCan("trust");
   const confirm = useAdminConfirm();
   const toast = useToast();
   const [mobile, setMobile] = useState("");
@@ -270,6 +270,7 @@ export function ComplaintsDesk() {
   const complaints = useAdminComplaints();
   const summary = useComplaintSummary();
   const pick = usePicked();
+  const canResolve = useCan("complaints");
   const [bulk, setBulk] = useState<BulkResult<number> | null>(null);
   const s = summary.data;
   // UI23-5: no ?tab= → this admin's saved list; their order and blocked-numbers choice.
@@ -335,7 +336,7 @@ export function ComplaintsDesk() {
       key: "pick",
       header: "Pick",
       cell: (c) =>
-        c.status === "open" ? (
+        c.status === "open" && canResolve ? (
           <input
             type="checkbox"
             aria-label={`Pick complaint on order #${c.order}`}
@@ -437,7 +438,7 @@ export function ComplaintsDesk() {
           />
         )}
       </FilterRail>
-      {(pick.picked.length > 0 || bulk) && <BulkResolve rows={rows} pick={pick} bulk={bulk} setBulk={setBulk} />}
+      {canResolve && (pick.picked.length > 0 || bulk) && <BulkResolve rows={rows} pick={pick} bulk={bulk} setBulk={setBulk} />}
       {chosen && (
         <Drawer title={TYPES[chosen.type] ?? "Complaint"} onClose={() => setOpen(null)}>
           <div className="grid gap-5">
@@ -454,7 +455,9 @@ export function ComplaintsDesk() {
             )}
             <blockquote className="rounded-xl bg-ad-raised px-4 py-3">{chosen.details}</blockquote>
             {chosen.status === "open" ? (
-              <Resolve key={chosen.id} complaint={chosen} onDone={() => setOpen(null)} />
+              <Can cap="complaints">
+                <Resolve key={chosen.id} complaint={chosen} onDone={() => setOpen(null)} />
+              </Can>
             ) : (
               <div className="grid gap-1">
                 <Badge tone="green" className="justify-self-start">

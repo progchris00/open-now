@@ -24,7 +24,7 @@ import { adButton } from "../ui/button";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
 import { Tabs } from "../ui/tabs";
-import { FullOnly } from "../shell/useRole";
+import { Can } from "../shell/useRole";
 import { RIDER_STATUS } from "./RidersDesk";
 
 type Tab = "overview" | "deliveries" | "documents" | "location";
@@ -205,9 +205,9 @@ export function RiderPage({ id }: { id: number }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <FullOnly>
+          <Can cap={["operations", "approvals"]}>
             <RiderStatusActions rider={r} />
-          </FullOnly>
+          </Can>
           <MessageButton party={{ rider: r.id }} name={r.name || r.mobile} />
           <a className={adButton({ variant: "secondary", size: "sm" })} href={`tel:${r.mobile}`}>
             <Phone aria-hidden="true" className="size-4" /> Call
