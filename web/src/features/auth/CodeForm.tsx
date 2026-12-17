@@ -7,7 +7,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 import { type Account, useRequestCode, useVerifyCode } from "@/api/auth";
 import { errorMessage } from "@/api/client";

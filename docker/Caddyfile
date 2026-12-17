@@ -16,6 +16,8 @@
 		Referrer-Policy strict-origin-when-cross-origin
 		Permissions-Policy "camera=(self), microphone=(), geolocation=(self), payment=()"
 		-Server
+		# UI30-3: report-only for now; switch to enforcing once reports are quiet.
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.cartocdn.com https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://*.cartocdn.com https://tile.openstreetmap.org https://*.sentry.io; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; report-uri /api/csp-report"
 	}
 
 	# Public product and shop photos (M3), straight from the shared volume.
