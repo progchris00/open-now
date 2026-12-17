@@ -32,6 +32,7 @@ import { DateRangeInput } from "@/components/ui/date-range-input";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
 import { SavedViews } from "../ui/SavedViews";
+import { useCanChange } from "../shell/useRole";
 
 export const TYPES: Record<string, string> = {
   wrong_item: "Wrong item",
@@ -112,6 +113,8 @@ function Blocks() {
   const blocks = useBlocks();
   const block = useBlockNumber();
   const unblock = useUnblock();
+  // UI32-1: only Full admins block or unblock numbers.
+  const canChange = useCanChange();
   const confirm = useAdminConfirm();
   const toast = useToast();
   const [mobile, setMobile] = useState("");
@@ -119,6 +122,7 @@ function Blocks() {
   const mobileOk = validMobile(mobile);
   return (
     <div className="grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start">
+      {canChange && (
       <form
         className="grid gap-3 rounded-xl border border-ad-line bg-ad-surface p-4"
         onSubmit={async (event) => {
@@ -159,6 +163,7 @@ function Blocks() {
           Block number
         </Button>
       </form>
+      )}
       {blocks.isPending ? (
         <Skeleton label="Loading blocked numbers" />
       ) : blocks.isError ? (
@@ -179,7 +184,7 @@ function Blocks() {
               key: "state",
               header: "State",
               cell: (b) =>
-                b.active ? (
+                b.active && canChange ? (
                   <Button
                     size="sm"
                     variant="secondary"

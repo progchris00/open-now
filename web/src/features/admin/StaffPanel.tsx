@@ -13,12 +13,15 @@ import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
 import { Field, Input, Select } from "@/components/ui/field";
 import { ErrorState, LoadingState } from "@/components/ui/states";
+import { useCanChange } from "@/admin/shell/useRole";
 
 export function StaffPanel({ shopId, shopName }: { shopId: number; shopName: string }) {
   const staff = useShopStaff(shopId);
   const add = useAddStaff(shopId);
   const change = useChangeStaff(shopId);
   const confirm = useConfirm();
+  // UI32-1: only Full admins change a shop's staff.
+  const canChange = useCanChange();
   const [mobile, setMobile] = useState("");
   const [name, setName] = useState("");
   const [role, setRole] = useState<"manager" | "staff">("staff");
@@ -38,7 +41,7 @@ export function StaffPanel({ shopId, shopName }: { shopId: number; shopName: str
               <Badge tone={member.active ? "good" : "danger"}>
                 {member.active ? member.role : "disabled"}
               </Badge>
-              {member.role !== "owner" && (
+              {member.role !== "owner" && canChange && (
                 <Button
                   variant="secondary"
                   size="sm"
@@ -61,6 +64,7 @@ export function StaffPanel({ shopId, shopName }: { shopId: number; shopName: str
           </li>
         ))}
       </ul>
+      {canChange && (
       <form
         className="grid gap-2 md:grid-cols-[1fr_1fr_8rem_auto] md:items-end"
         onSubmit={async (event) => {
@@ -98,6 +102,7 @@ export function StaffPanel({ shopId, shopName }: { shopId: number; shopName: str
           Add staff
         </Button>
       </form>
+      )}
       {add.isError && (
         <p role="alert" className="text-danger">
           {errorMessage(add.error, "The staff member could not be added.")}

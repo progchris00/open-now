@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
 import { DocumentViewer } from "@/components/ui/document-viewer";
+import { useCanChange } from "@/admin/shell/useRole";
 
 const LABEL = {
   owner_id: "Owner's government ID",
@@ -34,6 +35,8 @@ export function ShopDocuments({ shop }: { shop: AdminShop }) {
   const review = useReviewDocument(shop.id);
   const name = useDecideShopName();
   const confirm = useConfirm();
+  // UI32-1: only Full admins decide on names and documents.
+  const canChange = useCanChange();
 
   return (
     <div className="grid gap-2">
@@ -42,6 +45,8 @@ export function ShopDocuments({ shop }: { shop: AdminShop }) {
           <span>
             Wants to rename to <strong>{shop.pending_name}</strong>
           </span>
+          {canChange && (
+          <>
           <Button size="sm" onClick={() => name.mutate({ id: shop.id, approve: true })}>
             Allow name
           </Button>
@@ -52,6 +57,8 @@ export function ShopDocuments({ shop }: { shop: AdminShop }) {
           >
             Keep old name
           </Button>
+          </>
+          )}
         </div>
       )}
       {docs.data?.length === 0 && <p className="text-sm text-muted">No documents yet.</p>}
@@ -69,7 +76,7 @@ export function ShopDocuments({ shop }: { shop: AdminShop }) {
               <span className="font-bold">{LABEL[doc.kind]}</span>
               <Badge tone={TONE[doc.status ?? "pending"]}>{doc.status}</Badge>
               {doc.reason && <span className="text-sm text-danger">{doc.reason}</span>}
-              {doc.status !== "approved" && (
+              {doc.status !== "approved" && canChange && (
                 <div className="flex gap-2">
                   <Button size="sm" onClick={() => review.mutate({ id: doc.id, approve: true })}>
                     Approve document

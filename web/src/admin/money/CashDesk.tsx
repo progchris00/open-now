@@ -39,6 +39,7 @@ import { type Column, Table } from "../ui/table";
 import { FilterRail, ShowFilter, StatTiles } from "../ui/tracker";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
+import { FullOnly } from "../shell/useRole";
 
 type Tab = "cash" | "payments" | "returns" | "totals";
 
@@ -212,7 +213,9 @@ function CashProblems({ q }: { q: string }) {
                   Open the order
                 </Link>
               </section>
-              <CaseDecision item={item} onDone={() => setOpen(null)} />
+              <FullOnly>
+                <CaseDecision item={item} onDone={() => setOpen(null)} />
+              </FullOnly>
             </div>
           ) : (
             <p className="text-ad-muted">This case is closed or doesn&apos;t exist.</p>

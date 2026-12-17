@@ -21,6 +21,7 @@ import { Badge } from "../ui/badge";
 import { adButton } from "../ui/button";
 import { ErrorState, Skeleton } from "../ui/states";
 import { Tabs } from "../ui/tabs";
+import { FullOnly } from "../shell/useRole";
 import { SHOP_STATUS } from "./ShopsDesk";
 
 type Tab = "overview" | "menu" | "documents" | "hours" | "orders" | "people";
@@ -203,7 +204,9 @@ export function ShopPage({ id }: { id: number }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <ShopStatusActions shop={s} />
+          <FullOnly>
+            <ShopStatusActions shop={s} />
+          </FullOnly>
           <MessageButton party={{ shop: s.id }} name={s.name} />
           <a className={adButton({ variant: "secondary", size: "sm" })} href={`tel:${s.owner_mobile}`}>
             <Phone aria-hidden="true" className="size-4" /> Call

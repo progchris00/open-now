@@ -15,12 +15,14 @@ import { useAdminConfirm } from "../ui/confirm";
 import { PageHeader } from "../ui/page-header";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { useToast } from "../ui/toast";
+import { useCanChange } from "../shell/useRole";
 
 const KIND: Record<string, string> = { shop: "Shop", address: "Saved address", order: "Order" };
 
 export function PlacesToFix() {
   const rows = usePlacesUnmatched();
   const fix = useFixPlace();
+  const canChange = useCanChange();
   const confirm = useAdminConfirm();
   const toast = useToast();
   if (rows.isPending) return <Skeleton label="Loading places to fix" lines={6} />;
@@ -50,7 +52,8 @@ export function PlacesToFix() {
         title="Places to fix"
         description="Barangays typed before the official Philippine list was added, which didn't match it. Fix them so every place filter is complete."
         actions={
-          suggested.length > 0 && (
+          suggested.length > 0 &&
+          canChange && (
             <Button onClick={() => void fixAll()} disabled={fix.isPending}>
               Fix all suggested ({suggested.length})
             </Button>
@@ -90,7 +93,7 @@ export function PlacesToFix() {
                   <td className="px-3 py-2.5">“{r.barangay}”</td>
                   <td className="px-3 py-2.5">{r.suggestion ? `${r.suggestion.label}?` : <span className="text-ad-muted">No close match</span>}</td>
                   <td className="px-3 py-2.5 text-right">
-                    {r.suggestion && (
+                    {r.suggestion && canChange && (
                       <Button
                         size="sm"
                         variant="secondary"

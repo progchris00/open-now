@@ -25,6 +25,7 @@ import { FilterRail, ShowFilter, StatTiles } from "../ui/tracker";
 import { useToast } from "../ui/toast";
 import { Drawer } from "../ui/drawer";
 import { PageHeader } from "../ui/page-header";
+import { useCanChange } from "../shell/useRole";
 
 export const REASONS = ["Abuse or insults", "Spam", "Personal information", "Not about this order", "Other"];
 
@@ -78,6 +79,7 @@ export function ReviewsDesk() {
   };
   const filtered = Boolean(stars || q.trim() || start);
   const hide = useHideReview();
+  const canChange = useCanChange();
   const confirm = useAdminConfirm();
   const toast = useToast();
 
@@ -135,7 +137,7 @@ export function ReviewsDesk() {
       key: "actions",
       header: "Action",
       cell: (r) =>
-        r.hidden ? null : (
+        r.hidden || !canChange ? null : (
           <Button variant="secondary" size="sm" disabled={hide.isPending} onClick={() => void onHide(r)}>
             Hide
           </Button>
@@ -287,7 +289,7 @@ export function ReviewsDesk() {
                 <Link href={`/admin/orders?open=order-${r.order_id}`} className="font-semibold text-ad-green hover:underline">
                   Open order #{r.order_id}
                 </Link>
-                {!r.hidden && (
+                {!r.hidden && canChange && (
                   <Button variant="danger" size="sm" disabled={hide.isPending} onClick={() => void onHide(r)}>
                     Hide review
                   </Button>

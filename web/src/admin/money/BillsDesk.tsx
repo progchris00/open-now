@@ -30,6 +30,7 @@ import { type Column, Table } from "../ui/table";
 import { FilterRail, ShowFilter, StatTiles } from "../ui/tracker";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
+import { FullOnly } from "../shell/useRole";
 
 const STATUS: Record<string, [string, Tone]> = {
   open: ["Open", "blue"],
@@ -148,7 +149,11 @@ function ShopDrawer({ row, bill, month, soFar }: { row: IncomeRow; bill?: Bill; 
           </span>
         )}
       </div>
-      {bill && bill.status !== "paid" && <RecordPayment key={bill.id} bill={bill} />}
+      {bill && bill.status !== "paid" && (
+        <FullOnly>
+          <RecordPayment key={bill.id} bill={bill} />
+        </FullOnly>
+      )}
       <section aria-labelledby="orders" className="grid gap-2">
         <h3 id="orders" className="font-bold">
           Delivered orders ({row.delivered_orders})
