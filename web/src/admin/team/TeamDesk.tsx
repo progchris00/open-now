@@ -161,7 +161,7 @@ function Team() {
             {team.data.map((m) => (
               <tr key={m.mobile} className="border-t border-ad-line">
                 <td className="px-4 py-2.5">
-                  <span className="flex items-center gap-2">
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap">
                     {m.name || <span className="text-ad-muted">No name yet</span>}
                     {m.you && <Badge tone="green">You</Badge>}
                     {m.is_owner && <Badge>Owner</Badge>}
@@ -180,7 +180,7 @@ function Team() {
                 {actions && (
                   <td className="px-4 py-2.5 text-right">
                     {!m.you && (
-                      <span className="flex flex-wrap justify-end gap-2">
+                      <span className="flex justify-end gap-2 whitespace-nowrap">
                         {canManage && <ManageButtons member={m} />}
                         {iOwn && (
                           <Button
@@ -290,10 +290,16 @@ function AddAdmin() {
   );
 }
 
+/** 09171234567 or +639171234567 → +639171234567, to show it the way it'll be texted. */
+function asE164(value: string): string {
+  const digits = value.replace(/[\s-]/g, "");
+  return digits.startsWith("0") ? `+63${digits.slice(1)}` : digits;
+}
+
 function AddAdminModal({ onClose }: { onClose: () => void }) {
   const add = useAddAdmin();
   const roles = useAdminRoles();
-  const toast = useToast();
+  const confirm = useAdminConfirm();
   const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
   const [access, setAccess] = useState<AdminRoleKey>("viewer");
@@ -302,28 +308,19 @@ function AddAdminModal({ onClose }: { onClose: () => void }) {
   const mobileProblem = tried && !validMobile(mobile) ? MOBILE_PROBLEM : null;
   const done = add.data;
   const role = roles.data?.find((r) => r.key === access);
+  const label = role?.label ?? access;
   return (
-    <Modal title="Add an admin" onClose={onClose}>
+    <Modal title="Add an admin" onClose={onClose} size="sm">
       {done ? (
         <div className="grid gap-4">
           <p role="status" className="rounded-lg bg-ad-green-soft p-3 text-ad-green">
-            {done.member.name || "They"} {done.member.name ? "is" : "are"} added as {role?.label ?? access}. We texted a setup link to{" "}
-            {formatPhone(done.member.mobile)}. It works once, for 24 hours.
+            {done.member.name} is added as {label}. The setup link was sent to {formatPhone(done.sent_to)}.
           </p>
-          <p className="text-sm text-ad-muted">Text not arriving? Send them the link another way. It is shown only now.</p>
-          <Input readOnly aria-label="Setup link" value={done.setup_url} onFocus={(event) => event.currentTarget.select()} />
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="secondary"
-              onClick={() =>
-                void navigator.clipboard
-                  ?.writeText(done.setup_url)
-                  .then(() => toast("Setup link copied"))
-                  .catch(() => toast("Copy didn't work. Select the link and copy it."))
-              }
-            >
-              Copy setup link
-            </Button>
+          <p className="text-sm text-ad-muted">
+            It works once, for 24 hours. They set up their authenticator app and password from it. Not arriving? Use Resend setup link on their
+            row.
+          </p>
+          <div className="flex justify-end">
             <Button onClick={onClose}>Done</Button>
           </div>
         </div>
@@ -331,17 +328,24 @@ function AddAdminModal({ onClose }: { onClose: () => void }) {
         <form
           noValidate
           className="grid gap-4"
-          onSubmit={(event) => {
+          onSubmit={async (event) => {
             event.preventDefault();
             setTried(true);
-            if (!name.trim() || !validMobile(mobile)) return;
+            if (!name.trim() || !validMobile(mobile) || add.isPending) return;
+            // UI35: nothing is created until they confirm.
+            const answer = await confirm({
+              title: `Add ${name.trim()} as ${label}?`,
+              body: `We'll text a setup link to ${formatPhone(asE164(mobile))}. It works once, for 24 hours. ${role?.summary ?? ""}`.trim(),
+              confirmLabel: "Add and send link",
+            });
+            if (!answer.ok) return;
             add.mutate({ name: name.trim(), mobile: mobile.trim(), access });
           }}
         >
           <Field label="Name" error={nameProblem}>
             <Input value={name} onChange={(event) => setName(event.target.value)} autoComplete="off" maxLength={80} />
           </Field>
-          <Field label="Mobile" hint="Their own number. It can't already have an Openow account." error={mobileProblem}>
+          <Field label="Mobile" hint="Their own number. The setup link is texted here." error={mobileProblem}>
             <Input value={mobile} onChange={(event) => setMobile(event.target.value)} inputMode="tel" autoComplete="off" />
           </Field>
           <Field label="Role" hint={role?.summary}>

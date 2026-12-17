@@ -11,12 +11,11 @@ import { AdminSetup } from "../sign-in/AdminSetup";
 import { TeamDesk } from "../team/TeamDesk";
 
 let search = "token=abc123";
-// UI35: after the codes are saved, a full page load into the desk.
-const assign = vi.fn();
-Object.defineProperty(window, "location", { value: { ...window.location, assign }, writable: true });
+// UI35: after the codes are saved, into the desk.
+const push = vi.fn();
 vi.mock("next/navigation", () => ({
   usePathname: () => "/admin/team",
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ push, replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(search),
 }));
 
@@ -203,7 +202,7 @@ describe("setting up from the link in one sitting (UI35)", () => {
     ]);
     await user.click(screen.getByLabelText("I've put them somewhere safe"));
     await user.click(screen.getByRole("button", { name: "I saved them" }));
-    await vi.waitFor(() => expect(assign).toHaveBeenCalledWith("/admin"));
+    await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/admin"));
   });
 
   it("a wrong code says so and stays on step 1", async () => {

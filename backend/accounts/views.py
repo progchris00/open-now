@@ -539,12 +539,13 @@ class AdminInviteSerializer(serializers.Serializer):
 
 
 class AdminSetupLinkSerializer(serializers.Serializer):
-    setup_url = serializers.CharField()
+    # UI35: where the link went. The link itself only goes to that phone.
+    sent_to = serializers.CharField()
 
 
 class AdminInvitedSerializer(serializers.Serializer):
     member = TeamMemberSerializer()
-    setup_url = serializers.CharField()
+    sent_to = serializers.CharField()
 
 
 class AdminAlertsView(APIView):
@@ -695,7 +696,7 @@ class AdminTeamView(APIView):
             )
         admin_invited(number, url, access)
         return Response(
-            {"member": member_row(account, request), "setup_url": url},
+            {"member": member_row(account, request), "sent_to": number},
             status=status.HTTP_201_CREATED,
         )
 
@@ -769,7 +770,7 @@ class AdminResendInviteView(APIView):
         url = new_link(target, request.user)
         record(who=request.user, what="admin.invite_resent", target=target)
         admin_invited(target.mobile, url, target.admin_access)
-        return Response({"setup_url": url})
+        return Response({"sent_to": target.mobile})
 
 
 class AdminStatusSerializer(serializers.Serializer):
@@ -849,14 +850,110 @@ class AdminStatusView(APIView):
         return Response(member_row(target, request))
 
 
+def _setup_limited(request) -> Response | None:
+    """UI34-2 / UI35: every public setup step shares 10 tries per address
+    per 15 minutes."""
+    from .admin_invites import SETUP_TRIES, SETUP_WINDOW, over_limit
+
+    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    ip = forwarded.split(",")[0].strip() or request.META.get("REMOTE_ADDR", "")
+    if over_limit(f"admin-setup:{ip}", SETUP_TRIES, SETUP_WINDOW):
+        return Response(
+            {
+                "code": "too_many",
+                "detail": "Too many tries. Wait 15 minutes and try again.",
+            },
+            status=status.HTTP_429_TOO_MANY_REQUESTS,
+        )
+    return None
+
+
+def _setup_refused(error) -> Response:
+    return Response(
+        {"code": error.code, "detail": error.message},
+        status=status.HTTP_400_BAD_REQUEST,
+    )
+
+
+class AdminSetupTokenSerializer(serializers.Serializer):
+    token = serializers.CharField(max_length=200)
+
+
+class AdminSetupStartSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    role = serializers.CharField()
+    role_label = serializers.CharField()
+    step = serializers.ChoiceField(choices=["authenticator", "password"])
+    secret = serializers.CharField(required=False)
+    otpauth_url = serializers.CharField(required=False)
+
+
+class AdminSetupStartView(APIView):
+    """UI35 step 1: check the link; who it's for and the authenticator to add."""
+
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+
+    @extend_schema(
+        operation_id="adminSetupStart",
+        request=AdminSetupTokenSerializer,
+        responses={200: AdminSetupStartSerializer, **REFUSED},
+    )
+    def post(self, request):
+        from .admin_invites import SetupError, start
+
+        if limited := _setup_limited(request):
+            return limited
+        body = AdminSetupTokenSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            return Response(start(body.validated_data["token"]))
+        except SetupError as error:
+            return _setup_refused(error)
+
+
+class AdminSetupCodeSerializer(serializers.Serializer):
+    token = serializers.CharField(max_length=200)
+    code = serializers.CharField(max_length=12)
+
+
+class AdminSetupAuthenticatorView(APIView):
+    """UI35 step 1, done: a code from the app confirms the authenticator."""
+
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+
+    @extend_schema(
+        operation_id="adminSetupAuthenticator",
+        request=AdminSetupCodeSerializer,
+        responses={200: None, **REFUSED},
+    )
+    def post(self, request):
+        from .admin_invites import SetupError, confirm_app
+
+        if limited := _setup_limited(request):
+            return limited
+        body = AdminSetupCodeSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            confirm_app(body.validated_data["token"], body.validated_data["code"])
+        except SetupError as error:
+            return _setup_refused(error)
+        return Response({"ok": True})
+
+
 class AdminSetupSerializer(serializers.Serializer):
     token = serializers.CharField(max_length=200)
     password = serializers.CharField(max_length=200)
 
 
+class AdminSetupDoneSerializer(serializers.Serializer):
+    recovery_codes = serializers.ListField(child=serializers.CharField())
+
+
 class AdminSetupView(APIView):
-    """UI34-2: a new admin sets their password from the setup link. Public;
-    10 tries per address per 15 minutes."""
+    """UI34-2 / UI35 step 2: the password. Then they're signed in with
+    two-step done, and get their recovery codes once."""
 
     permission_classes = [AllowAny]
     authentication_classes: list = []
@@ -864,37 +961,34 @@ class AdminSetupView(APIView):
     @extend_schema(
         operation_id="adminSetup",
         request=AdminSetupSerializer,
-        responses={200: None, **REFUSED},
+        responses={200: AdminSetupDoneSerializer, **REFUSED},
     )
     def post(self, request):
-        from .admin_invites import (
-            SETUP_TRIES,
-            SETUP_WINDOW,
-            SetupError,
-            over_limit,
-            use_link,
-        )
+        from audit.log import record
 
-        forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
-        ip = forwarded.split(",")[0].strip() or request.META.get("REMOTE_ADDR", "")
-        if over_limit(f"admin-setup:{ip}", SETUP_TRIES, SETUP_WINDOW):
-            return Response(
-                {
-                    "code": "too_many",
-                    "detail": "Too many tries. Wait 15 minutes and try again.",
-                },
-                status=status.HTTP_429_TOO_MANY_REQUESTS,
-            )
+        from .admin_auth import PENDING, VERIFIED
+        from .admin_invites import SetupError, use_link
+        from .admin_recovery import new_codes
+        from .admin_sessions import started
+
+        if limited := _setup_limited(request):
+            return limited
         body = AdminSetupSerializer(data=request.data)
         body.is_valid(raise_exception=True)
         try:
-            use_link(body.validated_data["token"], body.validated_data["password"])
-        except SetupError as error:
-            return Response(
-                {"code": error.code, "detail": error.message},
-                status=status.HTTP_400_BAD_REQUEST,
+            account = use_link(
+                body.validated_data["token"], body.validated_data["password"]
             )
-        return Response({"done": True})
+        except SetupError as error:
+            return _setup_refused(error)
+        user = account.user
+        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        request.session.pop(PENDING, None)
+        request.session[VERIFIED] = user.pk
+        started(request, user)
+        codes = new_codes(user)
+        record(who=user, what="admin.signed_in", target=account, after={"how": "setup"})
+        return Response({"recovery_codes": codes})
 
 
 class AdminAccessSerializer(serializers.Serializer):

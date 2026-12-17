@@ -3185,8 +3185,8 @@ paths:
     post:
       operationId: adminSetup
       description: |-
-        UI34-2: a new admin sets their password from the setup link. Public;
-        10 tries per address per 15 minutes.
+        UI34-2 / UI35 step 2: the password. Then they're signed in with
+        two-step done, and get their recovery codes once.
       tags:
       - admin
       requestBody:
@@ -3205,7 +3205,98 @@ paths:
       - {}
       responses:
         '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSetupDone'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+  /api/admin/setup/authenticator:
+    post:
+      operationId: adminSetupAuthenticator
+      description: 'UI35 step 1, done: a code from the app confirms the authenticator.'
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminSetupCode'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminSetupCode'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminSetupCode'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
           description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+          description: ''
+  /api/admin/setup/start:
+    post:
+      operationId: adminSetupStart
+      description: 'UI35 step 1: check the link; who it''s for and the authenticator
+        to add.'
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminSetupToken'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminSetupToken'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminSetupToken'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSetupStart'
+          description: ''
         '400':
           content:
             application/json:
@@ -8347,11 +8438,11 @@ components:
       properties:
         member:
           $ref: '#/components/schemas/TeamMember'
-        setup_url:
+        sent_to:
           type: string
       required:
       - member
-      - setup_url
+      - sent_to
     AdminLogin:
       type: object
       properties:
@@ -8703,13 +8794,62 @@ components:
       required:
       - password
       - token
+    AdminSetupCode:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 200
+        code:
+          type: string
+          maxLength: 12
+      required:
+      - code
+      - token
+    AdminSetupDone:
+      type: object
+      properties:
+        recovery_codes:
+          type: array
+          items:
+            type: string
+      required:
+      - recovery_codes
     AdminSetupLink:
       type: object
       properties:
-        setup_url:
+        sent_to:
           type: string
       required:
-      - setup_url
+      - sent_to
+    AdminSetupStart:
+      type: object
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+        role_label:
+          type: string
+        step:
+          $ref: '#/components/schemas/StepEnum'
+        secret:
+          type: string
+        otpauth_url:
+          type: string
+      required:
+      - name
+      - role
+      - role_label
+      - step
+    AdminSetupToken:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 200
+      required:
+      - token
     AdminShop:
       type: object
       properties:
@@ -15903,6 +16043,14 @@ components:
       - pickup_amount
       - status
       - total
+    StepEnum:
+      enum:
+      - authenticator
+      - password
+      type: string
+      description: |-
+        * `authenticator` - authenticator
+        * `password` - password
     Suggestion:
       type: object
       properties:

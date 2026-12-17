@@ -1125,7 +1125,26 @@ export function useSetAdminStatus() {
   });
 }
 
-/** UI34-2: a new admin sets their password from the setup link (public). */
+/** UI35 step 1: check the setup link; who it's for and the app to add (public). */
+export function useAdminSetupStart(token: string) {
+  return useQuery({
+    queryKey: ["admin-setup-start", token],
+    queryFn: () => unwrap(api.POST("/api/admin/setup/start", { body: { token } })),
+    enabled: Boolean(token),
+    retry: false,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+}
+
+/** UI35 step 1, done: a code from the app confirms it (public). */
+export function useAdminSetupAuthenticator() {
+  return useMutation({
+    mutationFn: (body: { token: string; code: string }) => unwrap(api.POST("/api/admin/setup/authenticator", { body })),
+  });
+}
+
+/** UI34-2 / UI35 step 2: the password; signs them in and returns recovery codes (public). */
 export function useAdminSetup() {
   return useMutation({
     mutationFn: (body: { token: string; password: string }) => unwrap(api.POST("/api/admin/setup", { body })),
