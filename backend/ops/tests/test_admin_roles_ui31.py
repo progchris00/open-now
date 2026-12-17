@@ -47,7 +47,11 @@ def admin_writes():
 
 
 def test_support_writes_only_where_allowed(api, support) -> None:
-    from accounts.permissions import SUPPORT_CAN_WRITE
+    from accounts.roles import OWN_VIEWS, ROLE_CAPS, VIEW_CAP
+
+    SUPPORT_CAN_WRITE = OWN_VIEWS | {
+        n for n, caps in VIEW_CAP.items() if caps & ROLE_CAPS["support"]
+    }
 
     client = api(support)
     refused, allowed = [], []
@@ -56,7 +60,7 @@ def test_support_writes_only_where_allowed(api, support) -> None:
         is_refused = (
             reply.status_code == 403
             and isinstance(reply.data, dict)
-            and reply.data.get("code") == "support_read_only"
+            and reply.data.get("code") == "role_cannot"
         )
         (refused if is_refused else allowed).append(name)
         if name in SUPPORT_CAN_WRITE:
@@ -73,9 +77,7 @@ def test_support_can_still_read(api, support) -> None:
 
 def test_full_admin_unchanged(api, set_settings) -> None:
     reply = api(admin()).post("/api/admin/bills/1/payments", {}, format="json")
-    assert not (
-        reply.status_code == 403 and reply.data.get("code") == "support_read_only"
-    )
+    assert not (reply.status_code == 403 and reply.data.get("code") == "role_cannot")
 
 
 def test_me_says_the_access(api, support) -> None:
@@ -191,12 +193,12 @@ def test_team_hides_switched_off_admins_ui32(api, set_settings) -> None:
 
 
 def test_support_cannot_export_orders_ui32(api, support) -> None:
-    from accounts.permissions import SUPPORT_CANNOT_READ
+    from accounts.roles import READ_CAP
 
-    assert "ops.order_export.OrderExportView" in SUPPORT_CANNOT_READ
+    assert "ops.order_export.OrderExportView" in READ_CAP
     reply = api(support).get("/api/admin/orders/export?file=csv")
     assert reply.status_code == 403
-    assert reply.data["code"] == "support_read_only"
+    assert reply.data["code"] == "role_cannot"
 
 
 def test_full_admin_can_export_orders_ui32(api, set_settings) -> None:
