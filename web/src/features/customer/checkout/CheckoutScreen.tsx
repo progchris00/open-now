@@ -13,7 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAddresses, useSaveAddress, useCodLimit } from "@/api/account";
 import { DiscountIdPicker } from "@/features/account/DiscountIdPicker";
 import { useForm, useWatch } from "react-hook-form";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 import { useMe } from "@/api/auth";
 import { errorMessage } from "@/api/client";

@@ -3,7 +3,7 @@
 /** M1a/M1b: sign up a shop. No business papers; the ID photo comes next. */
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 import { useAreas, useCategories } from "@/api/catalog";
 import { errorMessage } from "@/api/client";
