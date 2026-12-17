@@ -266,3 +266,42 @@ def test_one_entry_by_id_ui30(admin_client) -> None:
 
     assert client.get("/api/admin/audit", {"id": "abc"}).status_code == 400
     assert client.get("/api/admin/audit", {"id": 999999999}).data == []
+
+
+def test_search_and_dates_ui31(admin_client) -> None:
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    from django.contrib.auth import get_user_model
+
+    from accounts.models import Account
+    from audit.log import record
+    from audit.models import AuditLog
+
+    client, admin = admin_client
+    target = get_user_model().objects.create_user(username=f"t-{uuid4().hex}")
+    Account.objects.create(user=target, mobile="+639170000111", name="Marites Cruz")
+    a = record(who=admin, what="cash.record", target=target, after={"x": 1})
+    b = record(who=admin, what="shop.approved", target=admin, after={"x": 2})
+    manila = ZoneInfo("Asia/Manila")
+    AuditLog.objects.filter(pk=a.pk).update(when=datetime(2026, 1, 5, 1, tzinfo=manila))
+    AuditLog.objects.filter(pk=b.pk).update(
+        when=datetime(2026, 1, 7, 23, tzinfo=manila)
+    )
+
+    ids = lambda **q: [r["id"] for r in client.get("/api/admin/audit", q).data]  # noqa: E731
+
+    assert ids(q="marites") == [a.pk]
+    assert ids(q="0000111") == [a.pk]
+    assert ids(q="zzz-nothing", what="shop.approved") == [b.pk]
+    assert ids(start="2026-01-06", end="2026-01-07") == [b.pk]
+    assert ids(start="2026-01-05", end="2026-01-05") == [a.pk]
+
+    bad = [
+        {"q": "a"},
+        {"q": "x" * 101},
+        {"start": "2026-13-01"},
+        {"start": "2026-01-08", "end": "2026-01-01"},
+    ]
+    for params in bad:
+        assert client.get("/api/admin/audit", params).status_code == 400
