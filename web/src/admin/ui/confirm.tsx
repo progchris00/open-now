@@ -21,6 +21,8 @@ export type AdminConfirmOptions = {
   /** Preset reasons; "Other" asks for text. */
   reasons?: string[];
   typeToConfirm?: string;
+  /** UI31-5: a free-text note (returned as the reason), at least `min` letters. */
+  note?: { label: string; min?: number };
 };
 
 export type AdminConfirmResult = { ok: boolean; reason?: string };
@@ -37,10 +39,12 @@ function ConfirmDialog({ pending, onDone }: { pending: Pending; onDone: (result:
   const [choice, setChoice] = useState("");
   const [other, setOther] = useState("");
   const [typed, setTyped] = useState("");
+  const [note, setNote] = useState("");
   const cancel = useCallback(() => onDone({ ok: false }), [onDone]);
   useFocusTrap(ref, true, cancel);
-  const reason = choice === OTHER ? other.trim() : choice;
+  const reason = pending.note ? note.trim() : choice === OTHER ? other.trim() : choice;
   const ready =
+    (!pending.note || note.trim().length >= (pending.note.min ?? 5)) &&
     (!pending.reasons?.length || (choice === OTHER ? reason.length >= 5 : Boolean(choice))) &&
     (!pending.typeToConfirm || typed === pending.typeToConfirm);
 
@@ -83,6 +87,12 @@ function ConfirmDialog({ pending, onDone }: { pending: Pending; onDone: (result:
               <Textarea aria-label="Other reason" rows={2} value={other} onChange={(event) => setOther(event.target.value)} />
             )}
           </fieldset>
+        )}
+        {pending.note && (
+          <label className="grid gap-1 text-sm font-semibold">
+            {pending.note.label}
+            <Textarea rows={3} maxLength={1000} value={note} onChange={(event) => setNote(event.target.value)} />
+          </label>
         )}
         {pending.typeToConfirm && (
           <label className="grid gap-1 text-sm font-semibold">

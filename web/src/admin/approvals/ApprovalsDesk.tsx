@@ -9,7 +9,7 @@
 import { Bike, QrCode, Store } from "lucide-react";
 import { Check, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import {
   type AdminRider,
@@ -35,6 +35,7 @@ import { cn } from "@/lib/cn";
 
 import { useOpenParam } from "../shell/useOpen";
 import { Badge, type Tone } from "../ui/badge";
+import { BulkBar, type BulkResult, BulkSummary, runBulk, usePicked } from "../ui/bulk";
 import { Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
@@ -68,6 +69,7 @@ export function missingFor(rider: AdminRider): string[] {
 }
 
 type Item = { key: string; title: string; detail: string; since: string; missing: number };
+const idOf = (key: string) => Number(key.split("-")[1]);
 
 /** UI16-4: how long something has waited, in words ("5 h", "3 days"). */
 export function waited(iso: string, now = Date.now()): { text: string; days: number } {
@@ -442,17 +444,45 @@ function RiderDetail({ rider, onDecided }: { rider: AdminRider; onDecided: () =>
   );
 }
 
-function Queue({ label, items, open, onOpen, late }: { label: string; items: Item[]; open: string | null; onOpen: (key: string) => void; late: (iso: string) => boolean }) {
+function Queue({
+  label,
+  items,
+  open,
+  onOpen,
+  late,
+  pick,
+}: {
+  label: string;
+  items: Item[];
+  open: string | null;
+  onOpen: (key: string) => void;
+  late: (iso: string) => boolean;
+  pick?: { has: (id: number) => boolean; toggle: (id: number) => void };
+}) {
   return (
     <ul aria-label={label} className="grid content-start gap-1">
       {items.map((item) => (
-        <li key={item.key}>
+        <li key={item.key} className="flex items-start gap-1">
+          {/* UI31-5: only ready items can be picked for a bulk approve. */}
+          {pick && (
+            <span className="grid min-h-11 w-8 shrink-0 place-items-center">
+              {!item.missing && (
+                <input
+                  type="checkbox"
+                  aria-label={`Pick ${item.title}`}
+                  checked={pick.has(idOf(item.key))}
+                  onChange={() => pick.toggle(idOf(item.key))}
+                  className="size-4 accent-ad-green"
+                />
+              )}
+            </span>
+          )}
           <button
             type="button"
             aria-current={open === item.key ? "true" : undefined}
             onClick={() => onOpen(item.key)}
             className={cn(
-              "grid w-full gap-0.5 rounded-lg px-3 py-2 text-left hover:bg-ad-raised",
+              "grid w-full min-w-0 gap-0.5 rounded-lg px-3 py-2 text-left hover:bg-ad-raised",
               open === item.key && "bg-ad-green-soft hover:bg-ad-green-soft",
             )}
           >
@@ -521,6 +551,29 @@ export function ApprovalsDesk() {
   const oldest = [...waitingShops.map((x) => x.created_at), ...waitingRiders.map((x) => x.created_at)].sort()[0];
   const keys = items.map((item) => item.key);
   const current = open && keys.includes(open) ? open : (keys[0] ?? null);
+  // UI31-5: approve several ready shops or riders at once.
+  const pick = usePicked();
+  const approveShop = useApproveShop();
+  const approveRider = useApproveRider();
+  const bulkConfirm = useAdminConfirm();
+  const [bulk, setBulk] = useState<BulkResult<number> | null>(null);
+  const [bulkTab, setBulkTab] = useState(tab);
+  if (bulkTab !== tab) {
+    setBulkTab(tab);
+    pick.clear();
+    setBulk(null);
+  }
+  const nameOf = (id: number) => items.find((item) => idOf(item.key) === id)?.title ?? `#${id}`;
+  const what = tab === "riders" ? "riders" : "shops";
+  const approvePicked = async () => {
+    const ids = pick.picked;
+    const names = ids.slice(0, 5).map(nameOf).join(", ") + (ids.length > 5 ? `, and ${ids.length - 5} more` : "");
+    const answer = await bulkConfirm({ title: `Approve ${ids.length} ${what}?`, body: names, confirmLabel: `Approve ${ids.length}` });
+    if (!answer.ok) return;
+    const result = await runBulk(ids, (id) => (tab === "riders" ? approveRider.mutateAsync(id) : approveShop.mutateAsync(id)));
+    setBulk(result);
+    pick.setPicked(result.failed.map((f) => f.item));
+  };
 
   useEffect(() => {
     if (tab === "qrs") return;
@@ -586,7 +639,7 @@ export function ApprovalsDesk() {
               ]}
             />
             {tab !== "qrs" && !loading && !failed && items.length > 0 && (
-              <Queue label={tab === "riders" ? "Riders waiting" : "Shops waiting"} items={items} open={current} onOpen={setOpen} late={late} />
+              <Queue label={tab === "riders" ? "Riders waiting" : "Shops waiting"} items={items} open={current} onOpen={setOpen} late={late} pick={pick} />
             )}
           </>
         }
@@ -609,6 +662,20 @@ export function ApprovalsDesk() {
           </div>
         )}
       </FilterRail>
+      {tab !== "qrs" && (
+        <BulkBar
+          count={pick.picked.length}
+          onClear={() => {
+            pick.clear();
+            setBulk(null);
+          }}
+          summary={bulk && <BulkSummary result={bulk} verb="approved" name={nameOf} />}
+        >
+          <Button size="sm" onClick={() => void approvePicked()}>
+            Approve {pick.picked.length}
+          </Button>
+        </BulkBar>
+      )}
     </div>
   );
 }
