@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#FAF8F4" />
+    <title>Kanto Eats — OpenNow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="phone-app" aria-label="Kanto Eats storefront">
+      <div class="scroll-area">
+        <header class="cover">
+          <div class="cover-photo">
+            <img
+              src="../../assets/graphics-illustrations/mobile/shop-page/restaurant-hero-background.png"
+              alt="Kanto Eats Restaurant Cover Photo"
+            />
+          </div>
+          <div class="cover-controls">
+            <button class="icon-button" type="button" aria-label="Go back">
+              <img
+                class="control-btn control-btn--back"
+                style="transform: rotate(180deg)"
+                src="../../assets/icons/utility/arrow-right-black.svg"
+                src="Back Icon"
+              />
+            </button>
+            <div class="cover-control-group">
+              <button class="icon-button" type="button" aria-label="Save store">
+                <img
+                  class="control-btn control-btn--heart"
+                  src="../../assets/icons/utility/heart.svg"
+                  alt="Heart Icon"
+                />
+              </button>
+
+              <button
+                class="icon-button"
+                type="button"
+                aria-label="Share store"
+              >
+                <img
+                  class="control-btn control-btn--share"
+                  src="../../assets/icons/utility/share.svg"
+                  alt="Share Icon"
+                />
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <section class="merchant-summary" aria-labelledby="store-name">
+          <div class="merchant-logo" aria-label="Kanto Eats logo placeholder">
+            <img
+              src="../../assets/restaurant-logos/mobile/kanto-eats.png"
+              alt="Kanto Eats Restaurant Logo"
+            />
+          </div>
+          <div class="merchant-content">
+            <div class="merchant-heading">
+              <div class="merchant-name-wrap">
+                <h1 id="store-name">Kanto Eats</h1>
+                <p class="merchant-category">
+                  Filipino <span aria-hidden="true">•</span> Rice Meals
+                </p>
+              </div>
+              <span class="store-status">Open</span>
+            </div>
+            <div class="merchant-rating">
+              <img
+                class="merchant-rating__icon"
+                src="../../assets/icons/status/rating-star.svg"
+                alt="Rating Star Icon"
+              />
+              <strong>4.8</strong><span>(120)</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="store-facts" aria-label="Store information">
+          <div class="fact">
+            <img
+              class="time-icon"
+              src="../../assets/icons/status/clock.svg"
+              alt="Estimated Time Icon"
+            />
+            <span>20–30 min</span>
+          </div>
+          <div class="fact">
+            <img
+              class="delivery-icon"
+              src="../../assets/icons/utility/delivery-motorcycle.svg"
+              alt="Delivery Icon"
+            />
+            <span>₱35 delivery</span>
+          </div>
+          <button class="fact more-info" type="button">
+            <img
+              class="more-info__icon"
+              src="../../assets/icons/utility/more-info.svg"
+              alt="Information Icon"
+            />
+            <span>More info</span>
+            <span class="chevron-placeholder" aria-hidden="true"></span>
+          </button>
+        </section>
+
+        <nav class="store-tabs" aria-label="Store sections">
+          <a class="store-tab is-active" href="#menu">Menu</a>
+          <a class="store-tab" href="#reviews">Reviews (120)</a>
+          <a class="store-tab" href="#about">About</a>
+        </nav>
+
+        <nav class="category-strip" aria-label="Menu categories">
+          <a class="category-tile is-active" href="#all">
+            <img
+              class="category-icon category-icon--all"
+              src="../../assets/icons/category-shop/category-all.png"
+              alt="Category Icon (All)"
+            />
+            <span>All</span>
+          </a>
+          <a class="category-tile" href="#rice-meals">
+            <img
+              class="category-icon category-icon--rice"
+              src="../../assets/icons/category-shop/category-rice-meal.png"
+              alt="Category Icon (Rice Meals)"
+            />
+            <span>Rice Meals</span>
+          </a>
+          <a class="category-tile" href="#noodles">
+            <img
+              class="category-icon category-icon--noodles"
+              src="../../assets/icons/category-shop/category-noodles-icon.png"
+              alt="Category Icon (Noodles)"
+            />
+            <span>Noodles</span>
+          </a>
+          <a class="category-tile" href="#drinks">
+            <img
+              class="category-icon category-icon--drinks"
+              src="../../assets/icons/category-shop/category-drinks-icon.png"
+              alt="Category Icon (Drinks)"
+            />
+            <span>Drinks</span>
+          </a>
+          <a class="category-tile" href="#snacks">
+            <img
+              class="category-icon category-icon--snacks"
+              src="../../assets/icons/category-shop/category-snacks-icon.png"
+              alt="Category Icon (Snacks)"
+            />
+            <span>Snacks</span>
+          </a>
+        </nav>
+
+        <section class="menu-section" id="menu" aria-labelledby="menu-title">
+          <div class="section-heading">
+            <h2 id="menu-title">Menu</h2>
+            <div class="menu-tools">
+              <button
+                class="tool-button"
+                type="button"
+                aria-label="Search menu"
+              >
+                <img
+                  class="tool-button__icon tool-button__icon--search"
+                  src="../../assets/icons/utility/search.svg"
+                  alt="Search Menu Icon"
+                />
+              </button>
+              <button
+                class="tool-button"
+                type="button"
+                aria-label="Filter menu"
+              >
+                <img
+                  class="tool-button__icon tool-button__icon--filter"
+                  src="../../assets/icons/utility/filter.png"
+                  alt="Filter Menu Icon"
+                />
+              </button>
+            </div>
+          </div>
+
+          <div class="menu-list" id="all">
+            <article class="menu-item" id="rice-meals">
+              <div
+                class="food-image-placeholder food-image-placeholder--chicken-adobo"
+              >
+                <span class="food-rating">
+                  <img
+                    class="food-rating__icon"
+                    src="../../assets/icons/status/rating-star.svg"
+                    alt="Rating Star Icon"
+                  />
+                  4.9
+                </span>
+              </div>
+              <div class="food-details">
+                <h3>Chicken Adobo</h3>
+                <p>Classic Filipino adobo with steamed rice</p>
+                <strong>₱120</strong>
+              </div>
+              <button
+                class="add-button"
+                type="button"
+                aria-label="Add Chicken Adobo to cart"
+              >
+                <img src="../../assets/icons/utility/plus.svg" />
+              </button>
+            </article>
+
+            <article class="menu-item">
+              <div
+                class="food-image-placeholder food-image-placeholder--lechon-kawali"
+              >
+                <span class="food-rating"
+                  ><img
+                    class="food-rating__icon"
+                    src="../../assets/icons/status/rating-star.svg"
+                    alt="Rating Star Icon"
+                  />4.8</span
+                >
+              </div>
+              <div class="food-details">
+                <h3>Lechon Kawali</h3>
+                <p>Crispy pork belly served with rice and sauce</p>
+                <strong>₱140</strong>
+              </div>
+              <button
+                class="add-button"
+                type="button"
+                aria-label="Add Lechon Kawali to cart"
+              >
+                <img src="../../assets/icons/utility/plus.svg" />
+              </button>
+            </article>
+
+            <article class="menu-item">
+              <div
+                class="food-image-placeholder food-image-placeholder--pork-sisig"
+              >
+                <span class="food-rating"
+                  ><img
+                    class="food-rating__icon"
+                    src="../../assets/icons/status/rating-star.svg"
+                    alt="Rating Star Icon"
+                  />4.7</span
+                >
+              </div>
+              <div class="food-details">
+                <h3>Pork Sisig</h3>
+                <p>Sizzling pork sisig with rice</p>
+                <strong>₱135</strong>
+              </div>
+              <button
+                class="add-button"
+                type="button"
+                aria-label="Add Pork Sisig to cart"
+              >
+                <img src="../../assets/icons/utility/plus.svg" />
+              </button>
+            </article>
+
+            <article class="menu-item" id="noodles">
+              <div
+                class="food-image-placeholder food-image-placeholder--pancit-canton"
+              >
+                <span class="food-rating"
+                  ><img
+                    class="food-rating__icon"
+                    src="../../assets/icons/status/rating-star.svg"
+                    alt="Rating Star Icon"
+                  />4.8</span
+                >
+              </div>
+              <div class="food-details">
+                <h3>Pancit Canton</h3>
+                <p>Stir-fried noodles with vegetables and pork</p>
+                <strong>₱110</strong>
+              </div>
+              <button
+                class="add-button"
+                type="button"
+                aria-label="Add Pancit Canton to cart"
+              >
+                <img src="../../assets/icons/utility/plus.svg" />
+              </button>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <footer class="cart-dock">
+        <button class="cart-button" type="button">
+          <img
+            class="cart-icon"
+            src="../../assets/icons/utility/cart.svg"
+            alt="Cart Icon"
+          />
+          <span class="cart-copy"
+            >View Cart <span aria-hidden="true">·</span> 3 items</span
+          >
+          <strong class="cart-total">₱300</strong>
+        </button>
+      </footer>
+    </main>
+  </body>
+</html>
