@@ -495,9 +495,25 @@ export const mapLibreAreasDriver: AreasDriver = {
     map.on("sourcedata", (event) => {
       if (event.sourceId === "shops" && event.isSourceLoaded) drawShops();
     });
+    // UI29: pointing at a dot shows a hand and its name (plain text only).
+    let hoverLabel: maplibregl.Popup | null = null;
     map.on("click", "spots", (event) => {
+      hoverLabel?.remove();
       const id = event.features?.[0]?.properties?.id;
       if (typeof id === "string") callbacks.onSpot?.(id);
+    });
+    map.on("mousemove", "spots", (event) => {
+      const feature = event.features?.[0];
+      const label = feature?.properties?.label;
+      map.getCanvas().style.cursor = "pointer";
+      if (typeof label === "string" && feature?.geometry.type === "Point") {
+        hoverLabel ??= new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10, className: "spot-label" });
+        hoverLabel.setLngLat(feature.geometry.coordinates as [number, number]).setText(label).addTo(map);
+      }
+    });
+    map.on("mouseleave", "spots", () => {
+      map.getCanvas().style.cursor = "";
+      hoverLabel?.remove();
     });
     // UI16-3: a tap on a shop marker opens its card, not the area under it.
     const onMarker = (event: MapMouseEvent) =>
