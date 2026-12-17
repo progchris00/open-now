@@ -22,7 +22,7 @@ export function Modal({ title, subtitle, onClose, children }: { title: string; s
         tabIndex={-1}
         className="relative flex h-full w-full max-w-4xl flex-col bg-ad-surface text-ad-ink shadow-2xl sm:h-auto sm:max-h-[90vh] sm:rounded-2xl"
       >
-        <header className="flex items-start justify-between gap-3 border-b border-ad-line px-5 py-3">
+        <div className="flex items-start justify-between gap-3 border-b border-ad-line px-5 py-3">
           <div className="grid min-w-0 gap-0.5">
             <h2 id={id} className="text-lg font-bold">
               {title}
@@ -32,7 +32,7 @@ export function Modal({ title, subtitle, onClose, children }: { title: string; s
           <IconButton label="Close" onClick={onClose} className="print:hidden">
             <X aria-hidden="true" className="size-5" />
           </IconButton>
-        </header>
+        </div>
         <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
       </div>
     </div>

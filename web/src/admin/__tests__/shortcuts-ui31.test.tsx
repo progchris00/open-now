@@ -25,7 +25,7 @@ beforeEach(() => {
 const opened: string[] = [];
 function Page() {
   return (
-    <FilterRail search={<input type="search" aria-label="Find" />} bar={<label>Status <select><option>All</option></select></label>}>
+    <FilterRail filters={null} search={<input type="search" aria-label="Find" />} bar={<label>Status <select><option>All</option></select></label>}>
       <table>
         <tbody>
           {["A", "B", "C"].map((name) => (

@@ -217,6 +217,7 @@ export function FilterRail({
                   aria-expanded={open}
                   aria-controls={open ? panelId : undefined}
                   aria-haspopup="dialog"
+                  data-shortcut="filters"
                   onClick={() => setOpen((o) => !o)}
                   className={cn("border", open || active ? "border-ad-green bg-ad-green-soft text-ad-green" : "border-ad-field")}
                 >
