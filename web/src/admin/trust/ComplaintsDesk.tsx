@@ -20,6 +20,7 @@ import { type AdminComplaint as Complaint, useAdminComplaints, useComplaintSumma
 
 import { useOpenParam } from "../shell/useOpen";
 import { Badge } from "../ui/badge";
+import { BulkBar, type BulkResult, BulkSummary, runBulk, usePicked } from "../ui/bulk";
 import { Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { Drawer } from "../ui/drawer";
@@ -210,6 +211,51 @@ export function age(created: string, now: number): string {
   return hours < 24 ? `${hours} h` : `${Math.floor(hours / 24)} d`;
 }
 
+/** UI31-5: resolve the picked complaints with one note. */
+function BulkResolve({
+  rows,
+  pick,
+  bulk,
+  setBulk,
+}: {
+  rows: Complaint[];
+  pick: ReturnType<typeof usePicked>;
+  bulk: BulkResult<number> | null;
+  setBulk: (result: BulkResult<number> | null) => void;
+}) {
+  const resolve = useResolveComplaint();
+  const confirm = useAdminConfirm();
+  const order = (id: number) => rows.find((r) => r.id === id)?.order ?? id;
+  const resolvePicked = async () => {
+    const ids = pick.picked;
+    const answer = await confirm({
+      title: `Mark ${ids.length} complaints resolved?`,
+      body: ids.slice(0, 5).map((id) => `#${order(id)}`).join(", ") + (ids.length > 5 ? `, and ${ids.length - 5} more` : ""),
+      confirmLabel: `Mark ${ids.length} resolved`,
+      note: { label: "Note for all of them (what was done)", min: 5 },
+    });
+    if (!answer.ok || !answer.reason) return;
+    const resolution = answer.reason;
+    const result = await runBulk(ids, (id) => resolve.mutateAsync({ id, resolution }));
+    setBulk(result);
+    pick.setPicked(result.failed.map((f) => f.item));
+  };
+  return (
+    <BulkBar
+      count={pick.picked.length}
+      onClear={() => {
+        pick.clear();
+        setBulk(null);
+      }}
+      summary={bulk && <BulkSummary result={bulk} verb="resolved" name={(id) => `Order #${order(id)}`} />}
+    >
+      <Button size="sm" onClick={() => void resolvePicked()}>
+        Mark {pick.picked.length} resolved
+      </Button>
+    </BulkBar>
+  );
+}
+
 export function ComplaintsDesk() {
   const router = useRouter();
   const pathname = usePathname();
@@ -217,6 +263,8 @@ export function ComplaintsDesk() {
   const [open, setOpen] = useOpenParam();
   const complaints = useAdminComplaints();
   const summary = useComplaintSummary();
+  const pick = usePicked();
+  const [bulk, setBulk] = useState<BulkResult<number> | null>(null);
   const s = summary.data;
   // UI23-5: no ?tab= → this admin's saved list; their order and blocked-numbers choice.
   const view = usePageView("complaints");
@@ -276,6 +324,21 @@ export function ComplaintsDesk() {
       sortBy: (c) => c.created_at,
     },
     { key: "state", header: "State", cell: (c) => <Badge tone={c.status === "open" ? "amber" : "green"}>{c.status === "open" ? "Open" : "Resolved"}</Badge> },
+    // UI31-5: pick open complaints to resolve together.
+    {
+      key: "pick",
+      header: "Pick",
+      cell: (c) =>
+        c.status === "open" ? (
+          <input
+            type="checkbox"
+            aria-label={`Pick complaint on order #${c.order}`}
+            checked={pick.has(c.id)}
+            onChange={() => pick.toggle(c.id)}
+            className="size-4 accent-ad-green"
+          />
+        ) : null,
+    },
   ];
 
   return (
@@ -367,6 +430,7 @@ export function ComplaintsDesk() {
           />
         )}
       </FilterRail>
+      {(pick.picked.length > 0 || bulk) && <BulkResolve rows={rows} pick={pick} bulk={bulk} setBulk={setBulk} />}
       {chosen && (
         <Drawer title={TYPES[chosen.type] ?? "Complaint"} onClose={() => setOpen(null)}>
           <div className="grid gap-5">
