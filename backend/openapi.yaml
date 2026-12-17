@@ -3646,6 +3646,12 @@ paths:
     get:
       operationId: adminTeam
       description: 'UI8-8: everyone with admin access, read-only.'
+      parameters:
+      - in: query
+        name: all
+        schema:
+          type: string
+        description: '1: include switched-off admins.'
       tags:
       - admin
       security:

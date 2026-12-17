@@ -1055,8 +1055,12 @@ export function useSetAdminAlerts() {
   });
 }
 
-export function useAdminTeam() {
-  return useQuery({ queryKey: ["admin-team"], queryFn: () => unwrap(api.GET("/api/admin/team")) });
+export function useAdminTeam(all = false) {
+  // UI32-2: switched-off admins only when asked for.
+  return useQuery({
+    queryKey: ["admin-team", all],
+    queryFn: () => unwrap(api.GET("/api/admin/team", { params: { query: all ? { all: "1" } : {} } })),
+  });
 }
 
 /** UI10-3: change one of your figures (only the fields that changed). */

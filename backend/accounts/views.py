@@ -546,16 +546,29 @@ class AdminTeamView(APIView):
     permission_classes = [IsAdmin]
 
     @extend_schema(
-        operation_id="adminTeam", responses={200: TeamMemberSerializer(many=True)}
+        operation_id="adminTeam",
+        parameters=[
+            OpenApiParameter(
+                name="all",
+                type=str,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="1: include switched-off admins.",
+            )
+        ],
+        responses={200: TeamMemberSerializer(many=True)},
     )
     def get(self, request):
         from django.db.models import Max
 
         from .models import AdminAuthenticator, AdminSignInAttempt
 
-        admins = list(
-            Account.objects.filter(role=Account.Role.ADMIN).order_by("name", "mobile")
-        )
+        # UI32-2: active admins; ?all=1 adds switched-off ones (e.g. test
+        # accounts e2e_cleanup keeps because the audit log mentions them).
+        admins = Account.objects.filter(role=Account.Role.ADMIN)
+        if request.query_params.get("all") != "1":
+            admins = admins.filter(status=Account.Status.ACTIVE)
+        admins = list(admins.order_by("name", "mobile"))
         on = set(
             AdminAuthenticator.objects.filter(
                 user_id__in=[a.user_id for a in admins], confirmed_at__isnull=False
@@ -634,12 +647,17 @@ class AdminAccessView(APIView):
             if old == new:
                 return Response(self._row(target, request))
             if old == "full":
+                # UI32-2: only active admins can act, so only they count.
                 fulls = list(
                     Account.objects.select_for_update()
-                    .filter(role=Account.Role.ADMIN, admin_access="full")
+                    .filter(
+                        role=Account.Role.ADMIN,
+                        admin_access="full",
+                        status=Account.Status.ACTIVE,
+                    )
                     .values_list("pk", flat=True)
                 )
-                if fulls == [target.pk]:
+                if target.status == Account.Status.ACTIVE and fulls == [target.pk]:
                     return Response(
                         {
                             "code": "last_full",
