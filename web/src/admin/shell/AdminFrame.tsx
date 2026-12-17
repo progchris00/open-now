@@ -23,6 +23,7 @@ import { MessengerMenu } from "../messages/MessengerMenu";
 import { IconButton } from "../ui/button";
 import { Drawer } from "../ui/drawer";
 import { CommandPalette } from "./CommandPalette";
+import { ShortcutsHelp } from "./ShortcutsHelp";
 import { useAdminKeys } from "./useKeys";
 import { waitingLines } from "./routes";
 import { WorkRail } from "./WorkRail";
@@ -53,7 +54,9 @@ function Frame({ children }: { children: ReactNode }) {
     setSearch(true);
   }, []);
   const closeSearch = useCallback(() => setSearch(false), []);
-  useAdminKeys(openSearch);
+  const [help, setHelp] = useState(false);
+  const openHelp = useCallback(() => setHelp(true), []);
+  useAdminKeys(openSearch, openHelp);
   useLegacyDark(theme === "dark");
   const waiting = counts.data ? waitingLines(counts.data).reduce((sum, line) => sum + line.count, 0) : 0;
 
@@ -133,6 +136,7 @@ function Frame({ children }: { children: ReactNode }) {
           Counts may be out of date.
         </p>
       )}
+      {help && <ShortcutsHelp onClose={() => setHelp(false)} />}
     </div>
   );
 }
