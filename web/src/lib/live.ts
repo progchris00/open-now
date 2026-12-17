@@ -43,6 +43,8 @@ export const LIVE_KEYS: Record<string, string[]> = {
   approvals: ["admin-area-regions", "admin-area-region", "admin-counts", "admin-shops", "admin-riders", "admin-payment-qrs", "admin-shop-documents", "admin-shop", "admin-rider"],
   // UI20-3 (admins): a shop answered its check-in (Today's shops).
   checkins: ["admin-shops-today", "admin-shop-checkins", "admin-dashboard", "admin-glance"],
+  // UI31-3 (admins): a new audit entry or complaint (bell, Notifications, activity).
+  activity: ["admin-audit", "admin-counts", "admin-complaints"],
   // Any notification: pokes, new orders, offers, order updates.
   notification: [
     "notifications",
