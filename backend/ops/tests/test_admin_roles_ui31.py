@@ -134,3 +134,57 @@ def test_change_is_audited(api, set_settings) -> None:
     entry = AuditLog.objects.filter(what="admin.access_changed").latest("when")
     assert entry.before == {"admin_access": "full"}
     assert entry.after == {"admin_access": "support"}
+
+
+def test_last_full_counts_only_active_admins_ui32(api, set_settings) -> None:
+    from accounts.models import Account
+
+    Account.objects.filter(role="admin").update(admin_access="support")
+    me = admin()
+    gone = admin()
+    gone.account.status = Account.Status.DISABLED
+    gone.account.save(update_fields=["status"])
+    other = admin("support")
+    # Only `me` is an active Full admin; a disabled Full admin doesn't count.
+    from django.contrib.auth import get_user_model
+
+    boss = get_user_model().objects.create_superuser(username="ui32-boss", password="x")
+    reply = api(boss).post(
+        f"/api/admin/team/{me.account.pk}/access", {"access": "support"}, format="json"
+    )
+    assert reply.status_code == 400 and reply.data["code"] == "last_full"
+    # Changing the disabled one is fine.
+    reply = api(boss).post(
+        f"/api/admin/team/{gone.account.pk}/access",
+        {"access": "support"},
+        format="json",
+    )
+    assert reply.status_code == 200
+    assert other
+
+
+def test_command_counts_only_active_admins_ui32(set_settings) -> None:
+    from django.core.management import CommandError, call_command
+
+    from accounts.models import Account
+
+    Account.objects.filter(role="admin").update(admin_access="support")
+    me = admin()
+    gone = admin()
+    gone.account.status = Account.Status.DISABLED
+    gone.account.save(update_fields=["status"])
+    with pytest.raises(CommandError):
+        call_command("set_admin_access", me.account.mobile, "support")
+
+
+def test_team_hides_switched_off_admins_ui32(api, set_settings) -> None:
+    from accounts.models import Account
+
+    me = admin()
+    gone = admin()
+    gone.account.status = Account.Status.DISABLED
+    gone.account.save(update_fields=["status"])
+    rows = api(me).get("/api/admin/team").json()
+    assert gone.account.pk not in [r["id"] for r in rows]
+    everyone = api(me).get("/api/admin/team?all=1").json()
+    assert gone.account.pk in [r["id"] for r in everyone]
