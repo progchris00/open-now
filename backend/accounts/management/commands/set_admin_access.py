@@ -29,7 +29,12 @@ class Command(BaseCommand):
         if (
             access == "support"
             and account.admin_access == "full"
-            and not Account.objects.filter(role=Account.Role.ADMIN, admin_access="full")
+            and account.status == Account.Status.ACTIVE
+            and not Account.objects.filter(
+                role=Account.Role.ADMIN,
+                admin_access="full",
+                status=Account.Status.ACTIVE,
+            )
             .exclude(pk=account.pk)
             .exists()
         ):

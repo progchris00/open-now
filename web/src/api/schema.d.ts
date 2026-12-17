@@ -10902,7 +10902,10 @@ export interface operations {
     };
     adminTeam: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description 1: include switched-off admins. */
+                all?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;

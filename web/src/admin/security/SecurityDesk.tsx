@@ -556,7 +556,8 @@ function RoleCell({ member, canChange }: { member: { id: number; name: string; m
 }
 
 function Team() {
-  const team = useAdminTeam();
+  const [everyone, setEveryone] = useState(false);
+  const team = useAdminTeam(everyone);
   const [resetting, setResetting] = useState<{ id: number; who: string } | null>(null);
   if (team.isPending) return <Skeleton label="Loading the admin team" lines={3} />;
   if (team.isError) return <ErrorState message="The admin team could not be loaded." onRetry={() => void team.refetch()} />;
@@ -591,6 +592,7 @@ function Team() {
                     {m.name || <span className="text-ad-muted">No name yet</span>}
                     {m.you && <Badge tone="green">You</Badge>}
                     {m.is_owner && <Badge>Owner</Badge>}
+                    {m.status !== "active" && <Badge tone="neutral">Switched off</Badge>}
                   </span>
                 </td>
                 <td className="ad-num px-4 py-2.5 whitespace-nowrap">{formatPhone(m.mobile)}</td>
@@ -620,6 +622,10 @@ function Team() {
           </tbody>
         </table>
       </div>
+      <label className="flex min-h-9 items-center gap-2 text-sm">
+        <input type="checkbox" checked={everyone} onChange={(event) => setEveryone(event.target.checked)} className="size-4 accent-ad-green" />
+        Show switched-off admins
+      </label>
       <p className="text-sm text-ad-muted">
         {iOwn
           ? "As an owner you can reset another admin's authenticator. It needs a reason, RESET typed and your own code."

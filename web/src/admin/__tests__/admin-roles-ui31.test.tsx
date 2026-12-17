@@ -66,3 +66,22 @@ describe("admin roles (UI31-7)", () => {
     expect(await screen.findByText(/Support access: you can see everything/)).toBeTruthy();
   });
 });
+
+describe("switched-off admins (UI32-2)", () => {
+  it("are hidden until asked for", async () => {
+    const asked: string[] = [];
+    server.use(
+      http.get(`${API}/api/admin/team`, ({ request }) => {
+        const all = new URL(request.url).searchParams.get("all") === "1";
+        asked.push(all ? "all" : "active");
+        return HttpResponse.json(all ? [...team(), { ...team()[1], id: 9, name: "Old Admin", status: "disabled" }] : team());
+      }),
+    );
+    renderWithQuery(<AdminRoot><SecurityDesk initialTab="team" /></AdminRoot>);
+    const table = await screen.findByRole("table", { name: "Admin team" });
+    expect(within(table).queryByText("Old Admin")).toBeNull();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Show switched-off admins" }));
+    expect(await screen.findByText("Old Admin")).toBeTruthy();
+    expect(screen.getByText("Switched off")).toBeTruthy();
+  });
+});
