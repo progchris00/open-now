@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,7 +9,6 @@ import { renderWithQuery } from "@/test/render";
 import { AdminRoot } from "../AdminRoot";
 import { layout } from "../sign-in/AreaPlan";
 import { AdminSignIn, safeNext } from "../sign-in/AdminSignIn";
-import { SLIDE_MS } from "../sign-in/Slideshow";
 
 const replace = vi.fn();
 const nav = vi.hoisted(() => ({ search: "" }));
@@ -65,35 +64,14 @@ describe("admin sign-in (UI4-1)", () => {
     expect(screen.getByLabelText("Password").getAttribute("type")).toBe("text");
   });
 
-  it("the left side is a slideshow about Openow, with keyboard controls", async () => {
-    const user = userEvent.setup();
+  it("UI37-1: no picture panel; the form sits centred on its own", () => {
     render();
-    const show = screen.getByRole("region", { name: "About Openow" });
-    const current = () => within(show).getAllByRole("group", { hidden: true }).find((g) => g.getAttribute("aria-hidden") === "false")!;
-    expect(current().getAttribute("aria-label")).toBe("1 of 4: Shops from your own town");
-    await user.click(within(show).getByRole("button", { name: "Next slide" }));
-    expect(current().getAttribute("aria-label")).toBe("2 of 4: Riders who know the barangays");
-    await user.click(within(show).getByRole("button", { name: "Previous slide" }));
-    await user.click(within(show).getByRole("button", { name: "Previous slide" }));
-    expect(current().getAttribute("aria-label")).toMatch(/^4 of 4/);
-    await user.click(within(show).getByRole("button", { name: /Show slide 3/ }));
-    expect(within(show).getByRole("button", { name: /Show slide 3/ }).getAttribute("aria-current")).toBe("true");
-  });
-
-  it("the slideshow moves on by itself, and stops while hovered", async () => {
-    vi.useFakeTimers();
-    try {
-      render();
-      const show = screen.getByRole("region", { name: "About Openow" });
-      const label = () => within(show).getAllByRole("group", { hidden: true }).find((g) => g.getAttribute("aria-hidden") === "false")!.getAttribute("aria-label");
-      await act(async () => void vi.advanceTimersByTime(SLIDE_MS));
-      expect(label()).toMatch(/^2 of 4/);
-      fireEvent.mouseEnter(show);
-      await act(async () => void vi.advanceTimersByTime(SLIDE_MS * 3));
-      expect(label()).toMatch(/^2 of 4/);
-    } finally {
-      vi.useRealTimers();
-    }
+    expect(screen.queryByRole("region", { name: "About Openow" })).toBeNull();
+    expect(screen.queryByRole("complementary")).toBeNull();
+    const main = screen.getByRole("main");
+    expect(main.className).toMatch(/place-items-center/);
+    expect(main.className).toMatch(/min-h-dvh/);
+    expect(within(main).getByLabelText("Mobile number")).toBeTruthy();
   });
 
   it("one message for a wrong number or password (no hint which)", async () => {
