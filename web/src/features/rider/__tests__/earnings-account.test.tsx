@@ -84,12 +84,11 @@ describe("Rider account (R3)", () => {
     expect(screen.getByText("+639170000004")).toBeTruthy();
     expect(screen.getByText("Kalibo")).toBeTruthy();
     expect(screen.getByText("Approved")).toBeTruthy();
-    expect(screen.getByText(/License: received/)).toBeTruthy();
-
-    await user.click(screen.getByRole("button", { name: "Go offline" }));
-    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Go offline" }));
+    // UI38-4: documents are status pills; going offline lives on Home only.
+    expect(screen.getByText("Driver's license")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Go offline" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Sign out" }));
 
-    await vi.waitFor(() => expect(calls).toEqual(["offline", "logout"]));
+    await vi.waitFor(() => expect(calls).toEqual(["logout"]));
   });
 });
