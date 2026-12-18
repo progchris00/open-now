@@ -17,7 +17,6 @@ import { RecoveryCodesPanel as RecoveryCodes } from "../security/RecoveryCodesPa
 import { Button, adButton } from "../ui/button";
 import { Field, Input } from "../ui/field";
 import { OtpInput } from "../ui/otp";
-import { Slideshow } from "./Slideshow";
 
 /** Only an admin page; anything else (another site, //host) goes to the desk. */
 export function safeNext(next: string | null): string {
@@ -193,11 +192,9 @@ export function AdminSignIn() {
   const idleMinutes = Number(params.get("mins")) || 30;
   const [step, setStep] = useState<AdminLoginStep | null>(null);
   return (
-    <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <aside aria-label="About Openow" className="hidden h-screen border-r border-ad-line bg-ad-surface p-10 lg:sticky lg:top-0 lg:block xl:p-14">
-        <Slideshow />
-      </aside>
-      <main id="content" className="grid place-items-center px-4 py-10 md:px-10">
+    // UI37-1: just the form, centred. min-h-dvh with padding (not fixed centring), so a short phone with the keyboard open scrolls.
+    <div>
+      <main id="content" className="grid min-h-dvh place-items-center px-4 py-10 md:px-10">
         <div className="grid w-full max-w-[26rem] gap-8">
           <div className="grid gap-2">
             <p className="text-lg font-bold text-ad-green">Openow admin</p>
