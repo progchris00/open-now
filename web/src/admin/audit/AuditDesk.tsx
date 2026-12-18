@@ -11,7 +11,9 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import { type AuditEntry, useAudit, useAuditEntry, useSettings } from "@/api/admin";
+import Link from "next/link";
+
+import { type AuditEntry, useAdminTeam, useAudit, useAuditEntry, useSettings } from "@/api/admin";
 import { describeKey, formatValue } from "@/features/admin/settings/catalog";
 
 import { useDebounced } from "@/lib/use-debounced";
@@ -51,7 +53,7 @@ function changesOf(r: AuditEntry) {
   return visibleChanges(r.before, r.after);
 }
 
-function lineOf(r: AuditEntry): string {
+export function lineOf(r: AuditEntry): string {
   if (r.what === "setting.value") return `${formatValue(r.target_id, r.before)} → ${formatValue(r.target_id, r.after)}`;
   return changeLine(r.before, r.after);
 }
@@ -71,6 +73,10 @@ export function AuditDesk() {
   const [open, setOpen] = useOpenParam();
   const [kind, setKind] = useState("all");
   const [q, setQ] = useState(params.get("q") ?? "");
+  // UI36-3: one admin's actions, from Admin team.
+  const whoId = Number(params.get("who")) || undefined;
+  const team = useAdminTeam(true);
+  const whoName = whoId ? (team.data?.find((m) => m.id === whoId)?.name ?? "this admin") : null;
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   // UI31-1: a search (2+ letters) or dates ask the server, over the whole log.
@@ -78,6 +84,7 @@ export function AuditDesk() {
   const serverSearch = term.length >= 2 || Boolean(from || to);
   const audit = useAudit("", false, {
     limit: limit + 1,
+    ...(whoId ? { who: whoId } : {}),
     ...(term.length >= 2 ? { q: term.slice(0, 100), what: codesMatching(term) } : {}),
     ...(from ? { start: from } : {}),
     ...(to ? { end: to } : {}),
@@ -150,6 +157,14 @@ export function AuditDesk() {
   return (
     <div className="grid gap-6">
       <PageHeader title="Audit log" description="Every change made in Openow: who did it, when, and what it was before and after." />
+      {whoName && (
+        <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-ad-raised px-4 py-2 text-sm">
+          <span>Showing only {whoName}&apos;s actions.</span>
+          <Link href="/admin/audit" className="font-semibold text-ad-green underline underline-offset-2">
+            Show everyone
+          </Link>
+        </p>
+      )}
       <FilterRail
         filters={
           <ShowFilter

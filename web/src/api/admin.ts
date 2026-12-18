@@ -482,9 +482,10 @@ export function useUpdateSetting() {
 export function useAudit(
   targetId: string,
   live = false,
-  extra: { group?: string; limit?: number; q?: string; what?: string[]; start?: string; end?: string } = {},
+  extra: { group?: string; limit?: number; q?: string; what?: string[]; start?: string; end?: string; who?: number } = {},
 ) {
   const query = {
+    ...(extra.who ? { who: extra.who } : {}),
     ...(extra.q ? { q: extra.q } : {}),
     ...(extra.what?.length ? { what: extra.what.join(",") } : {}),
     ...(extra.start ? { start: extra.start } : {}),
