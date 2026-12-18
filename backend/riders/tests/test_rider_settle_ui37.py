@@ -40,7 +40,10 @@ def test_finance_asks_and_the_rider_gets_a_text(api, area, texts, set_settings) 
     assert reply.status_code == 200, reply.data
     assert reply.data["sent_to"] == rider.user.account.mobile
     assert texts == [
-        (rider.user.account.mobile, "Openow: please settle ₱4,611.80 at the office today. Thank you!")
+        (
+            rider.user.account.mobile,
+            "Openow: please settle ₱4,611.80 at the office today. Thank you!",
+        )
     ]
     entry = AuditLog.objects.get(what="rider.settle_asked", target_id=str(rider.pk))
     assert entry.after == {"amount": "4611.80"}
