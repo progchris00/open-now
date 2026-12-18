@@ -7480,6 +7480,8 @@ export interface components {
             last_sign_in: string | null;
             you: boolean;
             set_up: boolean;
+            /** Format: date-time */
+            link_expires_at: string | null;
         };
         ThisMonth: {
             /** Format: date */

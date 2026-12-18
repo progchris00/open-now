@@ -519,6 +519,8 @@ class TeamMemberSerializer(serializers.Serializer):
     you = serializers.BooleanField()
     # UI34-2: False until they've used their setup link.
     set_up = serializers.BooleanField()
+    # UI36-4: when their open setup link stops working (None if none).
+    link_expires_at = serializers.DateTimeField(allow_null=True)
 
 
 class AdminInviteSerializer(serializers.Serializer):
@@ -612,6 +614,9 @@ class AdminTeamView(APIView):
             .annotate(at=Max("when"))
             .values_list("mobile", "at")
         )
+        from .admin_invites import link_expires
+
+        expiring = link_expires(a.pk for a in admins)
         rows = [
             {
                 "id": a.pk,
@@ -624,6 +629,7 @@ class AdminTeamView(APIView):
                 "last_sign_in": last.get(a.mobile),
                 "you": a.user_id == request.user.pk,
                 "set_up": a.user.has_usable_password(),
+                "link_expires_at": expiring.get(a.pk),
             }
             for a in admins
         ]
@@ -703,6 +709,7 @@ class AdminTeamView(APIView):
 
 def member_row(a: Account, request) -> dict:
     """One Admin team row (UI34-2), for answers about a single admin."""
+    from .admin_invites import link_expires
     from .models import AdminAuthenticator, AdminSignInAttempt
 
     last = (
@@ -725,6 +732,7 @@ def member_row(a: Account, request) -> dict:
             "last_sign_in": last,
             "you": a.user_id == request.user.pk,
             "set_up": a.user.has_usable_password(),
+            "link_expires_at": link_expires([a.pk]).get(a.pk),
         }
     ).data
 
@@ -847,6 +855,14 @@ class AdminStatusView(APIView):
                 after={"status": target.status},
             )
         admin_switched(target.mobile, active)
+        if active and not target.user.has_usable_password():
+            # UI36-4: back on before setting up: a fresh link, by text.
+            from .admin_alerts import admin_invited
+            from .admin_invites import new_link
+
+            admin_invited(
+                target.mobile, new_link(target, request.user), target.admin_access
+            )
         return Response(member_row(target, request))
 
 

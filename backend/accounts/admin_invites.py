@@ -162,3 +162,84 @@ def use_link(raw: str, password: str) -> Account:
         invite.save(update_fields=["used_at"])
         record(who=user, what="admin.setup_done", target=account)
     return account
+
+
+# UI36-4: an admin added in the app who hasn't set up after this many days
+# is switched off by the daily job.
+UNSET_DAYS = 7
+
+
+def link_expires(account_ids) -> dict:
+    """Account id -> when its open setup link expires (unused links only)."""
+    rows = AdminInvite.objects.filter(
+        account_id__in=list(account_ids), used_at__isnull=True
+    ).values_list("account_id", "expires_at")
+    return {account_id: expires for account_id, expires in rows}
+
+
+def switch_off_unset() -> int:
+    """UI36-4: switch off admins added in the app (they have a setup link)
+    who still haven't set up UNSET_DAYS after being added; tell every active
+    Full admin. Admins with a password (set up, or made with make_admin) are
+    never touched. Returns how many were switched off."""
+    from datetime import timedelta
+
+    from notifications.services import notify
+
+    from .management.commands.reset_admin_mfa import end_sessions
+    from .models import AdminSession
+
+    cutoff = timezone.now() - timedelta(days=UNSET_DAYS)
+    stale = (
+        Account.objects.select_related("user")
+        .filter(
+            role=Account.Role.ADMIN,
+            status=Account.Status.ACTIVE,
+            created_at__lt=cutoff,
+            admin_invites__isnull=False,
+        )
+        .distinct()
+    )
+    done = []
+    for account in stale:
+        user = account.user
+        if user.has_usable_password():
+            continue
+        with transaction.atomic():
+            account.status = Account.Status.DISABLED
+            account.save(update_fields=["status"])
+            user.is_active = False
+            user.save(update_fields=["is_active"])
+            AdminInvite.objects.filter(account=account, used_at__isnull=True).delete()
+            end_sessions(user.pk)
+            AdminSession.objects.filter(user=user).delete()
+            record(
+                who=None,
+                what="admin.auto_switched_off",
+                target=account,
+                before={"status": "active"},
+                after={"status": "disabled", "why": f"not set up in {UNSET_DAYS} days"},
+            )
+        done.append(account)
+    if done:
+        fulls = Account.objects.select_related("user").filter(
+            role=Account.Role.ADMIN,
+            admin_access="full",
+            status=Account.Status.ACTIVE,
+        )
+        for account in done:
+            who = account.name or account.mobile
+            for full in fulls:
+                notify(
+                    full.user,
+                    kind="admin_auto_switched_off",
+                    title=f"{who} was switched off"[:120],
+                    body=(
+                        f"{who} didn't set up their admin account within "
+                        f"{UNSET_DAYS} days. Switch them on in Admin team to "
+                        "send a new setup link."
+                    ),
+                    link="/admin/team?all=1",
+                    event_key=f"admin-auto-off:{account.pk}:{full.pk}",
+                )
+    return len(done)
