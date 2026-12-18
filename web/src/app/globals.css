@@ -360,3 +360,49 @@
     cursor: not-allowed;
   }
 }
+
+/* ===== UI38 rider look: start =====
+ * The rider app and sign-in share the admin console's palette and type
+ * (Inter body, Poppins titles). Only inside [data-app="rider"], so customer
+ * and shop screens never change. Contrast: ink on canvas 14.6:1, muted on
+ * surface 5.9:1, brand on surface 6.6:1. */
+[data-app="rider"] {
+  --color-ink: #1d2622;
+  --color-muted: #55635b;
+  --color-canvas: #f3f5f4;
+  --color-line: #e2e8e4;
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
+  --shadow-raised: 0 1px 2px rgb(29 38 34 / 0.05), 0 4px 16px rgb(29 38 34 / 0.06);
+  font-family: var(--font-admin-body, "Public Sans Variable"), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  background-color: var(--color-canvas);
+}
+
+[data-app="rider"] h1,
+[data-app="rider"] h2,
+[data-app="rider"] .r-display {
+  font-family: var(--font-admin-heading, var(--font-admin-body)), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+[data-app="rider"] .r-num {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes r-pulse {
+  0% { transform: scale(0.8); opacity: 0.6; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+[data-app="rider"] .r-pulse {
+  animation: r-pulse 1.8s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-app="rider"] .r-pulse {
+    animation: none;
+    opacity: 0;
+  }
+}
+/* ===== UI38 rider look: end ===== */

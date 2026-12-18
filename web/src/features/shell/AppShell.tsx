@@ -13,6 +13,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { adminFontClass } from "@/app/admin/fonts";
 import { PhClock } from "@/components/clock/PhClock";
 import { Bell } from "@/features/notifications/Bell";
 import { SupportIcon } from "@/features/support/SupportIcon";
@@ -56,7 +57,8 @@ function NavLinks({ role, variant }: NavProps) {
           linkBase,
           current && linkCurrent,
           variant === "bottom" && "flex min-h-12 flex-1 shrink-0 items-center justify-center text-center text-sm",
-          Icon && "min-h-14 flex-col gap-0.5 text-xs",
+          Icon && "min-h-14 flex-col gap-0.5 text-xs font-semibold",
+          Icon && current && "bg-brand-soft text-brand-strong",
           variant === "side" && "flex w-full items-center gap-2",
         )}
       >
@@ -74,7 +76,15 @@ function NavLinks({ role, variant }: NavProps) {
   });
 }
 
-function Logo() {
+function Logo({ image }: { image: boolean }) {
+  // UI38-1: riders see the real logo (the admin's), not the text placeholder.
+  if (image)
+    return (
+      <Link href="/" aria-label="Openow home" className="shrink-0 rounded-control py-1">
+        {/* eslint-disable-next-line @next/next/no-img-element -- a small static PNG, sized */}
+        <img src="/admin/logo/openow-logo-light.png" alt="Openow" width={111} height={24} className="h-6 w-auto" />
+      </Link>
+    );
   return (
     <Link
       href="/"
@@ -88,17 +98,21 @@ function Logo() {
 
 export function AppShell({ role, header, children }: AppShellProps) {
   const side = role !== "customer";
+  const rider = role === "rider";
   return (
-    <div className="min-h-screen bg-canvas pb-20 xl:pb-0">
+    <div
+      {...(rider ? { "data-app": "rider" } : {})}
+      className={cn("min-h-screen bg-canvas pb-20 xl:pb-0", rider && `${adminFontClass} pb-[calc(5.5rem+env(safe-area-inset-bottom))]`)}
+    >
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-control focus:bg-surface focus:p-2"
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 border-b border-line bg-surface">
+      <header className={cn("sticky top-0 z-30 border-b border-line bg-surface", rider && "bg-surface/90 backdrop-blur")}>
         <div className="mx-auto flex max-w-[90rem] items-center gap-3 px-4 py-3 xl:gap-4 xl:px-8">
-          <Logo />
+          <Logo image={rider} />
           {/* UI19-7: shops and riders see the PH time beside the logo. */}
           {(role === "merchant" || role === "rider") && <PhClock compact className="text-muted" />}
           <div className="flex min-w-0 flex-1 items-center gap-3">{header}</div>
@@ -133,7 +147,10 @@ export function AppShell({ role, header, children }: AppShellProps) {
 
       <nav
         aria-label="Main (phone)"
-        className="fixed inset-x-0 bottom-0 z-30 flex gap-1 overflow-x-auto border-t border-line bg-surface px-2 py-2 xl:hidden"
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-30 flex gap-1 overflow-x-auto border-t border-line bg-surface px-2 py-2 xl:hidden",
+          rider && "bg-surface/95 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgb(29_38_34/0.05)] backdrop-blur",
+        )}
       >
         <NavLinks role={role} variant="bottom" />
       </nav>
