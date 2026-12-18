@@ -13,7 +13,7 @@ import OrderPage from "../(customer)/orders/[id]/page";
 import OrdersPage from "../(customer)/orders/page";
 import HomePage from "../(customer)/page";
 import ShopPage from "../(customer)/shops/[id]/page";
-import SignInPage from "../(customer)/sign-in/page";
+import SignInPage from "../sign-in/page";
 import AdminApprovalsPage from "../admin/approvals/page";
 import AdminBillsPage from "../admin/bills/page";
 import AdminLayout from "../admin/layout";
@@ -122,7 +122,7 @@ describe("every route renders its loading state", () => {
 
     render(withQuery(<>{shop}{order}{signIn}{adminOrders}</>));
     expect(screen.getAllByRole("status").length).toBeGreaterThan(0);
-    expect(screen.getByRole("heading", { name: "Sign in" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Sign in to Openow" })).toBeTruthy();
   });
 
   it("server pages refuse ids that are not numbers", async () => {

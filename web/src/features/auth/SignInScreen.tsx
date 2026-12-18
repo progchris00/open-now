@@ -1,13 +1,13 @@
 "use client";
 
 /**
- * Sign in (S1-10.2). Phone: full width. Tablet: a centered 480 px card.
- * Desktop: the card beside a short welcome panel.
+ * Sign in (S1-10.2). UI38-2: one centred card in the admin look: a title,
+ * one line of help, the number then the code. Phone: full width.
  */
+import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { Card } from "@/components/ui/card";
 import { customerModeOn } from "@/lib/customer-mode";
 
 import { CodeForm } from "./CodeForm";
@@ -16,32 +16,28 @@ import { homeFor, safeNext } from "./routes";
 export function SignInScreen({ next }: { next?: string }) {
   const router = useRouter();
   return (
-    <div className="mx-auto grid w-full gap-8 md:max-w-[30rem] xl:max-w-5xl xl:grid-cols-2 xl:items-center">
-      <div className="hidden xl:grid xl:gap-3">
-        <p className="text-sm font-extrabold tracking-widest text-brand uppercase">
-          Openow
-        </p>
-        <p className="text-4xl font-bold">No password needed.</p>
-        <p className="text-muted">
-          Sign in with your mobile number and the code we text you. You stay
-          signed in on this phone.
-        </p>
+    <div className="grid w-full max-w-[26rem] gap-6">
+      <div className="grid gap-2">
+        <h1 className="text-[1.75rem] leading-tight font-bold">Sign in to Openow</h1>
+        <p className="text-muted">No password needed. We text a 6-digit code to your phone.</p>
       </div>
-      <Card className="grid gap-4">
-        <h1 className="text-2xl font-bold">Sign in</h1>
+      <div className="grid gap-5 rounded-card border border-line bg-surface p-5 shadow-raised sm:p-6">
         <CodeForm
           onSignedIn={(account) =>
             router.replace(safeNext(next) ?? (customerModeOn() ? "/" : homeFor(account.role, account.shop_role)))
           }
         />
-        <p className="text-sm text-muted">
-          By signing in you agree to how we use your data:{" "}
-          <Link href="/privacy" className="text-brand underline">
+      </div>
+      <p className="flex items-start gap-2 text-sm text-muted">
+        <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />
+        <span>
+          You stay signed in on this phone. By signing in you agree to how we use your data:{" "}
+          <Link href="/privacy" className="font-semibold text-brand underline underline-offset-2">
             privacy notice
           </Link>
           .
-        </p>
-      </Card>
+        </span>
+      </p>
     </div>
   );
 }

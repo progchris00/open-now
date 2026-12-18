@@ -55,7 +55,7 @@ describe("CodeForm (C3b)", () => {
     await requestCode(user);
 
     expect(codeRequests).toBe(1);
-    expect(screen.getByText(/We texted a code to 0917 123 4567/)).toBeTruthy();
+    expect(screen.getByText(/We texted a code to/).textContent).toMatch(/We texted a code to 0917 123 4567/);
   });
 
   it("checks the number before sending", async () => {
