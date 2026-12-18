@@ -32,3 +32,11 @@ def switch_off_unset_admins() -> int:
     from .admin_invites import switch_off_unset
 
     return switch_off_unset()
+
+
+@shared_task
+def send_admin_weekly() -> int:
+    """Mondays (UI36-8): the week's admin changes, for owners."""
+    from .admin_weekly import send_weekly
+
+    return send_weekly()

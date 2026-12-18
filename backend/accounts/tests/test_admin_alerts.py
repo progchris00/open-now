@@ -92,7 +92,12 @@ def test_switches_turn_texts_off(admin, texts) -> None:
     client = browser(LAPTOP)
     sign_in(client, admin, -1)
     url = "/api/admin/security/alerts"
-    assert client.get(url).json() == {"new_device": True, "failed_tries": True}
+    # UI36-8: plus the weekly summary, off for admins who are not owners.
+    assert client.get(url).json() == {
+        "new_device": True,
+        "failed_tries": True,
+        "weekly_summary": False,
+    }
     assert (
         client.put(
             url, {"new_device": False, "failed_tries": True}, format="json"

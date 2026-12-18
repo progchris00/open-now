@@ -184,6 +184,10 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_ENABLE_UTC = True
 # Timed jobs (Manila time). Monthly bills on the 1st; the unpaid pause daily.
 CELERY_BEAT_SCHEDULE = {
+    "admin-weekly-summary": {
+        "task": "accounts.tasks.send_admin_weekly",
+        "schedule": crontab(minute=0, hour=8, day_of_week=1),
+    },
     "admin-setup-cleanup": {
         "task": "accounts.tasks.switch_off_unset_admins",
         "schedule": crontab(minute=20, hour=3),

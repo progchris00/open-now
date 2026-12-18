@@ -505,6 +505,8 @@ class AdminPasswordView(APIView):
 class AlertsSerializer(serializers.Serializer):
     new_device = serializers.BooleanField()
     failed_tries = serializers.BooleanField()
+    # UI36-8: owners and Full admins only; optional for older screens.
+    weekly_summary = serializers.BooleanField(required=False)
 
 
 class TeamMemberSerializer(serializers.Serializer):
