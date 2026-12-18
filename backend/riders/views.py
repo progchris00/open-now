@@ -55,6 +55,8 @@ class RiderSerializer(serializers.ModelSerializer):
     orientation_done = serializers.SerializerMethodField()
     orientation_url = serializers.SerializerMethodField()
     place_label = serializers.SerializerMethodField()
+    # UI37-3 / UI38-3: the rider_cash_alert setting (0.00 = off), read-only.
+    cash_alert = serializers.SerializerMethodField()
 
     class Meta:
         model = Rider
@@ -72,7 +74,13 @@ class RiderSerializer(serializers.ModelSerializer):
             "has_selfie",
             "orientation_done",
             "orientation_url",
+            "cash_alert",
         ]
+
+    def get_cash_alert(self, rider) -> str:
+        from decimal import Decimal
+
+        return f"{Decimal(str(get_setting('rider_cash_alert') or 0)):.2f}"
 
     def get_place_label(self, rider) -> str:
         return label_of(rider.place)
@@ -209,8 +217,6 @@ def flag_rows(riders) -> list:
 class AdminRiderDetailSerializer(AdminRiderSerializer):
     lat = serializers.SerializerMethodField()
     lng = serializers.SerializerMethodField()
-    # UI37-3: the rider_cash_alert setting, for the cash card.
-    cash_alert = serializers.SerializerMethodField()
 
     class Meta(AdminRiderSerializer.Meta):
         fields = [
@@ -219,13 +225,7 @@ class AdminRiderDetailSerializer(AdminRiderSerializer):
             "location_at",
             "lat",
             "lng",
-            "cash_alert",
         ]
-
-    def get_cash_alert(self, rider) -> str:
-        from decimal import Decimal
-
-        return f"{Decimal(str(get_setting('rider_cash_alert') or 0)):.2f}"
 
     def get_lat(self, rider) -> float | None:
         return rider.location.y if rider.location else None

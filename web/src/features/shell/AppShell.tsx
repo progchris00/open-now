@@ -114,7 +114,8 @@ export function AppShell({ role, header, children }: AppShellProps) {
         <div className="mx-auto flex max-w-[90rem] items-center gap-3 px-4 py-3 xl:gap-4 xl:px-8">
           <Logo image={rider} />
           {/* UI19-7: shops and riders see the PH time beside the logo. */}
-          {(role === "merchant" || role === "rider") && <PhClock compact className="text-muted" />}
+          {/* UI38-3: riders see it on Home, beside the greeting. */}
+          {role === "merchant" && <PhClock compact className="text-muted" />}
           <div className="flex min-w-0 flex-1 items-center gap-3">{header}</div>
           <SupportIcon />
           <Bell />

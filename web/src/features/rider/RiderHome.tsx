@@ -11,6 +11,7 @@
  * it, and a new offer fills the phone screen with a countdown ring and big
  * Accept / Decline buttons (the phone vibrates once per new offer).
  */
+import { Bike, ChevronRight, Radar } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -27,11 +28,13 @@ import {
 } from "@/api/rider";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { cn } from "@/lib/cn";
 
+import { PhClock } from "@/components/clock/PhClock";
+
+import { Banner, HeroCard, Stat, StatusPill } from "./ui";
 import { useShareLocation } from "./useShareLocation";
 import { formatPeso } from "@/lib/money";
 
@@ -143,32 +146,42 @@ function OfferCard({ offer }: { offer: Offer }) {
   );
 }
 
-function TodaySummary() {
+/** UI38-3: Today: deliveries, earned, cash (amber "Settle soon" at the admin's cash alert). */
+function TodaySummary({ alert }: { alert: number }) {
   const earnings = useRiderEarnings();
   if (!earnings.data) return null;
   const today = earnings.data.today;
+  const cash = Number(earnings.data.cash_on_hand);
+  const settle = alert > 0 && cash >= alert;
   return (
-    <Card className="grid gap-3">
-      <h2 className="font-bold">Today</h2>
-      <dl className="grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-control bg-canvas p-3">
-          <dt className="text-xs text-muted">Deliveries</dt>
-          <dd className="text-2xl font-bold">{today.deliveries}</dd>
+    <section aria-labelledby="today-heading" className="grid gap-3 rounded-card border border-line bg-surface p-4">
+      <div className="grid gap-3">
+        <h2 id="today-heading" className="text-base font-semibold">
+          Today
+        </h2>
+        {/* Two columns on narrow phones (cash takes the row), three from 400 px. */}
+        <div className="grid grid-cols-2 gap-2 min-[400px]:grid-cols-3">
+          <Stat label="Deliveries" value={today.deliveries} />
+          <Stat label="Earned" value={formatPeso(today.fees)} />
+          <Stat
+            label="Cash on hand"
+            value={formatPeso(earnings.data.cash_on_hand)}
+            tone={settle ? "amber" : undefined}
+            className="col-span-2 min-[400px]:col-span-1"
+            hint={settle ? <StatusPill tone="amber">Settle soon</StatusPill> : undefined}
+          />
         </div>
-        <div className="rounded-control bg-canvas p-3">
-          <dt className="text-xs text-muted">Earned</dt>
-          <dd className="text-2xl font-bold">{formatPeso(today.fees)}</dd>
-        </div>
-        <div className="rounded-control bg-canvas p-3">
-          <dt className="text-xs text-muted">Cash on hand</dt>
-          <dd className="text-2xl font-bold">{formatPeso(earnings.data.cash_on_hand)}</dd>
-        </div>
-      </dl>
-      <Link href="/rider/earnings" className="text-sm font-bold text-brand underline">
-        See earnings
+      </div>
+      <Link href="/rider/earnings" className="inline-flex items-center gap-1 justify-self-start text-sm font-semibold text-brand">
+        See earnings <ChevronRight aria-hidden="true" className="size-4" />
       </Link>
-    </Card>
+    </section>
   );
+}
+
+function greeting(): string {
+  const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", hour: "numeric", hourCycle: "h23" }).format(new Date()));
+  return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 }
 
 export function RiderHome() {
@@ -185,36 +198,63 @@ export function RiderHome() {
   if (me.isError || !me.data) {
     return <ErrorState message="Your rider account could not be loaded." onRetry={() => void me.refetch()} />;
   }
+  const first = (me.data.name ?? "").trim().split(/\s+/)[0];
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[24rem_minmax(0,1fr)] xl:items-start">
+    <div className="grid gap-4 xl:grid-cols-[26rem_minmax(0,1fr)] xl:items-start">
       <div className="grid gap-4">
-        <Card className={cn("grid gap-4", online && "border-2 border-brand")}>
-          <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold">Home</h1>
-            <Badge tone={online ? "good" : "neutral"}>{online ? "Online" : "Offline"}</Badge>
+        <HeroCard tone={online ? "green" : "plain"}>
+          <div className="flex items-start justify-between gap-3">
+            <div className="grid min-w-0 gap-0.5">
+              <h1 className="text-2xl leading-tight font-bold break-words">
+                {first ? (
+                  <>
+                    <span className="block text-sm font-medium text-muted">{greeting()},</span>
+                    {first}
+                  </>
+                ) : (
+                  "Home"
+                )}
+              </h1>
+              <p className="flex items-center gap-1.5 text-sm text-muted">
+                <PhClock compact />
+                <span aria-hidden="true">·</span>
+                <span>{me.data.area_name}</span>
+              </p>
+            </div>
+            <StatusPill tone={online ? "green" : "neutral"}>{online ? "Online" : "Offline"}</StatusPill>
           </div>
           {online ? (
             <>
               <div className="flex items-center gap-3">
-                <span className="relative flex size-4" aria-hidden="true">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand opacity-60 motion-reduce:animate-none" />
-                  <span className="relative inline-flex size-4 rounded-full bg-brand" />
+                <span className="relative flex size-3" aria-hidden="true">
+                  <span className="r-pulse absolute inline-flex size-full rounded-full bg-brand" />
+                  <span className="relative inline-flex size-3 rounded-full bg-brand" />
                 </span>
-                <p className="text-lg font-bold">You&apos;re online</p>
+                <p className="text-lg font-semibold">You&apos;re online</p>
               </div>
-              <p className="text-muted">
-                Cash on hand: <span className="font-bold text-ink">{formatPeso(me.data.cash_on_hand ?? "0")}</span>
-              </p>
               <p className="text-sm text-muted">
                 Openow sees your location while you&apos;re online, to send you nearby orders. It stops when you go offline.
               </p>
               {sharing.denied && (
-                <p role="alert" className="text-sm text-danger">
-                  Location is off for Openow. Turn it on in your browser settings to get nearby orders.
-                </p>
+                <Banner
+                  tone="amber"
+                  title="Location is off for Openow"
+                  action={
+                    <details className="group">
+                      <summary className="cursor-pointer list-none underline underline-offset-2">How to turn it on</summary>
+                      <ol className="mt-2 list-decimal space-y-1 pl-5 font-normal text-ink/80">
+                        <li>Tap the lock or tune icon beside the web address.</li>
+                        <li>Open Site settings, then Location, and choose Allow.</li>
+                        <li>Also check that your phone&apos;s Location is on, then reload Openow.</li>
+                      </ol>
+                    </details>
+                  }
+                >
+                  Turn it on to get nearby orders.
+                </Banner>
               )}
-              <Button variant="secondary" size="lg" className="min-h-14" onClick={() => goOffline.mutate(undefined)}>
+              <Button variant="secondary" size="lg" className="min-h-14 bg-surface" onClick={() => goOffline.mutate(undefined)}>
                 Go offline
               </Button>
             </>
@@ -233,7 +273,7 @@ export function RiderHome() {
                 <Input
                   inputMode="decimal"
                   required
-                  className="h-14 text-xl"
+                  className="r-num h-14 text-xl"
                   value={cash}
                   onChange={(e) => setCash(e.target.value)}
                 />
@@ -248,27 +288,42 @@ export function RiderHome() {
               </Button>
             </form>
           )}
-        </Card>
-        <TodaySummary />
+        </HeroCard>
+        <TodaySummary alert={Number(me.data.cash_alert ?? 0)} />
       </div>
 
       <div className="grid gap-4">
         {task.data?.order ? (
-          <Card className="grid gap-3 border-2 border-brand">
-            <h2 className="text-xl font-bold">You have a delivery</h2>
-            <p className="text-muted">Order #{task.data.order.id} from {task.data.order.shop_name}</p>
+          <HeroCard tone="green">
+            <div className="flex items-center gap-3">
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-on-fill">
+                <Bike aria-hidden="true" className="size-5" />
+              </span>
+              <div className="grid min-w-0">
+                <h2 className="text-lg font-bold">You have a delivery</h2>
+                <p className="truncate text-sm text-muted">Order #{task.data.order.id} from {task.data.order.shop_name}</p>
+              </div>
+            </div>
             <Link href="/rider/tasks" className={buttonVariants({ size: "lg", className: "min-h-14 text-lg" })}>
               Open the task
             </Link>
-          </Card>
+          </HeroCard>
         ) : offer.data?.offer ? (
           <OfferCard offer={offer.data.offer} />
         ) : (
           online && (
-            <Card className="grid gap-1">
-              <p className="font-bold">Waiting for offers</p>
-              <p className="text-muted">The phone vibrates and you get an SMS when one arrives.</p>
-            </Card>
+            <section className="flex items-center gap-4 rounded-card border border-line bg-surface p-4">
+              <span className="relative grid size-12 shrink-0 place-items-center" aria-hidden="true">
+                <span className="r-pulse absolute inset-0 rounded-full bg-brand/30" />
+                <span className="relative grid size-12 place-items-center rounded-full bg-brand-soft text-brand">
+                  <Radar className="size-6" />
+                </span>
+              </span>
+              <div className="grid gap-0.5">
+                <p className="font-semibold">Waiting for offers</p>
+                <p className="text-sm text-muted">The phone vibrates and you get an SMS when one arrives.</p>
+              </div>
+            </section>
           )
         )}
       </div>
