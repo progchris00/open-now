@@ -7,6 +7,8 @@
  * The main button sits at the bottom on phones. Desktop: the step on the
  * left, the order and the checklist on the right.
  */
+import { Bike } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import { ApiError, errorMessage } from "@/api/client";
@@ -24,11 +26,12 @@ import { OpenInMapApp } from "@/components/map/OpenInMapApp";
 import { Card } from "@/components/ui/card";
 import { useConfirm } from "@/components/ui/confirm";
 import { Field, Input, Select } from "@/components/ui/field";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { ErrorState, LoadingState } from "@/components/ui/states";
 import { formatPeso } from "@/lib/money";
 
 import { Directions } from "./Directions";
 import { RiderRoute } from "./RiderRoute";
+import { EmptyState as RiderEmpty } from "./ui";
 
 type Queued = ReadonlySet<Step["step"]>;
 
@@ -422,11 +425,15 @@ export function currentStep(order: Pick<Task, "status" | "has_pickup_photo">, pa
 }
 
 export function StepProgress({ current }: { current: number }) {
+  const next = STEPS[current + 1];
   return (
-    <nav aria-label="Delivery steps" className="grid gap-2">
-      <p className="text-sm font-bold">
-        Step {current + 1} of {STEPS.length}: {STEPS[current]}
-      </p>
+    <nav aria-label="Delivery steps" className="grid gap-2.5 rounded-card border border-line bg-surface p-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-sm font-bold">
+          Step {current + 1} of {STEPS.length}: {STEPS[current]}
+        </p>
+        {next && <p className="hidden text-xs text-muted min-[380px]:block">Next: {next}</p>}
+      </div>
       <ol className="grid grid-cols-6 gap-1">
         {STEPS.map((label, index) => (
           <li
@@ -466,8 +473,19 @@ export function RiderTask() {
   if (!order) {
     return (
       <div className="grid gap-4">
+        <h1 className="text-2xl font-bold">Tasks</h1>
         <SavedTaps steps={saved.map((entry) => entry.item.step)} />
-        <EmptyState title="No delivery right now." />
+        {/* UI38-4: say what's happening and what to do. */}
+        <RiderEmpty
+          icon={<Bike aria-hidden="true" className="size-6" />}
+          title="No delivery right now."
+          hint="Stay online to get offers."
+          action={
+            <Link href="/rider" className={buttonVariants({ variant: "secondary" })}>
+              Go to Home
+            </Link>
+          }
+        />
       </div>
     );
   }
@@ -493,16 +511,26 @@ export function RiderTask() {
       ) : (
         <AtDoor order={order} queued={queued} announce={photoSaved} />
       )}
-      <Card className="grid gap-2">
-        <h2 className="font-bold">Checklist</h2>
-        <ol className="grid gap-1 text-sm">
-          <li>1. At pickup, hand over {formatPeso(order.pickup_amount)}.</li>
-          <li>
-            {order.payment_method === "online"
-              ? `2. Collect ${formatPeso(order.door_amount)} at the door (paid online, fee only).`
-              : `2. Collect ${formatPeso(order.total)} at the door and give the change.`}
-          </li>
-          <li>3. Mark it Delivered. You keep {formatPeso(order.delivery_fee ?? "0")}.</li>
+      <Card className="grid gap-3">
+        <h2 className="font-semibold">Checklist</h2>
+        <ol className="grid gap-2.5 text-sm">
+          {[
+            `At pickup, hand over ${formatPeso(order.pickup_amount)}.`,
+            order.payment_method === "online"
+              ? `Collect ${formatPeso(order.door_amount)} at the door (paid online, fee only).`
+              : `Collect ${formatPeso(order.total)} at the door and give the change.`,
+            `Mark it Delivered. You keep ${formatPeso(order.delivery_fee ?? "0")}.`,
+          ].map((line, index) => (
+            <li key={line} className="flex items-start gap-3">
+              <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-bold text-brand-strong">
+                {index + 1}
+              </span>
+              <span>
+                <span className="sr-only">{index + 1}. </span>
+                {line}
+              </span>
+            </li>
+          ))}
         </ol>
       </Card>
     </div>
