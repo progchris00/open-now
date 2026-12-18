@@ -21,13 +21,18 @@ def test_defaults_then_save_per_admin(api, admin) -> None:
     from ops.preferences import DEFAULT_CASH, DEFAULT_FIGURES
 
     client = api(admin)
-    assert client.get(URL).json() == {"figures": DEFAULT_FIGURES, "cash": DEFAULT_CASH}
+    # UI36-5: the reply also carries this admin's role defaults.
+    first = client.get(URL).json()
+    first.pop("defaults")
+    assert first == {"figures": DEFAULT_FIGURES, "cash": DEFAULT_CASH}
     chosen = {
         "figures": ["sales", "orders", "riders_online"],
         "cash": ["bills_overdue"],
     }
     assert client.put(URL, chosen, format="json").status_code == 200
-    assert client.get(URL).json() == chosen
+    again = client.get(URL).json()
+    again.pop("defaults")
+    assert again == chosen
     # Another admin still sees the defaults.
     other = api(make_user("admin")).get(URL).json()
     assert other["figures"] == DEFAULT_FIGURES
@@ -66,6 +71,7 @@ def test_stale_keys_are_dropped_and_defaults_fill_in(api, admin) -> None:
         user=admin, dashboard={"figures": ["orders", "gone", "sales"], "cash": ["gone"]}
     )
     body = api(admin).get(URL).json()
+    body.pop("defaults", None)
     assert body == {"figures": ["orders", "sales"], "cash": DEFAULT_CASH}
 
 

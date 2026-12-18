@@ -265,7 +265,15 @@ function Checklist({
   );
 }
 
-function Editor({ figures: savedFigures, cash: savedCash }: { figures: string[]; cash: string[] }) {
+function Editor({
+  figures: savedFigures,
+  cash: savedCash,
+  defaults,
+}: {
+  figures: string[];
+  cash: string[];
+  defaults?: { figures: string[]; cash: string[] };
+}) {
   const save = useSetDashboardPreference();
   const toast = useToast();
   const confirm = useAdminConfirm();
@@ -363,8 +371,9 @@ function Editor({ figures: savedFigures, cash: savedCash }: { figures: string[];
           setCash(was.cash);
         }}
         onReset={() => {
-          setFigures([...DEFAULT_FIGURES]);
-          setCash([...DEFAULT_CASH]);
+          // UI36-5: the role's defaults, from the server.
+          setFigures([...(defaults?.figures ?? DEFAULT_FIGURES)]);
+          setCash([...(defaults?.cash ?? DEFAULT_CASH)]);
         }}
       />
       {building && <FigureBuilder panel={building} onClose={() => setBuilding(null)} />}
@@ -377,5 +386,5 @@ export function DashboardChoices() {
   const pref = useDashboardPreference();
   if (pref.isPending) return <Skeleton label="Loading your dashboard choice" lines={4} />;
   if (pref.isError) return <ErrorState message="Your dashboard choice could not be loaded." onRetry={() => void pref.refetch()} />;
-  return <Editor figures={pref.data.figures} cash={pref.data.cash} />;
+  return <Editor figures={pref.data.figures} cash={pref.data.cash} defaults={pref.data.defaults} />;
 }

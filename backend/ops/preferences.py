@@ -40,6 +40,49 @@ DEFAULT_FIGURES = FIGURES[:4]
 DEFAULT_CASH = CASH[:3]
 LIMITS = {"figures": (2, 6), "cash": (1, 4)}
 
+# UI36-5: what each role sees first when they haven't chosen. Full and Viewer
+# keep the general default. A saved choice always wins.
+_SUPPORT = {
+    "figures": [
+        "open_orders",
+        "waiting_for_rider",
+        "cancelled_share",
+        "delivery_minutes",
+    ],
+    "cash": ["refunds_this_month", "payments_to_check"],
+}
+ROLE_DEFAULTS: dict[str, dict[str, list[str]]] = {
+    "finance": {
+        "figures": ["sales", "orders", "avg_order_value", "cancelled_share"],
+        "cash": ["payments_to_check", "bills_overdue", "cash_with_riders", "bills_due"],
+    },
+    "operations": {
+        "figures": [
+            "waiting_for_rider",
+            "open_orders",
+            "riders_online",
+            "delivery_minutes",
+            "slowest_area",
+        ],
+        "cash": ["cash_with_riders"],
+    },
+    "support": _SUPPORT,
+    "trust": _SUPPORT,
+    "onboarding": {
+        "figures": ["new_customers", "orders", "riders_online", "open_orders"],
+        "cash": ["cash_with_riders"],
+    },
+}
+
+
+def defaults_for(user) -> dict[str, list[str]]:
+    from accounts.permissions import admin_access
+
+    chosen = ROLE_DEFAULTS.get(admin_access(user))
+    if chosen is None:
+        return {"figures": list(DEFAULT_FIGURES), "cash": list(DEFAULT_CASH)}
+    return {"figures": list(chosen["figures"]), "cash": list(chosen["cash"])}
+
 
 def _custom_ids(user, panel: str) -> set[str]:
     from accounts.models import AdminFigure
@@ -63,16 +106,21 @@ def _clean(
 def dashboard_for(user) -> dict:
     pref = AdminPreference.objects.filter(user=user).first()
     saved = pref.dashboard if pref else {}
+    defaults = defaults_for(user)
     return {
         "figures": _clean(
             saved.get("figures"),
             {*FIGURES, *_custom_ids(user, "figures")},
-            DEFAULT_FIGURES,
+            defaults["figures"],
             2,
         ),
         "cash": _clean(
-            saved.get("cash"), {*CASH, *_custom_ids(user, "cash")}, DEFAULT_CASH, 1
+            saved.get("cash"),
+            {*CASH, *_custom_ids(user, "cash")},
+            defaults["cash"],
+            1,
         ),
+        "defaults": defaults,
     }
 
 
@@ -98,11 +146,22 @@ class DashboardPreferenceSerializer(serializers.Serializer):
         return attrs
 
 
+class DashboardDefaultsSerializer(serializers.Serializer):
+    figures = serializers.ListField(child=serializers.CharField())
+    cash = serializers.ListField(child=serializers.CharField())
+
+
+class DashboardPreferenceReplySerializer(DashboardPreferenceSerializer):
+    # UI36-5: this admin's role defaults, for "Reset to default".
+    defaults = DashboardDefaultsSerializer(read_only=True)
+
+
 class DashboardPreferenceView(APIView):
     permission_classes = [IsAdmin]
 
     @extend_schema(
-        operation_id="adminDashboardPreference", responses=DashboardPreferenceSerializer
+        operation_id="adminDashboardPreference",
+        responses=DashboardPreferenceReplySerializer,
     )
     def get(self, request):
         return Response(dashboard_for(request.user))
@@ -110,7 +169,7 @@ class DashboardPreferenceView(APIView):
     @extend_schema(
         operation_id="adminSetDashboardPreference",
         request=DashboardPreferenceSerializer,
-        responses=DashboardPreferenceSerializer,
+        responses=DashboardPreferenceReplySerializer,
     )
     def put(self, request):
         body = DashboardPreferenceSerializer(

@@ -5144,9 +5144,18 @@ export interface components {
             tiles: components["schemas"]["Tiles"];
             inbox: components["schemas"]["InboxItem"][];
         };
+        DashboardDefaults: {
+            figures: string[];
+            cash: string[];
+        };
         DashboardPreference: {
             figures: string[];
             cash: string[];
+        };
+        DashboardPreferenceReply: {
+            figures: string[];
+            cash: string[];
+            readonly defaults: components["schemas"]["DashboardDefaults"];
         };
         DayAnswer: {
             /** Format: date */
@@ -9400,7 +9409,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DashboardPreference"];
+                    "application/json": components["schemas"]["DashboardPreferenceReply"];
                 };
             };
         };
@@ -9425,7 +9434,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DashboardPreference"];
+                    "application/json": components["schemas"]["DashboardPreferenceReply"];
                 };
             };
         };
