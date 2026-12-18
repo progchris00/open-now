@@ -1872,7 +1872,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DashboardPreference'
+                $ref: '#/components/schemas/DashboardPreferenceReply'
           description: ''
     put:
       operationId: adminSetDashboardPreference
@@ -1898,7 +1898,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DashboardPreference'
+                $ref: '#/components/schemas/DashboardPreferenceReply'
           description: ''
   /api/admin/preferences/orders-filters:
     get:
@@ -10523,6 +10523,20 @@ components:
       required:
       - inbox
       - tiles
+    DashboardDefaults:
+      type: object
+      properties:
+        figures:
+          type: array
+          items:
+            type: string
+        cash:
+          type: array
+          items:
+            type: string
+      required:
+      - cash
+      - figures
     DashboardPreference:
       type: object
       properties:
@@ -10538,6 +10552,27 @@ components:
             maxLength: 40
       required:
       - cash
+      - figures
+    DashboardPreferenceReply:
+      type: object
+      properties:
+        figures:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+        cash:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+        defaults:
+          allOf:
+          - $ref: '#/components/schemas/DashboardDefaults'
+          readOnly: true
+      required:
+      - cash
+      - defaults
       - figures
     DayAnswer:
       type: object
