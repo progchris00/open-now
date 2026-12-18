@@ -45,6 +45,12 @@ class AdminAuditView(ListAPIView):
                 raise ValidationError({"id": "A number."})
             queryset = queryset.filter(pk=int(one))
         queryset = self._search(queryset)
+        who = self.request.query_params.get("who")
+        if who is not None:
+            # UI36-3: one admin's actions (their account id, as on Admin team).
+            if not who.isdigit():
+                raise ValidationError({"who": "A number."})
+            queryset = queryset.filter(who__account__pk=int(who))
         target_type = self.request.query_params.get("target_type")
         target_id = self.request.query_params.get("target_id")
         if target_type:
@@ -111,6 +117,13 @@ class AdminAuditView(ListAPIView):
                 location=OpenApiParameter.QUERY,
                 required=False,
                 description="Search who, the action and the target (2-100 characters).",
+            ),
+            OpenApiParameter(
+                name="who",
+                type=int,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="Only this admin's actions (account id).",
             ),
             OpenApiParameter(
                 name="what",

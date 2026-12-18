@@ -353,6 +353,11 @@ paths:
         schema:
           type: string
         description: Comma-separated action codes that also match.
+      - in: query
+        name: who
+        schema:
+          type: integer
+        description: Only this admin's actions (account id).
       tags:
       - admin
       security:

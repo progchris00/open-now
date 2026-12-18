@@ -15,12 +15,18 @@ import {
   useAddAdmin,
   useAdminRoles,
   useAdminTeam,
+  useAudit,
   useOwnerReset,
   useResendInvite,
   useSetAdminAccess,
   useSetAdminStatus,
 } from "@/api/admin";
+import Link from "next/link";
+
 import { errorMessage } from "@/api/client";
+
+import { lineOf } from "../audit/AuditDesk";
+import { phrase } from "../audit/words";
 
 import { Can, useCan } from "../shell/useRole";
 import { validMobile } from "../trust/ComplaintsDesk";
@@ -38,6 +44,61 @@ import { useToast } from "../ui/toast";
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium", timeStyle: "short" });
+
+type TeamMember = NonNullable<ReturnType<typeof useAdminTeam>["data"]>[number];
+
+/** UI36-3: one admin at a glance, with their last 10 actions. */
+function Activity({ member, onClose }: { member: TeamMember; onClose: () => void }) {
+  const roles = useAdminRoles();
+  const audit = useAudit("", false, { who: member.id, limit: 10 });
+  const role = roles.data?.find((r) => r.key === member.admin_access)?.label ?? member.admin_access;
+  return (
+    <Drawer title={member.name || formatPhone(member.mobile)} onClose={onClose}>
+      <div className="grid gap-5">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[15px]">
+          <dt className="text-ad-muted">Role</dt>
+          <dd>{role}</dd>
+          <dt className="text-ad-muted">Mobile</dt>
+          <dd className="ad-num">{formatPhone(member.mobile)}</dd>
+          <dt className="text-ad-muted">Status</dt>
+          <dd>{member.status !== "active" ? "Switched off" : member.set_up === false ? "Waiting for setup" : "Active"}</dd>
+          <dt className="text-ad-muted">Authenticator</dt>
+          <dd>{member.authenticator_on ? "On" : "Not set up"}</dd>
+          <dt className="text-ad-muted">Last sign-in</dt>
+          <dd className="ad-num">{member.last_sign_in ? when(member.last_sign_in) : "Never"}</dd>
+        </dl>
+        <section className="grid gap-2">
+          <h3 id="recent-actions" className="font-semibold">
+            Recent actions
+          </h3>
+          {audit.isPending ? (
+            <Skeleton label="Loading their actions" lines={4} />
+          ) : audit.isError ? (
+            <ErrorState message="Their actions could not be loaded." onRetry={() => void audit.refetch()} />
+          ) : audit.data.length === 0 ? (
+            <p className="text-ad-muted">No actions yet.</p>
+          ) : (
+            <ul aria-labelledby="recent-actions" aria-label="Recent actions" className="grid divide-y divide-ad-line">
+              {audit.data.map((entry) => {
+                const line = lineOf(entry);
+                return (
+                  <li key={entry.id} className="grid gap-0.5 py-2">
+                    <span className="font-semibold">{phrase(entry)}</span>
+                    {line && <span className="line-clamp-2 text-sm text-ad-muted">{line}</span>}
+                    <span className="ad-num text-sm text-ad-muted">{when(entry.when)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <Link href={`/admin/audit?who=${member.id}`} className="justify-self-start font-semibold text-ad-green underline underline-offset-2">
+            See all in Audit log
+          </Link>
+        </section>
+      </div>
+    </Drawer>
+  );
+}
 
 function OwnerReset({ id, who, onClose }: { id: number; who: string; onClose: () => void }) {
   const reset = useOwnerReset();
@@ -134,6 +195,7 @@ function Team() {
   const [everyone, setEveryone] = useState(false);
   const team = useAdminTeam(everyone);
   const [resetting, setResetting] = useState<{ id: number; who: string } | null>(null);
+  const [viewing, setViewing] = useState<TeamMember | null>(null);
   if (team.isPending) return <Skeleton label="Loading the admin team" lines={3} />;
   if (team.isError) return <ErrorState message="The admin team could not be loaded." onRetry={() => void team.refetch()} />;
   const iOwn = team.data.some((m) => m.you && m.is_owner);
@@ -162,7 +224,13 @@ function Team() {
               <tr key={m.mobile} className="border-t border-ad-line">
                 <td className="px-4 py-2.5">
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap">
-                    {m.name || <span className="text-ad-muted">No name yet</span>}
+                    <button
+                      type="button"
+                      onClick={() => setViewing(m)}
+                      className="rounded text-left font-semibold underline-offset-2 hover:underline focus-visible:underline"
+                    >
+                      {m.name || <span className="font-normal text-ad-muted">No name yet</span>}
+                    </button>
                     {m.you && <Badge tone="green">You</Badge>}
                     {m.is_owner && <Badge>Owner</Badge>}
                     {m.status !== "active" && <Badge tone="neutral">Switched off</Badge>}
@@ -210,6 +278,7 @@ function Team() {
           ? "As an owner you can reset another admin's authenticator. It needs a reason, RESET typed and your own code."
           : "Someone lost their authenticator and every recovery code? An owner can reset it here, or the tech lead with reset_admin_mfa."}
       </p>
+      {viewing && <Activity member={viewing} onClose={() => setViewing(null)} />}
       {resetting && <OwnerReset id={resetting.id} who={resetting.who} onClose={() => setResetting(null)} />}
     </section>
   );

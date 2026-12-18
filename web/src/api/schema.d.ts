@@ -7956,6 +7956,8 @@ export interface operations {
                 target_type?: string;
                 /** @description Comma-separated action codes that also match. */
                 what?: string;
+                /** @description Only this admin's actions (account id). */
+                who?: number;
             };
             header?: never;
             path?: never;
