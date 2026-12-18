@@ -8,6 +8,7 @@
  */
 import createClient, { type Middleware } from "openapi-fetch";
 
+import { backgroundHeader, idleSignedOut } from "@/admin/shell/activity";
 import { stepUp } from "@/admin/step-up/stepUp";
 
 import type { paths } from "./schema";
@@ -73,6 +74,25 @@ export const api = createClient<paths>({
 api.use(csrf);
 // UI36-1: after csrf, so a resent request carries the token too.
 api.use(stepUp);
+
+/** UI36-2: requests the page makes while nobody uses it don't keep an admin signed in; an idle sign-out goes to sign-in. */
+const idle: Middleware = {
+  onRequest({ request }) {
+    if (typeof document !== "undefined" && backgroundHeader()) request.headers.set("X-Background", "1");
+    return request;
+  },
+  async onResponse({ response }) {
+    if (response.status === 401) {
+      const body = (await response
+        .clone()
+        .json()
+        .catch(() => null)) as { code?: string; minutes?: number } | null;
+      if (body?.code === "idle_signed_out") idleSignedOut(body.minutes);
+    }
+    return response;
+  },
+};
+api.use(idle);
 
 type Result<T> = { data?: T; error?: unknown; response: Response };
 

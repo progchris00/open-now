@@ -4298,6 +4298,8 @@ export interface components {
             readonly admin_access: string | null;
             /** @description UI33-1: what this admin may change (accounts/roles.py). */
             readonly admin_caps: string[] | null;
+            /** @description UI36-2: minutes without activity before an admin is signed out. */
+            readonly admin_idle_minutes: number | null;
         };
         /**
          * @description * `active` - Active
@@ -4597,6 +4599,8 @@ export interface components {
             readonly admin_access: string | null;
             /** @description UI33-1: what this admin may change (accounts/roles.py). */
             readonly admin_caps: string[] | null;
+            /** @description UI36-2: minutes without activity before an admin is signed out. */
+            readonly admin_idle_minutes: number | null;
             recovery_codes?: string[];
             recovery_codes_left?: number;
         };

@@ -663,6 +663,15 @@ SETTINGS: dict[str, Spec] = {
         min=1,
         whole=True,
     ),
+    "admin_idle_minutes": Spec(
+        "signin",
+        "Sign admins out after no activity for",
+        "minutes",
+        subgroup="Admin sign-in",
+        min=15,
+        max=120,
+        whole=True,
+    ),
     "session_days": Spec(
         "signin",
         "Stay signed in for",

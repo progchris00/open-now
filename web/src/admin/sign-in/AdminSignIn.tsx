@@ -188,7 +188,9 @@ function CodeStep({ step, next }: { step: AdminLoginStep; next: string }) {
 }
 
 export function AdminSignIn() {
-  const next = safeNext(useSearchParams().get("next"));
+  const params = useSearchParams();
+  const next = safeNext(params.get("next"));
+  const idleMinutes = Number(params.get("mins")) || 30;
   const [step, setStep] = useState<AdminLoginStep | null>(null);
   return (
     <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -206,6 +208,11 @@ export function AdminSignIn() {
               {step ? "Step 2 of 2. The code changes every 30 seconds." : "Step 1 of 2. For Openow staff only."}
             </p>
           </div>
+          {params.get("why") === "idle" && !step && (
+            <p role="status" className="rounded-lg bg-ad-raised p-3 text-ad-ink">
+              You were signed out after {idleMinutes} minutes without activity.
+            </p>
+          )}
           {step ? <CodeStep step={step} next={next} /> : <PasswordStep onDone={setStep} />}
         </div>
       </main>
