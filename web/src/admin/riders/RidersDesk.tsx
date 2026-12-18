@@ -5,7 +5,7 @@
  * waiting approval, paused) filter the list; Location (where they live, or
  * their area) and a search narrow it; a row opens the rider's page.
  */
-import { Bike, CircleCheck, CirclePause, Hourglass, type LucideIcon, Radio } from "lucide-react";
+import { Banknote, Bike, CircleCheck, CirclePause, EyeOff, Hourglass, type LucideIcon, Radio } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
@@ -45,7 +45,23 @@ const CARDS: { key: string; label: string; icon: LucideIcon; match: (r: Row) => 
     match: (r) => r.status === "pending",
   },
   { key: "paused", label: "Paused", icon: CirclePause, match: (r) => r.status === "paused" },
+  // UI37-2: who needs attention (the server works out both flags).
+  { key: "cash", label: "Holding a lot of cash", icon: Banknote, match: (r) => Boolean(r.cash_high) },
+  { key: "not_seen", label: "Not seen in 7 days", icon: EyeOff, match: (r) => Boolean(r.not_seen) },
 ];
+
+/** UI37-2: "Now" when online, else how long since the last location. */
+export function lastSeen(at: string | null | undefined, online: boolean, now = Date.now()): string {
+  if (online) return "Now";
+  if (!at) return "Never";
+  const minutes = Math.max(0, Math.floor((now - new Date(at).getTime()) / 60_000));
+  if (minutes < 1) return "Now";
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.floor(hours / 24);
+  return `${days} day${days === 1 ? "" : "s"} ago`;
+}
 
 export function RidersDesk() {
   const router = useRouter();
@@ -90,13 +106,36 @@ export function RidersDesk() {
       ),
     },
     {
-      key: "online",
-      header: "Now",
-      cell: (r) => (
-        <Badge tone={r.online ? "green" : "neutral"}>
-          {r.online ? "Online" : "Offline"}
-        </Badge>
-      ),
+      // UI37-2: one column for "online now" and "last seen".
+      key: "seen",
+      header: "Seen",
+      cell: (r) => {
+        const online = Boolean(r.online) && r.status === "approved";
+        return online ? (
+          <Badge tone="green">Now</Badge>
+        ) : (
+          <span className="whitespace-nowrap text-ad-muted">{lastSeen(r.last_seen_at, false)}</span>
+        );
+      },
+      sortBy: (r) => (r.online ? Number.MAX_SAFE_INTEGER : r.last_seen_at ? new Date(r.last_seen_at).getTime() : 0),
+    },
+    {
+      key: "today",
+      header: "Today",
+      align: "right",
+      cell: (r) => <span className="ad-num">{r.delivered_today ?? 0}</span>,
+      sortBy: (r) => r.delivered_today ?? 0,
+    },
+    {
+      key: "rating",
+      header: "Rating",
+      cell: (r) =>
+        r.rating == null ? (
+          <span className="text-ad-muted">—</span>
+        ) : (
+          <span className="ad-num whitespace-nowrap">{`${r.rating.toFixed(1)} ★ (${r.ratings})`}</span>
+        ),
+      sortBy: (r) => r.rating ?? -1,
     },
     {
       key: "area",
@@ -114,7 +153,12 @@ export function RidersDesk() {
       key: "cash",
       header: "Cash on hand",
       align: "right",
-      cell: (r) => <Money value={r.cash_on_hand ?? "0"} />,
+      cell: (r) => (
+        <span className="inline-flex items-center justify-end gap-2 whitespace-nowrap">
+          {r.cash_high && <Badge tone="amber">High</Badge>}
+          <Money value={r.cash_on_hand ?? "0"} />
+        </span>
+      ),
       sortBy: (r) => Number(r.cash_on_hand),
     },
   ];
@@ -127,11 +171,13 @@ export function RidersDesk() {
       <StatTiles
         label="Riders at a glance"
         loading={!riders.data}
-        tiles={CARDS.map((c) => ({
-          key: c.key || "all",
-          label: c.label,
-          value: rows.filter(c.match).length,
-        }))}
+        columns={4}
+        tiles={CARDS.map((c) => {
+          const value = rows.filter(c.match).length;
+          // UI37-2: the two "needs attention" tiles turn amber when not zero.
+          const attention = (c.key === "cash" || c.key === "not_seen") && value > 0;
+          return { key: c.key || "all", label: c.label, value, ...(attention ? { tone: "amber" as const } : {}) };
+        })}
       />
       <FilterRail
         actions={<SavedViews page="riders" />}

@@ -4504,6 +4504,38 @@ export interface components {
             /** Format: double */
             readonly lng: number | null;
         };
+        /** @description UI37-2: one row of the Riders list, with today's work and flags. */
+        AdminRiderRow: {
+            readonly id: number;
+            name?: string;
+            place?: string | null;
+            readonly place_label: string;
+            area: number;
+            readonly area_name: string;
+            status?: components["schemas"]["ShopStatusEnum"];
+            online?: boolean;
+            /** Format: decimal */
+            cash_on_hand?: string;
+            readonly has_license: boolean;
+            readonly has_selfie: boolean;
+            readonly orientation_done: boolean;
+            readonly orientation_url: string;
+            readonly mobile: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            paused_until?: string | null;
+            readonly city_code: string | null;
+            readonly province_code: string | null;
+            /** Format: date-time */
+            last_seen_at: string | null;
+            delivered_today: number;
+            /** Format: double */
+            rating: number | null;
+            ratings: number;
+            cash_high: boolean;
+            not_seen: boolean;
+        };
         AdminRole: {
             key: string;
             label: string;
@@ -10052,7 +10084,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AdminRider"][];
+                    "application/json": components["schemas"]["AdminRiderRow"][];
                 };
             };
         };

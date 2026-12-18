@@ -209,6 +209,11 @@ DESCRIPTIONS: dict[str, str] = {
     "otp_max_attempts": (
         "Wrong codes or passwords allowed before sign-in is blocked for a while."
     ),
+    "rider_cash_alert": (
+        "Riders carrying this much cash or more are highlighted on the Riders "
+        "page, so someone asks them to settle. 0 turns it off. It never stops "
+        "orders."
+    ),
     "admin_idle_minutes": (
         "Minutes without clicks or typing before an admin is signed out. "
         "Protects computers left signed in."

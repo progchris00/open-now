@@ -112,6 +112,99 @@ class AdminRiderSerializer(RiderSerializer):
         return rider.place.city.province_id if rider.place else None
 
 
+class AdminRiderRowSerializer(AdminRiderSerializer):
+    """UI37-2: one row of the Riders list, with today's work and flags."""
+
+    last_seen_at = serializers.DateTimeField(source="location_at", allow_null=True)
+    delivered_today = serializers.IntegerField()
+    rating = serializers.FloatField(allow_null=True)
+    ratings = serializers.IntegerField()
+    cash_high = serializers.BooleanField()
+    not_seen = serializers.BooleanField()
+
+    class Meta(AdminRiderSerializer.Meta):
+        fields = [
+            *AdminRiderSerializer.Meta.fields,
+            "last_seen_at",
+            "delivered_today",
+            "rating",
+            "ratings",
+            "cash_high",
+            "not_seen",
+        ]
+
+
+# UI37-2: an approved rider with no location for this long is "not seen".
+NOT_SEEN_DAYS = 7
+
+
+def with_work(riders):
+    """Annotate today's deliveries and the 30-day rating with subqueries, so
+    the list stays a fixed number of queries however many riders."""
+    from datetime import timedelta
+
+    from django.db.models import Avg, Count, IntegerField, OuterRef, Subquery
+    from django.db.models.functions import Coalesce
+    from django.utils import timezone
+
+    from orders.models import Order
+    from reviews.models import Review
+
+    now = timezone.localtime()
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    today = (
+        Order.objects.filter(
+            rider=OuterRef("pk"),
+            status=Order.Status.DELIVERED,
+            created_at__gte=midnight,
+        )
+        .order_by()
+        .values("rider")
+        .annotate(n=Count("pk"))
+        .values("n")
+    )
+    reviews = Review.objects.filter(
+        order__rider=OuterRef("pk"),
+        hidden=False,
+        rider_rating__isnull=False,
+        created_at__gte=now - timedelta(days=30),
+    ).order_by()
+    return riders.annotate(
+        delivered_today=Coalesce(Subquery(today, output_field=IntegerField()), 0),
+        rating=Subquery(
+            reviews.values("order__rider").annotate(a=Avg("rider_rating")).values("a")
+        ),
+        ratings=Coalesce(
+            Subquery(
+                reviews.values("order__rider").annotate(n=Count("pk")).values("n"),
+                output_field=IntegerField(),
+            ),
+            0,
+        ),
+    )
+
+
+def flag_rows(riders) -> list:
+    from datetime import timedelta
+    from decimal import Decimal
+
+    from django.utils import timezone
+
+    alert = Decimal(str(get_setting("rider_cash_alert") or 0))
+    stale = timezone.now() - timedelta(days=NOT_SEEN_DAYS)
+    for rider in riders:
+        rider.cash_high = bool(alert) and rider.cash_on_hand >= alert
+        # Online right now counts as seen, even before the first location.
+        rider.not_seen = (
+            rider.status == Rider.Status.APPROVED
+            and not rider.online
+            and (rider.location_at is None or rider.location_at < stale)
+        )
+        if rider.rating is not None:
+            rider.rating = round(float(rider.rating), 1)
+    return riders
+
+
 class AdminRiderDetailSerializer(AdminRiderSerializer):
     lat = serializers.SerializerMethodField()
     lng = serializers.SerializerMethodField()
@@ -295,10 +388,12 @@ class AdminRiderListView(APIView):
             OpenApiParameter(name, str, required=False)
             for name in ("status", "q", "area", "province", "city", "barangay")
         ],
-        responses={200: AdminRiderSerializer(many=True)},
+        responses={200: AdminRiderRowSerializer(many=True)},
     )
     def get(self, request):
-        riders = admin_riders().select_related("place__city__province")
+        riders = with_work(
+            admin_riders().select_related("place__city__province", "user__account")
+        )
         params = request.query_params
         wanted = params.get("status")
         if wanted:
@@ -318,7 +413,7 @@ class AdminRiderListView(APIView):
         riders = sorted(
             riders[:500], key=lambda r: (r.status != Rider.Status.PENDING, r.created_at)
         )
-        return Response(AdminRiderSerializer(riders, many=True).data)
+        return Response(AdminRiderRowSerializer(flag_rows(riders), many=True).data)
 
 
 class AdminRiderPhotoView(APIView):
