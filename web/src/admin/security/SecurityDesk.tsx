@@ -21,6 +21,7 @@ import {
   useEndSession,
   useSignInHistory,
   useAdminSecurity, useConfirmNewAuthenticator, useRegenerateCodes, useStartNewAuthenticator } from "@/api/admin";
+import { useMe } from "@/api/auth";
 import { errorMessage } from "@/api/client";
 import { cn } from "@/lib/cn";
 import { AuthenticatorQr } from "@/features/admin/AuthenticatorQr";
@@ -382,6 +383,8 @@ function History() {
 function Alerts() {
   const alerts = useAdminAlerts();
   const save = useSetAdminAlerts();
+  // UI36-8: the weekly summary is for Full admins (owners get it by default).
+  const full = useMe().data?.admin_access === "full";
   const toast = useToast();
   if (alerts.isPending) return <Skeleton label="Loading alerts" lines={2} />;
   if (alerts.isError) return <ErrorState message="Alerts could not be loaded." onRetry={() => void alerts.refetch()} />;
@@ -389,6 +392,15 @@ function Alerts() {
   const items: { key: keyof typeof value; title: string; detail: string }[] = [
     { key: "new_device", title: "New device signs in", detail: "A text when your account signs in on a browser or phone it hasn't used before." },
     { key: "failed_tries", title: "Repeated failed sign-ins", detail: "A text after 5 failed tries within 15 minutes." },
+    ...(full
+      ? [
+          {
+            key: "weekly_summary" as const,
+            title: "Weekly summary of admin changes",
+            detail: "Mondays at 8 AM: admins added, role changes, switch-offs and failed sign-ins. A text only when something happened.",
+          },
+        ]
+      : []),
   ];
   return (
     <section aria-labelledby="alerts" className="grid gap-3">
@@ -402,8 +414,8 @@ function Alerts() {
               <input
                 type="checkbox"
                 role="switch"
-                aria-checked={value[item.key]}
-                checked={value[item.key]}
+                aria-checked={Boolean(value[item.key])}
+                checked={Boolean(value[item.key])}
                 disabled={save.isPending}
                 onChange={(e) =>
                   save.mutate({ ...value, [item.key]: e.target.checked }, { onSuccess: () => toast("Alerts saved.") })

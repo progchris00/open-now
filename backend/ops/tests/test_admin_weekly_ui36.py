@@ -43,9 +43,6 @@ def _week_of_changes(by) -> None:
     record(who=by, what="admin.mfa_reset_by_owner", target=target)
     for _ in range(3):
         AdminSignInAttempt.objects.create(mobile="+639170000001", ok=False)
-    # Older than a week: not counted.
-    old = record(who=by, what="admin.invited", target=target)
-    type(old).objects.filter(pk=old.pk).update(when=timezone.now() - timedelta(days=8))
 
 
 def test_summary_counts_the_last_seven_days(owner, texts) -> None:
@@ -59,6 +56,9 @@ def test_summary_counts_the_last_seven_days(owner, texts) -> None:
     assert got["owner_resets"] == 1
     assert got["failed_sign_ins"] >= 3
     assert got["top_failed"][0] == "+639170000001"
+    # A week later, none of it counts.
+    later = summary(now=timezone.now() + timedelta(days=8))
+    assert later["added"] == 0 and later["failed_sign_ins"] == 0
 
 
 def test_owner_gets_a_notification_and_a_text(owner, texts) -> None:
@@ -96,13 +96,10 @@ def test_full_admins_only_when_they_turn_it_on(owner, texts) -> None:
 
 def test_a_quiet_week_is_a_notification_only(owner, texts) -> None:
     from accounts.admin_weekly import send_weekly
-    from accounts.models import AdminSignInAttempt
-    from audit.models import AuditLog
     from notifications.models import Notification
 
-    AuditLog.objects.filter(what__startswith="admin.").delete()
-    AdminSignInAttempt.objects.filter(ok=False).delete()
-    send_weekly()
+    # A week from now nothing has happened yet in that window.
+    send_weekly(now=timezone.now() + timedelta(days=30))
     note = Notification.objects.get(user=owner, kind="admin_weekly")
     assert note.title == "Admin weekly: all quiet"
     assert not [m for to, m in texts if to == owner.account.mobile]

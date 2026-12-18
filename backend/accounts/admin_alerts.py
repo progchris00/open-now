@@ -35,17 +35,27 @@ def _text(*, to: str, message: str, event_key: str) -> None:
     )
 
 
+def _defaults(user) -> dict:
+    # UI36-8: the weekly summary is on for owners, off for everyone else.
+    account = getattr(user, "account", None)
+    return {**DEFAULTS, "weekly_summary": bool(getattr(account, "is_owner", False))}
+
+
 def alerts_for(user) -> dict:
     pref = AdminPreference.objects.filter(user=user).first()
     saved = (pref.dashboard if pref else {}).get("alerts") or {}
-    return {key: bool(saved.get(key, default)) for key, default in DEFAULTS.items()}
+    return {
+        key: bool(saved.get(key, default)) for key, default in _defaults(user).items()
+    }
 
 
 def save_alerts(user, values: dict) -> dict:
+    """Keys not sent (an older screen) keep their current value."""
+    current = alerts_for(user)
     pref, _ = AdminPreference.objects.get_or_create(user=user)
     pref.dashboard = {
         **pref.dashboard,
-        "alerts": {k: bool(values[k]) for k in DEFAULTS},
+        "alerts": {k: bool(values.get(k, current[k])) for k in current},
     }
     pref.save(update_fields=["dashboard", "updated_at"])
     return alerts_for(user)

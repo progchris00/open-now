@@ -9260,6 +9260,8 @@ components:
           type: boolean
         failed_tries:
           type: boolean
+        weekly_summary:
+          type: boolean
       required:
       - failed_tries
       - new_device

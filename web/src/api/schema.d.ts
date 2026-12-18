@@ -4650,6 +4650,7 @@ export interface components {
         Alerts: {
             new_device: boolean;
             failed_tries: boolean;
+            weekly_summary?: boolean;
         };
         /**
          * @description * `usual` - Yes, usual hours

@@ -77,7 +77,8 @@ export function AuditDesk() {
   const whoId = Number(params.get("who")) || undefined;
   const team = useAdminTeam(true);
   const whoName = whoId ? (team.data?.find((m) => m.id === whoId)?.name ?? "this admin") : null;
-  const [from, setFrom] = useState("");
+  // UI36-8: ?start=YYYY-MM-DD (from the weekly summary) opens on that day.
+  const [from, setFrom] = useState(/^\d{4}-\d{2}-\d{2}$/.test(params.get("start") ?? "") ? (params.get("start") as string) : "");
   const [to, setTo] = useState("");
   // UI31-1: a search (2+ letters) or dates ask the server, over the whole log.
   const term = useDebounced(q.trim(), 300);
