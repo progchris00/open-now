@@ -58,6 +58,12 @@ def test_prepare_gives_role_password_and_authenticator(db) -> None:  # noqa: F81
     assert account.mobile.startswith("+63999")
     assert account.admin_access == "finance"
     assert account.user.check_password("a long e2e passphrase")
+    # The seeded browser session still works after the new password.
+    from django.contrib.auth import HASH_SESSION_KEY
+    from django.contrib.sessions.backends.db import SessionStore
+
+    store = SessionStore(session_key=data["sessions"]["admin"])
+    assert store[HASH_SESSION_KEY] == account.user.get_session_auth_hash()
     authenticator = AdminAuthenticator.objects.get(user=account.user)
     assert authenticator.confirmed_at is not None
     import time
