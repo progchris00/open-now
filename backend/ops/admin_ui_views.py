@@ -29,6 +29,32 @@ class CountsSerializer(serializers.Serializer):
     complaints = serializers.IntegerField()
     payments = serializers.IntegerField()
     bills_overdue = serializers.IntegerField()
+    # UI36-6: the queues this admin's role can act on (all for Full, none
+    # for Viewer). Every number above is still sent to everyone.
+    mine = serializers.ListField(child=serializers.CharField())
+
+
+# UI36-6: which capability acts on which queue.
+QUEUE_CAP = {
+    "shops_pending": "approvals",
+    "riders_pending": "approvals",
+    "approvals": "approvals",
+    "needs_rider": "dispatch",
+    "complaints": "complaints",
+    "payments": "money",
+    "bills_overdue": "money",
+}
+
+
+def queues_for(user) -> list[str]:
+    from accounts.permissions import admin_access
+    from accounts.roles import caps_of
+
+    role = admin_access(user)
+    if role == "full":
+        return list(QUEUE_CAP)
+    caps = caps_of(role)
+    return [key for key, cap in QUEUE_CAP.items() if cap in caps]
 
 
 class AdminCountsView(APIView):
@@ -54,6 +80,7 @@ class AdminCountsView(APIView):
             "bills_overdue": MonthlyBill.objects.filter(
                 status=MonthlyBill.Status.OPEN, due_date__lt=timezone.localdate()
             ).count(),
+            "mine": queues_for(request.user),
         }
         return Response(CountsSerializer(data).data)
 

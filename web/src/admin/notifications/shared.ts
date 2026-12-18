@@ -14,6 +14,22 @@ export const NEEDS: { key: CountKey; href: string; one: string; many: string }[]
   { key: "bills_overdue", href: "/admin/bills?bills=overdue", one: "overdue bill", many: "overdue bills" },
 ];
 
+type Counts = Partial<Record<CountKey, number>> & { mine?: string[] };
+
+/** UI36-6: the bell's number: only queues this role acts on (all, from an older server without `mine`). */
+export function badgeTotal(counts: Counts | undefined): number {
+  if (!counts) return 0;
+  const mine = counts.mine ? new Set(counts.mine) : null;
+  return NEEDS.filter((n) => !mine || mine.has(n.key)).reduce((sum, n) => sum + (counts[n.key] ?? 0), 0);
+}
+
+/** UI36-6: "Needs you" rows for this role. Viewer (acts on none) still sees every queue, read-only. */
+export function actionable(counts: Counts | undefined): typeof NEEDS {
+  if (!counts) return [];
+  const mine = counts.mine?.length ? new Set(counts.mine) : null;
+  return NEEDS.filter((n) => (!mine || mine.has(n.key)) && (counts[n.key] ?? 0) > 0);
+}
+
 export const SEEN_KEY = "openow-admin-notif-seen";
 
 /** When this browser last looked (Infinity: nothing is New). */
