@@ -37,6 +37,7 @@ import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
 import { Tabs } from "../ui/tabs";
 import { Can } from "../shell/useRole";
+import { RIDER_REASONS } from "./RiderBulk";
 import { RIDER_STATUS } from "./RidersDesk";
 
 type Tab = "overview" | "deliveries" | "documents" | "location";
@@ -219,7 +220,6 @@ function Deliveries({ id }: { id: number }) {
   return <Table caption="A rider's deliveries" prefKey="deliveries" rows={deliveries.data} columns={columns} rowKey={(d) => d.id} rowLabel={(d) => `Order #${d.id}`} empty="No deliveries yet." />;
 }
 
-const RIDER_REASONS = ["Documents expired", "Customer complaints", "Cash not handed over", "Rider asked", "Back to work", "Other"];
 
 /** UI16-6: pause (with how long), restore or disable a rider, with a reason. */
 export function RiderStatusActions({ rider }: { rider: { id: number; name?: string; status?: string } }) {

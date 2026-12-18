@@ -2715,6 +2715,12 @@ paths:
       operationId: adminRiderSettle
       description: 'UI37-3: text a rider to settle the cash they carry (every 4 hours).'
       parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Any unique string (up to 64 characters) for this tap. Sending
+          the same key again returns the first answer and changes nothing.
       - in: path
         name: id
         schema:
@@ -2736,6 +2742,12 @@ paths:
     post:
       operationId: adminSetRiderStatus
       parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Any unique string (up to 64 characters) for this tap. Sending
+          the same key again returns the first answer and changes nothing.
       - in: path
         name: id
         schema:
@@ -2765,6 +2777,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminRider'
           description: ''
+        '409':
+          description: No response body
   /api/admin/roles:
     get:
       operationId: adminRoles
