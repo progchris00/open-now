@@ -1419,6 +1419,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/riders/{id}/settle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description UI37-3: text a rider to settle the cash they carry (every 4 hours). */
+        post: operations["adminRiderSettle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/riders/{id}/status": {
         parameters: {
             query?: never;
@@ -4503,6 +4520,7 @@ export interface components {
             readonly lat: number | null;
             /** Format: double */
             readonly lng: number | null;
+            readonly cash_alert: string;
         };
         /** @description UI37-2: one row of the Riders list, with today's work and flags. */
         AdminRiderRow: {
@@ -7197,6 +7215,9 @@ export interface components {
             label: string;
             summary: string;
             icon: string;
+        };
+        SettleSent: {
+            sent_to: string;
         };
         /** @description The public shop page. */
         ShopDetail: {
@@ -10200,6 +10221,27 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    adminRiderSettle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettleSent"];
+                };
             };
         };
     };

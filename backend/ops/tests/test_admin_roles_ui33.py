@@ -23,6 +23,7 @@ ALLOWED = {
         "billing.views.AdminBillPaymentView",
         "cash.views.CashCorrectionView",
         "ops.views.CashCaseDecisionView",
+        "riders.views.AdminRiderSettleView",
     },
     "operations": {
         "inbox.views.AdminMessagesView",
@@ -38,6 +39,7 @@ ALLOWED = {
         "places.fix_views.FixView",
         "shops.admin_views.AdminShopStatusView",
         "riders.views.AdminRiderStatusView",
+        "riders.views.AdminRiderSettleView",
     },
     "onboarding": {
         "inbox.views.AdminMessagesView",

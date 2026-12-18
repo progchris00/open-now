@@ -482,9 +482,10 @@ export function useUpdateSetting() {
 export function useAudit(
   targetId: string,
   live = false,
-  extra: { group?: string; limit?: number; q?: string; what?: string[]; start?: string; end?: string; who?: number } = {},
+  extra: { group?: string; limit?: number; q?: string; what?: string[]; start?: string; end?: string; who?: number; targetType?: string } = {},
 ) {
   const query = {
+    ...(extra.targetType ? { target_type: extra.targetType } : {}),
     ...(extra.who ? { who: extra.who } : {}),
     ...(extra.q ? { q: extra.q } : {}),
     ...(extra.what?.length ? { what: extra.what.join(",") } : {}),
@@ -822,6 +823,13 @@ export function useHideReview() {
 }
 
 /** UI5-1: hold (pause), restore or reject (disable) a rider, with a reason. */
+/** UI37-3: text a rider to settle the cash they carry (once every 4 hours). */
+export function useRiderSettle() {
+  return useMutation({
+    mutationFn: (id: number) => unwrap(api.POST("/api/admin/riders/{id}/settle", { params: { path: { id } } })),
+  });
+}
+
 export function useSetRiderStatus() {
   const client = useQueryClient();
   return useMutation({

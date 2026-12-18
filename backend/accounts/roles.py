@@ -118,6 +118,8 @@ VIEW_CAP: dict[str, frozenset[str]] = {
     # an active one is held or restored (Operations).
     "shops.admin_views.AdminShopStatusView": frozenset({"operations", "approvals"}),
     "riders.views.AdminRiderStatusView": frozenset({"operations", "approvals"}),
+    # UI37-3: asking a rider to settle cash is money work, or operations.
+    "riders.views.AdminRiderSettleView": frozenset({"money", "operations"}),
     # Approvals.
     "shops.admin_views.AdminApproveShopView": frozenset({"approvals"}),
     "riders.views.AdminApproveRiderView": frozenset({"approvals"}),

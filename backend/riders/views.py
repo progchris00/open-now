@@ -208,6 +208,8 @@ def flag_rows(riders) -> list:
 class AdminRiderDetailSerializer(AdminRiderSerializer):
     lat = serializers.SerializerMethodField()
     lng = serializers.SerializerMethodField()
+    # UI37-3: the rider_cash_alert setting, for the cash card.
+    cash_alert = serializers.SerializerMethodField()
 
     class Meta(AdminRiderSerializer.Meta):
         fields = [
@@ -216,7 +218,13 @@ class AdminRiderDetailSerializer(AdminRiderSerializer):
             "location_at",
             "lat",
             "lng",
+            "cash_alert",
         ]
+
+    def get_cash_alert(self, rider) -> str:
+        from decimal import Decimal
+
+        return f"{Decimal(str(get_setting('rider_cash_alert') or 0)):.2f}"
 
     def get_lat(self, rider) -> float | None:
         return rider.location.y if rider.location else None
@@ -566,3 +574,35 @@ class LocationView(APIView):
         except RiderError as error:
             return Response({"code": error.code, "detail": str(error)}, status=409)
         return Response(status=204)
+
+
+class SettleSentSerializer(serializers.Serializer):
+    sent_to = serializers.CharField()
+
+
+class AdminRiderSettleView(APIView):
+    """UI37-3: text a rider to settle the cash they carry (every 4 hours)."""
+
+    permission_classes = [IsAdmin]
+
+    @extend_schema(
+        operation_id="adminRiderSettle",
+        request=None,
+        responses={200: SettleSentSerializer},
+    )
+    def post(self, request, id: int):
+        from .settle import SettleError, ask_to_settle
+
+        rider = get_object_or_404(admin_riders(), pk=id)
+        try:
+            sent_to = ask_to_settle(rider, request.user)
+        except SettleError as error:
+            return Response(
+                {"code": error.code, "detail": str(error)},
+                status=(
+                    status.HTTP_429_TOO_MANY_REQUESTS
+                    if error.code == "too_soon"
+                    else status.HTTP_400_BAD_REQUEST
+                ),
+            )
+        return Response({"sent_to": sent_to})

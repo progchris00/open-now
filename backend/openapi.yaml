@@ -2710,6 +2710,28 @@ paths:
       responses:
         '200':
           description: The photo
+  /api/admin/riders/{id}/settle:
+    post:
+      operationId: adminRiderSettle
+      description: 'UI37-3: text a rider to settle the cash they carry (every 4 hours).'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettleSent'
+          description: ''
   /api/admin/riders/{id}/status:
     post:
       operationId: adminSetRiderStatus
@@ -8806,9 +8828,13 @@ components:
           - 'null'
           format: double
           readOnly: true
+        cash_alert:
+          type: string
+          readOnly: true
       required:
       - area
       - area_name
+      - cash_alert
       - city_code
       - created_at
       - has_license
@@ -15719,6 +15745,13 @@ components:
       - id
       - label
       - summary
+    SettleSent:
+      type: object
+      properties:
+        sent_to:
+          type: string
+      required:
+      - sent_to
     ShopDetail:
       type: object
       description: The public shop page.

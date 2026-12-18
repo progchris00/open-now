@@ -134,4 +134,9 @@ urlpatterns = [
         views.AdminRiderStatusView.as_view(),
         name="admin-rider-status",
     ),
+    path(
+        "admin/riders/<int:id>/settle",
+        views.AdminRiderSettleView.as_view(),
+        name="admin-rider-settle",
+    ),
 ]
