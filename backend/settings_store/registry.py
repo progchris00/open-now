@@ -663,6 +663,13 @@ SETTINGS: dict[str, Spec] = {
         min=1,
         whole=True,
     ),
+    "rider_cash_alert": Spec(
+        "delivery",
+        "Highlight riders holding at least",
+        "money",
+        subgroup="Rider tools",
+        min=0,
+    ),
     "admin_idle_minutes": Spec(
         "signin",
         "Sign admins out after no activity for",

@@ -2594,7 +2594,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/AdminRider'
+                  $ref: '#/components/schemas/AdminRiderRow'
           description: ''
   /api/admin/riders/{id}:
     get:
@@ -8821,6 +8821,107 @@ components:
       - orientation_url
       - place_label
       - province_code
+    AdminRiderRow:
+      type: object
+      description: 'UI37-2: one row of the Riders list, with today''s work and flags.'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        place:
+          type:
+          - string
+          - 'null'
+        place_label:
+          type: string
+          readOnly: true
+        area:
+          type: integer
+        area_name:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/ShopStatusEnum'
+        online:
+          type: boolean
+        cash_on_hand:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        has_license:
+          type: boolean
+          readOnly: true
+        has_selfie:
+          type: boolean
+          readOnly: true
+        orientation_done:
+          type: boolean
+          readOnly: true
+        orientation_url:
+          type: string
+          readOnly: true
+        mobile:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        paused_until:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        city_code:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        province_code:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        last_seen_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        delivered_today:
+          type: integer
+        rating:
+          type:
+          - number
+          - 'null'
+          format: double
+        ratings:
+          type: integer
+        cash_high:
+          type: boolean
+        not_seen:
+          type: boolean
+      required:
+      - area
+      - area_name
+      - cash_high
+      - city_code
+      - created_at
+      - delivered_today
+      - has_license
+      - has_selfie
+      - id
+      - last_seen_at
+      - mobile
+      - not_seen
+      - orientation_done
+      - orientation_url
+      - place_label
+      - province_code
+      - rating
+      - ratings
     AdminRole:
       type: object
       properties:

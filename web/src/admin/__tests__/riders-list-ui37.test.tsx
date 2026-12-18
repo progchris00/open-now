@@ -59,7 +59,7 @@ describe("Riders list (UI37-2)", () => {
 
   it("has tiles for cash and riders not seen", async () => {
     renderWithQuery(<AdminRoot><RidersDesk /></AdminRoot>);
-    const tiles = await screen.findByRole("region", { name: "Riders at a glance" });
+    const tiles = await screen.findByRole("group", { name: "Riders at a glance" });
     expect(within(tiles).getByText("Holding a lot of cash")).toBeTruthy();
     expect(within(tiles).getByText("Not seen in 7 days")).toBeTruthy();
   });

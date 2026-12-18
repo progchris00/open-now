@@ -30,12 +30,12 @@ export function StatTiles({
   label: string;
   tiles: Tile[];
   loading?: boolean;
-  /** UI23-4: 3 for six tiles in a narrow column (two even rows). */
-  columns?: 3 | 5;
+  /** UI23-4: 3 for six tiles in a narrow column (two even rows). UI37-2: 4 for seven (4 + 3). */
+  columns?: 3 | 4 | 5;
 }) {
   return (
     <section role="group" aria-label={label}>
-      <ul className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3", columns === 5 && "xl:grid-cols-5")}>
+      <ul className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3", columns === 5 && "xl:grid-cols-5", columns === 4 && "lg:grid-cols-4")}>
         {tiles.map((t) => (
           <li
             key={t.key}

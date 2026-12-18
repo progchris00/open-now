@@ -60,12 +60,14 @@ def test_not_seen_is_for_approved_riders_after_seven_days(
 ) -> None:
     week = timezone.now() - timedelta(days=8)
     gone = make_rider(area, location_at=week)
+    online = make_rider(area, online=True, location_at=None)
     paused = make_rider(area, status="paused", location_at=week)
     recent = make_rider(area, location_at=timezone.now() - timedelta(days=6))
     client = api(admin)
     assert _row(client, gone)["not_seen"] is True
     assert _row(client, paused)["not_seen"] is False
     assert _row(client, recent)["not_seen"] is False
+    assert _row(client, online)["not_seen"] is False
 
 
 def test_cash_high_follows_the_setting(api, admin, area, set_settings) -> None:  # noqa: F811

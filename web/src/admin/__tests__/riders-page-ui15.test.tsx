@@ -60,7 +60,7 @@ describe("Riders page (UI15-7)", () => {
     expect(within(cards).queryAllByRole("button")).toHaveLength(0);
     const show = screen.getByRole("radiogroup", { name: "Show" });
     const names = within(show).getAllByRole("radio").map((b) => b.textContent?.replace(/\s+/g, " ").trim());
-    expect(names).toEqual(["All 3", "Approved 2", "Online now 1", "Waiting approval 1", "Paused 0"]);
+    expect(names).toEqual(["All 3", "Approved 2", "Online now 1", "Waiting approval 1", "Paused 0", "Holding a lot of cash 0", "Not seen in 7 days 0"]);
     await user.click(screen.getByRole("button", { name: "Juan" }));
     expect(router.push).toHaveBeenCalledWith("/admin/riders/1");
   });
