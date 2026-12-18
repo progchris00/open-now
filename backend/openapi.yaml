@@ -8721,6 +8721,9 @@ components:
         orientation_url:
           type: string
           readOnly: true
+        cash_alert:
+          type: string
+          readOnly: true
         mobile:
           type: string
           readOnly: true
@@ -8746,6 +8749,7 @@ components:
       required:
       - area
       - area_name
+      - cash_alert
       - city_code
       - created_at
       - has_license
@@ -8798,6 +8802,9 @@ components:
         orientation_url:
           type: string
           readOnly: true
+        cash_alert:
+          type: string
+          readOnly: true
         mobile:
           type: string
           readOnly: true
@@ -8841,9 +8848,6 @@ components:
           - number
           - 'null'
           format: double
-          readOnly: true
-        cash_alert:
-          type: string
           readOnly: true
       required:
       - area
@@ -8903,6 +8907,9 @@ components:
         orientation_url:
           type: string
           readOnly: true
+        cash_alert:
+          type: string
+          readOnly: true
         mobile:
           type: string
           readOnly: true
@@ -8946,6 +8953,7 @@ components:
       required:
       - area
       - area_name
+      - cash_alert
       - cash_high
       - city_code
       - created_at
@@ -15306,9 +15314,13 @@ components:
         orientation_url:
           type: string
           readOnly: true
+        cash_alert:
+          type: string
+          readOnly: true
       required:
       - area
       - area_name
+      - cash_alert
       - has_license
       - has_selfie
       - id

@@ -3,7 +3,7 @@
  * relies on colour alone; money uses tabular figures and never clips.
  */
 import { CircleAlert, Info, TriangleAlert } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -36,11 +36,11 @@ export function Section({ title, action, children, className }: { title: string;
 }
 
 /** A label over a figure. The figure shrinks on narrow tiles rather than clip. */
-export function Stat({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: "amber" }) {
+export function Stat({ label, value, hint, tone, className }: { label: string; value: ReactNode; hint?: ReactNode; tone?: "amber"; className?: string }) {
   return (
-    <div className={cn("grid min-w-0 content-start gap-1 rounded-control p-3", tone === "amber" ? "bg-warning-soft" : "bg-canvas")}>
-      <span className="truncate text-xs font-medium text-muted">{label}</span>
-      <span className="r-num r-display min-w-0 text-[clamp(1rem,5vw,1.375rem)] leading-tight font-bold break-all">{value}</span>
+    <div className={cn("grid min-w-0 content-start gap-1 rounded-control p-3", tone === "amber" ? "bg-warning-soft" : "bg-canvas", className)}>
+      <span className="text-xs leading-tight font-medium text-muted">{label}</span>
+      <span className="r-num r-display min-w-0 text-xl leading-tight font-bold whitespace-nowrap">{value}</span>
       {hint && <span className="text-xs text-muted">{hint}</span>}
     </div>
   );
@@ -71,13 +71,16 @@ const BANNER = {
 /** A notice with an icon, a short title and what to do. */
 export function Banner({ tone, title, children, action }: { tone: keyof typeof BANNER; title: string; children?: ReactNode; action?: ReactNode }) {
   const [style, Icon] = BANNER[tone];
+  const id = useId();
   return (
-    <div role="status" className={cn("flex gap-3 rounded-control border p-3 text-sm", style)}>
+    <div role="status" aria-labelledby={id} className={cn("flex gap-3 rounded-control border p-3 text-sm", style)}>
       <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
       <div className="grid gap-1">
-        <p className="font-semibold">{title}</p>
+        <p id={id} className="font-semibold">
+          {title}
+        </p>
         {children && <p className="text-ink/80">{children}</p>}
-        {action && <div className="font-semibold underline underline-offset-2">{action}</div>}
+        {action && <div className="font-semibold">{action}</div>}
       </div>
     </div>
   );

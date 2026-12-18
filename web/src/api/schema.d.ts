@@ -4481,6 +4481,7 @@ export interface components {
             readonly has_selfie: boolean;
             readonly orientation_done: boolean;
             readonly orientation_url: string;
+            readonly cash_alert: string;
             readonly mobile: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -4505,6 +4506,7 @@ export interface components {
             readonly has_selfie: boolean;
             readonly orientation_done: boolean;
             readonly orientation_url: string;
+            readonly cash_alert: string;
             readonly mobile: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -4520,7 +4522,6 @@ export interface components {
             readonly lat: number | null;
             /** Format: double */
             readonly lng: number | null;
-            readonly cash_alert: string;
         };
         /** @description UI37-2: one row of the Riders list, with today's work and flags. */
         AdminRiderRow: {
@@ -4538,6 +4539,7 @@ export interface components {
             readonly has_selfie: boolean;
             readonly orientation_done: boolean;
             readonly orientation_url: string;
+            readonly cash_alert: string;
             readonly mobile: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -7045,6 +7047,7 @@ export interface components {
             readonly has_selfie: boolean;
             readonly orientation_done: boolean;
             readonly orientation_url: string;
+            readonly cash_alert: string;
         };
         RiderDelivery: {
             id: number;
