@@ -13,7 +13,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { useAdminCounts, useAudit } from "@/api/admin";
 
-import { ago, markSeen, NEEDS, readSeen } from "../notifications/shared";
+import { actionable, ago, badgeTotal, markSeen, readSeen } from "../notifications/shared";
 import { phrase } from "../audit/words";
 import { formatPhone } from "../ui/phone";
 
@@ -27,7 +27,7 @@ export function NotificationsMenu() {
   const button = useRef<HTMLButtonElement>(null);
   const panelId = useId();
 
-  const waiting = NEEDS.reduce((sum, n) => sum + (counts.data?.[n.key] ?? 0), 0);
+  const waiting = badgeTotal(counts.data);
 
   const toggle = () => {
     if (open) return setOpenOn(null);
@@ -47,7 +47,7 @@ export function NotificationsMenu() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const rows = NEEDS.filter((n) => (counts.data?.[n.key] ?? 0) > 0);
+  const rows = actionable(counts.data);
 
   return (
     <div className="relative">

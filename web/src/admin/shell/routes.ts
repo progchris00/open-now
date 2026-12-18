@@ -66,7 +66,7 @@ export function isCurrentPage(page: AdminPage, pathname: string): boolean {
 }
 
 export type Queue = {
-  key: keyof AdminCounts;
+  key: Exclude<keyof AdminCounts, "mine">;
   label: string;
   href: string;
   /** How soon a person must act: a waiting order is worse than a bill. */
@@ -89,7 +89,9 @@ export type WaitingLine = Queue & { count: number; share: number };
 /** Queues with work, most urgent first (weight × count, then weight). */
 /** UI27: only the queue counts matter here (shops/riders apart are optional). */
 export function waitingLines(counts: Partial<AdminCounts>): WaitingLine[] {
-  return QUEUES.map((queue) => ({
+  // UI36-6: only the queues this role acts on; Viewer (none) still sees them all, read-only.
+  const mine = counts.mine?.length ? new Set(counts.mine) : null;
+  return QUEUES.filter((queue) => !mine || mine.has(queue.key)).map((queue) => ({
     ...queue,
     count: counts[queue.key] ?? 0,
     share: Math.min(counts[queue.key] ?? 0, BAR_CAP) / BAR_CAP,

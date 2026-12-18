@@ -20,7 +20,7 @@ import { PageHeader } from "../ui/page-header";
 import { formatPhone } from "../ui/phone";
 import { ErrorState, Skeleton } from "../ui/states";
 import { FilterRail, ShowFilter } from "../ui/tracker";
-import { ago, markSeen, NEEDS, readSeen } from "./shared";
+import { actionable, ago, markSeen, readSeen } from "./shared";
 
 const KIND_ICONS: Record<string, LucideIcon> = { order: ClipboardList, shop: Store, rider: Bike, money: Wallet, area: MapPin, security: ShieldCheck, talk: MessageSquare };
 
@@ -71,7 +71,7 @@ export function NotificationsDesk() {
     else groups.push([day, [r]]);
   }
 
-  const needs = NEEDS.filter((n) => (counts.data?.[n.key] ?? 0) > 0);
+  const needs = actionable(counts.data);
 
   return (
     <div className="grid gap-6">

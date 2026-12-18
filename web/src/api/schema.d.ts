@@ -5124,6 +5124,7 @@ export interface components {
             complaints: number;
             payments: number;
             bills_overdue: number;
+            mine: string[];
         };
         CurrentOffer: {
             offer: components["schemas"]["Offer"] | null;

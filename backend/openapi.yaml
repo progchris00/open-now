@@ -10463,10 +10463,15 @@ components:
           type: integer
         bills_overdue:
           type: integer
+        mine:
+          type: array
+          items:
+            type: string
       required:
       - approvals
       - bills_overdue
       - complaints
+      - mine
       - needs_rider
       - payments
       - riders_pending
