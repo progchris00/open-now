@@ -16422,12 +16422,18 @@ components:
           type: boolean
         set_up:
           type: boolean
+        link_expires_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
       required:
       - admin_access
       - authenticator_on
       - id
       - is_owner
       - last_sign_in
+      - link_expires_at
       - mobile
       - name
       - set_up

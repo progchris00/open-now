@@ -22,6 +22,7 @@ import {
   useSetAdminStatus,
 } from "@/api/admin";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 import { errorMessage } from "@/api/client";
 
@@ -44,6 +45,18 @@ import { useToast } from "../ui/toast";
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium", timeStyle: "short" });
+
+/** UI36-4: "Link expires in 5 hours" / "Link expired", for rows waiting for setup. */
+export function linkLeft(expiresAt: string, now = Date.now()): string {
+  const ms = new Date(expiresAt).getTime() - now;
+  if (ms <= 0) return "Link expired";
+  if (ms < 3_600_000) {
+    const minutes = Math.max(1, Math.ceil(ms / 60_000));
+    return `Link expires in ${minutes} minute${minutes === 1 ? "" : "s"}`;
+  }
+  const hours = Math.floor(ms / 3_600_000);
+  return `Link expires in ${hours} hour${hours === 1 ? "" : "s"}`;
+}
 
 type TeamMember = NonNullable<ReturnType<typeof useAdminTeam>["data"]>[number];
 
@@ -192,7 +205,8 @@ function RoleCell({ member, canChange }: { member: { id: number; name: string; m
 
 function Team() {
   const canManage = useCan("team");
-  const [everyone, setEveryone] = useState(false);
+  // UI36-4: ?all=1 (from the "switched off" notification) shows switched-off admins.
+  const [everyone, setEveryone] = useState(useSearchParams().get("all") === "1");
   const team = useAdminTeam(everyone);
   const [resetting, setResetting] = useState<{ id: number; who: string } | null>(null);
   const [viewing, setViewing] = useState<TeamMember | null>(null);
@@ -236,6 +250,9 @@ function Team() {
                     {m.status !== "active" && <Badge tone="neutral">Switched off</Badge>}
                     {m.status === "active" && m.set_up === false && <Badge tone="amber">Waiting for setup</Badge>}
                   </span>
+                  {m.status === "active" && m.set_up === false && m.link_expires_at && (
+                    <span className="mt-0.5 block text-sm whitespace-nowrap text-ad-muted">{linkLeft(m.link_expires_at)}</span>
+                  )}
                 </td>
                 <td className="ad-num px-4 py-2.5 whitespace-nowrap">{formatPhone(m.mobile)}</td>
                 <td className="px-4 py-2.5">

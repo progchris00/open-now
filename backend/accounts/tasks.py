@@ -24,3 +24,11 @@ def recompute_tiers() -> int:
         refresh_tier(account.user)
         count += 1
     return count
+
+
+@shared_task
+def switch_off_unset_admins() -> int:
+    """Daily (UI36-4): admins added in the app who never set up go off."""
+    from .admin_invites import switch_off_unset
+
+    return switch_off_unset()
