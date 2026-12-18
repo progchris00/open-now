@@ -15,12 +15,14 @@ type Props = {
   onChange: (value: string) => void;
   /** Called once the sixth digit is in. */
   onComplete?: (value: string) => void;
+  /** UI38-2: "app" for sign-in and rider screens (outside the admin console). */
+  tone?: "admin" | "app";
   invalid?: boolean;
   disabled?: boolean;
   length?: number;
 };
 
-export function OtpInput({ label, value, onChange, onComplete, invalid, disabled, length = 6 }: Props) {
+export function OtpInput({ label, value, onChange, onComplete, invalid, disabled, length = 6, tone = "admin" }: Props) {
   const labelId = useId();
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
   const digits = Array.from({ length }, (_, i) => value[i] ?? "");
@@ -49,7 +51,7 @@ export function OtpInput({ label, value, onChange, onComplete, invalid, disabled
       <span id={labelId} className="text-sm font-semibold">
         {label}
       </span>
-      <div className="flex gap-1.5 sm:gap-2">
+      <div className={tone === "admin" ? "flex gap-1.5 sm:gap-2" : "grid grid-cols-6 gap-2"}>
         {digits.map((digit, index) => (
           <input
             key={index}
@@ -63,8 +65,10 @@ export function OtpInput({ label, value, onChange, onComplete, invalid, disabled
             disabled={disabled}
             aria-invalid={invalid || undefined}
             className={cn(
-              "ad-num size-10 rounded-lg border border-ad-field bg-ad-surface text-center text-xl font-semibold text-ad-ink min-[400px]:size-12 sm:size-13",
-              "aria-invalid:border-ad-red disabled:opacity-60",
+              tone === "admin"
+                ? "ad-num size-10 rounded-lg border border-ad-field bg-ad-surface text-center text-xl font-semibold text-ad-ink min-[400px]:size-12 sm:size-13"
+                : "r-num h-13 w-full min-w-0 rounded-control border border-field bg-surface text-center text-2xl font-semibold text-ink focus:border-brand",
+              tone === "admin" ? "aria-invalid:border-ad-red disabled:opacity-60" : "aria-invalid:border-danger disabled:opacity-60",
             )}
             value={digit}
             onFocus={(event) => event.target.select()}

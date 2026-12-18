@@ -42,7 +42,9 @@ afterEach(() => {
 async function requestCode(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText("Mobile number"), "0917 123 4567");
   await user.click(screen.getByRole("button", { name: "Send code" }));
-  return screen.findByLabelText("6-digit code");
+  // UI38-2: six boxes in one group.
+  const group = await screen.findByRole("group", { name: "6-digit code" });
+  return group.querySelector("input") as HTMLInputElement;
 }
 
 describe("CodeForm (C3b)", () => {
@@ -53,7 +55,7 @@ describe("CodeForm (C3b)", () => {
     await requestCode(user);
 
     expect(codeRequests).toBe(1);
-    expect(screen.getByText(/We texted a code to 0917 123 4567/)).toBeTruthy();
+    expect(screen.getByText(/We texted a code to/).textContent).toMatch(/We texted a code to 0917 123 4567/);
   });
 
   it("checks the number before sending", async () => {
