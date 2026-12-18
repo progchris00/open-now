@@ -8199,9 +8199,17 @@ components:
             type: string
           description: 'UI33-1: what this admin may change (accounts/roles.py).'
           readOnly: true
+        admin_idle_minutes:
+          type:
+          - integer
+          - 'null'
+          description: 'UI36-2: minutes without activity before an admin is signed
+            out.'
+          readOnly: true
       required:
       - admin_access
       - admin_caps
+      - admin_idle_minutes
       - mfa_verified
       - mobile
       - shop_role
@@ -9092,6 +9100,13 @@ components:
             type: string
           description: 'UI33-1: what this admin may change (accounts/roles.py).'
           readOnly: true
+        admin_idle_minutes:
+          type:
+          - integer
+          - 'null'
+          description: 'UI36-2: minutes without activity before an admin is signed
+            out.'
+          readOnly: true
         recovery_codes:
           type: array
           items:
@@ -9101,6 +9116,7 @@ components:
       required:
       - admin_access
       - admin_caps
+      - admin_idle_minutes
       - mfa_verified
       - mobile
       - shop_role

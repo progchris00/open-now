@@ -16,6 +16,7 @@ import { PhClock } from "@/components/clock/PhClock";
 
 import { TablePrefsProvider } from "../ui/tablePrefs";
 import { AdminRoot, useAdminTheme } from "../AdminRoot";
+import { IdleWatch } from "./IdleWatch";
 import { AdminLogo } from "./AdminLogo";
 import { ProfileMenu } from "./ProfileMenu";
 import { NotificationsMenu } from "./NotificationsMenu";
@@ -122,6 +123,8 @@ function Frame({ children }: { children: ReactNode }) {
         <main id="content" tabIndex={-1} className="min-w-0 px-4 py-6 max-[400px]:px-3 max-[400px]:py-4 md:px-6 md:py-8 xl:px-8">
           {/* UI31-7 / UI33-1: an admin who isn't Full knows what their role allows. */}
           {signedIn && me.data?.admin_access && me.data.admin_access !== "full" && <RoleNote access={me.data.admin_access} />}
+          {/* UI36-2: sign out after a while without activity. */}
+          {signedIn && me.data?.admin_idle_minutes ? <IdleWatch minutes={me.data.admin_idle_minutes} /> : null}
           <div className="mx-auto max-w-[1440px]">
             <TablePrefsProvider enabled={signedIn}>{children}</TablePrefsProvider>
           </div>

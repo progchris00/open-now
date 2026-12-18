@@ -209,6 +209,10 @@ DESCRIPTIONS: dict[str, str] = {
     "otp_max_attempts": (
         "Wrong codes or passwords allowed before sign-in is blocked for a while."
     ),
+    "admin_idle_minutes": (
+        "Minutes without clicks or typing before an admin is signed out. "
+        "Protects computers left signed in."
+    ),
     "otp_block_minutes": "Minutes sign-in stays blocked after too many wrong tries.",
     "otp_resend_seconds": "Seconds before a new sign-in code can be requested.",
     "session_days": "Days a person stays signed in on a phone.",

@@ -142,6 +142,7 @@ def test_seeded_defaults_match_example_values(admin_client) -> None:
         "sms_request_timeout_seconds",
         "otp_max_attempts",
         "otp_block_minutes",
+        "admin_idle_minutes",
         "otp_resend_seconds",
         "id_photo_max_mb",
         "rider_orientation_url",

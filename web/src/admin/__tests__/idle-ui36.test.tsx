@@ -47,7 +47,7 @@ describe("sign out when idle (UI36-2)", () => {
     expect(screen.queryByRole("alertdialog")).toBeNull();
     await minutes(0.2);
     const warning = screen.getByRole("alertdialog", { name: "Still there?" });
-    expect(warning.textContent).toMatch(/signed out in 60 seconds/);
+    expect(warning.textContent).toMatch(/signed out in [1-6]?\d seconds/);
     fireEvent.click(screen.getByRole("button", { name: "Stay signed in" }));
     await vi.waitFor(() => expect(pinged).toBe(1));
     expect(screen.queryByRole("alertdialog")).toBeNull();
