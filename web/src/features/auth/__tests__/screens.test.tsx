@@ -44,8 +44,9 @@ describe("SignInScreen", () => {
 
     await user.type(screen.getByLabelText("Mobile number"), "09171234567");
     await user.click(screen.getByRole("button", { name: "Send code" }));
-    await user.type(await screen.findByLabelText("6-digit code"), "123456");
-    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    // UI38-2: the sixth digit signs in.
+    await user.click(await screen.findByLabelText("Digit 1 of 6"));
+    await user.keyboard("123456");
 
     await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/checkout"));
   });
