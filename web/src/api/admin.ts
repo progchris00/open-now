@@ -825,8 +825,16 @@ export function useHideReview() {
 /** UI5-1: hold (pause), restore or reject (disable) a rider, with a reason. */
 /** UI37-3: text a rider to settle the cash they carry (once every 4 hours). */
 export function useRiderSettle() {
+  const client = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => unwrap(api.POST("/api/admin/riders/{id}/settle", { params: { path: { id } } })),
+    // UI37-4: a bulk run sends an Idempotency-Key, so a resent tap texts once.
+    mutationFn: (input: number | { id: number; key?: string }) => {
+      const { id, key } = typeof input === "number" ? { id: input, key: undefined } : input;
+      return unwrap(
+        api.POST("/api/admin/riders/{id}/settle", { params: { path: { id }, ...(key ? { header: { "Idempotency-Key": key } } : {}) } }),
+      );
+    },
+    onSettled: () => void client.invalidateQueries({ queryKey: ["admin-audit"] }),
   });
 }
 
@@ -838,15 +846,18 @@ export function useSetRiderStatus() {
       status,
       reason,
       hold,
+      key,
     }: {
       id: number;
       status: "approved" | "paused" | "disabled";
       reason: string;
       hold?: "30m" | "1h" | "2h" | "eod" | "none";
+      /** UI37-4: Idempotency-Key for bulk runs. */
+      key?: string;
     }) =>
       unwrap(
         api.POST("/api/admin/riders/{id}/status", {
-          params: { path: { id } },
+          params: { path: { id }, ...(key ? { header: { "Idempotency-Key": key } } : {}) },
           body: hold ? { status, reason, hold } : { status, reason },
         }),
       ),

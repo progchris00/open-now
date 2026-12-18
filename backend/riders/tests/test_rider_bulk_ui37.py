@@ -39,11 +39,15 @@ def test_a_rider_waiting_approval_is_left_to_approvals(
     assert rider.status == "pending"
 
 
-@pytest.mark.parametrize("now", ["paused", "disabled"])
-def test_only_an_approved_rider_can_be_paused(api, area, set_settings, now) -> None:
-    rider = make_rider(area, status=now)
+def test_a_disabled_rider_cant_be_paused(api, area, set_settings) -> None:
+    rider = make_rider(area, status="disabled")
     reply = status(api(admin_with("operations")), rider, "paused")
     assert reply.status_code == 409 and reply.data["code"] == "not_approved"
+
+
+def test_pausing_a_paused_rider_changes_the_hold(api, area, set_settings) -> None:
+    rider = make_rider(area, status="paused")
+    assert status(api(admin_with("operations")), rider, "paused").status_code == 200
 
 
 def test_restoring_an_approved_rider_is_refused(api, area, set_settings) -> None:

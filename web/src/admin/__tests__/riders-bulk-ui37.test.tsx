@@ -30,12 +30,12 @@ beforeEach(() => {
   settles = [];
   server.use(
     http.get(`${API}/api/auth/me`, () => HttpResponse.json({ role: "admin", admin_access: "full", admin_caps: caps, mfa_verified: true })),
-    http.get(`${API}/api/admin/riders`, () => HttpResponse.json([rider(1, "Ana"), rider(2, "Ben"), rider(3, "Cy", { status: "paused" })])),
+    http.get(`${API}/api/admin/riders`, () => HttpResponse.json([rider(1, "Ana"), rider(2, "Ben"), rider(3, "Cy", { status: "disabled" })])),
     http.get(`${API}/api/admin/saved-views`, () => HttpResponse.json([])),
     http.get(`${API}/api/admin/areas`, () => HttpResponse.json([])),
     http.post(`${API}/api/admin/riders/:id/status`, async ({ params, request }) => {
       calls.push({ id: String(params.id), body: await request.json(), key: request.headers.get("Idempotency-Key") });
-      if (params.id === "3") return HttpResponse.json({ code: "not_approved", detail: "Only an approved rider can be paused." }, { status: 409 });
+      if (params.id === "3") return HttpResponse.json({ code: "not_approved", detail: "A disabled rider can't be paused. Restore them first." }, { status: 409 });
       return HttpResponse.json(rider(Number(params.id), "x", { status: "paused" }));
     }),
     http.post(`${API}/api/admin/riders/:id/settle`, ({ params, request }) => {
@@ -78,9 +78,10 @@ describe("bulk actions on riders (UI37-4)", () => {
       expect(call.key).toMatch(/^bulk-/);
     }
     expect(new Set(calls.map((c) => c.key)).size).toBe(2);
-    const result = await screen.findByRole("status");
-    expect(result.textContent).toMatch(/1 paused, 1 failed/);
-    expect(result.textContent).toMatch(/Cy: Only an approved rider can be paused/);
+    expect(await screen.findByText(/1 paused, 1 failed/)).toBeTruthy();
+    expect(screen.getByText(/Cy: A disabled rider can't be paused/)).toBeTruthy();
+    // What failed stays picked, so it can be retried.
+    expect(screen.getByRole("region", { name: "1 picked" })).toBeTruthy();
   });
 
   it("texts each picked rider to settle", async () => {
@@ -91,7 +92,7 @@ describe("bulk actions on riders (UI37-4)", () => {
     const dialog = await screen.findByRole("alertdialog", { name: "Text 2 riders to settle cash?" });
     await user.click(within(dialog).getByRole("button", { name: "Send 2 texts" }));
     await waitFor(() => expect(settles.map((s) => s.id).sort()).toEqual(["1", "2"]));
-    expect((await screen.findByRole("status")).textContent).toMatch(/2 texted/);
+    expect(await screen.findByText(/2 texted/)).toBeTruthy();
   });
 
   it("shows only the actions the role may do", async () => {

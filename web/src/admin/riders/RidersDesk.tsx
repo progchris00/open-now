@@ -20,6 +20,8 @@ import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
 import { FilterRail, ShowFilter, StatTiles } from "../ui/tracker";
 import { SavedViews } from "../ui/SavedViews";
+import { usePicked } from "../ui/bulk";
+import { RiderBulkBar, useRiderBulkAllowed } from "./RiderBulk";
 
 type Row = NonNullable<ReturnType<typeof useRiderList>["data"]>[number];
 
@@ -71,6 +73,8 @@ export function RidersDesk() {
   const show = params.get("show") ?? "";
   const [query, setQuery] = useState("");
   const riders = useRiderList(where);
+  const bulk = useRiderBulkAllowed();
+  const pick = usePicked();
   const go = (changes: Record<string, string>) => {
     const next = new URLSearchParams(params.toString());
     for (const [k, v] of Object.entries(changes)) {
@@ -88,6 +92,7 @@ export function RidersDesk() {
         .includes(query.trim().toLowerCase()),
   );
   const card = CARDS.find((c) => c.key === show) ?? CARDS[0];
+  const byId = new Map(rows.map((r) => [r.id, r]));
   const shown = rows.filter(card.match);
   const columns: Column<Row>[] = [
     {
@@ -216,6 +221,8 @@ export function RidersDesk() {
             rowKey={(r) => r.id}
             rowLabel={(r) => r.name || r.mobile}
             onOpen={(r) => router.push(`/admin/riders/${r.id}`)}
+            // UI37-4: checkboxes only when this admin has a bulk action.
+            {...(bulk.any ? { pick: { has: (id) => pick.has(Number(id)), toggle: (id) => pick.toggle(Number(id)) } } : {})}
             empty={
               rows.length === 0
                 ? "No riders in this location."
@@ -224,6 +231,13 @@ export function RidersDesk() {
           />
         )}
       </FilterRail>
+      {bulk.any && (
+        <RiderBulkBar
+          picked={pick.picked.map((id) => ({ id, name: byId.get(id)?.name || byId.get(id)?.mobile || `Rider ${id}` }))}
+          onClear={pick.clear}
+          onFailed={pick.setPicked}
+        />
+      )}
     </div>
   );
 }

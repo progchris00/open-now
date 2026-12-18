@@ -10227,7 +10227,10 @@ export interface operations {
     adminRiderSettle: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Any unique string (up to 64 characters) for this tap. Sending the same key again returns the first answer and changes nothing. */
+                "Idempotency-Key"?: string;
+            };
             path: {
                 id: number;
             };
@@ -10248,7 +10251,10 @@ export interface operations {
     adminSetRiderStatus: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Any unique string (up to 64 characters) for this tap. Sending the same key again returns the first answer and changes nothing. */
+                "Idempotency-Key"?: string;
+            };
             path: {
                 id: number;
             };
@@ -10269,6 +10275,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AdminRider"];
                 };
+            };
+            /** @description No response body */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

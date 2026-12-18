@@ -36,6 +36,8 @@ type TableProps<Row> = {
   onOpen?: (row: Row) => void;
   /** Highlights the row whose drawer is open. */
   openKey?: string | number | null;
+  /** UI37-4: a leading checkbox per row, for bulk actions. */
+  pick?: { has: (key: string | number) => boolean; toggle: (key: string | number) => void };
   searchText?: (row: Row) => string;
   empty: ReactNode;
   /** UI8-1: start with this search (e.g. from a link). */
@@ -150,6 +152,7 @@ export function Table<Row>({
   rowLabel,
   onOpen,
   openKey,
+  pick,
   searchText,
   empty,
   initialQuery = "",
@@ -263,6 +266,11 @@ export function Table<Row>({
             <caption className="sr-only">{caption}</caption>
             <thead className="z-10 bg-ad-raised 2xl:sticky 2xl:top-14 text-left text-sm text-ad-muted max-sm:sr-only">
               <tr>
+                {pick && (
+                  <th scope="col" className="w-10 px-3 py-2.5">
+                    <span className="sr-only">Pick</span>
+                  </th>
+                )}
                 {columns.map((column) => {
                   const active = sort?.key === column.key;
                   return (
@@ -317,6 +325,17 @@ export function Table<Row>({
                       openKey === key && "bg-ad-green-soft",
                     )}
                   >
+                    {pick && (
+                      <td className="w-10 px-3 py-2.5 align-top max-sm:block max-sm:p-0">
+                        <input
+                          type="checkbox"
+                          aria-label={`Pick ${rowLabel(row)}`}
+                          checked={pick.has(key)}
+                          onChange={() => pick.toggle(key)}
+                          className="size-4 accent-ad-green"
+                        />
+                      </td>
+                    )}
                     {columns.map((column, index) => (
                       <td
                         key={column.key}

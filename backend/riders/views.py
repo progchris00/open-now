@@ -17,6 +17,7 @@ from rest_framework.views import APIView
 from accounts.models import Account
 from accounts.permissions import IsAdmin, IsRider, account_of
 from catalog.models import Area
+from core.idempotency import IDEMPOTENCY_PARAMETER, idempotent
 from core.private_files import private_file
 from places.fields import PlaceField, label_of
 from settings_store.cache import get_setting
@@ -462,18 +463,42 @@ class AdminApproveRiderView(APIView):
         return Response(AdminRiderSerializer(rider).data)
 
 
+def status_refused(rider, to: str) -> tuple[str, str] | None:
+    """UI37-4: changes that make no sense for this rider (a bulk action can
+    pick any rider, so the server says no rather than trusting the page)."""
+    if rider.status == Rider.Status.PENDING:
+        return (
+            "waiting_approval",
+            "This rider is still waiting approval. Approve them in Approvals.",
+        )
+    # Pausing a paused rider changes the hold; a disabled one stays disabled.
+    if to == Rider.Status.PAUSED and rider.status == Rider.Status.DISABLED:
+        return ("not_approved", "A disabled rider can't be paused. Restore them first.")
+    if to == Rider.Status.APPROVED and rider.status == Rider.Status.APPROVED:
+        return ("already_approved", "This rider is already working.")
+    return None
+
+
 class AdminRiderStatusView(APIView):
     permission_classes = [IsAdmin]
 
     @extend_schema(
         operation_id="adminSetRiderStatus",
+        parameters=[IDEMPOTENCY_PARAMETER],
         request=RiderStatusSerializer,
-        responses={200: AdminRiderSerializer},
+        responses={200: AdminRiderSerializer, 409: OpenApiResponse()},
     )
+    @idempotent
     def post(self, request, id: int):
         rider = get_object_or_404(admin_riders(), pk=id)
         body = RiderStatusSerializer(data=request.data)
         body.is_valid(raise_exception=True)
+        refused = status_refused(rider, body.validated_data["status"])
+        if refused:
+            code, detail = refused
+            return Response(
+                {"code": code, "detail": detail}, status=status.HTTP_409_CONFLICT
+            )
         set_rider_status(
             rider,
             body.validated_data["status"],
@@ -587,9 +612,11 @@ class AdminRiderSettleView(APIView):
 
     @extend_schema(
         operation_id="adminRiderSettle",
+        parameters=[IDEMPOTENCY_PARAMETER],
         request=None,
         responses={200: SettleSentSerializer},
     )
+    @idempotent
     def post(self, request, id: int):
         from .settle import SettleError, ask_to_settle
 
