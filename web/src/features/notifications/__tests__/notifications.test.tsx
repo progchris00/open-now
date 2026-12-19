@@ -20,8 +20,8 @@ describe("Notifications (N1)", () => {
   it("the bell shows the unread count", async () => {
     server.use(me, http.get(`${API}/api/notifications/unread-count`, () => HttpResponse.json({ unread: 3 })));
     renderWithQuery(<Bell />);
-    const bell = await screen.findByRole("link", { name: "Notifications, 3 unread" });
-    expect(bell.getAttribute("href")).toBe("/notifications");
+    const bell = await screen.findByRole("button", { name: "Notifications, 3 unread" });
+    expect(bell.getAttribute("aria-haspopup")).toBe("dialog");
   });
 
   it("lists notifications and marks one read", async () => {

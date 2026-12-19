@@ -29,6 +29,41 @@ TITLES = {
     "rider": "Rider account",
 }
 
+# UI39-2: kinds come from SMS templates or message prefixes, so groups are
+# matched by prefix. Anything else is "account".
+GROUPS: dict[str, tuple[str, ...]] = {
+    "offers": ("offer",),
+    "orders": ("order",),
+    "money": ("bill", "payment", "rider_settle", "cash", "earn", "settle"),
+    "support": ("support", "inquiry"),
+}
+GROUP_NAMES = (*GROUPS, "account")
+
+
+def group_of(kind: str) -> str:
+    for group, prefixes in GROUPS.items():
+        if kind.startswith(prefixes):
+            return group
+    return "account"
+
+
+def group_filter(group: str):
+    """A Q for one group, or None for an unknown group (no filter)."""
+    from django.db.models import Q
+
+    def any_prefix(prefixes) -> Q:
+        q = Q()
+        for prefix in prefixes:
+            q |= Q(kind__startswith=prefix)
+        return q
+
+    if group in GROUPS:
+        return any_prefix(GROUPS[group])
+    if group == "account":
+        return ~any_prefix([p for prefixes in GROUPS.values() for p in prefixes])
+    return None
+
+
 ORDER_ID = re.compile(r"^order:(\d+):")
 
 
