@@ -3940,6 +3940,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rider/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["riderOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["riderOrderDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rider/orders/{id}/collect": {
         parameters: {
             query?: never;
@@ -4000,6 +4032,22 @@ export interface paths {
         put?: never;
         /** @description S4-02.1: the customer is unreachable, refused or short on cash. */
         post: operations["riderFailDelivery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/orders/{id}/photo/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["riderOrderPhoto"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5518,6 +5566,49 @@ export interface components {
             /** Format: date-time */
             changed_at: string;
             reason: string;
+        };
+        HistoryDetail: {
+            id: number;
+            status: string;
+            /** Format: date-time */
+            created_at: string;
+            shop_name: string;
+            pickup_barangay: string;
+            dropoff_barangay: string;
+            /** Format: decimal */
+            fee: string;
+            payment_method: string;
+            pickup_landmark: string;
+            dropoff_landmark: string;
+            readonly pickup_amount: string;
+            readonly door_amount: string;
+            /** Format: decimal */
+            return_fee: string;
+            readonly has_pickup_photo: boolean;
+            readonly has_delivery_photo: boolean;
+            readonly timeline: components["schemas"]["TimelineStep"][];
+        };
+        HistoryPage: {
+            results: components["schemas"]["HistoryRow"][];
+            next_before: number | null;
+            totals: components["schemas"]["HistoryTotals"];
+        };
+        HistoryRow: {
+            id: number;
+            status: string;
+            /** Format: date-time */
+            created_at: string;
+            shop_name: string;
+            pickup_barangay: string;
+            dropoff_barangay: string;
+            /** Format: decimal */
+            fee: string;
+            payment_method: string;
+        };
+        HistoryTotals: {
+            orders: number;
+            /** Format: decimal */
+            fees: string;
         };
         /**
          * @description * `30m` - 30m
@@ -7582,6 +7673,11 @@ export interface components {
             open_orders: number;
             riders_online: number;
             paused_areas: number;
+        };
+        TimelineStep: {
+            status: string;
+            /** Format: date-time */
+            changed_at: string;
         };
         /**
          * @description * `breakfast` - breakfast
@@ -15324,6 +15420,63 @@ export interface operations {
             };
         };
     };
+    riderOrders: {
+        parameters: {
+            query?: {
+                before?: number;
+                /** @description YYYY-MM-DD */
+                end?: string;
+                payment?: "cash" | "online";
+                /** @description Shop name or order number */
+                q?: string;
+                /** @description YYYY-MM-DD */
+                start?: string;
+                status?: "delivered" | "returned";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryPage"];
+                };
+            };
+            /** @description No response body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    riderOrderDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryDetail"];
+                };
+            };
+        };
+    };
     riderCollect: {
         parameters: {
             query?: never;
@@ -15475,6 +15628,27 @@ export interface operations {
             };
             /** @description Refused: {code, detail} */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    riderOrderPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The photo */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

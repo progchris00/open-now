@@ -1,5 +1,5 @@
 /** Rider calls: sign-up, online, offers and the current task (S3-07 to S3-14). */
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useSyncExternalStore } from "react";
 
 import { compressImage } from "@/lib/compress-image";
@@ -248,5 +248,26 @@ export function useRiderRoute(
       ),
     staleTime: 60_000,
     retry: 1,
+  });
+}
+
+/** UI39-4: the rider's own finished orders, filtered on the server. */
+export type HistoryFilter = { status?: "delivered" | "returned"; start?: string; end?: string; payment?: "cash" | "online"; q?: string };
+
+export function useRiderOrders(filter: HistoryFilter) {
+  return useInfiniteQuery({
+    queryKey: ["rider-orders", filter],
+    initialPageParam: undefined as number | undefined,
+    queryFn: ({ pageParam }) =>
+      unwrap(api.GET("/api/rider/orders", { params: { query: { ...filter, ...(pageParam ? { before: pageParam } : {}) } } })),
+    getNextPageParam: (page) => page.next_before ?? undefined,
+  });
+}
+
+export function useRiderOrder(id: number) {
+  return useQuery({
+    queryKey: ["rider-order", id],
+    queryFn: () => unwrap(api.GET("/api/rider/orders/{id}", { params: { path: { id } } })),
+    enabled: id > 0,
   });
 }
