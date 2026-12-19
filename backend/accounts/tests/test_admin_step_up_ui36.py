@@ -5,6 +5,7 @@ window. Follows ADMIN_MFA_REQUIRED, like two-step sign-in itself."""
 
 from __future__ import annotations
 
+import time
 from datetime import timedelta
 
 import pytest
@@ -41,6 +42,11 @@ def signed_in(admin):
     )
     browser = APIClient()
     assert login(browser, admin).status_code == 200
+    # The previous step's code is accepted (one step of drift), but only if no
+    # 30 s boundary passes before it is checked: start clear of the boundary.
+    left = 30 - time.time() % 30
+    if left < 3:
+        time.sleep(left + 0.1)
     verified = browser.post(
         "/api/admin/mfa/verify", {"code": code_for(secret, -1)}, format="json"
     )
