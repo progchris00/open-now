@@ -16394,6 +16394,11 @@ components:
           - string
           - 'null'
           format: date-time
+        last_read_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
         messages:
           type: array
           items:
@@ -16401,6 +16406,7 @@ components:
       required:
       - admin_read_at
       - id
+      - last_read_at
       - messages
       - read_only
     SupportSend:
