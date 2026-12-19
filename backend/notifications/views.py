@@ -102,6 +102,33 @@ class ReadView(APIView):
         return Response({"unread": unread_count(request.user)})
 
 
+class UnreadView(APIView):
+    """UI40-1: mark one notification unread again."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        operation_id="unreadNotification",
+        request=None,
+        responses={200: UnreadSerializer},
+    )
+    def post(self, request, id: int):
+        get_object_or_404(Notification, pk=id, user=request.user)
+        Notification.objects.filter(pk=id, user=request.user).update(read_at=None)
+        return Response({"unread": unread_count(request.user)})
+
+
+class NotificationView(APIView):
+    """UI40-1: remove one of my notifications (a personal inbox row)."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(operation_id="removeNotification", responses={204: None})
+    def delete(self, request, id: int):
+        get_object_or_404(Notification, pk=id, user=request.user).delete()
+        return Response(status=204)
+
+
 class ReadAllView(APIView):
     permission_classes = [IsAuthenticated]
 
