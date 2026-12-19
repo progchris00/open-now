@@ -135,6 +135,8 @@ class SupportOwnThreadSerializer(serializers.Serializer):
     read_only = serializers.BooleanField()
     # UI20-4: when Openow last read it ("Seen ✓✓" on the shop's side).
     admin_read_at = serializers.DateTimeField(allow_null=True)
+    # UI39-3: when you last read it, before this load (the "New messages" line).
+    last_read_at = serializers.DateTimeField(allow_null=True)
     messages = SupportMessageSerializer(many=True)
 
 
@@ -252,6 +254,7 @@ class OwnThreadView(APIView):
     )
     def get(self, request):
         thread = mine(request)
+        last_read_at = thread.party_read_at
         mark_read(thread, Message.Side.PARTY)
         rows = list(
             thread.messages.select_related("author__account").order_by(
@@ -264,6 +267,7 @@ class OwnThreadView(APIView):
                     "id": thread.pk,
                     "read_only": read_only(thread),
                     "admin_read_at": thread.admin_read_at,
+                    "last_read_at": last_read_at,
                     "messages": rows,
                 }
             ).data

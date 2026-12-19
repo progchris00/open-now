@@ -7463,6 +7463,8 @@ export interface components {
             read_only: boolean;
             /** Format: date-time */
             admin_read_at: string | null;
+            /** Format: date-time */
+            last_read_at: string | null;
             messages: components["schemas"]["SupportMessage"][];
         };
         SupportSend: {
