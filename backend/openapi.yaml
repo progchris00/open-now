@@ -6714,9 +6714,49 @@ paths:
               schema:
                 $ref: '#/components/schemas/NotificationPage'
           description: ''
+  /api/notifications/{id}:
+    delete:
+      operationId: removeNotification
+      description: 'UI40-1: remove one of my notifications (a personal inbox row).'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - notifications
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/notifications/{id}/read:
     post:
       operationId: readNotification
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - notifications
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unread'
+          description: ''
+  /api/notifications/{id}/unread:
+    post:
+      operationId: unreadNotification
+      description: 'UI40-1: mark one notification unread again.'
       parameters:
       - in: path
         name: id
