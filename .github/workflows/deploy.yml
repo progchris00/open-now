@@ -1,0 +1,92 @@
+name: Deploy
+
+# S1-03.2: develop deploys to staging (its pull request already passed CI),
+# a v1.x.x tag on main deploys to production, and "Run workflow" deploys or
+# rolls back either one. Each deploy runs infra/deploy/deploy.sh on the
+# server over SSH (it rolls back by itself if /api/health fails), then the
+# Playwright smoke test against the site.
+#
+# Off until the server exists: set the repository variable
+# DEPLOY_ENABLED=true, and in the GitHub environments "staging" and
+# "production" set
+#   secrets  DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS, DEPLOY_HOST, DEPLOY_USER
+#   vars     DEPLOY_DIR (the clone on the server), SITE_URL
+# (production should require a reviewer).
+
+on:
+  push:
+    branches: [develop]
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where
+        type: choice
+        options: [staging, production]
+        default: staging
+      action:
+        description: What
+        type: choice
+        options: [deploy, rollback]
+        default: deploy
+      ref:
+        description: Tag, branch or commit to deploy (deploy only)
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.event.inputs.environment || (github.ref_type == 'tag' && 'production' || 'staging') }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: ${{ github.event.inputs.action || 'deploy' }} ${{ github.event.inputs.environment || (github.ref_type == 'tag' && 'production' || 'staging') }}
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment || (github.ref_type == 'tag' && 'production' || 'staging') }}
+    env:
+      ACTION: ${{ github.event.inputs.action || 'deploy' }}
+      REF: ${{ github.event.inputs.ref || (github.ref_type == 'tag' && github.ref_name || github.sha) }}
+      DEPLOY_DIR: ${{ vars.DEPLOY_DIR }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Set up SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Deploy or roll back on the server
+        env:
+          TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+        run: |
+          if [ "$ACTION" = "rollback" ]; then
+            remote="cd '$DEPLOY_DIR' && OPENOW_DIR='$DEPLOY_DIR' sh infra/deploy/rollback.sh"
+          else
+            remote="cd '$DEPLOY_DIR' && git fetch --tags --force origin && git checkout --force '$REF' && OPENOW_DIR='$DEPLOY_DIR' sh infra/deploy/deploy.sh '$REF'"
+          fi
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$TARGET" "$remote"
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.3
+      - name: Install Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "26"
+          cache: pnpm
+          cache-dependency-path: e2e/pnpm-lock.yaml
+      - name: Install Playwright
+        run: |
+          pnpm --dir e2e install --frozen-lockfile
+          pnpm --dir e2e exec playwright install --with-deps chromium
+      - name: Smoke test the site
+        run: pnpm --dir e2e exec playwright test smoke.spec.ts
+        env:
+          PLAYWRIGHT_BASE_URL: ${{ vars.SITE_URL }}
