@@ -180,7 +180,6 @@ export function AppShell({ role, header, children }: AppShellProps) {
         className={cn(
           "mx-auto max-w-[90rem] px-4 py-4 xl:px-8 xl:py-6",
           side && "xl:grid xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-8",
-          rider && "xl:max-w-6xl",
         )}
       >
         {side && (
