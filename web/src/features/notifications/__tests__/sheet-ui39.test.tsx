@@ -51,7 +51,7 @@ describe("notifications sheet (UI39-2)", () => {
     await user.click(await screen.findByRole("button", { name: "Notifications, 2 unread" }));
     const sheet = await screen.findByRole("dialog", { name: "Notifications" });
     expect(await within(sheet).findByText("Title 1")).toBeTruthy();
-    expect(within(sheet).getByRole("link", { name: "See all notifications" }).getAttribute("href")).toBe("/notifications");
+    expect(within(sheet).getByRole("link", { name: "See all notifications" }).getAttribute("href")).toBe("/rider/notifications");
   });
 
   it("Unread shows only unread; Mark all as read sends once", async () => {

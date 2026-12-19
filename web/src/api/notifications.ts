@@ -15,14 +15,25 @@ export function useUnreadCount(enabled: boolean, intervalMs = 15_000) {
   });
 }
 
-export function useNotifications() {
+export type NotificationGroup = "offers" | "orders" | "money" | "support" | "account";
+/** UI39-2: server-side filters, so paging stays right. */
+export type NotificationFilter = { unread?: boolean; group?: NotificationGroup };
+
+export function useNotifications(filter: NotificationFilter = {}, enabled = true) {
   return useInfiniteQuery({
-    queryKey: ["notifications"],
+    queryKey: ["notifications", filter],
+    enabled,
     initialPageParam: undefined as number | undefined,
     queryFn: ({ pageParam }) =>
       unwrap(
         api.GET("/api/notifications", {
-          params: { query: pageParam ? { before: pageParam } : {} },
+          params: {
+            query: {
+              ...(pageParam ? { before: pageParam } : {}),
+              ...(filter.unread ? { unread: "1" } : {}),
+              ...(filter.group ? { group: filter.group } : {}),
+            },
+          },
         }),
       ),
     getNextPageParam: (page) => page.next_before ?? undefined,

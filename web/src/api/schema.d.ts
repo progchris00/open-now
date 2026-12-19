@@ -5959,6 +5959,7 @@ export interface components {
         Notification: {
             readonly id: number;
             kind: string;
+            readonly group: string;
             title: string;
             body?: string;
             link?: string;
@@ -14381,6 +14382,9 @@ export interface operations {
         parameters: {
             query?: {
                 before?: number;
+                group?: "account" | "money" | "offers" | "orders" | "support";
+                /** @description 1 = unread only */
+                unread?: string;
             };
             header?: never;
             path?: never;

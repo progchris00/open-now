@@ -6687,6 +6687,21 @@ paths:
         name: before
         schema:
           type: integer
+      - in: query
+        name: group
+        schema:
+          type: string
+          enum:
+          - account
+          - money
+          - offers
+          - orders
+          - support
+      - in: query
+        name: unread
+        schema:
+          type: string
+        description: 1 = unread only
       tags:
       - notifications
       security:
@@ -12502,6 +12517,9 @@ components:
         kind:
           type: string
           maxLength: 40
+        group:
+          type: string
+          readOnly: true
         title:
           type: string
           maxLength: 120
@@ -12522,6 +12540,7 @@ components:
           format: date-time
       required:
       - created_at
+      - group
       - id
       - kind
       - title

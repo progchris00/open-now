@@ -10,15 +10,30 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import Notification
-from .services import mark_read, unread_count
+from .services import GROUP_NAMES, group_filter, group_of, mark_read, unread_count
 
 PAGE = 20
 
 
 class NotificationSerializer(serializers.ModelSerializer):
+    # UI39-2: offers, orders, money, support or account (from the kind).
+    group = serializers.SerializerMethodField()
+
     class Meta:
         model = Notification
-        fields = ["id", "kind", "title", "body", "link", "created_at", "read_at"]
+        fields = [
+            "id",
+            "kind",
+            "group",
+            "title",
+            "body",
+            "link",
+            "created_at",
+            "read_at",
+        ]
+
+    def get_group(self, row) -> str:
+        return group_of(row.kind)
 
 
 class NotificationPageSerializer(serializers.Serializer):
@@ -35,11 +50,22 @@ class NotificationListView(APIView):
 
     @extend_schema(
         operation_id="listNotifications",
-        parameters=[OpenApiParameter("before", int, required=False)],
+        parameters=[
+            OpenApiParameter("before", int, required=False),
+            OpenApiParameter(
+                "unread", str, required=False, description="1 = unread only"
+            ),
+            OpenApiParameter("group", str, required=False, enum=list(GROUP_NAMES)),
+        ],
         responses={200: NotificationPageSerializer},
     )
     def get(self, request):
         rows = Notification.objects.filter(user=request.user)
+        if request.query_params.get("unread") == "1":
+            rows = rows.filter(read_at__isnull=True)
+        q = group_filter(request.query_params.get("group", ""))
+        if q is not None:
+            rows = rows.filter(q)
         before = request.query_params.get("before")
         if before and before.isdigit():
             rows = rows.filter(pk__lt=int(before))
