@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenNow - Your Cart</title>
+    <link rel="stylesheet" href="cart.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main class="cart-page">
+      <!-- ================= HEADER ================= -->
+      <header class="cart-header">
+        <div class="header-top">
+          <button class="header-icon back-button" aria-label="Go back">
+            <img
+              style="transform: rotate(180deg)"
+              class="header-icon__back"
+              src="../../assets/icons/utility/arrow-right.svg"
+              alt="Back Icon"
+            />
+          </button>
+
+          <button class="header-icon cart-button" aria-label="Shopping cart">
+            <img src="../../assets/icons/utility/cart.svg" alt="Cart Icon" />
+            <span class="cart-badge">3</span>
+          </button>
+        </div>
+
+        <div class="header-content">
+          <h1>Your Cart</h1>
+          <p>3 items <span class="separator">•</span> Kanto Eats</p>
+        </div>
+
+        <!-- Header illustration asset -->
+        <div class="header-illustration">
+          <img
+            class="shopping-bag-icon"
+            src="../../assets/icons/utility/shop-bag-watermark.svg"
+            alt="Shopping Bag Watermark Icon"
+          />
+        </div>
+      </header>
+
+      <!-- ================= CART CONTENT ================= -->
+      <section class="cart-content">
+        <!-- Restaurant Information -->
+        <div class="restaurant-card">
+          <div class="restaurant-logo">
+            <img
+              src="../../assets/restaurant-logos/mobile/kanto-eats.png"
+              alt="Kanto Eats Logo"
+            />
+          </div>
+
+          <div class="restaurant-divider"></div>
+
+          <div class="restaurant-info">
+            <h2>Kanto Eats</h2>
+            <p>Filipino <span>•</span> Rice Meals</p>
+
+            <div class="restaurant-rating">
+              <img
+                class="rating-icon"
+                src="../../assets/icons/status/rating-star.svg"
+                alt="Star Rating Icon"
+              />
+              <strong>4.8</strong>
+              <span class="rating-count">(120)</span>
+            </div>
+          </div>
+
+          <div class="restaurant-chevron">
+            <img
+              class="chevron-icon"
+              src="../../assets/icons/utility/chevron-right.svg"
+              alt="Chevron Icon"
+            />
+          </div>
+        </div>
+
+        <!-- Cart Items -->
+        <div class="cart-items">
+          <!-- Item 1 -->
+          <article class="cart-item">
+            <div class="item-image">
+              <img
+                class="food-image food-image--adobo"
+                src="../../assets/graphics-illustrations/mobile/shop-page/food-images/chicken-adobo.jpeg"
+                alt="Chicken Adobo"
+              />
+            </div>
+
+            <div class="item-details">
+              <h3>Chicken Adobo</h3>
+              <p class="item-variant">Regular <span>•</span> Steamed Rice</p>
+              <p class="item-price">₱120</p>
+            </div>
+
+            <div class="item-actions">
+              <div class="quantity-control">
+                <button class="quantity-btn" aria-label="Decrease quantity">
+                  <span class="minus-icon"></span>
+                </button>
+
+                <span class="quantity">1</span>
+
+                <button class="quantity-btn" aria-label="Increase quantity">
+                  <span class="plus-icon"></span>
+                </button>
+              </div>
+
+              <button class="delete-button" aria-label="Delete item">
+                <img
+                  class="delete-icon"
+                  src="../../assets/icons/utility/delete.svg"
+                  alt="Delete Icon"
+                />
+              </button>
+            </div>
+          </article>
+
+          <!-- Item 2 -->
+          <article class="cart-item">
+            <div class="item-image">
+              <img
+                class="food-image food-image--lechon"
+                src="../../assets/graphics-illustrations/mobile/shop-page/food-images/lechon-kawali.jpeg"
+                alt="Lechon Kawali"
+              />
+            </div>
+
+            <div class="item-details">
+              <h3>Lechon Kawali</h3>
+              <p class="item-variant">Regular <span>•</span> Steamed Rice</p>
+              <p class="item-price">₱140</p>
+            </div>
+
+            <div class="item-actions">
+              <div class="quantity-control">
+                <button class="quantity-btn" aria-label="Decrease quantity">
+                  <span class="minus-icon"></span>
+                </button>
+
+                <span class="quantity">1</span>
+
+                <button class="quantity-btn" aria-label="Increase quantity">
+                  <span class="plus-icon"></span>
+                </button>
+              </div>
+
+              <button class="delete-button" aria-label="Delete item">
+                <img
+                  class="delete-icon"
+                  src="../../assets/icons/utility/delete.svg"
+                  alt="Delete Icon"
+                />
+              </button>
+            </div>
+          </article>
+
+          <!-- Item 3 -->
+          <article class="cart-item">
+            <div class="item-image">
+              <img
+                class="food-image food-image--pancit"
+                src="../../assets/graphics-illustrations/mobile/shop-page/food-images/pancit-canton.jpeg"
+                alt="Pancit Canton"
+              />
+            </div>
+
+            <div class="item-details">
+              <h3>Pancit Canton</h3>
+              <p class="item-variant">Regular</p>
+              <p class="item-price">₱135</p>
+            </div>
+
+            <div class="item-actions">
+              <div class="quantity-control">
+                <button class="quantity-btn" aria-label="Decrease quantity">
+                  <span class="minus-icon"></span>
+                </button>
+
+                <span class="quantity">1</span>
+
+                <button class="quantity-btn" aria-label="Increase quantity">
+                  <span class="plus-icon"></span>
+                </button>
+              </div>
+
+              <button class="delete-button" aria-label="Delete item">
+                <img
+                  class="delete-icon"
+                  src="../../assets/icons/utility/delete.svg"
+                  alt="Delete Icon"
+                />
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Add More Items -->
+        <button class="add-items-button">
+          <span class="add-icon-container">
+            <img
+              class="add-icon"
+              src="../../assets/icons/utility/plus-green.svg"
+              alt="Add Icon"
+            />
+          </span>
+
+          <span class="add-items-text">Add more items</span>
+
+          <span class="add-chevron">
+            <img
+              class="chevron-icon"
+              src="../../assets/icons/utility/chevron-right.svg"
+              alt="Chevron Icon"
+            />
+          </span>
+        </button>
+
+        <!-- ================= ORDER SUMMARY ================= -->
+        <section class="order-summary">
+          <div class="summary-row">
+            <div class="summary-label">
+              <span class="summary-icon">
+                <img
+                  class="summary-icon__subtotal"
+                  src="../../assets/icons/utility/subtotal-tag.svg"
+                  alt="Subtotal Icon"
+                />
+              </span>
+
+              <span>Subtotal (3 items)</span>
+            </div>
+
+            <strong>₱395</strong>
+          </div>
+
+          <div class="summary-row">
+            <div class="summary-label">
+              <span class="summary-icon">
+                <img
+                  class="summary-icon__delivery"
+                  src="../../assets/icons/utility/delivery-motorcycle.svg"
+                  alt="Motorcycle Icon"
+                />
+              </span>
+
+              <span>Delivery fee (2.8 km)</span>
+
+              <button class="info-button" aria-label="Delivery fee information">
+                i
+              </button>
+            </div>
+
+            <strong>₱35</strong>
+          </div>
+
+          <div class="summary-row">
+            <div class="summary-label">
+              <span class="summary-icon">
+                <img
+                  class="summary-icon__service-fee"
+                  src="../../assets/icons/utility/service-fee.svg"
+                  alt="Service Fee Icon"
+                />
+              </span>
+
+              <span>Service fee</span>
+
+              <button class="info-button" aria-label="Service fee information">
+                i
+              </button>
+            </div>
+
+            <strong>₱5</strong>
+          </div>
+
+          <!-- Total -->
+          <div class="total-row">
+            <h2>Total</h2>
+            <strong>₱435</strong>
+          </div>
+        </section>
+
+        <!-- ================= CHECKOUT ================= -->
+        <button class="checkout-button">
+          <span>Continue to Checkout</span>
+
+          <img class="checkout-arrow" src="../../assets/icons/utility/arrow-right.svg" alt="Arrow Right Icon" />
+        </button>
+      </section>
+    </main>
+  </body>
+</html>
