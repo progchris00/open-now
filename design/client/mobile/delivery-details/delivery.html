@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenNow | Delivery Details</title>
+    <link rel="stylesheet" href="delivery.css" />
+  </head>
+
+  <body>
+    <main class="app">
+      <!-- HEADER -->
+
+      <header class="header">
+        <!-- Decorative pin asset -->
+        <div class="header-decoration">
+          <img
+            class="header-pin"
+            src="../../assets/icons/utility/location.svg"
+            alt="Header Pin Watermark"
+          />
+        </div>
+
+        <div class="header-content">
+          <div class="back-button">
+            <img
+              class="back-icon"
+              src="../../assets/icons/utility/arrow-right.svg"
+              alt="Back Icon"
+            />
+          </div>
+
+          <div class="header-title">
+            <h1>Delivery details</h1>
+            <p>Tell us where to delivery your order.</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- DELIVERY FORM -->
+
+      <section class="content">
+        <form id="deliveryForm">
+          <div class="form-fields">
+            <!-- FULL NAME -->
+
+            <div class="field">
+              <img
+                class="field-icon"
+                src="../../assets/icons/utility/user.svg"
+                alt="Field Icon"
+              />
+
+              <input
+                type="text"
+                name="fullname"
+                placeholder="Full name"
+                required
+              />
+            </div>
+
+            <!-- MOBILE NUMBER -->
+
+            <div class="field">
+              <img
+                class="field-icon"
+                src="../../assets/icons/utility/phone.svg"
+                alt="Field Icon"
+              />
+
+              <input
+                type="tel"
+                name="mobile"
+                placeholder="Mobile number"
+                required
+              />
+            </div>
+
+            <!-- BARANGAY -->
+
+            <div class="field">
+              <img
+                class="field-icon"
+                src="../../assets/icons/utility/location-outline.svg"
+                alt="Field Icon"
+              />
+
+              <select name="barangay" required>
+                <option value="" selected disabled>
+                  Barangay (pick from list)
+                </option>
+
+                <option value="barangay-1">Barangay 1</option>
+                <option value="barangay-2">Barangay 2</option>
+                <option value="barangay-3">Barangay 3</option>
+              </select>
+
+              <img class="dropdown-icon" src="../../assets/icons/utility/chevron-down.svg" alt="Dropdown Icon" />
+            </div>
+
+            <!-- STREET ADDRESS -->
+
+            <div class="field">
+              <img
+                class="field-icon"
+                src="../../assets/icons/utility/house.svg"
+                alt="Field Icon"
+              />
+
+              <input
+                type="text"
+                name="address"
+                placeholder="Street and house number"
+                required
+              />
+            </div>
+
+            <!-- LANDMARK -->
+
+            <div class="field">
+              <img
+                class="field-icon"
+                src="../../assets/icons/utility/landmark.svg"
+                alt="Field Icon"
+              />
+
+              <input
+                type="text"
+                name="landmark"
+                placeholder="Landmark (required)"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- MAP -->
+
+          <div class="map-container">
+            <div class="map-illustration">
+              <img
+                class="map-image"
+                src="../../assets/graphics-illustrations/mobile/delivery-details/map-background.svg"
+                alt="Map Image"
+              />
+            </div>
+
+            <div class="map-pin">
+                <img class="map-pin-icon" src="../../assets/icons/utility/location.svg" alt="Map Pin Icon" />
+            </div>
+
+            <button type="button" class="pin-button">
+              <img class="pin-button-icon" src="../../assets/icons/utility/crosshair.svg" alt="Pin Icon" />
+
+              <span>Pin your exact spot (optional)</span>
+            </button>
+          </div>
+
+          <!-- RIDER NOTE -->
+
+          <div class="field rider-note">
+            <img
+              class="field-icon"
+              src="../../assets/icons/utility/message.svg"
+              alt="Field Icon"
+            />
+
+            <input
+              type="text"
+              name="riderNote"
+              placeholder="Note for the rider (optional)"
+            />
+          </div>
+        </form>
+      </section>
+
+      <!-- BOTTOM BUTTON -->
+
+      <div class="bottom-action">
+        <button type="submit" form="deliveryForm" class="continue-button">
+          Continue
+        </button>
+      </div>
+    </main>
+  </body>
+</html>

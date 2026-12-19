@@ -1,0 +1,496 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --green: #00513f;
+  --green-dark: #004b3a;
+  --green-light: #16715a;
+  --orange: #f4511e;
+  --cream: #faf6f0;
+  --border: #d8d4cd;
+  --text: #292d2b;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: #e5e2dc;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+/* =========================================
+       MOBILE APP FRAME
+    ========================================= */
+
+.app {
+  position: absolute;
+  top: -2.75px;
+  width: 100%;
+  max-width: 430px;
+
+  height: 100.5vh;
+
+  background: var(--cream);
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  border: 3px solid #e1ded8;
+}
+
+/* =========================================
+       HEADER
+    ========================================= */
+
+.header {
+  height: 140px;
+  min-height: 140px;
+
+  background: #006747;
+  color: white;
+
+  position: relative;
+  overflow: hidden;
+
+  padding: 22px 28px 30px;
+
+  border-radius: 0 0 30px 30px;
+}
+
+/* Large subtle wave in the background */
+
+.header::before {
+  content: "";
+  position: absolute;
+
+  width: 260px;
+  height: 160px;
+
+  right: -80px;
+  bottom: -115px;
+
+  background: #114d3e;
+  opacity: 0.35;
+
+  border-radius: 50%;
+  transform: rotate(-25deg);
+}
+
+/* Secondary organic wave */
+
+.header::after {
+  content: "";
+  position: absolute;
+
+  width: 220px;
+  height: 100px;
+
+  right: 35px;
+  bottom: -75px;
+
+  background: #074938;
+  opacity: 0.5;
+
+  border-radius: 50%;
+  transform: rotate(-20deg);
+}
+
+/* Keep header content above waves */
+
+.header-content {
+  position: relative;
+  top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 2;
+}
+
+.header-decoration {
+  position: absolute;
+  right: 48px;
+  top: 58px;
+
+  width: 65px;
+  height: 78px;
+
+  opacity: 0.22;
+  z-index: 3;
+}
+
+.back-button {
+  width: 40px;
+  height: 40px;
+
+  background: rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+}
+
+.back-icon {
+  width: 22px;
+  height: 22px;
+  transform: rotate(180deg);
+}
+
+.header-title {
+  margin-top: 10px;
+}
+
+.header-title h1 {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.2px;
+}
+
+.header-title p {
+  font-size: 15px;
+  margin-top: 8px;
+  color: #e4f0ea;
+  line-height: 1;
+}
+
+/* Decorative header pin */
+
+.header-decoration {
+  position: absolute;
+  right: 48px;
+  top: 58px;
+
+  width: 65px;
+  height: 78px;
+
+  opacity: 0.45;
+  z-index: 1;
+}
+
+/* Header Pin BG Asset */
+.header-pin {
+  position: absolute;
+  left: -10px;
+  bottom: 22px;
+  width: 104px;
+  height: auto;
+  transform: rotate(2deg);
+}
+
+/* =========================================
+       FORM CONTENT
+    ========================================= */
+
+.content {
+  flex: 1;
+  min-height: 0;
+
+  position: relative;
+  z-index: 3;
+
+  background: var(--cream);
+
+  border-radius: 34px 34px 0 0;
+
+  padding: 22px 22px 135px;
+
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.content::-webkit-scrollbar {
+  display: none;
+}
+
+.form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+/* =========================================
+       INPUT FIELDS
+    ========================================= */
+
+.field {
+  height: 49px;
+  min-height: 49px;
+  width: 100%;
+
+  border: 1.4px solid var(--border);
+  border-radius: 15px;
+
+  display: flex;
+  align-items: center;
+
+  padding: 0 19px;
+  gap: 18px;
+
+  background: transparent;
+}
+
+.field-icon {
+  width: 24px;
+  height: 24px;
+
+  flex-shrink: 0;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  height: 100%;
+
+  background: transparent;
+  border: none;
+  outline: none;
+
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.field input::placeholder {
+  color: #292d2b;
+  opacity: 1;
+}
+
+.field select {
+  appearance: none;
+  cursor: pointer;
+}
+
+.dropdown-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* =========================================
+       MAP SECTION
+    ========================================= */
+
+.map-container {
+  width: 100%;
+  height: 180px;
+
+  margin-block: 24px;
+
+  border-radius: 16px;
+
+  position: relative;
+
+  background: #ecece1;
+}
+
+/* Replace with map illustration */
+
+.map-illustration {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 110%;
+  overflow: hidden;
+}
+
+.map-image {
+    width: 110%;
+    height: auto;
+    object-fit: cover;
+}
+
+/* Map location pin */
+
+.map-pin {
+  width: 42px;
+  height: 48px;
+
+  position: absolute;
+
+  left: 50%;
+  top: 43%;
+
+  transform: translate(-50%, -50%);
+}
+
+/* Pin exact spot button */
+
+.pin-button {
+  position: absolute;
+
+  left: 50%;
+  bottom: 1px;
+
+  transform: translateX(-50%);
+
+  height: 43px;
+  width: max-content;
+  max-width: calc(100% - 20px);
+
+  padding: 0 17px;
+
+  background: #fffdf8;
+
+  border: none;
+  border-radius: 30px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  color: var(--green);
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+
+  white-space: nowrap;
+
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+
+  cursor: pointer;
+}
+
+.pin-button-icon {
+  width: 20px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+/* =========================================
+       RIDER NOTE
+    ========================================= */
+
+.rider-note {
+  margin-top: 19px;
+}
+
+/* =========================================
+       BOTTOM CONTINUE BUTTON
+    ========================================= */
+
+.bottom-action {
+  position: absolute;
+
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  z-index: 10;
+
+  padding: 18px 20px 42px;
+
+  background: var(--cream);
+}
+
+.continue-button {
+  width: 100%;
+  height: 50px;
+
+  background: var(--orange);
+  color: white;
+
+  border: none;
+  border-radius: 19px;
+
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.continue-button:hover {
+  background: #e64516;
+}
+
+/* =========================================
+       RESPONSIVE
+    ========================================= */
+
+@media (max-width: 480px) {
+  body {
+    background: var(--cream);
+  }
+
+  .app {
+    max-width: none;
+    width: 100%;
+
+    height: 100vh;
+    height: 100dvh;
+
+    border: none;
+    border-radius: 0;
+  }
+
+  .header {
+    border-radius: 0;
+  }
+}
+
+/* Short laptop browser viewport */
+
+@media (max-height: 750px) {
+  .header {
+    height: 125px;
+    min-height: 125px;
+    padding-top: 15px;
+  }
+
+  .header-title h1 {
+    font-size: 25px;
+  }
+
+  .header-title p {
+    font-size: 14px;
+  }
+
+  .content {
+    padding-top: 18px;
+    padding-bottom: 115px;
+  }
+
+  .field {
+    height: 45px;
+    min-height: 45px;
+  }
+
+  .form-fields {
+    gap: 9px;
+  }
+
+  .map-container {
+    height: 145px;
+    margin-top: 17px;
+  }
+
+  .rider-note {
+    margin-top: 15px;
+  }
+
+  .bottom-action {
+    padding-bottom: 20px;
+  }
+}
