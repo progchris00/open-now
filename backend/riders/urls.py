@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import delivery_views, rider_page, task_views, views
+from . import delivery_views, history_views, rider_page, task_views, views
 
 urlpatterns = [
     path("rider/signup", views.SignUpView.as_view(), name="rider-signup"),
@@ -25,6 +25,18 @@ urlpatterns = [
         name="rider-offer-decline",
     ),
     path("rider/task", task_views.CurrentTaskView.as_view(), name="rider-task"),
+    # UI39-4: the rider's own order history.
+    path("rider/orders", history_views.RiderOrdersView.as_view(), name="rider-orders"),
+    path(
+        "rider/orders/<int:id>",
+        history_views.RiderOrderDetailView.as_view(),
+        name="rider-order-detail",
+    ),
+    path(
+        "rider/orders/<int:id>/photo/<str:kind>",
+        history_views.RiderOrderPhotoView.as_view(),
+        name="rider-order-photo",
+    ),
     path(
         "rider/orders/<int:id>/route",
         task_views.RouteView.as_view(),

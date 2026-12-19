@@ -57,6 +57,8 @@ export const NAV: Record<Role, NavItem[]> = {
   rider: [
     { label: "Home", href: "/rider" },
     { label: "Tasks", href: "/rider/tasks" },
+    // UI39-4: the rider's own order history.
+    { label: "Orders", href: "/rider/orders" },
     { label: "Earnings", href: "/rider/earnings" },
     { label: "Account", href: "/rider/account" },
   ],

@@ -7602,6 +7602,78 @@ paths:
           description: ''
         '409':
           description: Not approved
+  /api/rider/orders:
+    get:
+      operationId: riderOrders
+      parameters:
+      - in: query
+        name: before
+        schema:
+          type: integer
+      - in: query
+        name: end
+        schema:
+          type: string
+        description: YYYY-MM-DD
+      - in: query
+        name: payment
+        schema:
+          type: string
+          enum:
+          - cash
+          - online
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Shop name or order number
+      - in: query
+        name: start
+        schema:
+          type: string
+        description: YYYY-MM-DD
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - delivered
+          - returned
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoryPage'
+          description: ''
+        '400':
+          description: No response body
+  /api/rider/orders/{id}:
+    get:
+      operationId: riderOrderDetail
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HistoryDetail'
+          description: ''
   /api/rider/orders/{id}/collect:
     post:
       operationId: riderCollect
@@ -7750,6 +7822,28 @@ paths:
           description: 'Refused: {code, detail}'
         '409':
           description: 'Refused: {code, detail}'
+  /api/rider/orders/{id}/photo/{kind}:
+    get:
+      operationId: riderOrderPhoto
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: The photo
   /api/rider/orders/{id}/pickup:
     post:
       operationId: riderPayShop
@@ -11429,6 +11523,130 @@ components:
       - changed_at
       - reason
       - status
+    HistoryDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        shop_name:
+          type: string
+        pickup_barangay:
+          type: string
+        dropoff_barangay:
+          type: string
+        fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        payment_method:
+          type: string
+        pickup_landmark:
+          type: string
+        dropoff_landmark:
+          type: string
+        pickup_amount:
+          type: string
+          readOnly: true
+        door_amount:
+          type: string
+          readOnly: true
+        return_fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        has_pickup_photo:
+          type: boolean
+          readOnly: true
+        has_delivery_photo:
+          type: boolean
+          readOnly: true
+        timeline:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimelineStep'
+          readOnly: true
+      required:
+      - created_at
+      - door_amount
+      - dropoff_barangay
+      - dropoff_landmark
+      - fee
+      - has_delivery_photo
+      - has_pickup_photo
+      - id
+      - payment_method
+      - pickup_amount
+      - pickup_barangay
+      - pickup_landmark
+      - return_fee
+      - shop_name
+      - status
+      - timeline
+    HistoryPage:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryRow'
+        next_before:
+          type:
+          - integer
+          - 'null'
+        totals:
+          $ref: '#/components/schemas/HistoryTotals'
+      required:
+      - next_before
+      - results
+      - totals
+    HistoryRow:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        shop_name:
+          type: string
+        pickup_barangay:
+          type: string
+        dropoff_barangay:
+          type: string
+        fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        payment_method:
+          type: string
+      required:
+      - created_at
+      - dropoff_barangay
+      - fee
+      - id
+      - payment_method
+      - pickup_barangay
+      - shop_name
+      - status
+    HistoryTotals:
+      type: object
+      properties:
+        orders:
+          type: integer
+        fees:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - fees
+      - orders
     HoldEnum:
       enum:
       - 30m
@@ -16736,6 +16954,17 @@ components:
       - orders_today
       - paused_areas
       - riders_online
+    TimelineStep:
+      type: object
+      properties:
+        status:
+          type: string
+        changed_at:
+          type: string
+          format: date-time
+      required:
+      - changed_at
+      - status
     TimesEnum:
       enum:
       - breakfast
