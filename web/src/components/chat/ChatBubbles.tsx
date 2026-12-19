@@ -6,6 +6,8 @@
  */
 import { cn } from "@/lib/cn";
 
+import { ChatPhoto } from "./PhotoViewer";
+
 export type ChatMessage = { id: number; side: string; author: string; body: string; created_at: string; photo_url?: string | null };
 
 const GAP_MS = 15 * 60_000;
@@ -64,10 +66,7 @@ export function ChatBubbles({
           {group.items.map((m, i) => {
             const big = EMOJI_ONLY.test(m.body.trim());
             const photo = m.photo_url ? (
-              <a key={`p${m.id}`} href={m.photo_url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-[18px]">
-                {/* eslint-disable-next-line @next/next/no-img-element -- private, signed-in photo */}
-                <img src={m.photo_url} alt={mine ? "Photo you sent" : `Photo from ${group.author}`} loading="lazy" className="max-h-64 w-auto max-w-full object-cover" />
-              </a>
+              <ChatPhoto key={`p${m.id}`} src={m.photo_url} alt={mine ? "Photo you sent" : `Photo from ${group.author}`} />
             ) : null;
             if (!m.body) return photo;
             const first = i === 0;

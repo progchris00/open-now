@@ -37,9 +37,30 @@ const subscribe = (fn: () => void) => {
   return () => listeners.delete(fn);
 };
 
-export function TypingLine({ channel, who, className }: { channel: string; who: string; className?: string }) {
+export function TypingLine({
+  channel,
+  who,
+  className,
+  variant = "line",
+}: {
+  channel: string;
+  who: string;
+  className?: string;
+  /** UI39-5: "bubble" draws three bouncing dots (still under reduced motion). */
+  variant?: "line" | "bubble";
+}) {
   const on = useSyncExternalStore(subscribe, () => active.has(channel), () => false);
   if (!on) return null;
+  if (variant === "bubble") {
+    return (
+      <p role="status" className={className ?? "inline-flex items-center gap-1 justify-self-start rounded-[18px] rounded-bl-md border border-line bg-surface px-4 py-3"}>
+        <span className="sr-only">{who} is typing…</span>
+        {["[animation-delay:0ms]", "[animation-delay:150ms]", "[animation-delay:300ms]"].map((delay) => (
+          <span key={delay} data-dot="" aria-hidden="true" className={`size-2 rounded-full bg-muted motion-safe:animate-bounce ${delay}`} />
+        ))}
+      </p>
+    );
+  }
   return (
     <p role="status" className={className ?? "px-4 pb-1 text-xs italic opacity-80"}>
       {who} is typing…
