@@ -227,7 +227,7 @@ function MessengerChat() {
               <ChatBubbles messages={after} mySide="party" seenAt={seenIn(after)} tone={APP_TONE} />
             </>
           )}
-          <TypingLine channel="support" who="Openow" className="justify-self-start rounded-full bg-surface px-3 py-1.5 text-xs text-muted shadow-raised" />
+          <TypingLine channel="support" who="Openow" variant="bubble" />
         </div>
         {!atBottom && (
           <button
