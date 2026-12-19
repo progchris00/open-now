@@ -64,3 +64,24 @@ export function useReadAll() {
     onSettled: refresh,
   });
 }
+
+/** UI40-1: mark one notification unread again. */
+export function useUnreadNotification() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (id: number) => unwrap(api.POST("/api/notifications/{id}/unread", { params: { path: { id } } })),
+    onSettled: refresh,
+  });
+}
+
+/** UI40-1: remove one notification (404 means it's already gone: fine). */
+export function useRemoveNotification() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const { response } = await api.DELETE("/api/notifications/{id}", { params: { path: { id } } });
+      if (!response.ok && response.status !== 404) throw new Error("Couldn't remove. Try again.");
+    },
+    onSettled: refresh,
+  });
+}

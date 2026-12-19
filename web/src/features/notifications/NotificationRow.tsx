@@ -38,22 +38,41 @@ export function byDay(rows: AppNotification[]): [string, AppNotification[]][] {
   return [...groups];
 }
 
+const TINT = {
+  offers: "bg-sky-100 text-sky-700",
+  orders: "bg-brand-soft text-brand-strong",
+  money: "bg-amber-100 text-amber-800",
+  support: "bg-violet-100 text-violet-700",
+  account: "bg-canvas text-muted",
+} as const;
+
+/**
+ * UI40-2: Facebook-style. A big round icon with a small type badge, then
+ * "**Title** body" in one paragraph and the time under it (brand colour
+ * while unread). `compact` is the bell sheet's smaller row.
+ */
 export function RowContent({ row, compact = false }: { row: AppNotification; compact?: boolean }) {
-  const Icon = ICONS[(row.group as keyof typeof ICONS) ?? "account"] ?? Bell;
+  const group = ((row.group as keyof typeof ICONS) in ICONS ? row.group : "account") as keyof typeof ICONS;
+  const Icon = ICONS[group] ?? Bell;
   const unread = !row.read_at;
   return (
-    <span className="flex w-full items-start gap-3">
-      <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", unread ? "bg-brand-soft text-brand" : "bg-canvas text-muted")}>
-        <Icon aria-hidden="true" className="size-5" />
+    <span className="flex w-full items-center gap-3">
+      <span className="relative shrink-0">
+        <span className={cn("grid place-items-center rounded-full", TINT[group], compact ? "size-12" : "size-14")}>
+          <Icon aria-hidden="true" className={compact ? "size-6" : "size-7"} />
+        </span>
+        <span aria-hidden="true" className="absolute -right-0.5 -bottom-0.5 grid size-[22px] place-items-center rounded-full bg-brand text-on-fill ring-2 ring-surface">
+          <Icon className="size-3" />
+        </span>
       </span>
       <span className="grid min-w-0 flex-1 gap-0.5 text-left">
-        <span className="flex items-baseline justify-between gap-2">
-          <span className={cn("truncate", unread ? "font-semibold" : "font-medium")}>{row.title}</span>
-          <span className="shrink-0 text-xs text-muted">{ago(row.created_at)}</span>
+        <span className={cn("text-[0.9375rem] leading-snug text-ink", compact ? "line-clamp-2" : "line-clamp-3")}>
+          <strong className="font-semibold">{row.title}</strong>
+          {row.body && <span className={unread ? "" : "text-muted"}> {row.body}</span>}
         </span>
-        {row.body && <span className={cn("text-sm text-muted", compact && "line-clamp-1")}>{row.body}</span>}
+        <span className={cn("text-xs", unread ? "font-semibold text-brand" : "text-muted")}>{ago(row.created_at)}</span>
       </span>
-      {unread && <span aria-hidden="true" className="mt-1.5 size-2.5 shrink-0 rounded-full bg-brand" />}
+      {unread && <span aria-hidden="true" className="size-3 shrink-0 rounded-full bg-brand" />}
     </span>
   );
 }
