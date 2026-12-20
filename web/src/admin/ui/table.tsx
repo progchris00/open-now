@@ -57,15 +57,19 @@ export function changedKeys(before: Map<string | number, string>, after: Map<str
   return out;
 }
 
-/** UI42-2: the rows that just changed, for about 1.6 s; never on first load, rows stay where they are. */
+/**
+ * UI42-2: the rows that just changed, for about 1.6 s; never on first load,
+ * rows stay where they are. UI42-3: compared by content, not by array, so a
+ * list rebuilt on every render (filtered riders, shops) never loops or flashes.
+ */
 function useFlash<Row>(rows: Row[], rowKey: (row: Row) => string | number, rowVersion?: (row: Row) => string) {
-  const versions = (list: Row[]) => new Map(rowVersion ? list.map((row) => [rowKey(row), rowVersion(row)] as const) : []);
-  const [seen, setSeen] = useState(() => ({ rows, versions: versions(rows) }));
+  const versions = new Map(rowVersion ? rows.map((row) => [rowKey(row), rowVersion(row)] as const) : []);
+  const signature = Array.from(versions, ([key, version]) => `${key}\u0000${version}`).join("\n");
+  const [seen, setSeen] = useState(() => ({ signature, versions }));
   const [flash, setFlash] = useState<Set<string | number>>(() => new Set());
-  if (rowVersion && seen.rows !== rows) {
-    const next = versions(rows);
-    const changed = changedKeys(seen.versions, next);
-    setSeen({ rows, versions: next });
+  if (rowVersion && seen.signature !== signature) {
+    const changed = changedKeys(seen.versions, versions);
+    setSeen({ signature, versions });
     if (changed.size) setFlash(changed);
   }
   useEffect(() => {

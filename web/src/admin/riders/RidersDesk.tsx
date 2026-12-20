@@ -220,6 +220,8 @@ export function RidersDesk() {
             columns={columns}
             rowKey={(r) => r.id}
             rowLabel={(r) => r.name || r.mobile}
+            // UI42-3: a rider going online, offline or on hold is highlighted once.
+            rowVersion={(r) => `${r.status}|${r.online ? 1 : 0}`}
             onOpen={(r) => router.push(`/admin/riders/${r.id}`)}
             // UI37-4: checkboxes only when this admin has a bulk action.
             {...(bulk.any ? { pick: { has: (id) => pick.has(Number(id)), toggle: (id) => pick.toggle(Number(id)) } } : {})}

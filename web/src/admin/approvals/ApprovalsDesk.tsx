@@ -24,6 +24,7 @@ import {
   useSetRiderStatus,
   useSetShopStatus,
   useSettings,
+  useAudit,
 } from "@/api/admin";
 import { sendToParty } from "@/api/inbox";
 import { errorMessage } from "@/api/client";
@@ -41,9 +42,11 @@ import { Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { FilterRail, ShowFilter, StatTiles } from "../ui/tracker";
+import { whenLabel } from "../desk/Activity";
 import { MessageButton } from "../messages/MessageButton";
 import { useToast } from "../ui/toast";
 import { PageHeader } from "../ui/page-header";
+import { formatPhone } from "../ui/phone";
 
 type Tab = "shops" | "riders" | "qrs";
 
@@ -205,6 +208,41 @@ export function ShopStatusActions({ shop }: { shop: Pick<AdminShop, "id" | "name
         </Button>
       )}
     </>
+  );
+}
+
+/** UI42-3: the last approvals, by whom and when (from the audit log), so a second admin sees what was decided. */
+/** A name as given; a bare number reads as a phone (+63 917 000 0000). */
+const who = (label?: string) => (!label ? "someone" : /^\+?\d{10,}$/.test(label) ? formatPhone(label) : label);
+
+function RecentApprovals() {
+  const audit = useAudit("", true, { what: ["shop.approved", "rider.approved"], limit: 6 });
+  const [now] = useState(() => Date.now());
+  const rows = (audit.data ?? []) as { id: number; target_label?: string | null; target_id: string; who_label?: string; when: string }[];
+  return (
+    <section aria-labelledby="approved-recently" className="grid content-start gap-2 rounded-xl border border-ad-line bg-ad-surface p-4">
+      <h2 id="approved-recently" className="text-[17px] font-bold">
+        Approved recently
+      </h2>
+      {audit.isPending ? (
+        <Skeleton label="Loading recent approvals" lines={2} />
+      ) : audit.isError ? (
+        <p className="text-ad-muted">Recent approvals could not be loaded.</p>
+      ) : rows.length === 0 ? (
+        <p className="text-ad-muted">Nothing approved yet.</p>
+      ) : (
+        <ol className="grid divide-y divide-ad-line">
+          {rows.map((row) => (
+            <li key={row.id} className="py-2">
+              <span className="font-semibold">{row.target_label || `#${row.target_id}`}</span> approved by {who(row.who_label)},{" "}
+              <time dateTime={row.when} className="ad-num text-ad-muted">
+                {whenLabel(row.when, now).replace(/\u202f/g, " ")}
+              </time>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
 }
 
@@ -668,6 +706,7 @@ export function ApprovalsDesk() {
           </div>
         )}
       </FilterRail>
+      {tab !== "qrs" && <RecentApprovals />}
       {tab !== "qrs" && canChange && (
         <BulkBar
           count={pick.picked.length}
