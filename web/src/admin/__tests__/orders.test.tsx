@@ -342,4 +342,11 @@ describe("rider cash and hold (UI5-1)", () => {
     await user.click(within(dialog).getByRole("button", { name: "Hold rider" }));
     await vi.waitFor(() => expect(sent).toEqual([{ status: "paused", reason: "Not enough cash for change", hold: "eod" }]));
   });
+
+  it("UI42-2 the order dialog says the shop and how long it has waited", async () => {
+    nav.search = "open=order-41";
+    render();
+    const dialog = await screen.findByRole("dialog", { name: "Order #41" });
+    expect(await within(dialog).findByText("Kape Kalibo, waiting 25 min")).toBeTruthy();
+  });
 });
