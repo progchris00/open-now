@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
@@ -13,14 +13,6 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
 
-const PERIOD = { deliveries: 3, fees: "177.00", return_fees: "20.00" };
-const EARNINGS = {
-  today: PERIOD,
-  week: { deliveries: 9, fees: "531.00", return_fees: "20.00" },
-  month: { deliveries: 30, fees: "1770.00", return_fees: "40.00" },
-  cash_on_hand: "1059.00",
-  orders: [{ id: 42, delivered_at: "2026-12-06T12:30:00+08:00", shop_name: "Lola's Kitchen", fee: "59.00" }],
-};
 const RIDER = {
   id: 4, name: "Pedro Penduko", area: 1, area_name: "Kalibo", status: "approved", online: true,
   cash_on_hand: "1059.00", has_license: true, has_selfie: true, orientation_done: true,
