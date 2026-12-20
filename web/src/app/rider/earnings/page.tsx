@@ -1,8 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { RiderEarnings } from "@/features/rider/RiderEarnings";
-import { RiderGate } from "@/features/rider/RiderGate";
-
+/** UI41: Earnings is now Wallet; old links and bookmarks still work. */
 export default function Page() {
-  return <RiderGate>{() => <RiderEarnings />}</RiderGate>;
+  redirect("/rider/wallet");
 }

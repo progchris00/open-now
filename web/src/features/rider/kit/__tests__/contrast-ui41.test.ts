@@ -29,7 +29,7 @@ const PAIRS: [string, string][] = [
   ["brand", "surface"],
   ["on-fill", "brand"],
   ["sodium-ink", "surface"],
-  ["ink", "sodium"],
+  ["on-sodium", "sodium"],
   ["danger", "surface"],
 ];
 

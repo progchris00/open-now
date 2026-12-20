@@ -1,8 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { RiderAccount } from "@/features/rider/RiderAccount";
-import { RiderGate } from "@/features/rider/RiderGate";
-
+/** UI41: Account is now Me; old links and bookmarks still work. */
 export default function Page() {
-  return <RiderGate>{() => <RiderAccount />}</RiderGate>;
+  redirect("/rider/me");
 }

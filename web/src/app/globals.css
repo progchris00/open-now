@@ -7,6 +7,9 @@
  * are defined. The final design replaces these values; components use the
  * token utilities (bg-brand, text-muted, rounded-card...) and never raw values.
  */
+/* UI41: rider Night ride styles (html[data-rider-theme="night"]). */
+@custom-variant night (&:where([data-rider-theme="night"], [data-rider-theme="night"] *));
+
 @theme {
   --color-ink: #17211b;
   --color-muted: #5c6a62;
@@ -39,13 +42,20 @@
   --color-on-night: #ffffff;
   /* UI3-12: the veil behind dialogs. */
   --color-scrim: #17211b;
+  /* UI41: rider money and attention (overridden in the rider scope). */
+  --color-sodium: #e8a33d;
+  --color-sodium-soft: #fcf0db;
+  --color-sodium-ink: #6b4300;
+  --color-on-sodium: #14231c;
 
   --radius-control: 0.6rem;
   --radius-card: 1.25rem;
+  --radius-dock: 1.75rem;
 
   /* UI3-2: shadows only on things that float. */
   --shadow-raised: 0 1px 2px rgb(23 33 27 / 0.06), 0 1px 1px rgb(23 33 27 / 0.04);
   --shadow-overlay: 0 12px 32px rgb(23 33 27 / 0.16), 0 2px 6px rgb(23 33 27 / 0.08);
+  --shadow-float: 0 10px 30px rgb(23 33 27 / 0.14), 0 2px 6px rgb(23 33 27 / 0.08);
 
   /* UI3-2: type roles (text-display, text-title, text-heading, text-label). */
   --text-display: 2.25rem;
@@ -59,6 +69,15 @@
   --text-heading: 1.125rem;
   --text-heading--line-height: 1.625rem;
   --text-heading--font-weight: 700;
+  /* UI41: rider readouts (1.25 scale: 13/15/17/21/26/33/44). */
+  --text-readout: 2.0625rem;
+  --text-readout--line-height: 2.375rem;
+  --text-readout--letter-spacing: -0.02em;
+  --text-readout--font-weight: 800;
+  --text-hero: 2.75rem;
+  --text-hero--line-height: 3rem;
+  --text-hero--letter-spacing: -0.025em;
+  --text-hero--font-weight: 800;
   --text-label: 0.8125rem;
   --text-label--line-height: 1.125rem;
   --text-label--font-weight: 700;
@@ -361,29 +380,81 @@
   }
 }
 
-/* ===== UI38 rider look: start =====
- * The rider app and sign-in share the admin console's palette and type
- * (Inter body, Poppins titles). Only inside [data-app="rider"], so customer
- * and shop screens never change. Contrast: ink on canvas 14.6:1, muted on
- * surface 5.9:1, brand on surface 6.6:1. */
+/* ===== UI41 rider look "Road-ready": start =====
+ * The rider app (and rider sign-in): Plus Jakarta Sans, a cool Mist canvas,
+ * Forest for actions, Sodium amber only for money and attention, Brake red
+ * for problems. Day and Night ride themes; key text pairs reach 7:1 (a test
+ * reads the two marked blocks). The shell also puts data-app="rider" on
+ * <html> so sheets in portals get the same tokens. The theme is set on
+ * <html data-rider-theme> before paint (no white flash at night). */
 [data-app="rider"] {
-  --color-ink: #1d2622;
-  --color-muted: #55635b;
-  --color-canvas: #f3f5f4;
-  --color-line: #e2e8e4;
-  --radius-card: 1rem;
-  --radius-control: 0.75rem;
-  --shadow-raised: 0 1px 2px rgb(29 38 34 / 0.05), 0 4px 16px rgb(29 38 34 / 0.06);
-  font-family: var(--font-admin-body, "Public Sans Variable"), ui-sans-serif, system-ui, sans-serif;
-  font-feature-settings: "cv11", "ss01";
+  /* rider-day: start */
+  --color-ink: #14231c;
+  --color-muted: #47554d;
+  --color-surface: #ffffff;
+  --color-canvas: #f3f5f2;
+  --color-line: #dde3de;
+  --color-field: #77867d;
+  --color-brand: #145f3e;
+  --color-brand-strong: #0e4a30;
+  --color-brand-soft: #ddefe4;
+  --color-on-fill: #ffffff;
+  --color-sodium: #e8a33d;
+  --color-sodium-soft: #fcf0db;
+  --color-sodium-ink: #6b4300;
+  --color-on-sodium: #14231c;
+  --color-danger: #9a2a24;
+  --color-danger-soft: #f8e3e0;
+  --color-warning: #6b4300;
+  --color-warning-soft: #fcf0db;
+  /* rider-day: end */
+  --radius-card: 1.25rem;
+  --radius-control: 0.875rem;
+  --radius-dock: 1.75rem;
+  --shadow-raised: none;
+  --shadow-float: 0 10px 30px rgb(20 35 28 / 0.14), 0 2px 6px rgb(20 35 28 / 0.08);
+  --shadow-overlay: 0 16px 40px rgb(20 35 28 / 0.18), 0 2px 8px rgb(20 35 28 / 0.08);
+  font-family: var(--font-rider, var(--font-admin-body)), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 500;
   background-color: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+html[data-rider-theme="night"][data-app="rider"],
+html[data-rider-theme="night"] [data-app="rider"] {
+  color-scheme: dark;
+  /* rider-night: start */
+  --color-ink: #e8efea;
+  --color-muted: #a9b8af;
+  --color-surface: #17211c;
+  --color-canvas: #0f1714;
+  --color-line: #2a3832;
+  --color-field: #6f8278;
+  --color-brand: #4cc38a;
+  --color-brand-strong: #8ee0b6;
+  --color-brand-soft: #183a2a;
+  --color-on-fill: #0f1714;
+  --color-sodium: #e8a33d;
+  --color-sodium-soft: #3a2b12;
+  --color-sodium-ink: #f0be6a;
+  --color-on-sodium: #14231c;
+  --color-danger: #f2948a;
+  --color-danger-soft: #3b1c19;
+  --color-warning: #f0be6a;
+  --color-warning-soft: #3a2b12;
+  /* rider-night: end */
+  --color-info: #8cc3ea;
+  --color-info-soft: #16293a;
+  --color-placeholder: #26302b;
+  --color-focus: #74bd9b;
+  --shadow-float: 0 10px 30px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.4);
+  --shadow-overlay: 0 16px 40px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.4);
 }
 
 [data-app="rider"] h1,
 [data-app="rider"] h2,
-[data-app="rider"] .r-display {
-  font-family: var(--font-admin-heading, var(--font-admin-body)), ui-sans-serif, system-ui, sans-serif;
-  letter-spacing: -0.01em;
+[data-app="rider"] h3 {
+  letter-spacing: -0.015em;
 }
 
 [data-app="rider"] .r-num {
@@ -405,4 +476,4 @@
     opacity: 0;
   }
 }
-/* ===== UI38 rider look: end ===== */
+/* ===== UI41 rider look: end ===== */

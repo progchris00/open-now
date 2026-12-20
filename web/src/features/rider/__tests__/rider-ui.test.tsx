@@ -43,7 +43,7 @@ describe("rider home (UI1)", () => {
     const today = (await screen.findByRole("heading", { name: "Today" })).closest("div")!;
     expect(within(today).getByText("4")).toBeTruthy();
     expect(within(today).getByText("₱236.00")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "See earnings" }).getAttribute("href")).toBe("/rider/earnings");
+    expect(screen.getByRole("link", { name: "See earnings" }).getAttribute("href")).toBe("/rider/wallet");
   });
 
   it("a new offer fills the phone screen and vibrates once", async () => {
