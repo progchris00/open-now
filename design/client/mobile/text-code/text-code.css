@@ -59,7 +59,7 @@ body {
 
 .header {
   height: 15.5%;
-  min-height: 125px;
+  min-height: 100px;
   max-height: 270px;
   flex-shrink: 0;
 

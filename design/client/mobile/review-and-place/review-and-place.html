@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenNow — Review Order</title>
+    <link rel="stylesheet" href="review-and-place.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main class="device">
+      <div class="app-screen">
+        <header class="app-header">
+          <button class="back-button" type="button" aria-label="Go back">
+            <img
+              class="back-icon"
+              aria-hidden="true"
+              src="../../assets/icons/utility/arrow-right.svg"
+              alt="Back Icon"
+            />
+          </button>
+          <div class="header-title">
+            <img
+              class="receipt-icon"
+              aria-hidden="true"
+              src="../../assets/icons/utility/receipt.svg"
+              alt="Receipt Icon"
+            />
+            <h1>Review order</h1>
+          </div>
+        </header>
+
+        <div class="scroll-area">
+          <section class="info-card shop-card">
+            <div class="card-icon-wrap">
+              <img
+                class="shop-icon"
+                aria-hidden="true"
+                src="../../assets/icons/utility/shop.svg"
+                alt="Shop Icon"
+              />
+            </div>
+            <div class="card-content">
+              <div class="card-topline">
+                <div>
+                  <h2>Shop and items</h2>
+                  <p class="shop-name">Kanto Eats</p>
+                  <p class="muted">
+                    3 items <span class="dot">•</span> ₱285.00
+                  </p>
+                </div>
+                <button class="edit-action" type="button">
+                  Edit <span class="chevron"></span>
+                </button>
+              </div>
+              <div class="product-row" aria-label="Order item thumbnails">
+                <img
+                  class="product-image"
+                  aria-hidden="true"
+                  src="../../assets/graphics-illustrations/mobile/shop-page/food-images/chicken-adobo.jpeg"
+                  alt="Food"
+                />
+                <img
+                  class="product-image"
+                  aria-hidden="true"
+                  src="../../assets/graphics-illustrations/mobile/shop-page/food-images/lechon-kawali.jpeg"
+                  alt="Food"
+                />
+                <img
+                  class="product-image"
+                  aria-hidden="true"
+                  src="../../assets/graphics-illustrations/mobile/shop-page/food-images/pancit-canton.jpeg"
+                  alt="Food"
+                />
+                <div class="product-more">+1</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="info-card delivery-card">
+            <div class="card-icon-wrap">
+              <img
+                class="location-icon"
+                aria-hidden="true"
+                src="../../assets/icons/utility/location.svg"
+                alt="Location Icon"
+              />
+            </div>
+            <div class="card-content">
+              <div class="card-topline">
+                <div>
+                  <h2>Deliver to</h2>
+                  <p class="recipient">John Dela Cruz</p>
+                  <p class="muted">0917 123 4567</p>
+                  <p class="address">
+                    Brgy. Poblacion, San Jose, Antique<br />Near the municipal
+                    hall
+                  </p>
+                </div>
+                <button class="edit-action" type="button">
+                  Edit <span class="chevron"></span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="info-card payment-card">
+            <div class="card-icon-wrap">
+              <img
+                class="payment-icon"
+                aria-hidden="true"
+                src="../../assets/icons/utility/payment-summary.svg"
+                alt="Payment Icon"
+              />
+            </div>
+            <div class="card-content">
+              <h2>Payment summary</h2>
+              <div class="price-list">
+                <div class="price-row">
+                  <span>Subtotal</span><span>₱285.00</span>
+                </div>
+                <div class="price-row">
+                  <span>Delivery fee <span class="info-symbol">i</span></span>
+                  <span>₱40.00</span>
+                </div>
+                <div class="price-row">
+                  <span>Service fee <span class="info-symbol">i</span></span>
+                  <span>₱10.00</span>
+                </div>
+              </div>
+              <div class="total-row">
+                <strong>Total, pay in cash</strong>
+                <strong class="total-amount">₱335.00</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="bill-section">
+            <h2>Your bill</h2>
+            <div
+              class="bill-options"
+              role="group"
+              aria-label="Cash bill preference"
+            >
+              <button type="button" class="bill-option">Exact amount</button>
+              <button type="button" class="bill-option">Bill</button>
+              <button type="button" class="bill-option selected">Bills</button>
+              <button type="button" class="bill-option">Other</button>
+            </div>
+            <p class="bill-helper">Your change is shown here</p>
+
+            <label class="senior-option">
+              <input type="checkbox" />
+              <span class="custom-checkbox" aria-hidden="true"></span>
+              <span>Senior or PWD: Show your ID at the door</span>
+            </label>
+
+            <p class="cancel-note">
+              <span class="info-symbol large">i</span>
+              <span>Free to cancel until the shop starts preparing.</span>
+            </p>
+          </section>
+        </div>
+
+        <footer class="bottom-action">
+          <button class="place-order-button" type="button">
+            <img
+              class="cash-icon"
+              aria-hidden="true"
+              src="../../assets/icons/utility/place-order.svg"
+              alt="Place Order"
+            />
+            <span>Place order, cash on delivery</span>
+          </button>
+        </footer>
+      </div>
+    </main>
+  </body>
+</html>

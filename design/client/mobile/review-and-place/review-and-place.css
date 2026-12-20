@@ -1,0 +1,549 @@
+/* OpenNow — Review Order screen
+   Responsive native-mobile mockup inside a laptop browser.
+   Replace icon and product placeholder elements with your assets. */
+
+:root {
+  --color-brand-orange: #f45b35;
+  --color-brand-green: #173d32;
+  --color-brand-yellow: #e8bd43;
+  --color-brand-coral: #e9685d;
+  --color-surface-cream: #faf8f4;
+  --color-text-charcoal: #242624;
+  --color-white: #ffffff;
+  --color-border: #e7e2d9;
+  --color-muted-surface: #f1eee7;
+  --font-family-sans:
+    "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #e9eceb;
+  color: var(--color-text-charcoal);
+  font-family: var(--font-family-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Laptop browser canvas: the mobile app is centered, not stretched wide. */
+.device {
+  width: min(430px, 100vw);
+  height: min(900px, 100dvh);
+  overflow: hidden;
+  background: var(--color-surface-cream);
+  box-shadow: 0 10px 35px rgba(20, 30, 25, 0.14);
+}
+
+.app-screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--color-surface-cream);
+}
+
+.app-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 122px;
+  min-height: 122px;
+  padding: 24px 24px 30px;
+  color: var(--color-white);
+  background: var(--color-brand-green);
+  border-bottom-left-radius: 34px;
+  border-bottom-right-radius: 34px;
+}
+
+.header-title {
+  position: relative;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  flex-grow: 1;
+}
+
+.header-title h1 {
+  margin: 0;
+  font-size: 27px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.25px;
+}
+
+.back-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.scroll-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px 16px 20px;
+}
+
+.scroll-area::-webkit-scrollbar {
+  display: none;
+}
+
+.info-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 16px;
+  margin-bottom: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+
+.card-icon-wrap {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 17px;
+  background: #e8f1e4;
+}
+
+.card-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.card-content h2,
+.bill-section h2 {
+  margin: 0;
+  color: #111312;
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.45px;
+}
+
+.card-topline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.shop-name,
+.recipient {
+  margin: 0 0 3px;
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: #111312;
+}
+
+.muted {
+  margin: 0;
+  color: #4a4c4a;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.dot {
+  padding: 0 3px;
+}
+
+.edit-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand-orange);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.chevron {
+  width: 10px;
+  height: 10px;
+  border-top: 2.5px solid var(--color-text-charcoal);
+  border-right: 2.5px solid var(--color-text-charcoal);
+  transform: rotate(45deg);
+  margin-right: 2px;
+}
+
+.product-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 15px;
+  overflow-x: scroll;
+}
+.product-row::-webkit-scrollbar {
+    display: none;
+}
+
+.product-image,
+.product-more {
+  width: 68px;
+  height: 68px;
+  flex: 0 0 68px;
+  border-radius: 13px;
+}
+
+.product-placeholder {
+  border: 1px solid rgba(36, 38, 36, 0.04);
+}
+
+.product-more {
+  display: grid;
+  place-items: center;
+  background: var(--color-muted-surface);
+  color: #111312;
+  font-size: 17px;
+  font-weight: 700;
+  background-image: url("../../assets/graphics-illustrations/mobile/shop-page/food-images/pork-sisig.jpeg");}
+
+.delivery-card {
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+
+.address {
+  margin: 0;
+  color: #4a4c4a;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.payment-card {
+  padding-top: 18px;
+  padding-bottom: 16px;
+}
+
+.price-list {
+  display: grid;
+  gap: 9px;
+  margin-top: 8px;
+}
+
+.price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: #4a4c4a;
+  font-size: 15px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.info-symbol {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  margin-left: 3px;
+  border: 1.6px solid currentColor;
+  border-radius: 50%;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 600;
+  vertical-align: -1px;
+}
+
+.total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px solid var(--color-border);
+  color: #111312;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.total-amount {
+  flex: 0 0 auto;
+  padding: 8px 13px;
+  border-radius: 30px;
+  background: #e8f1e4;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bill-section {
+  padding: 13px 4px 5px;
+}
+
+.bill-section h2 {
+  margin-bottom: 8px;
+  font-size: 20px;
+}
+
+.bill-options {
+  display: grid;
+  grid-template-columns: 1.45fr 0.75fr 0.85fr 0.85fr;
+  gap: 7px;
+}
+
+.bill-option {
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 7px;
+  border: 1px solid #cfcac2;
+  border-radius: 25px;
+  background: transparent;
+  color: var(--color-brand-green);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bill-option.selected {
+  border-color: var(--color-brand-green);
+  background: var(--color-brand-green);
+  color: var(--color-white);
+}
+
+.bill-helper {
+  margin: 8px 0 18px;
+  color: #4a4c4a;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.senior-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #171918;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+}
+
+.senior-option input {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.custom-checkbox {
+  display: block;
+  position: relative;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border: 1.7px solid #4a4c4a;
+  border-radius: 5px;
+  background: transparent;
+  pointer-events: none;
+}
+
+.senior-option input:checked + .custom-checkbox {
+  background: var(--color-brand-green);
+  border-color: var(--color-brand-green);
+  box-shadow: inset 0 0 0 5px var(--color-surface-cream);
+}
+
+.senior-option input:focus-visible + .custom-checkbox {
+  outline: 3px solid rgba(23, 61, 50, 0.3);
+  outline-offset: 2px;
+}
+
+.cancel-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 16px 0 4px;
+  color: #4a4c4a;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.info-symbol.large {
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+  margin: 1px 0 0;
+  font-size: 12px;
+}
+
+.bottom-action {
+  flex: 0 0 auto;
+  padding: 14px 16px 18px;
+  background: var(--color-surface-cream);
+}
+
+.place-order-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 58px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--color-brand-orange);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 700;
+  text-align: center;
+}
+
+.receipt-icon {
+  width: 38px;
+  height: auto;
+}
+.back-icon {
+  width: 22px;
+  height: 22px;
+  transform: rotate(180deg);
+}
+.shop-icon,
+.payment-icon {
+  width: 32px;
+  height: auto;
+}
+.location-icon {
+  width: 25.75px;
+  height: auto;
+}
+.cash-icon {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+}
+
+/* Small laptop windows and compact mobile heights. */
+@media (max-width: 480px) {
+  body {
+    display: block;
+    background: var(--color-surface-cream);
+  }
+
+  .device {
+    width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .app-header {
+    border-bottom-left-radius: 28px;
+    border-bottom-right-radius: 28px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .scroll-area {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+@media (max-height: 760px) and (min-width: 481px) {
+  .app-header {
+    flex-basis: 96px;
+    min-height: 96px;
+    padding-top: 16px;
+    padding-bottom: 22px;
+  }
+
+  .scroll-area {
+    padding-top: 14px;
+    padding-bottom: 12px;
+  }
+
+  .info-card {
+    padding-top: 14px;
+    padding-bottom: 14px;
+    margin-bottom: 9px;
+  }
+
+  .bottom-action {
+    padding-top: 10px;
+    padding-bottom: 12px;
+  }
+
+  .place-order-button {
+    min-height: 52px;
+  }
+}
+
+@media (max-width: 360px) {
+  .info-card {
+    gap: 10px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .card-icon-wrap {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .card-content h2,
+  .shop-name,
+  .recipient {
+    font-size: 16px;
+  }
+
+  .product-image,
+  .product-more {
+    width: 58px;
+    height: auto;
+    flex-basis: 58px;
+  }
+
+  .bill-options {
+    gap: 5px;
+  }
+
+  .bill-option {
+    font-size: 11px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+}
