@@ -21,6 +21,7 @@ import { isCurrent, NAV } from "@/features/shell/nav";
 import { SupportIcon } from "@/features/support/SupportIcon";
 import { cn } from "@/lib/cn";
 
+import { OfferTakeover } from "./OfferTakeover";
 import { applyTheme } from "./theme";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -177,11 +178,15 @@ export function RiderShell({ header, children }: { header?: ReactNode; children:
       <Rail />
       <div className="min-w-0">
         <StatusStrip header={header} />
-        <main id="content" className="w-full px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:px-8 lg:pt-6 lg:pb-10">
+        <main
+          id="content"
+          className="w-full px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] has-[[data-dock]]:pb-[calc(12rem+env(safe-area-inset-bottom))] lg:px-8 lg:pt-6 lg:pb-10 lg:has-[[data-dock]]:pb-10"
+        >
           {children}
         </main>
       </div>
       <TabBar />
+      <OfferTakeover />
     </div>
   );
 }

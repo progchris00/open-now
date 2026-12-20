@@ -53,7 +53,8 @@ beforeEach(() => {
       HttpResponse.json({ enabled: false, available: false, line: [], distance_km: "0.0", minutes: null, reason: "off" }),
     ),
     http.post(`${API}/api/rider/*`, async ({ request }) => {
-      const text = await request.text();
+      const json = request.headers.get("content-type")?.includes("json");
+      const text = json ? await request.text() : "";
       posts.push({ url: new URL(request.url).pathname, body: text ? JSON.parse(text) : null });
       return HttpResponse.json({ ...ME, online: true });
     }),

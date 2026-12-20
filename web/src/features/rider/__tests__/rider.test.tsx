@@ -7,6 +7,7 @@ import { API, server } from "@/test/msw";
 import { renderWithQuery } from "@/test/render";
 
 import { RiderGate } from "../RiderGate";
+import { OfferTakeover } from "../kit/OfferTakeover";
 import { RiderRide } from "../ride/RiderRide";
 
 
@@ -175,7 +176,7 @@ describe("RiderHome (R2, R3)", () => {
       http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: null })),
     );
     const user = userEvent.setup();
-    renderWithQuery(<RiderRide />);
+    renderWithQuery(<OfferTakeover />);
 
     const card = await screen.findByRole("dialog", { name: "New delivery" });
     expect(within(card).getByText("₱540.00")).toBeTruthy();
@@ -196,7 +197,7 @@ describe("RiderTask (R4-R6)", () => {
     renderWithQuery(<RiderRide />);
 
     expect(await screen.findByText("₱540.00", { selector: ".text-sodium-ink" })).toBeTruthy();
-    expect(screen.getByText(/Order #42/)).toBeTruthy();
+    expect(screen.getByText(/Show Order #42/)).toBeTruthy();
     await swipe(user, /^Paid the shop ₱540.00/);
 
     await vi.waitFor(() =>

@@ -68,15 +68,15 @@ export function Panel({ children, className, as: Tag = "section", ...rest }: { c
 
 /**
  * The one next action, under the thumb. Phone: floats above the tab bar
- * (with a spacer so content never hides behind it). Desktop: sits at the
+ * (the shell adds bottom room when a dock is on the page). Desktop: at the
  * bottom of the working column and sticks while scrolling.
  */
 export function ActionDock({ children, label = "Next action" }: { children: ReactNode; label?: string }) {
   return (
     <>
-      <div aria-hidden="true" className="h-24 lg:hidden" />
       <div
         role="region"
+        data-dock=""
         aria-label={label}
         className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 mx-auto grid max-w-xl gap-2 rounded-dock bg-surface p-2 shadow-float lg:sticky lg:inset-x-auto lg:bottom-6 lg:mx-0 lg:max-w-none"
       >

@@ -89,11 +89,12 @@ for (const viewport of [
     // Rider: the offer, then pay ₱540 at pickup.
     await rider.goto("/rider");
     await expect(rider.getByText("₱540.00").first()).toBeVisible({ timeout: 30_000 });
-    await rider.getByRole("button", { name: "Accept" }).click();
-    await rider.goto("/rider/tasks");
-    await expect(rider.getByText("Pay the shop ₱540.00")).toBeVisible();
-    await rider.getByRole("button", { name: "I paid the shop" }).click();
-    await rider.getByRole("alertdialog").getByRole("button", { name: "Yes, I paid" }).click();
+    await rider.getByRole("dialog", { name: "New delivery" }).getByRole("button", { name: "Accept" }).click();
+    // UI41-2: the delivery is on Ride; money steps are swiped or pressed twice.
+    await expect(rider.getByRole("heading", { name: "Go to the shop" })).toBeVisible();
+    const pay = rider.getByRole("button", { name: /^Paid the shop ₱540\.00/ });
+    await pay.click();
+    await pay.click();
     await expect(rider.getByText(/Paid. Waiting for the shop/)).toBeVisible();
 
     // Shop: the cash arrived.
@@ -120,8 +121,9 @@ for (const viewport of [
     // straight line from the shop).
     await expect(rider.getByRole("region", { name: "Directions" })).toContainText("To the customer");
     await expect(rider.getByText("Photo saved. Start directions to the customer.")).toBeVisible();
-    await rider.getByRole("button", { name: "I collected ₱1,000.00" }).click();
-    await rider.getByRole("alertdialog").getByRole("button", { name: "Yes, collected" }).click();
+    const collect = rider.getByRole("button", { name: /^Collected ₱1,000\.00/ });
+    await collect.click();
+    await collect.click();
     // UI11-3: a photo of the package at the door before Delivered.
     await rider.getByLabel("Photo at the door").setInputFiles({
       name: "door.png",
@@ -129,9 +131,10 @@ for (const viewport of [
       buffer: Buffer.from(PICKUP_PNG, "base64"),
     });
     await rider.getByRole("button", { name: "Use this photo" }).click();
-    await rider.getByRole("button", { name: "Mark Delivered" }).click();
-    await rider.getByRole("alertdialog").getByRole("button", { name: "Yes, delivered" }).click();
-    await expect(rider.getByText("No delivery right now.")).toBeVisible();
+    const done = rider.getByRole("button", { name: /^Mark delivered/ });
+    await done.click();
+    await done.click();
+    await expect(rider.getByText("Delivered. You earned ₱59.00.")).toBeVisible();
     await rider.goto("/rider");
     // UI1: cash on hand shows in the online line and, once earnings load,
     // in the Today summary too; either proves the money moved.
