@@ -6,13 +6,17 @@
  * never say which of the number or the password was wrong. After sign-in
  * the admin goes back to ?next= (an /admin page only) or the desk.
  */
+import { ShieldCheck } from "lucide-react";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { type AdminLoginStep, useAdminLogin, useAdminRecovery, useAdminVerify } from "@/api/auth";
 import { ApiError } from "@/api/client";
 import { AuthenticatorQr } from "@/features/admin/AuthenticatorQr";
+import { cn } from "@/lib/cn";
 import { RecoveryCodesPanel as RecoveryCodes } from "../security/RecoveryCodesPanel";
+import { useAdminTheme } from "../AdminRoot";
 
 import { Button, adButton } from "../ui/button";
 import { Field, Input } from "../ui/field";
@@ -191,26 +195,49 @@ export function AdminSignIn() {
   const next = safeNext(params.get("next"));
   const idleMinutes = Number(params.get("mins")) || 30;
   const [step, setStep] = useState<AdminLoginStep | null>(null);
+  const { theme } = useAdminTheme();
+  const tone = theme === "dark" ? "dark" : "light";
+  const at = step ? 1 : 0;
   return (
     // UI37-1: just the form, centred. min-h-dvh with padding (not fixed centring), so a short phone with the keyboard open scrolls.
+    // UI42-1 "Control room": the shared palette and font, a two-step progress, and a raised form.
     <div>
       <main id="content" className="grid min-h-dvh place-items-center px-4 py-10 md:px-10">
-        <div className="grid w-full max-w-[26rem] gap-8">
-          <div className="grid gap-2">
-            <p className="text-lg font-bold text-ad-green">Openow admin</p>
-            <h1 className="text-[30px] leading-tight font-bold">
-              {step ? "Enter your authenticator code" : "Sign in to the desk"}
-            </h1>
-            <p className="text-ad-muted">
-              {step ? "Step 2 of 2. The code changes every 30 seconds." : "Step 1 of 2. For Openow staff only."}
-            </p>
+        <div className="grid w-full max-w-[28rem] gap-6">
+          <div className="flex items-center gap-3">
+            <Image src={`/admin/logo/openow-mark-${tone}.png`} alt="Openow" width={40} height={40} className="size-10" priority />
+            <p className="text-lg font-extrabold text-ad-ink">Openow admin</p>
           </div>
-          {params.get("why") === "idle" && !step && (
-            <p role="status" className="rounded-lg bg-ad-raised p-3 text-ad-ink">
-              You were signed out after {idleMinutes} minutes without activity.
-            </p>
-          )}
-          {step ? <CodeStep step={step} next={next} /> : <PasswordStep onDone={setStep} />}
+          <div className="grid gap-5 rounded-[1.25rem] bg-ad-surface p-6 shadow-[0_10px_30px_rgb(20_35_28/0.08)] sm:p-8">
+            <div className="grid gap-3">
+              <ol aria-label="Sign-in steps" className="grid grid-cols-2 gap-1.5">
+                {["Password", "Authenticator code"].map((label, index) => (
+                  <li
+                    key={label}
+                    aria-current={index === at ? "step" : undefined}
+                    className={cn("h-1.5 rounded-full", index < at ? "bg-ad-green" : index === at ? "bg-ad-amber" : "bg-ad-line")}
+                  >
+                    <span className="sr-only">{`${label}${index < at ? ", done" : index === at ? ", now" : ""}`}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="text-sm font-bold text-ad-green">{`Step ${at + 1} of 2`}</p>
+              <h1 className="text-[28px] leading-tight">{step ? "Enter your authenticator code" : "Sign in to the desk"}</h1>
+              <p className="text-ad-muted">
+                {step ? "The code changes every 30 seconds." : "Use your Openow staff number and password."}
+              </p>
+            </div>
+            {params.get("why") === "idle" && !step && (
+              <p role="status" className="rounded-lg bg-ad-raised p-3 text-ad-ink">
+                You were signed out after {idleMinutes} minutes without activity.
+              </p>
+            )}
+            {step ? <CodeStep step={step} next={next} /> : <PasswordStep onDone={setStep} />}
+          </div>
+          <p className="flex items-center justify-center gap-2 text-center text-sm text-ad-muted">
+            <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-ad-green" />
+            Staff only. Every sign-in and action is recorded.
+          </p>
         </div>
       </main>
     </div>

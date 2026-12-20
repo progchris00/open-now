@@ -3,10 +3,13 @@
 /**
  * UI4-2 The admin console's frame (replaces AppShell for /admin): the work
  * rail on the left, a top bar (quick search, theme, the admin, sign out),
- * and the page. 1024 px and up: full rail. 768–1023: icon rail. Phones: a
- * top bar with Waiting and Menu sheets. The sign-in page has no frame.
+ * and the page. 1024 px and up: full rail. 768–1023: icon rail.
+ * UI42-1 "Control room": the waiting strip sits above every page; phones get
+ * a bottom bar (Dashboard, Orders, Waiting sheet, Menu sheet). The sign-in
+ * page has no frame.
  */
-import { Menu, Search } from "lucide-react";
+import { ClipboardList, Hourglass, LayoutDashboard, Menu, Search } from "lucide-react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
@@ -21,13 +24,13 @@ import { AdminLogo } from "./AdminLogo";
 import { ProfileMenu } from "./ProfileMenu";
 import { NotificationsMenu } from "./NotificationsMenu";
 import { MessengerMenu } from "../messages/MessengerMenu";
-import { IconButton } from "../ui/button";
 import { Drawer } from "../ui/drawer";
 import { CommandPalette } from "./CommandPalette";
 import { ShortcutsHelp } from "./ShortcutsHelp";
 import { useAdminKeys } from "./useKeys";
 import { waitingLines } from "./routes";
-import { WorkRail } from "./WorkRail";
+import { Waiting, WaitingStrip, WorkRail } from "./WorkRail";
+import { cn } from "@/lib/cn";
 
 /* The old screens (until each is rebuilt) follow html.dark; keep them in step. */
 function useLegacyDark(dark: boolean) {
@@ -48,6 +51,8 @@ function Frame({ children }: { children: ReactNode }) {
   const { theme } = useAdminTheme();
   const [search, setSearch] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [waitingSheet, setWaitingSheet] = useState(false);
+  const pathname = usePathname();
   const searchButton = useRef<HTMLButtonElement>(null);
   // UI11-1: opened by keyboard (Ctrl K, /): focus returns with a visible ring.
   const openSearch = useCallback(() => {
@@ -77,17 +82,8 @@ function Frame({ children }: { children: ReactNode }) {
           <WorkRail counts={counts.data} failed={counts.isError} compact />
         </div>
       </aside>
-      <div className="grid min-w-0 grid-rows-[auto_1fr]">
+      <div className="grid min-w-0 grid-rows-[auto_auto_1fr]">
         <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-ad-line bg-ad-bg/95 px-4 py-2 max-[400px]:gap-1 max-[400px]:px-3 backdrop-blur md:px-6">
-          {/* UI25-1: on phones the menu comes first (left), then the logo mark. */}
-          <IconButton label={waiting ? `Menu, ${waiting} waiting` : "Menu"} className="relative -ml-1 shrink-0 md:hidden" onClick={() => setMenu(true)}>
-              <Menu aria-hidden="true" className="size-5" />
-              {waiting > 0 && (
-                <span aria-hidden="true" className="ad-num absolute -top-0.5 -right-0.5 rounded-full bg-ad-amber px-1 text-xs font-bold text-ad-ink">
-                  {waiting}
-                </span>
-              )}
-            </IconButton>
           <span className="md:hidden">
             <AdminLogo variant="bar" />
           </span>
@@ -120,7 +116,8 @@ function Frame({ children }: { children: ReactNode }) {
             {signedIn && <ProfileMenu />}
           </div>
         </header>
-        <main id="content" tabIndex={-1} className="min-w-0 px-4 py-6 max-[400px]:px-3 max-[400px]:py-4 md:px-6 md:py-8 xl:px-8">
+        <WaitingStrip counts={counts.data} failed={counts.isError} />
+        <main id="content" tabIndex={-1} className="min-w-0 px-4 pt-6 pb-28 max-[400px]:px-3 max-[400px]:pt-4 md:px-6 md:py-8 xl:px-8">
           {/* UI31-7 / UI33-1: an admin who isn't Full knows what their role allows. */}
           {signedIn && me.data?.admin_access && me.data.admin_access !== "full" && <RoleNote access={me.data.admin_access} />}
           {/* UI36-2: sign out after a while without activity. */}
@@ -130,6 +127,46 @@ function Frame({ children }: { children: ReactNode }) {
           </div>
         </main>
       </div>
+      <nav
+          aria-label="Admin (phone)"
+          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-ad-line bg-ad-surface px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] md:hidden"
+        >
+          {[
+            { href: "/admin", label: "Dashboard", icon: LayoutDashboard, current: pathname === "/admin" },
+            { href: "/admin/orders", label: "Orders", icon: ClipboardList, current: pathname.startsWith("/admin/orders") },
+          ].map(({ href, label, icon: Icon, current }) => (
+            <Link key={href} href={href} aria-current={current ? "page" : undefined} className={PHONE_TAB}>
+              <span className={cn(PHONE_PILL, current && "bg-ad-green text-ad-on-fill")}>
+                <Icon aria-hidden="true" className="size-5" />
+              </span>
+              {label}
+            </Link>
+          ))}
+          <button type="button" onClick={() => setWaitingSheet(true)} className={PHONE_TAB}>
+            <span className={cn(PHONE_PILL, "relative")}>
+              <Hourglass aria-hidden="true" className="size-5" />
+              {waiting > 0 && (
+                <span aria-hidden="true" className="ad-num absolute -top-1 right-1 min-w-5 rounded-full bg-ad-amber px-1 text-xs font-extrabold text-on-sodium">
+                  {waiting}
+                </span>
+              )}
+            </span>
+            <span>
+              Waiting<span className="sr-only">{`, ${waiting}`}</span>
+            </span>
+          </button>
+          <button type="button" onClick={() => setMenu(true)} className={PHONE_TAB}>
+            <span className={PHONE_PILL}>
+              <Menu aria-hidden="true" className="size-5" />
+            </span>
+            Menu
+          </button>
+        </nav>
+      {waitingSheet && (
+        <Drawer title="Waiting" onClose={() => setWaitingSheet(false)}>
+          <Waiting counts={counts.data} failed={counts.isError} onNavigate={() => setWaitingSheet(false)} />
+        </Drawer>
+      )}
       {menu && (
         <Drawer side="left" title="Openow admin" onClose={() => setMenu(false)}>
           <WorkRail counts={counts.data} failed={counts.isError} onNavigate={() => setMenu(false)} />
@@ -156,6 +193,9 @@ export function AdminFrame({ children }: { children: ReactNode }) {
     </AdminRoot>
   );
 }
+
+const PHONE_TAB = "grid min-h-14 justify-items-center gap-0.5 text-xs font-semibold text-ad-muted";
+const PHONE_PILL = "grid h-8 w-14 place-items-center rounded-full";
 
 function RoleNote({ access }: { access: string }) {
   const roles = useAdminRoles();

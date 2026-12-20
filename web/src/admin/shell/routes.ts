@@ -1,6 +1,6 @@
 /**
  * UI4-2: the admin console's pages and its waiting queues. The URLs are the
- * same as before; only the grouping and names are the console's own.
+ * same as before. UI42-1: five groups, Now, People, Money, Trust and Setup.
  */
 import {
   Bell,
@@ -38,26 +38,26 @@ export type AdminPage = {
 };
 
 export const PAGES: AdminPage[] = [
-  { label: "Dashboard", href: "/admin", group: "Today", icon: LayoutDashboard, key: "d" },
-  { label: "Orders", href: "/admin/orders", group: "Today", icon: ClipboardList, key: "o" },
-  { label: "Messages", href: "/admin/messages", group: "Today", icon: MessagesSquare, rail: false },
-  { label: "Notifications", href: "/admin/notifications", group: "Today", icon: Bell, rail: false },
-  { label: "Today's shops", href: "/admin/shops-today", group: "Today", icon: CalendarCheck, key: "t" },
-  { label: "Shops", href: "/admin/shops", group: "People and places", icon: Store },
-  { label: "Riders", href: "/admin/riders", group: "People and places", icon: Bike },
-  { label: "Approvals", href: "/admin/approvals", group: "People and places", icon: UserCheck, key: "a" },
-  { label: "Areas", href: "/admin/areas", group: "People and places", icon: MapPin },
+  { label: "Dashboard", href: "/admin", group: "Now", icon: LayoutDashboard, key: "d" },
+  { label: "Orders", href: "/admin/orders", group: "Now", icon: ClipboardList, key: "o" },
+  { label: "Messages", href: "/admin/messages", group: "Now", icon: MessagesSquare, rail: false },
+  { label: "Notifications", href: "/admin/notifications", group: "Now", icon: Bell, rail: false },
+  { label: "Today's shops", href: "/admin/shops-today", group: "Now", icon: CalendarCheck, key: "t" },
+  { label: "Shops", href: "/admin/shops", group: "People", icon: Store },
+  { label: "Riders", href: "/admin/riders", group: "People", icon: Bike },
+  { label: "Approvals", href: "/admin/approvals", group: "People", icon: UserCheck, key: "a" },
   { label: "Cash & payments", href: "/admin/money", group: "Money", icon: Wallet, key: "m" },
   { label: "Monthly bills", href: "/admin/bills", group: "Money", icon: ReceiptText, key: "b" },
   { label: "Complaints", href: "/admin/complaints", group: "Trust", icon: MessageSquareWarning, key: "c" },
   { label: "Reviews", href: "/admin/reviews", group: "Trust", icon: Star },
-  { label: "Reports", href: "/admin/reports", group: "System", icon: ChartColumn, key: "r" },
-  { label: "Audit log", href: "/admin/audit", group: "System", icon: History },
-  { label: "Places to fix", href: "/admin/places", group: "System", icon: MapPin, rail: false },
-  { label: "Settings", href: "/admin/settings", group: "System", icon: Settings, key: "s", rail: false },
-  { label: "Security", href: "/admin/security", group: "System", icon: ShieldCheck, rail: false },
-  { label: "Admin team", href: "/admin/team", group: "System", icon: UsersRound, rail: false },
-  { label: "Profile", href: "/admin/profile", group: "System", icon: UserRound, rail: false },
+  { label: "Areas", href: "/admin/areas", group: "Setup", icon: MapPin },
+  { label: "Reports", href: "/admin/reports", group: "Setup", icon: ChartColumn, key: "r" },
+  { label: "Audit log", href: "/admin/audit", group: "Setup", icon: History },
+  { label: "Places to fix", href: "/admin/places", group: "Setup", icon: MapPin, rail: false },
+  { label: "Settings", href: "/admin/settings", group: "Setup", icon: Settings, key: "s", rail: false },
+  { label: "Security", href: "/admin/security", group: "Setup", icon: ShieldCheck, rail: false },
+  { label: "Admin team", href: "/admin/team", group: "Setup", icon: UsersRound, rail: false },
+  { label: "Profile", href: "/admin/profile", group: "Setup", icon: UserRound, rail: false },
 ];
 
 export function isCurrentPage(page: AdminPage, pathname: string): boolean {

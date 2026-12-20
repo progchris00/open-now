@@ -36,7 +36,7 @@ function PausedChip({ count }: { count: number }) {
 export function Desk() {
   const dashboard = useDashboard();
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <PageHeader
         title="Dashboard"
         description="Today at a glance."
@@ -49,7 +49,7 @@ export function Desk() {
         (display: contents) and order-* stacks: figures, map, glance,
         activity, per hour + top shops, cash.
       */}
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
         <div data-column="main" className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-6">
           <div className="order-1 min-w-0 xl:order-none">
             <FiguresStrip />
