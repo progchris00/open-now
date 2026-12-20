@@ -7,11 +7,17 @@ import { API, server } from "@/test/msw";
 import { renderWithQuery } from "@/test/render";
 
 import { RiderGate } from "../RiderGate";
-import { RiderHome } from "../RiderHome";
-import { RiderTask } from "../RiderTask";
+import { RiderRide } from "../ride/RiderRide";
 
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/rider" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/rider", useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+
+const swipe = async (user: ReturnType<typeof userEvent.setup>, name: RegExp) => {
+  const control = await screen.findByRole("button", { name });
+  await user.click(control);
+  await user.click(control);
+};
+
 
 const AREAS = [
   { id: 1, name: "Kalibo", province: "Aklan", paused: false, pause_reason: "", lat: 11.7, lng: 122.36 },
@@ -133,7 +139,7 @@ describe("RiderHome (R2, R3)", () => {
       http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: null })),
     );
     const user = userEvent.setup();
-    renderWithQuery(<RiderHome />);
+    renderWithQuery(<RiderRide />);
 
     await user.type(await screen.findByLabelText("Cash you have now"), "1000");
     await user.click(screen.getByRole("button", { name: "Go online" }));
@@ -169,9 +175,9 @@ describe("RiderHome (R2, R3)", () => {
       http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: null })),
     );
     const user = userEvent.setup();
-    renderWithQuery(<RiderHome />);
+    renderWithQuery(<RiderRide />);
 
-    const card = (await screen.findByText("New delivery")).closest("section")!;
+    const card = await screen.findByRole("dialog", { name: "New delivery" });
     expect(within(card).getByText("₱540.00")).toBeTruthy();
     expect(within(card).getByText("₱59.00")).toBeTruthy();
     expect(within(card).getByText(/left to accept/)).toBeTruthy();
@@ -187,12 +193,11 @@ describe("RiderTask (R4-R6)", () => {
   it("R4: pays the shop the amount shown", async () => {
     server.use(http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: task("ready") })));
     const user = userEvent.setup();
-    renderWithQuery(<RiderTask />);
+    renderWithQuery(<RiderRide />);
 
-    expect(await screen.findByText(/Pay the shop ₱540.00/)).toBeTruthy();
+    expect(await screen.findByText("₱540.00", { selector: ".text-sodium-ink" })).toBeTruthy();
     expect(screen.getByText(/Order #42/)).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "I paid the shop" }));
-    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Yes, I paid" }));
+    await swipe(user, /^Paid the shop ₱540.00/);
 
     await vi.waitFor(() =>
       expect(posts.map((p) => p.url)).toContain("/api/rider/orders/42/pickup"),
@@ -204,17 +209,16 @@ describe("RiderTask (R4-R6)", () => {
       http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: task("with_rider") })),
     );
     const user = userEvent.setup();
-    renderWithQuery(<RiderTask />);
+    renderWithQuery(<RiderRide />);
 
-    expect(await screen.findByText(/Collect ₱599.00/)).toBeTruthy();
-    expect(screen.getByText(/Give ₱401.00 change/)).toBeTruthy();
+    const money = await screen.findByRole("region", { name: "Money at the door" });
+    expect(within(money).getByText("₱599.00")).toBeTruthy();
+    expect(within(money).getByText("₱401.00")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Call Juan" }).getAttribute("href")).toBe(
       "tel:+639171234567",
     );
-    await user.click(screen.getByRole("button", { name: "I collected ₱1,000.00" }));
-    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Yes, collected" }));
-    await user.click(await screen.findByRole("button", { name: "Mark Delivered" }));
-    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Yes, delivered" }));
+    await swipe(user, /^Collected ₱1,000.00/);
+    await swipe(user, /^Mark delivered/);
 
     await vi.waitFor(() =>
       expect(posts.map((p) => p.url)).toEqual([
@@ -236,22 +240,25 @@ describe("RiderTask (R4-R6)", () => {
       }),
     );
     const user = userEvent.setup();
-    renderWithQuery(<RiderTask />);
-    await user.click(await screen.findByRole("button", { name: "I collected ₱1,000.00" }));
-    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Yes, collected" }));
+    renderWithQuery(<RiderRide />);
+    await swipe(user, /^Collected ₱1,000.00/);
     expect(await screen.findByText("Photograph the package at the door, not the customer.")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Mark Delivered" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Mark delivered/ })).toBeNull();
     await user.upload(screen.getByLabelText("Photo at the door"), new File(["x"], "door.png", { type: "image/png" }));
     await user.click(screen.getByRole("button", { name: "Use this photo" }));
-    expect(await screen.findByRole("button", { name: "Mark Delivered" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /^Mark delivered/ })).toBeTruthy();
     expect(posts.map((p) => p.url)).toContain("/api/rider/orders/42/delivery-photo");
   });
 
   it("shows when there is no task", async () => {
-    server.use(http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: null })));
-    renderWithQuery(<RiderTask />);
+    server.use(
+      http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: null })),
+      http.get(`${API}/api/rider/me`, () => HttpResponse.json(rider({ online: true }))),
+      http.get(`${API}/api/rider/offer`, () => HttpResponse.json({ offer: null })),
+    );
+    renderWithQuery(<RiderRide />);
 
-    expect(await screen.findByText("No delivery right now.")).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Looking for orders near you" })).toBeTruthy();
   });
 });
 
@@ -261,7 +268,7 @@ describe("Something went wrong (R7)", () => {
       http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: task("with_rider") })),
     );
     const user = userEvent.setup();
-    renderWithQuery(<RiderTask />);
+    renderWithQuery(<RiderRide />);
 
     await user.click(await screen.findByRole("button", { name: "Something went wrong" }));
     await user.selectOptions(screen.getByLabelText("What happened"), "unreachable");
@@ -283,7 +290,7 @@ describe("Something went wrong (R7)", () => {
     server.use(
       http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: task("failed") })),
     );
-    renderWithQuery(<RiderTask />);
+    renderWithQuery(<RiderRide />);
 
     expect(await screen.findByText(/Return to the shop/)).toBeTruthy();
     expect(screen.getByText(/refunds you ₱540.00 plus the return fee/)).toBeTruthy();
@@ -298,7 +305,7 @@ describe("Task map (R1)", () => {
         HttpResponse.json({ order: task("with_rider", { drop_lat: 11.71, drop_lng: 122.37 }) }),
       ),
     );
-    renderWithQuery(<RiderTask />);
+    renderWithQuery(<RiderRide />);
 
     expect(await screen.findByRole("region", { name: "Task map" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Directions in Google Maps" })).toBeTruthy();
@@ -325,10 +332,10 @@ describe("Proof-of-pickup photo (R2)", () => {
       }),
     );
     const user = userEvent.setup();
-    renderWithQuery(<RiderTask />);
+    renderWithQuery(<RiderRide />);
 
     expect(await screen.findByRole("heading", { name: "Take a photo of the order" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "I collected ₱1,000.00" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Collected ₱1,000.00/ })).toBeNull();
     const input = screen.getByLabelText("Photo of the order");
     expect(input.getAttribute("capture")).toBe("environment");
 
@@ -340,7 +347,7 @@ describe("Proof-of-pickup photo (R2)", () => {
     await user.upload(screen.getByLabelText("Photo of the order"), photo());
     await user.click(screen.getByRole("button", { name: "Use this photo" }));
 
-    expect(await screen.findByRole("button", { name: "I collected ₱1,000.00" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /^Collected ₱1,000.00/ })).toBeTruthy();
   });
 
   it("says when the photo could not be sent", async () => {
@@ -355,7 +362,7 @@ describe("Proof-of-pickup photo (R2)", () => {
       ),
     );
     const user = userEvent.setup();
-    renderWithQuery(<RiderTask />);
+    renderWithQuery(<RiderRide />);
 
     await user.upload(await screen.findByLabelText("Photo of the order"), photo());
     await user.click(screen.getByRole("button", { name: "Use this photo" }));
