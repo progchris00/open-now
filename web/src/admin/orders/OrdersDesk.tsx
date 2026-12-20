@@ -515,6 +515,11 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
   const page = data?.page ?? 1;
 
   const dispatchRow = dispatch.data?.find((o) => o.id === openId);
+  // UI42-2: the dialog says the shop and how long it has waited (or when it was placed).
+  const openRow = data?.results.find((o) => o.id === openId);
+  const subtitle = openRow
+    ? `${openRow.shop_name}, ${openRow.needs_rider ? `waiting ${waited(openRow.created_at, now)}` : `placed ${placed(openRow.created_at)}`}`
+    : undefined;
   const summary = useOrdersSummary();
   const ordersView = usePageView("orders");
 
@@ -600,6 +605,7 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
             rowLabel={(o) => `Order #${o.id}`}
             onOpen={(o) => setOpen(`order-${o.id}`)}
             openKey={openId}
+            rowVersion={(o) => `${o.status}|${o.rider_name ?? ""}|${o.needs_rider ? 1 : 0}`}
             server={{
               page,
               pageSize: Number(filters.page_size) || 10,
@@ -616,7 +622,7 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
         )}
       </FilterRail>
       {openId !== null && (
-        <Modal title={`Order #${openId}`} onClose={() => setOpen(null)}>
+        <Modal title={`Order #${openId}`} subtitle={subtitle} onClose={() => setOpen(null)}>
           <OrderDetail id={openId} dispatch={dispatchRow} riders={riders.data ?? []} />
         </Modal>
       )}

@@ -58,7 +58,7 @@ describe("Needs you now (UI42-2)", () => {
     serveQueues();
     inRoot(<NeedsYou />);
     const hero = await screen.findByRole("region", { name: "Needs you now" });
-    const queues = within(hero).getByRole("list", { name: "Orders right now" });
+    const queues = await within(hero).findByRole("list", { name: "Orders right now" });
     const rider = await within(queues).findByRole("link", { name: "Needs a rider: 2" });
     expect(rider.getAttribute("href")).toBe("/admin/orders?view=needs_rider");
     expect(rider.getAttribute("data-warn")).toBe("true");

@@ -12,6 +12,7 @@ import { PageHeader } from "../ui/page-header";
 import { Activity } from "./Activity";
 import { DashboardMap } from "./DashboardMap";
 import { Glance } from "./Glance";
+import { NeedsYou } from "./NeedsYou";
 import { WaitsPanel } from "./WaitsPanel";
 import { CashPanel, FiguresStrip, HourPanel, TopShopsPanel } from "./Stats";
 
@@ -39,9 +40,11 @@ export function Desk() {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <PageHeader
         title="Dashboard"
-        description="Today at a glance."
+        description="Work first, then today's figures."
         actions={<PausedChip count={dashboard.data?.tiles.paused_areas ?? 0} />}
       />
+      {/* UI42-2: the work comes first, across the full width. */}
+      <NeedsYou />
       {/*
         UI7-5 two columns on wide screens: main (figures, map, per hour + top
         shops, cash & payments) and a sticky side (at a glance, activity), so

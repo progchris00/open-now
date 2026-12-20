@@ -37,9 +37,14 @@ const weekday = () => new Date().toLocaleDateString("en-PH", { weekday: "long", 
 
 type Tone = "up" | "down" | "flat";
 
-function Figure({ label, value, note, tone }: { label: string; value: React.ReactNode; note?: string; tone?: Tone }) {
+/** UI42-2: warn marks a figure that asks for action (amber tile); tone is only the trend. */
+function Figure({ label, value, note, tone, warn }: { label: string; value: React.ReactNode; note?: string; tone?: Tone; warn?: boolean }) {
   return (
-    <div className="grid min-w-0 content-start gap-0.5 border-r border-b border-ad-line px-4 py-3">
+    <div
+      data-figure
+      data-warn={warn || undefined}
+      className={cn("grid min-w-0 content-start gap-0.5 border-r border-b border-ad-line px-4 py-3", warn && "bg-ad-amber-soft")}
+    >
       <dt className="text-sm text-ad-muted">{label}</dt>
       <dd className="ad-num text-[22px] leading-tight font-semibold tracking-tight break-words @2xl:text-[26px]">{value}</dd>
       {note && (
@@ -55,7 +60,7 @@ function Figure({ label, value, note, tone }: { label: string; value: React.Reac
 const pct = (share: number | null) => (share === null ? "–" : `${Math.round(share * 100)}%`);
 
 /** UI7-6: every figure an admin may choose, from one stats call. */
-function figureOf(key: FigureKey, s: AdminStats, day: string): { value: React.ReactNode; note?: string; tone?: Tone } {
+function figureOf(key: FigureKey, s: AdminStats, day: string): { value: React.ReactNode; note?: string; tone?: Tone; warn?: boolean } {
   switch (key) {
     case "orders": {
       const c = compare(s.orders, s.orders_last_week, day);
@@ -72,13 +77,19 @@ function figureOf(key: FigureKey, s: AdminStats, day: string): { value: React.Re
         value: pct(s.cancelled_share),
         note: "Of today's orders",
         tone: s.cancelled_share !== null && s.cancelled_share >= 0.1 ? "down" : "flat",
+        warn: s.cancelled_share !== null && s.cancelled_share >= 0.1,
       };
     case "avg_order_value":
       return { value: s.avg_order_value === null ? "–" : <Peso value={s.avg_order_value} />, note: "Delivered orders today" };
     case "open_orders":
       return { value: s.open_orders.toLocaleString("en-PH"), note: "Right now" };
     case "waiting_for_rider":
-      return { value: s.waiting_for_rider.toLocaleString("en-PH"), note: "Right now", tone: s.waiting_for_rider > 0 ? "down" : "flat" };
+      return {
+        value: s.waiting_for_rider.toLocaleString("en-PH"),
+        note: "Right now",
+        tone: s.waiting_for_rider > 0 ? "down" : "flat",
+        warn: s.waiting_for_rider > 0,
+      };
     case "riders_online":
       return { value: s.riders_online.toLocaleString("en-PH"), note: "Right now" };
     case "new_customers":
@@ -91,6 +102,7 @@ function figureOf(key: FigureKey, s: AdminStats, day: string): { value: React.Re
             value: s.slowest_area,
             note: `${s.slowest_area_minutes} min typical wait for a rider today`,
             tone: (s.slowest_area_minutes ?? 0) > 15 ? "down" : "flat",
+            warn: (s.slowest_area_minutes ?? 0) > 15,
           }
         : { value: "–", note: "No rider waits yet today" };
   }
@@ -163,10 +175,10 @@ export function TodayFigures({ stats, keys = DEFAULT_FIGURES, custom = {} }: { s
         {keys.map((key) => {
           if (key.startsWith("custom:")) {
             const c = custom[key];
-            return c ? <Figure key={key} label={c.label} value={c.node} note={c.note} tone={c.warn ? "down" : c.tone} /> : null;
+            return c ? <Figure key={key} label={c.label} value={c.node} note={c.note} tone={c.warn ? "down" : c.tone} warn={c.warn} /> : null;
           }
           const f = figureOf(key as FigureKey, stats, day);
-          return <Figure key={key} label={labelOf(key)} value={f.value} note={f.note} tone={f.tone} />;
+          return <Figure key={key} label={labelOf(key)} value={f.value} note={f.note} tone={f.tone} warn={f.warn} />;
         })}
       </dl>
     </div>

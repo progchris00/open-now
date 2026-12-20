@@ -8,7 +8,7 @@
  * so screen readers still get a table).
  */
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -46,7 +46,35 @@ type TableProps<Row> = {
   prefKey?: string;
   /** UI12-2: pages come from the server (Orders); the footer asks for them. */
   server?: { page: number; pageSize: number; count: number; onPage: (page: number) => void; onPageSize: (size: number) => void; busy?: boolean };
+  /** UI42-2: what makes a row "changed" (status, rider…): a live update highlights that row once. */
+  rowVersion?: (row: Row) => string;
 };
+
+/** UI42-2: keys whose version changed (or that are new) since the last rows. */
+export function changedKeys(before: Map<string | number, string>, after: Map<string | number, string>): Set<string | number> {
+  const out = new Set<string | number>();
+  for (const [key, version] of after) if (before.get(key) !== version) out.add(key);
+  return out;
+}
+
+/** UI42-2: the rows that just changed, for about 1.6 s; never on first load, rows stay where they are. */
+function useFlash<Row>(rows: Row[], rowKey: (row: Row) => string | number, rowVersion?: (row: Row) => string) {
+  const versions = (list: Row[]) => new Map(rowVersion ? list.map((row) => [rowKey(row), rowVersion(row)] as const) : []);
+  const [seen, setSeen] = useState(() => ({ rows, versions: versions(rows) }));
+  const [flash, setFlash] = useState<Set<string | number>>(() => new Set());
+  if (rowVersion && seen.rows !== rows) {
+    const next = versions(rows);
+    const changed = changedKeys(seen.versions, next);
+    setSeen({ rows, versions: next });
+    if (changed.size) setFlash(changed);
+  }
+  useEffect(() => {
+    if (!flash.size) return;
+    const timer = setTimeout(() => setFlash(new Set()), 1600);
+    return () => clearTimeout(timer);
+  }, [flash]);
+  return flash;
+}
 
 
 /** First, last and around the current page, with "…" for gaps (1-based). */
@@ -158,7 +186,9 @@ export function Table<Row>({
   initialQuery = "",
   server,
   prefKey,
+  rowVersion,
 }: TableProps<Row>) {
+  const flash = useFlash(rows, rowKey, rowVersion);
   const prefs = useTablePrefs();
   const sizeName = prefKey ?? tableKey(caption);
   const [picked, setPicked] = useState(() => readPick(sizeName));
@@ -308,6 +338,7 @@ export function Table<Row>({
                   <tr
                     key={key}
                     aria-label={rowLabel(row)}
+                    data-updated={flash.has(key) || undefined}
                     // UI11-2: a click anywhere on the row opens it (the first
                     // cell stays a real button for keyboard and screen readers);
                     // links and buttons inside the row keep their own job.
@@ -320,8 +351,9 @@ export function Table<Row>({
                         : undefined
                     }
                     className={cn(
-                      "border-b border-ad-line last:border-0 max-sm:grid max-sm:gap-1 max-sm:p-3",
+                      "border-b border-ad-line transition-colors duration-700 last:border-0 max-sm:grid max-sm:gap-1 max-sm:p-3",
                       onOpen && "cursor-pointer hover:bg-ad-raised",
+                      flash.has(key) && "bg-ad-amber-soft",
                       openKey === key && "bg-ad-green-soft",
                     )}
                   >
