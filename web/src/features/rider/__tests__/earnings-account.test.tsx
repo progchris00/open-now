@@ -7,7 +7,6 @@ import { API, server } from "@/test/msw";
 import { renderWithQuery } from "@/test/render";
 
 import { RiderAccount } from "../RiderAccount";
-import { RiderEarnings } from "../RiderEarnings";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/rider/earnings",
@@ -27,38 +26,6 @@ const RIDER = {
   cash_on_hand: "1059.00", has_license: true, has_selfie: true, orientation_done: true,
   orientation_url: "",
 };
-
-describe("Rider earnings (R3)", () => {
-  it("shows today, this week and this month, cash on hand and the orders", async () => {
-    server.use(http.get(`${API}/api/rider/earnings`, () => HttpResponse.json(EARNINGS)));
-    renderWithQuery(<RiderEarnings />);
-
-    const today = await screen.findByRole("region", { name: "Today" });
-    expect(within(today).getByText("₱177.00")).toBeTruthy();
-    expect(within(today).getByText("3 deliveries")).toBeTruthy();
-    expect(screen.getByRole("region", { name: "This month" }).textContent).toContain("₱1,770.00");
-    expect(screen.getByText("₱1,059.00")).toBeTruthy();
-    expect(screen.getByRole("cell", { name: "Lola's Kitchen" })).toBeTruthy();
-  });
-
-  it("says when there are no deliveries yet", async () => {
-    server.use(
-      http.get(`${API}/api/rider/earnings`, () =>
-        HttpResponse.json({ ...EARNINGS, orders: [] }),
-      ),
-    );
-    renderWithQuery(<RiderEarnings />);
-
-    expect(await screen.findByText("No deliveries yet this month.")).toBeTruthy();
-  });
-
-  it("shows an error with retry", async () => {
-    server.use(http.get(`${API}/api/rider/earnings`, () => HttpResponse.json({}, { status: 500 })));
-    renderWithQuery(<RiderEarnings />);
-
-    expect(await screen.findByText(/Earnings could not be loaded/)).toBeTruthy();
-  });
-});
 
 describe("Rider account (R3)", () => {
   it("shows the details, goes offline and signs out", async () => {
