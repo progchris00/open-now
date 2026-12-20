@@ -16,6 +16,7 @@ import { ErrorState, LoadingState } from "@/components/ui/states";
 import { cn } from "@/lib/cn";
 import { formatPeso } from "@/lib/money";
 
+import { RiderColumns } from "./kit/layout";
 import { EmptyState, StatusPill } from "./ui";
 
 const TZ = "Asia/Manila";
@@ -126,13 +127,23 @@ export function RiderOrders() {
     router.replace(pathname, { scroll: false });
   };
 
+  const summary = totals ? (
+    <section aria-labelledby="orders-total" className="grid gap-1 rounded-card bg-surface p-5">
+      <h2 id="orders-total" className="text-sm font-semibold text-muted">
+        {filtered ? "These orders" : "This month"}
+      </h2>
+      <p className="r-num text-readout text-brand-strong night:text-brand">{formatPeso(totals.fees)}</p>
+      <p className="font-semibold">{`earned from ${totals.orders} ${totals.orders === 1 ? "order" : "orders"}`}</p>
+    </section>
+  ) : null;
+
   return (
-    <div className="mx-auto grid w-full max-w-2xl gap-4">
-      <h1 className="text-2xl font-bold">Orders</h1>
+    <RiderColumns aside={summary}>
+      <h1 className="text-readout">Orders</h1>
 
       <div className="grid gap-2.5">
-        <label className="flex min-h-11 items-center gap-2 rounded-control border border-field bg-surface px-3 focus-within:border-brand">
-          <Search aria-hidden="true" className="size-4 text-muted" />
+        <label className="flex min-h-12 items-center gap-2 rounded-full border border-field bg-surface px-4 focus-within:border-brand focus-within:ring-4 focus-within:ring-focus">
+          <Search aria-hidden="true" className="size-5 text-muted" />
           <span className="sr-only">Search shop or order number</span>
           <input
             type="search"
@@ -152,8 +163,8 @@ export function RiderOrders() {
       </div>
 
       {totals && (
-        <p className="text-sm font-semibold text-muted" aria-live="polite">
-          {`${totals.orders} ${totals.orders === 1 ? "order" : "orders"} · ${formatPeso(totals.fees)} earned`}
+        <p className="text-sm font-semibold text-muted xl:sr-only" aria-live="polite">
+          {`${totals.orders} ${totals.orders === 1 ? "order" : "orders"}, ${formatPeso(totals.fees)} earned`}
         </p>
       )}
 
@@ -176,27 +187,26 @@ export function RiderOrders() {
         />
       ) : (
         [...groups].map(([day, items]) => (
-          <section key={day} aria-label={day} className="grid gap-1.5">
-            <h2 className="px-1 text-xs font-semibold text-muted">{day}</h2>
-            <ul className="grid gap-2">
+          <section key={day} aria-label={day} className="grid gap-2">
+            <h2 className="px-1 text-sm font-bold text-muted">{day}</h2>
+            <ul className="grid divide-y divide-line overflow-hidden rounded-card bg-surface">
               {items.map((row) => {
                 const [label, tone] = ORDER_STATUS[row.status] ?? [row.status, "neutral"];
                 return (
                   <li key={row.id}>
-                    <Link href={`/rider/orders/${row.id}`} className="flex items-center gap-3 rounded-card border border-line bg-surface p-4 hover:border-brand/40">
+                    <Link href={`/rider/orders/${row.id}`} className="flex min-h-20 items-center gap-3 px-5 py-4 hover:bg-canvas">
                       <div className="grid min-w-0 flex-1 gap-1">
                         <div className="flex items-center justify-between gap-2">
                           <span className="truncate font-semibold">{row.shop_name}</span>
-                          <span className="r-num shrink-0 font-bold">{formatPeso(row.fee)}</span>
+                          <span className="r-num shrink-0 text-[1.0625rem] font-extrabold">{formatPeso(row.fee)}</span>
                         </div>
                         <p className="truncate text-sm text-muted">
                           {row.pickup_barangay || "Shop"} → {row.dropoff_barangay || "Customer"}
                         </p>
-                        <div className="flex items-center gap-2 text-xs text-muted">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
                           <StatusPill tone={tone}>{label}</StatusPill>
                           <span className="r-num">{timeLabel(row.created_at)}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{row.payment_method === "online" ? "Online" : "Cash"}</span>
+                          <span>{row.payment_method === "online" ? "Paid online" : "Cash"}</span>
                           <span className="ml-auto">#{row.id}</span>
                         </div>
                       </div>
@@ -214,6 +224,6 @@ export function RiderOrders() {
           Load more
         </Button>
       )}
-    </div>
+    </RiderColumns>
   );
 }
