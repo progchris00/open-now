@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenNow - Verify Number</title>
+    <link rel="stylesheet" href="text-code.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <main class="app-container">
+      <div class="screen">
+        <!-- HEADER -->
+        <header class="header">
+          <div class="header-content">
+            <button class="back-button" aria-label="Go back">
+              <img
+                class="back-icon"
+                src="../../assets/icons/utility/arrow-right.svg"
+                alt="Back Icon"
+              />
+            </button>
+            <div class="brand">
+              <div class="logo-placeholder">
+                <img
+                  class="opennow-logo"
+                  src="../../assets/logo/opennow-logo-white-transparent.png"
+                  alt="Opennow's Logo"
+                />
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <section class="content">
+          <!-- ILLUSTRATION -->
+          <div class="illustration-container">
+            <img
+              class="illustration-image"
+              src="../../assets/graphics-illustrations/mobile/text-code/mobile-phone-text-code.svg"
+              alt="Mobile Phone's Text Code Illustration"
+            />
+          </div>
+
+          <!-- TITLE -->
+          <div class="heading">
+            <h1>Verify your number</h1>
+
+            <p>First order only. A 6-digit code was sent to your number.</p>
+          </div>
+
+          <!-- OTP INPUT -->
+          <div class="otp-container">
+            <input
+              type="text"
+              class="otp-input active"
+              maxlength="1"
+              inputmode="numeric"
+              aria-label="Digit 1"
+              autofocus
+            />
+
+            <input
+              type="text"
+              class="otp-input"
+              maxlength="1"
+              inputmode="numeric"
+              aria-label="Digit 2"
+            />
+
+            <input
+              type="text"
+              class="otp-input"
+              maxlength="1"
+              inputmode="numeric"
+              aria-label="Digit 3"
+            />
+
+            <input
+              type="text"
+              class="otp-input"
+              maxlength="1"
+              inputmode="numeric"
+              aria-label="Digit 4"
+            />
+
+            <input
+              type="text"
+              class="otp-input"
+              maxlength="1"
+              inputmode="numeric"
+              aria-label="Digit 5"
+            />
+
+            <input
+              type="text"
+              class="otp-input"
+              maxlength="1"
+              inputmode="numeric"
+              aria-label="Digit 6"
+            />
+          </div>
+
+          <!-- RESEND TIMER -->
+          <div class="resend-container">
+            <p class="resend-text">Resend code when the timer ends</p>
+
+            <div class="timer">
+              <img
+                class="timer-icon"
+                src="../../assets/icons/status/clock.svg"
+                alt="Timer Icon"
+              />
+
+              <span>00:59</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- BOTTOM CTA -->
+        <footer class="footer">
+          <button class="verify-button">
+            <span>Verify and continue</span>
+
+            <img
+              class="button-arrow"
+              src="../../assets/icons/utility/arrow-right.svg"
+              alt="Continue Icon"
+            />
+          </button>
+        </footer>
+      </div>
+    </main>
+  </body>
+</html>
