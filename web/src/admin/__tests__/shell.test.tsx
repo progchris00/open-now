@@ -65,7 +65,7 @@ describe("collapsible rail groups (UI7-1)", () => {
     await user.click(money);
     expect(money.getAttribute("aria-expanded")).toBe("false");
     expect(within(fullNav()).queryByRole("link", { name: "Monthly bills" })).toBeNull();
-    const today = within(fullNav()).getByRole("button", { name: /Today/ });
+    const today = within(fullNav()).getByRole("button", { name: /Now/ });
     await user.click(today);
     // The page you are on keeps its group open.
     expect(today.getAttribute("aria-expanded")).toBe("true");
@@ -77,7 +77,7 @@ describe("collapsible rail groups (UI7-1)", () => {
   it("a closed group still shows how much is waiting in it", async () => {
     const user = userEvent.setup();
     render();
-    await user.click(within(fullNav()).getByRole("button", { name: /People and places/ }));
+    await user.click(within(fullNav()).getByRole("button", { name: /People/ }));
     expect(await within(fullNav()).findByText("2 waiting")).toBeTruthy();
   });
 

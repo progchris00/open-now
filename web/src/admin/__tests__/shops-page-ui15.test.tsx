@@ -55,8 +55,8 @@ beforeEach(() => {
 });
 
 describe("Shops page (UI15-6)", () => {
-  it("is in the nav under People and places", () => {
-    expect(PAGES.find((p) => p.href === "/admin/shops")?.group).toBe("People and places");
+  it("is in the nav under People", () => {
+    expect(PAGES.find((p) => p.href === "/admin/shops")?.group).toBe("People");
   });
 
   it("cards with counts filter the list; a row opens the shop's page", async () => {
