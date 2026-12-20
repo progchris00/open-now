@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { API, server } from "@/test/msw";
 import { renderWithQuery } from "@/test/render";
 
-import { RiderAccount } from "../RiderAccount";
+import { RiderMe as RiderAccount } from "../me/RiderMe";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/rider/earnings",

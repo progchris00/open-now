@@ -52,7 +52,7 @@ describe("rider orders (UI39-4)", () => {
   it("lists orders with a summary, status pills and links to each", async () => {
     renderWithQuery(<RiderOrders />);
     expect(await screen.findByRole("heading", { level: 1, name: "Orders" })).toBeTruthy();
-    expect(await screen.findByText("2 orders · ₱40.00 earned")).toBeTruthy();
+    expect(await screen.findByText("2 orders, ₱40.00 earned")).toBeTruthy();
     const lola = screen.getByRole("link", { name: /Lola's Kitchen/ });
     expect(lola.getAttribute("href")).toBe("/rider/orders/1");
     expect(within(lola).getByText("Delivered")).toBeTruthy();
@@ -62,9 +62,9 @@ describe("rider orders (UI39-4)", () => {
   it("filters on the server and keeps them in the address", async () => {
     const user = userEvent.setup();
     renderWithQuery(<RiderOrders />);
-    await screen.findByText("2 orders · ₱40.00 earned");
+    await screen.findByText("2 orders, ₱40.00 earned");
     await user.click(screen.getByRole("radio", { name: "Returned" }));
-    expect(await screen.findByText("1 order · ₱40.00 earned")).toBeTruthy();
+    expect(await screen.findByText("1 order, ₱40.00 earned")).toBeTruthy();
     expect(queries.some((q) => q.get("status") === "returned")).toBe(true);
     expect(replace).toHaveBeenCalledWith(expect.stringContaining("status=returned"), { scroll: false });
   });
@@ -72,11 +72,11 @@ describe("rider orders (UI39-4)", () => {
   it("says when nothing matches, with a way to clear filters", async () => {
     const user = userEvent.setup();
     renderWithQuery(<RiderOrders />);
-    await screen.findByText("2 orders · ₱40.00 earned");
+    await screen.findByText("2 orders, ₱40.00 earned");
     await user.type(screen.getByRole("searchbox", { name: "Search shop or order number" }), "zzz");
     expect(await screen.findByText("No orders match these filters.")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Clear filters" }));
-    expect(await screen.findByText("2 orders · ₱40.00 earned")).toBeTruthy();
+    expect(await screen.findByText("2 orders, ₱40.00 earned")).toBeTruthy();
   });
 
   it("an order shows its timeline, money and a way to report a problem", async () => {
