@@ -34,6 +34,11 @@ function serve(tiles = TILES) {
       HttpResponse.json({ figures: ["orders", "sales", "delivery_minutes", "cancelled_share"], cash: ["cash_with_riders", "bills_collected_this_month", "bills_due"] }),
     ),
     http.get(`${API}/api/admin/area-waits`, () => HttpResponse.json([])),
+    // UI42-2: the Needs you now queues.
+    http.get(`${API}/api/admin/orders/summary`, () =>
+      HttpResponse.json({ orders_today: 24, same_day_last_week: 20, needs_rider: 0, in_progress: 3, delivered_today: 21, ended_today: 0 }),
+    ),
+    http.get(`${API}/api/admin/dispatch`, () => HttpResponse.json([])),
     http.get(`${API}/api/admin/glance`, () =>
       HttpResponse.json({ period: "day", as_of: new Date().toISOString(), labels: ["a", "b"], riders: [1, 2], customers: [1, 1], shops: [3, 3], customers_total: 2 }),
     ),
