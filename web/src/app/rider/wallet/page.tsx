@@ -1,8 +1,9 @@
 "use client";
 
-import { RiderEarnings } from "@/features/rider/RiderEarnings";
 import { RiderGate } from "@/features/rider/RiderGate";
+import { RiderWallet } from "@/features/rider/wallet/RiderWallet";
 
+/** UI41-3: Wallet (Earnings before). */
 export default function Page() {
-  return <RiderGate>{() => <RiderEarnings />}</RiderGate>;
+  return <RiderGate>{() => <RiderWallet />}</RiderGate>;
 }
