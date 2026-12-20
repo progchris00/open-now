@@ -176,6 +176,7 @@ export function ShopsDesk() {
             columns={columns}
             rowKey={(s) => s.id}
             rowLabel={(s) => s.name}
+            rowVersion={(s) => s.status ?? ""}
             onOpen={(s) => router.push(`/admin/shops/${s.id}`)}
             empty={
               rows.length === 0

@@ -66,14 +66,15 @@ describe("approvals say who decided and when (UI42-3)", () => {
     expect(await within(recent).findByText("Nothing approved yet.")).toBeTruthy();
   });
 
-  it("the approve confirm says the effect and that the decision is recorded", async () => {
+  // UI19-3 stays: no "recorded in the audit log" note; the effect is said, the history is the list above.
+  it("the approve confirm says the effect, with no audit-log note", async () => {
     serve();
     nav.search = "tab=shops&open=shop-1";
     render();
     await userEvent.click(await screen.findByRole("button", { name: "Approve shop" }));
-    const dialog = await screen.findByRole("dialog", { name: "Approve Shop 1?" });
+    const dialog = await screen.findByRole("alertdialog", { name: "Approve Shop 1?" });
     expect(dialog.textContent).toContain("The shop goes live for customers in its area.");
-    expect(dialog.textContent).toContain("Your name and the time go in the audit log.");
+    expect(dialog.textContent).not.toMatch(/audit log/i);
   });
 });
 
