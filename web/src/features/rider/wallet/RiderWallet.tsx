@@ -15,6 +15,7 @@ import { ErrorState, LoadingState } from "@/components/ui/states";
 import { cn } from "@/lib/cn";
 import { formatPeso } from "@/lib/money";
 
+import { Freshness } from "../kit/Freshness";
 import { Readout, RiderColumns } from "../kit/layout";
 import { EmptyState } from "../ui";
 
@@ -116,6 +117,7 @@ export function RiderWallet() {
   return (
     <RiderColumns aside={periods}>
       <h1 className="text-readout">Wallet</h1>
+      <Freshness updatedAt={earnings.dataUpdatedAt} />
       <CashOnHand cash={Number(data.cash_on_hand)} alert={alert} />
 
       <section aria-labelledby="earnings-heading" className="grid gap-4 rounded-card bg-surface p-5">
@@ -132,7 +134,7 @@ export function RiderWallet() {
                 aria-checked={pick === key}
                 onClick={() => setPick(key)}
                 className={cn(
-                  "min-h-10 rounded-full px-1.5 text-[0.8125rem] font-bold whitespace-nowrap sm:px-3 sm:text-sm",
+                  "min-h-12 rounded-full px-1.5 text-[0.8125rem] font-bold whitespace-nowrap sm:px-3 sm:text-sm",
                   pick === key ? "bg-brand text-on-fill" : "text-muted hover:text-ink",
                 )}
               >

@@ -16,6 +16,7 @@ import { ErrorState, LoadingState } from "@/components/ui/states";
 import { cn } from "@/lib/cn";
 import { formatPeso } from "@/lib/money";
 
+import { Freshness } from "./kit/Freshness";
 import { RiderColumns } from "./kit/layout";
 import { EmptyState, StatusPill } from "./ui";
 
@@ -72,7 +73,7 @@ function Chips<T extends string>({ label, options, value, onChange }: { label: s
           aria-checked={value === key}
           onClick={() => onChange(key)}
           className={cn(
-            "min-h-9 shrink-0 rounded-full border px-3.5 text-sm font-semibold whitespace-nowrap",
+            "min-h-12 shrink-0 rounded-full border px-3.5 text-sm font-semibold whitespace-nowrap",
             value === key ? "border-brand bg-brand text-on-fill" : "border-line bg-surface text-muted",
           )}
         >
@@ -140,6 +141,7 @@ export function RiderOrders() {
   return (
     <RiderColumns aside={summary}>
       <h1 className="text-readout">Orders</h1>
+      <Freshness updatedAt={list.dataUpdatedAt} />
 
       <div className="grid gap-2.5">
         <label className="flex min-h-12 items-center gap-2 rounded-full border border-field bg-surface px-4 focus-within:border-brand focus-within:ring-4 focus-within:ring-focus">
