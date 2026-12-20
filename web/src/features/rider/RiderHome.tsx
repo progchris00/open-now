@@ -172,7 +172,7 @@ function TodaySummary({ alert }: { alert: number }) {
           />
         </div>
       </div>
-      <Link href="/rider/earnings" className="inline-flex items-center gap-1 justify-self-start text-sm font-semibold text-brand">
+      <Link href="/rider/wallet" className="inline-flex items-center gap-1 justify-self-start text-sm font-semibold text-brand">
         See earnings <ChevronRight aria-hidden="true" className="size-4" />
       </Link>
     </section>

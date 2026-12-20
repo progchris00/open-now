@@ -21,7 +21,7 @@ describe("rider shell (UI38-1)", () => {
     const home = screen.getByRole("link", { name: "Openow home" });
     expect(within(home).getByRole("img", { name: "Openow" })).toBeTruthy();
     const nav = screen.getByRole("navigation", { name: "Main (phone)" });
-    expect(within(nav).getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page");
+    expect(within(nav).getByRole("link", { name: "Ride" }).getAttribute("aria-current")).toBe("page");
   });
 
   it("leaves customer and shop screens alone", () => {

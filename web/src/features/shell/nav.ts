@@ -54,13 +54,13 @@ export const NAV: Record<Role, NavItem[]> = {
     { label: "Records", href: "/merchant/records" },
     { label: "Settings", href: "/merchant/settings" },
   ],
+  // UI41: four places, named by what the rider wants. Ride also covers the
+  // old Tasks page; Wallet and Me the old Earnings and Account addresses.
   rider: [
-    { label: "Home", href: "/rider" },
-    { label: "Tasks", href: "/rider/tasks" },
-    // UI39-4: the rider's own order history.
+    { label: "Ride", href: "/rider", match: ["/rider/tasks"] },
     { label: "Orders", href: "/rider/orders" },
-    { label: "Earnings", href: "/rider/earnings" },
-    { label: "Account", href: "/rider/account" },
+    { label: "Wallet", href: "/rider/wallet", match: ["/rider/earnings"] },
+    { label: "Me", href: "/rider/me", match: ["/rider/account"] },
   ],
   admin: [
     { label: "Dashboard", href: "/admin", group: "Today", icon: LayoutDashboard, phone: "Dashboard" },

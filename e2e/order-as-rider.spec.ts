@@ -41,7 +41,7 @@ test("a rider orders food and goes back to rider mode", async ({ browser, baseUR
   await page.getByRole("button", { name: "Back to rider mode" }).click();
   await expect(page).toHaveURL(/\/rider$/);
   await expect(page.getByRole("link", { name: "Order food" })).toHaveCount(0);
-  await page.goto("/rider/account");
+  await page.goto("/rider/me");
   await expect(page.getByRole("switch", { name: "Customer mode" })).toHaveAttribute(
     "aria-checked",
     "false",
