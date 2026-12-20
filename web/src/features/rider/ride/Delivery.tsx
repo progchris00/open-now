@@ -330,7 +330,7 @@ export function Delivery({ order, onDelivered }: { order: Task; onDelivered: (fe
           )}
           {order.senior_pwd && <p className="font-bold">Check the Senior or PWD ID.</p>}
           {other === null ? (
-            <button type="button" onClick={() => setOther("")} className="min-h-11 justify-self-start font-semibold text-brand underline-offset-4 hover:underline">
+            <button type="button" onClick={() => setOther("")} className="min-h-12 justify-self-start font-semibold text-brand underline-offset-4 hover:underline">
               The customer paid a different amount
             </button>
           ) : (

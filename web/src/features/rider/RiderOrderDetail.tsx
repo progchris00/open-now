@@ -109,12 +109,12 @@ export function RiderOrderDetail({ id }: { id: number }) {
         <Section title="Your photos">
           <div className="flex flex-wrap gap-2">
             {o.has_pickup_photo && (
-              <a href={`/api/rider/orders/${o.id}/photo/pickup`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-control border border-line px-3 text-sm font-semibold text-brand">
+              <a href={`/api/rider/orders/${o.id}/photo/pickup`} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-control border border-line px-3 text-sm font-semibold text-brand">
                 <Camera aria-hidden="true" className="size-4" /> Pickup photo
               </a>
             )}
             {o.has_delivery_photo && (
-              <a href={`/api/rider/orders/${o.id}/photo/delivery`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-control border border-line px-3 text-sm font-semibold text-brand">
+              <a href={`/api/rider/orders/${o.id}/photo/delivery`} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-control border border-line px-3 text-sm font-semibold text-brand">
                 <Camera aria-hidden="true" className="size-4" /> Delivery photo
               </a>
             )}
@@ -122,7 +122,7 @@ export function RiderOrderDetail({ id }: { id: number }) {
         </Section>
       )}
 
-      <Link href="/rider/support" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-line bg-surface font-semibold text-brand">
+      <Link href="/rider/support" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-control border border-line bg-surface font-semibold text-brand">
         <MessageCircle aria-hidden="true" className="size-4" />
         Report a problem
       </Link>

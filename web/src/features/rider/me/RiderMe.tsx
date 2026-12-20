@@ -89,7 +89,7 @@ function LookChoice() {
             aria-checked={choice === value}
             onClick={() => setThemeChoice(value)}
             className={cn(
-              "min-h-11 rounded-full px-1.5 text-[0.8125rem] leading-tight font-bold sm:text-sm",
+              "min-h-12 rounded-full px-1.5 text-[0.8125rem] leading-tight font-bold sm:text-sm",
               choice === value ? "bg-brand text-on-fill" : "text-muted hover:text-ink",
             )}
           >
