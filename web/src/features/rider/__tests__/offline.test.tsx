@@ -1,4 +1,4 @@
-import { act, screen, within } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -6,10 +6,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { API, server } from "@/test/msw";
 import { renderWithQuery } from "@/test/render";
 
-import { RiderTask } from "../RiderTask";
+import { RiderRide } from "../ride/RiderRide";
 
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/rider/tasks" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/rider", useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 
 const TASK = {
   id: 42, status: "ready", shop_name: "Lola's Kitchen", shop_street: "Rizal St.",
@@ -36,10 +36,11 @@ describe("Rider taps without signal (S4-03.1)", () => {
       }),
     );
     const user = userEvent.setup();
-    renderWithQuery(<RiderTask />);
+    renderWithQuery(<RiderRide />);
 
-    await user.click(await screen.findByRole("button", { name: "I paid the shop" }));
-    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Yes, I paid" }));
+    const pay = await screen.findByRole("button", { name: /^Paid the shop/ });
+    await user.click(pay);
+    await user.click(pay);
 
     expect(await screen.findByText(/Saved, will send when you have signal: Paid the shop/)).toBeTruthy();
     expect(screen.getByText(/Paid. Waiting for the shop/)).toBeTruthy();

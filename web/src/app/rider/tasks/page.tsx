@@ -1,8 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { RiderGate } from "@/features/rider/RiderGate";
-import { RiderTask } from "@/features/rider/RiderTask";
-
+/** UI41-2: the delivery is on Ride now; old links and bookmarks still work. */
 export default function Page() {
-  return <RiderGate>{() => <RiderTask />}</RiderGate>;
+  redirect("/rider");
 }

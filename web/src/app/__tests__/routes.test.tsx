@@ -41,7 +41,6 @@ import RiderLayout from "../rider/layout";
 import RiderPage from "../rider/page";
 import RiderAccountPage from "../rider/me/page";
 import RiderEarningsPage from "../rider/wallet/page";
-import RiderTasksPage from "../rider/tasks/page";
 
 
 const notFound = vi.fn(() => {
@@ -77,7 +76,6 @@ describe("every route renders its loading state", () => {
     ["merchant hours", MerchantHoursPage],
     ["merchant check-in", MerchantCheckInPage],
     ["rider", RiderPage],
-    ["rider tasks", RiderTasksPage],
     ["rider wallet", RiderEarningsPage],
     ["rider me", RiderAccountPage],
     ["admin approvals", AdminApprovalsPage],

@@ -1,8 +1,9 @@
 "use client";
 
 import { RiderGate } from "@/features/rider/RiderGate";
-import { RiderHome } from "@/features/rider/RiderHome";
+import { RiderRide } from "@/features/rider/ride/RiderRide";
 
+/** UI41-2: Ride, the rider's one place for "now". */
 export default function Page() {
-  return <RiderGate>{() => <RiderHome />}</RiderGate>;
+  return <RiderGate>{() => <RiderRide />}</RiderGate>;
 }

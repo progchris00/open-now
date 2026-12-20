@@ -8,7 +8,6 @@ import { renderWithQuery } from "@/test/render";
 
 import { RiderAccount } from "../RiderAccount";
 import { RiderEarnings } from "../RiderEarnings";
-import { RiderTask } from "../RiderTask";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/rider", useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 
@@ -32,15 +31,6 @@ beforeEach(() => {
     http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: null })),
     http.get(`${API}/api/rider/rating`, () => HttpResponse.json({ average: 4.8, count: 23 })),
   );
-});
-
-describe("rider tasks (UI38-4)", () => {
-  it("has a page heading and a helpful empty state", async () => {
-    renderWithQuery(<RiderTask />);
-    expect(await screen.findByRole("heading", { level: 1, name: "Tasks" })).toBeTruthy();
-    expect(screen.getByText("Stay online to get offers.")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Go to Home" }).getAttribute("href")).toBe("/rider");
-  });
 });
 
 describe("rider earnings (UI38-4)", () => {

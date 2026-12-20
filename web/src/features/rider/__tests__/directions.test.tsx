@@ -7,7 +7,7 @@ import { directionsUrl, MAP_APP_KEY } from "@/lib/directions";
 import { API, server } from "@/test/msw";
 import { renderWithQuery } from "@/test/render";
 
-import { RiderTask } from "../RiderTask";
+import { RiderRide } from "../ride/RiderRide";
 
 function task(overrides = {}) {
   return {
@@ -73,7 +73,7 @@ describe("After the pickup photo (R4)", () => {
     );
     localStorage.setItem(MAP_APP_KEY, "waze");
     const user = userEvent.setup();
-    renderWithQuery(<RiderTask />);
+    renderWithQuery(<RiderRide />);
     await user.upload(
       await screen.findByLabelText("Photo of the order"),
       new File(["jpeg"], "order.jpg", { type: "image/jpeg" }),
@@ -91,7 +91,7 @@ describe("After the pickup photo (R4)", () => {
 
   it("offers every app when set to ask each time", async () => {
     server.use(http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: task() })));
-    renderWithQuery(<RiderTask />);
+    renderWithQuery(<RiderRide />);
     expect(await screen.findByRole("link", { name: "Directions in Google Maps" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Directions in Waze" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Directions in Apple Maps" })).toBeTruthy();
@@ -103,7 +103,7 @@ describe("After the pickup photo (R4)", () => {
         HttpResponse.json({ order: task({ drop_lat: null, drop_lng: null }) }),
       ),
     );
-    renderWithQuery(<RiderTask />);
+    renderWithQuery(<RiderRide />);
     expect(await screen.findByText("No map pin. Use the address and landmark.")).toBeTruthy();
     expect(screen.queryByRole("link", { name: /Start directions|Directions in/ })).toBeNull();
     expect(screen.getByRole("link", { name: "Call Juan" })).toBeTruthy();
