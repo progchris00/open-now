@@ -81,7 +81,7 @@ export function ProfileMenu() {
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen((value) => !value)}
-        className="grid size-9 place-content-center rounded-full bg-ad-green-soft font-[family-name:var(--font-admin-heading)] font-semibold text-ad-green hover:ring-2 hover:ring-ad-green/30"
+        className="grid size-9 place-content-center rounded-full bg-ad-green-soft font-extrabold text-ad-green hover:ring-2 hover:ring-ad-green/30"
       >
         {initialOf(who)}
       </button>

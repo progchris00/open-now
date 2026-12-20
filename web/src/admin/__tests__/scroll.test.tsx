@@ -19,8 +19,8 @@ describe("overscroll background (UI7-2)", () => {
   });
 
   it("the page behind the console is the admin background, never the customer green, and does not bounce", () => {
-    expect(globals).toMatch(/html\[data-admin-page\] \{[^}]*background-color: #f3f5f4;[^}]*overscroll-behavior-y: none;/);
-    expect(globals).toMatch(/html\[data-admin-page="dark"\] \{[^}]*background-color: #151a18;/);
+    expect(globals).toMatch(/html\[data-admin-page\] \{[^}]*background-color: #f3f5f2;[^}]*overscroll-behavior-y: none;/);
+    expect(globals).toMatch(/html\[data-admin-page="dark"\] \{[^}]*background-color: #0f1714;/);
     expect(globals).toMatch(/html\[data-admin-page\] body \{[^}]*background-color: transparent;/);
   });
 });

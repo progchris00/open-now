@@ -1,24 +1,25 @@
 /**
- * UI4 "Town desk": the admin console's own colours. These values are the
+ * UI42-1 "Control room" (was UI4 "Town desk"): the admin console's colours,
+ * shared with the rider app (Forest, Sodium, Mist and the night palette). These values are the
  * source of truth; app/globals.css repeats them as --ad-* variables under
  * [data-admin] (a test keeps both in step and checks AA contrast).
  *
- * Amber means "a person is needed" and is used for nothing else.
+ * Amber (Sodium) means money or "a person is needed", and nothing else.
  */
 export const ADMIN_TOKENS = {
   light: {
-    bg: "#f3f5f4",
+    bg: "#f3f5f2",
     surface: "#ffffff",
-    raised: "#f8faf9",
-    ink: "#1d2622",
-    muted: "#56635d",
-    line: "#d6ddd9",
+    raised: "#f8faf7",
+    ink: "#14231c",
+    muted: "#4a5a52",
+    line: "#dde3de",
     field: "#7a8781",
-    green: "#176b46",
-    "green-soft": "#ddefe5",
-    amber: "#c98a0b",
-    "amber-ink": "#7a5300",
-    "amber-soft": "#fbf0d6",
+    green: "#145f3e",
+    "green-soft": "#dcefe4",
+    amber: "#e8a33d",
+    "amber-ink": "#6b4300",
+    "amber-soft": "#fcf0db",
     red: "#b3261e",
     "red-soft": "#f9e3e1",
     blue: "#1f5fbf",
@@ -27,24 +28,24 @@ export const ADMIN_TOKENS = {
     "on-fill": "#ffffff",
   },
   dark: {
-    bg: "#151a18",
-    surface: "#1c2320",
-    raised: "#222a27",
-    ink: "#e4e9e6",
-    muted: "#a3b0aa",
-    line: "#2e3834",
-    field: "#76847e",
-    green: "#4fb88a",
-    "green-soft": "#1c3a2d",
-    amber: "#e8b547",
-    "amber-ink": "#e8b547",
+    bg: "#0f1714",
+    surface: "#17211c",
+    raised: "#1d2923",
+    ink: "#e6eee9",
+    muted: "#a3b3aa",
+    line: "#2a3731",
+    field: "#76877e",
+    green: "#4cc38a",
+    "green-soft": "#173a2a",
+    amber: "#e8a33d",
+    "amber-ink": "#f0b85a",
     "amber-soft": "#3a2e12",
     red: "#f2847c",
     "red-soft": "#3d1f1c",
     blue: "#7fa8f0",
     "blue-soft": "#1c2a40",
     focus: "#7fa8f0",
-    "on-fill": "#151a18",
+    "on-fill": "#0f1714",
   },
 } as const;
 

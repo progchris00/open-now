@@ -39,10 +39,10 @@ describe("Admin team page (UI34-1)", () => {
     expect(within(table).getByText("Ana Reyes")).toBeTruthy();
   });
 
-  it("is in the System group of the nav", () => {
+  it("is in the Setup group of the nav", () => {
     const team = PAGES.find((r) => r.href === "/admin/team");
     expect(team?.label).toBe("Admin team");
-    expect(team?.group).toBe("System");
+    expect(team?.group).toBe("Setup");
   });
 
   it("an old ?tab=team link goes to the team page", async () => {

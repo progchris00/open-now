@@ -80,7 +80,7 @@ describe("frame (UI4-2)", () => {
     const [pages] = screen.getAllByRole("navigation", { name: "Admin pages" });
     expect(within(pages).getByRole("link", { name: "Orders" }).getAttribute("aria-current")).toBe("page");
     expect(within(pages).getByRole("link", { name: "Dashboard" }).getAttribute("aria-current")).toBeNull();
-    expect(screen.getByRole("button", { name: "Menu, 46 waiting" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Waiting, 46" })).toBeTruthy();
   });
 
   it("nothing waiting: no amber, a calm line", async () => {
@@ -124,11 +124,9 @@ describe("frame (UI4-2)", () => {
   it("the phone menu opens the rail in a sheet and closes on navigation", async () => {
     const user = userEvent.setup();
     render();
-    const menu = await screen.findByRole("button", { name: /^Menu/ });
-    // UI25-1: the menu is the first control in the top bar, and its sheet comes from the left.
-    const bar = menu.closest("header")!;
-    expect(within(bar).getAllByRole("button")[0]).toBe(menu);
-    await user.click(menu);
+    // UI42-1: the menu lives in the phone bottom bar; its sheet still comes from the left.
+    const bar = screen.getByRole("navigation", { name: "Admin (phone)" });
+    await user.click(within(bar).getByRole("button", { name: "Menu" }));
     const sheet = screen.getByRole("dialog", { name: "Openow admin" });
     expect(sheet.parentElement?.className).toContain("justify-start");
     await user.click(within(sheet).getByRole("link", { name: "Reports" }));

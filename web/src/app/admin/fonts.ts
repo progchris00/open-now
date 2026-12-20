@@ -1,16 +1,8 @@
 /**
- * UI5-0: the admin fonts, self-hosted by next/font (no browser request goes
- * to Google). Inter for body, tables and numbers; Poppins for headings only.
+ * UI42-1: the admin console shares the rider font, Plus Jakarta Sans
+ * (self-hosted by next/font, so no browser request goes to Google). One
+ * family across Openow; it replaces Inter and Poppins (UI5-0).
  */
-import { Inter, Poppins } from "next/font/google";
+import { riderFontClass } from "@/app/rider/fonts";
 
-export const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-admin-body" });
-
-export const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  display: "swap",
-  variable: "--font-admin-heading",
-});
-
-export const adminFontClass = `${inter.variable} ${poppins.variable}`;
+export const adminFontClass = riderFontClass;

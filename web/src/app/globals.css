@@ -129,12 +129,12 @@
      on html), the page behind it, seen when scrolling past the end, is the
      admin background, never the customer canvas; and it does not bounce. */
   html[data-admin-page] {
-    background-color: #f3f5f4;
+    background-color: #f3f5f2;
     overscroll-behavior-y: none;
   }
 
   html[data-admin-page="dark"] {
-    background-color: #151a18;
+    background-color: #0f1714;
   }
 
   html[data-admin-page] body {
@@ -182,18 +182,18 @@
  */
 
 [data-admin] {
-  --ad-bg: #f3f5f4;
+  --ad-bg: #f3f5f2;
   --ad-surface: #ffffff;
-  --ad-raised: #f8faf9;
-  --ad-ink: #1d2622;
-  --ad-muted: #56635d;
-  --ad-line: #d6ddd9;
+  --ad-raised: #f8faf7;
+  --ad-ink: #14231c;
+  --ad-muted: #4a5a52;
+  --ad-line: #dde3de;
   --ad-field: #7a8781;
-  --ad-green: #176b46;
-  --ad-green-soft: #ddefe5;
-  --ad-amber: #c98a0b;
-  --ad-amber-ink: #7a5300;
-  --ad-amber-soft: #fbf0d6;
+  --ad-green: #145f3e;
+  --ad-green-soft: #dcefe4;
+  --ad-amber: #e8a33d;
+  --ad-amber-ink: #6b4300;
+  --ad-amber-soft: #fcf0db;
   --ad-red: #b3261e;
   --ad-red-soft: #f9e3e1;
   --ad-blue: #1f5fbf;
@@ -202,8 +202,9 @@
   --ad-on-fill: #ffffff;
 
   color-scheme: light;
-  font-family: var(--font-admin-body, "Public Sans Variable"), ui-sans-serif, system-ui, sans-serif;
-  font-feature-settings: "cv11", "ss01";
+  /* UI42-1: Plus Jakarta Sans, shared with the rider app. */
+  font-family: var(--font-rider, "Public Sans Variable"), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 500;
   font-size: 15px;
   line-height: 1.5;
   color: var(--ad-ink);
@@ -211,24 +212,24 @@
 }
 
 [data-admin][data-theme="dark"] {
-  --ad-bg: #151a18;
-  --ad-surface: #1c2320;
-  --ad-raised: #222a27;
-  --ad-ink: #e4e9e6;
-  --ad-muted: #a3b0aa;
-  --ad-line: #2e3834;
-  --ad-field: #76847e;
-  --ad-green: #4fb88a;
-  --ad-green-soft: #1c3a2d;
-  --ad-amber: #e8b547;
-  --ad-amber-ink: #e8b547;
+  --ad-bg: #0f1714;
+  --ad-surface: #17211c;
+  --ad-raised: #1d2923;
+  --ad-ink: #e6eee9;
+  --ad-muted: #a3b3aa;
+  --ad-line: #2a3731;
+  --ad-field: #76877e;
+  --ad-green: #4cc38a;
+  --ad-green-soft: #173a2a;
+  --ad-amber: #e8a33d;
+  --ad-amber-ink: #f0b85a;
   --ad-amber-soft: #3a2e12;
   --ad-red: #f2847c;
   --ad-red-soft: #3d1f1c;
   --ad-blue: #7fa8f0;
   --ad-blue-soft: #1c2a40;
   --ad-focus: #7fa8f0;
-  --ad-on-fill: #151a18;
+  --ad-on-fill: #0f1714;
 
   color-scheme: dark;
 }
@@ -238,12 +239,11 @@
   outline-offset: 2px;
 }
 
-/* UI5-0: Poppins for page and section titles only; Inter everywhere else. */
+/* UI42-1: one family; titles are heavier and slightly tighter. */
 [data-admin] h1,
-[data-admin] h2,
 [data-admin] .ad-display {
-  font-family: var(--font-admin-heading, var(--font-admin-body)), ui-sans-serif, system-ui, sans-serif;
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  letter-spacing: -0.015em;
 }
 
 /* UI5-4: fields get one ring, not border + gap + outline: the border turns
@@ -414,7 +414,7 @@
   --shadow-raised: none;
   --shadow-float: 0 10px 30px rgb(20 35 28 / 0.14), 0 2px 6px rgb(20 35 28 / 0.08);
   --shadow-overlay: 0 16px 40px rgb(20 35 28 / 0.18), 0 2px 8px rgb(20 35 28 / 0.08);
-  font-family: var(--font-rider, var(--font-admin-body)), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-rider), ui-sans-serif, system-ui, sans-serif;
   font-weight: 500;
   background-color: var(--color-canvas);
   color: var(--color-ink);

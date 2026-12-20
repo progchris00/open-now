@@ -39,7 +39,7 @@ type Tone = "up" | "down" | "flat";
 
 function Figure({ label, value, note, tone }: { label: string; value: React.ReactNode; note?: string; tone?: Tone }) {
   return (
-    <div className="grid content-start gap-0.5 border-r border-b border-ad-line px-4 py-3">
+    <div className="grid min-w-0 content-start gap-0.5 border-r border-b border-ad-line px-4 py-3">
       <dt className="text-sm text-ad-muted">{label}</dt>
       <dd className="ad-num text-[22px] leading-tight font-semibold tracking-tight break-words @2xl:text-[26px]">{value}</dd>
       {note && (
@@ -159,7 +159,7 @@ export function TodayFigures({ stats, keys = DEFAULT_FIGURES, custom = {} }: { s
   return (
     // Cells draw their right and bottom rules; the -1px margins hide the outer ones.
     <div className="@container overflow-hidden rounded-xl border border-ad-line bg-ad-surface">
-      <dl aria-label="Today so far" className={cn("-mr-px -mb-px grid grid-cols-2", COLS[keys.length] ?? "@2xl:grid-cols-4")}>
+      <dl aria-label="Today so far" className={cn("-mr-px -mb-px grid grid-cols-[repeat(2,minmax(0,1fr))]", COLS[keys.length] ?? "@2xl:grid-cols-4")}>
         {keys.map((key) => {
           if (key.startsWith("custom:")) {
             const c = custom[key];

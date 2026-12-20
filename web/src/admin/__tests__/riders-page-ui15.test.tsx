@@ -48,8 +48,8 @@ beforeEach(() => {
 });
 
 describe("Riders page (UI15-7)", () => {
-  it("is in the nav under People and places", () => {
-    expect(PAGES.find((p) => p.href === "/admin/riders")?.group).toBe("People and places");
+  it("is in the nav under People", () => {
+    expect(PAGES.find((p) => p.href === "/admin/riders")?.group).toBe("People");
   });
 
   it("cards filter; a row opens the rider's page", async () => {

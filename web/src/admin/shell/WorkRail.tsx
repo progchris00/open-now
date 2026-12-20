@@ -1,12 +1,13 @@
 "use client";
 
 /**
- * UI4-2 The work rail: what needs a person, most urgent first, as amber bars
- * that grow with the count; then every page by job. At 768–1023 px it is a
- * thin rail of icons with the waiting total.
+ * UI4-2 The work rail: every page by job. At 768–1023 px it is a thin rail
+ * of icons. UI42-1: what needs a person moved out of the rail into the
+ * waiting strip above every page (WaitingStrip); the Waiting list stays for
+ * the phone's Waiting sheet.
  */
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { CircleCheck, ChevronRight } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
@@ -120,7 +121,7 @@ export function PageLinks({
                 aria-expanded={open}
                 aria-controls={id}
                 onClick={() => !here && toggle(group)}
-                className="flex min-h-8 items-center gap-1.5 rounded-md px-2 text-left text-[13px] text-ad-muted hover:bg-ad-raised hover:text-ad-ink"
+                className="flex min-h-8 items-center gap-1.5 rounded-md px-2 text-left text-[13px] font-bold text-ad-muted hover:bg-ad-raised hover:text-ad-ink"
               >
                 <ChevronRight aria-hidden="true" className={cn("size-3.5 transition-transform motion-reduce:transition-none", open && "rotate-90")} />
                 <span className="flex-1">{group}</span>
@@ -145,8 +146,8 @@ export function PageLinks({
                       aria-label={compact ? page.label : undefined}
                       title={compact ? page.label : undefined}
                       className={cn(
-                        "flex min-h-10 items-center gap-2.5 rounded-lg px-2 font-medium text-ad-ink hover:bg-ad-raised",
-                        current && "bg-ad-green-soft font-semibold text-ad-green",
+                        "flex min-h-10 items-center gap-2.5 rounded-full px-3 font-semibold text-ad-ink hover:bg-ad-raised",
+                        current && "bg-ad-green font-bold text-ad-on-fill hover:bg-ad-green",
                         compact && "justify-center",
                       )}
                     >
@@ -164,14 +165,46 @@ export function PageLinks({
   );
 }
 
-export function WorkRail({ counts, failed, compact, onNavigate }: RailProps) {
+export function WorkRail({ compact, onNavigate, counts }: RailProps) {
+  return <PageLinks compact={compact} onNavigate={onNavigate} counts={counts} />;
+}
+
+/**
+ * UI42-1 (ops-console-ux-principles rule 1): what needs a person, on every
+ * page, most urgent first. Each count opens the filtered list. Nothing
+ * waiting is calm: no amber.
+ */
+export function WaitingStrip({ counts, failed }: Pick<RailProps, "counts" | "failed">) {
+  const lines = counts ? waitingLines(counts) : [];
   return (
-    <div className="grid content-start gap-6">
-      <section aria-label="Waiting" className="grid gap-2">
-        <h2 className={cn("px-2 font-bold", compact && "sr-only")}>Waiting</h2>
-        <Waiting counts={counts} failed={failed} compact={compact} onNavigate={onNavigate} />
-      </section>
-      <PageLinks compact={compact} onNavigate={onNavigate} counts={counts} />
-    </div>
+    <section aria-label="Waiting" className="flex min-w-0 items-center gap-3 border-b border-ad-line bg-ad-surface px-4 py-2 md:px-6">
+      <h2 className="shrink-0 text-sm font-bold text-ad-muted">Waiting</h2>
+      {failed && !counts ? (
+        <p className="text-sm text-ad-muted">Counts unavailable. The pages still work.</p>
+      ) : !counts ? (
+        <p className="sr-only">Loading waiting work</p>
+      ) : lines.length === 0 ? (
+        <p className="flex items-center gap-1.5 text-sm font-semibold text-ad-green">
+          <CircleCheck aria-hidden="true" className="size-4" />
+          Nothing is waiting.
+        </p>
+      ) : (
+        <ul className="-my-1 flex min-w-0 gap-2 overflow-x-auto py-1">
+          {lines.map((line) => (
+            <li key={line.key} className="shrink-0">
+              <Link
+                href={line.href}
+                className="flex min-h-9 items-center gap-2 rounded-full bg-ad-amber-soft py-1 pr-3.5 pl-1.5 text-sm font-semibold text-ad-amber-ink hover:ring-2 hover:ring-ad-amber"
+              >
+                <span className="ad-num grid min-w-7 place-content-center rounded-full bg-ad-amber px-1.5 text-sm font-extrabold text-on-sodium">
+                  {line.count}
+                </span>
+                {line.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
