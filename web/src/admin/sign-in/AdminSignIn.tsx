@@ -6,7 +6,7 @@
  * never say which of the number or the password was wrong. After sign-in
  * the admin goes back to ?next= (an /admin page only) or the desk.
  */
-import { ShieldCheck } from "lucide-react";
+import { ClipboardList, Eye, EyeOff, ShieldCheck, UserCheck, Wallet } from "lucide-react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -61,11 +61,13 @@ function PasswordStep({ onDone }: { onDone: (step: AdminLoginStep) => void }) {
           inputMode="tel"
           autoComplete="username"
           placeholder="09XX XXX XXXX"
+          className="min-h-12"
           value={mobile}
           onChange={(e) => setMobile(e.target.value)}
         />
       </Field>
-      <div className="grid gap-1.5">
+      {/* UI45-1: the eye sits inside the field, at the right. */}
+      <div className="relative">
         <Field label="Password">
           <Input
             required
@@ -74,12 +76,18 @@ function PasswordStep({ onDone }: { onDone: (step: AdminLoginStep) => void }) {
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            className="min-h-12 pr-12"
           />
         </Field>
-        <label className="flex items-center gap-2 text-sm text-ad-muted">
-          <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />
-          Show password
-        </label>
+        <button
+          type="button"
+          aria-pressed={show}
+          aria-label={show ? "Hide password" : "Show password"}
+          onClick={() => setShow((on) => !on)}
+          className="absolute right-1 bottom-1 grid size-10 place-content-center rounded-md text-ad-muted hover:bg-ad-raised hover:text-ad-ink"
+        >
+          {show ? <EyeOff aria-hidden="true" className="size-5" /> : <Eye aria-hidden="true" className="size-5" />}
+        </button>
       </div>
       {login.isError && (
         <p role="alert" className="rounded-lg bg-ad-red-soft px-3 py-2 text-ad-red">
@@ -196,47 +204,77 @@ export function AdminSignIn() {
   const [step, setStep] = useState<AdminLoginStep | null>(null);
   const at = step ? 1 : 0;
   return (
-    // UI37-1: just the form, centred. min-h-dvh with padding (not fixed centring), so a short phone with the keyboard open scrolls.
-    // UI43-1: the whole screen is the control bar's ink; the white wordmark, then the form on a paper card.
-    <div>
-      <main id="content" className="grid min-h-dvh place-items-center bg-ad-bar px-4 py-10 md:px-10">
-        <div className="grid w-full max-w-[28rem] gap-6">
-          <div data-bar className="flex items-center gap-3 bg-transparent">
-            <Image src="/admin/logo/openow-logo-dark.png" alt="Openow" width={148} height={32} className="h-8 w-auto" priority />
-            <p className="border-l border-ad-line pl-3 text-lg font-bold text-ad-bar-muted">Admin</p>
-          </div>
-          <div className="grid gap-5 rounded-[1.25rem] bg-ad-surface p-6 shadow-[0_18px_40px_rgb(0_0_0/0.35)] sm:p-8">
-            <div className="grid gap-3">
-              <ol aria-label="Sign-in steps" className="grid grid-cols-2 gap-1.5">
+    // UI45-1: two halves on desktop. The ink desk panel says what waits inside; the form sits on paper.
+    // Phones: the panel shrinks to a band with the logo. min-h-dvh with padding, so the keyboard can scroll the page.
+    <main id="content" className="grid min-h-dvh grid-rows-[auto_1fr] bg-ad-bg lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-none">
+      <section
+        aria-labelledby="desk-title"
+        data-bar
+        className="flex flex-col gap-6 bg-ad-bar px-5 py-5 text-ad-bar-ink lg:sticky lg:top-0 lg:border-r lg:border-white/10 lg:h-dvh lg:justify-between lg:px-12 lg:py-12 xl:px-16"
+      >
+        <div className="flex items-center gap-3">
+          <Image src="/admin/logo/openow-logo-dark.png" alt="Openow" width={148} height={32} className="h-7 w-auto lg:h-8" priority />
+          <p className="border-l border-ad-bar-muted/40 pl-3 text-lg font-bold text-ad-bar-muted">Admin</p>
+        </div>
+        <div className="hidden max-w-[26rem] gap-8 lg:grid">
+          <h2 id="desk-title" className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-ad-bar-ink">
+            The Openow desk
+          </h2>
+          <ul className="grid gap-5 text-lg">
+            {DESK.map(({ icon: Icon, label }) => (
+              <li key={label} className="flex items-center gap-4">
+                <span aria-hidden="true" className="grid size-11 shrink-0 place-content-center rounded-xl bg-white/8 text-ad-amber">
+                  <Icon className="size-5" />
+                </span>
+                <span>{label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="hidden items-center gap-2 text-sm text-ad-bar-muted lg:flex">
+          <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-ad-amber" />
+          For Openow staff. Sign-in needs your authenticator app.
+        </p>
+      </section>
+
+      <div className="grid content-start justify-items-center px-5 pt-8 pb-10 sm:px-10 lg:place-items-center lg:content-center lg:py-16">
+        <div className="grid w-full max-w-[24rem] gap-6">
+          <div className="grid gap-3">
+            <div className="flex items-center gap-3">
+              <p className="shrink-0 text-sm font-bold text-ad-green">{`Step ${at + 1} of 2`}</p>
+              <ol aria-label="Sign-in steps" className="grid flex-1 grid-cols-2 gap-1.5">
                 {["Password", "Authenticator code"].map((label, index) => (
                   <li
                     key={label}
                     aria-current={index === at ? "step" : undefined}
-                    className={cn("h-1.5 rounded-full", index < at ? "bg-ad-green" : index === at ? "bg-ad-amber" : "bg-ad-line")}
+                    className={cn("h-1 rounded-full", index < at ? "bg-ad-green" : index === at ? "bg-ad-amber" : "bg-ad-line")}
                   >
                     <span className="sr-only">{`${label}${index < at ? ", done" : index === at ? ", now" : ""}`}</span>
                   </li>
                 ))}
               </ol>
-              <p className="text-sm font-bold text-ad-green">{`Step ${at + 1} of 2`}</p>
-              <h1 className="text-[28px] leading-tight">{step ? "Enter your authenticator code" : "Sign in to the desk"}</h1>
-              <p className="text-ad-muted">
-                {step ? "The code changes every 30 seconds." : "Use your Openow staff number and password."}
-              </p>
             </div>
-            {params.get("why") === "idle" && !step && (
-              <p role="status" className="rounded-lg bg-ad-raised p-3 text-ad-ink">
-                You were signed out after {idleMinutes} minutes without activity.
-              </p>
-            )}
-            {step ? <CodeStep step={step} next={next} /> : <PasswordStep onDone={setStep} />}
+            <h1 className="text-[2rem] leading-tight font-extrabold tracking-tight">{step ? "Enter your authenticator code" : "Sign in to the desk"}</h1>
+            <p className="text-ad-muted">{step ? "The code changes every 30 seconds." : "Use your Openow staff number and password."}</p>
           </div>
-          <p className="flex items-center justify-center gap-2 text-center text-sm text-ad-bar-muted">
-            <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-ad-amber" />
+          {params.get("why") === "idle" && !step && (
+            <p role="status" className="rounded-lg bg-ad-raised p-3 text-ad-ink">
+              You were signed out after {idleMinutes} minutes without activity.
+            </p>
+          )}
+          {step ? <CodeStep step={step} next={next} /> : <PasswordStep onDone={setStep} />}
+          <p className="flex items-center gap-2 text-sm text-ad-muted lg:hidden">
+            <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-ad-amber-ink" />
             For Openow staff.
           </p>
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }
+
+const DESK = [
+  { icon: ClipboardList, label: "Orders that need a rider" },
+  { icon: UserCheck, label: "Riders and shops waiting for approval" },
+  { icon: Wallet, label: "Cash, payments and monthly bills" },
+];

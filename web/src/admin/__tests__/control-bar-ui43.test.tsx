@@ -139,13 +139,12 @@ describe("bar tokens (UI43-1)", () => {
 });
 
 describe("login on ink (UI43-1)", () => {
-  it("the ink screen, a centred card, two steps, and no recorded note", () => {
+  it("UI45-1: an ink desk panel beside the form, two steps, and no recorded note", () => {
     nav.pathname = "/admin/login";
     renderWithQuery(<AdminSignIn />);
     const main = screen.getByRole("main");
-    expect(main.className).toContain("bg-ad-bar");
-    expect(main.className).toMatch(/place-items-center/);
-    expect(within(main).getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getByRole("region", { name: "The Openow desk" }).className).toContain("bg-ad-bar");
+    expect(within(screen.getByRole("list", { name: "Sign-in steps" })).getAllByRole("listitem")).toHaveLength(2);
     expect(within(main).getByText("For Openow staff.")).toBeTruthy();
     expect(main.textContent).not.toMatch(/recorded/);
   });
