@@ -1,4 +1,4 @@
-import { render as plain, screen, within } from "@testing-library/react";
+import { render as plain, screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -7,7 +7,6 @@ import { renderWithQuery } from "@/test/render";
 
 import { AdminRoot } from "../AdminRoot";
 import { Desk } from "../desk/Desk";
-import { NeedsYou } from "../desk/NeedsYou";
 import { Table } from "../ui/table";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/admin", useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
@@ -24,6 +23,10 @@ function serveQueues(summary: object = SUMMARY, dispatch: object[] = DISPATCH) {
   server.use(
     http.get(`${API}/api/admin/orders/summary`, () => HttpResponse.json(summary)),
     http.get(`${API}/api/admin/dispatch`, () => HttpResponse.json(dispatch)),
+    // UI43-3: the Now board's approval and problem lanes.
+    http.get(`${API}/api/admin/shops`, () => HttpResponse.json([])),
+    http.get(`${API}/api/admin/riders`, () => HttpResponse.json([])),
+    http.get(`${API}/api/admin/counts`, () => HttpResponse.json({ approvals: 0, needs_rider: 0, complaints: 0, payments: 0, bills_overdue: 0 })),
   );
 }
 
@@ -52,57 +55,6 @@ function serveDesk(figures: string[], stats: object = {}) {
 const inRoot = (node: React.ReactNode) => renderWithQuery(<AdminRoot>{node}</AdminRoot>);
 
 beforeEach(() => localStorage.clear());
-
-describe("Needs you now (UI42-2)", () => {
-  it("the queues: needs a rider in amber when above zero, in progress, delivered today", async () => {
-    serveQueues();
-    inRoot(<NeedsYou />);
-    const hero = await screen.findByRole("region", { name: "Needs you now" });
-    const queues = await within(hero).findByRole("list", { name: "Orders right now" });
-    const rider = await within(queues).findByRole("link", { name: "Needs a rider: 2" });
-    expect(rider.getAttribute("href")).toBe("/admin/orders?view=needs_rider");
-    expect(rider.getAttribute("data-warn")).toBe("true");
-    expect(within(queues).getByRole("link", { name: "In progress: 5" }).getAttribute("data-warn")).toBeNull();
-    expect(within(queues).getByRole("link", { name: "Delivered today: 21" })).toBeTruthy();
-  });
-
-  it("waiting longest: only orders without a rider, oldest first, each opens its order", async () => {
-    serveQueues();
-    inRoot(<NeedsYou />);
-    const list = await screen.findByRole("list", { name: "Waiting longest" });
-    const links = within(list).getAllByRole("link");
-    expect(links.map((a) => a.getAttribute("href"))).toEqual([
-      "/admin/orders?view=needs_rider&open=order-39",
-      "/admin/orders?view=needs_rider&open=order-41",
-    ]);
-    expect(links[0].textContent).toContain("Inasal Haus");
-    expect(within(links[0]).getByText("22 min").className).toContain("text-ad-amber-ink");
-    expect(within(links[1]).getByText("8 min").className).not.toContain("text-ad-amber-ink");
-  });
-
-  it("nothing waiting: says so calmly, needs a rider is not amber", async () => {
-    serveQueues({ ...SUMMARY, needs_rider: 0 }, []);
-    inRoot(<NeedsYou />);
-    expect(await screen.findByText("Every order has a rider.")).toBeTruthy();
-    expect((await screen.findByRole("link", { name: "Needs a rider: 0" })).getAttribute("data-warn")).toBeNull();
-  });
-
-  it("counts down: an error with a retry, the waiting list still shows", async () => {
-    serveQueues();
-    server.use(http.get(`${API}/api/admin/orders/summary`, () => HttpResponse.json({}, { status: 500 })));
-    inRoot(<NeedsYou />);
-    expect(await screen.findByText("Order counts could not be loaded.")).toBeTruthy();
-    expect(await screen.findByRole("list", { name: "Waiting longest" })).toBeTruthy();
-  });
-
-  it("the dashboard opens with it, before today's figures", async () => {
-    serveDesk(["orders", "sales"]);
-    inRoot(<Desk />);
-    const hero = await screen.findByRole("region", { name: "Needs you now" });
-    const figures = await screen.findByLabelText("Today so far");
-    expect(hero.compareDocumentPosition(figures) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-});
 
 describe("figures that ask for action turn amber (UI42-2)", () => {
   it("waiting for a rider above zero gets the amber tile; a calm figure does not", async () => {
