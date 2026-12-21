@@ -286,7 +286,7 @@ function PlacesCovered({ draft, setDraft, error }: { draft: Draft; setDraft: (d:
   const cities = useCities(draft.provinceCode);
   return (
     <section aria-labelledby="area-places" className="grid gap-3">
-      <h3 id="area-places" className="text-sm font-semibold tracking-wide text-ad-muted uppercase">
+      <h3 id="area-places" className="text-sm font-semibold text-ad-muted">
         Places covered
       </h3>
       <Field label="Province" error={error}>
@@ -395,7 +395,7 @@ function AreaForm({ area, draft, setDraft, onDone, clashes = [] }: FormProps) {
       }}
     >
       <section aria-labelledby="area-name" className="grid gap-3">
-        <h3 id="area-name" className="text-sm font-semibold tracking-wide text-ad-muted uppercase">
+        <h3 id="area-name" className="text-sm font-semibold text-ad-muted">
           Area name
         </h3>
         <Field label="Name" error={problem("name")}>
@@ -405,7 +405,7 @@ function AreaForm({ area, draft, setDraft, onDone, clashes = [] }: FormProps) {
       <PlacesCovered draft={draft} setDraft={setDraft} error={problem("province")} />
       {/* UI16-2: fields sized to what they hold, not stretched full width. */}
       <section aria-labelledby="area-map" className="grid gap-3">
-        <h3 id="area-map" className="text-sm font-semibold tracking-wide text-ad-muted uppercase">
+        <h3 id="area-map" className="text-sm font-semibold text-ad-muted">
           Coverage on the map
         </h3>
         <div className="grid gap-3 sm:grid-cols-[10rem_10rem_minmax(0,1fr)] sm:items-end">
@@ -437,7 +437,7 @@ function AreaForm({ area, draft, setDraft, onDone, clashes = [] }: FormProps) {
         </Field>
       </section>
       <section aria-labelledby="area-fees" className="grid gap-3">
-        <h3 id="area-fees" className="text-sm font-semibold tracking-wide text-ad-muted uppercase">
+        <h3 id="area-fees" className="text-sm font-semibold text-ad-muted">
           Delivery fees
         </h3>
         <fieldset aria-label="Delivery fees" className="grid gap-1">
@@ -700,7 +700,7 @@ function AreasByRegion({
         for (const a of visible) provinces.set(a.province, [...(provinces.get(a.province) ?? []), a]);
         return (
           <section key={region} className="grid gap-2">
-            <h3 className="text-sm font-semibold tracking-wide text-ad-muted uppercase">
+            <h3 className="text-sm font-semibold text-ad-muted">
               <button
                 type="button"
                 aria-expanded={open}

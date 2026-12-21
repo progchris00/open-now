@@ -173,7 +173,7 @@ function RoleCell({ member, canChange }: { member: { id: number; name: string; m
   if (!canChange || member.you || !roles.data)
     return <Badge tone={member.admin_access === "full" ? "green" : "neutral"}>{labelOf(member.admin_access)}</Badge>;
   return (
-    <span className="grid gap-1">
+    <span className="grid min-w-0 gap-1 max-sm:w-full">
       <Select
         aria-label={`Role for ${who}`}
         value={member.admin_access}
@@ -190,7 +190,7 @@ function RoleCell({ member, canChange }: { member: { id: number; name: string; m
           if (!answer.ok) return;
           set.mutate({ id: member.id, access: role.key }, { onSuccess: () => toast(`${who} is now ${role.label}`) });
         }}
-        className="min-h-9"
+        className="min-h-9 max-sm:w-full max-sm:min-w-0"
       >
         {roles.data.map((r) => (
           <option key={r.key} value={r.key}>
@@ -217,9 +217,10 @@ function Team() {
   const actions = iOwn || canManage;
   return (
     <section aria-label="Admin team" className="grid min-w-0 gap-3">
+      {/* UI42-5: under 640 px each admin is a card of labelled lines (CSS only; still a table to screen readers). */}
       <div className="relative overflow-x-auto rounded-xl border border-ad-line bg-ad-surface">
-        <table aria-label="Admin team" className="w-full text-left text-[15px]">
-          <thead className="bg-ad-raised text-sm text-ad-muted">
+        <table aria-label="Admin team" className="w-full text-left text-[15px] max-sm:block">
+          <thead className="bg-ad-raised text-sm text-ad-muted max-sm:sr-only">
             <tr>
               <th scope="col" className="px-4 py-2">Name</th>
               <th scope="col" className="px-4 py-2">Mobile</th>
@@ -233,11 +234,11 @@ function Team() {
               )}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="max-sm:block">
             {team.data.map((m) => (
-              <tr key={m.mobile} className="border-t border-ad-line">
-                <td className="px-4 py-2.5">
-                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap">
+              <tr key={m.mobile} className="border-t border-ad-line first:max-sm:border-t-0 max-sm:grid max-sm:gap-1.5 max-sm:p-3">
+                <td className="px-4 py-2.5 max-sm:block max-sm:p-0">
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => setViewing(m)}
@@ -254,18 +255,18 @@ function Team() {
                     <span className="mt-0.5 block text-sm whitespace-nowrap text-ad-muted">{linkLeft(m.link_expires_at)}</span>
                   )}
                 </td>
-                <td className="ad-num px-4 py-2.5 whitespace-nowrap">{formatPhone(m.mobile)}</td>
-                <td className="px-4 py-2.5">
+                <td data-label="Mobile" className="ad-num px-4 py-2.5 max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)] max-sm:items-center max-sm:justify-items-start max-sm:gap-2 max-sm:p-0 max-sm:before:text-sm max-sm:before:text-ad-muted max-sm:before:content-[attr(data-label)] sm:whitespace-nowrap">{formatPhone(m.mobile)}</td>
+                <td data-label="Role" className="px-4 py-2.5 max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)] max-sm:items-center max-sm:justify-items-start max-sm:gap-2 max-sm:p-0 max-sm:before:text-sm max-sm:before:text-ad-muted max-sm:before:content-[attr(data-label)]">
                   <RoleCell member={m} canChange={iAmFull} />
                 </td>
-                <td className="px-4 py-2.5">
+                <td data-label="Authenticator" className="px-4 py-2.5 max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)] max-sm:items-center max-sm:justify-items-start max-sm:gap-2 max-sm:p-0 max-sm:before:text-sm max-sm:before:text-ad-muted max-sm:before:content-[attr(data-label)]">
                   {m.authenticator_on ? <Badge tone="green">On</Badge> : <Badge tone="amber">Not set up</Badge>}
                 </td>
-                <td className="ad-num px-4 py-2.5 whitespace-nowrap">{m.last_sign_in ? when(m.last_sign_in) : "Never"}</td>
+                <td data-label="Last sign-in" className="ad-num px-4 py-2.5 max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)] max-sm:items-center max-sm:justify-items-start max-sm:gap-2 max-sm:p-0 max-sm:before:text-sm max-sm:before:text-ad-muted max-sm:before:content-[attr(data-label)] sm:whitespace-nowrap">{m.last_sign_in ? when(m.last_sign_in) : "Never"}</td>
                 {actions && (
-                  <td className="px-4 py-2.5 text-right">
+                  <td className="px-4 py-2.5 text-right max-sm:p-0 max-sm:pt-1 max-sm:text-left">
                     {!m.you && (
-                      <span className="flex justify-end gap-2 whitespace-nowrap">
+                      <span className="flex flex-wrap gap-2 sm:justify-end sm:whitespace-nowrap">
                         {canManage && <ManageButtons member={m} />}
                         {iOwn && (
                           <Button

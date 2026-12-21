@@ -42,6 +42,15 @@ export function rangeOf(start: string | null, end: string | null, now = new Date
   return { start: from, end: to, days, problem };
 }
 
+/** UI42-5: "Dec 1 to Dec 7, 2026"; the year once when shared, on both when not. */
+export function rangeWords(start: string, end: string): string {
+  const at = (iso: string) => new Date(`${iso}T12:00:00+08:00`);
+  const md = (iso: string) => new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", month: "short", day: "numeric" }).format(at(iso));
+  const full = (iso: string) => `${md(iso)}, ${iso.slice(0, 4)}`;
+  if (start === end) return full(start);
+  return start.slice(0, 4) === end.slice(0, 4) ? `${md(start)} to ${full(end)}` : `${full(start)} to ${full(end)}`;
+}
+
 export function minutes(value: number | null): string {
   if (value === null) return "No data";
   return value < 60 ? `${Math.round(value)} min` : `${Math.floor(value / 60)} h ${Math.round(value % 60)} min`;
@@ -218,7 +227,7 @@ export function ReportsDesk() {
             ) : report.isError ? (
               <ErrorState message="The report could not be loaded." onRetry={() => void report.refetch()} />
             ) : data && data.orders === 0 ? (
-              <EmptyState title={`No orders between ${range.start} and ${range.end}.`} />
+              <EmptyState title={`No orders from ${rangeWords(range.start, range.end)}.`} />
             ) : data ? (
               <div className="grid gap-8 lg:grid-cols-2">
                 <section aria-labelledby="per-day" className="grid content-start gap-3 lg:col-span-2">
