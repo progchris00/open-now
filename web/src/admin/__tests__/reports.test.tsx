@@ -98,7 +98,7 @@ describe("reports (UI4-9)", () => {
   it("no orders, and the report down", async () => {
     server.use(http.get(`${API}/api/admin/reports`, () => HttpResponse.json({ ...REPORT, orders: 0, by_status: {} })));
     const { unmount } = render();
-    expect(await screen.findByText("No orders between 2026-12-01 and 2026-12-07.")).toBeTruthy();
+    expect(await screen.findByText("No orders from Dec 1 to Dec 7, 2026.")).toBeTruthy();
     unmount();
     server.use(http.get(`${API}/api/admin/reports`, () => HttpResponse.json({}, { status: 500 })));
     render();
