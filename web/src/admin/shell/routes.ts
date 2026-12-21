@@ -53,12 +53,37 @@ export const PAGES: AdminPage[] = [
   { label: "Areas", href: "/admin/areas", group: "Setup", icon: MapPin },
   { label: "Reports", href: "/admin/reports", group: "Setup", icon: ChartColumn, key: "r" },
   { label: "Audit log", href: "/admin/audit", group: "Setup", icon: History },
-  { label: "Places to fix", href: "/admin/places", group: "Setup", icon: MapPin, rail: false },
-  { label: "Settings", href: "/admin/settings", group: "Setup", icon: Settings, key: "s", rail: false },
-  { label: "Security", href: "/admin/security", group: "Setup", icon: ShieldCheck, rail: false },
-  { label: "Admin team", href: "/admin/team", group: "Setup", icon: UsersRound, rail: false },
+  { label: "Settings", href: "/admin/settings", group: "Setup", icon: Settings, key: "s" },
+  { label: "Admin team", href: "/admin/team", group: "Setup", icon: UsersRound },
+  { label: "Security", href: "/admin/security", group: "Setup", icon: ShieldCheck },
+  { label: "Places to fix", href: "/admin/places", group: "Setup", icon: MapPin },
   { label: "Profile", href: "/admin/profile", group: "Setup", icon: UserRound, rail: false },
 ];
+
+/**
+ * UI43-1 The five hubs of the control bar. A hub opens its first page; its
+ * pages are the tabs under the bar. Pages with rail: false (Profile, Messages,
+ * Notifications) live in the bar's menus instead.
+ */
+export type Hub = { label: string; href: string; icon: typeof LayoutDashboard };
+
+export const HUBS: Hub[] = [
+  { label: "Now", href: "/admin", icon: LayoutDashboard },
+  { label: "People", href: "/admin/shops", icon: UsersRound },
+  { label: "Money", href: "/admin/money", icon: Wallet },
+  { label: "Trust", href: "/admin/complaints", icon: MessageSquareWarning },
+  { label: "Setup", href: "/admin/areas", icon: Settings },
+];
+
+export function hubPages(hub: string): AdminPage[] {
+  return PAGES.filter((page) => page.group === hub && page.rail !== false);
+}
+
+/** The hub a path belongs to (a detail page counts as its list's hub); null for profile and inboxes. */
+export function hubOf(pathname: string): Hub | null {
+  const page = PAGES.filter((p) => p.rail !== false && isCurrentPage(p, pathname)).sort((a, b) => b.href.length - a.href.length)[0];
+  return page ? (HUBS.find((hub) => hub.label === page.group) ?? null) : null;
+}
 
 export function isCurrentPage(page: AdminPage, pathname: string): boolean {
   if (page.href === "/admin") return pathname === "/admin";
@@ -109,8 +134,26 @@ export function railGroups(): { group: string; pages: AdminPage[] }[] {
   }));
 }
 
+/** UI43-1: how much waits on each page (by the queue's page), only pages with work. */
+export function waitingByPage(counts: Partial<AdminCounts> | undefined): Record<string, number> {
+  const totals: Record<string, number> = {};
+  if (!counts) return totals;
+  for (const queue of QUEUES) {
+    const count = counts[queue.key] ?? 0;
+    if (count <= 0) continue;
+    const path = queue.href.split("?")[0];
+    totals[path] = (totals[path] ?? 0) + count;
+  }
+  return totals;
+}
+
+/** UI43-1: how much waits in each hub; hubs with nothing are left out. */
+export function waitingByHub(counts: Partial<AdminCounts> | undefined): Record<string, number> {
+  return Object.fromEntries(Object.entries(waitingByGroup(counts)).filter(([, count]) => count > 0));
+}
+
 /** UI7-1: how much is waiting behind each rail group (by the queue's page). */
-export function waitingByGroup(counts: AdminCounts | undefined): Record<string, number> {
+export function waitingByGroup(counts: Partial<AdminCounts> | undefined): Record<string, number> {
   const totals: Record<string, number> = {};
   if (!counts) return totals;
   for (const queue of QUEUES) {

@@ -26,6 +26,10 @@ export const ADMIN_TOKENS = {
     "blue-soft": "#e1eaf8",
     focus: "#1f5fbf",
     "on-fill": "#ffffff",
+    // UI43-1: the control bar (forest-black ink) and the text on it.
+    bar: "#10201a",
+    "bar-ink": "#f1f5f2",
+    "bar-muted": "#a9bcb2",
   },
   dark: {
     bg: "#0f1714",
@@ -46,6 +50,9 @@ export const ADMIN_TOKENS = {
     "blue-soft": "#1c2a40",
     focus: "#7fa8f0",
     "on-fill": "#0f1714",
+    bar: "#0a1410",
+    "bar-ink": "#e6eee9",
+    "bar-muted": "#93a69c",
   },
 } as const;
 

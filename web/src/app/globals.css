@@ -109,6 +109,9 @@
   --color-ad-blue-soft: var(--ad-blue-soft);
   --color-ad-focus: var(--ad-focus);
   --color-ad-on-fill: var(--ad-on-fill);
+  --color-ad-bar: var(--ad-bar);
+  --color-ad-bar-ink: var(--ad-bar-ink);
+  --color-ad-bar-muted: var(--ad-bar-muted);
 }
 
 @layer base {
@@ -200,6 +203,9 @@
   --ad-blue-soft: #e1eaf8;
   --ad-focus: #1f5fbf;
   --ad-on-fill: #ffffff;
+  --ad-bar: #10201a;
+  --ad-bar-ink: #f1f5f2;
+  --ad-bar-muted: #a9bcb2;
 
   color-scheme: light;
   /* UI42-1: Plus Jakarta Sans, shared with the rider app. */
@@ -230,8 +236,39 @@
   --ad-blue-soft: #1c2a40;
   --ad-focus: #7fa8f0;
   --ad-on-fill: #0f1714;
+  --ad-bar: #0a1410;
+  --ad-bar-ink: #e6eee9;
+  --ad-bar-muted: #93a69c;
 
   color-scheme: dark;
+}
+
+/*
+ * UI43-1: inside the control bar (and the ink login), everything reads as on
+ * the night palette: buttons, the search field and the menus that drop from
+ * the bar, whichever theme the page is in.
+ */
+[data-admin] [data-bar] {
+  --ad-bg: var(--ad-bar);
+  --ad-surface: #17211c;
+  --ad-raised: #1d2923;
+  --ad-ink: var(--ad-bar-ink);
+  --ad-muted: var(--ad-bar-muted);
+  --ad-line: #2e3d36;
+  --ad-field: #76877e;
+  --ad-green: #4cc38a;
+  --ad-green-soft: #173a2a;
+  --ad-amber-ink: #f0b85a;
+  --ad-amber-soft: #3a2e12;
+  --ad-red: #f2847c;
+  --ad-red-soft: #3d1f1c;
+  --ad-blue: #7fa8f0;
+  --ad-blue-soft: #1c2a40;
+  --ad-focus: #7fa8f0;
+  --ad-on-fill: #0f1714;
+
+  color-scheme: dark;
+  color: var(--ad-ink);
 }
 
 [data-admin] :focus-visible {

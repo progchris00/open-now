@@ -16,7 +16,6 @@ import { ApiError } from "@/api/client";
 import { AuthenticatorQr } from "@/features/admin/AuthenticatorQr";
 import { cn } from "@/lib/cn";
 import { RecoveryCodesPanel as RecoveryCodes } from "../security/RecoveryCodesPanel";
-import { useAdminTheme } from "../AdminRoot";
 
 import { Button, adButton } from "../ui/button";
 import { Field, Input } from "../ui/field";
@@ -195,20 +194,18 @@ export function AdminSignIn() {
   const next = safeNext(params.get("next"));
   const idleMinutes = Number(params.get("mins")) || 30;
   const [step, setStep] = useState<AdminLoginStep | null>(null);
-  const { theme } = useAdminTheme();
-  const tone = theme === "dark" ? "dark" : "light";
   const at = step ? 1 : 0;
   return (
     // UI37-1: just the form, centred. min-h-dvh with padding (not fixed centring), so a short phone with the keyboard open scrolls.
-    // UI42-1 "Control room": the shared palette and font, a two-step progress, and a raised form.
+    // UI43-1: the whole screen is the control bar's ink; the white wordmark, then the form on a paper card.
     <div>
-      <main id="content" className="grid min-h-dvh place-items-center px-4 py-10 md:px-10">
+      <main id="content" className="grid min-h-dvh place-items-center bg-ad-bar px-4 py-10 md:px-10">
         <div className="grid w-full max-w-[28rem] gap-6">
-          <div className="flex items-center gap-3">
-            <Image src={`/admin/logo/openow-mark-${tone}.png`} alt="Openow" width={40} height={40} className="size-10" priority />
-            <p className="text-lg font-extrabold text-ad-ink">Openow admin</p>
+          <div data-bar className="flex items-center gap-3 bg-transparent">
+            <Image src="/admin/logo/openow-logo-dark.png" alt="Openow" width={148} height={32} className="h-8 w-auto" priority />
+            <p className="border-l border-ad-line pl-3 text-lg font-bold text-ad-bar-muted">Admin</p>
           </div>
-          <div className="grid gap-5 rounded-[1.25rem] bg-ad-surface p-6 shadow-[0_10px_30px_rgb(20_35_28/0.08)] sm:p-8">
+          <div className="grid gap-5 rounded-[1.25rem] bg-ad-surface p-6 shadow-[0_18px_40px_rgb(0_0_0/0.35)] sm:p-8">
             <div className="grid gap-3">
               <ol aria-label="Sign-in steps" className="grid grid-cols-2 gap-1.5">
                 {["Password", "Authenticator code"].map((label, index) => (
@@ -234,9 +231,9 @@ export function AdminSignIn() {
             )}
             {step ? <CodeStep step={step} next={next} /> : <PasswordStep onDone={setStep} />}
           </div>
-          <p className="flex items-center justify-center gap-2 text-center text-sm text-ad-muted">
-            <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-ad-green" />
-            Staff only. Every sign-in and action is recorded.
+          <p className="flex items-center justify-center gap-2 text-center text-sm text-ad-bar-muted">
+            <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-ad-amber" />
+            For Openow staff.
           </p>
         </div>
       </main>

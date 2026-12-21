@@ -70,18 +70,18 @@ describe("the control bar (UI43-1)", () => {
     expect(links.map((a) => a.getAttribute("href"))).toEqual(["/admin", "/admin/shops", "/admin/money", "/admin/complaints", "/admin/areas"]);
     const now = within(hubs).getByRole("link", { name: /^Now/ });
     expect(now.getAttribute("aria-current")).toBe("true");
-    await vi.waitFor(() => expect(now.textContent).toBe("Now3 waiting"));
-    expect(within(hubs).getByRole("link", { name: /^Money/ }).textContent).toBe("Money41 waiting");
+    await vi.waitFor(() => expect(now.textContent).toBe("Now 3 waiting"));
+    expect(within(hubs).getByRole("link", { name: /^Money/ }).textContent).toBe("Money 41 waiting");
     expect(within(hubs).getByRole("link", { name: /^Trust/ }).textContent).toBe("Trust");
   });
 
   it("under it, the hub's pages as tabs with their own counts", async () => {
     render();
     const tabs = screen.getByRole("navigation", { name: "Pages in Now" });
-    expect(within(tabs).getAllByRole("link").map((a) => a.textContent?.replace(/\d+ waiting/, ""))).toEqual(["Dashboard", "Orders", "Today's shops"]);
+    expect(within(tabs).getAllByRole("link").map((a) => a.textContent?.replace(/\d+ waiting/, "").trim())).toEqual(["Dashboard", "Orders", "Today's shops"]);
     const orders = within(tabs).getByRole("link", { name: /^Orders/ });
     expect(orders.getAttribute("aria-current")).toBe("page");
-    await vi.waitFor(() => expect(orders.textContent).toBe("Orders3 waiting"));
+    await vi.waitFor(() => expect(orders.textContent).toBe("Orders 3 waiting"));
   });
 
   it("Setup pages: Settings is a tab, not hidden in a menu", () => {
