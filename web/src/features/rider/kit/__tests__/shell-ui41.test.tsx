@@ -1,0 +1,81 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { NAV } from "@/features/shell/nav";
+import { AppShell } from "@/features/shell/AppShell";
+import { API, server } from "@/test/msw";
+import { renderWithQuery } from "@/test/render";
+
+let pathname = "/rider";
+vi.mock("next/navigation", () => ({ usePathname: () => pathname, useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
+
+const me = (online: boolean) =>
+  http.get(`${API}/api/rider/me`, () => HttpResponse.json({ id: 1, name: "Juan Cruz", online, area_name: "Kalibo", status: "approved", cash_alert: "2000.00" }));
+
+afterEach(() => {
+  localStorage.clear();
+  delete document.documentElement.dataset.riderTheme;
+});
+
+describe("rider shell (UI41-1)", () => {
+  it("has four places: Ride, Orders, Wallet, Me", () => {
+    expect(NAV.rider.map((item) => item.label)).toEqual(["Ride", "Orders", "Wallet", "Me"]);
+  });
+
+  it("the phone tab bar marks the current place, and Ride covers the old Tasks page", () => {
+    pathname = "/rider/tasks";
+    renderWithQuery(<AppShell role="rider">x</AppShell>);
+    const bar = screen.getByRole("navigation", { name: "Main (phone)" });
+    expect(within(bar).getAllByRole("link")).toHaveLength(4);
+    expect(within(bar).getByRole("link", { name: /Ride/ }).getAttribute("aria-current")).toBe("page");
+  });
+
+  it("Wallet and Me cover the old Earnings and Account pages", () => {
+    pathname = "/rider/earnings";
+    const first = renderWithQuery(<AppShell role="rider">x</AppShell>);
+    expect(within(screen.getByRole("navigation", { name: "Main (phone)" })).getByRole("link", { name: "Wallet" }).getAttribute("aria-current")).toBe("page");
+    first.unmount();
+    pathname = "/rider/account";
+    renderWithQuery(<AppShell role="rider">x</AppShell>);
+    expect(within(screen.getByRole("navigation", { name: "Main (phone)" })).getByRole("link", { name: "Me" }).getAttribute("aria-current")).toBe("page");
+  });
+
+  it("Ride carries a dot while a delivery is active", async () => {
+    server.use(http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: { id: 5, status: "ready" } })));
+    pathname = "/rider/orders";
+    renderWithQuery(<AppShell role="rider">x</AppShell>);
+    const bar = screen.getByRole("navigation", { name: "Main (phone)" });
+    expect(await within(bar).findByRole("link", { name: "Ride, delivery in progress" })).toBeTruthy();
+  });
+
+  it("the desktop rail has the same places plus Help desk", () => {
+    pathname = "/rider/orders";
+    renderWithQuery(<AppShell role="rider">x</AppShell>);
+    const rail = screen.getByRole("navigation", { name: "Main" });
+    expect(within(rail).getByRole("link", { name: "Orders" }).getAttribute("aria-current")).toBe("page");
+    expect(within(rail).getByRole("link", { name: "Help desk" }).getAttribute("href")).toBe("/rider/support");
+  });
+
+  it("the status strip says online or offline, with the area", async () => {
+    server.use(me(true));
+    pathname = "/rider";
+    renderWithQuery(<AppShell role="rider">x</AppShell>);
+    const strip = await screen.findByRole("status", { name: "Your status" });
+    expect(await within(strip).findByText("Online")).toBeTruthy();
+    expect(within(strip).getByText("Kalibo")).toBeTruthy();
+  });
+
+  it("night ride switches the theme and remembers it", async () => {
+    const user = userEvent.setup();
+    pathname = "/rider";
+    renderWithQuery(<AppShell role="rider">x</AppShell>);
+    const toggle = screen.getAllByRole("button", { name: "Night ride" })[0];
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    await user.click(toggle);
+    expect(document.documentElement.dataset.riderTheme).toBe("night");
+    expect(localStorage.getItem("openow-rider-theme")).toBe("night");
+    expect(screen.getAllByRole("button", { name: "Night ride" })[0].getAttribute("aria-pressed")).toBe("true");
+  });
+});

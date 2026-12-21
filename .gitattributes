@@ -1,0 +1,4 @@
+# Line endings (audit R1). Shell scripts run in Linux containers and on the
+# server; with core.autocrlf=true (Windows) git would check them out as CRLF
+# and `set -eu` fails. Keep them LF on every checkout.
+*.sh text eol=lf

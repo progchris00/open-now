@@ -1,0 +1,4 @@
+# UI30-1: advisories the security scan may skip, one per line:
+#   <advisory id>  # reason, who, review by YYYY-MM-DD
+# Every id goes to pip-audit; CVE- ids also go to pnpm audit.
+# Keep this empty unless an advisory has no fix yet.

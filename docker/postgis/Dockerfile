@@ -1,9 +1,7 @@
-FROM postgres:18-alpine
-
-RUN apk add --no-cache postgis \
-    && find /usr/share/postgresql18/extension -maxdepth 1 -name 'postgis*' \
-        -exec ln -s {} /usr/local/share/postgresql/extension/ \; \
-    && find /usr/lib/postgresql18 -maxdepth 1 -name 'postgis*.so' \
-        -exec ln -s {} /usr/local/lib/postgresql/ \;
+# PostGIS built for this image's PostgreSQL 18. Alpine's own `postgis`
+# package moved to PostgreSQL 19 (3.7.0-r2), so `apk add postgis` on
+# postgres:18-alpine no longer works. Same major version: existing data
+# volumes keep working.
+FROM postgis/postgis:18-3.6-alpine
 
 COPY 10-enable-postgis.sql /docker-entrypoint-initdb.d/

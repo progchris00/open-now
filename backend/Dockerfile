@@ -6,6 +6,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgdal36 \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN groupadd --system app \
     && useradd --system --gid app --create-home app
 
@@ -14,7 +18,8 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 
 COPY --chown=app:app . .
-RUN chown app:app /app
+RUN mkdir -p /app/private_media /app/media && chown app:app /app /app/private_media /app/media
 
 USER app
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000"]
+# Threaded workers (S4-14.1 load test): GUNICORN_WORKERS x GUNICORN_THREADS.
+CMD ["sh", "-c", "gunicorn config.wsgi:application --bind 0.0.0.0:8000 --worker-class gthread --workers ${GUNICORN_WORKERS:-4} --threads ${GUNICORN_THREADS:-4}"]

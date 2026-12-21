@@ -1,7 +1,45 @@
+{
+	# UI28-2: the server's own Caddy (HTTPS) sits in front on the private
+	# network; trust its X-Forwarded-Proto so Django knows the page is HTTPS.
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
 :80 {
 	encode zstd gzip
 
+	# UI28-2: safe headers on every response.
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(self), microphone=(), geolocation=(self), payment=()"
+		-Server
+		# UI30-3: report-only for now; switch to enforcing once reports are quiet.
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.cartocdn.com https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://*.cartocdn.com https://tile.openstreetmap.org https://*.sentry.io; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; report-uri /api/csp-report"
+	}
+
+	# Public product and shop photos (M3), straight from the shared volume.
+	handle /media/* {
+		root * /srv
+		header Cache-Control "public, max-age=86400"
+		file_server
+	}
+
+	# UI18-4: the live-updates stream goes to the events service, unbuffered.
+	handle /api/events {
+		reverse_proxy events:8000 {
+			flush_interval -1
+		}
+	}
+
 	handle /api/* {
+		# G1: refuse huge uploads at the edge; photos are compressed in the
+		# browser first and every stored image is far smaller.
+		request_body {
+			max_size 12MB
+		}
 		reverse_proxy api:8000
 	}
 
