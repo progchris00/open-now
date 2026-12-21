@@ -6,6 +6,7 @@
  * refreshes on its own. Desktop: progress and cash on the left, details on
  * the right.
  */
+import { MessageButton } from "@/components/chat/RiderChat";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -151,6 +152,16 @@ export function OrderStatus({ orderId }: { orderId: number }) {
           )}
           {!stopped && <PayOnline order={data} />}
           <MessageShop shopId={data.shop.id} shopName={data.shop.name} orderId={data.id} />
+          {/* UI44-3: once a rider has the order, the customer can message them. */}
+          {data.rider && (status === "ready" || status === "with_rider") && (
+            <MessageButton
+              side="customer"
+              orderId={data.id}
+              name={data.rider.name || "your rider"}
+              unread={data.rider_chat_unread ?? 0}
+              className="justify-self-start"
+            />
+          )}
           {status === "accepted" && (
             <ChangeBanner orderId={data.id} shopName={data.shop.name} changes={data.changes ?? []} />
           )}
