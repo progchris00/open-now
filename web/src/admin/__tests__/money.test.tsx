@@ -157,7 +157,8 @@ describe("monthly bills (UI4-7)", () => {
 
   it("UI42-4 bills say who recorded the last payments", async () => {
     render(<BillsDesk />);
-    expect(await screen.findByRole("region", { name: "Payments recorded recently" })).toBeTruthy();
+    expect((await screen.findByRole("button", { name: "Payments recorded recently" })).closest("header")).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Payments recorded recently" })).toBeNull();
   });
 
   it("the month from the URL, a summary from the server totals, overdue in amber", async () => {

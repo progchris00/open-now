@@ -37,7 +37,9 @@ beforeEach(() => {
 describe("Complaints (UI23-1)", () => {
   it("UI42-4 says who resolved the last complaints", async () => {
     renderWithQuery(<ComplaintsDesk />);
-    expect(await screen.findByRole("region", { name: "Resolved recently" })).toBeTruthy();
+    // UI43-8: in the page's top row, not at the bottom.
+    expect((await screen.findByRole("button", { name: "Resolved recently" })).closest("header")).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Resolved recently" })).toBeNull();
   });
 
   it("tiles from the summary; older than a day is flagged", async () => {

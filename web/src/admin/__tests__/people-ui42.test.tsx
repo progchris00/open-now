@@ -53,7 +53,11 @@ describe("approvals say who decided and when (UI42-3)", () => {
   it("Approved recently: what, by whom, when, from the audit log", async () => {
     serve();
     render();
-    const recent = await screen.findByRole("region", { name: "Approved recently" });
+    const open = await screen.findByRole("button", { name: "Approved recently" });
+    expect(open.closest("header")).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Approved recently" })).toBeNull();
+    await userEvent.setup().click(open);
+    const recent = await screen.findByRole("dialog", { name: "Approved recently" });
     const items = await within(recent).findAllByRole("listitem");
     expect(items.map((li) => li.textContent)).toEqual(["Kape Kalibo approved by Ana, 10:42 AM", "Juan Cruz approved by Ben, 9:05 AM"]);
     expect(auditQueries.some((q) => q.get("what") === "shop.approved,rider.approved")).toBe(true);
@@ -62,7 +66,8 @@ describe("approvals say who decided and when (UI42-3)", () => {
   it("nothing approved yet: says so", async () => {
     serve([]);
     render();
-    const recent = await screen.findByRole("region", { name: "Approved recently" });
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Approved recently" }));
+    const recent = await screen.findByRole("dialog", { name: "Approved recently" });
     expect(await within(recent).findByText("Nothing approved yet.")).toBeTruthy();
   });
 
