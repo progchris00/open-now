@@ -167,7 +167,12 @@ function ShopDrawer({ row, bill, month, soFar }: { row: IncomeRow; bill?: Bill; 
               <li key={order.id} className="flex justify-between gap-4">
                 <span>
                   #{order.id}, {formatDay(order.created_at.slice(0, 10))}
-                  {Number(order.discount ?? 0) > 0 && <span className="text-sm text-ad-muted"> (discount <Money value={order.discount} />)</span>}
+                  {Number(order.discount ?? 0) > 0 && (
+                    <span className="text-sm text-ad-muted">
+                      {" "}
+                      (discount <Money value={order.discount} />)
+                    </span>
+                  )}
                 </span>
                 <span className="text-right">
                   <Money value={order.items_total} />
@@ -246,10 +251,19 @@ export function BillsDesk() {
         title="Monthly bills"
         description="What each shop earned and owes Openow for the month, and payments recorded."
         actions={
-          <a className={adButton({ variant: "secondary", size: "sm" })} href={`/api/admin/bills/income?month=${month}&export=csv`} download>
-            <Download aria-hidden="true" className="size-4" />
-            Export CSV
-          </a>
+          <>
+            {/* UI42-4 / UI43-8: by whom and when, for money a second admin might record twice. */}
+            <RecentDecisions
+              title="Payments recorded recently"
+              what={["bill.payment_recorded"]}
+              verb={{ "bill.payment_recorded": "payment recorded" }}
+              empty="No payments recorded yet."
+            />
+            <a className={adButton({ variant: "secondary", size: "sm" })} href={`/api/admin/bills/income?month=${month}&export=csv`} download>
+              <Download aria-hidden="true" className="size-4" />
+              Export CSV
+            </a>
+          </>
         }
       />
       {income.data?.so_far && (
@@ -261,13 +275,16 @@ export function BillsDesk() {
       <StatTiles
         label={`${formatMonth(month)} at a glance`}
         loading={income.isPending}
-        tiles={pickTiles([
-          { key: "billed", label: "Billed", value: peso(t?.billed) },
-          { key: "collected", label: "Collected", value: peso(t?.collected) },
-          { key: "open", label: "Still open", value: peso(t?.still_open) },
-          { key: "overdue", label: "Overdue", value: t?.overdue_count ?? "–", tone: t && t.overdue_count > 0 ? "amber" : "plain" },
-          { key: "shops", label: "Shops billed", value: t?.shops_billed ?? "–" },
-        ], view?.tiles)}
+        tiles={pickTiles(
+          [
+            { key: "billed", label: "Billed", value: peso(t?.billed) },
+            { key: "collected", label: "Collected", value: peso(t?.collected) },
+            { key: "open", label: "Still open", value: peso(t?.still_open) },
+            { key: "overdue", label: "Overdue", value: t?.overdue_count ?? "–", tone: t && t.overdue_count > 0 ? "amber" : "plain" },
+            { key: "shops", label: "Shops billed", value: t?.shops_billed ?? "–" },
+          ],
+          view?.tiles,
+        )}
       />
       {income.data && all.length > 0 && (
         <p className="text-[17px] text-ad-muted">
@@ -282,8 +299,8 @@ export function BillsDesk() {
         </p>
       )}
       <p className="text-sm text-ad-muted">
-        Income is the items total of delivered orders after discounts, without the delivery fee (the rider&apos;s) and the service fee
-        (Openow&apos;s). Failed and cancelled orders never count.
+        Income is the items total of delivered orders after discounts, without the delivery fee (the rider&apos;s) and the service fee (Openow&apos;s). Failed
+        and cancelled orders never count.
       </p>
       <FilterRail
         filters={
@@ -327,13 +344,6 @@ export function BillsDesk() {
           />
         )}
       </FilterRail>
-      {/* UI42-4: by whom and when, for the money a second admin might record twice. */}
-      <RecentDecisions
-        title="Payments recorded recently"
-        what={["bill.payment_recorded"]}
-        verb={{ "bill.payment_recorded": "payment recorded" }}
-        empty="No payments recorded yet."
-      />
       {openRow && (
         <Drawer title={`${openRow.shop_name}, ${formatMonth(month)}`} onClose={() => setOpen(null)}>
           <ShopDrawer row={openRow} bill={billOf(openRow)} month={month} soFar={Boolean(income.data?.so_far)} />

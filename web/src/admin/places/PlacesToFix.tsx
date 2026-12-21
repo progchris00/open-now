@@ -63,10 +63,10 @@ export function PlacesToFix() {
       {rows.data.length === 0 ? (
         <EmptyState title="Every place matches the official list." />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-ad-line bg-ad-surface">
-          <table className="w-full text-[15px]">
+        <div className="overflow-x-auto rounded-xl border border-ad-line bg-ad-surface max-sm:overflow-visible">
+          <table className="w-full text-[15px] max-sm:block">
             <caption className="sr-only">Places to fix</caption>
-            <thead className="bg-ad-raised text-left text-sm text-ad-muted">
+            <thead className="bg-ad-raised text-left text-sm text-ad-muted max-sm:sr-only">
               <tr>
                 {["What", "Typed as", "Suggestion"].map((h) => (
                   <th key={h} scope="col" className="px-3 py-2 font-semibold">
@@ -78,21 +78,21 @@ export function PlacesToFix() {
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="max-sm:block">
               {rows.data.map((r) => (
-                <tr key={`${r.kind}-${r.id}`} aria-label={r.name} className="border-t border-ad-line">
-                  <td className="px-3 py-2.5">
+                <tr key={`${r.kind}-${r.id}`} aria-label={r.name} className="border-t border-ad-line max-sm:grid max-sm:gap-1 max-sm:p-3 max-sm:first:border-t-0">
+                  <td className="px-3 py-2.5 max-sm:block max-sm:p-0">
                     <span className="grid">
                       <span className="font-semibold">{r.name}</span>
                       <span className="text-xs text-ad-muted">
                         {KIND[r.kind]}
-                        {r.area ? ` · ${r.area}` : ""}
+                        {r.area ? `, ${r.area}` : ""}
                       </span>
                     </span>
                   </td>
-                  <td className="px-3 py-2.5">“{r.barangay}”</td>
-                  <td className="px-3 py-2.5">{r.suggestion ? `${r.suggestion.label}?` : <span className="text-ad-muted">No close match</span>}</td>
-                  <td className="px-3 py-2.5 text-right">
+                  <td className="px-3 py-2.5 max-sm:block max-sm:p-0"><span className="text-sm text-ad-muted sm:sr-only">Typed as </span>“{r.barangay}”</td>
+                  <td className="px-3 py-2.5 max-sm:block max-sm:p-0"><span className="text-sm text-ad-muted sm:sr-only">Suggestion: </span>{r.suggestion ? `${r.suggestion.label}?` : <span className="text-ad-muted">No close match</span>}</td>
+                  <td className="px-3 py-2.5 text-right max-sm:block max-sm:p-0 max-sm:pt-1 max-sm:text-left">
                     {r.suggestion && canChange && (
                       <Button
                         size="sm"

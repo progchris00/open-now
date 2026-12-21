@@ -16,7 +16,15 @@ import { useState } from "react";
 
 import { pickTiles, usePageView } from "@/api/admin";
 import { errorMessage } from "@/api/client";
-import { type AdminComplaint as Complaint, useAdminComplaints, useComplaintSummary, useBlockNumber, useBlocks, useResolveComplaint, useUnblock } from "@/api/support";
+import {
+  type AdminComplaint as Complaint,
+  useAdminComplaints,
+  useComplaintSummary,
+  useBlockNumber,
+  useBlocks,
+  useResolveComplaint,
+  useUnblock,
+} from "@/api/support";
 
 import { useOpenParam } from "../shell/useOpen";
 import { Badge } from "../ui/badge";
@@ -124,46 +132,46 @@ function Blocks() {
   return (
     <div className="grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start">
       {canChange && (
-      <form
-        className="grid gap-3 rounded-xl border border-ad-line bg-ad-surface p-4"
-        onSubmit={async (event) => {
-          event.preventDefault();
-          if (block.isPending || !mobileOk) return;
-          const answer = await confirm({
-            title: `Block ${mobile.trim()}?`,
-            body: "This number can't sign in or order until it is unblocked.",
-            confirmLabel: "Block number",
-            danger: true,
-          });
-          if (!answer.ok) return;
-          block.mutate(
-            { mobile: mobile.trim(), reason: reason.trim() },
-            {
-              onSuccess: () => {
-                toast(`${mobile.trim()} blocked`);
-                setMobile("");
-                setReason("");
+        <form
+          className="grid gap-3 rounded-xl border border-ad-line bg-ad-surface p-4"
+          onSubmit={async (event) => {
+            event.preventDefault();
+            if (block.isPending || !mobileOk) return;
+            const answer = await confirm({
+              title: `Block ${mobile.trim()}?`,
+              body: "This number can't sign in or order until it is unblocked.",
+              confirmLabel: "Block number",
+              danger: true,
+            });
+            if (!answer.ok) return;
+            block.mutate(
+              { mobile: mobile.trim(), reason: reason.trim() },
+              {
+                onSuccess: () => {
+                  toast(`${mobile.trim()} blocked`);
+                  setMobile("");
+                  setReason("");
+                },
               },
-            },
-          );
-        }}
-      >
-        <h2 className="font-bold">Block a number</h2>
-        <Field label="Mobile number" error={mobile && !mobileOk ? "A mobile number like 09171234567." : null}>
-          <Input required inputMode="tel" value={mobile} onChange={(e) => setMobile(e.target.value)} />
-        </Field>
-        <Field label="Why">
-          <Input required minLength={3} value={reason} onChange={(e) => setReason(e.target.value)} />
-        </Field>
-        {block.isError && (
-          <p role="alert" className="text-ad-red">
-            {errorMessage(block.error, "The number could not be blocked.")}
-          </p>
-        )}
-        <Button type="submit" variant="danger" disabled={block.isPending || !mobileOk || reason.trim().length < 3}>
-          Block number
-        </Button>
-      </form>
+            );
+          }}
+        >
+          <h2 className="font-bold">Block a number</h2>
+          <Field label="Mobile number" error={mobile && !mobileOk ? "A mobile number like 09171234567." : null}>
+            <Input required inputMode="tel" value={mobile} onChange={(e) => setMobile(e.target.value)} />
+          </Field>
+          <Field label="Why">
+            <Input required minLength={3} value={reason} onChange={(e) => setReason(e.target.value)} />
+          </Field>
+          {block.isError && (
+            <p role="alert" className="text-ad-red">
+              {errorMessage(block.error, "The number could not be blocked.")}
+            </p>
+          )}
+          <Button type="submit" variant="danger" disabled={block.isPending || !mobileOk || reason.trim().length < 3}>
+            Block number
+          </Button>
+        </form>
       )}
       {blocks.isPending ? (
         <Skeleton label="Loading blocked numbers" />
@@ -237,7 +245,11 @@ function BulkResolve({
     const ids = pick.picked;
     const answer = await confirm({
       title: `Mark ${ids.length} complaints resolved?`,
-      body: ids.slice(0, 5).map((id) => `#${order(id)}`).join(", ") + (ids.length > 5 ? `, and ${ids.length - 5} more` : ""),
+      body:
+        ids
+          .slice(0, 5)
+          .map((id) => `#${order(id)}`)
+          .join(", ") + (ids.length > 5 ? `, and ${ids.length - 5} more` : ""),
       confirmLabel: `Mark ${ids.length} resolved`,
       note: { label: "Note for all of them (what was done)", min: 5 },
     });
@@ -351,17 +363,31 @@ export function ComplaintsDesk() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader title={<>Complaints</>} description={<>What customers reported about their orders, and numbers blocked for abuse.</>} />
+      <PageHeader
+        title={<>Complaints</>}
+        description={<>What customers reported about their orders, and numbers blocked for abuse.</>}
+        actions={
+          <RecentDecisions title="Resolved recently" what={["complaint.resolved"]} verb={{ "complaint.resolved": "resolved" }} empty="Nothing resolved yet." />
+        }
+      />
       <StatTiles
         label="Complaints at a glance"
         loading={summary.isPending}
-        tiles={pickTiles([
-          { key: "open", label: "Open now", value: s?.open ?? "–", tone: s && s.open > 0 ? "amber" : "plain" },
-          { key: "old", label: "Older than 24 h", value: s?.older_than_day ?? "–", tone: s && s.older_than_day > 0 ? "amber" : "plain" },
-          { key: "week", label: "Resolved this week", value: s?.resolved_week ?? "–" },
-          { key: "took", label: "Time to resolve", value: s ? (s.avg_resolve_hours === null ? "No data" : `${s.avg_resolve_hours} h`) : "–", sub: "average this month" },
-          { key: "blocked", label: "Blocked numbers", value: s?.blocked ?? "–" },
-        ], view?.tiles)}
+        tiles={pickTiles(
+          [
+            { key: "open", label: "Open now", value: s?.open ?? "–", tone: s && s.open > 0 ? "amber" : "plain" },
+            { key: "old", label: "Older than 24 h", value: s?.older_than_day ?? "–", tone: s && s.older_than_day > 0 ? "amber" : "plain" },
+            { key: "week", label: "Resolved this week", value: s?.resolved_week ?? "–" },
+            {
+              key: "took",
+              label: "Time to resolve",
+              value: s ? (s.avg_resolve_hours === null ? "No data" : `${s.avg_resolve_hours} h`) : "–",
+              sub: "average this month",
+            },
+            { key: "blocked", label: "Blocked numbers", value: s?.blocked ?? "–" },
+          ],
+          view?.tiles,
+        )}
       />
       {summary.isError && <ErrorState message="The totals could not be loaded." onRetry={() => void summary.refetch()} />}
       <FilterRail
@@ -439,12 +465,6 @@ export function ComplaintsDesk() {
           />
         )}
       </FilterRail>
-      <RecentDecisions
-        title="Resolved recently"
-        what={["complaint.resolved"]}
-        verb={{ "complaint.resolved": "resolved" }}
-        empty="Nothing resolved yet."
-      />
       {canResolve && (pick.picked.length > 0 || bulk) && <BulkResolve rows={rows} pick={pick} bulk={bulk} setBulk={setBulk} />}
       {chosen && (
         <Drawer title={TYPES[chosen.type] ?? "Complaint"} onClose={() => setOpen(null)}>

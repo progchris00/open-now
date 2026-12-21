@@ -42,7 +42,7 @@ describe("RecentDecisions: by whom and when (UI42-4)", () => {
       "#8 payment recorded by +63 917 123 4567, 8:00 AM",
     ]);
     expect(asked[0].get("what")).toBe("bill.payment_recorded");
-    expect(asked[0].get("limit")).toBe("6");
+    expect(asked[0].get("limit")).toBe("10");
   });
 
   it("empty and error say so", async () => {

@@ -138,7 +138,7 @@ export function PageTabs({ counts }: { counts: AdminCounts | undefined }) {
   return (
     <div className="sticky top-14 z-30 flex min-w-0 items-center gap-4 border-b border-ad-line bg-ad-bg/95 px-4 backdrop-blur md:hidden">
       {hub ? (
-        <nav aria-label={`Pages in ${hub.label}`} className="-mb-px flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
+        <nav aria-label={`Pages in ${hub.label}`} className="-mb-px grid min-w-0 flex-1 auto-cols-fr grid-flow-col">
           {hubPages(hub.label).map((page) => {
             const on = isLit(page, pathname);
             const n = waiting[page.href];
@@ -148,7 +148,7 @@ export function PageTabs({ counts }: { counts: AdminCounts | undefined }) {
                 href={page.href}
                 aria-current={on ? "page" : undefined}
                 className={cn(
-                  "flex h-12 shrink-0 items-center gap-2 border-b-[3px] px-2.5 text-[15px] font-semibold whitespace-nowrap",
+                  "flex min-h-12 min-w-0 items-center justify-center gap-1.5 border-b-[3px] px-1 py-1 text-center text-sm leading-tight font-semibold",
                   on ? "border-ad-green font-bold text-ad-ink" : "border-transparent text-ad-muted hover:text-ad-ink",
                 )}
               >
@@ -210,7 +210,7 @@ export function FamilyTabs() {
     ...family.members.map((href) => ({ href, label: PAGES.find((p) => p.href === href)?.label ?? href })),
   ];
   return (
-    <nav aria-label={family.label} className="mb-5 flex gap-1 overflow-x-auto border-b border-ad-line [scrollbar-width:none]">
+    <nav aria-label={family.label} className="mb-5 flex flex-wrap gap-x-1 border-b border-ad-line">
       {links.map((link) => {
         const on = pathname === link.href || pathname.startsWith(`${link.href}/`);
         return (
