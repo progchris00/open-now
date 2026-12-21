@@ -6,7 +6,7 @@
  * never say which of the number or the password was wrong. After sign-in
  * the admin goes back to ?next= (an /admin page only) or the desk.
  */
-import { Eye, EyeOff, LockKeyhole, ShieldCheck, Smartphone } from "lucide-react";
+import { Eye, EyeOff, LockKeyhole, Moon, ShieldCheck, Smartphone, Sun } from "lucide-react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -15,6 +15,8 @@ import { type AdminLoginStep, useAdminLogin, useAdminRecovery, useAdminVerify } 
 import { ApiError } from "@/api/client";
 import { AuthenticatorQr } from "@/features/admin/AuthenticatorQr";
 import { cn } from "@/lib/cn";
+
+import { useAdminTheme } from "../AdminRoot";
 import { RecoveryCodesPanel as RecoveryCodes } from "../security/RecoveryCodesPanel";
 
 import { Button, adButton } from "../ui/button";
@@ -209,19 +211,20 @@ export function AdminSignIn() {
   return (
     // UI45-2: one wide card centred on the ink screen. A soft green glow and a fine grid give the ink depth;
     // a thin gold edge tops the card. min-h-dvh with padding (not fixed centring), so the keyboard can scroll the page.
-    <main id="content" className="relative isolate grid min-h-dvh place-items-center overflow-hidden bg-ad-bar px-4 py-10 sm:px-8 sm:py-16">
+    <main id="content" className="relative isolate grid min-h-dvh place-items-center overflow-hidden bg-ad-surface px-4 pt-20 pb-10 sm:px-8 sm:py-20">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_40rem_at_50%_-10%,rgb(46_160_110/0.28),transparent_70%),radial-gradient(40rem_30rem_at_50%_110%,rgb(214_160_60/0.12),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_40rem_at_50%_-10%,rgb(46_160_110/0.14),transparent_70%),radial-gradient(40rem_30rem_at_50%_110%,rgb(214_160_60/0.08),transparent_70%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(rgb(255_255_255/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.035)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(var(--ad-line)_1px,transparent_1px),linear-gradient(90deg,var(--ad-line)_1px,transparent_1px)] opacity-60 bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]"
       />
+      <ThemeSwitch />
       <div className="grid w-full max-w-[34rem] gap-6">
         <div
           data-card
-          className="relative grid w-full max-w-[34rem] gap-7 overflow-hidden rounded-[1.75rem] bg-ad-surface px-6 py-9 shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_30px_80px_-20px_rgb(0_0_0/0.6)] sm:px-12 sm:py-12"
+          className="relative grid w-full max-w-[34rem] gap-7 overflow-hidden rounded-[1.75rem] border border-ad-line bg-ad-surface px-6 py-9 shadow-[0_30px_70px_-30px_rgb(16_32_26/0.35)] sm:px-12 sm:py-12"
         >
           <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-ad-amber to-transparent" />
           <div className="grid justify-items-center gap-5 text-center">
@@ -233,9 +236,7 @@ export function AdminSignIn() {
               <h1 className="text-[2rem] leading-tight font-extrabold tracking-tight sm:text-[2.25rem]">
                 {step ? "Enter your authenticator code" : "Sign in to the desk"}
               </h1>
-              <p className="max-w-[24rem] text-ad-muted">
-                {step ? "The code changes every 30 seconds." : "Use your Openow staff number and password."}
-              </p>
+              <p className="max-w-[24rem] text-ad-muted">{step ? "The code changes every 30 seconds." : "Use your Openow staff number and password."}</p>
             </div>
             <ol aria-label="Sign-in steps" className="grid w-24 grid-cols-2 gap-1.5">
               {["Password", "Authenticator code"].map((label, index) => (
@@ -256,11 +257,45 @@ export function AdminSignIn() {
           )}
           {step ? <CodeStep step={step} next={next} /> : <PasswordStep onDone={setStep} />}
         </div>
-        <p className="flex items-center justify-center gap-2 text-center text-sm text-ad-bar-muted">
-          <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-ad-amber" />
+        <p className="flex items-center justify-center gap-2 text-center text-sm text-ad-muted">
+          <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-ad-amber-ink" />
           For Openow staff.
         </p>
       </div>
     </main>
+  );
+}
+
+/** UI45-3: Light or Dark, top right; the choice is the same one the desk keeps. */
+function ThemeSwitch() {
+  const { theme, setMode } = useAdminTheme();
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Theme"
+      className="absolute top-4 right-4 flex gap-1 rounded-full border border-ad-line bg-ad-surface p-1 shadow-sm sm:top-6 sm:right-6"
+    >
+      {(
+        [
+          { value: "light", label: "Light", icon: Sun },
+          { value: "dark", label: "Dark", icon: Moon },
+        ] as const
+      ).map(({ value, label, icon: Icon }) => (
+        <button
+          key={value}
+          type="button"
+          role="radio"
+          aria-checked={theme === value}
+          onClick={() => setMode(value)}
+          className={cn(
+            "flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold text-ad-muted hover:text-ad-ink",
+            theme === value && "bg-ad-ink text-ad-surface hover:text-ad-surface",
+          )}
+        >
+          <Icon aria-hidden="true" className="size-4" />
+          {label}
+        </button>
+      ))}
+    </div>
   );
 }

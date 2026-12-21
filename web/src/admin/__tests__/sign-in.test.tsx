@@ -76,6 +76,20 @@ describe("admin sign-in (UI4-1)", () => {
     expect(within(card as HTMLElement).getByLabelText("Mobile number")).toBeTruthy();
   });
 
+  it("UI45-3: a white page with a Light and Dark switch", async () => {
+    const user = userEvent.setup();
+    const { container } = render();
+    const main = screen.getByRole("main");
+    expect(main.className).toContain("bg-ad-surface");
+    expect(main.className).not.toContain("bg-ad-bar");
+    const theme = screen.getByRole("radiogroup", { name: "Theme" });
+    await user.click(within(theme).getByRole("radio", { name: "Dark" }));
+    expect(container.querySelector("[data-admin]")!.getAttribute("data-theme")).toBe("dark");
+    expect(within(theme).getByRole("radio", { name: "Dark" }).getAttribute("aria-checked")).toBe("true");
+    await user.click(within(theme).getByRole("radio", { name: "Light" }));
+    expect(container.querySelector("[data-admin]")!.getAttribute("data-theme")).toBe("light");
+  });
+
   it("UI45-1: the eye button inside the field shows and hides the password", async () => {
     const user = userEvent.setup();
     render();
