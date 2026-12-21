@@ -209,16 +209,12 @@ export function AdminSignIn() {
   const [step, setStep] = useState<AdminLoginStep | null>(null);
   const at = step ? 1 : 0;
   return (
-    // UI45-2: one wide card centred on the ink screen. A soft green glow and a fine grid give the ink depth;
+    // UI45-2: one wide card centred on the ink screen. A soft green glow gives the page depth;
     // a thin gold edge tops the card. min-h-dvh with padding (not fixed centring), so the keyboard can scroll the page.
     <main id="content" className="relative isolate grid min-h-dvh place-items-center overflow-hidden bg-ad-surface px-4 pt-20 pb-10 sm:px-8 sm:py-20">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_40rem_at_50%_-10%,rgb(46_160_110/0.14),transparent_70%),radial-gradient(40rem_30rem_at_50%_110%,rgb(214_160_60/0.08),transparent_70%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(var(--ad-line)_1px,transparent_1px),linear-gradient(90deg,var(--ad-line)_1px,transparent_1px)] opacity-60 bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]"
       />
       <ThemeSwitch />
       <div className="grid w-full max-w-[34rem] gap-6">
