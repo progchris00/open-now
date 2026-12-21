@@ -51,7 +51,7 @@ describe("the profile band (UI43-4)", () => {
         actions={<button type="button">Call</button>}
       />,
     );
-    const band = screen.getByRole("banner", { name: "Juan Dela Cruz" });
+    const band = screen.getByRole("region", { name: "Juan Dela Cruz" });
     expect(band.hasAttribute("data-band")).toBe(true);
     expect(within(band).getByRole("link", { name: /All riders/ }).getAttribute("href")).toBe("/admin/riders");
     expect(within(band).getByRole("heading", { level: 1 }).className).toContain("text-[22px]");
@@ -66,7 +66,7 @@ describe("the profile band (UI43-4)", () => {
   it("a rider's page opens with the band; tabs stick under the top bar", async () => {
     nav.path = "/admin/riders/1";
     renderWithQuery(<AdminRoot><RiderPage id={1} /></AdminRoot>);
-    const band = await screen.findByRole("banner", { name: "Juan Dela Cruz" });
+    const band = await screen.findByRole("region", { name: "Juan Dela Cruz" });
     expect(within(band).getByText("Approved")).toBeTruthy();
     expect(within(band).getByText("Online")).toBeTruthy();
     const facts = within(band).getByRole("list", { name: "Details" });
@@ -83,7 +83,7 @@ describe("the profile band (UI43-4)", () => {
   it("a shop's page opens with the band: type, place and owner's number", async () => {
     nav.path = "/admin/shops/1";
     renderWithQuery(<AdminRoot><ShopPage id={1} /></AdminRoot>);
-    const band = await screen.findByRole("banner", { name: "Kape Kalibo" });
+    const band = await screen.findByRole("region", { name: "Kape Kalibo" });
     const facts = within(band).getByRole("list", { name: "Details" });
     expect(facts.textContent).toContain("Food");
     expect(facts.textContent).toContain("Poblacion, Kalibo, Aklan");

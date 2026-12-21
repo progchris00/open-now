@@ -135,7 +135,7 @@ export function SettingsSearch({ settings, groups, labelOf }: { settings: Settin
                 >
                   <span className="font-medium">{hit.label}</span>
                   <span className="text-xs text-ad-muted">
-                    {hit.where} · {hit.scope === "you" ? "Only you" : "Applies to everyone"}
+                    {hit.where}, {hit.scope === "you" ? "only you" : "applies to everyone"}
                   </span>
                 </li>
               ))}
@@ -261,7 +261,6 @@ export function ScopeLine({ scope, where }: { scope: "you" | "everyone"; where: 
   return (
     <p className="flex flex-wrap items-center gap-2 text-sm text-ad-muted">
       <span>{where}</span>
-      <span aria-hidden="true">·</span>
       {scope === "you" ? <Badge>Only you</Badge> : <Badge tone="amber">Applies to everyone</Badge>}
       <span>{scope === "you" ? "Only you see this choice." : "A change applies to every customer, shop and rider."}</span>
     </p>

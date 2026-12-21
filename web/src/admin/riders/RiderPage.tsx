@@ -5,7 +5,7 @@
  * against the period before, offers accepted, cash on hand; from Settings →
  * Rider page), Deliveries, Documents and Location.
  */
-import { ArrowLeft, MapPin, MessageSquare, Phone } from "lucide-react";
+import { MapPin, MessageSquare, Phone } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
@@ -32,6 +32,7 @@ import { useAdminConfirm } from "../ui/confirm";
 import { useToast } from "../ui/toast";
 import { adButton } from "../ui/button";
 import { Money } from "../ui/money";
+import { ProfileBand, StickyTabs } from "../ui/profile-band";
 import { formatPhone } from "../ui/phone";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
@@ -48,6 +49,7 @@ const TABS: { value: Tab; label: string }[] = [
   { value: "location", label: "Location" },
 ];
 const peso = (v: string | number) => `₱${Number(v).toLocaleString("en-PH", { maximumFractionDigits: 0 })}`;
+const day = (iso: string) => new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", month: "short", day: "numeric", year: "numeric" }).format(new Date(iso));
 const when = (iso: string) => new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 const BAR = ["w-0", "w-[10%]", "w-[20%]", "w-[30%]", "w-[40%]", "w-[50%]", "w-[60%]", "w-[70%]", "w-[80%]", "w-[90%]", "w-full"];
 
@@ -302,39 +304,40 @@ export function RiderPage({ id }: { id: number }) {
   const [statusText, tone] = RIDER_STATUS[r.status ?? ""] ?? [r.status ?? "", "neutral"];
   const map = r.lat !== null && r.lng !== null ? `https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}` : null;
   return (
-    <div className="grid gap-6">
-      <Link href="/admin/riders" className="inline-flex items-center gap-1 text-sm font-semibold text-ad-green hover:underline">
-        <ArrowLeft aria-hidden="true" className="size-4" /> All riders
-      </Link>
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="grid gap-1">
-          <h1 className="text-[28px] leading-tight font-bold">{r.name || r.mobile}</h1>
-          <p className="flex flex-wrap items-center gap-2 text-ad-muted">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
+      <ProfileBand
+        back={{ href: "/admin/riders", label: "All riders" }}
+        name={r.name || formatPhone(r.mobile)}
+        chips={
+          <>
             <Badge tone={tone}>{statusText}</Badge>
             <Badge tone={r.online ? "green" : "neutral"}>{r.online ? "Online" : "Offline"}</Badge>
-            <span>{r.area_name}</span>
-            {r.place_label && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span>Lives in {r.place_label}</span>
-              </>
-            )}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Can cap={["operations", "approvals"]}>
-            <RiderStatusActions rider={r} />
-          </Can>
-          <MessageButton party={{ rider: r.id }} name={r.name || r.mobile} />
-          <a className={adButton({ variant: "secondary", size: "sm" })} href={`tel:${r.mobile}`}>
-            <Phone aria-hidden="true" className="size-4" /> Call
-          </a>
-          <a className={adButton({ variant: "secondary", size: "sm" })} href={`sms:${r.mobile}`}>
-            <MessageSquare aria-hidden="true" className="size-4" /> Text
-          </a>
-        </div>
-      </header>
+          </>
+        }
+        facts={[
+          { label: "Area", value: r.area_name },
+          ...(r.place_label ? [{ label: "Lives in", value: r.place_label }] : []),
+          { label: "Mobile", value: formatPhone(r.mobile) },
+          ...(r.created_at ? [{ label: "Joined", value: day(r.created_at) }] : []),
+        ]}
+        actions={
+          <>
+            <Can cap={["operations", "approvals"]}>
+              <RiderStatusActions rider={r} />
+            </Can>
+            <MessageButton party={{ rider: r.id }} name={r.name || r.mobile} />
+            <a className={adButton({ variant: "secondary", size: "sm" })} href={`tel:${r.mobile}`}>
+              <Phone aria-hidden="true" className="size-4" /> Call
+            </a>
+            <a className={adButton({ variant: "secondary", size: "sm" })} href={`sms:${r.mobile}`}>
+              <MessageSquare aria-hidden="true" className="size-4" /> Text
+            </a>
+          </>
+        }
+      />
+      <StickyTabs>
       <Tabs label="Rider" tabs={TABS} value={tab} onChange={(next) => router.replace(next === "overview" ? pathname : `${pathname}?tab=${next}`, { scroll: false })} />
+      </StickyTabs>
       {tab === "overview" && (
         <>
           <CashCard rider={r} />
