@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>OpenNow - Order Status</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="order-status.css" />
+  </head>
+  <body>
+    <!-- Mobile app viewport -->
+    <main class="app-shell">
+      <div class="app-screen">
+        <!-- Header -->
+        <header class="app-header">
+          <button class="header-button back-button" aria-label="Back">
+            <img
+              class="back-icon"
+              src="../../assets/icons/utility/arrow-right.svg"
+              alt="Back"
+            />
+          </button>
+
+          <div class="header-title">
+            <h1>Order Status</h1>
+            <p>Track your order in real time</p>
+          </div>
+
+          <button class="header-button support-button" aria-label="Support">
+            <img
+              class="support-icon"
+              src="../../assets/icons/utility/customer-support.svg"
+              alt="Customer Support"
+              aria-hidden="true"
+            />
+          </button>
+        </header>
+
+        <!-- Scrollable application content -->
+        <div class="app-scroll">
+          <!-- Order information -->
+          <section class="order-summary">
+            <img
+              class="merchant-logo"
+              src="../../assets/restaurant-logos/mobile/kanto-eats.png"
+              alt="Kanto Eats"
+              aria-hidden="true"
+            />
+
+            <div class="order-summary-info">
+              <h2>Order #ON-48276</h2>
+
+              <p class="merchant-name">Kanto Eats</p>
+
+              <p class="order-meta">
+                Placed at 9:41 AM
+                <span>•</span>
+                Est. arrival 10:11–10:21 AM
+              </p>
+            </div>
+
+            <button class="order-details-button" aria-label="Order details">
+              <img
+                class="chevron-icon"
+                src="../../assets/icons/utility/chevron-right.svg"
+                alt="Order Details"
+              />
+            </button>
+          </section>
+
+          <!-- Order tracking -->
+          <section class="tracking-section">
+            <div class="timeline">
+              <!-- New -->
+              <div class="timeline-item completed">
+                <div class="timeline-marker">
+                  <img
+                    class="check-icon"
+                    src="../../assets/icons/utility/check-mark.svg"
+                    alt="Check Mark"
+                    aria-hidden="true"
+                  />
+                </div>
+
+                <div class="timeline-content">
+                  <h3>New</h3>
+                  <p>We've received your order.</p>
+                </div>
+
+                <time>9:41 AM</time>
+              </div>
+
+              <!-- Accepted -->
+              <div class="timeline-item completed">
+                <div class="timeline-marker">
+                  <img
+                    class="check-icon"
+                    src="../../assets/icons/utility/check-mark.svg"
+                    alt="Check Mark"
+                    aria-hidden="true"
+                  />
+                </div>
+
+                <div class="timeline-content">
+                  <h3>Accepted</h3>
+                  <p>The shop has accepted your order.</p>
+                </div>
+
+                <time>9:42 AM</time>
+              </div>
+
+              <!-- Preparing -->
+              <div class="timeline-item current">
+                <div class="timeline-marker"></div>
+
+                <div class="timeline-content">
+                  <h3>Preparing</h3>
+                  <p>Your food is being prepared.</p>
+                </div>
+              </div>
+
+              <!-- Ready -->
+              <div class="timeline-item upcoming">
+                <div class="timeline-marker"></div>
+
+                <div class="timeline-content">
+                  <h3>Ready</h3>
+                  <p>Your order is ready for pickup.</p>
+                </div>
+              </div>
+
+              <!-- Rider assigned -->
+              <div class="timeline-item upcoming">
+                <div class="timeline-marker"></div>
+
+                <div class="timeline-content">
+                  <h3>With rider</h3>
+                  <p>A rider is on the way to deliver your order.</p>
+                </div>
+              </div>
+
+              <!-- Delivered -->
+              <div class="timeline-item upcoming">
+                <div class="timeline-marker"></div>
+
+                <div class="timeline-content">
+                  <h3>Delivered</h3>
+                  <p>Enjoy your meal!</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Payment -->
+          <section class="payment-card">
+            <img
+              class="payment-icon"
+              src="../../assets/icons/utility/cash.svg"
+              alt="Cash"
+            />
+
+            <div class="payment-info">
+              <h3>Cash to prepare</h3>
+              <p>Total and your change</p>
+            </div>
+
+            <div class="payment-amount">₱235.00</div>
+          </section>
+
+          <!-- Contact shop and rider -->
+          <section class="contact-card">
+            <!-- Shop -->
+            <div class="contact-row">
+              <div class="contact-avatar shop-avatar">
+                <img
+                  class="shop-icon"
+                  src="../../assets/restaurant-logos/mobile/kanto-eats.png"
+                  alt="Kanto Eats"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div class="contact-info">
+                <h3>Kanto Eats</h3>
+                <p>Shop</p>
+              </div>
+
+              <div class="contact-actions">
+                <button class="contact-action" aria-label="Call shop">
+                  <img
+                    class="contact-icon"
+                    src="../../assets/icons/utility/phone-filled.svg"
+                    alt="Contact"
+                    aria-hidden="true"
+                  />
+                </button>
+
+                <button class="contact-action" aria-label="Message shop">
+                  <img
+                    class="message-icon"
+                    src="../../assets/icons/utility/message.svg"
+                    alt="Message"
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
+            </div>
+
+            <!-- Rider -->
+            <div class="contact-row">
+              <div class="contact-avatar rider-avatar">
+                <img
+                  class="rider-image"
+                  src="../../assets/graphics-illustrations/mobile/order-status/rider-profile.png"
+                  alt="Rider"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div class="contact-info">
+                <h3>Rider</h3>
+                <p>Shows once assigned</p>
+              </div>
+
+              <div class="contact-actions">
+                <button class="contact-action" aria-label="Call shop">
+                  <img
+                    class="contact-icon"
+                    src="../../assets/icons/utility/phone-filled.svg"
+                    alt="Contact"
+                    aria-hidden="true"
+                  />
+                </button>
+
+                <button class="contact-action" aria-label="Message shop">
+                  <img
+                    class="message-icon"
+                    src="../../assets/icons/utility/message.svg"
+                    alt="Message"
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Cancel order -->
+          <section class="cancel-section">
+            <button class="cancel-button">
+              <span class="cancel-title">Cancel Order</span>
+              <span class="cancel-subtitle">(until preparing)</span>
+            </button>
+          </section>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

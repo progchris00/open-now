@@ -1,0 +1,1081 @@
+/* ==========================================
+   OPENNOW - ORDER STATUS
+   Native mobile interface inside desktop
+   browser viewport. No simulated browser.
+========================================== */
+
+/* ------------------------------
+   DESIGN TOKENS
+------------------------------ */
+
+:root {
+  --color-brand-green: #173d32;
+  --color-brand-orange: #f45b35;
+  --color-brand-yellow: #e8bd43;
+  --color-brand-coral: #e9685d;
+
+  --color-background: #faf8f4;
+  --color-surface: #ffffff;
+  --color-text: #242624;
+  --color-text-muted: #626460;
+  --color-border: #e7e2d9;
+
+  --color-green-light: #e8efe3;
+  --color-green-soft: #eff4eb;
+  --color-payment-background: #f7f0e7;
+  --color-timeline-inactive: #d1d3cf;
+
+  --font-family:
+    "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+
+  --radius-card: 20px;
+  --radius-control: 12px;
+}
+
+/* ------------------------------
+   GLOBAL RESET
+------------------------------ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+
+  font-family: var(--font-family);
+  color: var(--color-text);
+
+  background: #e8eae6;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+button {
+  font-family: inherit;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--color-brand-orange);
+  outline-offset: 3px;
+}
+
+p {
+  line-height: 1.45;
+}
+
+/* ==========================================
+   APP VIEWPORT
+========================================== */
+
+/*
+   Desktop:
+   The mobile app is centered in the user's
+   actual browser viewport.
+
+   No fake browser or laptop UI.
+*/
+
+.app-shell {
+  width: min(100%, 430px);
+  height: 100dvh;
+
+  margin: 0 auto;
+
+  overflow: hidden;
+
+  background: var(--color-background);
+
+  box-shadow: 0 0 30px rgba(20, 40, 30, 0.08);
+}
+
+.app-screen {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  background: var(--color-background);
+}
+
+/* ==========================================
+   HEADER
+========================================== */
+
+.app-header {
+  width: 100%;
+  height: 190px;
+
+  flex-shrink: 0;
+
+  position: relative;
+
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  padding: 45px 22px 0;
+
+  background: var(--color-brand-green);
+  color: #ffffff;
+}
+
+.header-button {
+  width: 46px;
+  height: 46px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 13px;
+
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.back-icon {
+  width: 24px;
+  height: auto;
+  transform: rotate(180deg);
+}
+
+.support-icon {
+  width: 32px;
+  height: auto;
+}
+
+.header-title {
+  flex: 1;
+
+  min-width: 0;
+
+  text-align: center;
+
+  padding: 3px 8px 0;
+}
+
+.header-title h1 {
+  font-size: 28px;
+  font-weight: 800;
+
+  line-height: 1.2;
+  letter-spacing: -0.8px;
+
+  white-space: nowrap;
+}
+
+.header-title p {
+  font-size: 15px;
+  font-weight: 400;
+
+  color: rgba(255, 255, 255, 0.92);
+
+  white-space: nowrap;
+}
+
+/* ==========================================
+   INTERNAL APP SCROLL
+========================================== */
+
+/*
+   Header remains stationary.
+   All app content scrolls within this area.
+   Body and desktop viewport never scroll.
+*/
+
+.app-scroll {
+  flex: 1;
+
+  min-height: 0;
+
+  position: relative;
+
+  z-index: 1;
+
+  margin-top: -22px;
+
+  padding: 0 18px 28px;
+
+  background: var(--color-background);
+
+  border-radius: 30px 30px 0 0;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  overscroll-behavior: contain;
+
+  -webkit-overflow-scrolling: touch;
+
+  scrollbar-width: none;
+}
+
+.app-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================
+   ORDER SUMMARY
+========================================== */
+
+.order-summary {
+  width: 100%;
+  min-height: 126px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 13px;
+
+  position: relative;
+  z-index: 2;
+
+  padding: 16px;
+
+  background: var(--color-background);
+
+  border-radius: 23px;
+
+  border: 1px solid rgba(231, 226, 217, 0.45);
+
+  box-shadow: 0 3px 10px rgba(35, 40, 30, 0.035);
+}
+
+.merchant-logo {
+  width: 76px;
+  height: 76px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--color-brand-yellow);
+
+  border-radius: 18px;
+
+  overflow: hidden;
+}
+
+/* Replace placeholder with your asset */
+.merchant-logo img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+}
+
+.order-summary-info {
+  flex: 1;
+
+  min-width: 0;
+}
+
+.order-summary-info h2 {
+  font-size: 18px;
+  font-weight: 800;
+
+  line-height: 1;
+
+  color: #111111;
+
+  white-space: nowrap;
+}
+
+.merchant-name {
+  font-size: 15.75px;
+  font-weight: 500;
+}
+
+.order-meta {
+  font-size: 11px;
+  font-weight: 400;
+
+  line-height: 1.35;
+
+  color: var(--color-text-muted);
+}
+
+.order-meta span {
+  padding: 0 2px;
+}
+
+.order-details-button {
+  width: 28px;
+  height: 42px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chevron-icon {
+  width: 24px;
+  height: auto;
+}
+
+/* ==========================================
+   ORDER TRACKING TIMELINE
+========================================== */
+
+.tracking-section {
+  padding-top: 10px;
+  padding-bottom: 12px;
+}
+
+.timeline {
+  width: 100%;
+
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+}
+
+/* Base vertical timeline */
+
+.timeline::before {
+  content: "";
+
+  position: absolute;
+
+  left: 27px;
+
+  top: 28px;
+  bottom: 35px;
+
+  width: 3px;
+
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--color-timeline-inactive) 0px,
+    var(--color-timeline-inactive) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+/* Completed timeline segment */
+
+.timeline::after {
+  content: "";
+
+  position: absolute;
+
+  left: 27px;
+  top: 28px;
+
+  width: 3px;
+  height: 150px;
+
+  background: var(--color-brand-green);
+}
+
+.timeline-item {
+  width: 100%;
+
+  min-height: 77px;
+
+  position: relative;
+
+  z-index: 1;
+
+  display: flex;
+  align-items: flex-start;
+
+  gap: 14px;
+
+  padding: 7px 6px 8px 0;
+}
+
+/* Current step */
+
+.timeline-item.current {
+  min-height: 78px;
+
+  align-items: center;
+
+  margin: 4px 0;
+
+  padding: 10px 12px 10px 0;
+
+  background: var(--color-green-light);
+
+  border-radius: 20px;
+}
+
+/* Timeline markers */
+
+.timeline-marker {
+  width: 55px;
+  height: 55px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  position: relative;
+
+  z-index: 2;
+}
+
+/* Completed circles */
+
+.timeline-item.completed .timeline-marker::before {
+  content: "";
+
+  width: 34px;
+  height: 34px;
+
+  position: absolute;
+
+  border-radius: 50%;
+
+  background: var(--color-brand-green);
+}
+
+/* Current hollow marker */
+
+.timeline-item.current .timeline-marker::before {
+  content: "";
+
+  width: 18.75px;
+  height: 18.75px;
+
+  border: 8px solid var(--color-brand-green);
+
+  border-radius: 50%;
+
+  background: #ffffff;
+}
+
+/* Upcoming hollow markers */
+
+.timeline-item.upcoming .timeline-marker::before {
+  content: "";
+
+  width: 34px;
+  height: 34px;
+
+  border: 3px solid var(--color-timeline-inactive);
+
+  border-radius: 50%;
+
+  background: var(--color-background);
+}
+
+/* Marker asset */
+
+.timeline-marker .check-icon {
+  width: 28px;
+  height: auto;
+
+  position: relative;
+
+  z-index: 3;
+}
+
+/* Step content */
+
+.timeline-content {
+  flex: 1;
+  min-width: 0;
+  padding-top: 12px;
+}
+
+.timeline-item.current .timeline-content {
+  padding-top: 0;
+}
+
+.timeline-content h3 {
+  font-size: 17px;
+  font-weight: 700;
+
+  line-height: 1;
+
+  color: #111111;
+}
+
+.timeline-content p {
+  margin-top: 3px;
+
+  font-size: 14px;
+  font-weight: 400;
+
+  line-height: 1.4;
+
+  color: var(--color-text-muted);
+}
+
+.timeline-item.current .timeline-content p {
+  color: var(--color-brand-green);
+}
+
+/* Completed timestamps */
+
+.timeline-item time {
+  flex-shrink: 0;
+
+  padding-top: 9px;
+
+  font-size: 13px;
+  font-weight: 400;
+
+  color: var(--color-text-muted);
+}
+
+/* Upcoming content alignment */
+
+.timeline-item.upcoming .timeline-content {
+  padding-top: 8px;
+}
+
+/* ==========================================
+   PAYMENT SUMMARY
+========================================== */
+
+.payment-card {
+  width: 100%;
+
+  min-height: 96px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  padding: 16px;
+
+  background: var(--color-payment-background);
+
+  border-radius: 22px;
+}
+
+.payment-icon {
+  width: 46px;
+  height: 46px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Insert cash icon asset */
+
+.payment-icon img {
+  max-width: 100%;
+  max-height: 100%;
+
+  object-fit: contain;
+}
+
+.payment-info {
+  flex: 1;
+
+  min-width: 0;
+}
+
+.payment-info h3 {
+  font-size: 16px;
+  font-weight: 700;
+
+  line-height: 1;
+
+  color: #111111;
+}
+
+.payment-info p {
+  margin-top: 2px;
+
+  font-size: 14px;
+  font-weight: 400;
+
+  color: var(--color-text-muted);
+}
+
+.payment-amount {
+  flex-shrink: 0;
+
+  padding: 10px 15px;
+
+  background: var(--color-green-light);
+
+  border-radius: 30px;
+
+  color: var(--color-brand-green);
+
+  font-size: 17px;
+  font-weight: 800;
+
+  white-space: nowrap;
+}
+
+/* ==========================================
+   CONTACT SHOP AND RIDER
+========================================== */
+
+.contact-card {
+  width: 100%;
+
+  margin-top: 16px;
+
+  padding: 4px 12px;
+
+  background: var(--color-background);
+
+  border: 1px solid rgba(231, 226, 217, 0.55);
+
+  border-radius: 22px;
+
+  box-shadow: 0 2px 10px rgba(35, 40, 30, 0.025);
+}
+
+.contact-row {
+  width: 100%;
+
+  min-height: 92px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  padding: 12px 0;
+}
+
+.contact-row + .contact-row {
+  border-top: 1px solid var(--color-border);
+}
+
+/* Shop and rider asset containers */
+
+.contact-avatar {
+  width: 60px;
+  height: 60px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--color-muted-surface);
+
+  border-radius: 18px;
+
+  overflow: hidden;
+}
+
+.shop-avatar {
+  background: var(--color-brand-yellow);
+}
+
+.rider-avatar {
+  background: #f0f0e7;
+
+  border-radius: 50%;
+}
+
+/* Insert image assets */
+
+.contact-avatar img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+}
+
+/* Contact labels */
+
+.contact-info {
+  flex: 1;
+
+  min-width: 0;
+}
+
+.contact-info h3 {
+  font-size: 16px;
+  font-weight: 700;
+
+  line-height: 1.4;
+
+  color: #111111;
+}
+
+.contact-info p {
+  margin-top: 2px;
+
+  font-size: 14px;
+  font-weight: 400;
+
+  color: var(--color-text-muted);
+}
+
+/* Call and message actions */
+
+.contact-actions {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+}
+
+.contact-action {
+  width: 46px;
+  height: 46px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--color-green-soft);
+
+  border-radius: 50%;
+}
+
+.contact-icon {
+  width: 28px;
+  height: auto;
+}
+
+.message-icon {
+  width: 35.25px;
+  height: auto;
+}
+
+/* ==========================================
+   CANCEL ORDER
+========================================== */
+
+.cancel-section {
+  width: 100%;
+
+  padding: 22px 4px 12px;
+}
+
+.cancel-button {
+  width: 100%;
+
+  min-height: 58px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  border: 2px solid var(--color-brand-orange);
+
+  border-radius: 24px;
+
+  background: transparent;
+
+  transition:
+    background 0.2s ease,
+    transform 0.15s ease;
+}
+
+.cancel-title {
+  font-size: 19px;
+  font-weight: 700;
+
+  line-height: 1;
+
+  color: var(--color-brand-orange);
+}
+
+.cancel-subtitle {
+  font-size: 14px;
+  font-weight: 400;
+
+  line-height: 1.4;
+
+  color: var(--color-text-muted);
+}
+
+.cancel-button:hover {
+  background: rgba(244, 91, 53, 0.06);
+}
+
+.cancel-button:active {
+  transform: scale(0.985);
+}
+
+/* ==========================================
+   ASSET PLACEHOLDERS
+========================================== */
+
+.icon-placeholder {
+  width: 24px;
+  height: 24px;
+
+  display: block;
+
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   LAPTOP / DESKTOP VIEWPORT HEIGHT
+========================================== */
+
+/*
+   Keep app at the full browser height.
+   Reduce fixed vertical spacing on shorter
+   browser viewports so more content fits.
+*/
+
+@media (max-height: 800px) {
+  .app-header {
+    height: 155px;
+
+    padding-top: 30px;
+  }
+
+  .header-title h1 {
+    font-size: 25px;
+  }
+
+  .header-title p {
+    margin-top: 2px;
+
+    font-size: 14px;
+  }
+
+  .app-scroll {
+    padding-bottom: 18px;
+  }
+
+  .order-summary {
+    min-height: 110px;
+
+    padding: 12px;
+  }
+
+  .merchant-logo {
+    width: 64px;
+    height: 64px;
+  }
+
+  .tracking-section {
+    padding-top: 12px;
+  }
+
+  .timeline-item {
+    min-height: 65px;
+  }
+
+  .timeline-item.current {
+    min-height: 68px;
+  }
+
+  .timeline-content h3 {
+    font-size: 16px;
+  }
+
+  .timeline-content p {
+    font-size: 13px;
+  }
+
+  .payment-card {
+    min-height: 82px;
+  }
+
+  .contact-row {
+    min-height: 78px;
+
+    padding: 9px 0;
+  }
+
+  .contact-avatar {
+    width: 52px;
+    height: 52px;
+  }
+
+  .cancel-section {
+    padding-top: 16px;
+  }
+
+  .cancel-button {
+    min-height: 68px;
+  }
+}
+
+/* ==========================================
+   MOBILE BROWSER / NATIVE MOBILE
+========================================== */
+
+@media (max-width: 600px) {
+  html,
+  body {
+    background: var(--color-background);
+  }
+
+  .app-shell {
+    width: 100%;
+    height: 100dvh;
+
+    box-shadow: none;
+  }
+
+  .app-header {
+    height: 185px;
+
+    padding-top: 36px;
+  }
+}
+
+/* ==========================================
+   VERY NARROW SCREENS
+========================================== */
+
+@media (max-width: 360px) {
+  .app-header {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .header-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .header-title h1 {
+    font-size: 23px;
+  }
+
+  .header-title p {
+    font-size: 12px;
+  }
+
+  .app-scroll {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .order-summary {
+    gap: 10px;
+
+    padding: 12px;
+  }
+
+  .merchant-logo {
+    width: 58px;
+    height: 58px;
+  }
+
+  .order-summary-info h2 {
+    font-size: 14px;
+  }
+
+  .merchant-name {
+    font-size: 13px;
+  }
+
+  .order-meta {
+    font-size: 10px;
+  }
+
+  .timeline-item {
+    gap: 8px;
+  }
+
+  .timeline-marker {
+    width: 48px;
+  }
+
+  .timeline::before,
+  .timeline::after {
+    left: 24px;
+  }
+
+  .timeline-content h3 {
+    font-size: 15px;
+  }
+
+  .timeline-content p {
+    font-size: 12px;
+  }
+
+  .timeline-item time {
+    font-size: 10px;
+  }
+
+  .payment-card {
+    gap: 8px;
+
+    padding: 12px;
+  }
+
+  .payment-info h3 {
+    font-size: 14px;
+  }
+
+  .payment-info p {
+    font-size: 12px;
+  }
+
+  .payment-amount {
+    padding: 8px 10px;
+
+    font-size: 14px;
+  }
+
+  .contact-actions {
+    gap: 6px;
+  }
+
+  .contact-action {
+    width: 38px;
+    height: 38px;
+  }
+
+  .contact-avatar {
+    width: 48px;
+    height: 48px;
+  }
+
+  .contact-info h3 {
+    font-size: 14px;
+  }
+
+  .contact-info p {
+    font-size: 12px;
+  }
+}
+
+/* ==========================================
+   ACCESSIBILITY
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
