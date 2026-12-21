@@ -299,10 +299,10 @@ function Pending({ data, children }: { data: AdminStats | undefined; children: (
   return data ? children(data) : <Skeleton label="Loading" lines={3} />;
 }
 
-export function HourPanel() {
+export function HourPanel({ className }: { className?: string }) {
   const { data } = useAdminStats();
   return (
-    <Panel id="per-hour" title="Orders per hour" link={{ href: "/admin/reports", label: "Reports" }}>
+    <Panel id="per-hour" title="Orders per hour" link={{ href: "/admin/reports", label: "Reports" }} className={className}>
       <Pending data={data}>{(s) => <HourChart today={s.per_hour} lastWeek={s.per_hour_last_week} />}</Pending>
     </Panel>
   );

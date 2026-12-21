@@ -114,7 +114,7 @@ function Frame({ children }: { children: ReactNode }) {
           id="content"
           tabIndex={-1}
           // UI43-2: room for the docked detail pane from 1280 px.
-          className="min-w-0 px-4 pt-5 pb-28 max-[400px]:px-3 md:px-6 md:pt-6 md:pb-10 xl:px-8 xl:has-[[data-pane]]:pr-[32rem] xl:has-[[data-pane=wide]]:pr-[38rem]"
+          className="min-w-0 px-4 pt-5 pb-28 max-[400px]:px-3 md:px-6 md:pt-6 md:pb-10 xl:px-8 xl:has-[[data-pane=narrow]]:pr-[30rem]! xl:has-[[data-pane=wide]]:pr-[34rem]! 2xl:has-[[data-pane=wide]]:pr-[38rem]!"
         >
           {/* UI31-7 / UI33-1: an admin who isn't Full knows what their role allows. */}
           {signedIn && me.data?.admin_access && me.data.admin_access !== "full" && <RoleNote access={me.data.admin_access} />}
