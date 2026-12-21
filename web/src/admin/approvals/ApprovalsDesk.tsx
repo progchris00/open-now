@@ -159,11 +159,7 @@ function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
 }
 
 function NoFile({ label }: { label: string }) {
-  return (
-    <p className="grid h-40 place-items-center rounded-xl border border-dashed border-ad-field bg-ad-raised p-3 text-center text-ad-muted">
-      {label}
-    </p>
-  );
+  return <p className="grid h-40 place-items-center rounded-xl border border-dashed border-ad-field bg-ad-raised p-3 text-center text-ad-muted">{label}</p>;
 }
 
 /** UI15-6: pause, disable or restore a shop (Approvals and the shop's page). */
@@ -280,61 +276,61 @@ function ShopDetail({ shop, onDecided }: { shop: AdminShop; onDecided: () => voi
         </details>
       )}
       <Can cap="approvals">
-      <DecisionBar note={waiting && !shop.has_id_photo ? "Needs: ID photo" : undefined}>
-        {waiting && (
-          <Button
-            disabled={!shop.has_id_photo || approve.isPending}
-            onClick={async () => {
-              const answer = await adminConfirm({
-                title: `Approve ${shop.name}?`,
-                body: "The shop goes live for customers in its area.",
-                confirmLabel: "Approve shop",
-                change: { before: "Waiting", after: "Approved" },
-              });
-              if (!answer.ok) return;
-              approve.mutate(shop.id, {
-                onSuccess: () => {
-                  toast(`${shop.name} approved`);
-                  onDecided();
-                },
-              });
-            }}
-          >
-            Approve shop
-          </Button>
-        )}
-        {waiting && (
-          <Button
-            variant="danger"
-            disabled={setStatus.isPending}
-            onClick={async () => {
-              const answer = await adminConfirm({
-                title: `Reject ${shop.name}?`,
-                body: "The shop is not approved and stays hidden. You can restore it later from this page.",
-                confirmLabel: "Reject shop",
-                danger: true,
-                change: { before: "Waiting", after: "Rejected" },
-                reasons: REJECT_REASONS,
-                typeToConfirm: "REJECT",
-              });
-              if (!answer.ok || !answer.reason) return;
-              setStatus.mutate(
-                { id: shop.id, body: { status: "disabled", reason: `Rejected: ${answer.reason}` } },
-                {
+        <DecisionBar note={waiting && !shop.has_id_photo ? "Needs: ID photo" : undefined}>
+          {waiting && (
+            <Button
+              disabled={!shop.has_id_photo || approve.isPending}
+              onClick={async () => {
+                const answer = await adminConfirm({
+                  title: `Approve ${shop.name}?`,
+                  body: "The shop goes live for customers in its area.",
+                  confirmLabel: "Approve shop",
+                  change: { before: "Waiting", after: "Approved" },
+                });
+                if (!answer.ok) return;
+                approve.mutate(shop.id, {
                   onSuccess: () => {
-                    toast(`${shop.name} rejected`);
+                    toast(`${shop.name} approved`);
                     onDecided();
                   },
-                },
-              );
-            }}
-          >
-            Reject
-          </Button>
-        )}
-        {waiting && <AskForMore party={{ shop: shop.id }} name={shop.name} asks={SHOP_ASKS} />}
-        {!waiting && <ShopStatusActions shop={shop} />}
-      </DecisionBar>
+                });
+              }}
+            >
+              Approve shop
+            </Button>
+          )}
+          {waiting && (
+            <Button
+              variant="danger"
+              disabled={setStatus.isPending}
+              onClick={async () => {
+                const answer = await adminConfirm({
+                  title: `Reject ${shop.name}?`,
+                  body: "The shop is not approved and stays hidden. You can restore it later from this page.",
+                  confirmLabel: "Reject shop",
+                  danger: true,
+                  change: { before: "Waiting", after: "Rejected" },
+                  reasons: REJECT_REASONS,
+                  typeToConfirm: "REJECT",
+                });
+                if (!answer.ok || !answer.reason) return;
+                setStatus.mutate(
+                  { id: shop.id, body: { status: "disabled", reason: `Rejected: ${answer.reason}` } },
+                  {
+                    onSuccess: () => {
+                      toast(`${shop.name} rejected`);
+                      onDecided();
+                    },
+                  },
+                );
+              }}
+            >
+              Reject
+            </Button>
+          )}
+          {waiting && <AskForMore party={{ shop: shop.id }} name={shop.name} asks={SHOP_ASKS} />}
+          {!waiting && <ShopStatusActions shop={shop} />}
+        </DecisionBar>
       </Can>
     </article>
   );
@@ -390,62 +386,60 @@ function RiderDetail({ rider, onDecided }: { rider: AdminRider; onDecided: () =>
       />
       {(approve.isError || reject.isError) && (
         <p role="alert" className="text-ad-red">
-          {approve.isError
-            ? errorMessage(approve.error, "The rider could not be approved.")
-            : errorMessage(reject.error, "The rider could not be rejected.")}
+          {approve.isError ? errorMessage(approve.error, "The rider could not be approved.") : errorMessage(reject.error, "The rider could not be rejected.")}
         </p>
       )}
       <Can cap="approvals">
-      <DecisionBar note={missing.length > 0 ? `Waiting for: ${missing.join(", ")}` : undefined}>
-        <Button
-          disabled={missing.length > 0 || approve.isPending}
-          onClick={async () => {
-            const answer = await confirm({
-              title: `Approve ${name}?`,
-              body: "They can go online and take deliveries.",
-              confirmLabel: "Approve rider",
-              change: { before: "Waiting", after: "Approved" },
-            });
-            if (!answer.ok) return;
-            approve.mutate(rider.id, {
-              onSuccess: () => {
-                toast(`${name} approved`);
-                onDecided();
-              },
-            });
-          }}
-        >
-          Approve rider
-        </Button>
-        <Button
-          variant="danger"
-          disabled={reject.isPending}
-          onClick={async () => {
-            const answer = await confirm({
-              title: `Reject ${name}?`,
-              body: "They can't go online. You can restore them later.",
-              confirmLabel: "Reject rider",
-              danger: true,
-              change: { before: "Waiting", after: "Rejected" },
-              reasons: REJECT_REASONS,
-              typeToConfirm: "REJECT",
-            });
-            if (!answer.ok || !answer.reason) return;
-            reject.mutate(
-              { id: rider.id, status: "disabled", reason: `Rejected: ${answer.reason}` },
-              {
+        <DecisionBar note={missing.length > 0 ? `Waiting for: ${missing.join(", ")}` : undefined}>
+          <Button
+            disabled={missing.length > 0 || approve.isPending}
+            onClick={async () => {
+              const answer = await confirm({
+                title: `Approve ${name}?`,
+                body: "They can go online and take deliveries.",
+                confirmLabel: "Approve rider",
+                change: { before: "Waiting", after: "Approved" },
+              });
+              if (!answer.ok) return;
+              approve.mutate(rider.id, {
                 onSuccess: () => {
-                  toast(`${name} rejected`);
+                  toast(`${name} approved`);
                   onDecided();
                 },
-              },
-            );
-          }}
-        >
-          Reject
-        </Button>
-        <AskForMore party={{ rider: rider.id }} name={name} asks={RIDER_ASKS} />
-      </DecisionBar>
+              });
+            }}
+          >
+            Approve rider
+          </Button>
+          <Button
+            variant="danger"
+            disabled={reject.isPending}
+            onClick={async () => {
+              const answer = await confirm({
+                title: `Reject ${name}?`,
+                body: "They can't go online. You can restore them later.",
+                confirmLabel: "Reject rider",
+                danger: true,
+                change: { before: "Waiting", after: "Rejected" },
+                reasons: REJECT_REASONS,
+                typeToConfirm: "REJECT",
+              });
+              if (!answer.ok || !answer.reason) return;
+              reject.mutate(
+                { id: rider.id, status: "disabled", reason: `Rejected: ${answer.reason}` },
+                {
+                  onSuccess: () => {
+                    toast(`${name} rejected`);
+                    onDecided();
+                  },
+                },
+              );
+            }}
+          >
+            Reject
+          </Button>
+          <AskForMore party={{ rider: rider.id }} name={name} asks={RIDER_ASKS} />
+        </DecisionBar>
       </Can>
     </article>
   );
@@ -500,7 +494,10 @@ function Queue({
               <span
                 data-age
                 data-late={late(item.since) || undefined}
-                className={cn("ad-num shrink-0 rounded-full px-2 text-xs font-semibold", late(item.since) ? "bg-ad-amber-soft text-ad-amber-ink" : "bg-ad-raised text-ad-muted")}
+                className={cn(
+                  "ad-num shrink-0 rounded-full px-2 text-xs font-semibold",
+                  late(item.since) ? "bg-ad-amber-soft text-ad-amber-ink" : "bg-ad-raised text-ad-muted",
+                )}
               >
                 {waited(item.since).text}
               </span>
@@ -615,7 +612,18 @@ export function ApprovalsDesk() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader title={<>Approvals</>} description={<>New shops and riders, payment QRs, and any shop&apos;s status. Press j or k for the next one.</>} />
+      <PageHeader
+        title={<>Approvals</>}
+        description={<>New shops and riders, payment QRs, and any shop&apos;s status. Press j or k for the next one.</>}
+        actions={
+          <RecentDecisions
+            title="Approved recently"
+            what={["shop.approved", "rider.approved"]}
+            verb={{ "shop.approved": "approved", "rider.approved": "approved" }}
+            empty="Nothing approved yet."
+          />
+        }
+      />
       <StatTiles
         label="Waiting at a glance"
         loading={shops.isPending || riders.isPending}
@@ -664,7 +672,14 @@ export function ApprovalsDesk() {
           // UI43-2: the waiting list beside the decision (stacked on phones).
           <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start">
             <div className="rounded-xl border border-ad-line bg-ad-surface p-3 lg:sticky lg:top-20">
-              <Queue label={tab === "riders" ? "Riders waiting" : "Shops waiting"} items={items} open={current} onOpen={setOpen} late={late} pick={canChange ? pick : undefined} />
+              <Queue
+                label={tab === "riders" ? "Riders waiting" : "Shops waiting"}
+                items={items}
+                open={current}
+                onOpen={setOpen}
+                late={late}
+                pick={canChange ? pick : undefined}
+              />
             </div>
             <div className="min-w-0 rounded-xl border border-ad-line bg-ad-surface p-5 pb-5">
               {shop && <ShopDetail key={shop.id} shop={shop} onDecided={next} />}
@@ -673,14 +688,6 @@ export function ApprovalsDesk() {
           </div>
         )}
       </FilterRail>
-      {tab !== "qrs" && (
-        <RecentDecisions
-          title="Approved recently"
-          what={["shop.approved", "rider.approved"]}
-          verb={{ "shop.approved": "approved", "rider.approved": "approved" }}
-          empty="Nothing approved yet."
-        />
-      )}
       {tab !== "qrs" && canChange && (
         <BulkBar
           count={pick.picked.length}

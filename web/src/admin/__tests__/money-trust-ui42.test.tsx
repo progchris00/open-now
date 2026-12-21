@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -32,23 +32,28 @@ describe("RecentDecisions: by whom and when (UI42-4)", () => {
     renderWithQuery(
       <RecentDecisions title="Payments recorded recently" what={["bill.payment_recorded"]} verb={{ "bill.payment_recorded": "payment recorded" }} empty="No payments recorded yet." />,
     );
-    const region = await screen.findByRole("region", { name: "Payments recorded recently" });
+    // UI43-8: a button that opens the list in a side pane; nothing loads until then.
+    expect(asked).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Payments recorded recently" }));
+    const region = await screen.findByRole("dialog", { name: "Payments recorded recently" });
     const items = await within(region).findAllByRole("listitem");
     expect(items.map((li) => li.textContent)).toEqual([
       "Kape Kalibo payment recorded by Ana, 10:42 AM",
       "#8 payment recorded by +63 917 123 4567, 8:00 AM",
     ]);
     expect(asked[0].get("what")).toBe("bill.payment_recorded");
-    expect(asked[0].get("limit")).toBe("6");
+    expect(asked[0].get("limit")).toBe("10");
   });
 
   it("empty and error say so", async () => {
     serve([]);
     const view = renderWithQuery(<RecentDecisions title="Resolved recently" what={["complaint.resolved"]} verb={{}} empty="Nothing resolved yet." />);
+    fireEvent.click(screen.getByRole("button", { name: "Resolved recently" }));
     expect(await screen.findByText("Nothing resolved yet.")).toBeTruthy();
     view.unmount();
     server.use(http.get(`${API}/api/admin/audit`, () => HttpResponse.json({}, { status: 500 })));
     renderWithQuery(<RecentDecisions title="Resolved recently" what={["complaint.resolved"]} verb={{}} empty="Nothing resolved yet." />);
+    fireEvent.click(screen.getByRole("button", { name: "Resolved recently" }));
     expect(await screen.findByText("Recent decisions could not be loaded.")).toBeTruthy();
   });
 });

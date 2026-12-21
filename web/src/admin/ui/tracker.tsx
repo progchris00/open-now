@@ -102,7 +102,7 @@ export function ShowFilter({
       <div
         role="radiogroup"
         aria-labelledby={labelId}
-        className="-my-1 flex min-w-0 gap-1 overflow-x-auto py-1 [scrollbar-width:thin]"
+        className="-my-1 flex min-w-0 gap-1 overflow-x-auto py-1 [scrollbar-width:thin] max-sm:flex-wrap max-sm:overflow-visible"
       >
         {options.map((o, i) => {
           const on = o.value === value;
