@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/merchant/orders" }));
 
 const me = (role: string) => http.get(`${API}/api/auth/me`, () => HttpResponse.json({ id: 1, role, mobile: "+639170000000" }));
 
-describe("Openow support in the top bar (UI18-2)", () => {
+describe("Help desk in the top bar (UI18-2)", () => {
   it("leaves the merchant and rider menus", () => {
     expect(NAV.merchant.some((i) => i.href === "/merchant/support")).toBe(false);
     expect(NAV.rider.some((i) => i.href === "/rider/support")).toBe(false);
@@ -21,14 +21,14 @@ describe("Openow support in the top bar (UI18-2)", () => {
   it("merchant: links to support with the unread count", async () => {
     server.use(me("merchant"), http.get(`${API}/api/support-chat/unread`, () => HttpResponse.json({ unread: 3 })));
     renderWithQuery(<SupportIcon />);
-    const link = await screen.findByRole("link", { name: "Openow support, 3 unread" });
+    const link = await screen.findByRole("link", { name: "Help desk, 3 unread" });
     expect(link.getAttribute("href")).toBe("/merchant/support");
   });
 
   it("rider: no badge at zero", async () => {
     server.use(me("rider"), http.get(`${API}/api/support-chat/unread`, () => HttpResponse.json({ unread: 0 })));
     renderWithQuery(<SupportIcon />);
-    const link = await screen.findByRole("link", { name: "Openow support" });
+    const link = await screen.findByRole("link", { name: "Help desk" });
     expect(link.getAttribute("href")).toBe("/rider/support");
   });
 
