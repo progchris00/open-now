@@ -7,12 +7,11 @@
  */
 import { Bell, ChevronRight, LogOut, MapPin, MessageCircle, Star } from "lucide-react";
 import Link from "next/link";
-import { type ReactNode, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useId, useState } from "react";
 
 import { useMe, useSignOut } from "@/api/auth";
 import { useRiderRating } from "@/api/reviews";
 import { useRiderMe } from "@/api/rider";
-import { Field, Select } from "@/components/ui/field";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { AlertSettings } from "@/features/merchant/AlertSettings";
 import { CustomerModeSwitch } from "@/features/shell/CustomerModeSwitch";
@@ -67,37 +66,90 @@ function LinkRow({ href, icon, label, hint }: { href: string; icon: ReactNode; l
   );
 }
 
-const LOOKS: [ThemeChoice, string][] = [
-  ["system", "Follow my phone"],
-  ["day", "Day"],
-  ["night", "Night ride"],
+const LOOKS: [ThemeChoice, string, string][] = [
+  ["system", "Follow my phone", "Day or night, as your phone is set."],
+  ["day", "Day", "Light screen, best in sunlight."],
+  ["night", "Night ride", "Dark screen, easy on the eyes at night."],
 ];
+
+/** UI44-1: one full-width row per choice, stacked; the whole row is the target. */
+function ChoiceRows<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: { value: T; label: string; hint?: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  const id = useId();
+  const onKey = (event: KeyboardEvent, index: number) => {
+    const step = event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : event.key === "ArrowUp" || event.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    const next = options[(index + step + options.length) % options.length];
+    onChange(next.value);
+    (event.currentTarget.parentElement?.children[(index + step + options.length) % options.length] as HTMLElement | undefined)?.focus();
+  };
+  return (
+    <div className="grid gap-2.5">
+      <p id={id} className="font-semibold">
+        {label}
+      </p>
+      <div role="radiogroup" aria-labelledby={id} className="grid grid-cols-1 gap-2">
+        {options.map((option, index) => {
+          const on = option.value === value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              tabIndex={on ? 0 : -1}
+              aria-labelledby={`${id}-${option.value}-name`}
+              aria-describedby={option.hint ? `${id}-${option.value}` : undefined}
+              onClick={() => onChange(option.value)}
+              onKeyDown={(event) => onKey(event, index)}
+              className={cn(
+                "flex min-h-14 items-center gap-3 rounded-control border px-4 py-2.5 text-left",
+                on ? "border-brand bg-brand-soft/60" : "border-line bg-surface hover:bg-canvas",
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className={cn("grid size-5 shrink-0 place-items-center rounded-full border-2", on ? "border-brand" : "border-field")}
+              >
+                {on && <span className="size-2.5 rounded-full bg-brand" />}
+              </span>
+              <span className="grid min-w-0 gap-0.5">
+                <span id={`${id}-${option.value}-name`} className="font-semibold">
+                  {option.label}
+                </span>
+                {option.hint && (
+                  <span id={`${id}-${option.value}`} className="text-sm text-muted">
+                    {option.hint}
+                  </span>
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 function LookChoice() {
   const choice = useThemeChoice();
   return (
-    <div className="grid gap-2.5">
-      <p id="look-label" className="font-semibold">
-        Look
-      </p>
-      <div role="radiogroup" aria-labelledby="look-label" className="grid grid-cols-3 gap-1 rounded-full bg-canvas p-1">
-        {LOOKS.map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            role="radio"
-            aria-checked={choice === value}
-            onClick={() => setThemeChoice(value)}
-            className={cn(
-              "min-h-12 rounded-full px-1.5 text-[0.8125rem] leading-tight font-bold sm:text-sm",
-              choice === value ? "bg-brand text-on-fill" : "text-muted hover:text-ink",
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-    </div>
+    <ChoiceRows
+      label="Look"
+      options={LOOKS.map(([value, label, hint]) => ({ value, label, hint }))}
+      value={choice}
+      onChange={(value) => setThemeChoice(value)}
+    />
   );
 }
 
@@ -105,22 +157,15 @@ function LookChoice() {
 function MapAppChoice() {
   const [app, setApp] = useState<MapApp>(() => readMapApp());
   return (
-    <Field label="Directions open in">
-      <Select
-        value={app}
-        onChange={(event) => {
-          const value = event.target.value as MapApp;
-          setApp(value);
-          saveMapApp(value);
-        }}
-      >
-        {MAP_APPS.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </Select>
-    </Field>
+    <ChoiceRows
+      label="Directions open in"
+      options={MAP_APPS}
+      value={app}
+      onChange={(value) => {
+        setApp(value);
+        saveMapApp(value);
+      }}
+    />
   );
 }
 
@@ -214,7 +259,7 @@ export function RiderMe() {
       </Group>
 
       <Group title="Help and updates">
-        <LinkRow href="/rider/support" icon={<MessageCircle aria-hidden="true" className="size-5" />} label="Openow support" hint="Chat with the Openow team" />
+        <LinkRow href="/rider/support" icon={<MessageCircle aria-hidden="true" className="size-5" />} label="Help desk" hint="Chat with the Openow team" />
         <LinkRow href="/rider/notifications" icon={<Bell aria-hidden="true" className="size-5" />} label="Notifications" hint="Offers, orders and money updates" />
       </Group>
 
