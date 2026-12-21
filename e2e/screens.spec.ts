@@ -136,11 +136,11 @@ test("every screen is accessible and responsive at 390, 768 and 1440 px (admin a
         problems.push(`${where}: scrolls sideways by ${sideways}px (${culprit})`);
       }
 
-      // UI7-7: on the dashboard nothing may run under the side column.
+      // UI7-7 / UI43-3: on the dashboard the map never runs under recent activity.
       if (screen.path === "/admin" && viewport.width >= 1280) {
         const [main, side] = await Promise.all([
-          page.locator("[data-column='main']").boundingBox(),
-          page.locator("[data-column='side']").boundingBox(),
+          page.locator("[data-row='live'] > :first-child").boundingBox({ timeout: 10_000 }),
+          page.getByRole("complementary", { name: "Recent activity" }).boundingBox({ timeout: 10_000 }),
         ]);
         if (!main || !side || main.x + main.width > side.x) {
           problems.push(`${where}: the main column runs under the side column`);

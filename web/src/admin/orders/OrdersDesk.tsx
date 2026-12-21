@@ -36,7 +36,7 @@ import { useOpenParam } from "../shell/useOpen";
 import { Badge, type Tone } from "../ui/badge";
 import { adButton, Button, IconButton, IconLink } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
-import { Modal } from "../ui/modal";
+import { Drawer } from "../ui/drawer";
 import { Field, Input, Select } from "../ui/field";
 import { Money } from "../ui/money";
 import { DEFAULT_ORDER_COLUMNS } from "./columns";
@@ -246,7 +246,7 @@ function OrderDetail({ id, dispatch, riders }: { id: number; dispatch?: Dispatch
   const total = first && doneAt ? Math.round((new Date(doneAt.changed_at).getTime() - new Date(first.changed_at).getTime()) / 60_000) : null;
   const canOverride = data.status === "with_rider" && !data.has_delivery_photo;
   return (
-    <div className="grid gap-5">
+    <div className="@container grid gap-5">
       {/* UI11-4: one summary line, quick actions, then only what needs doing. */}
       <section aria-label="Summary" className="grid gap-2">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -287,11 +287,11 @@ function OrderDetail({ id, dispatch, riders }: { id: number; dispatch?: Dispatch
           )}
         </section>
       )}
-      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+      <div className="grid gap-6 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
         <CustomerTimeline order={data} />
         <Receipt order={data} />
       </div>
-      <div className="grid gap-4 border-t border-ad-line pt-4 text-sm sm:grid-cols-2">
+      <div className="grid gap-4 border-t border-ad-line pt-4 text-sm @md:grid-cols-2">
         <section aria-label="Delivery details" className="grid content-start gap-1">
           <h3 className="font-bold">Delivery</h3>
           <p>{[data.street, data.barangay].filter(Boolean).join(", ") || "–"}</p>
@@ -622,9 +622,10 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
         )}
       </FilterRail>
       {openId !== null && (
-        <Modal title={`Order #${openId}`} subtitle={subtitle} onClose={() => setOpen(null)}>
+        // UI43-3: the order opens in the wide pane, docked beside the list from 1280 px.
+        <Drawer wide title={`Order #${openId}`} subtitle={subtitle} onClose={() => setOpen(null)}>
           <OrderDetail id={openId} dispatch={dispatchRow} riders={riders.data ?? []} />
-        </Modal>
+        </Drawer>
       )}
     </div>
   );

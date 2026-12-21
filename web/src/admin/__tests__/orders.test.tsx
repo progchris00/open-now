@@ -349,4 +349,24 @@ describe("rider cash and hold (UI5-1)", () => {
     const dialog = await screen.findByRole("dialog", { name: "Order #41" });
     expect(await within(dialog).findByText("Kape Kalibo, waiting 25 min")).toBeTruthy();
   });
+
+  it("UI43-3 from 1280 px the order opens in the wide pane docked beside the list, not a modal", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("1280px"),
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    try {
+      nav.search = "open=order-41";
+      render();
+      const pane = await screen.findByRole("dialog", { name: "Order #41" });
+      expect(pane.getAttribute("aria-modal")).toBeNull();
+      expect(pane.closest("[data-pane='wide']")).toBeTruthy();
+      expect(await within(pane).findByText("Kape Kalibo, waiting 25 min")).toBeTruthy();
+      expect(screen.getByRole("table", { name: "Orders" })).toBeTruthy();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

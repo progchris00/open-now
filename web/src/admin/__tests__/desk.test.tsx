@@ -39,6 +39,9 @@ function serve(tiles = TILES) {
       HttpResponse.json({ orders_today: 24, same_day_last_week: 20, needs_rider: 0, in_progress: 3, delivered_today: 21, ended_today: 0 }),
     ),
     http.get(`${API}/api/admin/dispatch`, () => HttpResponse.json([])),
+    http.get(`${API}/api/admin/shops`, () => HttpResponse.json([])),
+    http.get(`${API}/api/admin/riders`, () => HttpResponse.json([])),
+    http.get(`${API}/api/admin/counts`, () => HttpResponse.json({ approvals: 0, needs_rider: 0, complaints: 0, payments: 0, bills_overdue: 0 })),
     http.get(`${API}/api/admin/glance`, () =>
       HttpResponse.json({ period: "day", as_of: new Date().toISOString(), labels: ["a", "b"], riders: [1, 2], customers: [1, 1], shops: [3, 3], customers_total: 2 }),
     ),
@@ -72,26 +75,20 @@ describe("dashboard layout (UI6-4)", () => {
     expect(screen.queryByText("Nothing is waiting.")).toBeNull();
   });
 
-  it("figures, then the map, then per hour beside top shops; cash & payments last; activity on the right", async () => {
+  it("UI43-3 a board: the lanes, then today's figures, then the map beside activity, then the rhythm panels", async () => {
     render();
+    const lanes = screen.getByRole("region", { name: "Waiting for a rider" });
     const figures = await screen.findByLabelText("Today so far");
     const map = screen.getByRole("heading", { name: "Live map" });
-    const hour = screen.getByRole("heading", { name: "Orders per hour" });
-    const top = screen.getByRole("heading", { name: "Top shops today" });
-    const cash = screen.getByRole("heading", { name: "Cash & payments" });
     const activity = screen.getByRole("complementary", { name: "Recent activity" });
-    expect(after(figures, map) && after(map, hour) && after(hour, top) && after(top, cash)).toBe(true);
-    // UI7-5: two columns on wide screens; cash stays in the main one so it can never run under the rail.
-    const main = cash.closest("[data-column='main']")!;
-    expect(main.contains(figures) && main.contains(map) && main.contains(hour)).toBe(true);
-    const side = activity.closest("[data-column='side']")!;
-    expect(side.className).toContain("xl:sticky");
+    const hour = screen.getByRole("heading", { name: "Orders per hour" });
+    const cash = screen.getByRole("heading", { name: "Cash & payments" });
     const glance = screen.getByRole("region", { name: "At a glance" });
-    expect(side.contains(glance) && after(glance, activity)).toBe(true);
-    // Phones and tablets: the glance and activity come right after the map.
-    expect(glance.className).toContain("order-3");
-    expect(activity.className).toContain("order-4");
-    expect(hour.closest("[class*='order-5']")).toBeTruthy();
+    expect(after(lanes, figures) && after(figures, map) && after(map, activity) && after(activity, hour)).toBe(true);
+    const row = map.closest("[data-row='live']")!;
+    expect(row.contains(activity)).toBe(true);
+    const rhythm = hour.closest("[data-row='rhythm']")!;
+    expect(rhythm.contains(cash) && rhythm.contains(glance)).toBe(true);
   });
 
   it("the figures are one compact strip, not four cards", async () => {

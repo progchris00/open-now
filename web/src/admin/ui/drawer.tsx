@@ -23,6 +23,8 @@ type DrawerProps = {
   side?: "left" | "right";
   /** UI43-3: a wider pane (orders) from 1280 px. */
   wide?: boolean;
+  /** UI43-3: one line under the title (e.g. "Kape Kalibo, waiting 25 min"). */
+  subtitle?: ReactNode;
 };
 
 const DOCK = "(min-width: 1280px)";
@@ -42,7 +44,7 @@ export function useDocked(): boolean {
   );
 }
 
-export function Drawer({ title, onClose, children, footer, side = "right", wide = false }: DrawerProps) {
+export function Drawer({ title, onClose, children, footer, side = "right", wide = false, subtitle }: DrawerProps) {
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
   const docked = useDocked() && side === "right";
@@ -57,16 +59,19 @@ export function Drawer({ title, onClose, children, footer, side = "right", wide 
       className={cn(
         "flex flex-col bg-ad-surface text-ad-ink",
         docked
-          ? cn("fixed top-14 right-0 bottom-0 z-20 border-l border-ad-line", wide ? "w-[36rem]" : "w-[30rem]")
+          ? cn("fixed top-14 right-0 bottom-0 z-20 border-l border-ad-line", wide ? "w-[32rem] 2xl:w-[36rem]" : "w-[28rem]")
           : side === "left"
             ? "relative h-full w-[min(20rem,86vw)] shadow-2xl motion-safe:animate-[ad-slide-left_160ms_ease-out]"
             : cn("relative h-full w-full shadow-2xl motion-safe:animate-[ad-slide_160ms_ease-out]", wide ? "sm:w-[36rem]" : "sm:w-[440px]"),
       )}
     >
       <header className="flex items-center justify-between gap-2 border-b border-ad-line px-5 py-3">
-        <h2 id={id} className="min-w-0 truncate text-lg font-bold">
-          {title}
-        </h2>
+        <div className="grid min-w-0 gap-0.5">
+          <h2 id={id} className="truncate text-lg font-bold">
+            {title}
+          </h2>
+          {subtitle && <div className="text-sm text-ad-muted">{subtitle}</div>}
+        </div>
         <IconButton label="Close" onClick={onClose}>
           <X aria-hidden="true" className="size-5" />
         </IconButton>
@@ -75,7 +80,7 @@ export function Drawer({ title, onClose, children, footer, side = "right", wide 
       {footer && <footer className="flex flex-wrap gap-2 border-t border-ad-line px-5 py-3">{footer}</footer>}
     </div>
   );
-  if (docked) return <div data-pane={wide ? "wide" : ""}>{panel}</div>;
+  if (docked) return <div data-pane={wide ? "wide" : "narrow"}>{panel}</div>;
   return (
     <div className={side === "left" ? "fixed inset-0 z-50 flex justify-start" : "fixed inset-0 z-50 flex justify-end"}>
       <div data-backdrop aria-hidden="true" className="absolute inset-0 bg-black/30" onClick={onClose} />
