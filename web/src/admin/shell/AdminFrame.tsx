@@ -25,7 +25,7 @@ import { MessengerMenu } from "../messages/MessengerMenu";
 import { CommandPalette } from "./CommandPalette";
 import { ShortcutsHelp } from "./ShortcutsHelp";
 import { useAdminKeys } from "./useKeys";
-import { PageTabs, PhoneHubs, Sidebar } from "./ControlBar";
+import { FamilyTabs, PageTabs, PhoneHubs, Sidebar } from "./ControlBar";
 
 /* The old screens (until each is rebuilt) follow html.dark; keep them in step. */
 function useLegacyDark(dark: boolean) {
@@ -121,6 +121,7 @@ function Frame({ children }: { children: ReactNode }) {
           {/* UI36-2: sign out after a while without activity. */}
           {signedIn && me.data?.admin_idle_minutes ? <IdleWatch minutes={me.data.admin_idle_minutes} /> : null}
           <div className="mx-auto max-w-[1600px]">
+            <FamilyTabs />
             <TablePrefsProvider enabled={signedIn}>{children}</TablePrefsProvider>
           </div>
         </main>

@@ -14,7 +14,7 @@ import { usePathname } from "next/navigation";
 import type { AdminCounts } from "@/api/admin";
 import { cn } from "@/lib/cn";
 
-import { HUBS, hubOf, hubPages, isCurrentPage, waitingByHub, waitingByPage } from "./routes";
+import { familyOf, HUBS, hubOf, hubPages, isLit, PAGES, waitingByHub, waitingByPage } from "./routes";
 
 /** The count after a label: "3" on screen, "3 waiting" to a screen reader. */
 function Count({ n, className }: { n: number | undefined; className?: string }) {
@@ -78,7 +78,7 @@ export function Sidebar({ counts }: { counts: AdminCounts | undefined }) {
     listeners.forEach((listener) => listener());
   };
   return (
-    <nav aria-label="Admin pages" className="grid content-start gap-3 px-3 pb-6">
+    <nav aria-label="Admin pages" className="grid content-start gap-2 px-3 pb-4">
       {HUBS.map((hub) => {
         const open = hub.label === current || !closed.includes(hub.label);
         const listId = `hub-pages-${hub.label}`;
@@ -101,7 +101,7 @@ export function Sidebar({ counts }: { counts: AdminCounts | undefined }) {
             </button>
             <div id={listId} data-closed={open ? undefined : ""} className={cn("grid gap-0.5", !open && "lg:hidden")}>
               {hubPages(hub.label).map((page) => {
-                const on = isCurrentPage(page, pathname);
+                const on = isLit(page, pathname);
                 const n = waiting[page.href];
                 const Icon = page.icon;
                 return (
@@ -111,7 +111,7 @@ export function Sidebar({ counts }: { counts: AdminCounts | undefined }) {
                     aria-current={on ? "page" : undefined}
                     title={page.label}
                     className={cn(
-                      "relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold text-ad-bar-muted hover:bg-ad-raised hover:text-ad-bar-ink max-lg:justify-center max-lg:px-0",
+                      "relative flex min-h-9 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold text-ad-bar-muted hover:bg-ad-raised hover:text-ad-bar-ink max-lg:justify-center max-lg:px-0",
                       on && "bg-ad-green-soft text-ad-bar-ink before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full before:bg-ad-amber",
                     )}
                   >
@@ -140,7 +140,7 @@ export function PageTabs({ counts }: { counts: AdminCounts | undefined }) {
       {hub ? (
         <nav aria-label={`Pages in ${hub.label}`} className="-mb-px flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
           {hubPages(hub.label).map((page) => {
-            const on = isCurrentPage(page, pathname);
+            const on = isLit(page, pathname);
             const n = waiting[page.href];
             return (
               <Link
@@ -193,6 +193,37 @@ export function PhoneHubs({ counts }: { counts: AdminCounts | undefined }) {
               {waiting[label] ? " " : null}
               <Count n={waiting[label]} className="min-w-4 px-1 text-[11px] leading-4" />
             </span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** UI43-7: Security and Settings hold their related pages as tabs. */
+export function FamilyTabs() {
+  const pathname = usePathname();
+  const family = familyOf(pathname);
+  if (!family) return null;
+  const links = [
+    { href: family.href, label: family.first },
+    ...family.members.map((href) => ({ href, label: PAGES.find((p) => p.href === href)?.label ?? href })),
+  ];
+  return (
+    <nav aria-label={family.label} className="mb-5 flex gap-1 overflow-x-auto border-b border-ad-line [scrollbar-width:none]">
+      {links.map((link) => {
+        const on = pathname === link.href || pathname.startsWith(`${link.href}/`);
+        return (
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={on ? "page" : undefined}
+            className={cn(
+              "-mb-px flex min-h-11 shrink-0 items-center border-b-[3px] px-3 font-semibold whitespace-nowrap",
+              on ? "border-ad-green text-ad-ink" : "border-transparent text-ad-muted hover:text-ad-ink",
+            )}
+          >
+            {link.label}
           </Link>
         );
       })}

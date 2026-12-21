@@ -38,10 +38,10 @@ describe("hubs (UI43-1)", () => {
   it("five hubs; Setup holds the console's own pages; profile and inboxes stay in the bar's menus", () => {
     expect(HUBS.map((h) => h.label)).toEqual(["Now", "People", "Money", "Trust", "Setup"]);
     expect(hubPages("Now").map((p) => p.label)).toEqual(["Dashboard", "Orders", "Today's shops"]);
-    expect(hubPages("Setup").map((p) => p.label)).toEqual(["Areas", "Reports", "Audit log", "Settings", "Admin team", "Security", "Places to fix"]);
+    expect(hubPages("Setup").map((p) => p.label)).toEqual(["Areas", "Reports", "Settings", "Security"]);
     const inHubs = HUBS.flatMap((h) => hubPages(h.label).map((p) => p.href));
     const outside = PAGES.filter((p) => !inHubs.includes(p.href)).map((p) => p.label);
-    expect(outside).toEqual(["Messages", "Notifications", "Profile"]);
+    expect(outside).toEqual(["Messages", "Notifications", "Audit log", "Admin team", "Places to fix", "Profile"]);
   });
 
   it("which hub a path is in, and its first page", () => {
@@ -113,7 +113,7 @@ describe("the ink sidebar (UI43, revised: the sidebar stays)", () => {
     server.use(http.get(`${API}/api/admin/counts`, () => HttpResponse.json({}, { status: 500 })));
     render();
     expect((await screen.findAllByText("Counts unavailable. The pages still work.", {}, { timeout: 4000 })).length).toBeGreaterThan(0);
-    expect(within(screen.getByRole("navigation", { name: "Admin pages" })).getAllByRole("link")).toHaveLength(17);
+    expect(within(screen.getByRole("navigation", { name: "Admin pages" })).getAllByRole("link")).toHaveLength(14);
   });
 
   it("the white wordmark in the ink sidebar, in both themes", () => {
@@ -175,5 +175,41 @@ describe("sidebar sections drop down (UI43-5, asked for by the user)", () => {
     const pages = screen.getByRole("navigation", { name: "Admin pages" });
     expect(within(pages).getByRole("button", { name: /^Trust/ }).getAttribute("aria-expanded")).toBe("false");
     expect(within(pages).getByRole("button", { name: /^Now/ }).getAttribute("aria-expanded")).toBe("true");
+  });
+});
+
+describe("a shorter sidebar (UI43-7, asked for by the user)", () => {
+  it("Admin team and Audit log live in Security, Places to fix in Settings; the sidebar lists 14 pages", () => {
+    render();
+    const pages = screen.getByRole("navigation", { name: "Admin pages" });
+    expect(within(pages).getAllByRole("link")).toHaveLength(14);
+    for (const name of [/^Admin team/, /^Audit log/, /^Places to fix/]) expect(within(pages).queryByRole("link", { name })).toBeNull();
+    expect(within(pages).getByRole("link", { name: /^Dashboard/ }).className).toContain("min-h-9");
+  });
+
+  it("on the team page Security is lit, and Security's tabs show the team as current", () => {
+    nav.pathname = "/admin/team";
+    render();
+    const pages = screen.getByRole("navigation", { name: "Admin pages" });
+    expect(within(pages).getByRole("link", { name: /^Security/ }).getAttribute("aria-current")).toBe("page");
+    const tabs = screen.getByRole("navigation", { name: "Security pages" });
+    expect(within(tabs).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      ["Your security", "/admin/security"],
+      ["Admin team", "/admin/team"],
+      ["Audit log", "/admin/audit"],
+    ]);
+    expect(within(tabs).getByRole("link", { name: "Admin team" }).getAttribute("aria-current")).toBe("page");
+  });
+
+  it("Settings has Places to fix as a tab; pages outside the two families have no such tabs", () => {
+    nav.pathname = "/admin/places";
+    const first = render();
+    const tabs = screen.getByRole("navigation", { name: "Settings pages" });
+    expect(within(tabs).getAllByRole("link").map((a) => a.textContent)).toEqual(["Settings", "Places to fix"]);
+    expect(within(screen.getByRole("navigation", { name: "Admin pages" })).getByRole("link", { name: /^Settings/ }).getAttribute("aria-current")).toBe("page");
+    first.unmount();
+    nav.pathname = "/admin/orders";
+    render();
+    expect(screen.queryByRole("navigation", { name: /Security pages|Settings pages/ })).toBeNull();
   });
 });
