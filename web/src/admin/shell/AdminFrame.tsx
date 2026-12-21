@@ -75,7 +75,7 @@ function Frame({ children }: { children: ReactNode }) {
         )}
       </aside>
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-ad-line bg-ad-bg/95 px-4 backdrop-blur max-[400px]:px-3 md:px-6 xl:px-8">
+        <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-ad-line bg-ad-bg/95 px-4 backdrop-blur max-[400px]:px-3 md:px-6 xl:px-8">
           <span className="md:hidden">
             <AdminLogo variant="themed" />
           </span>
