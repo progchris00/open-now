@@ -846,7 +846,7 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
       {all && stats.data && stats.data.length > 0 && <AreasCompared stats={stats.data} onPick={pick} />}
       {!all && focusStat && <AreaFigures stat={focusStat} />}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
-        <div className="grid gap-2 lg:sticky lg:top-[7.5rem]">
+        <div className="grid gap-2 lg:sticky lg:top-20">
           <fieldset className="flex flex-wrap items-center gap-4 text-sm">
             <legend className="sr-only">Show on map</legend>
             <span aria-hidden="true" className="font-semibold text-ad-muted">Show on map:</span>

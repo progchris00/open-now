@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * UI43-1 "Control bar and board": the admin console's frame (replaces
- * AppShell for /admin). An ink control bar across the top (logo, the five
- * hubs with what waits in each, search and the admin's menus), the hub's
- * pages as tabs under it, then the page at full width. Phones get the hubs at
- * the bottom. The sign-in page has no frame.
+ * UI43 "Ink sidebar and board": the admin console's frame (replaces
+ * AppShell for /admin). An ink sidebar with the five hubs and every page
+ * (each with what waits on it), a thin paper top bar (search, the PH clock,
+ * the admin's menus), then the page. Phones get the hubs at the bottom and
+ * the hub's pages as tabs at the top. The sign-in page has no frame.
  */
 import { Search } from "lucide-react";
 import { usePathname } from "next/navigation";
@@ -13,6 +13,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 
 import { useAdminCounts, useAdminRoles } from "@/api/admin";
 import { useMe } from "@/api/auth";
+import { PhClock } from "@/components/clock/PhClock";
 
 import { TablePrefsProvider } from "../ui/tablePrefs";
 import { AdminRoot, useAdminTheme } from "../AdminRoot";
@@ -24,7 +25,7 @@ import { MessengerMenu } from "../messages/MessengerMenu";
 import { CommandPalette } from "./CommandPalette";
 import { ShortcutsHelp } from "./ShortcutsHelp";
 import { useAdminKeys } from "./useKeys";
-import { HubLinks, PageTabs, PhoneHubs } from "./ControlBar";
+import { PageTabs, PhoneHubs, Sidebar } from "./ControlBar";
 
 /* The old screens (until each is rebuilt) follow html.dark; keep them in step. */
 function useLegacyDark(dark: boolean) {
@@ -57,15 +58,27 @@ function Frame({ children }: { children: ReactNode }) {
   useLegacyDark(theme === "dark");
 
   return (
-    <div className="min-h-screen bg-ad-bg">
+    <div className="min-h-screen bg-ad-bg md:grid md:grid-cols-[72px_minmax(0,1fr)] lg:grid-cols-[256px_minmax(0,1fr)]">
       <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80] focus:rounded-lg focus:bg-ad-surface focus:p-3">
         Skip to content
       </a>
-      {/* UI43-1: the ink control bar: logo, the five hubs, search and the admin's menus. */}
-      <header data-bar className="sticky top-0 z-40 flex h-14 items-center gap-2 bg-ad-bar px-3 text-ad-ink md:gap-4 md:px-6 xl:px-8">
-        <AdminLogo />
-        <HubLinks counts={counts.data} />
-        <div className="ml-auto flex min-w-0 items-center justify-end gap-1.5 sm:gap-2">
+      {/* UI43 (revised): the ink sidebar with every page and what waits on it. */}
+      <aside data-bar aria-label="Sidebar" className="sticky top-0 hidden h-screen flex-col gap-6 overflow-y-auto bg-ad-bar pt-4 md:flex">
+        <div className="flex h-10 items-center px-5 max-lg:justify-center max-lg:px-0">
+          <AdminLogo />
+        </div>
+        <Sidebar counts={counts.data} />
+        {counts.isError && !counts.data && (
+          <p role="status" className="mt-auto px-5 pb-4 text-sm text-ad-bar-muted max-lg:sr-only">
+            Counts unavailable. The pages still work.
+          </p>
+        )}
+      </aside>
+      <div className="min-w-0">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-ad-line bg-ad-bg/95 px-4 backdrop-blur max-[400px]:px-3 md:px-6 xl:px-8">
+          <span className="md:hidden">
+            <AdminLogo variant="themed" />
+          </span>
           <button
             ref={searchButton}
             type="button"
@@ -75,28 +88,43 @@ function Frame({ children }: { children: ReactNode }) {
               if (event.detail > 0) event.currentTarget.setAttribute("data-pointer", "");
             }}
             onKeyDown={(event) => event.currentTarget.removeAttribute("data-pointer")}
-            className="flex min-h-10 items-center gap-2 rounded-lg border border-ad-line bg-ad-surface px-3 text-ad-muted hover:text-ad-ink lg:w-72 xl:w-80"
+            className="flex min-h-10 items-center gap-2 rounded-lg border border-ad-line bg-ad-surface px-3 text-ad-muted hover:text-ad-ink max-md:ml-auto sm:w-full sm:max-w-md"
           >
             <Search aria-hidden="true" className="size-4" />
-            <span className="hidden truncate lg:inline">Search orders, shops, riders…</span>
-            <span className="sr-only lg:hidden">Search</span>
-            <kbd className="ml-auto hidden rounded border border-ad-line px-1.5 text-xs whitespace-nowrap lg:inline">Ctrl K</kbd>
+            <span className="hidden truncate sm:inline">Search orders, shops, riders, customers…</span>
+            <span className="sr-only sm:hidden">Search</span>
+            <kbd className="ml-auto hidden rounded border border-ad-line px-1.5 text-xs whitespace-nowrap md:inline">Ctrl K</kbd>
           </button>
-          {signedIn && <MessengerMenu />}
-          {signedIn && <NotificationsMenu />}
-          {signedIn && <ProfileMenu />}
-        </div>
-      </header>
-      <PageTabs counts={counts.data} failed={counts.isError} />
-      <main id="content" tabIndex={-1} className="min-w-0 px-4 pt-5 pb-28 max-[400px]:px-3 md:px-6 md:pt-6 md:pb-10 xl:px-8">
-        {/* UI31-7 / UI33-1: an admin who isn't Full knows what their role allows. */}
-        {signedIn && me.data?.admin_access && me.data.admin_access !== "full" && <RoleNote access={me.data.admin_access} />}
-        {/* UI36-2: sign out after a while without activity. */}
-        {signedIn && me.data?.admin_idle_minutes ? <IdleWatch minutes={me.data.admin_idle_minutes} /> : null}
-        <div className="mx-auto max-w-[1600px]">
-          <TablePrefsProvider enabled={signedIn}>{children}</TablePrefsProvider>
-        </div>
-      </main>
+          <div className="flex min-w-0 items-center justify-end gap-1.5 sm:gap-2 md:ml-auto">
+            <span title="PH time" className="text-sm text-ad-muted max-lg:hidden">
+              <PhClock />
+            </span>
+            {signedIn && <MessengerMenu />}
+            {signedIn && <NotificationsMenu />}
+            {signedIn && <ProfileMenu />}
+          </div>
+        </header>
+        <PageTabs counts={counts.data} />
+        {counts.isError && !counts.data && (
+          <p role="status" className="px-4 pt-3 text-sm text-ad-muted md:hidden">
+            Counts unavailable. The pages still work.
+          </p>
+        )}
+        <main
+          id="content"
+          tabIndex={-1}
+          // UI43-2: room for the docked detail pane from 1280 px.
+          className="min-w-0 px-4 pt-5 pb-28 max-[400px]:px-3 md:px-6 md:pt-6 md:pb-10 xl:px-8 xl:has-[[data-pane]]:pr-[32rem] xl:has-[[data-pane=wide]]:pr-[38rem]"
+        >
+          {/* UI31-7 / UI33-1: an admin who isn't Full knows what their role allows. */}
+          {signedIn && me.data?.admin_access && me.data.admin_access !== "full" && <RoleNote access={me.data.admin_access} />}
+          {/* UI36-2: sign out after a while without activity. */}
+          {signedIn && me.data?.admin_idle_minutes ? <IdleWatch minutes={me.data.admin_idle_minutes} /> : null}
+          <div className="mx-auto max-w-[1600px]">
+            <TablePrefsProvider enabled={signedIn}>{children}</TablePrefsProvider>
+          </div>
+        </main>
+      </div>
       <PhoneHubs counts={counts.data} />
       {search && <CommandPalette onClose={closeSearch} />}
       {counts.isError && counts.data && (

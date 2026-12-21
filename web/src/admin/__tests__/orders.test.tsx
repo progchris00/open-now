@@ -129,7 +129,7 @@ describe("orders page (UI4-4)", () => {
     nav.search = "view=needs_rider";
     render();
     // UI24-1: the views are the Show list on the left; search and filters sit in the bar above.
-    const rail = await screen.findByRole("complementary", { name: "Filters" });
+    const rail = await screen.findByRole("region", { name: "Views" });
     const chip = await within(rail).findByRole("radio", { name: /Needs a rider\s*1/ });
     expect(chip.getAttribute("aria-checked")).toBe("true");
     expect(within(screen.getByRole("search", { name: "Search and filters" })).getByRole("searchbox", { name: "Find an order" })).toBeTruthy();
@@ -158,7 +158,7 @@ describe("orders page (UI4-4)", () => {
     nav.search = "view=delivered&area=1&page=3";
     const user = userEvent.setup();
     render();
-    const rail = await screen.findByRole("complementary", { name: "Filters" });
+    const rail = await screen.findByRole("region", { name: "Views" });
     await user.click(await within(rail).findByRole("radio", { name: /In progress/ }));
     const url = String(router.replace.mock.calls.at(-1)?.[0] ?? router.push.mock.calls.at(-1)?.[0]);
     expect(url).toContain("view=in_progress");

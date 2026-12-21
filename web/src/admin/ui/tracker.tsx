@@ -5,7 +5,7 @@
  * state), and a separate "Show" filter (a radio group of pills with counts)
  * that narrows the table below. Arrow keys move the choice.
  */
-import { ChevronDown, type LucideIcon, SlidersHorizontal } from "lucide-react";
+import { type LucideIcon, SlidersHorizontal } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
@@ -33,19 +33,29 @@ export function StatTiles({
   /** UI23-4: 3 for six tiles in a narrow column (two even rows). UI37-2: 4 for seven (4 + 3). */
   columns?: 3 | 4 | 5;
 }) {
+  // UI43-2: one summary strip with dividers, not a card per figure.
   return (
     <section role="group" aria-label={label}>
-      <ul className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3", columns === 5 && "xl:grid-cols-5", columns === 4 && "lg:grid-cols-4")}>
+      <ul
+        className={cn(
+          "grid grid-cols-[repeat(2,minmax(0,1fr))] overflow-hidden rounded-xl border border-ad-line bg-ad-surface sm:grid-cols-[repeat(3,minmax(0,1fr))]",
+          columns === 5 && "xl:grid-cols-[repeat(5,minmax(0,1fr))]",
+          columns === 4 && "lg:grid-cols-[repeat(4,minmax(0,1fr))]",
+          // Cells draw their own right and bottom rules; the -1px margins hide the outer ones.
+          "[&>li]:-mr-px [&>li]:-mb-px",
+        )}
+      >
         {tiles.map((t) => (
           <li
             key={t.key}
+            data-tone={t.tone === "amber" ? "amber" : undefined}
             className={cn(
-              "grid min-w-0 gap-1 rounded-xl border border-ad-line bg-ad-surface p-4 max-sm:p-3",
-              t.tone === "amber" && "border-ad-amber/40 bg-ad-amber-soft",
+              "grid min-w-0 content-start gap-0.5 border-r border-b border-ad-line px-4 py-3 max-sm:px-3",
+              t.tone === "amber" && "bg-ad-amber-soft",
             )}
           >
             <span className={cn("text-sm font-semibold", t.tone === "amber" ? "text-ad-amber-ink" : "text-ad-muted")}>{t.label}</span>{" "}
-            <strong className="ad-num text-[28px] leading-none [overflow-wrap:anywhere] max-sm:text-[22px]">
+            <strong className={cn("ad-num text-[24px] leading-tight font-extrabold [overflow-wrap:anywhere] max-sm:text-[20px]", t.tone === "amber" && "text-ad-amber-ink")}>
               {loading ? "–" : typeof t.value === "number" ? t.value.toLocaleString("en-PH") : t.value}
             </strong>
             {t.sub && (
@@ -77,10 +87,6 @@ export function ShowFilter({
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const labelId = useId();
-  const listId = useId();
-  // UI25-2: on phones one button names the choice and opens the list.
-  const [open, setOpen] = useState(false);
-  const current = options.find((o) => o.value === value) ?? options[0];
   const onKey = (event: KeyboardEvent, index: number) => {
     const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
     if (!step) return;
@@ -89,29 +95,17 @@ export function ShowFilter({
     onChange(options[next].value);
     refs.current[next]?.focus();
   };
+  // UI43-2: a row of view tabs with counts, on every screen (it scrolls sideways when narrow).
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-1">
-      <span id={labelId} className="text-sm font-semibold max-lg:sr-only">
+    <div className="flex min-w-0 items-center gap-3">
+      <span id={labelId} className="shrink-0 text-sm font-semibold text-ad-muted max-sm:sr-only">
         {label}
       </span>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={listId}
-        onClick={() => setOpen((o) => !o)}
-        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-ad-field bg-ad-surface px-3 text-left font-semibold lg:hidden"
+      <div
+        role="radiogroup"
+        aria-labelledby={labelId}
+        className="-my-1 flex min-w-0 gap-1 overflow-x-auto py-1 [scrollbar-width:thin]"
       >
-        <span className="inline-flex min-w-0 items-center gap-2">
-          {current?.icon && <current.icon aria-hidden="true" className="size-4 shrink-0" />}
-          <span className="truncate">
-            {label}: {current?.label}
-            {current?.count !== undefined && <span className="ad-num font-normal text-ad-muted">, {current.count}</span>}
-          </span>
-        </span>
-        <ChevronDown aria-hidden="true" className={cn("size-4 shrink-0 transition-transform", open && "rotate-180")} />
-      </button>
-      {/* UI19-5: a vertical list in the left rail; on phones it opens under the button. */}
-      <div id={listId} role="radiogroup" aria-labelledby={labelId} className={cn("flex flex-col gap-1", !open && "max-lg:hidden")}>
         {options.map((o, i) => {
           const on = o.value === value;
           return (
@@ -125,23 +119,18 @@ export function ShowFilter({
               aria-checked={on}
               tabIndex={on ? 0 : -1}
               onKeyDown={(e) => onKey(e, i)}
-              onClick={() => {
-                onChange(o.value);
-                setOpen(false);
-              }}
+              onClick={() => onChange(o.value)}
               className={cn(
-                "inline-flex min-h-11 w-full shrink-0 items-center justify-between gap-1.5 rounded-lg border-0 border-l-4 pl-3 pr-3 text-sm font-semibold lg:min-h-10",
-                on ? "border-ad-green bg-ad-green-soft text-ad-green" : "border-transparent text-ad-muted hover:bg-ad-raised hover:text-ad-ink",
+                "inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap",
+                on ? "bg-ad-ink text-ad-bg" : "text-ad-muted hover:bg-ad-raised hover:text-ad-ink",
               )}
             >
-              <span className="inline-flex items-center gap-2">
-                {o.icon && <o.icon aria-hidden="true" className="size-4 shrink-0" />}
-                {o.label}
-              </span>
+              {o.icon && <o.icon aria-hidden="true" className="size-4 shrink-0" />}
+              {o.label}
               {o.count !== undefined && (
                 <>
                   {" "}
-                  <span className={cn("ad-num rounded-full px-1.5 text-xs", on ? "bg-ad-surface" : "bg-ad-raised")}>{o.count}</span>
+                  <span className={cn("ad-num rounded-full px-1.5 text-xs", on ? "bg-ad-bg/20" : "bg-ad-raised")}>{o.count}</span>
                 </>
               )}
             </button>
@@ -196,14 +185,12 @@ export function FilterRail({
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
   }, [open]);
+  // UI43-2: the views across the top (no left column), then search and filters, then the list.
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-6">
-      <aside
-        aria-label="Filters"
-        className="grid min-w-0 grid-cols-1 gap-4 rounded-xl border border-ad-line bg-ad-surface p-3 lg:sticky lg:top-[7.5rem] [&_input]:w-full [&_select]:w-full"
-      >
+    <div className="grid min-w-0 grid-cols-1 gap-3">
+      <section aria-label="Views" className="grid min-w-0 grid-cols-1 gap-2 [&_input]:w-full [&_select]:w-full">
         {filters}
-      </aside>
+      </section>
       <div className="grid min-w-0 grid-cols-1 content-start gap-3">
         {search || actions ? (
           <div role="search" aria-label="Search and filters" className="grid min-w-0 gap-3 rounded-xl border border-ad-line bg-ad-surface p-3">

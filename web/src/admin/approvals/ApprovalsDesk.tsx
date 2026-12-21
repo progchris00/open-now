@@ -646,9 +646,6 @@ export function ApprovalsDesk() {
                 { value: "qrs", label: "Payment QRs", icon: QrCode, count: qrs.data?.length },
               ]}
             />
-            {tab !== "qrs" && !loading && !failed && items.length > 0 && (
-              <Queue label={tab === "riders" ? "Riders waiting" : "Shops waiting"} items={items} open={current} onOpen={setOpen} late={late} pick={canChange ? pick : undefined} />
-            )}
           </>
         }
       >
@@ -664,9 +661,15 @@ export function ApprovalsDesk() {
         ) : items.length === 0 ? (
           <EmptyState title="Nothing is waiting." />
         ) : (
-          <div className="rounded-xl border border-ad-line bg-ad-surface p-5 pb-5">
-            {shop && <ShopDetail key={shop.id} shop={shop} onDecided={next} />}
-            {rider && <RiderDetail key={rider.id} rider={rider} onDecided={next} />}
+          // UI43-2: the waiting list beside the decision (stacked on phones).
+          <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start">
+            <div className="rounded-xl border border-ad-line bg-ad-surface p-3 lg:sticky lg:top-20">
+              <Queue label={tab === "riders" ? "Riders waiting" : "Shops waiting"} items={items} open={current} onOpen={setOpen} late={late} pick={canChange ? pick : undefined} />
+            </div>
+            <div className="min-w-0 rounded-xl border border-ad-line bg-ad-surface p-5 pb-5">
+              {shop && <ShopDetail key={shop.id} shop={shop} onDecided={next} />}
+              {rider && <RiderDetail key={rider.id} rider={rider} onDecided={next} />}
+            </div>
           </div>
         )}
       </FilterRail>

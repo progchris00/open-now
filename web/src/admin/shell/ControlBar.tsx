@@ -1,16 +1,15 @@
 "use client";
 
 /**
- * UI43-1 "Control bar and board": the five hubs (Now, People, Money, Trust,
- * Setup) live in the ink control bar, each carrying what waits in it; the
- * hub's pages are tabs under the bar, each with its own count. Phones get the
- * hubs at the bottom. Zero shows nothing; above zero is a sodium count.
+ * UI43 "Ink sidebar and board": the five hubs (Now, People, Money, Trust,
+ * Setup) and their pages in the ink sidebar, each page with what waits on it.
+ * Phones get the hubs at the bottom and the hub's pages as tabs at the top.
+ * Zero shows nothing; above zero is a sodium count.
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import type { AdminCounts } from "@/api/admin";
-import { PhClock } from "@/components/clock/PhClock";
 import { cn } from "@/lib/cn";
 
 import { HUBS, hubOf, hubPages, isCurrentPage, waitingByHub, waitingByPage } from "./routes";
@@ -26,43 +25,56 @@ function Count({ n, className }: { n: number | undefined; className?: string }) 
   );
 }
 
-/** The hubs, inside the control bar (768 px and up). */
-export function HubLinks({ counts }: { counts: AdminCounts | undefined }) {
+/**
+ * UI43 (revised): the ink sidebar. All five hubs always open as labelled
+ * sections; every page carries its own waiting count; the current page is a
+ * lit row with an amber edge. 72 px icons at 768–1023 px, 256 px from 1024 px.
+ */
+export function Sidebar({ counts }: { counts: AdminCounts | undefined }) {
   const pathname = usePathname();
-  const here = hubOf(pathname)?.label;
-  const waiting = waitingByHub(counts);
+  const waiting = waitingByPage(counts);
   return (
-    <nav aria-label="Hubs" className="flex min-w-0 items-center gap-1 max-md:hidden">
-      {HUBS.map((hub) => {
-        const on = hub.label === here;
-        return (
-          <Link
-            key={hub.label}
-            href={hub.href}
-            aria-current={on ? "true" : undefined}
-            className={cn(
-              "relative flex h-14 items-center gap-2 px-3 text-[15px] font-bold text-ad-bar-muted hover:text-ad-bar-ink",
-              "after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t-full",
-              on && "text-ad-bar-ink after:bg-ad-amber",
-            )}
-          >
+    <nav aria-label="Admin pages" className="grid content-start gap-5 px-3 pb-6">
+      {HUBS.map((hub) => (
+        <div key={hub.label} role="group" aria-labelledby={`hub-${hub.label}`} className="grid gap-0.5">
+          <p id={`hub-${hub.label}`} className="px-3 pb-1 text-xs font-bold text-ad-bar-muted max-lg:sr-only">
             {hub.label}
-            {waiting[hub.label] ? " " : null}
-            <Count n={waiting[hub.label]} />
-          </Link>
-        );
-      })}
+          </p>
+          {hubPages(hub.label).map((page) => {
+            const on = isCurrentPage(page, pathname);
+            const n = waiting[page.href];
+            const Icon = page.icon;
+            return (
+              <Link
+                key={page.href}
+                href={page.href}
+                aria-current={on ? "page" : undefined}
+                title={page.label}
+                className={cn(
+                  "relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold text-ad-bar-muted hover:bg-ad-raised hover:text-ad-bar-ink max-lg:justify-center max-lg:px-0",
+                  on && "bg-ad-green-soft text-ad-bar-ink before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full before:bg-ad-amber",
+                )}
+              >
+                <Icon aria-hidden="true" className="size-[18px] shrink-0" />
+                <span className="min-w-0 flex-1 truncate max-lg:sr-only">{page.label}</span>
+                {n ? " " : null}
+                <Count n={n} className="max-lg:absolute max-lg:top-0.5 max-lg:right-1 max-lg:min-w-4 max-lg:px-1 max-lg:text-[10px] max-lg:leading-4" />
+              </Link>
+            );
+          })}
+        </div>
+      ))}
     </nav>
   );
 }
 
-/** The current hub's pages, as tabs under the bar, with the PH clock (or a counts note) on the right. */
-export function PageTabs({ counts, failed }: { counts: AdminCounts | undefined; failed: boolean }) {
+/** Phones: the current hub's pages as tabs under the top bar (the sidebar lists them on larger screens). */
+export function PageTabs({ counts }: { counts: AdminCounts | undefined }) {
   const pathname = usePathname();
   const hub = hubOf(pathname);
   const waiting = waitingByPage(counts);
   return (
-    <div className="sticky top-14 z-30 flex min-w-0 items-center gap-4 border-b border-ad-line bg-ad-bg/95 px-4 backdrop-blur md:px-6 xl:px-8">
+    <div className="sticky top-14 z-30 flex min-w-0 items-center gap-4 border-b border-ad-line bg-ad-bg/95 px-4 backdrop-blur md:hidden">
       {hub ? (
         <nav aria-label={`Pages in ${hub.label}`} className="-mb-px flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]">
           {hubPages(hub.label).map((page) => {
@@ -87,15 +99,6 @@ export function PageTabs({ counts, failed }: { counts: AdminCounts | undefined; 
         </nav>
       ) : (
         <span className="h-12 flex-1" />
-      )}
-      {failed && !counts ? (
-        <p role="status" className="shrink-0 text-sm text-ad-muted max-sm:sr-only">
-          Counts unavailable. The pages still work.
-        </p>
-      ) : (
-        <span title="PH time" className="shrink-0 text-sm text-ad-muted max-lg:hidden">
-          <PhClock />
-        </span>
       )}
     </div>
   );

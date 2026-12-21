@@ -305,3 +305,19 @@ def test_search_and_dates_ui31(admin_client) -> None:
     ]
     for params in bad:
         assert client.get("/api/admin/audit", params).status_code == 400
+
+
+def test_what_alone_filters_by_action(admin_client) -> None:
+    """UI43-2: `what` without a search phrase lists only those actions."""
+    from audit.log import record
+
+    client, admin = admin_client
+    record(who=admin, what="complaint.resolved", target=admin, after="resolved")
+    record(who=admin, what="cash.record", target=admin, after="10.00")
+
+    response = client.get(
+        "/api/admin/audit", {"what": "complaint.resolved,shop.approved"}
+    )
+
+    assert response.status_code == 200
+    assert {entry["what"] for entry in response.data} == {"complaint.resolved"}

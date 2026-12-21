@@ -59,48 +59,37 @@ describe("hubs (UI43-1)", () => {
   });
 });
 
-describe("the control bar (UI43-1)", () => {
-  it("an ink bar with the hubs, each with what waits in it; the current hub is marked", async () => {
+describe("the ink sidebar (UI43, revised: the sidebar stays)", () => {
+  it("an ink sidebar with the five hubs as sections and every page; counts on the pages", async () => {
     render();
-    const bar = screen.getByRole("banner");
-    expect(bar.hasAttribute("data-bar")).toBe(true);
-    expect(bar.className).toContain("bg-ad-bar");
-    const hubs = within(bar).getByRole("navigation", { name: "Hubs" });
-    const links = within(hubs).getAllByRole("link");
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/admin", "/admin/shops", "/admin/money", "/admin/complaints", "/admin/areas"]);
-    const now = within(hubs).getByRole("link", { name: /^Now/ });
-    expect(now.getAttribute("aria-current")).toBe("true");
-    await vi.waitFor(() => expect(now.textContent).toBe("Now 3 waiting"));
-    expect(within(hubs).getByRole("link", { name: /^Money/ }).textContent).toBe("Money 41 waiting");
-    expect(within(hubs).getByRole("link", { name: /^Trust/ }).textContent).toBe("Trust");
-  });
-
-  it("under it, the hub's pages as tabs with their own counts", async () => {
-    render();
-    const tabs = screen.getByRole("navigation", { name: "Pages in Now" });
-    expect(within(tabs).getAllByRole("link").map((a) => a.textContent?.replace(/\d+ waiting/, "").trim())).toEqual(["Dashboard", "Orders", "Today's shops"]);
-    const orders = within(tabs).getByRole("link", { name: /^Orders/ });
+    const side = screen.getByRole("complementary", { name: "Sidebar" });
+    expect(side.hasAttribute("data-bar")).toBe(true);
+    expect(side.className).toContain("bg-ad-bar");
+    const pages = within(side).getByRole("navigation", { name: "Admin pages" });
+    expect(within(pages).getAllByRole("group").map((g) => g.getAttribute("aria-labelledby"))).toEqual(
+      ["Now", "People", "Money", "Trust", "Setup"].map((h) => `hub-${h}`),
+    );
+    expect(within(within(pages).getByRole("group", { name: "Setup" })).getByRole("link", { name: /^Settings/ })).toBeTruthy();
+    const orders = within(pages).getByRole("link", { name: /^Orders/ });
     expect(orders.getAttribute("aria-current")).toBe("page");
     await vi.waitFor(() => expect(orders.textContent).toBe("Orders 3 waiting"));
+    expect(within(pages).getByRole("link", { name: /^Monthly bills/ }).textContent).toBe("Monthly bills 40 waiting");
+    expect(within(pages).getByRole("link", { name: /^Complaints/ }).textContent).toBe("Complaints");
   });
 
-  it("Setup pages: Settings is a tab, not hidden in a menu", () => {
-    nav.pathname = "/admin/settings";
+  it("a thin paper top bar: search, then the admin's menus", async () => {
     render();
-    const tabs = screen.getByRole("navigation", { name: "Pages in Setup" });
-    expect(within(tabs).getByRole("link", { name: "Settings" }).getAttribute("aria-current")).toBe("page");
+    const bar = screen.getByRole("banner");
+    expect(bar.className).not.toContain("bg-ad-bar");
+    expect(within(bar).getByRole("button", { name: /Search/ })).toBeTruthy();
+    expect(await within(bar).findByRole("button", { name: /Profile menu/ })).toBeTruthy();
   });
 
-  it("no left rail, no waiting strip, no phone menu sheet", () => {
+  it("phones: the hub's pages as tabs at the top, the hubs at the bottom with counts", async () => {
     render();
-    expect(screen.queryByRole("navigation", { name: "Admin pages" })).toBeNull();
-    expect(screen.queryByRole("region", { name: "Waiting" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
-    expect(document.querySelector("aside")).toBeNull();
-  });
-
-  it("phones: the hubs at the bottom with the same counts", async () => {
-    render();
+    const tabs = screen.getByRole("navigation", { name: "Pages in Now" });
+    expect(tabs.parentElement!.className).toContain("md:hidden");
+    expect(within(tabs).getAllByRole("link").map((a) => a.textContent?.replace(/\d+ waiting/, "").trim())).toEqual(["Dashboard", "Orders", "Today's shops"]);
     const phone = screen.getByRole("navigation", { name: "Hubs (phone)" });
     expect(phone.className).toContain("md:hidden");
     const people = within(phone).getByRole("link", { name: /^People/ });
@@ -108,16 +97,29 @@ describe("the control bar (UI43-1)", () => {
     await vi.waitFor(() => expect(people.textContent).toContain("2 waiting"));
   });
 
-  it("counts down: no numbers, a quiet status line, every hub still works", async () => {
-    server.use(http.get(`${API}/api/admin/counts`, () => HttpResponse.json({}, { status: 500 })));
+  it("Setup pages: Settings is in the Setup section and its phone tab", () => {
+    nav.pathname = "/admin/settings";
     render();
-    expect(await screen.findByText("Counts unavailable. The pages still work.", {}, { timeout: 4000 })).toBeTruthy();
-    expect(within(screen.getByRole("navigation", { name: "Hubs" })).getAllByRole("link")).toHaveLength(5);
+    expect(within(screen.getByRole("navigation", { name: "Pages in Setup" })).getByRole("link", { name: "Settings" }).getAttribute("aria-current")).toBe("page");
   });
 
-  it("the white wordmark on the ink bar, in both themes", () => {
+  it("no waiting strip and no phone menu sheet", () => {
     render();
-    const home = screen.getAllByRole("link", { name: "Openow admin, go to the dashboard" })[0];
+    expect(screen.queryByRole("region", { name: "Waiting" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
+  });
+
+  it("counts down: no numbers, a quiet status line, every page still listed", async () => {
+    server.use(http.get(`${API}/api/admin/counts`, () => HttpResponse.json({}, { status: 500 })));
+    render();
+    expect((await screen.findAllByText("Counts unavailable. The pages still work.", {}, { timeout: 4000 })).length).toBeGreaterThan(0);
+    expect(within(screen.getByRole("navigation", { name: "Admin pages" })).getAllByRole("link")).toHaveLength(17);
+  });
+
+  it("the white wordmark in the ink sidebar, in both themes", () => {
+    render();
+    const side = screen.getByRole("complementary", { name: "Sidebar" });
+    const home = within(side).getByRole("link", { name: "Openow admin, go to the dashboard" });
     const src = Array.from(home.querySelectorAll("img")).map((img) => img.getAttribute("src") ?? "");
     expect(src.every((s) => s.includes("-dark"))).toBe(true);
   });

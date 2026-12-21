@@ -49,7 +49,7 @@ describe("Reviews (UI23-2)", () => {
   it("Show and Stars lists with counts go to the server", async () => {
     const user = userEvent.setup();
     render();
-    const rail = await screen.findByRole("complementary", { name: "Filters" });
+    const rail = await screen.findByRole("region", { name: "Views" });
     expect((await within(rail).findByRole("radio", { name: /Low ratings/ })).textContent).toContain("3");
     expect(within(rail).getByRole("radio", { name: /5★/ }).textContent).toContain("23");
     await user.click(within(rail).getByRole("radio", { name: /Low ratings/ }));

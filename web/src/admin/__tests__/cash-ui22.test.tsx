@@ -48,7 +48,7 @@ describe("Cash & payments (UI22-1)", () => {
 
   it("the lists are a Show list on the left with true counts (not the page length)", async () => {
     renderWithQuery(<CashDesk />);
-    const rail = await screen.findByRole("complementary", { name: "Filters" });
+    const rail = await screen.findByRole("region", { name: "Views" });
     const payments = await within(rail).findByRole("radio", { name: /Online payments/ });
     expect(payments.textContent).toContain("25");
     expect(screen.queryByRole("tablist")).toBeNull();

@@ -70,7 +70,7 @@ describe("audit log in plain words (UI23-3)", () => {
   it("Kind is a Show list with counts; search sits in the bar", async () => {
     const user = userEvent.setup();
     renderWithQuery(<AdminRoot><AuditDesk /></AdminRoot>);
-    const rail = await screen.findByRole("complementary", { name: "Filters" });
+    const rail = await screen.findByRole("region", { name: "Views" });
     expect((await within(rail).findByRole("radio", { name: /Shops/ })).textContent).toContain("1");
     await user.click(within(rail).getByRole("radio", { name: /Shops/ }));
     const table = screen.getByRole("table", { name: "Audit log" });

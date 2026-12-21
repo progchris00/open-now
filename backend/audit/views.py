@@ -85,6 +85,9 @@ class AdminAuditView(ListAPIView):
             if codes:
                 match |= Q(what__in=codes)
             queryset = queryset.filter(match)
+        elif codes:
+            # UI43-2: without a search phrase, `what` lists only those actions.
+            queryset = queryset.filter(what__in=codes)
         start, end = _day(params, "start"), _day(params, "end")
         if start and end and start > end:
             raise ValidationError({"end": "On or after the start."})

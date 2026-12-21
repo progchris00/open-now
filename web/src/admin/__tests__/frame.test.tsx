@@ -64,7 +64,7 @@ describe("frame (UI4-2)", () => {
     nav.pathname = "/admin/login";
     const { container } = render(<h1>Sign in</h1>);
     expect(container.querySelector("[data-admin]")).toBeNull();
-    expect(screen.queryByRole("navigation", { name: "Hubs" })).toBeNull();
+    expect(screen.queryByRole("navigation", { name: "Admin pages" })).toBeNull();
   });
 
   it("theme toggle sets data-theme and the old screens' html.dark", async () => {
