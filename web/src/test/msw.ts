@@ -20,6 +20,8 @@ export const server = setupServer(
   http.get(`${API}/api/places/barangays`, ({ request }) =>
     HttpResponse.json(PLACES.barangays[new URL(request.url).searchParams.get("city") ?? ""] ?? []),
   ),
+  // UI42-3: Approvals lists who approved what; tests that care override it.
+  http.get(`${API}/api/admin/audit`, () => HttpResponse.json([])),
   http.get(`${API}/api/admin/preferences/tables`, () =>
     HttpResponse.json({ default: 10, sizes: [10, 25, 50, 100], tables: {} }),
   ),
