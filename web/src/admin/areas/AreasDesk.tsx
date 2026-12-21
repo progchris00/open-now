@@ -591,12 +591,12 @@ function AreaFigures({ stat }: { stat: Stat }) {
   ];
   return (
     <section role="group" aria-label={`${stat.name} at a glance`} className="grid gap-3">
-      {/* UI43-4: one summary strip, like every other page. */}
-      <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] overflow-hidden rounded-xl border border-ad-line bg-ad-surface sm:grid-cols-[repeat(3,minmax(0,1fr))] xl:grid-cols-[repeat(5,minmax(0,1fr))] [&>div]:-mr-px [&>div]:-mb-px">
+      {/* UI43-6: a card per figure, like every other page. */}
+      <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 max-sm:gap-2 sm:grid-cols-[repeat(3,minmax(0,1fr))] xl:grid-cols-[repeat(5,minmax(0,1fr))]">
         {cards.map(([label, n, sub]) => (
-          <div key={label} className="grid content-start gap-1 border-r border-b border-ad-line px-4 py-3">
+          <div key={label} className="relative grid min-w-0 content-start gap-1 overflow-hidden rounded-xl border border-ad-line bg-ad-surface px-4 py-3.5 max-sm:px-3">
             <span className="text-sm font-semibold text-ad-muted">{label}</span>
-            <strong className="ad-num text-2xl leading-tight font-extrabold">{n.toLocaleString("en-PH")}</strong>
+            <strong className="ad-num text-[28px] leading-tight font-extrabold max-sm:text-[22px]">{n.toLocaleString("en-PH")}</strong>
             <span className="text-xs text-ad-muted">{sub}</span>
             {label === "Orders this week" && <Spark values={stat.orders_7d} label={`Orders per day: ${stat.orders_7d.join(", ")}`} />}
           </div>
