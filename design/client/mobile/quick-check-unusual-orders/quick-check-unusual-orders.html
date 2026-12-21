@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenNow — Confirm Your Order</title>
+    <link rel="stylesheet" href="quick-check-unusual-orders.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main class="device">
+      <div class="app-screen">
+        <header class="app-header">
+          <button class="back-button" aria-label="Go back">
+            <img
+              class="back-icon"
+              aria-hidden="true"
+              src="../../assets/icons/utility/arrow-right.svg"
+              alt="Go Back"
+            />
+          </button>
+          <div class="header-copy">
+            <h1>Confirm your order</h1>
+            <p>Review your order details before confirming.</p>
+          </div>
+        </header>
+        <div class="scroll-area">
+          <div class="merchant-logo-wrap">
+            <img
+              class="merchant-logo"
+              aria-hidden="true"
+              src="../../assets/restaurant-logos/mobile/kanto-eats.png"
+              alt="Kanto Eats"
+            />
+          </div>
+          <section class="notice-card">
+            <img
+              class="info-icon"
+              aria-hidden="true"
+              src="../../assets/icons/utility/more-info.svg"
+              alt="Information Icon"
+            />
+            <div class="notice-copy">
+              <h2>Please confirm this order</h2>
+              <p>Shown only for unusual orders.</p>
+            </div>
+          </section>
+          <section class="timer-card">
+            <img
+              class="clock-icon"
+              aria-hidden="true"
+              src="../../assets/icons/status/clock.svg"
+              alt="Clock Icon"
+            />
+            <h2>Time left to confirm</h2>
+            <div class="timer-pill">00:30</div>
+          </section>
+          <section class="order-card">
+            <div class="order-heading">
+              <img
+                class="receipt-icon"
+                aria-hidden="true"
+                src="../../assets/icons/utility/receipt-green.svg"
+                alt="Receipt Icon"
+              />
+              <div>
+                <h2>Order summary</h2>
+                <p>Kanto Eats <span class="dot">•</span> 2 items, ₱190 total</p>
+              </div>
+            </div>
+            <div class="ticket-content">
+              <h3>Items ordered</h3>
+              <div class="order-item">
+                <div class="item-image-wrapper">
+                  <img
+                    class="item-image"
+                    src="../../assets/graphics-illustrations/mobile/food/chicken-inasal.jpeg"
+                    alt=""
+                    aria-hidden="true"
+                  />
+                </div>
+                <div class="item-details">
+                  <h4>Chicken Inasal</h4>
+                  <p>1 × Regular</p>
+                </div>
+                <strong class="item-price">₱120</strong>
+              </div>
+              <div class="order-item">
+                <div class="item-image-wrapper">
+                  <img
+                    class="item-image"
+                    src="../../assets/graphics-illustrations/mobile/food/iced-tea.jpeg"
+                    alt=""
+                    aria-hidden="true"
+                  />
+                </div>
+                <div class="item-details">
+                  <h4>Iced Tea</h4>
+                  <p>1 × 16 oz</p>
+                </div>
+                <strong class="item-price">₱35</strong>
+              </div>
+              <div class="cost-breakdown">
+                <div class="cost-row">
+                  <span>Subtotal</span><strong>₱155</strong>
+                </div>
+                <div class="cost-row">
+                  <span>Delivery Fee</span><strong>₱35</strong>
+                </div>
+                <div class="grand-total">
+                  <span>Total</span><strong>₱190</strong>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <footer class="bottom-actions">
+          <button class="confirm-button">Yes, confirm my order</button
+          ><button class="cancel-button">Cancel order</button>
+        </footer>
+      </div>
+    </main>
+  </body>
+</html>
