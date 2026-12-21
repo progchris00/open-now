@@ -35,6 +35,11 @@ beforeEach(() => {
 });
 
 describe("Complaints (UI23-1)", () => {
+  it("UI42-4 says who resolved the last complaints", async () => {
+    renderWithQuery(<ComplaintsDesk />);
+    expect(await screen.findByRole("region", { name: "Resolved recently" })).toBeTruthy();
+  });
+
   it("tiles from the summary; older than a day is flagged", async () => {
     renderWithQuery(<ComplaintsDesk />);
     const tiles = await screen.findByRole("group", { name: "Complaints at a glance" });
