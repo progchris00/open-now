@@ -9,7 +9,7 @@ const FOCUSABLE =
  * While open: focus moves inside, Tab stays inside, Esc closes, and focus
  * goes back to what opened it.
  */
-export function useFocusTrap(ref: RefObject<HTMLElement | null>, open: boolean, onClose: () => void) {
+export function useFocusTrap(ref: RefObject<HTMLElement | null>, open: boolean, onClose: () => void, trap = true) {
   useEffect(() => {
     if (!open) return;
     const opener = document.activeElement as HTMLElement | null;
@@ -22,7 +22,7 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>, open: boolean, 
         onClose();
         return;
       }
-      if (event.key !== "Tab") return;
+      if (event.key !== "Tab" || !trap) return;
       const list = items();
       if (list.length === 0) return;
       const first = list[0];
@@ -40,5 +40,5 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>, open: boolean, 
       document.removeEventListener("keydown", onKey);
       opener?.focus?.();
     };
-  }, [ref, open, onClose]);
+  }, [ref, open, onClose, trap]);
 }

@@ -163,7 +163,7 @@ export function SettingsNav({ active, tab, groups, counts }: NavProps) {
   const item = (current: boolean) =>
     cn("flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 font-medium hover:bg-ad-raised", current && "bg-ad-green-soft font-semibold text-ad-green");
   return (
-    <nav aria-label="Settings sections" className="sticky top-[7.5rem] grid content-start gap-5 max-lg:hidden">
+    <nav aria-label="Settings sections" className="sticky top-20 grid content-start gap-5 max-lg:hidden">
       <div role="group" aria-labelledby="nav-yours" className="grid gap-0.5">
         <p id="nav-yours" className="px-2.5 pb-1 text-xs font-semibold text-ad-muted">
           Your console

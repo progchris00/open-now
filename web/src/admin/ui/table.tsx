@@ -298,7 +298,7 @@ export function Table<Row>({
         >
           <table className="w-full border-collapse text-[15px] max-sm:block">
             <caption className="sr-only">{caption}</caption>
-            <thead className="z-10 bg-ad-raised 2xl:sticky 2xl:top-[6.5rem] text-left text-sm text-ad-muted max-sm:sr-only">
+            <thead className="z-10 bg-ad-raised 2xl:sticky 2xl:top-14 text-left text-sm text-ad-muted max-sm:sr-only">
               <tr>
                 {pick && (
                   <th scope="col" className="w-10 px-3 py-2.5">

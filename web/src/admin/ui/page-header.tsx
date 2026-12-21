@@ -17,13 +17,14 @@ type Props = {
 
 export function PageHeader({ title, description, actions, children, id }: Props) {
   return (
-    <header className="grid gap-4 border-b border-ad-line pb-5 max-sm:gap-3 max-sm:pb-4">
+    // UI43-2: a compact page line under the page tabs: no rule, no big header block.
+    <header className="grid gap-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="grid min-w-0 gap-1">
-          <h1 id={id} className="text-[24px] leading-tight font-bold sm:text-[28px] md:text-[32px]">
+        <div className="grid min-w-0 gap-0.5">
+          <h1 id={id} className="text-[22px] leading-tight font-extrabold">
             {title}
           </h1>
-          {description && <p className="max-w-[70ch] text-ad-muted max-sm:line-clamp-1 max-sm:text-sm">{description}</p>}
+          {description && <p className="max-w-[70ch] text-sm text-ad-muted max-sm:line-clamp-1">{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>

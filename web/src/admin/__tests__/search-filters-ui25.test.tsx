@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { Field, Input, Select } from "../ui/field";
+import { Field, Input } from "../ui/field";
 
 
 describe("search on its own, filters below, glass everywhere (UI25-2)", () => {

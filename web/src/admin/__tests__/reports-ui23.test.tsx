@@ -74,7 +74,7 @@ describe("Reports with charts (UI23-4)", () => {
   it("sections are a Show list; a chart has a takeaway and a table", async () => {
     const user = userEvent.setup();
     render();
-    const rail = await screen.findByRole("complementary", { name: "Filters" });
+    const rail = await screen.findByRole("region", { name: "Views" });
     await user.click(within(rail).getByRole("radio", { name: "Sales" }));
     expect(nav.search).toContain("section=sales");
   });

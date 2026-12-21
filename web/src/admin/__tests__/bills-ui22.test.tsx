@@ -51,7 +51,7 @@ describe("Monthly bills (UI22-2)", () => {
   it("status is a Show list on the left with counts; month and search above the table", async () => {
     const user = userEvent.setup();
     renderWithQuery(<BillsDesk />);
-    const rail = await screen.findByRole("complementary", { name: "Filters" });
+    const rail = await screen.findByRole("region", { name: "Views" });
     await screen.findByRole("table");
     expect(within(rail).getByRole("radio", { name: /Overdue/ }).textContent).toContain("1");
     expect(within(rail).getByRole("radio", { name: /Paid/ }).textContent).toContain("1");

@@ -50,7 +50,7 @@ describe("Complaints (UI23-1)", () => {
   it("Show list with counts and a Type group; search finds a shop", async () => {
     const user = userEvent.setup();
     renderWithQuery(<ComplaintsDesk />);
-    const rail = await screen.findByRole("complementary", { name: "Filters" });
+    const rail = await screen.findByRole("region", { name: "Views" });
     await within(rail).findByRole("radio", { name: /Blocked numbers.*4/ });
     expect(within(rail).getByRole("radiogroup", { name: "Type" })).toBeTruthy();
     const table = await screen.findByRole("table", { name: "Complaints" });

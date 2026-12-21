@@ -67,7 +67,7 @@ export function Desk() {
           </div>
           <CashPanel className="order-6 min-w-0 xl:order-none" />
         </div>
-        <div data-column="side" className="contents xl:sticky xl:top-[7.5rem] xl:flex xl:max-h-[calc(100vh-9rem)] xl:min-w-0 xl:flex-col xl:gap-6">
+        <div data-column="side" className="contents xl:sticky xl:top-20 xl:flex xl:max-h-[calc(100vh-6rem)] xl:min-w-0 xl:flex-col xl:gap-6">
           <Glance className="order-3 xl:order-none" />
           <Activity className="order-4 max-h-[32rem] min-h-0 xl:order-none xl:max-h-none xl:flex-1" />
         </div>

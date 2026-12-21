@@ -147,7 +147,7 @@ describe("every route renders its loading state", () => {
 
     expect(screen.getByText("Inside")).toBeTruthy();
     expect(container.querySelector("[data-admin]")).toBeTruthy();
-    expect(screen.getAllByRole("navigation", { name: "Hubs" }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("navigation", { name: "Admin pages" }).length).toBeGreaterThan(0);
     expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
   });
 });
