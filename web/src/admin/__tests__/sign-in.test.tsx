@@ -82,6 +82,8 @@ describe("admin sign-in (UI4-1)", () => {
     const main = screen.getByRole("main");
     expect(main.className).toContain("bg-ad-surface");
     expect(main.className).not.toContain("bg-ad-bar");
+    // UI45-4: no grid of squares behind the card.
+    expect(main.innerHTML).not.toMatch(/bg-\[size:48px_48px\]/);
     const theme = screen.getByRole("radiogroup", { name: "Theme" });
     await user.click(within(theme).getByRole("radio", { name: "Dark" }));
     expect(container.querySelector("[data-admin]")!.getAttribute("data-theme")).toBe("dark");
