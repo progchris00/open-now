@@ -585,7 +585,7 @@ export function SecurityDesk({ initialOpen }: { initialOpen?: Panel }) {
   return (
     <div className="grid gap-6">
       <PageHeader title="Security" description="Your password, two-step sign-in, and where you're signed in." />
-      <div className="mx-auto grid w-full max-w-[720px] gap-6">
+      <div className="grid w-full max-w-[760px] gap-6">
         {security.isPending && <Skeleton label="Loading security" lines={6} />}
         {security.isError && <ErrorState message="Security could not be loaded." onRetry={() => void security.refetch()} />}
         {data && (

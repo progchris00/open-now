@@ -591,11 +591,12 @@ function AreaFigures({ stat }: { stat: Stat }) {
   ];
   return (
     <section role="group" aria-label={`${stat.name} at a glance`} className="grid gap-3">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+      {/* UI43-4: one summary strip, like every other page. */}
+      <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] overflow-hidden rounded-xl border border-ad-line bg-ad-surface sm:grid-cols-[repeat(3,minmax(0,1fr))] xl:grid-cols-[repeat(5,minmax(0,1fr))] [&>div]:-mr-px [&>div]:-mb-px">
         {cards.map(([label, n, sub]) => (
-          <div key={label} className="grid gap-1 rounded-xl border border-ad-line bg-ad-surface p-4">
+          <div key={label} className="grid content-start gap-1 border-r border-b border-ad-line px-4 py-3">
             <span className="text-sm font-semibold text-ad-muted">{label}</span>
-            <strong className="ad-num text-[26px] leading-none">{n.toLocaleString("en-PH")}</strong>
+            <strong className="ad-num text-2xl leading-tight font-extrabold">{n.toLocaleString("en-PH")}</strong>
             <span className="text-xs text-ad-muted">{sub}</span>
             {label === "Orders this week" && <Spark values={stat.orders_7d} label={`Orders per day: ${stat.orders_7d.join(", ")}`} />}
           </div>

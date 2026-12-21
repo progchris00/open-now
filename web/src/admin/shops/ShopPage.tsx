@@ -5,7 +5,7 @@
  * before, acceptance, a 30-day trend; figures and periods from Settings →
  * Shop page), Menu, Documents, Hours & check-ins, Orders and People.
  */
-import { ArrowLeft, MessageSquare, Phone } from "lucide-react";
+import { MessageSquare, Phone } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
@@ -19,6 +19,8 @@ import { ShopStatusActions } from "../approvals/ApprovalsDesk";
 import { MessageButton } from "../messages/MessageButton";
 import { Badge } from "../ui/badge";
 import { adButton } from "../ui/button";
+import { formatPhone } from "../ui/phone";
+import { ProfileBand, StickyTabs } from "../ui/profile-band";
 import { ErrorState, Skeleton } from "../ui/states";
 import { Tabs } from "../ui/tabs";
 import { Can } from "../shell/useRole";
@@ -35,6 +37,7 @@ const TABS: { value: Tab; label: string }[] = [
 ];
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
+const day = (iso: string) => new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", month: "short", day: "numeric", year: "numeric" }).format(new Date(iso));
 const peso = (v: string | number) => `₱${Number(v).toLocaleString("en-PH", { maximumFractionDigits: 0 })}`;
 
 const manilaToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date());
@@ -189,34 +192,35 @@ export function ShopPage({ id }: { id: number }) {
   const s = shop.data;
   const [statusText, tone] = SHOP_STATUS[s.status ?? ""] ?? [s.status ?? "", "neutral"];
   return (
-    <div className="grid gap-6">
-      <Link href="/admin/shops" className="inline-flex items-center gap-1 text-sm font-semibold text-ad-green hover:underline">
-        <ArrowLeft aria-hidden="true" className="size-4" /> All shops
-      </Link>
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="grid gap-1">
-          <h1 className="text-[28px] leading-tight font-bold">{s.name}</h1>
-          <p className="flex flex-wrap items-center gap-2 text-ad-muted">
-            <Badge tone={tone}>{statusText}</Badge>
-            <span>{s.category_name}</span>
-            <span aria-hidden="true">·</span>
-            <span>{s.place_label || `${s.barangay}, ${s.area_name}`}</span>
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Can cap={["operations", "approvals"]}>
-            <ShopStatusActions shop={s} />
-          </Can>
-          <MessageButton party={{ shop: s.id }} name={s.name} />
-          <a className={adButton({ variant: "secondary", size: "sm" })} href={`tel:${s.owner_mobile}`}>
-            <Phone aria-hidden="true" className="size-4" /> Call
-          </a>
-          <a className={adButton({ variant: "secondary", size: "sm" })} href={`sms:${s.owner_mobile}`}>
-            <MessageSquare aria-hidden="true" className="size-4" /> Text
-          </a>
-        </div>
-      </header>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
+      <ProfileBand
+        back={{ href: "/admin/shops", label: "All shops" }}
+        name={s.name}
+        chips={<Badge tone={tone}>{statusText}</Badge>}
+        facts={[
+          { label: "Type", value: s.category_name },
+          { label: "Place", value: s.place_label || `${s.barangay}, ${s.area_name}` },
+          { label: "Owner's mobile", value: formatPhone(s.owner_mobile) },
+          ...(s.created_at ? [{ label: "Joined", value: day(s.created_at) }] : []),
+        ]}
+        actions={
+          <>
+            <Can cap={["operations", "approvals"]}>
+              <ShopStatusActions shop={s} />
+            </Can>
+            <MessageButton party={{ shop: s.id }} name={s.name} />
+            <a className={adButton({ variant: "secondary", size: "sm" })} href={`tel:${s.owner_mobile}`}>
+              <Phone aria-hidden="true" className="size-4" /> Call
+            </a>
+            <a className={adButton({ variant: "secondary", size: "sm" })} href={`sms:${s.owner_mobile}`}>
+              <MessageSquare aria-hidden="true" className="size-4" /> Text
+            </a>
+          </>
+        }
+      />
+      <StickyTabs>
       <Tabs label="Shop" tabs={TABS} value={tab} onChange={(next) => router.replace(next === "overview" ? pathname : `${pathname}?tab=${next}`, { scroll: false })} />
+      </StickyTabs>
       {tab === "overview" && <Overview id={id} />}
       {tab === "menu" && <Menu id={id} />}
       {tab === "documents" && <ShopDocuments shop={s as never} />}
