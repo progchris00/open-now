@@ -1,5 +1,5 @@
 """L1: text chat between a customer and a shop (before ordering or about an
-order). No customer-rider chat: riders are driving."""
+order). (Rider and customer: RiderMessage, UI44-2.)"""
 
 from __future__ import annotations
 
@@ -90,3 +90,30 @@ class ChatBlock(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["shop", "customer"], name="chat_block_once")
         ]
+
+
+class RiderMessage(models.Model):
+    """UI44-2: the rider and the customer about one order (text only)."""
+
+    class Side(models.TextChoices):
+        RIDER = "rider", "Rider"
+        CUSTOMER = "customer", "Customer"
+
+    order = models.ForeignKey(
+        "orders.Order", on_delete=models.CASCADE, related_name="rider_messages"
+    )
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    side = models.CharField(max_length=10, choices=Side.choices)
+    body = models.CharField(max_length=500)
+    created_at = models.DateTimeField(auto_now_add=True)
+    read_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["pk"]
+        indexes = [models.Index(fields=["order", "side", "read_at"])]

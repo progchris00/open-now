@@ -168,7 +168,7 @@ def test_read_only_for_an_hour_after_the_end_then_gone(
     closed = api(customer).post(customer_url(order), {"body": "Thanks"}, format="json")
     assert closed.status_code == 409 and closed.json()["code"] == "chat_closed"
     OrderStatusHistory.objects.filter(order=order).update(
-        created_at=timezone.now() - timedelta(minutes=61)
+        changed_at=timezone.now() - timedelta(minutes=61)
     )
     assert api(customer).get(customer_url(order)).status_code == 404
     assert api(rider.user).get(rider_url(order)).status_code == 404

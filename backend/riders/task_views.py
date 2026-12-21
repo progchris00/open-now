@@ -67,11 +67,14 @@ class TaskSerializer(serializers.ModelSerializer):
     door_amount = serializers.SerializerMethodField()
     drop_lat = serializers.SerializerMethodField()
     drop_lng = serializers.SerializerMethodField()
+    # UI44-2: the customer's unread messages to the rider.
+    chat_unread = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
         fields = [
             "id",
+            "chat_unread",
             "status",
             "shop_name",
             "shop_street",
@@ -100,6 +103,11 @@ class TaskSerializer(serializers.ModelSerializer):
             "has_delivery_photo",
             "delivery_photo_required",
         ]
+
+    def get_chat_unread(self, order) -> int:
+        return order.rider_messages.filter(
+            side="customer", read_at__isnull=True
+        ).count()
 
     def get_drop_lat(self, order) -> float | None:
         """The customer's map pin (S4-06.1), when they set one."""

@@ -250,6 +250,8 @@ class OrderSerializer(serializers.ModelSerializer):
     confirm_by = serializers.SerializerMethodField()
     resend_after = serializers.SerializerMethodField()
     rider = serializers.SerializerMethodField()
+    # UI44-2: the rider's unread messages to this customer.
+    rider_chat_unread = serializers.SerializerMethodField()
     changes = OrderChangeSerializer(many=True)
     items = OrderItemSerializer(many=True)
     payment = serializers.SerializerMethodField()
@@ -259,6 +261,7 @@ class OrderSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
         fields = [
+            "rider_chat_unread",
             "id",
             "status",
             "shop",
@@ -316,6 +319,11 @@ class OrderSerializer(serializers.ModelSerializer):
     def get_review(self, order) -> dict | None:
         review = getattr(order, "review", None)
         return MyOrderReviewSerializer(review).data if review else None
+
+    def get_rider_chat_unread(self, order) -> int:
+        if order.rider_id is None:
+            return 0
+        return order.rider_messages.filter(side="rider", read_at__isnull=True).count()
 
     @extend_schema_field(OrderRiderSerializer(allow_null=True))
     def get_rider(self, order) -> dict | None:
