@@ -64,14 +64,26 @@ describe("admin sign-in (UI4-1)", () => {
     expect(screen.getByLabelText("Password").getAttribute("type")).toBe("text");
   });
 
-  it("UI37-1: no picture panel; the form sits centred on its own", () => {
+  it("UI45-1: an ink desk panel says what waits inside; the form sits on paper beside it", () => {
     render();
-    expect(screen.queryByRole("region", { name: "About Openow" })).toBeNull();
-    expect(screen.queryByRole("complementary")).toBeNull();
+    const panel = screen.getByRole("region", { name: "The Openow desk" });
+    for (const line of ["Orders that need a rider", "Riders and shops waiting for approval", "Cash, payments and monthly bills"]) {
+      expect(within(panel).getByText(line)).toBeTruthy();
+    }
     const main = screen.getByRole("main");
-    expect(main.className).toMatch(/place-items-center/);
     expect(main.className).toMatch(/min-h-dvh/);
     expect(within(main).getByLabelText("Mobile number")).toBeTruthy();
+  });
+
+  it("UI45-1: the eye button inside the field shows and hides the password", async () => {
+    const user = userEvent.setup();
+    render();
+    const eye = screen.getByRole("button", { name: "Show password" });
+    expect(eye.getAttribute("aria-pressed")).toBe("false");
+    await user.click(eye);
+    expect(screen.getByLabelText("Password").getAttribute("type")).toBe("text");
+    expect(screen.getByRole("button", { name: "Hide password" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByRole("checkbox")).toBeNull();
   });
 
   it("one message for a wrong number or password (no hint which)", async () => {
