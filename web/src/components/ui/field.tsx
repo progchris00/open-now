@@ -28,7 +28,8 @@ export function Select({
   className,
   ...props
 }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={cn(control, className)} {...props} />;
+  // UI44-5: our own arrow, 12 px in, instead of the browser's at the far edge.
+  return <select className={cn(control, "select-chevron appearance-none pr-10", className)} {...props} />;
 }
 
 type UnitInputProps = InputHTMLAttributes<HTMLInputElement> & {
