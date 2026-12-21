@@ -41,7 +41,7 @@ describe("hubs (UI43-1)", () => {
     expect(hubPages("Setup").map((p) => p.label)).toEqual(["Areas", "Reports", "Settings", "Security"]);
     const inHubs = HUBS.flatMap((h) => hubPages(h.label).map((p) => p.href));
     const outside = PAGES.filter((p) => !inHubs.includes(p.href)).map((p) => p.label);
-    expect(outside).toEqual(["Messages", "Notifications", "Profile"]);
+    expect(outside).toEqual(["Messages", "Notifications", "Audit log", "Admin team", "Places to fix", "Profile"]);
   });
 
   it("which hub a path is in, and its first page", () => {

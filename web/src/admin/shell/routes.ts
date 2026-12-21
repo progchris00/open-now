@@ -35,6 +35,8 @@ export type AdminPage = {
   key?: string;
   /** UI7-1: false = reached from the profile menu and search, not the rail. */
   rail?: boolean;
+  /** UI43-7: shown as a tab inside this page's family (Security or Settings), not in the sidebar. */
+  parent?: string;
 };
 
 export const PAGES: AdminPage[] = [
@@ -52,11 +54,11 @@ export const PAGES: AdminPage[] = [
   { label: "Reviews", href: "/admin/reviews", group: "Trust", icon: Star },
   { label: "Areas", href: "/admin/areas", group: "Setup", icon: MapPin },
   { label: "Reports", href: "/admin/reports", group: "Setup", icon: ChartColumn, key: "r" },
-  { label: "Audit log", href: "/admin/audit", group: "Setup", icon: History },
+  { label: "Audit log", href: "/admin/audit", group: "Setup", icon: History, parent: "/admin/security" },
   { label: "Settings", href: "/admin/settings", group: "Setup", icon: Settings, key: "s" },
-  { label: "Admin team", href: "/admin/team", group: "Setup", icon: UsersRound },
+  { label: "Admin team", href: "/admin/team", group: "Setup", icon: UsersRound, parent: "/admin/security" },
   { label: "Security", href: "/admin/security", group: "Setup", icon: ShieldCheck },
-  { label: "Places to fix", href: "/admin/places", group: "Setup", icon: MapPin },
+  { label: "Places to fix", href: "/admin/places", group: "Setup", icon: MapPin, parent: "/admin/settings" },
   { label: "Profile", href: "/admin/profile", group: "Setup", icon: UserRound, rail: false },
 ];
 
@@ -76,7 +78,25 @@ export const HUBS: Hub[] = [
 ];
 
 export function hubPages(hub: string): AdminPage[] {
-  return PAGES.filter((page) => page.group === hub && page.rail !== false);
+  return PAGES.filter((page) => page.group === hub && page.rail !== false && !page.parent);
+}
+
+/** UI43-7: a page's family (itself first, then the pages it holds as tabs), or null. */
+export const FAMILIES: { href: string; label: string; first: string; members: string[] }[] = [
+  { href: "/admin/security", label: "Security pages", first: "Your security", members: ["/admin/team", "/admin/audit"] },
+  { href: "/admin/settings", label: "Settings pages", first: "Settings", members: ["/admin/places"] },
+];
+
+export function familyOf(pathname: string) {
+  return (
+    FAMILIES.find((f) => [f.href, ...f.members].some((href) => pathname === href || pathname.startsWith(`${href}/`))) ?? null
+  );
+}
+
+/** The sidebar link that is lit for this path: a tab page lights its family's page. */
+export function isLit(page: AdminPage, pathname: string): boolean {
+  if (isCurrentPage(page, pathname)) return true;
+  return PAGES.some((child) => child.parent === page.href && isCurrentPage(child, pathname));
 }
 
 /** The hub a path belongs to (a detail page counts as its list's hub); null for profile and inboxes. */
