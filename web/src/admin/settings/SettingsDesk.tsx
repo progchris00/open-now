@@ -211,7 +211,7 @@ function GroupPanel({ section, rows }: { section: Section; rows: Setting[] }) {
         // UI14-1: long groups split under the registry's sub-headings.
         [...new Set(rows.map((s) => metaOf(s).subgroup))].map((sub) => (
           <div key={sub || "all"}>
-            {sub && <h3 className="pt-4 text-sm font-semibold uppercase tracking-wide text-ad-muted">{sub}</h3>}
+            {sub && <h3 className="pt-4 text-sm font-semibold text-ad-muted">{sub}</h3>}
             <ul>
               {rows
                 .filter((s) => metaOf(s).subgroup === sub)

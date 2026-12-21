@@ -165,7 +165,7 @@ export function SettingsNav({ active, tab, groups, counts }: NavProps) {
   return (
     <nav aria-label="Settings sections" className="sticky top-20 grid content-start gap-5 max-lg:hidden">
       <div role="group" aria-labelledby="nav-yours" className="grid gap-0.5">
-        <p id="nav-yours" className="px-2.5 pb-1 text-xs font-semibold tracking-wide text-ad-muted uppercase">
+        <p id="nav-yours" className="px-2.5 pb-1 text-xs font-semibold text-ad-muted">
           Your console
         </p>
         {PERSONAL_SECTIONS.map((s) => {
@@ -195,7 +195,7 @@ export function SettingsNav({ active, tab, groups, counts }: NavProps) {
         })}
       </div>
       <div role="group" aria-labelledby="nav-rules" className="grid gap-0.5">
-        <p id="nav-rules" className="px-2.5 pb-1 text-xs font-semibold tracking-wide text-ad-muted uppercase">
+        <p id="nav-rules" className="px-2.5 pb-1 text-xs font-semibold text-ad-muted">
           Platform rules
         </p>
         {shownGroups(groups, counts, active).map((g) => {

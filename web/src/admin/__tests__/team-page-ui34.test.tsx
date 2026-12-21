@@ -39,6 +39,15 @@ describe("Admin team page (UI34-1)", () => {
     expect(within(table).getByText("Ana Reyes")).toBeTruthy();
   });
 
+  it("UI42-5 phones get one card per admin: labelled lines, no sideways scroll", async () => {
+    renderWithQuery(<AdminRoot><TeamDesk /></AdminRoot>);
+    const table = await screen.findByRole("table", { name: "Admin team" });
+    expect(table.className).toContain("max-sm:block");
+    expect(table.querySelector("thead")!.className).toContain("max-sm:sr-only");
+    const labels = Array.from(table.querySelectorAll("tbody tr:first-child td")).map((td) => td.getAttribute("data-label"));
+    expect(labels.slice(0, 5)).toEqual([null, "Mobile", "Role", "Authenticator", "Last sign-in"]);
+  });
+
   it("is in the Setup group of the nav", () => {
     const team = PAGES.find((r) => r.href === "/admin/team");
     expect(team?.label).toBe("Admin team");
