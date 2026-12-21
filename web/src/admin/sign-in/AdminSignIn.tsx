@@ -6,7 +6,7 @@
  * never say which of the number or the password was wrong. After sign-in
  * the admin goes back to ?next= (an /admin page only) or the desk.
  */
-import { Eye, EyeOff, LockKeyhole, Moon, ShieldCheck, Smartphone, Sun } from "lucide-react";
+import { Check, Eye, EyeOff, LockKeyhole, Moon, ShieldCheck, Smartphone, Sun } from "lucide-react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -217,34 +217,23 @@ export function AdminSignIn() {
         className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_40rem_at_50%_-10%,rgb(46_160_110/0.14),transparent_70%),radial-gradient(40rem_30rem_at_50%_110%,rgb(214_160_60/0.08),transparent_70%)]"
       />
       <ThemeSwitch />
-      <div className="grid w-full max-w-[34rem] gap-6">
+      <div className="grid w-full max-w-[34rem] grid-cols-[minmax(0,1fr)] gap-6">
         <div
           data-card
-          className="relative grid w-full max-w-[34rem] gap-7 overflow-hidden rounded-[1.75rem] border border-ad-line bg-ad-surface px-6 py-9 shadow-[0_30px_70px_-30px_rgb(16_32_26/0.35)] sm:px-12 sm:py-12"
+          className="relative grid w-full max-w-[34rem] grid-cols-[minmax(0,1fr)] gap-7 overflow-hidden rounded-[1.75rem] border border-ad-line bg-ad-surface px-5 py-9 shadow-[0_30px_70px_-30px_rgb(16_32_26/0.35)] sm:px-12 sm:py-12"
         >
           <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-ad-amber to-transparent" />
           <div className="grid justify-items-center gap-5 text-center">
             <div className="grid h-14 place-content-center rounded-2xl bg-ad-bar px-6 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]">
               <Image src="/admin/logo/openow-logo-dark.png" alt="Openow" width={148} height={32} className="h-7 w-auto" priority />
             </div>
+            <StepGuide at={at} />
             <div className="grid justify-items-center gap-2">
-              <p className="rounded-full bg-ad-green-soft px-3 py-1 text-xs font-bold text-ad-green">{`Admin, step ${at + 1} of 2`}</p>
-              <h1 className="text-[2rem] leading-tight font-extrabold tracking-tight sm:text-[2.25rem]">
+              <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight sm:text-[2.25rem]">
                 {step ? "Enter your authenticator code" : "Sign in to the desk"}
               </h1>
               <p className="max-w-[24rem] text-ad-muted">{step ? "The code changes every 30 seconds." : "Use your Openow staff number and password."}</p>
             </div>
-            <ol aria-label="Sign-in steps" className="grid w-24 grid-cols-2 gap-1.5">
-              {["Password", "Authenticator code"].map((label, index) => (
-                <li
-                  key={label}
-                  aria-current={index === at ? "step" : undefined}
-                  className={cn("h-1 rounded-full", index < at ? "bg-ad-green" : index === at ? "bg-ad-amber" : "bg-ad-line")}
-                >
-                  <span className="sr-only">{`${label}${index < at ? ", done" : index === at ? ", now" : ""}`}</span>
-                </li>
-              ))}
-            </ol>
           </div>
           {params.get("why") === "idle" && !step && (
             <p role="status" className="rounded-xl bg-ad-raised p-3 text-ad-ink">
@@ -293,5 +282,46 @@ function ThemeSwitch() {
         </button>
       ))}
     </div>
+  );
+}
+
+const STEPS = ["Password", "Authenticator code"];
+
+/**
+ * UI45-5: the two sign-in steps side by side, joined by a line. The current
+ * step is a filled circle with its number; a done step turns to a check.
+ */
+function StepGuide({ at }: { at: number }) {
+  return (
+    <ol aria-label="Sign-in steps" className="flex w-full max-w-[22rem] items-center gap-3 max-sm:items-start">
+      {STEPS.map((label, index) => {
+        const done = index < at;
+        const now = index === at;
+        return (
+          <li key={label} aria-current={now ? "step" : undefined} className={cn("flex items-center gap-3", index > 0 ? "min-w-0 flex-1" : "shrink-0")}>
+            {index > 0 && (
+              <span aria-hidden="true" className={cn("h-0.5 min-w-6 flex-1 rounded-full max-sm:mt-3.5", done || now ? "bg-ad-green" : "bg-ad-line")} />
+            )}
+            <span className={cn("flex items-center gap-2 max-sm:flex-col max-sm:gap-1 max-sm:text-center", index > 0 ? "min-w-0" : "shrink-0")}>
+              <span
+                className={cn(
+                  "grid size-7 shrink-0 place-content-center rounded-full text-sm font-bold",
+                  done && "bg-ad-green text-ad-surface",
+                  now && "bg-ad-ink text-ad-surface ring-4 ring-ad-green/20",
+                  !done && !now && "border border-ad-line text-ad-muted",
+                )}
+              >
+                {done ? <Check aria-hidden="true" className="size-4" strokeWidth={3} /> : index + 1}
+              </span>
+              <span className={cn("text-sm leading-tight max-sm:text-xs", now ? "font-bold text-ad-ink" : "font-semibold text-ad-muted")}>
+                {label}
+                {done && <span className="sr-only">, done</span>}
+                {now && <span className="sr-only">, now</span>}
+              </span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
