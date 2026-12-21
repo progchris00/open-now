@@ -43,10 +43,10 @@ function Figure({ label, value, note, tone, warn }: { label: string; value: Reac
     <div
       data-figure
       data-warn={warn || undefined}
-      className={cn("grid min-w-0 content-start gap-0.5 border-r border-b border-ad-line px-4 py-3", warn && "bg-ad-amber-soft")}
+      className={cn("relative grid min-w-0 content-start gap-1 overflow-hidden rounded-xl border border-ad-line bg-ad-surface px-4 py-3.5 max-sm:px-3", warn && "border-ad-amber/40 bg-ad-amber-soft before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-ad-amber")}
     >
       <dt className="text-sm text-ad-muted">{label}</dt>
-      <dd className="ad-num text-[22px] leading-tight font-semibold tracking-tight break-words @2xl:text-[26px]">{value}</dd>
+      <dd className="ad-num text-[22px] leading-tight font-extrabold tracking-tight break-words @2xl:text-[28px]">{value}</dd>
       {note && (
         <dd className={cn("text-xs", tone === "up" ? "text-ad-green" : tone === "down" ? "text-ad-amber-ink" : "text-ad-muted")}>
           {tone === "up" ? "▲ " : tone === "down" ? "▼ " : ""}
@@ -169,9 +169,9 @@ function useCustom(keys: string[]): Custom {
 export function TodayFigures({ stats, keys = DEFAULT_FIGURES, custom = {} }: { stats: AdminStats; keys?: string[]; custom?: Custom }) {
   const day = weekday();
   return (
-    // Cells draw their right and bottom rules; the -1px margins hide the outer ones.
-    <div className="@container overflow-hidden rounded-xl border border-ad-line bg-ad-surface">
-      <dl aria-label="Today so far" className={cn("-mr-px -mb-px grid grid-cols-[repeat(2,minmax(0,1fr))]", COLS[keys.length] ?? "@2xl:grid-cols-4")}>
+    // UI43-6: a card per figure, separated by a gap.
+    <div className="@container">
+      <dl aria-label="Today so far" className={cn("grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 max-sm:gap-2", COLS[keys.length] ?? "@2xl:grid-cols-4")}>
         {keys.map((key) => {
           if (key.startsWith("custom:")) {
             const c = custom[key];

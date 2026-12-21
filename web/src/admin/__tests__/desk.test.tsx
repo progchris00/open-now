@@ -91,13 +91,14 @@ describe("dashboard layout (UI6-4)", () => {
     expect(rhythm.contains(cash) && rhythm.contains(glance)).toBe(true);
   });
 
-  it("the figures are one compact strip, not four cards", async () => {
+  it("UI43-6 the figures are separate cards with a gap", async () => {
     render();
     const strip = await screen.findByLabelText("Today so far");
     expect(strip.className).toContain("@2xl:grid-cols-4");
+    expect(strip.className).toContain("gap-3");
     expect(strip.parentElement!.className).toContain("@container");
-    expect(strip.parentElement!.className).toContain("rounded-xl");
-    expect(strip.querySelectorAll(".rounded-xl")).toHaveLength(0);
+    expect(strip.parentElement!.className).not.toContain("border");
+    expect(strip.querySelectorAll("[data-figure].rounded-xl")).toHaveLength(4);
   });
 
   it("the live map names paused areas; recent activity says what was done", async () => {

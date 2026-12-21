@@ -33,16 +33,14 @@ export function StatTiles({
   /** UI23-4: 3 for six tiles in a narrow column (two even rows). UI37-2: 4 for seven (4 + 3). */
   columns?: 3 | 4 | 5;
 }) {
-  // UI43-2: one summary strip with dividers, not a card per figure.
+  // UI43-6: a card per figure, separated by a gap; amber cards carry an edge.
   return (
     <section role="group" aria-label={label}>
       <ul
         className={cn(
-          "grid grid-cols-[repeat(2,minmax(0,1fr))] overflow-hidden rounded-xl border border-ad-line bg-ad-surface sm:grid-cols-[repeat(3,minmax(0,1fr))]",
+          "grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 max-sm:gap-2 sm:grid-cols-[repeat(3,minmax(0,1fr))]",
           columns === 5 && "xl:grid-cols-[repeat(5,minmax(0,1fr))]",
           columns === 4 && "lg:grid-cols-[repeat(4,minmax(0,1fr))]",
-          // Cells draw their own right and bottom rules; the -1px margins hide the outer ones.
-          "[&>li]:-mr-px [&>li]:-mb-px",
         )}
       >
         {tiles.map((t) => (
@@ -50,12 +48,12 @@ export function StatTiles({
             key={t.key}
             data-tone={t.tone === "amber" ? "amber" : undefined}
             className={cn(
-              "grid min-w-0 content-start gap-0.5 border-r border-b border-ad-line px-4 py-3 max-sm:px-3",
-              t.tone === "amber" && "bg-ad-amber-soft",
+              "relative grid min-w-0 content-start gap-1 overflow-hidden rounded-xl border border-ad-line bg-ad-surface px-4 py-3.5 max-sm:px-3",
+              t.tone === "amber" && "border-ad-amber/40 bg-ad-amber-soft before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-ad-amber",
             )}
           >
             <span className={cn("text-sm font-semibold", t.tone === "amber" ? "text-ad-amber-ink" : "text-ad-muted")}>{t.label}</span>{" "}
-            <strong className={cn("ad-num text-[24px] leading-tight font-extrabold [overflow-wrap:anywhere] max-sm:text-[20px]", t.tone === "amber" && "text-ad-amber-ink")}>
+            <strong className={cn("ad-num text-[28px] leading-tight font-extrabold [overflow-wrap:anywhere] max-sm:text-[22px]", t.tone === "amber" && "text-ad-amber-ink")}>
               {loading ? "–" : typeof t.value === "number" ? t.value.toLocaleString("en-PH") : t.value}
             </strong>
             {t.sub && (

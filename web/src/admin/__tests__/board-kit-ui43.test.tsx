@@ -39,11 +39,13 @@ describe("summary strip (UI43-2)", () => {
       />,
     );
     const list = within(screen.getByRole("group", { name: "Orders at a glance" })).getByRole("list");
-    expect(list.className).toContain("rounded-xl");
-    expect(list.className).toContain("border");
+    // UI43-6: separate cards with a gap, not one joined strip.
+    expect(list.className).toContain("gap-3");
+    expect(list.className).not.toContain("border");
     const items = within(list).getAllByRole("listitem");
-    expect(items.every((li) => !li.className.includes("rounded-xl"))).toBe(true);
+    expect(items.every((li) => li.className.includes("rounded-xl") && li.className.includes("border"))).toBe(true);
     expect(items[1].getAttribute("data-tone")).toBe("amber");
+    expect(items[1].className).toContain("before:bg-ad-amber");
     expect(items[1].textContent).toContain("Needs a rider now");
   });
 });
