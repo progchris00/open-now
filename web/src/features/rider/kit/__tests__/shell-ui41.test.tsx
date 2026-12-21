@@ -50,12 +50,12 @@ describe("rider shell (UI41-1)", () => {
     expect(await within(bar).findByRole("link", { name: "Ride, delivery in progress" })).toBeTruthy();
   });
 
-  it("the desktop rail has the same places plus Openow support", () => {
+  it("the desktop rail has the same places plus Help desk", () => {
     pathname = "/rider/orders";
     renderWithQuery(<AppShell role="rider">x</AppShell>);
     const rail = screen.getByRole("navigation", { name: "Main" });
     expect(within(rail).getByRole("link", { name: "Orders" }).getAttribute("aria-current")).toBe("page");
-    expect(within(rail).getByRole("link", { name: "Openow support" }).getAttribute("href")).toBe("/rider/support");
+    expect(within(rail).getByRole("link", { name: "Help desk" }).getAttribute("href")).toBe("/rider/support");
   });
 
   it("the status strip says online or offline, with the area", async () => {

@@ -26,7 +26,7 @@ afterEach(() => {
 
 describe("sounds and desktop notifications for live events (UI20-2)", () => {
   it("words and links per kind and role", () => {
-    expect(alertFor("support", "merchant")).toEqual({ title: "New message from Openow support", link: "/merchant/support" });
+    expect(alertFor("support", "merchant")).toEqual({ title: "New message from Help desk", link: "/merchant/support" });
     expect(alertFor("support", "rider")?.link).toBe("/rider/support");
     expect(alertFor("inbox", "admin")).toEqual({ title: "New message from a shop or rider", link: "/admin/messages" });
     expect(alertFor("notification", "customer")?.link).toBe("/notifications");
@@ -36,7 +36,7 @@ describe("sounds and desktop notifications for live events (UI20-2)", () => {
   it("shows a desktop notification only when the tab is in the background, at most every 3 s", () => {
     liveAlert("support", "merchant");
     liveAlert("support", "merchant");
-    expect(shown).toEqual([{ title: "New message from Openow support", body: "Open Openow to read it." }]);
+    expect(shown).toEqual([{ title: "New message from Help desk", body: "Open Openow to read it." }]);
     vi.spyOn(document, "hasFocus").mockReturnValue(true);
     resetLiveAlert();
     liveAlert("support", "merchant");

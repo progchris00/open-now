@@ -115,11 +115,11 @@ function Rail() {
         <Link
           href="/rider/support"
           aria-current={onSupport ? "page" : undefined}
-          title="Openow support"
+          title="Help desk"
           className={cn(item, onSupport ? "bg-brand-soft text-brand-strong" : "text-muted hover:bg-canvas hover:text-ink")}
         >
           <MessageCircle aria-hidden="true" className="size-5 shrink-0" />
-          <span className="lg:max-xl:sr-only">Openow support</span>
+          <span className="lg:max-xl:sr-only">Help desk</span>
         </Link>
       </nav>
     </aside>

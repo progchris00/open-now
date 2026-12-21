@@ -36,9 +36,16 @@ beforeEach(() => {
 });
 
 describe("messenger-style support for riders (UI39-3)", () => {
+  it("UI44-1 quick replies wrap on small screens instead of scrolling sideways", async () => {
+    renderWithQuery(<SupportChat variant="messenger" />);
+    const quick = await screen.findByRole("group", { name: "Quick replies" });
+    expect(quick.className).toContain("flex-wrap");
+    expect(quick.className).not.toContain("overflow-x-auto");
+  });
+
   it("has a chat header and a New messages line at the first unread", async () => {
     renderWithQuery(<SupportChat variant="messenger" />);
-    expect(await screen.findByRole("heading", { level: 1, name: "Openow support" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Help desk" })).toBeTruthy();
     expect(screen.getByText("Usually replies within minutes")).toBeTruthy();
     const log = screen.getByRole("log", { name: "Messages with Openow" });
     const line = within(log).getByText("New messages");

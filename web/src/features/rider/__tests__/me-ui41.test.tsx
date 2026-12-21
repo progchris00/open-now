@@ -49,9 +49,26 @@ describe("Me (UI41-4)", () => {
     expect(localStorage.getItem("openow-rider-theme")).toBeNull();
   });
 
+  it("UI44-1 ride settings stack vertically: the look and the map app are full-width rows", async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<RiderMe />);
+    const look = await screen.findByRole("radiogroup", { name: "Look" });
+    expect(look.className).toContain("grid-cols-1");
+    expect(look.className).not.toContain("grid-cols-3");
+    const night = within(look).getByRole("radio", { name: "Night ride" });
+    expect(night.getAttribute("aria-describedby")).toBeTruthy();
+    const maps = screen.getByRole("radiogroup", { name: "Directions open in" });
+    expect(maps.className).toContain("grid-cols-1");
+    expect(within(maps).getAllByRole("radio").map((r) => r.textContent)).toEqual(["Ask each time", "Google Maps", "Waze", "Apple Maps"]);
+    expect(screen.queryByRole("combobox", { name: "Directions open in" })).toBeNull();
+    await user.click(within(maps).getByRole("radio", { name: "Waze" }));
+    expect(within(maps).getByRole("radio", { name: "Waze" }).getAttribute("aria-checked")).toBe("true");
+    expect(localStorage.getItem("openow.rider.mapApp")).toBe("waze");
+  });
+
   it("help and notifications are one tap away", async () => {
     renderWithQuery(<RiderMe />);
-    expect((await screen.findByRole("link", { name: /Openow support/ })).getAttribute("href")).toBe("/rider/support");
+    expect((await screen.findByRole("link", { name: /Help desk/ })).getAttribute("href")).toBe("/rider/support");
     expect(screen.getByRole("link", { name: /Notifications/ }).getAttribute("href")).toBe("/rider/notifications");
   });
 });

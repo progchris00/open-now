@@ -28,7 +28,7 @@ beforeEach(() => {
   );
 });
 
-describe("Openow support in the merchant and rider apps (UI16-5)", () => {
+describe("Help desk in the merchant and rider apps (UI16-5)", () => {
   it("shows Openow's messages and sends a reply", async () => {
     const user = userEvent.setup();
     renderWithQuery(<SupportChat />);

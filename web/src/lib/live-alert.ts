@@ -17,7 +17,7 @@ export function resetLiveAlert() {
 
 export function alertFor(kind: string, role: string | undefined): Alert | null {
   if (kind === "support") {
-    return { title: "New message from Openow support", link: role === "rider" ? "/rider/support" : "/merchant/support" };
+    return { title: "New message from Help desk", link: role === "rider" ? "/rider/support" : "/merchant/support" };
   }
   if (kind === "inbox") return { title: "New message from a shop or rider", link: "/admin/messages" };
   if (kind === "notification") return { title: "New on Openow", link: "/notifications" };

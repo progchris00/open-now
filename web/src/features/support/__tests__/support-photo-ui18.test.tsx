@@ -8,7 +8,7 @@ import { renderWithQuery } from "@/test/render";
 
 import { SupportChat } from "../SupportChat";
 
-describe("photos in Openow support (UI18-3)", () => {
+describe("photos in Help desk (UI18-3)", () => {
   it("shows a photo message, attaches one with a preview, sends it as a form", async () => {
     let sent: string | null = null;
     server.use(

@@ -1,6 +1,6 @@
 /**
  * UI19-1: Messenger-style bubbles, shared by the admin Messages page, the
- * docked chat windows and the shop/rider "Openow support" page. Messages in
+ * docked chat windows and the shop/rider "Help desk" page. Messages in
  * a row from one side form a group; a centred time divider shows when 15
  * minutes or more pass; "Seen" sits under the last message of mine they read.
  */
