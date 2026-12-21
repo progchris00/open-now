@@ -92,6 +92,21 @@ describe("admin sign-in (UI4-1)", () => {
     expect(container.querySelector("[data-admin]")!.getAttribute("data-theme")).toBe("light");
   });
 
+  it("UI45-5: a step guide names both steps, marks the current one and checks off the done one", async () => {
+    server.use(http.post(`${API}/api/admin/login`, () => HttpResponse.json({ next: "code" })));
+    const user = userEvent.setup();
+    render();
+    const steps = () => screen.getByRole("list", { name: "Sign-in steps" });
+    const items = () => within(steps()).getAllByRole("listitem");
+    expect(items().map((li) => li.textContent)).toEqual(["1Password, now", "2Authenticator code"]);
+    expect(items()[0].getAttribute("aria-current")).toBe("step");
+    expect(screen.queryByText(/Admin, step/)).toBeNull();
+    await password(user);
+    await screen.findByRole("heading", { name: "Enter your authenticator code" });
+    expect(items()[0].textContent).toBe("Password, done");
+    expect(items()[1].getAttribute("aria-current")).toBe("step");
+  });
+
   it("UI45-1: the eye button inside the field shows and hides the password", async () => {
     const user = userEvent.setup();
     render();
