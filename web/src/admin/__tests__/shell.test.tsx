@@ -97,6 +97,16 @@ describe("top bar and profile menu (UI7-1)", () => {
     expect(root()).toBe("dark");
   });
 
+  it("UI44-4 on phones the menu drops from the circle, not pinned inside the blurred top bar", async () => {
+    const user = userEvent.setup();
+    render();
+    await user.click(await screen.findByRole("button", { name: /Profile menu/ }));
+    const menu = screen.getByRole("dialog", { name: "Profile menu" });
+    // A fixed panel inside a backdrop-blur header is measured from the 56px bar, leaving only Log out visible.
+    expect(menu.className).not.toMatch(/(^|\s)fixed(\s|$)/);
+    expect(menu.className).toMatch(/overflow-y-auto/);
+  });
+
   it("log out signs out", async () => {
     server.use(http.post(`${API}/api/auth/logout`, () => new HttpResponse(null, { status: 204 })));
     const user = userEvent.setup();
