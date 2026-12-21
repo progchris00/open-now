@@ -42,9 +42,9 @@ describe("one page template (UI5-7)", () => {
     expect(desks.sort()).toEqual([...PAGES].sort());
   });
 
-  it("the frame is up to 1440 px wide with the same gutters", () => {
+  it("the frame is up to 1600 px wide (no rail now, UI43-1) with the same gutters", () => {
     const frame = readFileSync("src/admin/shell/AdminFrame.tsx", "utf8");
-    expect(frame).toContain("max-w-[1440px]");
-    expect(frame).toContain("px-4 pt-6 pb-28 max-[400px]:px-3 max-[400px]:pt-4 md:px-6 md:py-8 xl:px-8"); // UI25-1 tighter on small phones; UI42-1 room for the phone bar
+    expect(frame).toContain("max-w-[1600px]");
+    expect(frame).toContain("px-4 pt-5 pb-28 max-[400px]:px-3 md:px-6 md:pt-6 md:pb-10 xl:px-8"); // UI25-1 tighter on small phones; room for the phone hub bar
   });
 });

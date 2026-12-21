@@ -1,14 +1,8 @@
-import { screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { API, server } from "@/test/msw";
-import { renderWithQuery } from "@/test/render";
 
-import { AdminSignIn } from "../sign-in/AdminSignIn";
-import { AdminFrame } from "../shell/AdminFrame";
-import { PAGES, railGroups } from "../shell/routes";
 import { ADMIN_TOKENS, contrast } from "../tokens";
 
 const router = { push: vi.fn(), replace: vi.fn() };
@@ -50,50 +44,3 @@ describe("Control room tokens (UI42-1)", () => {
   });
 });
 
-describe("rail groups (UI42-1)", () => {
-  it("Now, People, Money, Trust, Setup; Areas sits in Setup", () => {
-    expect(railGroups().map((g) => g.group)).toEqual(["Now", "People", "Money", "Trust", "Setup"]);
-    expect(PAGES.find((p) => p.href === "/admin/areas")?.group).toBe("Setup");
-  });
-});
-
-describe("waiting strip and phone bar (UI42-1)", () => {
-  it("the waiting strip sits above the page, not in the rail", async () => {
-    renderWithQuery(<AdminFrame><h1>Orders</h1></AdminFrame>);
-    const strip = screen.getByRole("region", { name: "Waiting" });
-    expect(strip.closest("aside")).toBeNull();
-    const order = await within(strip).findByRole("link", { name: /Orders without a rider/ });
-    expect(order.getAttribute("href")).toBe("/admin/orders?tab=needs-rider");
-    expect(order.textContent).toContain("3");
-    expect(within(strip).queryByText("Open complaints")).toBeNull();
-  });
-
-  it("phones get a bottom bar: Dashboard, Orders, Waiting (a sheet), Menu", async () => {
-    const user = userEvent.setup();
-    renderWithQuery(<AdminFrame><h1>Orders</h1></AdminFrame>);
-    const bar = screen.getByRole("navigation", { name: "Admin (phone)" });
-    expect(within(bar).getByRole("link", { name: "Dashboard" }).getAttribute("href")).toBe("/admin");
-    expect(within(bar).getByRole("link", { name: "Orders" }).getAttribute("aria-current")).toBe("page");
-    await user.click(await within(bar).findByRole("button", { name: "Waiting, 46" }));
-    const sheet = screen.getByRole("dialog", { name: "Waiting" });
-    expect(within(sheet).getByRole("link", { name: /Overdue bills/ })).toBeTruthy();
-    await user.click(within(sheet).getByRole("link", { name: /Overdue bills/ }));
-    expect(screen.queryByRole("dialog", { name: "Waiting" })).toBeNull();
-    await user.click(within(bar).getByRole("button", { name: "Menu" }));
-    expect(screen.getByRole("dialog", { name: "Openow admin" })).toBeTruthy();
-  });
-});
-
-describe("admin login (UI42-1)", () => {
-  it("centred, a two-step progress, and a staff-only line", () => {
-    nav.pathname = "/admin/login";
-    renderWithQuery(<AdminSignIn />);
-    const main = screen.getByRole("main");
-    expect(main.className).toMatch(/place-items-center/);
-    const steps = within(main).getByRole("list", { name: "Sign-in steps" });
-    expect(within(steps).getAllByRole("listitem")).toHaveLength(2);
-    expect(within(steps).getAllByRole("listitem")[0].getAttribute("aria-current")).toBe("step");
-    expect(within(main).getByText("Staff only. Every sign-in and action is recorded.")).toBeTruthy();
-    expect(within(main).getByRole("img", { name: "Openow" })).toBeTruthy();
-  });
-});

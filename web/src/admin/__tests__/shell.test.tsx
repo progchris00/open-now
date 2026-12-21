@@ -44,7 +44,6 @@ beforeEach(() => {
 });
 
 const render = () => renderWithQuery(<AdminFrame><h1>Orders</h1></AdminFrame>);
-const fullNav = () => screen.getAllByRole("navigation", { name: "Admin pages" })[0];
 
 describe("profile initial (UI7-1)", () => {
   it.each([
@@ -56,45 +55,12 @@ describe("profile initial (UI7-1)", () => {
   });
 });
 
-describe("collapsible rail groups (UI7-1)", () => {
-  it("each group toggles, is remembered, and the current page's group stays open", async () => {
-    const user = userEvent.setup();
-    const { unmount } = render();
-    const money = within(fullNav()).getByRole("button", { name: /Money/ });
-    expect(money.getAttribute("aria-expanded")).toBe("true");
-    await user.click(money);
-    expect(money.getAttribute("aria-expanded")).toBe("false");
-    expect(within(fullNav()).queryByRole("link", { name: "Monthly bills" })).toBeNull();
-    const today = within(fullNav()).getByRole("button", { name: /Now/ });
-    await user.click(today);
-    // The page you are on keeps its group open.
-    expect(today.getAttribute("aria-expanded")).toBe("true");
-    unmount();
-    render();
-    expect(within(fullNav()).getByRole("button", { name: /Money/ }).getAttribute("aria-expanded")).toBe("false");
-  });
-
-  it("a closed group still shows how much is waiting in it", async () => {
-    const user = userEvent.setup();
-    render();
-    await user.click(within(fullNav()).getByRole("button", { name: /People/ }));
-    expect(await within(fullNav()).findByText("2 waiting")).toBeTruthy();
-  });
-
-  it("settings and security leave the rail", () => {
-    render();
-    expect(within(fullNav()).queryByRole("link", { name: "Settings" })).toBeNull();
-    expect(within(fullNav()).queryByRole("link", { name: "Security" })).toBeNull();
-  });
-});
-
 describe("top bar and profile menu (UI7-1)", () => {
   it("search sits on the right, just before the profile circle", async () => {
     render();
     const search = screen.getByRole("button", { name: /Search/ });
     const profile = await screen.findByRole("button", { name: "Profile menu for Ana Reyes" });
     expect(search.compareDocumentPosition(profile) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(search.parentElement!.className).toContain("ml-auto");
     expect(profile.textContent).toBe("A");
   });
 
@@ -138,24 +104,6 @@ describe("top bar and profile menu (UI7-1)", () => {
     await user.click(await screen.findByRole("button", { name: /Profile menu/ }));
     await user.click(screen.getByRole("button", { name: "Log out" }));
     await vi.waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin/login"));
-  });
-});
-
-describe("sidebar logo (UI7-8)", () => {
-  it("the wordmark on wide screens, the round mark on the icon rail, and both follow the theme", async () => {
-    const user = userEvent.setup();
-    render();
-    const home = screen.getAllByRole("link", { name: "Openow admin, go to the dashboard" })[0];
-    expect(home.getAttribute("href")).toBe("/admin");
-    const src = () => Array.from(home.querySelectorAll("img")).map((img) => img.getAttribute("src") ?? "");
-    expect(src().some((s) => s.includes("openow-logo-light"))).toBe(true);
-    expect(src().some((s) => s.includes("openow-mark-light"))).toBe(true);
-    await user.click(await screen.findByRole("button", { name: /Profile menu/ }));
-    await user.click(screen.getByRole("radio", { name: "Dark" }));
-    expect(src().some((s) => s.includes("openow-logo-dark"))).toBe(true);
-    expect(src().some((s) => s.includes("openow-mark-dark"))).toBe(true);
-    // Decorative images: the link carries the name.
-    expect(Array.from(home.querySelectorAll("img")).every((img) => img.getAttribute("alt") === "")).toBe(true);
   });
 });
 

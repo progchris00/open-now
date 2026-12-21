@@ -1,46 +1,23 @@
 "use client";
 
 /**
- * UI7-8 The Openow logo, top left: the wordmark on the full rail, the round
- * "o" on the icon rail and the phone top bar. Green artwork on light, white
- * on dark, so it reads on both themes. The link carries the name.
+ * UI43-1 The Openow logo at the left of the ink control bar: the white
+ * artwork in both themes (the bar is always ink); the round mark on phones
+ * and tablets, the wordmark from 1280 px. The link carries the name.
  */
 import Image from "next/image";
 import Link from "next/link";
 
-import { cn } from "@/lib/cn";
-
-import { useAdminTheme } from "../AdminRoot";
-
-export function AdminLogo({ variant = "rail", onNavigate }: { variant?: "rail" | "bar"; onNavigate?: () => void }) {
-  const { theme } = useAdminTheme();
-  const tone = theme === "dark" ? "dark" : "light";
+export function AdminLogo({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <Link
       href="/admin"
       onClick={onNavigate}
       aria-label="Openow admin, go to the dashboard"
-      className={cn("inline-flex items-center gap-2 rounded-lg", variant === "rail" && "px-2")}
+      className="inline-flex shrink-0 items-center gap-2 rounded-lg"
     >
-      <Image
-        src={`/admin/logo/openow-mark-${tone}.png`}
-        alt=""
-        width={32}
-        height={32}
-        className={cn("size-8", variant === "rail" && "lg:hidden")}
-      />
-      {variant === "rail" ? (
-        <Image
-          src={`/admin/logo/openow-logo-${tone}.png`}
-          alt=""
-          width={148}
-          height={32}
-          className="hidden h-8 w-auto lg:block"
-          priority
-        />
-      ) : (
-        <span className="font-semibold text-ad-ink max-[400px]:sr-only">Admin</span>
-      )}
+      <Image src="/admin/logo/openow-mark-dark.png" alt="" width={32} height={32} className="size-8 xl:hidden" />
+      <Image src="/admin/logo/openow-logo-dark.png" alt="" width={148} height={32} className="hidden h-7 w-auto xl:block" priority />
     </Link>
   );
 }

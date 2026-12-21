@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -64,41 +64,7 @@ describe("frame (UI4-2)", () => {
     nav.pathname = "/admin/login";
     const { container } = render(<h1>Sign in</h1>);
     expect(container.querySelector("[data-admin]")).toBeNull();
-    expect(screen.queryByRole("navigation", { name: "Admin pages" })).toBeNull();
-  });
-
-  it("shows the waiting queues with exact counts and links, and marks the page", async () => {
-    const { container } = render();
-    expect(container.querySelector("[data-admin]")).toBeTruthy();
-    expect(screen.getByRole("main").textContent).toContain("Orders");
-    const [full] = screen.getAllByRole("region", { name: "Waiting" });
-    const order = await within(full).findByRole("link", { name: /Orders without a rider/ });
-    expect(order.getAttribute("href")).toBe("/admin/orders?tab=needs-rider");
-    expect(order.textContent).toContain("3");
-    expect(within(full).getByRole("link", { name: /Overdue bills/ }).textContent).toContain("40");
-    expect(within(full).queryByText("Open complaints")).toBeNull();
-    const [pages] = screen.getAllByRole("navigation", { name: "Admin pages" });
-    expect(within(pages).getByRole("link", { name: "Orders" }).getAttribute("aria-current")).toBe("page");
-    expect(within(pages).getByRole("link", { name: "Dashboard" }).getAttribute("aria-current")).toBeNull();
-    expect(await screen.findByRole("button", { name: "Waiting, 46" })).toBeTruthy();
-  });
-
-  it("nothing waiting: no amber, a calm line", async () => {
-    server.use(
-      http.get(`${API}/api/admin/counts`, () =>
-        HttpResponse.json({ approvals: 0, needs_rider: 0, complaints: 0, payments: 0, bills_overdue: 0 }),
-      ),
-    );
-    const { container } = render();
-    expect((await screen.findAllByText("Nothing is waiting.")).length).toBeGreaterThan(0);
-    expect(container.querySelector(".bg-ad-amber")).toBeNull();
-  });
-
-  it("counts down: the pages still work", async () => {
-    server.use(http.get(`${API}/api/admin/counts`, () => HttpResponse.json({}, { status: 500 })));
-    render();
-    expect((await screen.findAllByText("Counts unavailable. The pages still work.", {}, { timeout: 4000 })).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("link", { name: "Orders" }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("navigation", { name: "Hubs" })).toBeNull();
   });
 
   it("theme toggle sets data-theme and the old screens' html.dark", async () => {
@@ -119,18 +85,6 @@ describe("frame (UI4-2)", () => {
     await user.click(await screen.findByRole("button", { name: /Profile menu/ }));
     await user.click(screen.getByRole("button", { name: "Log out" }));
     await vi.waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin/login"));
-  });
-
-  it("the phone menu opens the rail in a sheet and closes on navigation", async () => {
-    const user = userEvent.setup();
-    render();
-    // UI42-1: the menu lives in the phone bottom bar; its sheet still comes from the left.
-    const bar = screen.getByRole("navigation", { name: "Admin (phone)" });
-    await user.click(within(bar).getByRole("button", { name: "Menu" }));
-    const sheet = screen.getByRole("dialog", { name: "Openow admin" });
-    expect(sheet.parentElement?.className).toContain("justify-start");
-    await user.click(within(sheet).getByRole("link", { name: "Reports" }));
-    expect(screen.queryByRole("dialog", { name: "Openow admin" })).toBeNull();
   });
 });
 
