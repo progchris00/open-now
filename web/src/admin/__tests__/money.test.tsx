@@ -155,6 +155,11 @@ describe("monthly bills (UI4-7)", () => {
     nav.pathname = "/admin/bills";
   });
 
+  it("UI42-4 bills say who recorded the last payments", async () => {
+    render(<BillsDesk />);
+    expect(await screen.findByRole("region", { name: "Payments recorded recently" })).toBeTruthy();
+  });
+
   it("the month from the URL, a summary from the server totals, overdue in amber", async () => {
     nav.search = "month=2026-11";
     render(<BillsDesk />);
