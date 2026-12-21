@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from django.http import Http404
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -14,7 +15,7 @@ from audit.log import record
 from catalog.models import Shop
 from catalog.services import merchant_shop
 
-from . import services
+from . import rider_chat, services
 from .models import Conversation, Message
 
 
@@ -272,3 +273,161 @@ class AdminMessagesView(APIView):
                 }
             ).data
         )
+
+
+# UI44-2: the rider and the customer about one order.
+
+
+class RiderMessageSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    side = serializers.ChoiceField(choices=["rider", "customer"])
+    body = serializers.CharField()
+    created_at = serializers.DateTimeField()
+    read_at = serializers.DateTimeField(allow_null=True)
+
+
+class RiderThreadSerializer(serializers.Serializer):
+    order_id = serializers.IntegerField()
+    open = serializers.BooleanField()
+    rider_name = serializers.CharField()
+    shop_name = serializers.CharField()
+    unread = serializers.IntegerField()
+    messages = RiderMessageSerializer(many=True)
+
+
+class RiderBodySerializer(serializers.Serializer):
+    body = serializers.CharField(max_length=rider_chat.MAX_LENGTH)
+
+    def validate_body(self, value: str) -> str:
+        if not value.strip():
+            raise serializers.ValidationError("Write a message.")
+        return value
+
+
+def _rider_thread(request, id: int, want: str):
+    from orders.models import Order
+
+    order = Order.objects.select_related("rider", "shop").filter(pk=id).first()
+    if order is None:
+        raise Http404
+    side = rider_chat.side_of(order, request.user)
+    if side != want or not rider_chat.visible(order):
+        raise Http404
+    return order, side
+
+
+class _RiderChatBase(APIView):
+    permission_classes = [IsAuthenticated]
+    side = ""
+
+    def _get(self, request, id: int):
+        order, side = _rider_thread(request, id, self.side)
+        rows = order.rider_messages.all()
+        after = request.query_params.get("after", "")
+        if after.isdigit():
+            rows = rows.filter(pk__gt=int(after))
+        return Response(
+            RiderThreadSerializer(
+                {
+                    "order_id": order.pk,
+                    "open": rider_chat.is_open(order),
+                    "rider_name": order.rider.name if order.rider else "",
+                    "shop_name": order.shop.name,
+                    "unread": rider_chat.unread_for(order, side),
+                    "messages": rows[:200],
+                }
+            ).data
+        )
+
+    def _post(self, request, id: int):
+        order, side = _rider_thread(request, id, self.side)
+        body = RiderBodySerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        try:
+            message = rider_chat.send(
+                order, request.user, side, body.validated_data["body"]
+            )
+        except services.ChatError as error:
+            return refused(error)
+        return Response(
+            RiderMessageSerializer(message).data, status=status.HTTP_201_CREATED
+        )
+
+
+THREAD_PARAMS = [OpenApiParameter("after", int, required=False)]
+SEND_RESPONSES = {
+    201: RiderMessageSerializer,
+    400: OpenApiResponse(),
+    409: ChatErrorSerializer,
+    429: ChatErrorSerializer,
+}
+
+
+class RiderSideChatView(_RiderChatBase):
+    side = "rider"
+
+    @extend_schema(
+        operation_id="riderOrderChat",
+        parameters=THREAD_PARAMS,
+        responses={200: RiderThreadSerializer},
+    )
+    def get(self, request, id: int):
+        return self._get(request, id)
+
+    @extend_schema(
+        operation_id="riderOrderChatSend",
+        request=RiderBodySerializer,
+        responses=SEND_RESPONSES,
+    )
+    def post(self, request, id: int):
+        return self._post(request, id)
+
+
+class CustomerSideChatView(_RiderChatBase):
+    side = "customer"
+
+    @extend_schema(
+        operation_id="customerRiderChat",
+        parameters=THREAD_PARAMS,
+        responses={200: RiderThreadSerializer},
+    )
+    def get(self, request, id: int):
+        return self._get(request, id)
+
+    @extend_schema(
+        operation_id="customerRiderChatSend",
+        request=RiderBodySerializer,
+        responses=SEND_RESPONSES,
+    )
+    def post(self, request, id: int):
+        return self._post(request, id)
+
+
+class _RiderChatReadBase(APIView):
+    permission_classes = [IsAuthenticated]
+    side = ""
+
+    def post(self, request, id: int):
+        order, side = _rider_thread(request, id, self.side)
+        rider_chat.mark_read(order, side)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class RiderSideReadView(_RiderChatReadBase):
+    side = "rider"
+
+    @extend_schema(
+        operation_id="riderOrderChatRead", request=None, responses={204: None}
+    )
+    def post(self, request, id: int):
+        return super().post(request, id)
+
+
+class CustomerSideReadView(_RiderChatReadBase):
+    side = "customer"
+
+    @extend_schema(
+        operation_id="customerRiderChatRead", request=None, responses={204: None}
+    )
+    def post(self, request, id: int):
+        return super().post(request, id)

@@ -3697,6 +3697,38 @@ export interface paths {
         patch: operations["editOrderReview"];
         trace?: never;
     };
+    "/api/orders/{id}/rider-chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["customerRiderChat"];
+        put?: never;
+        post: operations["customerRiderChatSend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{id}/rider-chat/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["customerRiderChatRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/orders/counts": {
         parameters: {
             query?: never;
@@ -4000,6 +4032,38 @@ export interface paths {
         get: operations["riderOrderDetail"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/orders/{id}/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["riderOrderChat"];
+        put?: never;
+        post: operations["riderOrderChatSend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rider/orders/{id}/chat/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["riderOrderChatRead"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5974,7 +6038,7 @@ export interface components {
         };
         Message: {
             readonly id: number;
-            side: components["schemas"]["SideEnum"];
+            side: components["schemas"]["MessageSideEnum"];
             body: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -5982,6 +6046,13 @@ export interface components {
             read_at?: string | null;
             readonly sender_name: string;
         };
+        /**
+         * @description * `customer` - Customer
+         *     * `shop` - Shop
+         *     * `system` - System
+         * @enum {string}
+         */
+        MessageSideEnum: "customer" | "shop" | "system";
         MoneyPageView: {
             tiles: components["schemas"]["MoneyPageViewTilesEnum"][];
             list: components["schemas"]["MoneyPageViewListEnum"];
@@ -6140,6 +6211,7 @@ export interface components {
         };
         /** @description The customer's view of an order. */
         Order: {
+            readonly rider_chat_unread: number;
             readonly id: number;
             status?: components["schemas"]["OrderStatusEnum"];
             shop: components["schemas"]["OrderShop"];
@@ -7175,6 +7247,9 @@ export interface components {
             readonly orientation_url: string;
             readonly cash_alert: string;
         };
+        RiderBody: {
+            body: string;
+        };
         RiderDelivery: {
             id: number;
             shop_name: string;
@@ -7184,6 +7259,21 @@ export interface components {
             /** Format: decimal */
             delivery_fee: string;
         };
+        RiderMessage: {
+            id: number;
+            side: components["schemas"]["RiderMessageSideEnum"];
+            body: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            read_at: string | null;
+        };
+        /**
+         * @description * `rider` - rider
+         *     * `customer` - customer
+         * @enum {string}
+         */
+        RiderMessageSideEnum: "rider" | "customer";
         RiderOverview: {
             periods: components["schemas"]["RiderPeriod"][];
             offer_acceptance: number | null;
@@ -7228,6 +7318,14 @@ export interface components {
             status: components["schemas"]["Status9e6Enum"];
             reason: string;
             hold?: components["schemas"]["HoldEnum"];
+        };
+        RiderThread: {
+            order_id: number;
+            open: boolean;
+            rider_name: string;
+            shop_name: string;
+            unread: number;
+            messages: components["schemas"]["RiderMessage"][];
         };
         /**
          * @description * `manager` - manager
@@ -7479,13 +7577,6 @@ export interface components {
          * @enum {string}
          */
         ShopsTodayPreferenceFiltersEnum: "location" | "search" | "category";
-        /**
-         * @description * `customer` - Customer
-         *     * `shop` - Shop
-         *     * `system` - System
-         * @enum {string}
-         */
-        SideEnum: "customer" | "shop" | "system";
         SignInError: {
             code: string;
             detail: string;
@@ -7624,6 +7715,7 @@ export interface components {
         };
         Task: {
             readonly id: number;
+            readonly chat_unread: number;
             status?: components["schemas"]["OrderStatusEnum"];
             shop_name: string;
             shop_street: string;
@@ -15094,6 +15186,99 @@ export interface operations {
             };
         };
     };
+    customerRiderChat: {
+        parameters: {
+            query?: {
+                after?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiderThread"];
+                };
+            };
+        };
+    };
+    customerRiderChatSend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RiderBody"];
+                "application/x-www-form-urlencoded": components["schemas"]["RiderBody"];
+                "multipart/form-data": components["schemas"]["RiderBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiderMessage"];
+                };
+            };
+            /** @description No response body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatError"];
+                };
+            };
+        };
+    };
+    customerRiderChatRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     myOrderCounts: {
         parameters: {
             query?: never;
@@ -15549,6 +15734,99 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HistoryDetail"];
                 };
+            };
+        };
+    };
+    riderOrderChat: {
+        parameters: {
+            query?: {
+                after?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiderThread"];
+                };
+            };
+        };
+    };
+    riderOrderChatSend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RiderBody"];
+                "application/x-www-form-urlencoded": components["schemas"]["RiderBody"];
+                "multipart/form-data": components["schemas"]["RiderBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiderMessage"];
+                };
+            };
+            /** @description No response body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatError"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatError"];
+                };
+            };
+        };
+    };
+    riderOrderChatRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

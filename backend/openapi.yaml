@@ -7271,6 +7271,94 @@ paths:
               schema:
                 $ref: '#/components/schemas/CodeError'
           description: ''
+  /api/orders/{id}/rider-chat:
+    get:
+      operationId: customerRiderChat
+      parameters:
+      - in: query
+        name: after
+        schema:
+          type: integer
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orders
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiderThread'
+          description: ''
+    post:
+      operationId: customerRiderChatSend
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RiderBody'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RiderBody'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RiderBody'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiderMessage'
+          description: ''
+        '400':
+          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatError'
+          description: ''
+  /api/orders/{id}/rider-chat/read:
+    post:
+      operationId: customerRiderChatRead
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - orders
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/orders/counts:
     get:
       operationId: myOrderCounts
@@ -7714,6 +7802,94 @@ paths:
               schema:
                 $ref: '#/components/schemas/HistoryDetail'
           description: ''
+  /api/rider/orders/{id}/chat:
+    get:
+      operationId: riderOrderChat
+      parameters:
+      - in: query
+        name: after
+        schema:
+          type: integer
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiderThread'
+          description: ''
+    post:
+      operationId: riderOrderChatSend
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - rider
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RiderBody'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RiderBody'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RiderBody'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiderMessage'
+          description: ''
+        '400':
+          description: No response body
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatError'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatError'
+          description: ''
+  /api/rider/orders/{id}/chat/read:
+    post:
+      operationId: riderOrderChatRead
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/rider/orders/{id}/collect:
     post:
       operationId: riderCollect
@@ -12514,7 +12690,7 @@ components:
           type: integer
           readOnly: true
         side:
-          $ref: '#/components/schemas/SideEnum'
+          $ref: '#/components/schemas/MessageSideEnum'
         body:
           type: string
           maxLength: 1000
@@ -12536,6 +12712,16 @@ components:
       - id
       - sender_name
       - side
+    MessageSideEnum:
+      enum:
+      - customer
+      - shop
+      - system
+      type: string
+      description: |-
+        * `customer` - Customer
+        * `shop` - Shop
+        * `system` - System
     MoneyPageView:
       type: object
       properties:
@@ -12928,6 +13114,9 @@ components:
       type: object
       description: The customer's view of an order.
       properties:
+        rider_chat_unread:
+          type: integer
+          readOnly: true
         id:
           type: integer
           readOnly: true
@@ -13056,6 +13245,7 @@ components:
       - resend_after
       - review
       - rider
+      - rider_chat_unread
       - service_fee
       - shop
       - total
@@ -15604,6 +15794,14 @@ components:
       - orientation_done
       - orientation_url
       - place_label
+    RiderBody:
+      type: object
+      properties:
+        body:
+          type: string
+          maxLength: 500
+      required:
+      - body
     RiderDelivery:
       type: object
       properties:
@@ -15626,6 +15824,37 @@ components:
       - delivery_fee
       - id
       - shop_name
+    RiderMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        side:
+          $ref: '#/components/schemas/RiderMessageSideEnum'
+        body:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        read_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - body
+      - created_at
+      - id
+      - read_at
+      - side
+    RiderMessageSideEnum:
+      enum:
+      - rider
+      - customer
+      type: string
+      description: |-
+        * `rider` - rider
+        * `customer` - customer
     RiderOverview:
       type: object
       properties:
@@ -15742,6 +15971,30 @@ components:
       required:
       - reason
       - status
+    RiderThread:
+      type: object
+      properties:
+        order_id:
+          type: integer
+        open:
+          type: boolean
+        rider_name:
+          type: string
+        shop_name:
+          type: string
+        unread:
+          type: integer
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/RiderMessage'
+      required:
+      - messages
+      - open
+      - order_id
+      - rider_name
+      - shop_name
+      - unread
     Role21fEnum:
       enum:
       - manager
@@ -16427,16 +16680,6 @@ components:
         * `location` - location
         * `search` - search
         * `category` - category
-    SideEnum:
-      enum:
-      - customer
-      - shop
-      - system
-      type: string
-      description: |-
-        * `customer` - Customer
-        * `shop` - Shop
-        * `system` - System
     SignInError:
       type: object
       properties:
@@ -16775,6 +17018,9 @@ components:
         id:
           type: integer
           readOnly: true
+        chat_unread:
+          type: integer
+          readOnly: true
         status:
           $ref: '#/components/schemas/OrderStatusEnum'
         shop_name:
@@ -16864,6 +17110,7 @@ components:
       required:
       - bill
       - change
+      - chat_unread
       - delivery_fee
       - delivery_photo_required
       - door_amount
