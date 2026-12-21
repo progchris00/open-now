@@ -26,6 +26,7 @@ beforeEach(() => {
   sent = [];
   reads = [];
   failNext = false;
+  server.use(http.get(`${API}/api/auth/me`, () => HttpResponse.json({ role: "rider" })));
   for (const [base, side] of [
     [`${API}/api/rider/orders/41/chat`, "rider"],
     [`${API}/api/orders/41/rider-chat`, "customer"],
@@ -74,7 +75,7 @@ describe("rider chat, rider side (UI44-3)", () => {
     expect(within(sheet).queryByRole("textbox")).toBeNull();
     await user.click(within(quick).getByRole("button", { name: "I'm here" }));
     await vi_wait(() => expect(sent).toEqual(["I'm here"]));
-    expect(await within(sheet).findByText("I'm here")).toBeTruthy();
+    expect(await within(await within(sheet).findByRole("list", { name: "Messages" })).findByText("I'm here")).toBeTruthy();
     await user.click(within(sheet).getByRole("button", { name: "Type a message" }));
     const box = within(sheet).getByRole("textbox", { name: "Message" });
     expect(box.getAttribute("placeholder")).toBe("Pull over to type");

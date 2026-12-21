@@ -18,6 +18,8 @@ import { OpenInMapApp } from "@/components/map/OpenInMapApp";
 import { formatPeso } from "@/lib/money";
 
 import { Directions } from "../Directions";
+import { MessageButton } from "@/components/chat/RiderChat";
+
 import { RiderRoute } from "../RiderRoute";
 import { ActionDock, Panel, Readout, RiderColumns } from "../kit/layout";
 import { SwipeToConfirm } from "../kit/SwipeToConfirm";
@@ -147,7 +149,13 @@ function ProblemForm({ order }: { order: Task }) {
   );
 }
 
-function OrderSummary({ order }: { order: Task }) {
+/** UI44-3: the rider's chat with this order's customer, while it is open. */
+function CustomerChat({ order }: { order: Task }) {
+  if (order.status !== "ready" && order.status !== "with_rider") return null;
+  return <MessageButton side="rider" orderId={order.id} name={order.customer_name || "the customer"} unread={order.chat_unread ?? 0} />;
+}
+
+function OrderSummary({ order, chat }: { order: Task; chat: boolean }) {
   const online = order.payment_method === "online";
   return (
     <section aria-labelledby="this-order" className="grid gap-4 rounded-card bg-surface p-5">
@@ -173,6 +181,7 @@ function OrderSummary({ order }: { order: Task }) {
           <dd className="r-num text-[1.3125rem] font-extrabold text-brand-strong">{formatPeso(order.delivery_fee ?? "0")}</dd>
         </div>
       </dl>
+      {chat && <CustomerChat order={order} />}
       <Link href="/rider/support" className="font-semibold text-brand underline-offset-4 hover:underline">
         Need help?
       </Link>
@@ -316,7 +325,11 @@ export function Delivery({ order, onDelivered }: { order: Task; onDelivered: (fe
           name={order.customer_name || "The customer"}
           lines={[[order.street, order.barangay].filter(Boolean).join(", "), order.landmark && `Landmark: ${order.landmark}`, order.delivery_note && `Note: ${order.delivery_note}`]}
         >
-          {call}
+          {/* UI44-3: at the door, call or message (one-tap quick replies). */}
+          <div className="flex flex-wrap gap-2">
+            {call}
+            <CustomerChat order={order} />
+          </div>
         </Place>
         <section aria-label="Money at the door" className="grid gap-4 rounded-card bg-surface p-5">
           <Readout label={online ? "Collect the delivery fee" : "Collect"} value={formatPeso(online ? order.door_amount : order.total)} size="lg" tone="sodium" />
@@ -378,7 +391,7 @@ export function Delivery({ order, onDelivered }: { order: Task; onDelivered: (fe
   }
 
   return (
-    <RiderColumns aside={<OrderSummary order={order} />}>
+    <RiderColumns aside={<OrderSummary order={order} chat={current !== 3} />}>
       {!failed && <StepHeader current={current} />}
       {main}
       {!failed && current !== 2 && current !== 4 && <RiderRoute order={order} />}
