@@ -6,7 +6,9 @@
  * Phones get the hubs at the bottom and the hub's pages as tabs at the top.
  * Zero shows nothing; above zero is a sodium count.
  */
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
+import { useMemo, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 
 import type { AdminCounts } from "@/api/admin";
@@ -30,40 +32,100 @@ function Count({ n, className }: { n: number | undefined; className?: string }) 
  * sections; every page carries its own waiting count; the current page is a
  * lit row with an amber edge. 72 px icons at 768–1023 px, 256 px from 1024 px.
  */
+const CLOSED_KEY = "ad-sidebar-closed";
+
+const listeners = new Set<() => void>();
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+function snapshot(): string {
+  try {
+    return localStorage.getItem(CLOSED_KEY) ?? "[]";
+  } catch {
+    return "[]";
+  }
+}
+
+function parseClosed(text: string): string[] {
+  try {
+    const raw: unknown = JSON.parse(text);
+    return Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 export function Sidebar({ counts }: { counts: AdminCounts | undefined }) {
   const pathname = usePathname();
   const waiting = waitingByPage(counts);
+  const totals = waitingByHub(counts);
+  const current = hubOf(pathname)?.label;
+  // UI43-5: each section drops down again; what you closed stays closed.
+  const stored = useSyncExternalStore(subscribe, snapshot, () => "[]");
+  const closed = useMemo(() => parseClosed(stored), [stored]);
+  const toggle = (hub: string) => {
+    const next = closed.includes(hub) ? closed.filter((h) => h !== hub) : [...closed, hub];
+    try {
+      localStorage.setItem(CLOSED_KEY, JSON.stringify(next));
+    } catch {
+      // Private mode: nothing is kept.
+    }
+    listeners.forEach((listener) => listener());
+  };
   return (
-    <nav aria-label="Admin pages" className="grid content-start gap-5 px-3 pb-6">
-      {HUBS.map((hub) => (
-        <div key={hub.label} role="group" aria-labelledby={`hub-${hub.label}`} className="grid gap-0.5">
-          <p id={`hub-${hub.label}`} className="px-3 pb-1 text-xs font-bold text-ad-bar-muted max-lg:sr-only">
-            {hub.label}
-          </p>
-          {hubPages(hub.label).map((page) => {
-            const on = isCurrentPage(page, pathname);
-            const n = waiting[page.href];
-            const Icon = page.icon;
-            return (
-              <Link
-                key={page.href}
-                href={page.href}
-                aria-current={on ? "page" : undefined}
-                title={page.label}
-                className={cn(
-                  "relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold text-ad-bar-muted hover:bg-ad-raised hover:text-ad-bar-ink max-lg:justify-center max-lg:px-0",
-                  on && "bg-ad-green-soft text-ad-bar-ink before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full before:bg-ad-amber",
-                )}
-              >
-                <Icon aria-hidden="true" className="size-[18px] shrink-0" />
-                <span className="min-w-0 flex-1 truncate max-lg:sr-only">{page.label}</span>
-                {n ? " " : null}
-                <Count n={n} className="max-lg:absolute max-lg:top-0.5 max-lg:right-1 max-lg:min-w-4 max-lg:px-1 max-lg:text-[10px] max-lg:leading-4" />
-              </Link>
-            );
-          })}
-        </div>
-      ))}
+    <nav aria-label="Admin pages" className="grid content-start gap-3 px-3 pb-6">
+      {HUBS.map((hub) => {
+        const open = hub.label === current || !closed.includes(hub.label);
+        const listId = `hub-pages-${hub.label}`;
+        const total = totals[hub.label] ?? 0;
+        return (
+          <div key={hub.label} role="group" aria-labelledby={`hub-${hub.label}`} className="grid gap-0.5">
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={listId}
+              onClick={() => toggle(hub.label)}
+              className="flex min-h-8 items-center gap-2 rounded-lg px-3 text-xs font-bold text-ad-bar-muted hover:text-ad-bar-ink max-lg:hidden"
+            >
+              <span id={`hub-${hub.label}`} className="flex-1 text-left">
+                {hub.label}
+              </span>
+              {!open && total ? " " : null}
+              {!open && <Count n={total} />}
+              <ChevronDown aria-hidden="true" className={cn("size-4 shrink-0 transition-transform motion-reduce:transition-none", !open && "-rotate-90")} />
+            </button>
+            <div id={listId} data-closed={open ? undefined : ""} className={cn("grid gap-0.5", !open && "lg:hidden")}>
+              {hubPages(hub.label).map((page) => {
+                const on = isCurrentPage(page, pathname);
+                const n = waiting[page.href];
+                const Icon = page.icon;
+                return (
+                  <Link
+                    key={page.href}
+                    href={page.href}
+                    aria-current={on ? "page" : undefined}
+                    title={page.label}
+                    className={cn(
+                      "relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold text-ad-bar-muted hover:bg-ad-raised hover:text-ad-bar-ink max-lg:justify-center max-lg:px-0",
+                      on && "bg-ad-green-soft text-ad-bar-ink before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full before:bg-ad-amber",
+                    )}
+                  >
+                    <Icon aria-hidden="true" className="size-[18px] shrink-0" />
+                    <span className="min-w-0 flex-1 truncate max-lg:sr-only">{page.label}</span>
+                    {n ? " " : null}
+                    <Count n={n} className="max-lg:absolute max-lg:top-0.5 max-lg:right-1 max-lg:min-w-4 max-lg:px-1 max-lg:text-[10px] max-lg:leading-4" />
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
     </nav>
   );
 }

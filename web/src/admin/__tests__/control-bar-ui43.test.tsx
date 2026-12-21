@@ -150,3 +150,30 @@ describe("login on ink (UI43-1)", () => {
     expect(main.textContent).not.toMatch(/recorded/);
   });
 });
+
+describe("sidebar sections drop down (UI43-5, asked for by the user)", () => {
+  it("each section has a toggle; closing one hides its pages and shows its waiting total", async () => {
+    localStorage.clear();
+    const { default: userEvent } = await import("@testing-library/user-event");
+    const user = userEvent.setup();
+    render();
+    const pages = screen.getByRole("navigation", { name: "Admin pages" });
+    const money = within(pages).getByRole("button", { name: /^Money/ });
+    expect(money.getAttribute("aria-expanded")).toBe("true");
+    const list = document.getElementById(money.getAttribute("aria-controls")!)!;
+    expect(list.contains(within(pages).getByRole("link", { name: /^Monthly bills/ }))).toBe(true);
+    await user.click(money);
+    expect(money.getAttribute("aria-expanded")).toBe("false");
+    expect(list.hasAttribute("data-closed")).toBe(true);
+    await vi.waitFor(() => expect(money.textContent).toBe("Money 41 waiting"));
+    expect(JSON.parse(localStorage.getItem("ad-sidebar-closed") ?? "[]")).toEqual(["Money"]);
+  });
+
+  it("closed sections stay closed after a reload, but the current page's section always opens", () => {
+    localStorage.setItem("ad-sidebar-closed", JSON.stringify(["Now", "Trust"]));
+    render();
+    const pages = screen.getByRole("navigation", { name: "Admin pages" });
+    expect(within(pages).getByRole("button", { name: /^Trust/ }).getAttribute("aria-expanded")).toBe("false");
+    expect(within(pages).getByRole("button", { name: /^Now/ }).getAttribute("aria-expanded")).toBe("true");
+  });
+});
