@@ -23,6 +23,7 @@ import { Badge, type Tone } from "../ui/badge";
 import { adButton, Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { Drawer } from "../ui/drawer";
+import { RecentDecisions } from "../ui/RecentDecisions";
 import { Field, Input } from "../ui/field";
 import { Money } from "../ui/money";
 import { ErrorState, Skeleton } from "../ui/states";
@@ -326,6 +327,13 @@ export function BillsDesk() {
           />
         )}
       </FilterRail>
+      {/* UI42-4: by whom and when, for the money a second admin might record twice. */}
+      <RecentDecisions
+        title="Payments recorded recently"
+        what={["bill.payment_recorded"]}
+        verb={{ "bill.payment_recorded": "payment recorded" }}
+        empty="No payments recorded yet."
+      />
       {openRow && (
         <Drawer title={`${openRow.shop_name}, ${formatMonth(month)}`} onClose={() => setOpen(null)}>
           <ShopDrawer row={openRow} bill={billOf(openRow)} month={month} soFar={Boolean(income.data?.so_far)} />

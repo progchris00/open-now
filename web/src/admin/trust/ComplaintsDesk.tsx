@@ -24,6 +24,7 @@ import { BulkBar, type BulkResult, BulkSummary, runBulk, usePicked } from "../ui
 import { Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
 import { Drawer } from "../ui/drawer";
+import { RecentDecisions } from "../ui/RecentDecisions";
 import { Field, Input, Textarea } from "../ui/field";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
@@ -438,6 +439,12 @@ export function ComplaintsDesk() {
           />
         )}
       </FilterRail>
+      <RecentDecisions
+        title="Resolved recently"
+        what={["complaint.resolved"]}
+        verb={{ "complaint.resolved": "resolved" }}
+        empty="Nothing resolved yet."
+      />
       {canResolve && (pick.picked.length > 0 || bulk) && <BulkResolve rows={rows} pick={pick} bulk={bulk} setBulk={setBulk} />}
       {chosen && (
         <Drawer title={TYPES[chosen.type] ?? "Complaint"} onClose={() => setOpen(null)}>
