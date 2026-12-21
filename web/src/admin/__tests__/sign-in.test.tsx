@@ -64,15 +64,16 @@ describe("admin sign-in (UI4-1)", () => {
     expect(screen.getByLabelText("Password").getAttribute("type")).toBe("text");
   });
 
-  it("UI45-1: an ink desk panel says what waits inside; the form sits on paper beside it", () => {
+  it("UI45-2: one wide card, centred on the ink screen, with the logo inside", () => {
     render();
-    const panel = screen.getByRole("region", { name: "The Openow desk" });
-    for (const line of ["Orders that need a rider", "Riders and shops waiting for approval", "Cash, payments and monthly bills"]) {
-      expect(within(panel).getByText(line)).toBeTruthy();
-    }
+    expect(screen.queryByRole("region", { name: "The Openow desk" })).toBeNull();
     const main = screen.getByRole("main");
+    expect(main.className).toMatch(/place-items-center/);
     expect(main.className).toMatch(/min-h-dvh/);
-    expect(within(main).getByLabelText("Mobile number")).toBeTruthy();
+    const card = main.querySelector("[data-card]")!;
+    expect(card.className).toMatch(/max-w-\[34rem\]/);
+    expect(within(card as HTMLElement).getByRole("img", { name: "Openow" })).toBeTruthy();
+    expect(within(card as HTMLElement).getByLabelText("Mobile number")).toBeTruthy();
   });
 
   it("UI45-1: the eye button inside the field shows and hides the password", async () => {

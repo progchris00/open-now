@@ -6,7 +6,7 @@
  * never say which of the number or the password was wrong. After sign-in
  * the admin goes back to ?next= (an /admin page only) or the desk.
  */
-import { ClipboardList, Eye, EyeOff, ShieldCheck, UserCheck, Wallet } from "lucide-react";
+import { Eye, EyeOff, LockKeyhole, ShieldCheck, Smartphone } from "lucide-react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -54,18 +54,21 @@ function PasswordStep({ onDone }: { onDone: (step: AdminLoginStep) => void }) {
         login.mutate({ mobile: mobile.trim(), password }, { onSuccess: onDone });
       }}
     >
-      <Field label="Mobile number">
-        <Input
-          required
-          name="username"
-          inputMode="tel"
-          autoComplete="username"
-          placeholder="09XX XXX XXXX"
-          className="min-h-12"
-          value={mobile}
-          onChange={(e) => setMobile(e.target.value)}
-        />
-      </Field>
+      <div className="relative">
+        <Field label="Mobile number">
+          <Input
+            required
+            name="username"
+            inputMode="tel"
+            autoComplete="username"
+            placeholder="09XX XXX XXXX"
+            className="min-h-13 rounded-xl pl-11 text-base"
+            value={mobile}
+            onChange={(e) => setMobile(e.target.value)}
+          />
+        </Field>
+        <Smartphone aria-hidden="true" className="pointer-events-none absolute bottom-4 left-3.5 size-5 text-ad-muted" />
+      </div>
       {/* UI45-1: the eye sits inside the field, at the right. */}
       <div className="relative">
         <Field label="Password">
@@ -76,15 +79,16 @@ function PasswordStep({ onDone }: { onDone: (step: AdminLoginStep) => void }) {
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="min-h-12 pr-12"
+            className="min-h-13 rounded-xl pr-12 pl-11 text-base"
           />
         </Field>
+        <LockKeyhole aria-hidden="true" className="pointer-events-none absolute bottom-4 left-3.5 size-5 text-ad-muted" />
         <button
           type="button"
           aria-pressed={show}
           aria-label={show ? "Hide password" : "Show password"}
           onClick={() => setShow((on) => !on)}
-          className="absolute right-1 bottom-1 grid size-10 place-content-center rounded-md text-ad-muted hover:bg-ad-raised hover:text-ad-ink"
+          className="absolute right-1.5 bottom-1.5 grid size-10 place-content-center rounded-md text-ad-muted hover:bg-ad-raised hover:text-ad-ink"
         >
           {show ? <EyeOff aria-hidden="true" className="size-5" /> : <Eye aria-hidden="true" className="size-5" />}
         </button>
@@ -94,7 +98,7 @@ function PasswordStep({ onDone }: { onDone: (step: AdminLoginStep) => void }) {
           {passwordError(login.error)}
         </p>
       )}
-      <Button type="submit" size="lg" disabled={login.isPending}>
+      <Button type="submit" size="lg" disabled={login.isPending} className="mt-1 min-h-13 rounded-xl text-base">
         {login.isPending ? "Checking…" : "Continue"}
       </Button>
     </form>
@@ -136,8 +140,7 @@ function CodeStep({ step, next }: { step: AdminLoginStep; next: string }) {
             Set up your authenticator app
           </h2>
           <p className="text-sm text-ad-muted">
-            Add Openow to an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis) with this key,
-            then type the code it shows.
+            Add Openow to an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis) with this key, then type the code it shows.
           </p>
           {step.otpauth_url && <AuthenticatorQr url={step.otpauth_url} />}
           <p className="ad-num text-lg font-semibold tracking-wider break-all">{step.secret}</p>
@@ -204,77 +207,60 @@ export function AdminSignIn() {
   const [step, setStep] = useState<AdminLoginStep | null>(null);
   const at = step ? 1 : 0;
   return (
-    // UI45-1: two halves on desktop. The ink desk panel says what waits inside; the form sits on paper.
-    // Phones: the panel shrinks to a band with the logo. min-h-dvh with padding, so the keyboard can scroll the page.
-    <main id="content" className="grid min-h-dvh grid-rows-[auto_1fr] bg-ad-bg lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-none">
-      <section
-        aria-labelledby="desk-title"
-        data-bar
-        className="flex flex-col gap-6 bg-ad-bar px-5 py-5 text-ad-bar-ink lg:sticky lg:top-0 lg:border-r lg:border-white/10 lg:h-dvh lg:justify-between lg:px-12 lg:py-12 xl:px-16"
-      >
-        <div className="flex items-center gap-3">
-          <Image src="/admin/logo/openow-logo-dark.png" alt="Openow" width={148} height={32} className="h-7 w-auto lg:h-8" priority />
-          <p className="border-l border-ad-bar-muted/40 pl-3 text-lg font-bold text-ad-bar-muted">Admin</p>
-        </div>
-        <div className="hidden max-w-[26rem] gap-8 lg:grid">
-          <h2 id="desk-title" className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-ad-bar-ink">
-            The Openow desk
-          </h2>
-          <ul className="grid gap-5 text-lg">
-            {DESK.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex items-center gap-4">
-                <span aria-hidden="true" className="grid size-11 shrink-0 place-content-center rounded-xl bg-white/8 text-ad-amber">
-                  <Icon className="size-5" />
-                </span>
-                <span>{label}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p className="hidden items-center gap-2 text-sm text-ad-bar-muted lg:flex">
-          <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-ad-amber" />
-          For Openow staff. Sign-in needs your authenticator app.
-        </p>
-      </section>
-
-      <div className="grid content-start justify-items-center px-5 pt-8 pb-10 sm:px-10 lg:place-items-center lg:content-center lg:py-16">
-        <div className="grid w-full max-w-[24rem] gap-6">
-          <div className="grid gap-3">
-            <div className="flex items-center gap-3">
-              <p className="shrink-0 text-sm font-bold text-ad-green">{`Step ${at + 1} of 2`}</p>
-              <ol aria-label="Sign-in steps" className="grid flex-1 grid-cols-2 gap-1.5">
-                {["Password", "Authenticator code"].map((label, index) => (
-                  <li
-                    key={label}
-                    aria-current={index === at ? "step" : undefined}
-                    className={cn("h-1 rounded-full", index < at ? "bg-ad-green" : index === at ? "bg-ad-amber" : "bg-ad-line")}
-                  >
-                    <span className="sr-only">{`${label}${index < at ? ", done" : index === at ? ", now" : ""}`}</span>
-                  </li>
-                ))}
-              </ol>
+    // UI45-2: one wide card centred on the ink screen. A soft green glow and a fine grid give the ink depth;
+    // a thin gold edge tops the card. min-h-dvh with padding (not fixed centring), so the keyboard can scroll the page.
+    <main id="content" className="relative isolate grid min-h-dvh place-items-center overflow-hidden bg-ad-bar px-4 py-10 sm:px-8 sm:py-16">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_40rem_at_50%_-10%,rgb(46_160_110/0.28),transparent_70%),radial-gradient(40rem_30rem_at_50%_110%,rgb(214_160_60/0.12),transparent_70%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(rgb(255_255_255/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.035)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]"
+      />
+      <div className="grid w-full max-w-[34rem] gap-6">
+        <div
+          data-card
+          className="relative grid w-full max-w-[34rem] gap-7 overflow-hidden rounded-[1.75rem] bg-ad-surface px-6 py-9 shadow-[0_0_0_1px_rgb(255_255_255/0.08),0_30px_80px_-20px_rgb(0_0_0/0.6)] sm:px-12 sm:py-12"
+        >
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-ad-amber to-transparent" />
+          <div className="grid justify-items-center gap-5 text-center">
+            <div className="grid h-14 place-content-center rounded-2xl bg-ad-bar px-6 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]">
+              <Image src="/admin/logo/openow-logo-dark.png" alt="Openow" width={148} height={32} className="h-7 w-auto" priority />
             </div>
-            <h1 className="text-[2rem] leading-tight font-extrabold tracking-tight">{step ? "Enter your authenticator code" : "Sign in to the desk"}</h1>
-            <p className="text-ad-muted">{step ? "The code changes every 30 seconds." : "Use your Openow staff number and password."}</p>
+            <div className="grid justify-items-center gap-2">
+              <p className="rounded-full bg-ad-green-soft px-3 py-1 text-xs font-bold text-ad-green">{`Admin, step ${at + 1} of 2`}</p>
+              <h1 className="text-[2rem] leading-tight font-extrabold tracking-tight sm:text-[2.25rem]">
+                {step ? "Enter your authenticator code" : "Sign in to the desk"}
+              </h1>
+              <p className="max-w-[24rem] text-ad-muted">
+                {step ? "The code changes every 30 seconds." : "Use your Openow staff number and password."}
+              </p>
+            </div>
+            <ol aria-label="Sign-in steps" className="grid w-24 grid-cols-2 gap-1.5">
+              {["Password", "Authenticator code"].map((label, index) => (
+                <li
+                  key={label}
+                  aria-current={index === at ? "step" : undefined}
+                  className={cn("h-1 rounded-full", index < at ? "bg-ad-green" : index === at ? "bg-ad-amber" : "bg-ad-line")}
+                >
+                  <span className="sr-only">{`${label}${index < at ? ", done" : index === at ? ", now" : ""}`}</span>
+                </li>
+              ))}
+            </ol>
           </div>
           {params.get("why") === "idle" && !step && (
-            <p role="status" className="rounded-lg bg-ad-raised p-3 text-ad-ink">
+            <p role="status" className="rounded-xl bg-ad-raised p-3 text-ad-ink">
               You were signed out after {idleMinutes} minutes without activity.
             </p>
           )}
           {step ? <CodeStep step={step} next={next} /> : <PasswordStep onDone={setStep} />}
-          <p className="flex items-center gap-2 text-sm text-ad-muted lg:hidden">
-            <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-ad-amber-ink" />
-            For Openow staff.
-          </p>
         </div>
+        <p className="flex items-center justify-center gap-2 text-center text-sm text-ad-bar-muted">
+          <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-ad-amber" />
+          For Openow staff.
+        </p>
       </div>
     </main>
   );
 }
-
-const DESK = [
-  { icon: ClipboardList, label: "Orders that need a rider" },
-  { icon: UserCheck, label: "Riders and shops waiting for approval" },
-  { icon: Wallet, label: "Cash, payments and monthly bills" },
-];
