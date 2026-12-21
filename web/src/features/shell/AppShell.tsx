@@ -10,9 +10,10 @@
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 import { PhClock } from "@/components/clock/PhClock";
+import { Dialog } from "@/components/ui/dialog";
 import { RiderShell } from "@/features/rider/kit/RiderShell";
 import { Bell } from "@/features/notifications/Bell";
 import { SupportIcon } from "@/features/support/SupportIcon";
@@ -112,9 +113,60 @@ function BaseShell({ role, header, children }: AppShellProps) {
         </main>
       </div>
 
-      <nav aria-label="Main (phone)" className="fixed inset-x-0 bottom-0 z-30 flex gap-1 overflow-x-auto border-t border-line bg-surface px-2 py-2 xl:hidden">
-        <NavLinks role={role} variant="bottom" />
-      </nav>
+      {role === "merchant" ? (
+        <ShopPhoneBar />
+      ) : (
+        <nav aria-label="Main (phone)" className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t border-line bg-surface px-2 py-2 xl:hidden">
+          <NavLinks role={role} variant="bottom" />
+        </nav>
+      )}
     </div>
+  );
+}
+
+/** UI44-5: the shop's most used places on the phone bar; the rest behind More. */
+const SHOP_BAR = ["/merchant/orders", "/merchant/chat", "/merchant/products", "/merchant/profile"];
+
+function ShopPhoneBar() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const bar = SHOP_BAR.map((href) => NAV.merchant.find((item) => item.href === href)!);
+  const rest = NAV.merchant.filter((item) => !SHOP_BAR.includes(item.href));
+  const restCurrent = rest.some((item) => isCurrent(item, pathname, "merchant"));
+  const bottom = "flex min-h-12 min-w-0 flex-1 items-center justify-center text-center text-sm";
+  const link = (item: (typeof NAV)["merchant"][number], className: string, onClick?: () => void) => {
+    const current = isCurrent(item, pathname, "merchant");
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        onClick={onClick}
+        aria-current={current ? "page" : undefined}
+        className={cn(linkBase, current && linkCurrent, className)}
+      >
+        {item.label}
+      </Link>
+    );
+  };
+  return (
+    <>
+      <nav aria-label="Main (phone)" className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t border-line bg-surface px-2 py-2 xl:hidden">
+        {bar.map((item) => link(item, bottom))}
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          data-current={restCurrent ? "true" : undefined}
+          onClick={() => setOpen(true)}
+          className={cn(linkBase, restCurrent && linkCurrent, bottom)}
+        >
+          More
+        </button>
+      </nav>
+      {open && (
+        <Dialog title="More" onClose={() => setOpen(false)}>
+          <div className="grid gap-1">{rest.map((item) => link(item, "flex min-h-12 items-center", () => setOpen(false)))}</div>
+        </Dialog>
+      )}
+    </>
   );
 }

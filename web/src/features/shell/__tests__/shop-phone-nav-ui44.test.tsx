@@ -7,7 +7,7 @@ import { renderWithQuery } from "@/test/render";
 
 import { AppShell } from "../AppShell";
 
-let pathname = "/merchant/hours";
+const pathname = "/merchant/hours";
 vi.mock("next/navigation", () => ({
   usePathname: () => pathname,
   useRouter: () => ({ push: vi.fn() }),
