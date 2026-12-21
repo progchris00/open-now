@@ -27,7 +27,7 @@ describe("one page template (UI5-7)", () => {
     expect(within(header).getByText("Give waiting orders a rider.").className).toContain("max-w-[70ch]");
     expect(within(header).getByRole("button", { name: "Add" })).toBeTruthy();
     expect(within(header).getByLabelText("Area")).toBeTruthy();
-    expect(header.className).toContain("border-b");
+    expect(header.className).not.toContain("border-b"); // UI43-2: a compact page line, no rule
   });
 
   it("every admin page opens with PageHeader, none with its own h1", () => {
