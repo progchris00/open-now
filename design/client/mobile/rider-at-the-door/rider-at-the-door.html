@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenNow — Your Rider Is Here</title>
+    <link rel="stylesheet" href="rider-at-the-door.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main class="device">
+      <div class="app-screen">
+        <header class="app-header">
+          <button class="back-button" aria-label="Go back">
+            <img
+              class="back-icon"
+              src="../../assets/icons/utility/arrow-right.svg"
+              alt="Back"
+              aria-hidden="true"
+            />
+          </button>
+          <div class="header-copy">
+            <h1>Your rider is here</h1>
+            <p>Meet your rider and complete the payment.</p>
+          </div>
+        </header>
+        <div class="scroll-area">
+          <section class="rider-card">
+            <div
+              class="rider-avatar-wrapper"
+              aria-label="Rider illustration placeholder"
+            >
+              <img
+                class="rider-avatar-icon"
+                src="../../assets/graphics-illustrations/mobile/order-status/rider-profile.png"
+                alt="Rider"
+              />
+            </div>
+            <div class="rider-details">
+              <h2>Juan Dela Cruz</h2>
+              <p>Arrived at your location</p>
+            </div>
+            <div class="rider-actions">
+              <button class="contact-button" aria-label="Call rider">
+                <img
+                  class="phone-icon"
+                  src="../../assets/icons/utility/phone-filled.svg"
+                  alt="Call"
+                />
+              </button>
+              <button class="contact-button" aria-label="Message rider">
+                <img
+                  class="message-icon"
+                  src="../../assets/icons/utility/message.svg"
+                  alt="Message"
+                />
+              </button>
+            </div>
+          </section>
+          <section class="cash-card">
+            <div
+              class="cash-illustration-wrapper"
+              aria-label="Cash illustration placeholder"
+            >
+              <img
+                class="cash-icon"
+                src="../../assets/icons/utility/cash2.svg"
+                alt="Cash"
+              />
+            </div>
+            <div class="cash-divider"></div>
+            <div class="cash-copy">
+              <h2>Amount to pay in cash</h2>
+              <div class="cash-amount">₱235.00</div>
+            </div>
+          </section>
+          <section class="bill-card">
+            <h2>Your bill</h2>
+            <div class="bill-row">
+              <span>Order total</span><strong>₱235.00</strong>
+            </div>
+            <div class="bill-row">
+              <span>Senior / PWD discount</span><strong>−₱0.00</strong>
+            </div>
+            <div class="bill-divider"></div>
+            <div class="change-row">
+              <span>Your change</span><strong>₱0.00</strong>
+            </div>
+          </section>
+          <div class="payment-note">
+            <div
+              class="note-icon-wrapper"
+              aria-label="Information icon placeholder"
+            >
+              <img
+                class="note-icon"
+                src="../../assets/icons/utility/more-info.svg"
+                alt="Note"
+                aria-hidden="true"
+              />
+            </div>
+            <p>
+              Pay the rider and take your change. The rider will mark the order
+              as delivered.
+            </p>
+          </div>
+        </div>
+        <nav class="bottom-nav" aria-label="Main navigation">
+          <a class="nav-item" href="#"
+            ><img
+              class="nav-home-icon"
+              src="../../assets/icons/navigation/home-default.svg"
+              alt="Home"
+              aria-hidden="true"
+            />
+            <span>Home</span>
+          </a>
+
+          <a class="nav-item active" href="#" aria-current="page"
+            ><span class="nav-active-icon">
+              <img
+                class="nav-orders-icon"
+                src="../../assets/icons/navigation/orders-active.svg"
+                alt="Orders"
+                aria-hidden="true"
+              />
+            </span>
+            <span>Orders</span>
+          </a>
+
+          <a class="nav-item" href="#">
+            <img
+              class="nav-account-icon"
+              src="../../assets/icons/navigation/account-default.svg"
+              alt="Account"
+              aria-hidden="true"
+            />
+            <span>Account</span>
+          </a>
+        </nav>
+      </div>
+    </main>
+  </body>
+</html>

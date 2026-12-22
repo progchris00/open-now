@@ -1,0 +1,477 @@
+/* OpenNow — Rider arrived / cash payment screen. Replace blank placeholders with your assets. */
+:root {
+  --color-brand-orange: #f45b35;
+  --color-brand-green: #0b4b38;
+  --color-brand-yellow: #e8bd43;
+  --color-surface-cream: #faf7f1;
+  --color-text-charcoal: #242624;
+  --color-white: #fff;
+  --color-border: #e8e2d8;
+  --color-soft-green: #eaf2e4;
+  --font-family-sans:
+    "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+body {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #e9eceb;
+  color: var(--color-text-charcoal);
+  font-family: var(--font-family-sans);
+  -webkit-font-smoothing: antialiased;
+}
+button,
+a {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+.device {
+  width: min(430px, 100vw);
+  height: min(900px, 100dvh);
+  overflow: hidden;
+  background: var(--color-surface-cream);
+  border: 1px solid rgba(60, 70, 64, 0.2);
+  box-shadow: 0 10px 35px rgba(20, 30, 25, 0.14);
+}
+.app-screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--color-surface-cream);
+}
+.app-header {
+  display: flex;
+  align-items: center;
+  flex: 0 0 125px;
+  padding: 12px 24px 12px;
+  color: #fff;
+  background: var(--color-brand-green);
+}
+.back-button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.09);
+}
+.back-icon {
+  width: 22px;
+  height: 22px;
+  transform: rotate(180deg);
+}
+.header-copy {
+  position: relative;
+  left: -10px;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.header-copy h1 {
+  margin: 0;
+  font-size: 25px;
+  line-height: 1.18;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+.header-copy p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.scroll-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 0 14px 20px;
+  background: #fff;
+  z-index: 2;
+  border-top-left-radius: 14px;
+  border-top-right-radius: 14px;
+  margin-top: -15px;
+}
+.scroll-area::-webkit-scrollbar {
+  display: none;
+}
+.rider-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 15px;
+  border: 1px solid rgba(232, 226, 216, 0.75);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 4px 12px rgba(36, 38, 36, 0.035);
+}
+.rider-avatar-wrapper {
+  flex: 0 0 58px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #e8f0e3;
+  overflow: hidden;
+
+  .rider-avatar-icon {
+    width: 100%;
+    height: auto;
+  }
+}
+.rider-details {
+  flex: 1;
+  min-width: 0;
+}
+.rider-details h2 {
+  margin: 0;
+  color: #111312;
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.45px;
+}
+.rider-details p {
+  margin: 0;
+  color: #626561;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.rider-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+.contact-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #e8f0e3;
+}
+.phone-icon {
+  width: 25px;
+  height: auto;
+}
+.message-icon {
+  width: 32px;
+  height: auto;
+  transform: translateY(-1px);
+}
+.cash-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 126px;
+  margin-top: 14px;
+  padding: 18px 16px;
+  border-radius: 24px;
+  background: #edf3e5;
+}
+.cash-illustration-wrapper {
+  flex: 0 0 72px;
+  width: 72px;
+  height: 62px;
+  border-radius: 10px;
+  background: transparent;
+}
+.cash-icon {
+  width: 100%;
+  height: auto;
+  transform: scale(1.1) translateX(3px) translateY(-5px);
+}
+.cash-divider {
+  align-self: stretch;
+  flex: 0 0 1px;
+  background: #ccd9c3;
+}
+.cash-copy {
+  flex: 1;
+  min-width: 0;
+}
+.cash-copy h2 {
+  margin: 0 0 10px;
+  color: var(--color-brand-green);
+  font-size: 17px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.35px;
+}
+.cash-amount {
+  display: inline-block;
+  max-width: 100%;
+  padding: 8px 13px;
+  border-radius: 30px;
+  background: #e2eedb;
+  color: var(--color-brand-green);
+  font-size: 29px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bill-card {
+  margin-top: 14px;
+  padding: 18px 17px 16px;
+  border: 1px solid rgba(232, 226, 216, 0.75);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 12px rgba(36, 38, 36, 0.035);
+}
+.bill-card h2 {
+  margin: 0 0 18px;
+  color: #111312;
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.bill-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 13px;
+  color: #171918;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.bill-row span {
+  min-width: 0;
+}
+.bill-row strong {
+  flex: 0 0 auto;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.bill-divider {
+  height: 1px;
+  margin: 14px 0 10px;
+  background: var(--color-border);
+}
+.change-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 -7px;
+  padding: 10px 12px;
+  border-radius: 15px;
+  background: #eaf2e4;
+  color: #111312;
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.change-row strong {
+  color: var(--color-brand-green);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.payment-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 16px 5px 8px;
+}
+.note-icon-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e8f0e3;
+}
+.note-icon {
+  width: 22px;
+  height: auto;
+}
+.payment-note p {
+  margin: 2px 0 0;
+  color: #626561;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.bottom-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  flex: 0 0 88px;
+  min-height: 88px;
+  padding: 8px 14px 10px;
+  border-top: 1px solid rgba(232, 226, 216, 0.75);
+  background: #fff;
+}
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  color: #626561;
+  text-decoration: none;
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 600;
+  gap: 2px;
+
+  .nav-home-icon {
+    width: 32px;
+    height: auto;
+  }
+
+  .nav-orders-icon {
+    width: 32px;
+    height: auto;
+  }
+
+  .nav-account-icon {
+    width: 31px;
+    height: auto;
+  }
+}
+.nav-active-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 42px;
+  border-radius: 15px;
+  background: var(--color-brand-green);
+}
+.orders-icon {
+  width: 24px;
+  height: 24px;
+}
+.nav-item.active {
+  color: var(--color-brand-green);
+}
+@media (max-width: 480px) {
+  body {
+    display: block;
+    background: var(--color-surface-cream);
+  }
+  .device {
+    width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .app-header {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .scroll-area {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+@media (max-height: 760px) and (min-width: 481px) {
+  .app-header {
+    padding-top: 16px;
+    padding-bottom: 20px;
+  }
+  .rider-card {
+    min-height: 94px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .cash-card {
+    min-height: 108px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .bill-card {
+    padding-top: 14px;
+    padding-bottom: 12px;
+  }
+  .bottom-nav {
+    flex-basis: 76px;
+    min-height: 76px;
+  }
+}
+@media (max-width: 360px) {
+  .app-header {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .header-copy h1 {
+    font-size: 21px;
+  }
+  .header-copy p {
+    font-size: 12px;
+  }
+  .rider-card {
+    gap: 9px;
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+  .rider-avatar-placeholder {
+    flex-basis: 48px;
+    width: 48px;
+    height: 48px;
+  }
+  .rider-details h2 {
+    font-size: 16px;
+  }
+  .rider-details p {
+    font-size: 12px;
+  }
+  .rider-actions {
+    gap: 6px;
+  }
+  .contact-button {
+    width: 36px;
+    height: 36px;
+  }
+  .cash-card {
+    gap: 10px;
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+  .cash-illustration-placeholder {
+    flex-basis: 52px;
+    width: 52px;
+  }
+  .cash-copy h2 {
+    font-size: 14px;
+  }
+  .cash-amount {
+    padding: 7px 9px;
+    font-size: 23px;
+  }
+  .bill-row,
+  .bill-row strong {
+    font-size: 13px;
+  }
+  .change-row {
+    font-size: 15px;
+  }
+  .change-row strong {
+    font-size: 16px;
+  }
+}
