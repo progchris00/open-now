@@ -119,7 +119,7 @@ p {
 
 .app-header {
   width: 100%;
-  height: 190px;
+  height: 135px;
 
   flex-shrink: 0;
 
@@ -851,7 +851,7 @@ p {
 
 @media (max-height: 800px) {
   .app-header {
-    height: 155px;
+    height: 125px;
 
     padding-top: 30px;
   }
@@ -943,7 +943,7 @@ p {
   }
 
   .app-header {
-    height: 185px;
+    height: 135px;
 
     padding-top: 36px;
   }

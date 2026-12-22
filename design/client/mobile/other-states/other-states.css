@@ -1,0 +1,863 @@
+/* ==========================================
+   OPENNOW — ORDER PENDING / OTHER STATES
+   Native mobile interface inside laptop
+   browser viewport
+========================================== */
+
+/* ------------------------------------------
+   DESIGN TOKENS
+------------------------------------------ */
+
+:root {
+  --color-brand-green: #173d32;
+  --color-brand-orange: #f45b35;
+  --color-brand-yellow: #e8bd43;
+  --color-brand-coral: #e9685d;
+
+  --color-background: #faf8f4;
+  --color-surface: #ffffff;
+  --color-text: #242624;
+  --color-text-muted: #626460;
+
+  --color-border: #e7e2d9;
+
+  --color-green-light: #e8efe3;
+  --color-green-soft: #eff4eb;
+
+  --color-orange-light: #fff0d9;
+  --color-orange-soft: #fce8ce;
+
+  --color-coral-light: #fce9e1;
+
+  --font-family:
+    "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+
+  --radius-card: 18px;
+  --radius-control: 12px;
+}
+
+/* ------------------------------------------
+   RESET
+------------------------------------------ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+
+  font-family: var(--font-family);
+  color: var(--color-text);
+
+  background: #e8eae6;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+button,
+a {
+  font-family: inherit;
+}
+
+button {
+  border: none;
+  cursor: pointer;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--color-brand-orange);
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   APP SHELL
+========================================== */
+
+/*
+   Desktop browser:
+   Centered mobile-width app.
+
+   No fake browser frame, toolbar,
+   laptop mockup, or device metadata.
+*/
+
+.app-shell {
+  width: min(100%, 430px);
+  height: 100dvh;
+
+  margin: 0 auto;
+
+  overflow: hidden;
+
+  background: var(--color-background);
+
+  box-shadow: 0 0 30px rgba(20, 40, 30, 0.08);
+}
+
+.app-screen {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  background: var(--color-background);
+}
+
+/* ==========================================
+   HEADER
+========================================== */
+
+.app-header {
+  width: 100%;
+  height: 135px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  padding: 45px 22px 0;
+
+  background: var(--color-brand-green);
+  color: #ffffff;
+}
+
+.header-button {
+  width: 46px;
+  height: 46px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 13px;
+
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.back-icon {
+  transform: rotate(180deg);
+}
+
+.support-icon {
+  width: 30px;
+  height: auto;
+}
+
+.header-title {
+  flex: 1;
+
+  min-width: 0;
+
+  text-align: center;
+
+  padding: 3px 8px 0;
+}
+
+.header-title h1 {
+  font-size: 28px;
+  font-weight: 800;
+
+  line-height: 1;
+  letter-spacing: -0.8px;
+
+  white-space: nowrap;
+}
+
+.header-title p {
+  margin-top: 2px;
+
+  font-size: 15px;
+  font-weight: 300;
+
+  line-height: 1.4;
+
+  color: rgba(255, 255, 255, 0.92);
+
+  white-space: nowrap;
+}
+
+/* ==========================================
+   APP CONTENT
+========================================== */
+
+/*
+   Only this area scrolls.
+   Header and bottom navigation remain fixed.
+*/
+
+.app-content {
+  flex: 1;
+
+  min-height: 0;
+
+  position: relative;
+  z-index: 1;
+
+  margin-top: -22px;
+
+  padding: 12px 18px 28px;
+
+  background: var(--color-background);
+
+  border-radius: 30px 30px 0 0;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  overscroll-behavior: contain;
+
+  -webkit-overflow-scrolling: touch;
+
+  scrollbar-width: none;
+}
+
+.app-content::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================
+   WAITING FOR SHOP CARD
+========================================== */
+
+.waiting-card {
+  width: 100%;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: var(--color-background);
+}
+
+.status-icon {
+  width: 54px;
+  height: 54px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 16px;
+
+  background: var(--color-green-light);
+
+  .shop-icon {
+    width: 40px;
+    height: auto;
+  }
+}
+
+.status-content {
+  flex: 1;
+
+  min-width: 0;
+}
+
+.status-content h2 {
+  font-size: 19px;
+  font-weight: 800;
+
+  line-height: 1.25;
+
+  color: #111111;
+}
+
+.status-content p {
+  font-size: 13px;
+  font-weight: 400;
+
+  line-height: 1.25;
+
+  color: var(--color-text-muted);
+}
+
+/* ==========================================
+   COUNTDOWN CARD
+========================================== */
+
+.countdown-card {
+  width: 100%;
+
+  min-height: 54px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  padding: 10px 16px;
+
+  background: var(--color-orange-light);
+
+  border-radius: 16px;
+}
+
+.countdown-icon {
+  width: 36px;
+  height: 36px;
+
+  flex-shrink: 0;
+}
+
+.countdown-divider {
+  width: 1px;
+  height: 42px;
+
+  flex-shrink: 0;
+
+  background: rgba(232, 189, 67, 0.35);
+}
+
+.countdown-label {
+  flex: 1;
+}
+
+.countdown-label p {
+  font-size: 13px;
+  font-weight: 700;
+
+  line-height: 1.4;
+
+  color: var(--color-brand-green);
+  white-space: nowrap;
+}
+
+.countdown-timer {
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 8px 10px;
+
+  background: #fff4dd;
+
+  border-radius: 14px;
+
+  font-size: 14px;
+  font-weight: 800;
+
+  color: var(--color-brand-orange);
+
+  white-space: nowrap;
+}
+
+/* ==========================================
+   STATUS GROUPS
+========================================== */
+
+.status-group {
+  width: 100%;
+
+  margin-top: 20px;
+}
+
+.group-title {
+  margin-bottom: 6px;
+
+  font-size: 16px;
+  font-weight: 700;
+
+  line-height: 1.35;
+
+  color: var(--color-text-muted);
+}
+
+/* ==========================================
+   INFORMATION CARDS
+========================================== */
+
+.info-card {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+
+  gap: 16px;
+
+  padding: 12px 16px;
+
+  background: #f7f1e9;
+
+  border-radius: 20px;
+}
+
+.info-icon-wrapper {
+  width: 48px;
+  height: 48px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--color-green-light);
+
+  border-radius: 12px;
+
+  .driver-icon {
+    width: 33.75px;
+    height: auto;
+    transform: translateX(2px);
+  }
+}
+
+.info-content {
+  flex: 1;
+
+  min-width: 0;
+}
+
+.info-content h2 {
+  font-size: 19px;
+  font-weight: 800;
+
+  line-height: 1.3;
+
+  color: #111111;
+}
+
+.info-content p {
+  font-size: 12.75px;
+  font-weight: 400;
+
+  line-height: 1.25;
+
+  color: var(--color-text-muted);
+}
+
+/* ==========================================
+   REJECTION CARD
+========================================== */
+
+.rejected-card {
+  background: #f7f1e9;
+
+  .info-icon-wrapper {
+    background: var(--color-coral-light);
+  }
+}
+
+.rejected-icon {
+  width: 28px;
+  height: auto;
+}
+
+/* ==========================================
+   FIND ANOTHER SHOP BUTTON
+========================================== */
+
+.action-section {
+  width: 100%;
+
+  margin-top: 24px;
+  margin-bottom: 16px;
+}
+
+.find-shop-button {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 12px;
+
+  border: 2px solid var(--color-brand-green);
+
+  border-radius: 16px;
+
+  background: transparent;
+
+  color: var(--color-brand-green);
+
+  font-size: 19px;
+  font-weight: 700;
+
+  line-height: 1.3;
+
+  transition:
+    background 0.2s ease,
+    transform 0.15s ease;
+}
+
+.find-shop-button:hover {
+  background: var(--color-green-soft);
+}
+
+.find-shop-button:active {
+  transform: scale(0.985);
+}
+
+/* ==========================================
+   BOTTOM NAVIGATION
+========================================== */
+
+.bottom-navigation {
+  width: 100%;
+
+  height: 88px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+
+  padding: 6px 12px 8px;
+
+  background: var(--color-background);
+
+  border-top: 1px solid var(--color-border);
+}
+
+.nav-item {
+  flex: 1;
+
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--color-text-muted);
+
+  font-size: 13px;
+  font-weight: 500;
+
+  line-height: 1.3;
+}
+
+.nav-icon {
+  width: 64px;
+  height: 40px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 16px;
+
+  .home-icon,
+  .order-icon {
+    width: 32px;
+    height: auto;
+  }
+
+  .account-icon {
+    width: 30px;
+    height: auto;
+  }
+}
+
+/* Active Orders navigation */
+
+.nav-item.active {
+  color: var(--color-brand-green);
+
+  font-weight: 700;
+}
+
+.nav-item.active .nav-icon {
+  width: 72px;
+
+  background: var(--color-brand-green);
+}
+
+/* ==========================================
+   LAPTOP BROWSER HEIGHT ADAPTATION
+========================================== */
+
+/*
+   Compact vertical spacing for shorter
+   browser viewports while preserving the
+   internal scroll behavior.
+*/
+
+@media (max-height: 800px) {
+  .app-header {
+    height: 125px;
+
+    padding-top: 30px;
+  }
+
+  .header-title h1 {
+    font-size: 25px;
+  }
+
+  .header-title p {
+    margin-top: 2px;
+
+    font-size: 14px;
+  }
+
+  .app-content {
+    padding-top: 12px;
+    padding-bottom: 20px;
+  }
+
+  .waiting-card {
+    min-height: 100px;
+
+    padding: 12px;
+  }
+
+  .status-icon {
+    width: 54px;
+    height: 54px;
+  }
+
+  .status-content h2 {
+    font-size: 17px;
+  }
+
+  .status-content p {
+    margin-top: 5px;
+
+    font-size: 13px;
+  }
+
+  .countdown-card {
+    min-height: 70px;
+
+    padding: 12px;
+  }
+
+  .countdown-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .countdown-label p {
+    font-size: 13px;
+  }
+
+  .countdown-timer {
+    min-width: 68px;
+
+    padding: 8px 10px;
+
+    font-size: 17px;
+  }
+
+  .status-group {
+    margin-top: 22px;
+  }
+
+  .group-title {
+    margin-bottom: 2px;
+
+    font-size: 14px;
+  }
+
+  .info-card {
+    gap: 12px;
+    padding: 8px;
+  }
+
+  .info-icon {
+    width: 60px;
+    height: 60px;
+  }
+
+  .info-content h2 {
+    font-size: 16px;
+  }
+
+  .info-content p {
+    font-size: 11px;
+  }
+
+  .action-section {
+    margin-top: 18px;
+  }
+
+  .find-shop-button {
+    min-height: 62px;
+
+    font-size: 17px;
+  }
+
+  .bottom-navigation {
+    height: 78px;
+  }
+}
+
+/* ==========================================
+   NARROW BROWSER / MOBILE
+========================================== */
+
+@media (max-width: 600px) {
+  html,
+  body {
+    background: var(--color-background);
+  }
+
+  .app-shell {
+    width: 100%;
+    height: 100dvh;
+
+    box-shadow: none;
+  }
+
+  .app-header {
+    height: 135px;
+
+    padding-top: 36px;
+  }
+
+  .bottom-navigation {
+    height: 88px;
+  }
+}
+
+/* ==========================================
+   VERY NARROW MOBILE
+========================================== */
+
+@media (max-width: 360px) {
+  .app-header {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .header-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .header-title h1 {
+    font-size: 23px;
+  }
+
+  .header-title p {
+    font-size: 12px;
+  }
+
+  .app-content {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .waiting-card {
+    gap: 10px;
+
+    padding: 12px;
+  }
+
+  .status-icon {
+    width: 54px;
+    height: 54px;
+  }
+
+  .status-content h2 {
+    font-size: 15px;
+  }
+
+  .status-content p {
+    font-size: 12px;
+  }
+
+  .countdown-card {
+    gap: 8px;
+
+    padding: 10px;
+  }
+
+  .countdown-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .countdown-label p {
+    font-size: 11px;
+  }
+
+  .countdown-timer {
+    min-width: 58px;
+
+    padding: 7px 8px;
+
+    font-size: 14px;
+  }
+
+  .info-card {
+    gap: 10px;
+
+    padding: 10px;
+  }
+
+  .info-icon {
+    width: 52px;
+    height: 52px;
+  }
+
+  .info-content h2 {
+    font-size: 14px;
+  }
+
+  .info-content p {
+    font-size: 12px;
+  }
+
+  .group-title {
+    font-size: 13px;
+  }
+
+  .find-shop-button {
+    font-size: 15px;
+  }
+
+  .bottom-navigation {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .nav-item {
+    font-size: 12px;
+  }
+
+  .nav-item.active .nav-icon {
+    width: 64px;
+  }
+}
+
+/* ==========================================
+   ACCESSIBILITY
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}

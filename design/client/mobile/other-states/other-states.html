@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>OpenNow | Order Pending</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="other-states.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <div class="app-screen">
+        <!-- Header -->
+        <header class="app-header">
+          <button class="header-button back-button" aria-label="Back">
+            <img
+              class="back-icon"
+              src="../../assets/icons/utility/arrow-right.svg"
+              alt="Back"
+            />
+          </button>
+
+          <div class="header-title">
+            <h1>Order Status</h1>
+            <p>Track your order in real time</p>
+          </div>
+
+          <button class="header-button support-button" aria-label="Support">
+            <img
+              class="support-icon"
+              src="../../assets/icons/utility/customer-support.svg"
+              alt="Customer Support"
+              aria-hidden="true"
+            />
+          </button>
+        </header>
+
+        <!-- Scrollable content -->
+        <main class="app-content">
+          <!-- Waiting for shop -->
+          <section class="waiting-card">
+            <div class="status-icon">
+              <img
+                class="shop-icon"
+                src="../../assets/icons/utility/shop.svg"
+                alt="Shop"
+                aria-hidden="true"
+              />
+            </div>
+
+            <div class="status-content">
+              <h2>Waiting for the shop</h2>
+              <p>We’re sending your order to the shop.</p>
+            </div>
+          </section>
+
+          <!-- Acceptance countdown -->
+          <section class="countdown-card">
+            <img
+              class="countdown-icon"
+              src="../../assets/icons/utility/timer.svg"
+              alt="Countdown"
+              aria-hidden="true"
+            />
+
+            <div class="countdown-divider"></div>
+
+            <div class="countdown-label">
+              <p>Time left for the shop to accept</p>
+            </div>
+
+            <div class="countdown-timer">00:30</div>
+          </section>
+
+          <!-- No order yet -->
+          <section class="status-group">
+            <h3 class="group-title">No order yet</h3>
+
+            <div class="info-card">
+              <div class="info-icon-wrapper">
+                <img
+                  class="driver-icon"
+                  src="../../assets/icons/utility/finding-driver.svg"
+                  alt="Finding a Driver"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div class="info-content">
+                <h2>Finding a rider</h2>
+                <p>An admin is helping.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Cancellation information -->
+          <section class="status-group">
+            <h3 class="group-title">Free to cancel</h3>
+
+            <div class="info-card">
+              <div class="info-icon-wrapper">
+                <img
+                  class="cancel-icon"
+                  src="../../assets/icons/utility/free-to-cancel.svg"
+                  alt="Free to cancel"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div class="info-content">
+                <h2>Free to cancel</h2>
+                <p>
+                  You can cancel this order while waiting for the shop to
+                  accept.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Rejection information -->
+          <section class="status-group">
+            <h3 class="group-title">If the shop rejects</h3>
+
+            <div class="info-card rejected-card">
+              <div class="info-icon-wrapper">
+                <img
+                  class="rejected-icon"
+                  src="../../assets/icons/utility/x-circle.svg"
+                  alt="Rejected"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div class="info-content">
+                <h2>Rejected</h2>
+                <p>Reason from the shop will appear here.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Find another shop -->
+          <section class="action-section">
+            <button class="find-shop-button">Find another shop</button>
+          </section>
+        </main>
+
+        <!-- Bottom navigation -->
+        <nav class="bottom-navigation" aria-label="Main navigation">
+          <a href="#" class="nav-item">
+            <div class="nav-icon">
+              <img
+                class="home-icon"
+                src="../../assets/icons/navigation/home-default.svg"
+                alt="Home Icon"
+                aria-label="Home Button"
+              />
+            </div>
+
+            <span>Home</span>
+          </a>
+
+          <a href="#" class="nav-item active">
+            <div class="nav-icon">
+              <img
+                class="order-icon"
+                src="../../assets/icons/navigation/orders-active.svg"
+                alt="Orders Icon"
+                aria-label="Orders Button"
+              />
+            </div>
+
+            <span>Orders</span>
+          </a>
+
+          <a href="#" class="nav-item">
+            <div class="nav-icon">
+              <img
+                class="account-icon"
+                src="../../assets/icons/navigation/account-default.svg"
+                alt="Account Icon"
+                aria-label="Account Button"
+              />
+            </div>
+
+            <span>Account</span>
+          </a>
+        </nav>
+      </div>
+    </main>
+  </body>
+</html>
