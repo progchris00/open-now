@@ -1,0 +1,552 @@
+/* =====================================
+   OpenNow Design System
+===================================== */
+
+:root {
+  --color-brand-green: #173d32;
+  --color-brand-orange: #f45b35;
+
+  --color-background: #faf8f4;
+  --color-text: #242624;
+  --color-muted: #777777;
+
+  --color-border: #e7e2d9;
+  --color-checkbox-border: #cbd5bf;
+  --color-card-background: #f1f2e6;
+  --color-card-icon-background: #e5ebd8;
+
+  --font-family: "Inter", system-ui, sans-serif;
+}
+
+/* =====================================
+   Reset
+===================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-family);
+  background: #e9e7e1;
+  color: var(--color-text);
+}
+
+/* =====================================
+   Mobile App Viewport
+===================================== */
+
+.mobile-app {
+  width: 100%;
+  max-width: 430px;
+
+  height: 100vh;
+  height: 100dvh;
+
+  margin: 0 auto;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  background: var(--color-brand-green);
+}
+
+/* =====================================
+   Header
+===================================== */
+
+.app-header {
+  flex: 0 0 112px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 24px 22px 20px 28px;
+
+  background: var(--color-brand-green);
+  color: var(--color-background);
+}
+
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  min-width: 0;
+  margin-right: 20%;
+}
+
+.header-title h1 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+
+  white-space: nowrap;
+}
+
+.header-icon {
+  width: 32px;
+  height: 32px;
+
+  flex-shrink: 0;
+}
+
+.back-button {
+  width: 40px;
+  height: 40px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border: none;
+  border-radius: 13px;
+
+  background: rgba(255, 255, 255, 0.08);
+
+  cursor: pointer;
+}
+
+.back-icon {
+  width: 22px;
+  height: 22px;
+  transform: rotate(180deg);
+}
+
+/* =====================================
+   Main Content Surface
+===================================== */
+
+.app-content {
+  flex: 1;
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  background: var(--color-background);
+
+  border-radius: 38px 38px 0 0;
+}
+
+/* =====================================
+   Scrollable Form Area
+===================================== */
+
+.form-content {
+  flex: 1;
+  min-height: 0;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  padding: 22px 20px 28px;
+
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+
+  scrollbar-width: thin;
+  scrollbar-color: #d6d0c7 transparent;
+}
+
+.form-content::-webkit-scrollbar {
+  width: 5px;
+}
+
+.form-content::-webkit-scrollbar-thumb {
+  background: #d6d0c7;
+  border-radius: 10px;
+}
+
+/* =====================================
+   Intro Text
+===================================== */
+
+.intro-text {
+  font-size: 16px;
+  font-weight: 400;
+
+  line-height: 1.5;
+
+  color: #777777;
+
+  margin-block: 6px 10px;
+}
+
+/* =====================================
+   Order Details Card
+===================================== */
+
+.order-details-card {
+  width: 100%;
+  min-height: 78px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  padding: 14px 15px;
+
+  border: none;
+  border-radius: 18px;
+
+  background: var(--color-card-background);
+
+  text-align: left;
+
+  cursor: pointer;
+
+  margin-bottom: 18px;
+}
+
+.order-icon-container {
+  width: 54px;
+  height: 50px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 16px;
+
+  background: var(--color-card-icon-background);
+}
+
+.order-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.order-details-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.order-details-text h2 {
+  font-size: 19px;
+  font-weight: 700;
+
+  line-height: 1.35;
+
+  color: var(--color-brand-green);
+}
+
+.order-details-text p {
+  font-size: 14px;
+  font-weight: 400;
+
+  line-height: 1.4;
+
+  color: #777777;
+}
+
+.order-arrow {
+  width: 24px;
+  height: 24px;
+
+  flex-shrink: 0;
+}
+
+/* =====================================
+   Unauthorized Order Checkbox
+===================================== */
+
+.unauthorized-option {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  min-height: 42px;
+
+  cursor: pointer;
+
+  margin-bottom: 18px;
+}
+
+.unauthorized-option input {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  opacity: 0;
+
+  pointer-events: none;
+}
+
+.checkbox-box {
+  width: 20px;
+  height: 20px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border: 1.5px solid var(--color-checkbox-border);
+  border-radius: 4px;
+
+  background: transparent;
+}
+
+.checkbox-check {
+  display: none;
+
+  width: 14px;
+  height: 14px;
+  overflow: hidden;
+
+  .check-icon {
+    -webkit-user-select: none;
+    user-select: none;
+
+    width: 100%;
+    height: auto;
+    transform: scale(1.1) translateY(-1px);
+  }
+}
+
+.unauthorized-option input:checked + .checkbox-box {
+  background: var(--color-brand-green);
+  border-color: var(--color-brand-green);
+}
+
+.unauthorized-option input:checked + .checkbox-box .checkbox-check {
+  display: block;
+}
+
+.unauthorized-option input:focus-visible + .checkbox-box {
+  outline: 2px solid var(--color-brand-orange);
+  outline-offset: 3px;
+}
+
+.checkbox-label {
+  font-size: 17px;
+  font-weight: 400;
+
+  line-height: 1.4;
+
+  color: var(--color-brand-green);
+}
+
+/* =====================================
+   Description Field
+===================================== */
+
+.description-box {
+  position: relative;
+
+  width: 100%;
+  height: 116px;
+
+  border: 1px solid #dcd8d2;
+  border-radius: 17px;
+
+  background: transparent;
+
+  overflow: hidden;
+}
+
+.description-box:focus-within {
+  border-color: var(--color-brand-green);
+}
+
+.description-box textarea {
+  width: 100%;
+  height: 100%;
+
+  padding: 14px 14px 35px;
+
+  border: none;
+  outline: none;
+
+  resize: none;
+
+  background: transparent;
+
+  font-family: var(--font-family);
+  font-size: 16px;
+  font-weight: 400;
+
+  line-height: 1.5;
+
+  color: var(--color-text);
+}
+
+.description-box textarea::placeholder {
+  color: #777777;
+  opacity: 1;
+}
+
+.character-count {
+  position: absolute;
+
+  right: 14px;
+  bottom: 11px;
+
+  font-size: 12px;
+  font-weight: 400;
+
+  color: #777777;
+}
+
+/* =====================================
+   Fixed Bottom Action
+===================================== */
+
+.form-footer {
+  flex-shrink: 0;
+
+  padding: 16px 20px 38px;
+
+  background: var(--color-background);
+}
+
+.submit-button {
+  width: 100%;
+  padding-block: 13.5px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 50px;
+
+  background: var(--color-brand-orange);
+
+  color: #ffffff;
+
+  font-family: var(--font-family);
+  font-size: 20px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.submit-button:hover {
+  background: #e94e2a;
+}
+
+.submit-button:active {
+  transform: scale(0.99);
+}
+
+/* =====================================
+   Desktop Browser Presentation
+===================================== */
+
+@media (min-width: 431px) {
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .mobile-app {
+    height: 100vh;
+    height: 100dvh;
+
+    max-height: 100vh;
+    max-height: 100dvh;
+
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.08);
+  }
+}
+
+/* =====================================
+   Small Mobile Screens
+===================================== */
+
+@media (max-width: 450px) {
+  .header-title {
+    margin-right: 14%;
+  }
+}
+
+@media (max-width: 360px) {
+  .app-header {
+    padding-left: 20px;
+    padding-right: 16px;
+  }
+
+  .header-title {
+    gap: 10px;
+  }
+
+  .header-title h1 {
+    font-size: 18px;
+  }
+
+  .app-content {
+    border-radius: 30px 30px 0 0;
+  }
+
+  .form-content {
+    padding: 22px 16px 24px;
+  }
+
+  .order-details-card {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .order-details-text h2 {
+    font-size: 17px;
+  }
+
+  .order-details-text p {
+    font-size: 12px;
+  }
+
+  .checkbox-label {
+    font-size: 15px;
+  }
+
+  .form-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* =====================================
+   Short Viewports
+===================================== */
+
+@media (max-height: 700px) {
+  .app-header {
+    flex-basis: 90px;
+  }
+
+  .form-footer {
+    padding-top: 12px;
+    padding-bottom: 16px;
+  }
+
+  .submit-button {
+    font-size: 16.5px;
+  }
+}

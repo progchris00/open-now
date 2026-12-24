@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>OpenNow | Report this order</title>
+
+    <link rel="stylesheet" href="report-order.css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <main class="mobile-app">
+      <!-- App Header -->
+      <header class="app-header">
+        <button class="back-button" type="button" aria-label="Go back">
+          <img
+            class="back-icon"
+            src="../../assets/icons/utility/arrow-right.svg"
+            alt="Back"
+            aria-hidden="true"
+          />
+        </button>
+
+        <div class="header-title">
+          <img
+            class="header-icon"
+            src="../../assets/icons/utility/report.svg"
+            alt="Alert"
+            aria-hidden="true"
+          />
+
+          <h1>Report this order</h1>
+        </div>
+      </header>
+
+      <!-- Main App Surface -->
+      <section class="app-content">
+        <!-- Scrollable Form Content -->
+        <div class="form-content">
+          <p class="intro-text">An order was placed with your number.</p>
+
+          <!-- Order Details Card -->
+          <button class="order-details-card" type="button">
+            <div class="order-icon-container">
+              <img
+                class="order-icon"
+                src="../../assets/icons/utility/receipt-green.svg"
+                alt="Order"
+                aria-hidden="true"
+              />
+            </div>
+
+            <div class="order-details-text">
+              <h2>Order details</h2>
+
+              <p>Shop, time, items, total</p>
+            </div>
+
+            <img
+              class="order-arrow"
+              src="../../assets/icons/utility/chevron-right.svg"
+              alt="See More"
+              aria-hidden="true"
+            />
+          </button>
+
+          <!-- Unauthorized Order Checkbox -->
+          <label class="unauthorized-option">
+            <input
+              type="checkbox"
+              id="unauthorized-order"
+              name="unauthorized-order"
+            />
+
+            <span class="checkbox-box">
+              <span class="checkbox-check">
+                <img
+                  class="check-icon"
+                  src="../../assets/icons/utility/check-mark.svg"
+                  alt="Check"
+                  aria-hidden="true"
+                />
+              </span>
+            </span>
+
+            <span class="checkbox-label"> I didn’t place this order </span>
+          </label>
+
+          <!-- Additional Information -->
+          <div class="description-box">
+            <textarea
+              id="description"
+              name="description"
+              maxlength="500"
+              placeholder="Anything else? (optional)"
+            ></textarea>
+
+            <span class="character-count">
+              <span id="char-count">0</span> / 500
+            </span>
+          </div>
+        </div>
+
+        <!-- Bottom Action -->
+        <footer class="form-footer">
+          <button class="submit-button" type="button">Report this order</button>
+        </footer>
+      </section>
+    </main>
+
+    <!-- Character Counter -->
+    <script>
+      const description = document.getElementById("description");
+      const charCount = document.getElementById("char-count");
+
+      description.addEventListener("input", () => {
+        charCount.textContent = description.value.length;
+      });
+
+      // Connect the order details navigation here.
+      document
+        .querySelector(".order-details-card")
+        .addEventListener("click", () => {
+          // Navigate to order details.
+        });
+
+      // Connect the report submission API here.
+      document.querySelector(".submit-button").addEventListener("click", () => {
+        // Submit report.
+      });
+    </script>
+  </body>
+</html>
