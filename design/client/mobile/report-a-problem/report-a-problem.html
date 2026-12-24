@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenNow | Report a Problem</title>
+    <link rel="stylesheet" href="report-a-problem.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <main class="mobile-app">
+      <!-- Fixed App Header -->
+      <header class="app-header">
+        <button class="back-button" aria-label="Go back">
+          <img
+            class="back-icon"
+            src="../../assets/icons/utility/arrow-right.svg"
+            alt="Back"
+            aria-hidden="true"
+          />
+        </button>
+
+        <div class="header-title">
+          <img
+            class="header-icon"
+            src="../../assets/icons/utility/report.svg"
+            alt="Report"
+            aria-hidden="true"
+          />
+          <h1>Report a problem</h1>
+        </div>
+      </header>
+
+      <!-- Scrollable App Content -->
+      <section class="app-content">
+        <!-- Issue Introduction -->
+        <div class="issue-intro">
+          <img
+            class="illustration"
+            src="../../assets/graphics-illustrations/mobile/report-a-problem/opennow_order_issue_illustration.png"
+            alt="Opennow Box"
+            aria-hidden="true"
+          />
+
+          <div class="intro-text">
+            <h2>Having an issue<br />with your order?</h2>
+            <p>Tell us what went wrong so we can help you right away.</p>
+          </div>
+        </div>
+
+        <!-- Report Form -->
+        <form class="report-form">
+          <!-- Issue Categories -->
+          <section class="form-section">
+            <h3>What went wrong?</h3>
+
+            <div class="issue-grid">
+              <label class="issue-option selected">
+                <input type="radio" name="issue" value="missing" checked />
+
+                <img
+                  class="option-icon missing-icon"
+                  src="../../assets/icons/utility/missing_item.svg"
+                  alt="Missing"
+                  aria-hidden="true"
+                />
+
+                <span class="option-text"> Missing<br />item </span>
+
+                <span class="selected-check"></span>
+              </label>
+
+              <label class="issue-option">
+                <input type="radio" name="issue" value="wrong" />
+
+                <img
+                  class="option-icon wrong-icon"
+                  src="../../assets/icons/utility/wrong_item.svg"
+                  alt="Wrong"
+                  aria-hidden="true"
+                />
+
+                <span class="option-text"> Wrong<br />item </span>
+              </label>
+
+              <label class="issue-option">
+                <input type="radio" name="issue" value="damaged" />
+
+                <img
+                  class="option-icon damaged-icon"
+                  src="../../assets/icons/utility/damaged_item.svg"
+                  alt="Damaged"
+                  aria-hidden="true"
+                />
+
+                <span class="option-text"> Damaged<br />item </span>
+              </label>
+
+              <label class="issue-option wide-option">
+                <input type="radio" name="issue" value="late" />
+
+                <img
+                  class="option-icon late-icon"
+                  src="../../assets/icons/utility/late_delivery.svg"
+                  alt="Late"
+                  aria-hidden="true"
+                />
+
+                <span class="option-text"> Late delivery </span>
+              </label>
+
+              <label class="issue-option wide-option">
+                <input type="radio" name="issue" value="other" />
+
+                <img
+                  class="option-icon other-icon"
+                  src="../../assets/icons/utility/other.svg"
+                  alt="Other"
+                  aria-hidden="true"
+                />
+
+                <span class="option-text"> Other </span>
+              </label>
+            </div>
+          </section>
+
+          <!-- Issue Description -->
+          <section class="form-section description-section">
+            <h3>Tell us more</h3>
+
+            <div class="description-box">
+              <textarea
+                name="description"
+                id="description"
+                maxlength="500"
+                placeholder="Describe the issue in detail..."
+              ></textarea>
+
+              <span class="character-count">
+                <span id="char-count">0</span> / 500
+              </span>
+            </div>
+          </section>
+
+          <!-- Photo Upload -->
+          <section class="form-section photo-section">
+            <h3>Add a photo (optional)</h3>
+
+            <label class="upload-box" for="photo-upload">
+              <img
+                class="upload-icon"
+                src="../../assets/icons/utility/upload_photo.svg"
+                alt="Upload"
+                aria-hidden="true"
+              />
+
+              <span class="upload-title"> Upload a photo </span>
+
+              <span class="upload-description">
+                Take a photo or choose from your gallery
+              </span>
+
+              <input
+                type="file"
+                id="photo-upload"
+                name="photo"
+                accept="image/*"
+                hidden
+              />
+            </label>
+          </section>
+
+          <!-- Refund Information -->
+          <div class="refund-info">
+            <img
+              class="info-icon more-icon"
+              src="../../assets/icons/utility/more-info.svg"
+              alt="Refund"
+            />
+
+            <p>Refunds are cash, handed back in person.</p>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="submit-button">Send report</button>
+        </form>
+      </section>
+    </main>
+
+    <script>
+      const description = document.getElementById("description");
+      const charCount = document.getElementById("char-count");
+
+      description.addEventListener("input", () => {
+        charCount.textContent = description.value.length;
+      });
+
+      const issueOptions = document.querySelectorAll(".issue-option");
+
+      issueOptions.forEach((option) => {
+        option.addEventListener("change", () => {
+          issueOptions.forEach((item) => {
+            item.classList.remove("selected");
+          });
+
+          option.classList.add("selected");
+        });
+      });
+
+      const photoInput = document.getElementById("photo-upload");
+      const uploadTitle = document.querySelector(".upload-title");
+
+      photoInput.addEventListener("change", () => {
+        if (photoInput.files.length > 0) {
+          uploadTitle.textContent = photoInput.files[0].name;
+        }
+      });
+
+      document
+        .querySelector(".report-form")
+        .addEventListener("submit", (event) => {
+          event.preventDefault();
+
+          // Connect your report submission API here.
+        });
+    </script>
+  </body>
+</html>

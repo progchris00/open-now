@@ -1,0 +1,602 @@
+/* ================================
+   OpenNow Design System
+================================ */
+
+:root {
+  --color-brand-orange: #f45b35;
+  --color-brand-green: #173d32;
+  --color-brand-yellow: #e8bd43;
+  --color-brand-coral: #e9685d;
+
+  --color-background: #faf8f4;
+  --color-surface: #ffffff;
+  --color-text: #242624;
+  --color-muted: #777777;
+  --color-border: #e7e2d9;
+
+  --font-family: "Inter", system-ui, sans-serif;
+
+  --radius-card: 16px;
+  --radius-control: 12px;
+}
+
+/* ================================
+   Reset
+================================ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-family);
+  color: var(--color-text);
+  background: #e9e7e1;
+}
+
+/* ================================
+   Mobile App Viewport
+================================ */
+
+.mobile-app {
+  width: 100%;
+  max-width: 430px;
+  height: 100vh;
+  height: 100dvh;
+
+  margin: 0 auto;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  background: var(--color-brand-green);
+}
+
+/* ================================
+   Header
+================================ */
+
+.app-header {
+  flex: 0 0 112px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 24px 22px 20px 28px;
+
+  background: var(--color-brand-green);
+  color: var(--color-background);
+}
+
+.header-title {
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin-right: 20%;
+}
+
+.header-title h1 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.header-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.back-button {
+  width: 40px;
+  height: 40px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 13px;
+
+  background: rgba(255, 255, 255, 0.08);
+
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.back-icon {
+  width: 22px;
+  height: 22px;
+  transform: rotate(180deg);
+}
+
+/* ================================
+   Scrollable Content
+================================ */
+
+.app-content {
+  flex: 1;
+  min-height: 0;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  background: var(--color-background);
+
+  border-radius: 38px 38px 0 0;
+
+  padding: 26px 20px 28px;
+
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.app-content::-webkit-scrollbar {
+  display: none;
+}
+
+.app-content::-webkit-scrollbar-thumb {
+  background: #d6d0c7;
+  border-radius: 10px;
+}
+
+/* ================================
+   Issue Introduction
+================================ */
+
+.issue-intro {
+  display: grid;
+  grid-template-columns: 42% 1fr;
+
+  align-items: center;
+
+  gap: 12px;
+
+  margin-bottom: 36px;
+}
+
+.illustration {
+  position: relative;
+  left: -10px;
+  width: 100%;
+
+  background: transparent;
+}
+
+.intro-text {
+  position: relative;
+  left: -10px;
+  width: fit-content;
+  height: fit-content;
+}
+
+.intro-text h2 {
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.1;
+
+  color: #111111;
+
+  margin-bottom: 8px;
+  white-space: nowrap;
+}
+
+.intro-text p {
+  font-size: 15px;
+  font-weight: 400;
+
+  line-height: 1.25;
+
+  color: #666666;
+}
+
+/* ================================
+   Form Sections
+================================ */
+
+.form-section {
+  margin-bottom: 32px;
+}
+
+.form-section h3 {
+  font-size: 21px;
+  font-weight: 700;
+
+  line-height: 1;
+
+  color: var(--color-brand-green);
+
+  margin-bottom: 14px;
+}
+
+/* ================================
+   Issue Options Grid
+================================ */
+
+.issue-grid {
+  display: grid;
+
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+
+  gap: 12px;
+}
+
+.issue-option {
+  grid-column: span 2;
+
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  padding: 12px 10px;
+
+  border: 1px solid #ddd9d3;
+  border-radius: 14px;
+
+  background: transparent;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.issue-option input {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  opacity: 0;
+
+  pointer-events: none;
+}
+
+.issue-option.selected {
+  border: 1.5px solid var(--color-brand-orange);
+
+  background: #fff7f1;
+
+  .option-text {
+    font-weight: 700;
+  }
+}
+
+.issue-option:focus-within {
+  outline: 2px solid var(--color-brand-green);
+  outline-offset: 3px;
+}
+
+.wide-option {
+  grid-column: span 3;
+  gap: 8px;
+
+  padding-right: 16px;
+  white-space: nowrap;
+}
+
+.option-icon {
+  width: 36px;
+  height: 36px;
+
+  flex-shrink: 0;
+}
+
+.option-text {
+  font-size: 13px;
+  font-weight: 600;
+
+  line-height: 1.15;
+
+  color: #111111;
+}
+
+/* Selected Checkmark */
+
+.selected-check {
+  display: none;
+
+  position: absolute;
+
+  width: 28px;
+  height: 28px;
+
+  top: -10px;
+  right: -2px;
+}
+
+.issue-option.selected .selected-check {
+  display: block;
+}
+
+/* ================================
+   Description Field
+================================ */
+
+.description-section {
+  margin-bottom: 32px;
+}
+
+.description-box {
+  position: relative;
+
+  width: 100%;
+  height: 165px;
+
+  border: 1px solid #ddd9d3;
+  border-radius: 17px;
+
+  background: transparent;
+
+  overflow: hidden;
+}
+
+.description-box:focus-within {
+  border-color: var(--color-brand-green);
+}
+
+.description-box textarea {
+  width: 100%;
+  height: 100%;
+
+  padding: 20px 20px 42px;
+
+  border: none;
+  outline: none;
+
+  resize: none;
+
+  background: transparent;
+
+  font-family: var(--font-family);
+  font-size: 16px;
+  font-weight: 400;
+
+  line-height: 1.5;
+
+  color: var(--color-text);
+}
+
+.description-box textarea::placeholder {
+  color: #777777;
+  opacity: 1;
+}
+
+.character-count {
+  position: absolute;
+
+  right: 18px;
+  bottom: 16px;
+
+  font-size: 13px;
+  font-weight: 400;
+
+  color: #777777;
+}
+
+/* ================================
+   Photo Upload
+================================ */
+
+.photo-section {
+  margin-bottom: 28px;
+}
+
+.upload-box {
+  width: 100%;
+  min-height: 145px;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 4px;
+
+  padding: 20px 14px;
+
+  border: 1.5px dashed #d7d1c8;
+  border-radius: 19px;
+
+  background: transparent;
+
+  cursor: pointer;
+
+  text-align: center;
+}
+
+.upload-box:hover {
+  border-color: var(--color-brand-green);
+}
+
+.upload-icon {
+  width: 44px;
+  height: 44px;
+
+  margin-bottom: 2px;
+}
+
+.upload-title {
+  font-size: 17px;
+  font-weight: 600;
+
+  color: #111111;
+
+  overflow-wrap: anywhere;
+}
+
+.upload-description {
+  font-size: 13px;
+  font-weight: 400;
+
+  line-height: 1.4;
+
+  color: #777777;
+}
+
+/* ================================
+   Refund Information
+================================ */
+
+.refund-info {
+  display: flex;
+  align-items: center;
+
+  gap: 6px;
+
+  margin-bottom: 36px;
+}
+
+.info-icon {
+  width: 24px;
+  height: 24px;
+
+  flex-shrink: 0;
+}
+
+.refund-info p {
+  font-size: 14px;
+  font-weight: 400;
+
+  line-height: 1.5;
+
+  color: #777777;
+}
+
+/* ================================
+   Submit Button
+================================ */
+
+.submit-button {
+  width: 100%;
+  padding-block: 14px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 50px;
+
+  background: var(--color-brand-orange);
+
+  color: #ffffff;
+
+  font-family: var(--font-family);
+  font-size: 18px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.submit-button:hover {
+  background: #e94e2a;
+}
+
+.submit-button:active {
+  transform: scale(0.99);
+}
+
+/* ================================
+   Desktop Browser
+================================ */
+
+@media (min-width: 431px) {
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .mobile-app {
+    height: 100vh;
+    height: 100dvh;
+
+    max-height: 100vh;
+    max-height: 100dvh;
+
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.08);
+  }
+}
+
+/* ================================
+   Small Mobile Screens
+================================ */
+
+@media (max-width: 450px) {
+  .header-title {
+    margin-right: 15%;
+  }
+}
+
+@media (max-width: 360px) {
+  .app-header {
+    padding-left: 20px;
+    padding-right: 16px;
+  }
+
+  .header-title {
+    gap: 6px;
+  }
+
+  .header-title h1 {
+    font-size: 18px;
+  }
+
+  .app-content {
+    padding: 24px 16px 24px;
+  }
+
+  .issue-intro {
+    grid-template-columns: 38% 1fr;
+    gap: 10px;
+  }
+
+  .intro-text h2 {
+    font-size: 21px;
+  }
+
+  .intro-text p {
+    font-size: 13px;
+  }
+
+  .issue-option {
+    gap: 8px;
+    padding: 10px 6px;
+  }
+
+  .option-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .option-text {
+    font-size: 14px;
+  }
+
+  .form-section h3 {
+    font-size: 19px;
+  }
+}

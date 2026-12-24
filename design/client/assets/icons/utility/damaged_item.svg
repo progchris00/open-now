@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Damaged glass item">
+  <g fill="none" stroke="#064C3B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Goblet bowl: open rim, tapered sides, rounded bottom -->
+    <path d="M13 10
+             C13 23 16 35 23 40
+             C26 42 29 43 32 43
+             C35 43 38 42 41 40
+             C48 35 51 23 51 10
+             C45 12 39 12 32 12
+             C25 12 19 12 13 10 Z"/>
+    <!-- Stem and foot -->
+    <path d="M32 43 V53"/>
+    <path d="M22 55 H42"/>
+    <!-- Small crack detail on the bowl to communicate damage -->
+    <path d="M38 20 L33 26 L37 30 L31 36"/>
+  </g>
+</svg>
