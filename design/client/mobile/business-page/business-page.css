@@ -1,0 +1,538 @@
+/* =====================================
+   OpenNow Design System
+===================================== */
+
+:root {
+  --color-brand-green: #173d32;
+  --color-brand-orange: #f45b35;
+  --color-brand-yellow: #e8bd43;
+  --color-brand-coral: #e9685d;
+
+  --color-background: #faf8f4;
+  --color-surface: #ffffff;
+
+  --color-text: #242624;
+  --color-muted: #686868;
+
+  --color-border: #e7e2d9;
+
+  --color-notice-background: #fff1d0;
+  --color-notice-icon: #b98408;
+
+  --font-family: "Inter", system-ui, sans-serif;
+}
+
+/* =====================================
+   Reset
+===================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-family);
+
+  color: var(--color-text);
+
+  background: #e9e7e1;
+}
+
+/* =====================================
+   Mobile App Viewport
+===================================== */
+
+.mobile-app {
+  position: relative;
+
+  width: 100%;
+  max-width: 430px;
+
+  height: 100vh;
+  height: 100dvh;
+
+  margin: 0 auto;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  background: var(--color-background);
+
+  z-index: 1;
+}
+
+/* =====================================
+   Scrollable App Content
+===================================== */
+
+.app-scroll {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  flex: 1;
+  min-height: 0;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+
+  position: relative;
+
+  z-index: 1;
+}
+
+.app-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* =====================================
+   Business Cover
+===================================== */
+
+.business-cover {
+  position: relative;
+
+  width: 100%;
+  height: 225px;
+
+  flex-shrink: 0;
+
+  background: #d8d4c7;
+
+  background-image: url("../../assets/graphics-illustrations/mobile/business-page/barbershop.jpg");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+/* =====================================
+   Back Button
+===================================== */
+
+.back-button {
+  position: absolute;
+
+  top: 20px;
+  left: 20px;
+
+  width: 40px;
+  height: 40px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 13px;
+
+  background: rgba(144, 169, 144, 0.2);
+
+  cursor: pointer;
+
+  z-index: 2;
+}
+
+.back-icon {
+  width: 22px;
+  height: 22px;
+  transform: rotate(180deg);
+}
+
+/* =====================================
+   Business Content
+===================================== */
+
+.business-content {
+  position: relative;
+
+  padding: 20px 22px 32px;
+
+  background: transparent;
+}
+
+/* =====================================
+   Business Information Card
+===================================== */
+
+.business-info-card {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  padding: 8px 14px;
+
+  border-radius: 18px;
+
+  background: #f7f4ec;
+
+  margin-bottom: 12px;
+}
+
+.business-icon-container {
+  width: 64px;
+  height: 64px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 18px;
+
+  background: #e5ebd8;
+}
+
+.business-icon {
+  width: 36px;
+  height: 36px;
+}
+
+.business-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.business-info h1 {
+  font-size: clamp(16px, 5vw, 23px);
+  font-weight: 800;
+
+  line-height: 1.1;
+
+  color: var(--color-brand-green);
+
+  margin-bottom: 2px;
+}
+
+.business-info p {
+  font-size: clamp(10px, 3vw, 13px);
+  font-weight: 400;
+
+  line-height: 1.25;
+
+  color: var(--color-muted);
+}
+
+/* =====================================
+   Services Section
+===================================== */
+
+.services-section {
+  margin-bottom: 14px;
+}
+
+.section-title {
+  font-size: 23px;
+  font-weight: 700;
+
+  line-height: 1.3;
+
+  color: var(--color-brand-green);
+
+  margin-bottom: 10px;
+}
+
+/* =====================================
+   Service List
+===================================== */
+
+.services-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 12px;
+}
+
+/* =====================================
+   Service Card
+===================================== */
+
+.service-card {
+  width: 100%;
+  min-height: 76px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 12.75px;
+
+  padding: 8px 12px;
+
+  border: 1px solid #ece8e1;
+  border-radius: 14px;
+
+  background: transparent;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  transition: border-color 0.2s ease;
+}
+
+.service-card:hover {
+  border-color: #c9d4c6;
+}
+
+.service-image-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  width: 78px;
+  height: 66px;
+
+  flex-shrink: 0;
+
+  border-radius: 13px;
+
+  overflow: hidden;
+
+  .service-image {
+    position: relative;
+    top: 15px;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.service-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.service-details h3 {
+  font-size: 18px;
+  font-weight: 700;
+
+  line-height: 1.35;
+
+  color: #111111;
+}
+
+.service-details p {
+  font-size: 14px;
+  font-weight: 400;
+
+  line-height: 1.4;
+
+  color: #666666;
+
+  white-space: nowrap;
+}
+
+.service-separator {
+  padding: 0 4px;
+}
+
+.service-arrow {
+  width: 20px;
+  height: 20px;
+
+  flex-shrink: 0;
+}
+
+/* =====================================
+   Inquiry Notice
+===================================== */
+
+.inquiry-notice {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 10px 14px;
+
+  border-radius: 10px;
+
+  background: var(--color-notice-background);
+}
+
+.notice-icon {
+  width: 26px;
+  height: 26px;
+
+  flex-shrink: 0;
+}
+
+.inquiry-notice p {
+  font-size: 14px;
+  font-weight: 500;
+
+  line-height: 1.45;
+
+  color: #242624;
+}
+
+/* =====================================
+   Footer
+===================================== */
+
+.business-footer {
+  position: relative;
+  flex: 0 0 auto;
+  margin-top: auto;
+  isolation: isolate;
+
+  width: 100%;
+
+  padding: 22px 22px calc(22px + env(safe-area-inset-bottom, 0px));
+  z-index: 3;
+}
+
+.inquiry-button {
+  position: relative;
+  width: 100%;
+  margin-bottom: 64px;
+  padding: 10px 16px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 4px;
+
+  border: none;
+  border-radius: 25px;
+
+  background: var(--color-brand-orange);
+
+  color: #ffffff;
+
+  font-family: var(--font-family);
+  font-size: 16.75px;
+  font-weight: 500;
+  letter-spacing: 0.15px;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+
+  z-index: 3;
+}
+
+.inquiry-button:hover {
+  background: #e94e2a;
+}
+
+.inquiry-button:active {
+  transform: scale(0.99);
+}
+
+.inquiry-button-icon {
+  width: 32px;
+  height: auto;
+
+  flex-shrink: 0;
+}
+
+/* =====================================
+   Decorative Brand Shapes
+===================================== */
+
+.bottom-decoration {
+  position: absolute;
+
+  right: 0;
+  bottom: 0;
+
+  width: min(50vw, 215px);
+  height: auto;
+
+  flex-shrink: 0;
+
+  pointer-events: none;
+  z-index: 1;
+
+}
+
+.bottom-bg-asset {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* =====================================
+   Desktop Browser
+===================================== */
+
+@media (min-width: 431px) {
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .mobile-app {
+    height: 100vh;
+    height: 100dvh;
+
+    max-height: 100vh;
+    max-height: 100dvh;
+
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.08);
+  }
+}
+
+/* =====================================
+   Small Mobile Screens
+===================================== */
+
+@media (max-width: 360px) {
+  .business-cover {
+    height: 195px;
+  }
+
+  .business-content {
+    padding: 18px 16px 28px;
+  }
+
+  .business-info-card {
+    gap: 12px;
+    padding: 14px 12px;
+  }
+
+  .business-icon-container {
+    width: 54px;
+    height: 54px;
+  }
+
+  .section-title {
+    font-size: 21px;
+  }
+
+  .service-image-wrapper {
+    width: 64px;
+    height: 58px;
+  }
+
+  .service-details h3 {
+    font-size: 15px;
+  }
+
+  .service-details p {
+    font-size: 12px;
+  }
+}
