@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>OpenNow | Business Inquiry</title>
+
+    <link rel="stylesheet" href="inquiry-form.css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <main class="mobile-app">
+      <!-- =================================
+             HEADER
+        ================================== -->
+
+      <header class="app-header">
+        <button class="back-button" type="button" aria-label="Go back">
+          <img
+            class="back-icon"
+            src="../../assets/icons/utility/arrow-right.svg"
+            alt="Back"
+            aria-hidden="true"
+          />
+        </button>
+
+        <img
+          class="brand-logo"
+          src="../../assets/logo/opennow-logo-white-transparent.png"
+          alt="OpenNow"
+          aria-hidden="true"
+        />
+      </header>
+
+      <!-- =================================
+             CHAT CONTENT
+        ================================== -->
+
+      <section class="chat-content">
+        <!-- Scrollable Chat History -->
+        <div class="chat-history">
+          <!-- Business Information Card -->
+          <div class="business-card">
+            <div class="business-image-wrapper">
+              <img
+                class="business-image"
+                src="../../assets/graphics-illustrations/mobile/business-page/barbershop.jpg"
+                alt="Barbershop"
+                aria-hidden="true"
+              />
+            </div>
+
+            <div class="business-details">
+              <h1>Poblacion Barbershop</h1>
+
+              <p class="business-category">Barbershop · Poblacion, San Jose</p>
+
+              <div class="business-meta">
+                <div class="meta-item">
+                  <img
+                    class="meta-icon clock-icon"
+                    src="../../assets/icons/status/clock.svg"
+                    alt="Time"
+                    aria-hidden="true"
+                  />
+
+                  <span>9:00 AM – 9:00 PM</span>
+                </div>
+
+                <div class="meta-item">
+                  <img
+                    class="meta-icon clock-icon"
+                    src="../../assets/icons/utility/location-outline.svg"
+                    alt="Time"
+                    aria-hidden="true"
+                  />
+
+                  <span>Poblacion, San Jose</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Date Separator -->
+          <div class="date-separator">
+            <span>Today</span>
+          </div>
+
+          <!-- =================================
+                     MESSAGES
+                ================================== -->
+
+          <div class="messages-container">
+            <!-- Business Message -->
+            <div class="message-row received">
+              <div class="message-avatar">
+                <img
+                  class="avatar-icon"
+                  src="../../assets/icons/utility/scissor.png"
+                  alt="Barbershop"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div class="message-bubble received-bubble">
+                <h2 class="sender-name">Poblacion Barbershop</h2>
+
+                <p class="message-text">
+                  Hi! How can we assist you today? Send us your inquiry and
+                  we’ll get back to you shortly.
+                </p>
+
+                <span class="message-time"> 10:24 AM </span>
+              </div>
+            </div>
+
+            <!-- Customer Message -->
+            <div class="message-row sent">
+              <div class="message-bubble sent-bubble">
+                <p class="message-text">
+                  I’d like to ask about your haircut services.
+                </p>
+
+                <div class="sent-message-meta">
+                  <span class="message-time"> 10:25 AM </span>
+
+                  <img
+                    class="message-status"
+                    src="../../assets/icons/utility/double-check.svg"
+                    alt="Unread"
+                    aria-hidden="true"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================
+             QUICK INQUIRIES
+        ================================== -->
+
+      <section class="quick-inquiries">
+        <h2>Quick inquiries</h2>
+
+        <div class="quick-inquiry-list">
+          <button class="quick-inquiry-chip" type="button">
+            <img
+              class="quick-icon scissor-icon"
+              src="../../assets/icons/utility/scissor.png"
+              alt=""
+              aria-hidden="true"
+            />
+
+            <span>Services &amp; prices</span>
+          </button>
+
+          <button class="quick-inquiry-chip" type="button">
+            <img
+              class="quick-icon"
+              src="../../assets/icons/utility/calendar.svg"
+              alt=""
+              aria-hidden="true"
+            />
+
+            <span>Availability</span>
+          </button>
+
+          <button class="quick-inquiry-chip" type="button">
+            <img
+              class="quick-icon"
+              src="../../assets/icons/utility/more-info.svg"
+              alt=""
+              aria-hidden="true"
+            />
+
+            <span>Others</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================
+             MESSAGE COMPOSER
+        ================================== -->
+
+      <footer class="message-composer">
+        <button
+          class="attachment-button"
+          type="button"
+          aria-label="Attach file"
+        >
+          <img
+            class="attachment-icon"
+            src="../../assets/icons/utility/paper-clip.svg"
+            alt="Attach"
+            aria-hidden="true"
+          />
+        </button>
+
+        <input
+          type="text"
+          class="message-input"
+          placeholder="Type your inquiry..."
+          aria-label="Type your inquiry"
+        />
+
+        <button class="send-button" type="button" aria-label="Send message">
+          <img
+            class="send-icon"
+            src="../../assets/icons/utility/nearby.svg"
+            alt="Send"
+            aria-hidden="true"
+          />
+        </button>
+      </footer>
+    </main>
+  </body>
+</html>
