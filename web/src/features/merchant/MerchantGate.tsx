@@ -14,6 +14,7 @@ import { type MerchantShop, useCheckIn, useMerchantShop } from "@/api/merchant";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { SignedInLock } from "@/features/account/LockedScreen";
+import { PausedFor } from "@/features/account/PausedNotice";
 
 import { CheckInCard } from "./CheckInCard";
 import { PokeDialog } from "./PokeDialog";
@@ -47,6 +48,15 @@ export function MerchantGate({ children }: MerchantGateProps) {
   }
   // UI56: disabled by an admin: the locked screen with their reason.
   if (shop.data.status === "disabled") return <SignedInLock as="shop" reason={shop.data.status_reason} />;
+  // UI58: paused: the shop's pages, with the paused notice over them (it can be closed).
+  if (shop.data.status === "paused") {
+    return (
+      <>
+        {children(shop.data)}
+        <PausedFor who="shop" reason={shop.data.status_reason} />
+      </>
+    );
+  }
   if (shop.data.status !== "approved") return <WaitingCard shop={shop.data} />;
   return (
     <CheckInFirst>

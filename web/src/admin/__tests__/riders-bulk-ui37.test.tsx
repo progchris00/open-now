@@ -59,7 +59,7 @@ describe("bulk actions on riders (UI37-4)", () => {
     await pick(user, "Ana", "Ben");
     const bar = screen.getByRole("region", { name: "2 picked" });
     expect(within(bar).getByRole("button", { name: "Pause" })).toBeTruthy();
-    expect(within(bar).getByRole("button", { name: "Restore" })).toBeTruthy();
+    expect(within(bar).getByRole("button", { name: /^(Unpause|Restore|Unpause or restore)$/ })).toBeTruthy();
     expect(within(bar).getByRole("button", { name: "Text to settle cash" })).toBeTruthy();
     expect(within(bar).queryByRole("button", { name: /Disable/ })).toBeNull();
   });

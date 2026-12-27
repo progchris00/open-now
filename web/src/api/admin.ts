@@ -844,12 +844,12 @@ export function useSetRiderStatus() {
   });
 }
 
-/** UI56: disable (with a reason) or restore a customer's account. */
+/** UI56 / UI58: pause or disable (with a reason), or restore, a customer's account. */
 export function useSetCustomerStatus() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, active, reason }: { id: number; active: boolean; reason: string }) =>
-      unwrap(api.POST("/api/admin/customers/{id}/status", { params: { path: { id } }, body: { active, reason } })),
+    mutationFn: ({ id, status, reason }: { id: number; status: "active" | "paused" | "disabled"; reason: string }) =>
+      unwrap(api.POST("/api/admin/customers/{id}/status", { params: { path: { id } }, body: { status, reason } })),
     onSettled: () => void client.invalidateQueries({ queryKey: ["admin-order"] }),
   });
 }

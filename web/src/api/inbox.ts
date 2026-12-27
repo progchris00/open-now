@@ -94,17 +94,18 @@ export function useSupportUnread(enabled: boolean) {
   return useQuery({ queryKey: ["support-chat-unread"], queryFn: () => unwrap(api.GET("/api/support-chat/unread")), refetchInterval: every, enabled });
 }
 
-/** UI57: a disabled rider's or shop's own support thread, from the locked screen. */
-export function useOwnSupport(as: "rider" | "shop") {
+/** UI57 / UI58: the own support thread from the locked or paused notice (a
+ * paused customer leaves `as` out). */
+export function useOwnSupport(as?: "rider" | "shop") {
   const client = useQueryClient();
   const every = useLiveInterval(EVERY);
   const chat = useQuery({
     queryKey: ["support-chat", as],
-    queryFn: () => unwrap(api.GET("/api/support-chat", { params: { query: { as } } })),
+    queryFn: () => unwrap(api.GET("/api/support-chat", { params: { query: as ? { as } : {} } })),
     refetchInterval: every,
   });
   const send = useMutation({
-    mutationFn: (body: string) => unwrap(api.POST("/api/support-chat", { params: { query: { as } }, body: { body } })),
+    mutationFn: (body: string) => unwrap(api.POST("/api/support-chat", { params: { query: as ? { as } : {} }, body: { body } })),
     onSuccess: () => void client.invalidateQueries({ queryKey: ["support-chat", as] }),
   });
   return { chat, send };

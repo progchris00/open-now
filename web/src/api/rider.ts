@@ -9,7 +9,7 @@ import { api, ApiError, unwrap } from "./client";
 import type { components } from "./schema";
 
 /** UI56: GET /api/rider/me adds status_reason (RiderMe); other calls return Rider. */
-export type Rider = components["schemas"]["Rider"] & Partial<Pick<components["schemas"]["RiderMe"], "status_reason">>;
+export type Rider = components["schemas"]["Rider"] & Partial<Pick<components["schemas"]["RiderMe"], "status_reason" | "paused_until">>;
 export type Offer = components["schemas"]["Offer"];
 export type Task = components["schemas"]["Task"];
 

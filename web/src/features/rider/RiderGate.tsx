@@ -19,6 +19,7 @@ import { PlacePicker } from "@/components/places/PlacePicker";
 import { Field, Input, Select } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { SignedInLock } from "@/features/account/LockedScreen";
+import { PausedFor } from "@/features/account/PausedNotice";
 import { cn } from "@/lib/cn";
 
 import { ActionDock } from "./kit/layout";
@@ -291,6 +292,15 @@ export function RiderGate({ children }: { children: (rider: Rider) => ReactNode 
   }
   // UI56: disabled by an admin: the locked screen with their reason.
   if (rider.data.status === "disabled") return <SignedInLock as="rider" reason={rider.data.status_reason ?? ""} />;
+  // UI58: paused: the app, with the paused notice over it (it can be closed).
+  if (rider.data.status === "paused") {
+    return (
+      <>
+        {children(rider.data)}
+        <PausedFor who="rider" reason={rider.data.status_reason ?? ""} until={rider.data.paused_until} />
+      </>
+    );
+  }
   if (rider.data.status !== "approved") return <Checklist rider={rider.data} />;
   return children(rider.data);
 }

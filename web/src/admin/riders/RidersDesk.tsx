@@ -235,7 +235,7 @@ export function RidersDesk() {
       </FilterRail>
       {bulk.any && (
         <RiderBulkBar
-          picked={pick.picked.map((id) => ({ id, name: byId.get(id)?.name || byId.get(id)?.mobile || `Rider ${id}` }))}
+          picked={pick.picked.map((id) => ({ id, name: byId.get(id)?.name || byId.get(id)?.mobile || `Rider ${id}`, status: byId.get(id)?.status }))}
           onClear={pick.clear}
           onFailed={pick.setPicked}
         />

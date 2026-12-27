@@ -63,7 +63,7 @@ describe("follow-ups (UI16-6)", () => {
     await vi.waitFor(() => expect(statuses).toEqual([{ status: "paused", reason: "Customer complaint", hold: "eod" }]));
     unmount();
     renderWithQuery(<AdminRoot><RiderStatusActions rider={{ id: 4, name: "Juan", status: "paused" }} /></AdminRoot>);
-    expect(screen.getByRole("button", { name: "Restore" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Unpause" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
   });
 });

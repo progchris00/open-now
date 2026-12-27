@@ -42,7 +42,7 @@ describe("UI56 locked screen", () => {
     expect(src("api/admin.ts")).toContain('"/api/admin/customers/{id}/status"');
     const desk = src("admin/orders/OrdersDesk.tsx");
     expect(desk).toContain("Disable account");
-    expect(desk).toContain("Enable account");
+    expect(desk).toContain("Restore account");
     expect(desk).toMatch(/cap="trust"/);
   });
 });

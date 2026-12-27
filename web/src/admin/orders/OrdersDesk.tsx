@@ -7,7 +7,7 @@
  * can be shared. A row opens the order (?open=order-41) with Assign rider
  * while it has none.
  */
-import { Bike, CircleCheck, CircleX, Clock, Columns3, Link2, List, ListFilter, LockKeyhole, LockKeyholeOpen, type LucideIcon } from "lucide-react";
+import { Bike, CircleCheck, CircleX, Clock, Columns3, Link2, List, ListFilter, LockKeyhole, LockKeyholeOpen, type LucideIcon, PauseCircle } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -270,12 +270,15 @@ function OrderDetail({ id, dispatch, riders }: { id: number; dispatch?: Dispatch
           </IconButton>
           {data.customer_id != null && (
             <Can cap="trust">
-              <CustomerLock id={data.customer_id} disabled={data.customer_disabled} who={data.customer_name || formatPhone(data.customer_mobile)} />
+              <CustomerStatusActions id={data.customer_id} status={data.customer_status} who={data.customer_name || formatPhone(data.customer_mobile)} />
             </Can>
           )}
         </div>
-        {data.customer_disabled && (
+        {data.customer_status === "disabled" && (
           <p className="text-sm font-semibold text-ad-red">This customer&rsquo;s account is disabled. They can&rsquo;t sign in or order.</p>
+        )}
+        {data.customer_status === "paused" && (
+          <p className="text-sm font-semibold text-ad-amber-ink">This customer&rsquo;s account is paused. They can look around but can&rsquo;t order.</p>
         )}
       </section>
       {(data.cash_issue || dispatch || canOverride) && (
@@ -655,40 +658,71 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
   );
 }
 
-/** UI56: disable (with a reason the customer sees) or restore their account. */
-function CustomerLock({ id, disabled, who }: { id: number; disabled: boolean; who: string }) {
+/** UI56 / UI58: pause, disable (with a reason the customer sees), unpause or restore. */
+function CustomerStatusActions({ id, status, who }: { id: number; status: string; who: string }) {
   const confirm = useAdminConfirm();
   const toast = useToast();
   const setStatus = useSetCustomerStatus();
-  const run = async () => {
-    const answer = disabled
-      ? await confirm({
-          title: `Enable ${who}'s account?`,
-          body: "They can sign in and order again.",
-          confirmLabel: "Enable account",
-          change: { before: "Disabled", after: "Active" },
-        })
-      : await confirm({
-          title: `Disable ${who}'s account?`,
-          body: "They are signed out now and can't sign in or order. They see your reason when they try.",
-          confirmLabel: "Disable account",
-          danger: true,
-          change: { before: "Active", after: "Disabled" },
-          note: { label: "Reason (the customer sees this)", min: 5 },
-        });
-    if (!answer.ok) return;
+  const apply = (to: "active" | "paused" | "disabled", reason: string, done: string) =>
     setStatus.mutate(
-      { id, active: disabled, reason: disabled ? "" : (answer.reason ?? "") },
+      { id, status: to, reason },
       {
-        onSuccess: () => toast(disabled ? `${who}'s account is enabled.` : `${who}'s account is disabled.`),
+        onSuccess: () => toast(`${who}'s account is ${done}.`),
         onError: (error) => toast(errorMessage(error, "The account could not be changed.")),
       },
     );
+  const back = async () => {
+    const word = status === "paused" ? "Unpause" : "Restore";
+    const answer = await confirm({
+      title: `${word} ${who}'s account?`,
+      body: "They can sign in and order again.",
+      confirmLabel: `${word} account`,
+      change: { before: status === "paused" ? "Paused" : "Disabled", after: "Active" },
+    });
+    if (answer.ok) apply("active", "", status === "paused" ? "unpaused" : "restored");
+  };
+  const pause = async () => {
+    const answer = await confirm({
+      title: `Pause ${who}'s account?`,
+      body: "They stay signed in and can look around, but can't order. They see your reason.",
+      confirmLabel: "Pause account",
+      danger: true,
+      change: { before: "Active", after: "Paused" },
+      note: { label: "Reason (the customer sees this)", min: 5 },
+    });
+    if (answer.ok) apply("paused", answer.reason ?? "", "paused");
+  };
+  const disable = async () => {
+    const answer = await confirm({
+      title: `Disable ${who}'s account?`,
+      body: "They are signed out now and can't sign in or order. They see your reason when they try.",
+      confirmLabel: "Disable account",
+      danger: true,
+      change: { before: status === "paused" ? "Paused" : "Active", after: "Disabled" },
+      note: { label: "Reason (the customer sees this)", min: 5 },
+    });
+    if (answer.ok) apply("disabled", answer.reason ?? "", "disabled");
   };
   return (
-    <Button variant={disabled ? "secondary" : "danger"} size="sm" busy={setStatus.isPending} onClick={() => void run()}>
-      {disabled ? <LockKeyholeOpen aria-hidden="true" className="size-4" /> : <LockKeyhole aria-hidden="true" className="size-4" />}
-      {disabled ? "Enable account" : "Disable account"}
-    </Button>
+    <>
+      {status === "active" && (
+        <Button variant="secondary" size="sm" busy={setStatus.isPending} onClick={() => void pause()}>
+          <PauseCircle aria-hidden="true" className="size-4" />
+          Pause account
+        </Button>
+      )}
+      {status !== "active" && (
+        <Button variant="secondary" size="sm" busy={setStatus.isPending} onClick={() => void back()}>
+          <LockKeyholeOpen aria-hidden="true" className="size-4" />
+          {status === "paused" ? "Unpause account" : "Restore account"}
+        </Button>
+      )}
+      {status !== "disabled" && (
+        <Button variant="danger" size="sm" busy={setStatus.isPending} onClick={() => void disable()}>
+          <LockKeyhole aria-hidden="true" className="size-4" />
+          Disable account
+        </Button>
+      )}
+    </>
   );
 }

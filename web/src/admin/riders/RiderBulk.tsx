@@ -16,10 +16,11 @@ import { useCan } from "../shell/useRole";
 import { BulkBar, type BulkResult, BulkSummary, runBulk } from "../ui/bulk";
 import { Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
+import { RESTORED_REASON } from "../ui/restore";
 
 export const RIDER_REASONS = ["Documents expired", "Customer complaints", "Cash not handed over", "Rider asked", "Back to work", "Other"];
 
-type Picked = { id: number; name: string };
+type Picked = { id: number; name: string; status?: string };
 type Done = { result: BulkResult<number>; verb: string };
 
 /** Whether this admin has any bulk action on riders (and so gets checkboxes). */
@@ -88,16 +89,20 @@ export function RiderBulkBar({ picked, onClear, onFailed }: { picked: Picked[]; 
     await run("paused", (id, key) => setStatus.mutateAsync({ id, status: "paused", reason, hold: hold as "2h", key }));
   };
 
+  // UI58: a plain confirmation; "Unpause" when every picked rider is paused.
+  const back = picked.every((p) => p.status === "paused")
+    ? "Unpause"
+    : picked.every((p) => p.status === "disabled")
+      ? "Restore"
+      : "Unpause or restore";
   const restore = async () => {
     const answer = await confirm({
-      title: `Restore ${plural(ids.length, "rider")}?`,
+      title: `${back} ${plural(ids.length, "rider")}?`,
       body: `${list}. They can go online again.`,
-      confirmLabel: `Restore ${ids.length}`,
-      reasons: RIDER_REASONS,
+      confirmLabel: `${back} ${ids.length}`,
     });
-    if (!answer.ok || !answer.reason) return;
-    const reason = answer.reason;
-    await run("restored", (id, key) => setStatus.mutateAsync({ id, status: "approved", reason, key }));
+    if (!answer.ok) return;
+    await run("restored", (id, key) => setStatus.mutateAsync({ id, status: "approved", reason: RESTORED_REASON, key }));
   };
 
   const text = async () => {
@@ -125,7 +130,7 @@ export function RiderBulkBar({ picked, onClear, onFailed }: { picked: Picked[]; 
             Pause
           </Button>
           <Button variant="secondary" size="sm" disabled={busy} onClick={() => void restore()}>
-            Restore
+            {back}
           </Button>
         </>
       )}
