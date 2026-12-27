@@ -98,6 +98,31 @@ class RiderSerializer(serializers.ModelSerializer):
         return str(get_setting("rider_orientation_url"))
 
 
+class RiderMeSerializer(RiderSerializer):
+    """UI56: the rider's own record plus why it was disabled or paused."""
+
+    status_reason = serializers.SerializerMethodField()
+
+    class Meta(RiderSerializer.Meta):
+        fields = [*RiderSerializer.Meta.fields, "status_reason"]
+
+    def get_status_reason(self, rider) -> str:
+        if rider.status not in (Rider.Status.DISABLED, Rider.Status.PAUSED):
+            return ""
+        from audit.models import AuditLog
+
+        last = (
+            AuditLog.objects.filter(
+                what="rider.status_changed",
+                target_type="riders.rider",
+                target_id=str(rider.pk),
+            )
+            .order_by("-pk")
+            .first()
+        )
+        return (last.after or {}).get("reason", "") if last else ""
+
+
 class AdminRiderSerializer(RiderSerializer):
     mobile = serializers.CharField(source="user.account.mobile", read_only=True)
     # UI15-7: where the rider lives, for the Riders page filter.
@@ -310,9 +335,9 @@ class SignUpView(APIView):
 class MeView(APIView):
     permission_classes = [IsRider]
 
-    @extend_schema(operation_id="getRiderMe", responses={200: RiderSerializer})
+    @extend_schema(operation_id="getRiderMe", responses={200: RiderMeSerializer})
     def get(self, request):
-        return Response(RiderSerializer(own_rider(request.user)).data)
+        return Response(RiderMeSerializer(own_rider(request.user)).data)
 
 
 class PhotoView(APIView):

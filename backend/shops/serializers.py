@@ -83,9 +83,20 @@ class MerchantShopSerializer(serializers.ModelSerializer):
             "has_storefront",
             "latitude",
             "longitude",
+            "status_reason",
         ]
 
     latitude = serializers.SerializerMethodField()
+    # UI56: why the shop was disabled or paused.
+    status_reason = serializers.SerializerMethodField()
+
+    def get_status_reason(self, shop) -> str:
+        if shop.status not in ("disabled", "paused"):
+            return ""
+        from .services import last_status_reason
+
+        return last_status_reason(shop)
+
     longitude = serializers.SerializerMethodField()
 
     def get_latitude(self, shop) -> float:

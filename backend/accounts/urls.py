@@ -2,6 +2,7 @@ from django.urls import path
 
 from . import discount_id_views as dv
 from . import profile_views as pv
+from .customer_status import AdminCustomerStatusView
 from .privacy_views import PrivacyView
 from .tier_views import MyTierView
 from .views import (
@@ -62,6 +63,11 @@ urlpatterns = [
     path("admin/security/password", AdminPasswordView.as_view(), name="admin-password"),
     path("admin/security/alerts", AdminAlertsView.as_view(), name="admin-alerts"),
     path("admin/team", AdminTeamView.as_view(), name="admin-team"),
+    path(
+        "admin/customers/<int:id>/status",
+        AdminCustomerStatusView.as_view(),
+        name="admin-customer-status",
+    ),
     path("admin/team/<int:id>/access", AdminAccessView.as_view(), name="admin-access"),
     path("admin/roles", AdminRolesView.as_view(), name="admin-roles"),
     path(

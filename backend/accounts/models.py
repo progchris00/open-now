@@ -33,6 +33,8 @@ class Account(models.Model):
     status = models.CharField(
         max_length=10, choices=Status.choices, default=Status.ACTIVE
     )
+    # UI56: why an admin disabled this account, shown to the person at sign-in.
+    disabled_reason = models.CharField(max_length=300, blank=True, default="")
     verified_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     # T1: worked out nightly and after each delivered order (accounts.tiers).

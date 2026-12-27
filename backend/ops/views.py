@@ -133,6 +133,20 @@ class OrderTimelineSerializer(serializers.ModelSerializer):
     has_delivery_photo = serializers.SerializerMethodField()
     delivery_photo_at = serializers.SerializerMethodField()
     discount_card = serializers.SerializerMethodField()
+    # UI56: the customer's account, so the drawer can disable it.
+    customer_id = serializers.SerializerMethodField()
+    customer_disabled = serializers.SerializerMethodField()
+
+    def _customer_account(self, order):
+        return getattr(order.customer, "account", None)
+
+    def get_customer_id(self, order) -> int | None:
+        account = self._customer_account(order)
+        return account.pk if account and account.role == "customer" else None
+
+    def get_customer_disabled(self, order) -> bool:
+        account = self._customer_account(order)
+        return bool(account and account.status == "disabled")
 
     class Meta:
         model = Order
@@ -152,6 +166,8 @@ class OrderTimelineSerializer(serializers.ModelSerializer):
             "change",
             "customer_name",
             "customer_mobile",
+            "customer_id",
+            "customer_disabled",
             "barangay",
             "street",
             "landmark",

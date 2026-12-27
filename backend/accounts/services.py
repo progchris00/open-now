@@ -42,9 +42,11 @@ class SignInError(Exception):
     account_disabled   the account exists but may not sign in
     """
 
-    def __init__(self, code: str, message: str) -> None:
+    def __init__(self, code: str, message: str, reason: str = "") -> None:
         super().__init__(message)
         self.code = code
+        # UI56: for account_disabled, the admin's reason.
+        self.reason = reason
 
 
 @dataclass(frozen=True)
@@ -122,7 +124,11 @@ def verify_code(raw_mobile: str, code: str) -> Account:
         PhoneCodeAttempt.objects.create(mobile=mobile)
         raise SignInError("invalid_code", "That code is wrong or has expired.")
     if account.status == Account.Status.DISABLED:
-        raise SignInError("account_disabled", "This account can no longer sign in.")
+        raise SignInError(
+            "account_disabled",
+            "This account can no longer sign in.",
+            account.disabled_reason,
+        )
     return account
 
 
