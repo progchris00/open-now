@@ -18,6 +18,7 @@ import { errorMessage } from "@/api/client";
 import { cn } from "@/lib/cn";
 
 import { MessageButton } from "../messages/MessageButton";
+import { CheckInCalendar } from "./CheckInCalendar";
 import { Badge, type Tone } from "../ui/badge";
 import { adButton, Button, IconButton } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
@@ -52,6 +53,8 @@ type Row = {
   city?: string;
   province?: string;
   last_7?: Day[];
+  last_28?: Day[];
+  joined_on?: string;
   last_poke_at?: string | null;
   pokes_today?: number;
 };
@@ -374,113 +377,103 @@ function ReachIcons({ row }: { row: Row }) {
   );
 }
 
-const DOT: Record<string, [string, string]> = {
-  usual: ["bg-ad-green", "Usual hours"],
-  different: ["bg-ad-blue", "Different hours"],
-  closed: ["bg-ad-muted", "Closed"],
+const TODAY_CARD: Record<string, string> = {
+  usual: "bg-ad-green-soft",
+  different: "bg-ad-blue-soft",
+  closed: "bg-ad-raised",
 };
+const todayIso = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date());
 
-/** UI15-4: one shop's day, in the style of the order modal. */
+/** UI48-2: one shop's day as a sheet: status, today's answer, ways to reach them, and four weeks of check-ins. */
 function ShopDayModal({ row, onClose }: { row: Row; onClose: () => void }) {
   const answer = row.answer ? ANSWERS[row.answer] : null;
   const map = mapLink(row);
   const place = [row.barangay, row.city, row.province].filter(Boolean).join(", ");
+  const days = row.last_28 ?? row.last_7 ?? [];
+  const contact = adButton({ variant: "secondary" });
   return (
-    <Modal title={row.name} subtitle={[row.area_name, place].filter(Boolean).join(" · ")} onClose={onClose}>
-      <div className="grid gap-5 p-5">
-        <section aria-labelledby="day-today" className="grid gap-2">
-          <h3 id="day-today" className="font-bold">
-            Today
-          </h3>
-          <dl className="grid grid-cols-[9rem_minmax(0,1fr)] gap-x-4 gap-y-2 text-[15px]">
-            <dt className="text-ad-muted">Answer</dt>
-            <dd>{answer ? <Badge tone={answer[1]}>{answer[0]}</Badge> : <Badge tone="amber">No answer yet</Badge>}</dd>
-            <dt className="text-ad-muted">Hours</dt>
-            <dd className="ad-num">{row.hours_today ?? "—"}</dd>
-            <dt className="text-ad-muted">Checked in at</dt>
-            <dd className="ad-num">{row.checked_in_at ? clock(row.checked_in_at) : "—"}</dd>
-            <dt className="text-ad-muted">Now</dt>
-            <dd>
-              <Badge tone={row.is_open ? "green" : "neutral"}>{row.is_open ? "Open" : "Closed"}</Badge>
-            </dd>
-            {row.reason && (
-              <>
-                <dt className="text-ad-muted">Private reason</dt>
-                <dd>{row.reason}</dd>
-              </>
+    <Modal title={row.name} subtitle={[row.area_name, place].filter(Boolean).join(", ")} onClose={onClose}>
+      <div className="grid md:grid-cols-[minmax(0,21rem)_minmax(0,1fr)]">
+        <div className="grid content-start gap-5 p-5 md:border-r md:border-ad-line">
+          <p
+            className={cn(
+              "inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-sm font-bold",
+              row.is_open ? "bg-ad-green text-ad-on-fill" : "bg-ad-raised text-ad-ink",
             )}
-            {row.message && (
-              <>
-                <dt className="text-ad-muted">Message to customers</dt>
-                <dd>“{row.message}”</dd>
-              </>
-            )}
-          </dl>
-        </section>
-        {row.last_7 && (
-          <section aria-labelledby="day-week" className="grid gap-2">
-            <h3 id="day-week" className="font-bold">
-              Last 7 days
+          >
+            <span aria-hidden="true" className={cn("size-2 rounded-full", row.is_open ? "bg-ad-on-fill" : "bg-ad-muted")} />
+            {row.is_open ? "Open now" : "Closed now"}
+          </p>
+          <section aria-labelledby="day-today" className={cn("grid gap-3 rounded-2xl p-4", row.answer ? TODAY_CARD[row.answer] : "bg-ad-amber-soft")}>
+            <h3 id="day-today" className="text-sm font-semibold text-ad-muted">
+              Today
             </h3>
-            <ul aria-label="Last 7 days" className="flex flex-wrap gap-3">
-              {row.last_7.map((d) => {
-                const [tone, words] = d.answer ? DOT[d.answer] : ["bg-ad-amber", "No answer"];
-                const day = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" }).format(new Date(`${d.date}T00:00:00Z`));
-                return (
-                  <li key={d.date} className="grid justify-items-center gap-1 text-xs text-ad-muted" title={`${d.date}: ${words}`}>
-                    <span aria-hidden="true" className={cn("size-4 rounded-full", tone)} />
-                    <span>{day}</span>
-                    <span className="sr-only">{words}</span>
-                  </li>
-                );
-              })}
-            </ul>
-            <p aria-hidden="true" className="flex flex-wrap gap-3 text-xs text-ad-muted">
-              {[...Object.values(DOT), ["bg-ad-amber", "No answer"] as [string, string]].map(([tone, words]) => (
-                <span key={words} className="inline-flex items-center gap-1">
-                  <span className={cn("size-2.5 rounded-full", tone)} />
-                  {words}
-                </span>
-              ))}
-            </p>
+            <p className={cn("text-2xl leading-tight font-bold", !answer && "text-ad-amber-ink")}>{answer ? answer[0] : "No answer yet"}</p>
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[15px]">
+              <dt className="text-ad-muted">Hours</dt>
+              <dd className="ad-num">{row.hours_today ?? "—"}</dd>
+              <dt className="text-ad-muted">Checked in</dt>
+              <dd className="ad-num">{row.checked_in_at ? clock(row.checked_in_at) : "Not yet"}</dd>
+              {row.reason && (
+                <>
+                  <dt className="text-ad-muted">Private reason</dt>
+                  <dd>{row.reason}</dd>
+                </>
+              )}
+              {row.message && (
+                <>
+                  <dt className="text-ad-muted">Told customers</dt>
+                  <dd>“{row.message}”</dd>
+                </>
+              )}
+            </dl>
+            {!row.answer && (
+              <div className="grid gap-2 border-t border-ad-amber/30 pt-3">
+                <p className="text-sm text-ad-amber-ink">
+                  {row.pokes_today
+                    ? `Poked ${row.pokes_today} ${row.pokes_today === 1 ? "time" : "times"} today, last at ${clock(row.last_poke_at!)}.`
+                    : "Not poked today."}
+                </p>
+                <Can cap="dispatch">
+                  <PokeButton row={row} wide />
+                </Can>
+              </div>
+            )}
+          </section>
+          <section aria-labelledby="day-reach" className="grid gap-2">
+            <h3 id="day-reach" className="text-sm font-semibold text-ad-muted">
+              Reach them
+            </h3>
+            <div className="grid grid-cols-2 gap-2">
+              {row.phone ? (
+                <>
+                  <a className={contact} href={`tel:${row.phone}`}>
+                    <Phone aria-hidden="true" className="size-4" /> Call
+                  </a>
+                  <a className={contact} href={`sms:${row.phone}`}>
+                    <MessageSquare aria-hidden="true" className="size-4" /> Text
+                  </a>
+                </>
+              ) : (
+                <p className="col-span-2 rounded-lg bg-ad-raised px-3 py-2 text-sm text-ad-muted">No number on file</p>
+              )}
+              {map && (
+                <a className={contact} href={map} target="_blank" rel="noreferrer">
+                  <MapPin aria-hidden="true" className="size-4" /> Map
+                </a>
+              )}
+              <MessageButton party={{ shop: row.id }} name={row.name} size="md" />
+            </div>
+          </section>
+        </div>
+        {days.length > 0 && (
+          <section aria-labelledby="day-weeks" className="grid content-start gap-3 p-5 max-md:border-t max-md:border-ad-line">
+            <h3 id="day-weeks" className="font-bold">
+              Last 4 weeks
+            </h3>
+            <CheckInCalendar days={days} joinedOn={row.joined_on} today={todayIso()} />
           </section>
         )}
-        {!row.answer && (
-          <section aria-labelledby="day-poke" className="grid gap-2">
-            <h3 id="day-poke" className="font-bold">
-              Poke
-            </h3>
-            <p className="text-sm text-ad-muted">
-              {row.pokes_today
-                ? `Poked ${row.pokes_today} ${row.pokes_today === 1 ? "time" : "times"} today, last at ${clock(row.last_poke_at!)}.`
-                : "Not poked today."}
-            </p>
-            <Can cap="dispatch">
-              <PokeButton row={row} wide />
-            </Can>
-          </section>
-        )}
-        <section aria-labelledby="day-reach" className="flex flex-wrap items-center gap-2">
-          <h3 id="day-reach" className="sr-only">
-            Reach
-          </h3>
-          {row.phone && (
-            <>
-              <a className={adButton({ variant: "secondary", size: "sm" })} href={`tel:${row.phone}`}>
-                <Phone aria-hidden="true" className="size-4" /> Call
-              </a>
-              <a className={adButton({ variant: "secondary", size: "sm" })} href={`sms:${row.phone}`}>
-                <MessageSquare aria-hidden="true" className="size-4" /> Text
-              </a>
-            </>
-          )}
-          {map && (
-            <a className={adButton({ variant: "quiet", size: "sm" })} href={map} target="_blank" rel="noreferrer">
-              <MapPin aria-hidden="true" className="size-4" /> Map
-            </a>
-          )}
-          <MessageButton party={{ shop: row.id }} name={row.name} />
-        </section>
       </div>
     </Modal>
   );
@@ -512,13 +505,13 @@ function PokeButton({ row, wide = false }: { row: Row; wide?: boolean }) {
       <Button
         variant={wide ? "secondary" : "quiet"}
         size="sm"
-        aria-label={wide ? undefined : `Poke ${row.name} to check in${waiting ? `, poked ${since}` : ""}`}
+        aria-label={`Poke ${row.name} to check in${waiting ? `, poked ${since}` : ""}`}
         title={waiting ? `Poked ${since}` : "Remind them to check in"}
         disabled={waiting || poke.isPending}
         onClick={() => void go()}
       >
         <Bell aria-hidden="true" className="size-4" />
-        {wide && `Poke ${row.name} to check in`}
+        {wide && "Poke to check in"}
       </Button>
       {waiting && <span className="text-xs text-ad-muted">Poked {since}</span>}
     </span>

@@ -248,6 +248,9 @@ class ShopTodaySerializer(serializers.Serializer):
     province = serializers.CharField(allow_blank=True)
     province_code = serializers.CharField(allow_blank=True)
     last_7 = DayAnswerSerializer(many=True)
+    # UI48-2
+    last_28 = DayAnswerSerializer(many=True)
+    joined_on = serializers.DateField()
     # UI15-5
     last_poke_at = serializers.DateTimeField(allow_null=True)
     pokes_today = serializers.IntegerField()

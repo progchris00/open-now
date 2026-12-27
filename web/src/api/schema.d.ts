@@ -7561,6 +7561,9 @@ export interface components {
             province: string;
             province_code: string;
             last_7: components["schemas"]["DayAnswer"][];
+            last_28: components["schemas"]["DayAnswer"][];
+            /** Format: date */
+            joined_on: string;
             /** Format: date-time */
             last_poke_at: string | null;
             pokes_today: number;

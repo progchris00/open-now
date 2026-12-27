@@ -99,8 +99,11 @@ describe("Today's shops, reorganised (UI15-4)", () => {
     render();
     await user.click(await screen.findByRole("button", { name: "Bakery" }));
     const dialog = await screen.findByRole("dialog", { name: "Bakery" });
-    expect(within(dialog).getAllByText("Closed today", { selector: "dd *, dd" }).length).toBeGreaterThan(0);
-    expect(within(dialog).getByRole("list", { name: "Last 7 days" }).children).toHaveLength(7);
+    // UI48-2: the new sheet: today's card, the contact row and the calendar.
+    expect(within(within(dialog).getByRole("region", { name: "Today" })).getAllByText("Closed today").length).toBeGreaterThan(0);
+    expect(within(dialog).getByText("Closed now")).toBeTruthy();
+    expect(within(dialog).getByText("No number on file")).toBeTruthy();
+    expect(within(dialog).getByRole("table", { name: "Check-ins, last 4 weeks" })).toBeTruthy();
   });
 
   it("columns come from Settings", async () => {

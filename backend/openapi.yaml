@@ -16618,6 +16618,13 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DayAnswer'
+        last_28:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayAnswer'
+        joined_on:
+          type: string
+          format: date
         last_poke_at:
           type:
           - string
@@ -16638,6 +16645,8 @@ components:
       - hours_today
       - id
       - is_open
+      - joined_on
+      - last_28
       - last_7
       - last_poke_at
       - lat
