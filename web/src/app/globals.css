@@ -655,25 +655,8 @@ html[data-rider-theme="night"] [data-app="rider"] {
   background-size: 1.1rem;
 }
 
-/* UI52-3 / UI53: each app's page background is an edited Openow photo (café diners,
-   sari-sari shelves, a street from a tricycle; blurred, no text) under the canvas
+/* UI52-3 / UI53: each app's page background is an edited Openow photo (UI55: rider only, a street from a tricycle; blurred, no text) under the canvas
    colour at 88%, so it shows at about 12% and text stays readable. */
-[data-bg="customer"] {
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--color-canvas) 88%, transparent), color-mix(in srgb, var(--color-canvas) 88%, transparent)),
-    url("/bg/page-customer.webp");
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-}
-[data-bg="merchant"] {
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--color-canvas) 88%, transparent), color-mix(in srgb, var(--color-canvas) 88%, transparent)),
-    url("/bg/page-merchant.webp");
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-}
 [data-bg="rider"] {
   background-image:
     linear-gradient(color-mix(in srgb, var(--color-canvas) 88%, transparent), color-mix(in srgb, var(--color-canvas) 88%, transparent)),

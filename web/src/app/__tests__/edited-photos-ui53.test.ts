@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 const BG = join(__dirname, "../../../public/bg");
 const src = (p: string) => readFileSync(join(__dirname, "../..", p), "utf8");
-const NAMES = ["card-customer", "card-merchant", "card-rider", "join", "page-customer", "page-merchant", "page-rider"];
+const NAMES = ["card-customer", "card-merchant", "card-rider", "join", "page-rider"];
 
 describe("UI53 edited photos", () => {
   it("ships one edited WebP per use, each small", () => {
@@ -26,9 +26,16 @@ describe("UI53 edited photos", () => {
     expect(gate).toContain("bg-[url(/bg/page-rider.webp)]");
   });
 
+  it("UI55: the customer and merchant apps have no page photo", () => {
+    const css = src("app/globals.css");
+    expect(css).not.toMatch(/page-(customer|merchant)\.webp/);
+    expect(existsSync(join(BG, "page-customer.webp"))).toBe(false);
+    expect(existsSync(join(BG, "page-merchant.webp"))).toBe(false);
+  });
+
   it("each app's page background is its photo under the canvas colour", () => {
     const css = src("app/globals.css");
-    for (const role of ["customer", "merchant", "rider"]) {
+    for (const role of ["rider"]) {
       expect(css).toMatch(new RegExp(`\\[data-bg="${role}"\\]\\s*\\{[^}]*color-mix\\(in srgb, var\\(--color-canvas\\) 88%[^}]*url\\("/bg/page-${role}\\.webp"\\)`));
     }
   });
