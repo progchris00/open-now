@@ -14,14 +14,9 @@ describe("UI52-3 role backgrounds", () => {
     expect(read("admin/sign-in/AdminSignIn.tsx")).toContain('data-bg="admin"');
   });
 
-  it("a faint icon pattern per role, fixed behind the page, never in print", () => {
-    for (const role of ["customer", "merchant", "rider"]) {
-      expect(css).toMatch(new RegExp(`\\[data-bg="${role}"\\]\\s*\\{[^}]*background-image: url\\("data:image/svg\\+xml`));
-    }
+  it("UI53: the admin sign-in keeps a faint pattern; nothing prints", () => {
     expect(css).toMatch(/\[data-admin\] \[data-bg="admin"\]\s*\{[^}]*background-image/);
     expect(css).toMatch(/@media print\s*\{\s*\[data-bg\][^{]*\{\s*background-image: none/);
-    // Night riders get a lighter pattern on dark.
-    expect(css).toMatch(/html\[data-rider-theme="night"\] \[data-bg="rider"\]/);
   });
 
   it("patterns stay faint: every stroke opacity in them is 0.07 or less", () => {
