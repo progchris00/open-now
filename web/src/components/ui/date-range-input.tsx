@@ -169,11 +169,18 @@ export function DateRangeInput({ from, to, onChange, labelledBy, id, min, max, m
         aria-expanded={open}
         aria-labelledby={labelledBy ? `${labelledBy} ${id ?? ""}`.trim() : undefined}
         onClick={() => (open ? close() : openIt())}
-        className={cn("flex min-h-11 w-full items-center justify-between gap-2 px-3 text-left tabular-nums focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ad-focus", t.box)}
+        className={cn(
+          "flex min-h-11 w-full items-center justify-between gap-2 px-3 text-left tabular-nums focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ad-focus",
+          t.box,
+        )}
       >
         <span className={cn(!from && !to && t.muted)}>{rangeLabel(from, to)}</span>
         <CalendarRange aria-hidden="true" className="size-5 shrink-0" />
       </button>
+      {open && (
+        // UI46-2: a backdrop, so the calendar reads as its own dialog (and a tap outside closes it).
+        <div data-date-backdrop aria-hidden="true" onMouseDown={close} className="fixed inset-0 z-50 bg-black/30" />
+      )}
       {open && (
         <div
           role="dialog"
@@ -181,11 +188,14 @@ export function DateRangeInput({ from, to, onChange, labelledBy, id, min, max, m
           onKeyDown={(event) => {
             if (event.key !== "Escape") return;
             event.preventDefault();
+            // Esc closes the calendar only, not a Filters popup around it.
+            event.stopPropagation();
             close();
           }}
           className={cn(
             "fixed inset-x-0 bottom-0 z-50 grid max-h-[90dvh] gap-3 overflow-y-auto rounded-t-2xl border p-3 shadow-xl",
-            "sm:absolute sm:inset-x-auto sm:bottom-auto sm:top-full sm:left-0 sm:mt-1 sm:w-[38rem] sm:rounded-xl",
+            // UI46-2: centred on wider screens, never wider than the screen (no sideways scroll in a popup).
+            "sm:fixed sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:w-[38rem] sm:max-w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl",
             t.pop,
           )}
         >
@@ -207,10 +217,20 @@ export function DateRangeInput({ from, to, onChange, labelledBy, id, min, max, m
             ))}
           </div>
           <div className="relative">
-            <button type="button" aria-label="Previous month" onClick={() => setFocus(addMonths(focus, -1))} className={cn("absolute top-0 left-0 grid size-8 place-items-center rounded-full", t.hover)}>
+            <button
+              type="button"
+              aria-label="Previous month"
+              onClick={() => setFocus(addMonths(focus, -1))}
+              className={cn("absolute top-0 left-0 grid size-8 place-items-center rounded-full", t.hover)}
+            >
               <ChevronLeft aria-hidden="true" className="size-5" />
             </button>
-            <button type="button" aria-label="Next month" onClick={() => setFocus(addMonths(focus, 1))} className={cn("absolute top-0 right-0 grid size-8 place-items-center rounded-full", t.hover)}>
+            <button
+              type="button"
+              aria-label="Next month"
+              onClick={() => setFocus(addMonths(focus, 1))}
+              className={cn("absolute top-0 right-0 grid size-8 place-items-center rounded-full", t.hover)}
+            >
               <ChevronRight aria-hidden="true" className="size-5" />
             </button>
             <div ref={grid} className="grid gap-4 sm:grid-cols-2" onMouseLeave={() => setHover(null)}>
