@@ -609,7 +609,24 @@ html[data-rider-theme="night"] [data-app="rider"] {
   animation: r-pulse 1.8s ease-out infinite;
 }
 
+/* UI51-3: the searching bar's light sweeps across while a rider waits. */
+[data-app="rider"] .r-sweep {
+  animation: r-sweep 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes r-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  [data-app="rider"] .r-sweep {
+    animation: none;
+    transform: translateX(75%);
+  }
   [data-app="rider"] .r-pulse {
     animation: none;
     opacity: 0;
