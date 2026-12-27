@@ -117,13 +117,29 @@ function CodeStep({ step, next }: { step: AdminLoginStep; next: string }) {
   const [left, setLeft] = useState<number | null>(null);
   const sending = useRecovery ? recovery : verify;
   const done = () => router.replace(next);
+  // UI47-1: the one authored moment: a check and "Signed in", then the desk.
+  const [ok, setOk] = useState(false);
   const signedIn = (account: { recovery_codes?: string[]; recovery_codes_left?: number }) => {
     if (account.recovery_codes?.length) setCodes(account.recovery_codes);
     else if ((account.recovery_codes_left ?? 10) <= 3) setLeft(account.recovery_codes_left ?? 0);
-    else done();
+    else {
+      setOk(true);
+      window.setTimeout(done, 450);
+    }
   };
 
   if (codes) return <RecoveryCodes codes={codes} onDone={done} />;
+  if (ok) {
+    return (
+      <div role="status" aria-label="Signed in" className="grid justify-items-center gap-3 py-6 text-center">
+        <span data-success-check aria-hidden="true" className="ad-check grid size-16 place-content-center rounded-full bg-ad-green text-ad-on-fill">
+          <Check className="size-8" strokeWidth={3} />
+        </span>
+        <p className="text-lg font-bold">Signed in</p>
+        <p className="text-ad-muted">Opening the desk…</p>
+      </div>
+    );
+  }
   if (left !== null) {
     return (
       <div className="grid gap-3">
@@ -208,7 +224,6 @@ export function AdminSignIn() {
   const next = safeNext(params.get("next"));
   const idleMinutes = Number(params.get("mins")) || 30;
   const [step, setStep] = useState<AdminLoginStep | null>(null);
-  const at = step ? 1 : 0;
   return (
     // UI45-2: one wide card centred on the ink screen. A soft green glow gives the page depth;
     // a thin gold edge tops the card. min-h-dvh with padding (not fixed centring), so the keyboard can scroll the page.
@@ -228,7 +243,6 @@ export function AdminSignIn() {
             <div className="grid h-14 place-content-center rounded-2xl bg-ad-bar px-6 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]">
               <Image src="/admin/logo/openow-logo-dark.png" alt="Openow" width={148} height={32} className="h-7 w-auto" priority />
             </div>
-            <StepGuide at={at} />
             <div className="grid justify-items-center gap-2">
               <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight sm:text-[2.25rem]">
                 {step ? "Enter your authenticator code" : "Sign in to the desk"}
@@ -283,39 +297,6 @@ function ThemeSwitch() {
         </button>
       ))}
     </div>
-  );
-}
-
-const STEPS = ["Password", "Authenticator code"];
-
-/**
- * UI46-1: the two sign-in steps by name only, each over a bar. The current
- * step is bold over a green bar; a done step gets a check; the next is muted.
- */
-function StepGuide({ at }: { at: number }) {
-  return (
-    <ol aria-label="Sign-in steps" className="grid w-full max-w-[22rem] grid-cols-2 gap-3">
-      {STEPS.map((label, index) => {
-        const done = index < at;
-        const now = index === at;
-        return (
-          <li key={label} aria-current={now ? "step" : undefined} className="grid min-w-0 gap-2">
-            <span aria-hidden="true" className={cn("h-1 rounded-full", done ? "bg-ad-green/50" : now ? "bg-ad-green" : "bg-ad-line")} />
-            <span
-              className={cn(
-                "flex items-center justify-center gap-1 text-sm leading-tight max-sm:text-xs",
-                now ? "font-bold text-ad-ink" : done ? "font-semibold text-ad-green" : "font-semibold text-ad-muted",
-              )}
-            >
-              {done && <Check aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={3} />}
-              {label}
-              {done && <span className="sr-only">, done</span>}
-              {now && <span className="sr-only">, now</span>}
-            </span>
-          </li>
-        );
-      })}
-    </ol>
   );
 }
 

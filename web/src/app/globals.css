@@ -343,6 +343,16 @@
 [data-admin] .ad-bump {
   animation: ad-bump 320ms ease-out;
 }
+/* UI47-1: the sign-in success check grows in. */
+[data-admin] .ad-check {
+  animation: ad-check 380ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes ad-check {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
 @keyframes ad-pop {
   from {
     opacity: 0;
