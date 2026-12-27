@@ -5,19 +5,6 @@
  * for the kind of action, the phone of whoever did it, what was done, and when
  * (Manila time).
  */
-import {
-  Bike,
-  Circle,
-  MapPin,
-  MapPinOff,
-  MessageSquare,
-  Package,
-  ShieldCheck,
-  SlidersHorizontal,
-  Store,
-  Wallet,
-  type LucideIcon,
-} from "lucide-react";
 import Link from "next/link";
 
 import { useAudit } from "@/api/admin";
@@ -25,27 +12,15 @@ import { formatValue } from "@/features/admin/settings/catalog";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 
-import { changedKeys, groupOf, type Group, KINDS, phrase } from "../audit/words";
+import { changedKeys, groupOf, KINDS, phrase } from "../audit/words";
 import { Drawer } from "../ui/drawer";
+import { LOOK } from "../ui/kind-icon";
 import { formatPhone } from "../ui/phone";
 import { Skeleton } from "../ui/states";
 
 export { formatPhone, groupOf, phrase };
 
 export const ACTIVITY_ITEMS = 15;
-
-const LOOK: Record<Group, { icon: LucideIcon; tint: string }> = {
-  shop: { icon: Store, tint: "bg-ad-green/12 text-ad-green" },
-  rider: { icon: Bike, tint: "bg-ad-blue/12 text-ad-blue" },
-  order: { icon: Package, tint: "bg-ad-amber/15 text-ad-amber-ink" },
-  area: { icon: MapPin, tint: "bg-ad-green/12 text-ad-green" },
-  "area-paused": { icon: MapPinOff, tint: "bg-ad-red/12 text-ad-red" },
-  money: { icon: Wallet, tint: "bg-ad-ink/8 text-ad-ink" },
-  setting: { icon: SlidersHorizontal, tint: "bg-ad-ink/6 text-ad-muted" },
-  security: { icon: ShieldCheck, tint: "bg-ad-ink/6 text-ad-muted" },
-  talk: { icon: MessageSquare, tint: "bg-ad-blue/12 text-ad-blue" },
-  other: { icon: Circle, tint: "bg-ad-ink/6 text-ad-muted" },
-};
 
 const ZONE = "Asia/Manila";
 const day = (t: number) => new Intl.DateTimeFormat("en-CA", { timeZone: ZONE }).format(t);
@@ -75,8 +50,7 @@ type Row = {
 
 const show = (value: unknown) =>
   value === undefined || value === null || value === "" ? "empty" : typeof value === "object" ? JSON.stringify(value) : String(value);
-const fullWhen = (iso: string) =>
-  new Date(iso).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" });
+const fullWhen = (iso: string) => new Date(iso).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" });
 
 function Item({ row, now, onOpen }: { row: Row; now: number; onOpen: () => void }) {
   const group = groupOf(row.what);
@@ -126,21 +100,25 @@ function Details({ row, onClose }: { row: Row; onClose: () => void }) {
             <caption className="sr-only">What changed</caption>
             <thead className="text-left text-ad-muted">
               <tr>
-                <th scope="col" className="py-1 pr-2">Field</th>
-                <th scope="col" className="py-1 pr-2">Before</th>
-                <th scope="col" className="py-1">After</th>
+                <th scope="col" className="py-1 pr-2">
+                  Field
+                </th>
+                <th scope="col" className="py-1 pr-2">
+                  Before
+                </th>
+                <th scope="col" className="py-1">
+                  After
+                </th>
               </tr>
             </thead>
             <tbody>
               {changes.map((change) => (
                 <tr key={change.key} className="border-t border-ad-line align-top">
-                  <th scope="row" className="py-1.5 pr-2 text-left font-medium">{change.key}</th>
-                  <td className="py-1.5 pr-2 break-all text-ad-red">
-                    {setting ? formatValue(row.target_id, change.before) : show(change.before)}
-                  </td>
-                  <td className="py-1.5 break-all text-ad-green">
-                    {setting ? formatValue(row.target_id, change.after) : show(change.after)}
-                  </td>
+                  <th scope="row" className="py-1.5 pr-2 text-left font-medium">
+                    {change.key}
+                  </th>
+                  <td className="py-1.5 pr-2 break-all text-ad-red">{setting ? formatValue(row.target_id, change.before) : show(change.before)}</td>
+                  <td className="py-1.5 break-all text-ad-green">{setting ? formatValue(row.target_id, change.after) : show(change.after)}</td>
                 </tr>
               ))}
             </tbody>
@@ -187,10 +165,7 @@ export function Activity({ className }: { className?: string }) {
     }
   };
   return (
-    <aside
-      aria-labelledby="activity"
-      className={cn("flex flex-col rounded-xl border border-ad-line bg-ad-surface", className)}
-    >
+    <aside aria-labelledby="activity" className={cn("flex flex-col rounded-xl border border-ad-line bg-ad-surface", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ad-line px-4 py-2.5">
         <h2 id="activity" className="text-[17px] font-bold">
           Recent activity
@@ -223,10 +198,7 @@ export function Activity({ className }: { className?: string }) {
           </ol>
         )}
       </div>
-      <Link
-        href="/admin/audit"
-        className="border-t border-ad-line px-4 py-3 text-sm font-semibold text-ad-green hover:underline"
-      >
+      <Link href="/admin/audit" className="border-t border-ad-line px-4 py-3 text-sm font-semibold text-ad-green hover:underline">
         Full audit log
       </Link>
       {open && <Details row={open} onClose={() => setOpenId(null)} />}

@@ -87,3 +87,18 @@ describe("Notifications page (UI27-2)", () => {
     expect(screen.getByRole("listitem", { name: /Cancelled an order|Order #9/ })).toBeTruthy();
   });
 });
+
+describe("UI46-3 notification icons", () => {
+  it("each activity row and each Needs you card starts with its kind's icon", async () => {
+    render();
+    const needs = await screen.findByRole("list", { name: "Needs you" });
+    const cards = within(needs).getAllByRole("link");
+    expect(cards.map((c) => c.querySelector("[data-icon]")?.getAttribute("data-icon"))).toEqual(["shops_pending", "complaints"]);
+    const order = await screen.findByRole("listitem", { name: /Order #9/ });
+    const icon = order.querySelector("[data-icon]")!;
+    expect(icon.getAttribute("data-icon")).toBe("order");
+    expect(icon.getAttribute("aria-hidden")).toBe("true");
+    // The icon comes first in the row.
+    expect(order.querySelector("a")!.firstElementChild).toBe(icon);
+  });
+});
