@@ -51,17 +51,18 @@ def test_pausing_needs_a_reason(api, admin) -> None:
 
 def test_paused_customer_has_customer_service(api, admin) -> None:
     customer = make_user("customer")
-    api(admin).post(
+    paused = api(admin).post(
         f"/api/admin/customers/{customer.account.pk}/status",
         {"status": "paused", "reason": "Check"},
         format="json",
     )
-    assert (
-        api(customer)
-        .post("/api/support-chat", {"body": "Why?"}, format="json")
-        .status_code
-        == 201
+    assert paused.status_code == 200, paused.content
+    me = api(fresh(customer)).get("/api/auth/me").json()
+    assert me["status"] == "paused", me
+    sent = api(fresh(customer)).post(
+        "/api/support-chat", {"body": "Why?"}, format="json"
     )
+    assert sent.status_code == 201, sent.content
     assert api(fresh(customer)).get("/api/support-chat").status_code == 200
 
 
