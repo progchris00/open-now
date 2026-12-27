@@ -12,7 +12,7 @@ export function Skeleton({ lines = 3, label = "Loading", className }: { lines?: 
   return (
     <div role="status" aria-label={label} className={cn("grid gap-2", className)}>
       {Array.from({ length: lines }, (_, index) => (
-        <span key={index} className={cn("h-4 animate-pulse rounded bg-ad-line", WIDTHS[index % WIDTHS.length])} />
+        <span key={index} className={cn("ad-shimmer h-4 rounded", WIDTHS[index % WIDTHS.length])} />
       ))}
     </div>
   );

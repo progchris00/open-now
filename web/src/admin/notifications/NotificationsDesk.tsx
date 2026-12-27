@@ -22,7 +22,15 @@ import { ErrorState, Skeleton } from "../ui/states";
 import { FilterRail, ShowFilter } from "../ui/tracker";
 import { actionable, ago, markSeen, readSeen } from "./shared";
 
-const KIND_ICONS: Record<string, LucideIcon> = { order: ClipboardList, shop: Store, rider: Bike, money: Wallet, area: MapPin, security: ShieldCheck, talk: MessageSquare };
+const KIND_ICONS: Record<string, LucideIcon> = {
+  order: ClipboardList,
+  shop: Store,
+  rider: Bike,
+  money: Wallet,
+  area: MapPin,
+  security: ShieldCheck,
+  talk: MessageSquare,
+};
 
 const STEP = 50;
 const MAX = 500; // the audit API's own limit
@@ -141,7 +149,9 @@ export function NotificationsDesk() {
               ]}
             />
           }
-          search={<Input type="search" aria-label="Search notifications" placeholder="Who, what or which shop" value={q} onChange={(e) => setQ(e.target.value)} />}
+          search={
+            <Input type="search" aria-label="Search notifications" placeholder="Who, what or which shop" value={q} onChange={(e) => setQ(e.target.value)} />
+          }
           active={from || to ? 1 : 0}
           onClear={() => {
             setFrom("");
@@ -179,7 +189,7 @@ export function NotificationsDesk() {
                       const words = phrase(r);
                       const fresh = isNew(r.when);
                       return (
-                        <li key={r.id} aria-label={words}>
+                        <li key={r.id} aria-label={words} className={fresh ? "ad-flash" : undefined}>
                           <Link href={`/admin/audit?open=audit-${r.id}`} className="grid gap-0.5 px-4 py-3 hover:bg-ad-raised">
                             <span className="flex items-start gap-2">
                               {fresh && <span className="mt-0.5 shrink-0 rounded-full bg-ad-green-soft px-1.5 text-xs font-bold text-ad-green">New</span>}
@@ -196,7 +206,12 @@ export function NotificationsDesk() {
                 </section>
               ))}
               {more && (
-                <Button variant="secondary" className="justify-self-center" disabled={activity.isFetching} onClick={() => setLimit((l) => Math.min(l + STEP, MAX))}>
+                <Button
+                  variant="secondary"
+                  className="justify-self-center"
+                  disabled={activity.isFetching}
+                  onClick={() => setLimit((l) => Math.min(l + STEP, MAX))}
+                >
                   Show more
                 </Button>
               )}

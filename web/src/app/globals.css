@@ -315,6 +315,48 @@
   }
 }
 
+/* UI46-4: calm motion. Popups pop in, skeletons shimmer, new rows flash once,
+   a changed count bumps. The reduced-motion rule above cuts them all. */
+[data-admin] .ad-pop {
+  animation: ad-pop 140ms ease-out;
+  transform-origin: top right;
+}
+[data-admin] .ad-shimmer {
+  background: linear-gradient(90deg, var(--ad-line) 25%, var(--ad-raised) 50%, var(--ad-line) 75%);
+  background-size: 200% 100%;
+  animation: ad-shimmer 1.4s ease-in-out infinite;
+}
+[data-admin] .ad-flash {
+  animation: ad-flash 1.6s ease-out 1;
+}
+[data-admin] .ad-bump {
+  animation: ad-bump 320ms ease-out;
+}
+@keyframes ad-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+@keyframes ad-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes ad-flash {
+  from {
+    background-color: var(--ad-green-soft);
+  }
+}
+@keyframes ad-bump {
+  40% {
+    transform: scale(1.25);
+  }
+}
+
 @keyframes ad-slide {
   from {
     transform: translateX(24px);

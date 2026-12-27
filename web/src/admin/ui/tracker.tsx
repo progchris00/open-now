@@ -53,7 +53,12 @@ export function StatTiles({
             )}
           >
             <span className={cn("text-sm font-semibold", t.tone === "amber" ? "text-ad-amber-ink" : "text-ad-muted")}>{t.label}</span>{" "}
-            <strong className={cn("ad-num text-[28px] leading-tight font-extrabold [overflow-wrap:anywhere] max-sm:text-[22px]", t.tone === "amber" && "text-ad-amber-ink")}>
+            <strong
+              className={cn(
+                "ad-num text-[28px] leading-tight font-extrabold [overflow-wrap:anywhere] max-sm:text-[22px]",
+                t.tone === "amber" && "text-ad-amber-ink",
+              )}
+            >
               {loading ? "–" : typeof t.value === "number" ? t.value.toLocaleString("en-PH") : t.value}
             </strong>
             {t.sub && (
@@ -208,7 +213,10 @@ export function FilterRail({
                 >
                   <SlidersHorizontal aria-hidden="true" className="size-5" />
                   {active > 0 && (
-                    <span aria-hidden="true" className="ad-num absolute -top-1.5 -right-1.5 min-w-5 rounded-full bg-ad-green px-1 text-center text-xs font-bold text-ad-on-fill">
+                    <span
+                      aria-hidden="true"
+                      className="ad-num absolute -top-1.5 -right-1.5 min-w-5 rounded-full bg-ad-green px-1 text-center text-xs font-bold text-ad-on-fill"
+                    >
                       {active}
                     </span>
                   )}
@@ -224,7 +232,7 @@ export function FilterRail({
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby={headingId}
-                    className="z-50 grid gap-3 border border-ad-line bg-ad-surface p-4 shadow-xl max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[80vh] max-sm:overflow-y-auto max-sm:rounded-t-2xl sm:absolute sm:top-full sm:right-0 sm:mt-2 sm:w-[26rem] sm:max-w-full sm:rounded-xl"
+                    className="ad-pop z-50 grid gap-3 border border-ad-line bg-ad-surface p-4 shadow-xl max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[80vh] max-sm:overflow-y-auto max-sm:rounded-t-2xl sm:absolute sm:top-full sm:right-0 sm:mt-2 sm:w-[26rem] sm:max-w-full sm:rounded-xl"
                   >
                     <h2 id={headingId} className="text-lg font-bold">
                       Filters

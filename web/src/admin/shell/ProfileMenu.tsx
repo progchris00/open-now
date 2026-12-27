@@ -90,7 +90,7 @@ export function ProfileMenu() {
           ref={panel}
           role="dialog"
           aria-label="Profile menu"
-          className="absolute top-11 right-0 z-50 grid max-h-[calc(100dvh-4rem)] w-[min(18rem,calc(100vw-1rem))] gap-1 overflow-y-auto rounded-xl border border-ad-line bg-ad-surface p-2 shadow-lg"
+          className="ad-pop absolute top-11 right-0 z-50 grid max-h-[calc(100dvh-4rem)] w-[min(18rem,calc(100vw-1rem))] gap-1 overflow-y-auto rounded-xl border border-ad-line bg-ad-surface p-2 shadow-lg"
         >
           <div className="flex items-center gap-3 px-2 py-2">
             <span aria-hidden="true" className="grid size-10 shrink-0 place-content-center rounded-full bg-ad-green-soft font-semibold text-ad-green">
@@ -121,12 +121,7 @@ export function ProfileMenu() {
           </div>
           <div className="grid border-t border-ad-line pt-1">
             {LINKS.map(({ href, label, icon: Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                onClick={() => close(false)}
-                className="flex min-h-10 items-center gap-2.5 rounded-lg px-2 hover:bg-ad-raised"
-              >
+              <Link key={href} href={href} onClick={() => close(false)} className="flex min-h-10 items-center gap-2.5 rounded-lg px-2 hover:bg-ad-raised">
                 <Icon aria-hidden="true" className="size-4 text-ad-muted" />
                 {label}
               </Link>
