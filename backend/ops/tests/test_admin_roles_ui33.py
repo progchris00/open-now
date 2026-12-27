@@ -61,6 +61,7 @@ ALLOWED = {
         "reviews.views.AdminHideView",
         "support.views.AdminBlocksView",
         "support.views.AdminUnblockView",
+        "accounts.customer_status.AdminCustomerStatusView",
     },
     "viewer": set(),
 }
