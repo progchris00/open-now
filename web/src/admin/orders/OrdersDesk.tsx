@@ -7,7 +7,7 @@
  * can be shared. A row opens the order (?open=order-41) with Assign rider
  * while it has none.
  */
-import { Bike, CircleCheck, CircleX, Clock, Columns3, Link2, List, ListFilter, type LucideIcon } from "lucide-react";
+import { Bike, CircleCheck, CircleX, Clock, Columns3, Link2, List, ListFilter, LockKeyhole, LockKeyholeOpen, type LucideIcon } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -19,6 +19,7 @@ import {
   useAdminRiders,
   useAssignRider,
   useSetRiderStatus,
+  useSetCustomerStatus,
   useMarkDelivered,
   useOrdersFilters,
   useOrdersTable,
@@ -267,7 +268,15 @@ function OrderDetail({ id, dispatch, riders }: { id: number; dispatch?: Dispatch
           <IconButton label="Copy link" onClick={() => void navigator.clipboard?.writeText(`${window.location.origin}/admin/orders?open=order-${data.id}`)}>
             <Link2 aria-hidden="true" className="size-4" />
           </IconButton>
+          {data.customer_id != null && (
+            <Can cap="trust">
+              <CustomerLock id={data.customer_id} disabled={data.customer_disabled} who={data.customer_name || formatPhone(data.customer_mobile)} />
+            </Can>
+          )}
         </div>
+        {data.customer_disabled && (
+          <p className="text-sm font-semibold text-ad-red">This customer&rsquo;s account is disabled. They can&rsquo;t sign in or order.</p>
+        )}
       </section>
       {(data.cash_issue || dispatch || canOverride) && (
         <section aria-label="Needs attention" className="grid gap-3 rounded-xl border border-ad-amber/40 bg-ad-amber-soft/50 p-3">
@@ -643,5 +652,43 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
         </Drawer>
       )}
     </div>
+  );
+}
+
+/** UI56: disable (with a reason the customer sees) or restore their account. */
+function CustomerLock({ id, disabled, who }: { id: number; disabled: boolean; who: string }) {
+  const confirm = useAdminConfirm();
+  const toast = useToast();
+  const setStatus = useSetCustomerStatus();
+  const run = async () => {
+    const answer = disabled
+      ? await confirm({
+          title: `Enable ${who}'s account?`,
+          body: "They can sign in and order again.",
+          confirmLabel: "Enable account",
+          change: { before: "Disabled", after: "Active" },
+        })
+      : await confirm({
+          title: `Disable ${who}'s account?`,
+          body: "They are signed out now and can't sign in or order. They see your reason when they try.",
+          confirmLabel: "Disable account",
+          danger: true,
+          change: { before: "Active", after: "Disabled" },
+          note: { label: "Reason (the customer sees this)", min: 5 },
+        });
+    if (!answer.ok) return;
+    setStatus.mutate(
+      { id, active: disabled, reason: disabled ? "" : (answer.reason ?? "") },
+      {
+        onSuccess: () => toast(disabled ? `${who}'s account is enabled.` : `${who}'s account is disabled.`),
+        onError: (error) => toast(errorMessage(error, "The account could not be changed.")),
+      },
+    );
+  };
+  return (
+    <Button variant={disabled ? "secondary" : "danger"} size="sm" busy={setStatus.isPending} onClick={() => void run()}>
+      {disabled ? <LockKeyholeOpen aria-hidden="true" className="size-4" /> : <LockKeyhole aria-hidden="true" className="size-4" />}
+      {disabled ? "Enable account" : "Disable account"}
+    </Button>
   );
 }

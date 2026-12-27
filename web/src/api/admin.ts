@@ -844,6 +844,16 @@ export function useSetRiderStatus() {
   });
 }
 
+/** UI56: disable (with a reason) or restore a customer's account. */
+export function useSetCustomerStatus() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, active, reason }: { id: number; active: boolean; reason: string }) =>
+      unwrap(api.POST("/api/admin/customers/{id}/status", { params: { path: { id } }, body: { active, reason } })),
+    onSettled: () => void client.invalidateQueries({ queryKey: ["admin-order"] }),
+  });
+}
+
 /** UI5-1: open orders and fresh rider positions; paused while the tab is hidden. */
 export type LiveMap = components["schemas"]["LiveMap"];
 export function useLiveMap() {
