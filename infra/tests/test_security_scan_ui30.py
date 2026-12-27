@@ -19,11 +19,20 @@ def test_scan_covers_web_and_backend_production_packages():
     assert "security-ignore.txt" in text
 
 
-def test_ignore_list_starts_empty():
+def test_ignore_list_entries_carry_a_reason_and_a_live_review_date():
+    """Skips are for advisories with no fix yet: each says why and when to look again."""
+    import re
+    from datetime import date
+
     ignore = REPOSITORY / ".github/security-ignore.txt"
-    lines = [
-        line
-        for line in ignore.read_text(encoding="utf-8").splitlines()
-        if line.strip() and not line.startswith("#")
-    ]
-    assert lines == []
+    for line in ignore.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        advisory, _, reason = line.partition("#")
+        assert re.fullmatch(r"(CVE|GHSA|PYSEC)-[\w-]+", advisory.strip()), line
+        assert "no fixed version" in reason.lower(), line
+        review = re.search(r"review by (\d{4}-\d{2}-\d{2})", reason)
+        assert review, line
+        assert date.fromisoformat(review.group(1)) >= date.today(), (
+            f"review date passed: {line}"
+        )
