@@ -32,13 +32,23 @@ def thread_for_rider(rider: Rider) -> Thread:
     return thread
 
 
+def thread_for_account(account) -> Thread:
+    """UI57: a disabled customer's customer-service thread."""
+    thread, _ = Thread.objects.get_or_create(account=account)
+    return thread
+
+
 def party_name(thread: Thread) -> str:
     if thread.shop_id:
         return thread.shop.name
+    if thread.account_id:
+        return thread.account.name or thread.account.mobile
     return thread.rider.name or "Rider"
 
 
 def party_users(thread: Thread) -> list:
+    if thread.account_id:
+        return [thread.account.user]
     if thread.rider_id:
         return [thread.rider.user]
     users = {thread.shop.owner}
@@ -52,8 +62,9 @@ def party_users(thread: Thread) -> list:
 
 
 def read_only(thread: Thread) -> bool:
-    party = thread.shop if thread.shop_id else thread.rider
-    return party.status == "disabled"
+    """UI57: never closed: a disabled shop, rider or customer can still reach
+    Openow support (from the locked screen it is the only way in)."""
+    return False
 
 
 def own_thread(user, prefer: str = "") -> Thread | None:
@@ -125,7 +136,7 @@ def send(thread: Thread, user, body: str, *, side: str, photo=None) -> Message:
 
     if side == Message.Side.PARTY:
         to_admins("inbox")
-    if side == Message.Side.ADMIN:
+    if side == Message.Side.ADMIN and not thread.account_id:
         link = "/rider/support" if thread.rider_id else "/merchant/support"
         for person in party_users(thread):
             to_user(person, "support")

@@ -2205,6 +2205,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/locked-support": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["lockedSupportChat"];
+        put?: never;
+        post: operations["lockedSupportSend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/logout": {
         parameters: {
             query?: never;
@@ -5933,6 +5949,13 @@ export interface components {
             /** Format: double */
             accuracy: number;
         };
+        LockedChat: {
+            messages: components["schemas"]["SupportMessage"][];
+        };
+        LockedSend: {
+            token: string;
+            body: string;
+        };
         MarkDelivered: {
             reason: string;
         };
@@ -7632,6 +7655,7 @@ export interface components {
             code: string;
             detail: string;
             reason?: string;
+            support_token?: string;
         };
         SignInLine: {
             /** Format: date-time */
@@ -12116,6 +12140,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SignInError"];
+                };
+            };
+        };
+    };
+    lockedSupportChat: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LockedChat"];
+                };
+            };
+        };
+    };
+    lockedSupportSend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LockedSend"];
+                "application/x-www-form-urlencoded": components["schemas"]["LockedSend"];
+                "multipart/form-data": components["schemas"]["LockedSend"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportMessage"];
                 };
             };
         };
