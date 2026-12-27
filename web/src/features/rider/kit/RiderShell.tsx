@@ -9,7 +9,7 @@
  * it; pages put their summary column inside <main>, so it stays wide.
  * Also marks <html data-app="rider"> so sheets in portals share the look.
  */
-import { Bike, CircleUserRound, MessageCircle, ReceiptText, Wallet } from "lucide-react";
+import { Bike, CircleUserRound, Headset, ReceiptText, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect } from "react";
@@ -112,11 +112,11 @@ function Rail() {
         <Link
           href="/rider/support"
           aria-current={onSupport ? "page" : undefined}
-          title="Help desk"
+          title="Customer service"
           className={cn(item, onSupport ? "bg-brand-soft text-brand-strong" : "text-muted hover:bg-canvas hover:text-ink")}
         >
-          <MessageCircle aria-hidden="true" className="size-5 shrink-0" />
-          <span className="lg:max-xl:sr-only">Help desk</span>
+          <Headset aria-hidden="true" className="size-5 shrink-0" />
+          <span className="lg:max-xl:sr-only">Customer service</span>
         </Link>
       </nav>
     </aside>

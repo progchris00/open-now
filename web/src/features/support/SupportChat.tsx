@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * UI16-5: "Help desk" in the merchant and rider apps: messages from
+ * UI16-5 / UI60: "Customer service" (was Help desk) in the merchant and rider apps: messages from
  * Openow's team and your replies. Checks for new messages every 15 seconds.
  */
 import { ArrowDown, SendHorizontal } from "lucide-react";
@@ -36,7 +36,7 @@ function CardChat() {
     end.current?.scrollIntoView?.({ block: "end" });
   }, [count]);
   if (chat.isPending) return <LoadingState />;
-  if (chat.isError) return <ErrorState message="Help desk could not be loaded." onRetry={() => void chat.refetch()} />;
+  if (chat.isError) return <ErrorState message="Customer service could not be loaded." onRetry={() => void chat.refetch()} />;
   const go = () => {
     const body = text.trim();
     if ((!body && !photo) || send.isPending) return;
@@ -53,7 +53,7 @@ function CardChat() {
   return (
     <Card className="mx-auto grid w-full max-w-2xl gap-3">
       <div>
-        <h1 className="text-2xl font-bold">Help desk</h1>
+        <h1 className="text-2xl font-bold">Customer service</h1>
         <p className="text-muted">Messages from Openow&apos;s team. Reply here any time.</p>
       </div>
       <div role="log" aria-label="Messages with Openow" className="grid max-h-[60vh] min-h-48 content-start gap-1 overflow-y-auto rounded-control bg-canvas p-3">
@@ -125,7 +125,7 @@ function CardChat() {
 const QUICK = ["I'm on my way", "I can't find the customer", "Cash problem", "App problem", "Shop is closed"];
 
 /**
- * UI39-3: Help desk as a messenger. A chat header, the messages filling
+ * UI39-3: Customer service as a messenger. A chat header, the messages filling
  * the screen with a "New messages" line at the first unread, a composer
  * pinned to the bottom (auto-growing, quick replies that only fill the box),
  * "Jump to latest" when scrolled up, and "Not sent. Tap to retry".
@@ -156,7 +156,7 @@ function MessengerChat() {
   }, [count]);
 
   if (chat.isPending) return <LoadingState />;
-  if (chat.isError) return <ErrorState message="Help desk could not be loaded." onRetry={() => void chat.refetch()} />;
+  if (chat.isError) return <ErrorState message="Customer service could not be loaded." onRetry={() => void chat.refetch()} />;
 
   const messages = chat.data.messages;
   const firstNew = lastRead ? messages.findIndex((m) => m.side === "admin" && new Date(m.created_at) > new Date(lastRead)) : -1;
@@ -190,7 +190,7 @@ function MessengerChat() {
           <span aria-hidden="true" className="absolute right-0 bottom-0 size-3 rounded-full bg-brand ring-2 ring-surface" />
         </span>
         <div className="grid min-w-0">
-          <h1 className="text-base leading-tight font-semibold">Help desk</h1>
+          <h1 className="text-base leading-tight font-semibold">Customer service</h1>
           <p className="text-xs text-muted">Usually replies within minutes</p>
         </div>
       </header>
