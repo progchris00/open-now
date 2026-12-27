@@ -59,10 +59,7 @@ function StatusStrip({ header }: { header?: ReactNode }) {
         <div role="status" aria-label="Your status" className="flex min-w-0 items-center gap-2.5 pl-1">
           {rider && (
             <>
-              <span
-                aria-hidden="true"
-                className={cn("size-2.5 shrink-0 rounded-full", rider.online ? "bg-brand ring-4 ring-brand/20" : "bg-field")}
-              />
+              <span aria-hidden="true" className={cn("size-2.5 shrink-0 rounded-full", rider.online ? "bg-brand ring-4 ring-brand/20" : "bg-field")} />
               <span className="text-[0.9375rem] font-bold">{rider.online ? "Online" : "Offline"}</span>
               {rider.area_name && <span className="truncate text-sm text-muted">{rider.area_name}</span>}
             </>
@@ -167,6 +164,7 @@ export function RiderShell({ header, children }: { header?: ReactNode; children:
   return (
     <div
       data-app="rider"
+      data-bg="rider"
       className={cn(riderFontClass, "min-h-dvh bg-canvas text-ink lg:grid lg:grid-cols-[5rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)]")}
     >
       <a

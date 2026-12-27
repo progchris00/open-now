@@ -227,7 +227,11 @@ export function AdminSignIn() {
   return (
     // UI45-2: one wide card centred on the ink screen. A soft green glow gives the page depth;
     // a thin gold edge tops the card. min-h-dvh with padding (not fixed centring), so the keyboard can scroll the page.
-    <main id="content" className="relative isolate grid min-h-dvh place-items-center overflow-hidden bg-ad-surface px-4 pt-20 pb-10 sm:px-8 sm:py-20">
+    <main
+      id="content"
+      data-bg="admin"
+      className="relative isolate grid min-h-dvh place-items-center overflow-hidden bg-ad-surface px-4 pt-20 pb-10 sm:px-8 sm:py-20"
+    >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_40rem_at_50%_-10%,rgb(46_160_110/0.14),transparent_70%),radial-gradient(40rem_30rem_at_50%_110%,rgb(214_160_60/0.08),transparent_70%)]"
