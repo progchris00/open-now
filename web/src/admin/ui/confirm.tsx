@@ -50,13 +50,13 @@ function ConfirmDialog({ pending, onDone }: { pending: Pending; onDone: (result:
 
   return (
     <div className="fixed inset-0 z-[60] grid place-items-center p-4">
-      <div aria-hidden="true" className="absolute inset-0 bg-black/40" />
+      <div aria-hidden="true" className="ad-fade absolute inset-0 bg-black/40" />
       <div
         ref={ref}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={id}
-        className="relative grid w-full max-w-md gap-4 rounded-2xl bg-ad-surface p-6 text-ad-ink shadow-2xl"
+        className="ad-pop relative grid w-full max-w-md gap-4 rounded-2xl bg-ad-surface p-6 text-ad-ink shadow-2xl [transform-origin:center]"
       >
         <h2 id={id} className="text-xl font-bold">
           {pending.title}
@@ -83,9 +83,7 @@ function ConfirmDialog({ pending, onDone }: { pending: Pending; onDone: (result:
                 {item}
               </label>
             ))}
-            {choice === OTHER && (
-              <Textarea aria-label="Other reason" rows={2} value={other} onChange={(event) => setOther(event.target.value)} />
-            )}
+            {choice === OTHER && <Textarea aria-label="Other reason" rows={2} value={other} onChange={(event) => setOther(event.target.value)} />}
           </fieldset>
         )}
         {pending.note && (
@@ -104,11 +102,7 @@ function ConfirmDialog({ pending, onDone }: { pending: Pending; onDone: (result:
           <Button variant="secondary" onClick={cancel}>
             Cancel
           </Button>
-          <Button
-            variant={pending.danger ? "danger" : "primary"}
-            disabled={!ready}
-            onClick={() => onDone({ ok: true, reason: reason || undefined })}
-          >
+          <Button variant={pending.danger ? "danger" : "primary"} disabled={!ready} onClick={() => onDone({ ok: true, reason: reason || undefined })}>
             {pending.confirmLabel}
           </Button>
         </div>
@@ -119,11 +113,7 @@ function ConfirmDialog({ pending, onDone }: { pending: Pending; onDone: (result:
 
 export function AdminConfirmProvider({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState<Pending | null>(null);
-  const confirm = useCallback(
-    (options: AdminConfirmOptions) =>
-      new Promise<AdminConfirmResult>((resolve) => setPending({ ...options, resolve })),
-    [],
-  );
+  const confirm = useCallback((options: AdminConfirmOptions) => new Promise<AdminConfirmResult>((resolve) => setPending({ ...options, resolve })), []);
   const done = useCallback(
     (result: AdminConfirmResult) => {
       pending?.resolve(result);

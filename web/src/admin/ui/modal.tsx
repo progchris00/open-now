@@ -26,7 +26,7 @@ export function Modal({
   useFocusTrap(ref, true, onClose);
   return (
     <div className="fixed inset-0 z-50 grid place-items-center sm:p-4">
-      <div aria-hidden="true" className="absolute inset-0 bg-black/40 print:hidden" onClick={onClose} />
+      <div aria-hidden="true" className="ad-fade absolute inset-0 bg-black/40 print:hidden" onClick={onClose} />
       <div
         ref={ref}
         role="dialog"

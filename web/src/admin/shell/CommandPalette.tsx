@@ -36,9 +36,12 @@ export const RECENT_KEY = "openow.admin.recent-searches";
 export function results(query: string): Result[] {
   const wanted = query.trim().toLowerCase();
   if (wanted.length < 2) return [];
-  const pages = PAGES.filter((page) => page.label.toLowerCase().includes(wanted) || page.group.toLowerCase().includes(wanted)).map(
-    (page) => ({ label: page.label, href: page.href, hint: page.group, group: "page" }),
-  );
+  const pages = PAGES.filter((page) => page.label.toLowerCase().includes(wanted) || page.group.toLowerCase().includes(wanted)).map((page) => ({
+    label: page.label,
+    href: page.href,
+    hint: page.group,
+    group: "page",
+  }));
   const settings = knownSettings()
     .filter((setting) => setting.label.toLowerCase().includes(wanted))
     .map((setting) => ({ label: setting.label, href: `/admin/settings?section=${setting.group}#${setting.key}`, hint: "Setting", group: "setting" }));
@@ -116,13 +119,13 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-[65] grid items-start justify-items-center p-0 sm:p-4 sm:pt-[10vh]">
-      <div aria-hidden="true" className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <div aria-hidden="true" className="ad-fade absolute inset-0 bg-black/40" onClick={onClose} />
       <div
         ref={ref}
         role="dialog"
         aria-modal="true"
         aria-label="Quick search"
-        className="relative grid h-full w-full max-w-2xl grid-rows-[auto_1fr] overflow-hidden bg-ad-surface text-ad-ink shadow-2xl sm:h-auto sm:rounded-2xl"
+        className="ad-pop relative grid h-full w-full max-w-2xl grid-rows-[auto_1fr] overflow-hidden bg-ad-surface text-ad-ink shadow-2xl sm:h-auto sm:rounded-2xl"
       >
         {/* UI12-0: the search row underlines in green while typing, instead of a blue box. */}
         <div className="flex items-center gap-2 border-b-2 border-ad-line px-4 focus-within:border-ad-green">
@@ -189,9 +192,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
               )}
             </div>
           )}
-          {typing && search.isError && (
-            <p className="px-3 py-2 text-sm text-ad-amber-ink">Search is unavailable. Pages still work.</p>
-          )}
+          {typing && search.isError && <p className="px-3 py-2 text-sm text-ad-amber-ink">Search is unavailable. Pages still work.</p>}
           {typing && groups.length === 0 && !search.isFetching && settled === query.trim() && (
             <p className="px-3 py-2 text-ad-muted">No matches for “{query.trim()}”.</p>
           )}
@@ -211,10 +212,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
                     aria-selected={at === current}
                     onMouseEnter={() => setActive(at)}
                     onClick={() => go(result)}
-                    className={cn(
-                      "flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2",
-                      at === current && "bg-ad-green-soft",
-                    )}
+                    className={cn("flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2", at === current && "bg-ad-green-soft")}
                   >
                     <span className="truncate font-semibold">{result.label}</span>
                     <span className="shrink-0 truncate text-sm text-ad-muted">{result.hint}</span>
