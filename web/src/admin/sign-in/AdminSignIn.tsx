@@ -6,7 +6,7 @@
  * never say which of the number or the password was wrong. After sign-in
  * the admin goes back to ?next= (an /admin page only) or the desk.
  */
-import { Check, Eye, EyeOff, LockKeyhole, Moon, ShieldCheck, Smartphone, Sun } from "lucide-react";
+import { Check, Eye, LoaderCircle, EyeOff, LockKeyhole, Moon, ShieldCheck, Smartphone, Sun } from "lucide-react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -100,8 +100,8 @@ function PasswordStep({ onDone }: { onDone: (step: AdminLoginStep) => void }) {
           {passwordError(login.error)}
         </p>
       )}
-      <Button type="submit" size="lg" disabled={login.isPending} className="mt-1 min-h-13 rounded-xl text-base">
-        {login.isPending ? "Checking…" : "Continue"}
+      <Button type="submit" size="lg" disabled={login.isPending} aria-busy={login.isPending} className="mt-1 min-h-13 rounded-xl text-base">
+        {login.isPending ? <Busy /> : "Continue"}
       </Button>
     </form>
   );
@@ -169,6 +169,7 @@ function CodeStep({ step, next }: { step: AdminLoginStep; next: string }) {
         ) : (
           <OtpInput
             label="6-digit code from your authenticator app"
+            center
             value={code}
             onChange={setCode}
             invalid={sending.isError}
@@ -183,8 +184,8 @@ function CodeStep({ step, next }: { step: AdminLoginStep; next: string }) {
             {codeError(sending.error, useRecovery)}
           </p>
         )}
-        <Button type="submit" size="lg" disabled={sending.isPending}>
-          Sign in
+        <Button type="submit" size="lg" disabled={sending.isPending} aria-busy={sending.isPending} className="min-h-13 rounded-xl text-base">
+          {sending.isPending ? <Busy /> : "Sign in"}
         </Button>
         {step.next === "code" && (
           <Button
@@ -288,40 +289,42 @@ function ThemeSwitch() {
 const STEPS = ["Password", "Authenticator code"];
 
 /**
- * UI45-5: the two sign-in steps side by side, joined by a line. The current
- * step is a filled circle with its number; a done step turns to a check.
+ * UI46-1: the two sign-in steps by name only, each over a bar. The current
+ * step is bold over a green bar; a done step gets a check; the next is muted.
  */
 function StepGuide({ at }: { at: number }) {
   return (
-    <ol aria-label="Sign-in steps" className="flex w-full max-w-[22rem] items-center gap-3 max-sm:items-start">
+    <ol aria-label="Sign-in steps" className="grid w-full max-w-[22rem] grid-cols-2 gap-3">
       {STEPS.map((label, index) => {
         const done = index < at;
         const now = index === at;
         return (
-          <li key={label} aria-current={now ? "step" : undefined} className={cn("flex items-center gap-3", index > 0 ? "min-w-0 flex-1" : "shrink-0")}>
-            {index > 0 && (
-              <span aria-hidden="true" className={cn("h-0.5 min-w-6 flex-1 rounded-full max-sm:mt-3.5", done || now ? "bg-ad-green" : "bg-ad-line")} />
-            )}
-            <span className={cn("flex items-center gap-2 max-sm:flex-col max-sm:gap-1 max-sm:text-center", index > 0 ? "min-w-0" : "shrink-0")}>
-              <span
-                className={cn(
-                  "grid size-7 shrink-0 place-content-center rounded-full text-sm font-bold",
-                  done && "bg-ad-green text-ad-surface",
-                  now && "bg-ad-ink text-ad-surface ring-4 ring-ad-green/20",
-                  !done && !now && "border border-ad-line text-ad-muted",
-                )}
-              >
-                {done ? <Check aria-hidden="true" className="size-4" strokeWidth={3} /> : index + 1}
-              </span>
-              <span className={cn("text-sm leading-tight max-sm:text-xs", now ? "font-bold text-ad-ink" : "font-semibold text-ad-muted")}>
-                {label}
-                {done && <span className="sr-only">, done</span>}
-                {now && <span className="sr-only">, now</span>}
-              </span>
+          <li key={label} aria-current={now ? "step" : undefined} className="grid min-w-0 gap-2">
+            <span aria-hidden="true" className={cn("h-1 rounded-full", done ? "bg-ad-green/50" : now ? "bg-ad-green" : "bg-ad-line")} />
+            <span
+              className={cn(
+                "flex items-center justify-center gap-1 text-sm leading-tight max-sm:text-xs",
+                now ? "font-bold text-ad-ink" : done ? "font-semibold text-ad-green" : "font-semibold text-ad-muted",
+              )}
+            >
+              {done && <Check aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={3} />}
+              {label}
+              {done && <span className="sr-only">, done</span>}
+              {now && <span className="sr-only">, now</span>}
             </span>
           </li>
         );
       })}
     </ol>
+  );
+}
+
+/** UI46-1: the spinner and words while sign-in waits (a still icon under reduced motion). */
+function Busy() {
+  return (
+    <>
+      <LoaderCircle data-spinner aria-hidden="true" className="size-5 animate-spin motion-reduce:animate-none" />
+      Signing in…
+    </>
   );
 }

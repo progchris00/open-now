@@ -64,7 +64,9 @@ describe("view bar (UI43-2)", () => {
     );
     expect(screen.queryByRole("complementary", { name: "Filters" })).toBeNull();
     const group = screen.getByRole("radiogroup", { name: "Show" });
-    expect(group.className).toContain("overflow-x-auto");
+    // UI46-2: wraps at every width; never scrolls sideways.
+    expect(group.className).toContain("flex-wrap");
+    expect(group.className).not.toContain("overflow-x-auto");
     expect(group.className).not.toContain("flex-col");
     expect(screen.queryByRole("button", { name: /^Show:/ })).toBeNull();
     const views = screen.getByRole("region", { name: "Views" });

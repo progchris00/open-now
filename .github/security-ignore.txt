@@ -2,3 +2,4 @@
 #   <advisory id>  # reason, who, review by YYYY-MM-DD
 # Every id goes to pip-audit; CVE- ids also go to pnpm audit.
 # Keep this empty unless an advisory has no fix yet.
+CVE-2026-137940  # Pillow ImageMath divide/modulo crash (GHSA-rr9w-vmjp-9cg9, medium). No fixed version yet; Openow never uses ImageMath. Approved by NezraDev 2026-12-27; review by 2027-01-27 and remove once Pillow ships a fix.

@@ -13,10 +13,11 @@ import { useMemo, useState } from "react";
 import { useAdminCounts, useAudit } from "@/api/admin";
 import { DateRangeInput } from "@/components/ui/date-range-input";
 
-import { KINDS, ofKind, phrase } from "../audit/words";
+import { groupOf, KINDS, ofKind, phrase } from "../audit/words";
 import { Button } from "../ui/button";
 import { Field, Input } from "../ui/field";
 import { PageHeader } from "../ui/page-header";
+import { KindIcon, NeedIcon } from "../ui/kind-icon";
 import { formatPhone } from "../ui/phone";
 import { ErrorState, Skeleton } from "../ui/states";
 import { FilterRail, ShowFilter } from "../ui/tracker";
@@ -118,6 +119,7 @@ export function NotificationsDesk() {
                     href={n.href}
                     className="flex min-h-16 items-center gap-3 rounded-xl border border-ad-amber/40 bg-ad-amber-soft p-4 text-ad-ink hover:brightness-[0.98]"
                   >
+                    <NeedIcon need={n.key} size="lg" />
                     <span className="ad-num text-[28px] leading-none font-bold text-ad-amber-ink">{count}</span>
                     <span className="font-semibold">{count === 1 ? n.one : n.many}</span>
                   </Link>
@@ -190,13 +192,16 @@ export function NotificationsDesk() {
                       const fresh = isNew(r.when);
                       return (
                         <li key={r.id} aria-label={words} className={fresh ? "ad-flash" : undefined}>
-                          <Link href={`/admin/audit?open=audit-${r.id}`} className="grid gap-0.5 px-4 py-3 hover:bg-ad-raised">
-                            <span className="flex items-start gap-2">
-                              {fresh && <span className="mt-0.5 shrink-0 rounded-full bg-ad-green-soft px-1.5 text-xs font-bold text-ad-green">New</span>}
-                              <span className="min-w-0 font-semibold wrap-anywhere">{words}</span>
-                            </span>
-                            <span className="text-sm text-ad-muted">
-                              {(r.who_phone ? formatPhone(r.who_phone) : r.who_label) || "System"} · {clock(r.when)} · {ago(r.when, now)}
+                          <Link href={`/admin/audit?open=audit-${r.id}`} className="flex items-start gap-3 px-4 py-3 hover:bg-ad-raised">
+                            <KindIcon group={groupOf(r.what)} />
+                            <span className="grid min-w-0 flex-1 gap-0.5">
+                              <span className="flex items-start gap-2">
+                                {fresh && <span className="mt-0.5 shrink-0 rounded-full bg-ad-green-soft px-1.5 text-xs font-bold text-ad-green">New</span>}
+                                <span className="min-w-0 font-semibold wrap-anywhere">{words}</span>
+                              </span>
+                              <span className="text-sm text-ad-muted">
+                                {(r.who_phone ? formatPhone(r.who_phone) : r.who_label) || "System"} · {clock(r.when)} · {ago(r.when, now)}
+                              </span>
                             </span>
                           </Link>
                         </li>

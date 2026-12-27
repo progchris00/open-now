@@ -98,17 +98,13 @@ export function ShowFilter({
     onChange(options[next].value);
     refs.current[next]?.focus();
   };
-  // UI43-2: a row of view tabs with counts, on every screen (it scrolls sideways when narrow).
+  // UI43-2: a row of view tabs with counts. UI46-2: it wraps at every width, never scrolling sideways.
   return (
-    <div className="flex min-w-0 items-center gap-3">
+    <div className="flex min-w-0 items-start gap-3">
       <span id={labelId} className="shrink-0 text-sm font-semibold text-ad-muted max-sm:sr-only">
         {label}
       </span>
-      <div
-        role="radiogroup"
-        aria-labelledby={labelId}
-        className="-my-1 flex min-w-0 gap-1 overflow-x-auto py-1 [scrollbar-width:thin] max-sm:flex-wrap max-sm:overflow-visible"
-      >
+      <div role="radiogroup" aria-labelledby={labelId} className="-my-1 flex min-w-0 flex-wrap gap-1 py-1">
         {options.map((o, i) => {
           const on = o.value === value;
           return (
