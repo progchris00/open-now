@@ -14,7 +14,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useAdminCounts, useAudit } from "@/api/admin";
 
 import { actionable, ago, badgeTotal, markSeen, readSeen } from "../notifications/shared";
-import { phrase } from "../audit/words";
+import { groupOf, phrase } from "../audit/words";
+import { KindIcon, NeedIcon } from "../ui/kind-icon";
 import { formatPhone } from "../ui/phone";
 
 export function NotificationsMenu() {
@@ -62,7 +63,10 @@ export function NotificationsMenu() {
         <Bell aria-hidden="true" className="size-5" />
         <span className="sr-only">{waiting ? `Notifications, ${waiting} waiting` : "Notifications"}</span>
         {waiting > 0 && (
-          <span aria-hidden="true" className="ad-num absolute -top-1 -right-1 min-w-5 rounded-full bg-ad-red px-1 text-center text-xs font-bold text-ad-on-fill">
+          <span
+            aria-hidden="true"
+            className="ad-num absolute -top-1 -right-1 min-w-5 rounded-full bg-ad-red px-1 text-center text-xs font-bold text-ad-on-fill"
+          >
             {waiting > 9 ? "9+" : waiting}
           </span>
         )}
@@ -98,7 +102,8 @@ export function NotificationsMenu() {
                   const count = counts.data[n.key];
                   return (
                     <li key={n.key}>
-                      <Link href={n.href} onClick={() => setOpenOn(null)} className="flex min-h-10 items-center gap-2 rounded-lg px-2 hover:bg-ad-raised">
+                      <Link href={n.href} onClick={() => setOpenOn(null)} className="flex min-h-11 items-center gap-2.5 rounded-lg px-2 hover:bg-ad-raised">
+                        <NeedIcon need={n.key} size="sm" />
                         <span className="ad-num min-w-7 rounded-full bg-ad-amber-soft px-1.5 text-center text-sm font-bold text-ad-amber-ink">{count}</span>
                         <span>{count === 1 ? n.one : n.many}</span>
                       </Link>
@@ -135,15 +140,16 @@ export function NotificationsMenu() {
                   const words = phrase(row);
                   const isNew = Date.parse(row.when) > seen;
                   return (
-                    <li key={row.id} aria-label={words} className="grid gap-0.5 rounded-lg px-2 py-1.5">
-                      <span className="flex items-start gap-2">
-                        {isNew && (
-                          <span className="mt-0.5 shrink-0 rounded-full bg-ad-green-soft px-1.5 text-xs font-bold text-ad-green">New</span>
-                        )}
-                        <span className="min-w-0 wrap-anywhere">{words}</span>
-                      </span>
-                      <span className="text-xs text-ad-muted">
-                        {(row.who_phone ? formatPhone(row.who_phone) : row.who_label) || "System"} · {ago(row.when)}
+                    <li key={row.id} aria-label={words} className="flex items-start gap-2.5 rounded-lg px-2 py-1.5">
+                      <KindIcon group={groupOf(row.what)} size="sm" />
+                      <span className="grid min-w-0 flex-1 gap-0.5">
+                        <span className="flex items-start gap-2">
+                          {isNew && <span className="mt-0.5 shrink-0 rounded-full bg-ad-green-soft px-1.5 text-xs font-bold text-ad-green">New</span>}
+                          <span className="min-w-0 wrap-anywhere">{words}</span>
+                        </span>
+                        <span className="text-xs text-ad-muted">
+                          {(row.who_phone ? formatPhone(row.who_phone) : row.who_label) || "System"} · {ago(row.when)}
+                        </span>
                       </span>
                     </li>
                   );
