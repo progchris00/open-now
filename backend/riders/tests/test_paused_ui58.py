@@ -12,6 +12,13 @@ def admin(set_settings):
     return make_user("admin")
 
 
+def fresh(user):
+    """A new user object per request, as in production (no cached account)."""
+    from django.contrib.auth import get_user_model
+
+    return get_user_model().objects.get(pk=user.pk)
+
+
 def test_admin_pauses_a_customer_who_stays_signed_in(api, admin) -> None:
     customer = make_user("customer")
     url = f"/api/admin/customers/{customer.account.pk}/status"
@@ -22,13 +29,13 @@ def test_admin_pauses_a_customer_who_stays_signed_in(api, admin) -> None:
     assert reply.json()["status"] == "paused"
     customer.refresh_from_db()
     assert customer.is_active is True
-    me = api(customer).get("/api/auth/me").json()
+    me = api(fresh(customer)).get("/api/auth/me").json()
     assert me["status"] == "paused"
     assert me["status_reason"] == "Too many cancelled orders"
 
     back = api(admin).post(url, {"status": "active", "reason": ""}, format="json")
     assert back.json()["status"] == "active"
-    assert api(customer).get("/api/auth/me").json()["status_reason"] == ""
+    assert api(fresh(customer)).get("/api/auth/me").json()["status_reason"] == ""
 
 
 def test_pausing_needs_a_reason(api, admin) -> None:
@@ -55,7 +62,7 @@ def test_paused_customer_has_customer_service(api, admin) -> None:
         .status_code
         == 201
     )
-    assert api(customer).get("/api/support-chat").status_code == 200
+    assert api(fresh(customer)).get("/api/support-chat").status_code == 200
 
 
 def test_rider_me_says_until_when(api, admin, area) -> None:
