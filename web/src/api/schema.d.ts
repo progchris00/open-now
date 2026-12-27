@@ -4486,6 +4486,7 @@ export interface components {
             mobile: string;
             name?: string;
             status?: components["schemas"]["AccountStatusEnum"];
+            readonly status_reason: string;
             readonly mfa_verified: boolean;
             /** @description A6: owner | manager | staff at the shop they work at, else None. */
             readonly shop_role: string | null;
@@ -4822,6 +4823,7 @@ export interface components {
             mobile: string;
             name?: string;
             status?: components["schemas"]["AccountStatusEnum"];
+            readonly status_reason: string;
             readonly mfa_verified: boolean;
             /** @description A6: owner | manager | staff at the shop they work at, else None. */
             readonly shop_role: string | null;
@@ -5364,15 +5366,24 @@ export interface components {
             order: components["schemas"]["Task"] | null;
         };
         CustomerStatus: {
-            active: boolean;
+            status?: components["schemas"]["CustomerStatusStatusEnum"];
+            active?: boolean;
             /** @default  */
             reason: string;
         };
         CustomerStatusResult: {
             id: number;
+            status: string;
             active: boolean;
             reason: string;
         };
+        /**
+         * @description * `active` - active
+         *     * `paused` - paused
+         *     * `disabled` - disabled
+         * @enum {string}
+         */
+        CustomerStatusStatusEnum: "active" | "paused" | "disabled";
         DailyRow: {
             /** Format: date */
             day: string;
@@ -6472,6 +6483,7 @@ export interface components {
             customer_mobile?: string;
             readonly customer_id: number | null;
             readonly customer_disabled: boolean;
+            readonly customer_status: string;
             barangay?: string;
             street?: string;
             landmark?: string;
@@ -7329,6 +7341,8 @@ export interface components {
             readonly orientation_url: string;
             readonly cash_alert: string;
             readonly status_reason: string;
+            /** Format: date-time */
+            paused_until?: string | null;
         };
         RiderMessage: {
             id: number;
@@ -8709,7 +8723,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": components["schemas"]["CustomerStatus"];
                 "application/x-www-form-urlencoded": components["schemas"]["CustomerStatus"];
