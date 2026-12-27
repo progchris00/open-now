@@ -12,43 +12,48 @@ import { type ReactNode, useState } from "react";
 import { useMe } from "@/api/auth";
 import { useAreas } from "@/api/catalog";
 import { errorMessage } from "@/api/client";
-import {
-  type Rider,
-  useOrientationDone,
-  useRiderMe,
-  useRiderPhoto,
-  useRiderSignUp,
-} from "@/api/rider";
+import { type Rider, useOrientationDone, useRiderMe, useRiderPhoto, useRiderSignUp } from "@/api/rider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PlacePicker } from "@/components/places/PlacePicker";
 import { Field, Input, Select } from "@/components/ui/field";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
 import { cn } from "@/lib/cn";
 
-import { Banner, StatusPill } from "./ui";
+import { ActionDock } from "./kit/layout";
+import { StatusPill } from "./ui";
 
 const STEPS = ["Details", "License", "Selfie", "Orientation"];
 
-/** UI38-2: how far along the sign-up is (details, license, selfie, orientation). */
+/** UI38-2 / UI51-2: how far along the sign-up is: a segmented bar, then every step by name. */
 function Progress({ done }: { done: number }) {
+  const now = Math.min(done, 3);
   return (
-    <div className="grid gap-2">
+    <div className="grid gap-2.5">
       <div className="flex items-center justify-between text-sm">
-        <span className="font-semibold">{done === 0 ? "Step 1 of 4" : `${done} of 4 done`}</span>
-        <span className="text-muted">{STEPS[Math.min(done, 3)]}</span>
+        <span className="font-bold">{done === 0 ? "Step 1 of 4" : `${done} of 4 done`}</span>
+        {done < 4 && <span className="text-muted">Next: {STEPS[now]}</span>}
       </div>
-      <div
-        role="progressbar"
-        aria-label="Sign-up progress"
-        aria-valuemin={0}
-        aria-valuemax={4}
-        aria-valuenow={done}
-        className="grid grid-cols-4 gap-1.5"
-      >
+      <div role="progressbar" aria-label="Sign-up progress" aria-valuemin={0} aria-valuemax={4} aria-valuenow={done} className="grid grid-cols-4 gap-1.5">
         {STEPS.map((step, index) => (
-          <span key={step} className={cn("h-1.5 rounded-full", index < done ? "bg-brand" : "bg-line")} />
+          <span
+            key={step}
+            className={cn("h-2 rounded-full transition-colors duration-300", index < done ? "bg-brand" : index === now ? "bg-sodium" : "bg-line")}
+          />
         ))}
       </div>
+      <ol aria-label="Sign-up steps" className="grid grid-cols-4 gap-1.5 text-xs sm:text-sm">
+        {STEPS.map((step, index) => (
+          <li
+            key={step}
+            aria-current={index === now && done < 4 ? "step" : undefined}
+            className={cn("flex min-w-0 items-center gap-1", index === now ? "font-bold text-ink" : "text-muted")}
+          >
+            {index < done && <Check aria-hidden="true" className="size-3.5 shrink-0 text-brand" strokeWidth={3} />}
+            <span className="truncate">{step}</span>
+            {index === now && done < 4 && <span className="sr-only">, now</span>}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
@@ -56,8 +61,28 @@ function Progress({ done }: { done: number }) {
 const PERKS: [typeof Wallet, string][] = [
   [Wallet, "Keep your whole delivery fee"],
   [Clock, "Go online only when you want"],
-  [HandCoins, "Pay the shop from your cash, collect from the customer. No end-of-day handover."],
+  [HandCoins, "No end-of-day cash handover"],
 ];
+
+/** UI51-2: the dark header panel every sign-up screen opens with. */
+function Hero({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <section
+      data-hero=""
+      aria-labelledby="rider-hero"
+      className="relative isolate overflow-hidden rounded-card bg-night p-5 text-on-night shadow-raised sm:p-7"
+    >
+      <Bike aria-hidden="true" strokeWidth={1.25} className="pointer-events-none absolute -right-6 -bottom-8 -z-10 hidden size-56 text-sodium/15 sm:block" />
+      <span className="grid size-11 place-items-center rounded-full bg-sodium text-on-sodium">
+        <Bike aria-hidden="true" className="size-6" />
+      </span>
+      <h1 id="rider-hero" className="mt-4 text-[1.875rem] leading-tight font-extrabold tracking-tight sm:text-[2.25rem]">
+        {title}
+      </h1>
+      {children}
+    </section>
+  );
+}
 
 function SignUp() {
   const areas = useAreas();
@@ -67,39 +92,33 @@ function SignUp() {
   // UI15-3: where the rider lives (optional), from the PSGC list.
   const [home, setHome] = useState<string | null>(null);
   return (
-    <div className="mx-auto grid w-full max-w-lg gap-5">
-      <div className="grid gap-3">
-        <span className="grid size-12 place-items-center rounded-full bg-brand-soft text-brand">
-          <Bike aria-hidden="true" className="size-6" />
-        </span>
-        <h1 className="text-[1.75rem] leading-tight font-bold">Deliver with Openow</h1>
-        <ul className="grid gap-2">
+    <div className="mx-auto grid w-full max-w-xl gap-5">
+      <Hero title="Deliver with Openow">
+        <p className="mt-1.5 max-w-sm text-night-muted">Your town, your hours. Sign up in four short steps.</p>
+        <ul aria-label="Why ride with Openow" className="mt-5 flex flex-wrap gap-2">
           {PERKS.map(([Icon, text]) => (
-            <li key={text} className="flex items-start gap-2.5 text-sm">
-              <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />
+            <li key={text} className="inline-flex items-center gap-2 rounded-full border border-night-line bg-white/5 px-3 py-1.5 text-sm font-semibold">
+              <Icon aria-hidden="true" className="size-4 shrink-0 text-sodium" />
               {text}
             </li>
           ))}
         </ul>
-      </div>
+      </Hero>
       <Progress done={0} />
       <form
-        className="grid gap-4 rounded-card border border-line bg-surface p-5 shadow-raised"
+        id="rider-signup"
+        className="grid gap-5 rounded-card border border-line bg-surface p-5 sm:p-6"
         onSubmit={(event) => {
           event.preventDefault();
           if (area && name.trim()) signUp.mutate({ area: Number(area), name: name.trim(), ...(home ? { place: home } : {}) });
         }}
       >
+        <h2 className="text-lg font-bold">Your details</h2>
         <Field label="Your full name" hint="Customers see this name when you bring their order.">
-          <Input
-            required
-            autoComplete="name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
+          <Input required autoComplete="name" className="h-13 text-[1.0625rem]" value={name} onChange={(event) => setName(event.target.value)} />
         </Field>
         <Field label="Town you will deliver in">
-          <Select required value={area} onChange={(event) => setArea(event.target.value)}>
+          <Select required className="h-13 text-[1.0625rem]" value={area} onChange={(event) => setArea(event.target.value)}>
             <option value="">Choose…</option>
             {areas.data?.map((item) => (
               <option key={item.id} value={String(item.id)}>
@@ -119,44 +138,49 @@ function SignUp() {
             {errorMessage(signUp.error, "Signing up failed. Try again.")}
           </p>
         )}
-        <Button type="submit" size="lg" disabled={signUp.isPending}>
-          Sign up as a rider
-        </Button>
       </form>
+      {/* In thumb reach on phones (above the tab bar); in the flow on wider screens. */}
+      <ActionDock>
+        <div data-sticky-cta="" className="grid">
+          <Button type="submit" form="rider-signup" size="lg" className="min-h-14 w-full text-lg" disabled={signUp.isPending}>
+            Sign up as a rider
+          </Button>
+        </div>
+      </ActionDock>
     </div>
   );
 }
 
-function StepCard({ n, title, done, children }: { n: number; title: string; done: boolean; children?: ReactNode }) {
+/** UI51-2: a step row: done steps fold to one line; steps to do stay open. */
+function StepRow({ title, done, doneText, children }: { title: string; done: boolean; doneText?: string; children?: ReactNode }) {
   return (
-    <li className="grid gap-3 rounded-card border border-line bg-surface p-4">
-      <div className="flex items-center gap-3">
+    <li data-step={done ? "done" : "todo"} className={cn("rounded-card border bg-surface", done ? "border-line" : "border-sodium/50 shadow-raised")}>
+      <div className="flex items-center gap-3 p-4">
         <span
           aria-hidden="true"
-          className={cn(
-            "grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold",
-            done ? "bg-brand text-on-fill" : "bg-canvas text-muted",
-          )}
+          className={cn("grid size-9 shrink-0 place-items-center rounded-full", done ? "bg-brand text-on-fill" : "bg-sodium-soft text-sodium-ink")}
         >
-          {done ? <Check className="size-4" /> : n}
+          {done ? <Check className="size-5" strokeWidth={3} /> : <Clock className="size-5" />}
         </span>
-        <h2 className="flex-1 font-semibold">{title}</h2>
+        <div className="min-w-0 flex-1">
+          <h2 className="font-bold">{title}</h2>
+          {done && doneText && <p className="text-sm text-muted">{doneText}</p>}
+        </div>
         <StatusPill tone={done ? "green" : "neutral"}>{done ? "Done" : "To do"}</StatusPill>
       </div>
-      {children}
+      {!done && children && <div className="border-t border-line p-4">{children}</div>}
     </li>
   );
 }
 
-function PhotoStep({ kind, label, done }: { kind: "license" | "selfie"; label: string; done: boolean }) {
+function PhotoStep({ kind, label }: { kind: "license" | "selfie"; label: string }) {
   const upload = useRiderPhoto();
   return (
     <div className="grid gap-2">
-      {done && <p className="text-sm font-semibold text-brand">{label} received.</p>}
       {/* A big tap target; the file input inside keeps its own name. */}
-      <label className="flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-control border border-dashed border-field bg-canvas px-4 font-semibold text-brand hover:bg-brand-soft/50 focus-within:ring-3 focus-within:ring-focus/50">
-        <Camera aria-hidden="true" className="size-5" />
-        {upload.isPending ? "Uploading…" : done ? "Take a new photo" : kind === "selfie" ? "Take a selfie" : "Take a photo"}
+      <label className="flex min-h-16 cursor-pointer items-center justify-center gap-2 rounded-control border border-dashed border-field bg-canvas px-4 text-[1.0625rem] font-semibold text-brand hover:bg-brand-soft/50 focus-within:ring-3 focus-within:ring-focus/50">
+        <Camera aria-hidden="true" className="size-6" />
+        {upload.isPending ? "Uploading…" : kind === "selfie" ? "Take a selfie" : "Take a photo"}
         <input
           type="file"
           aria-label={label}
@@ -182,22 +206,25 @@ function Checklist({ rider }: { rider: Rider }) {
   const orientation = useOrientationDone();
   const done = 1 + Number(rider.has_license) + Number(rider.has_selfie) + Number(rider.orientation_done);
   return (
-    <div className="mx-auto grid w-full max-w-lg gap-5">
-      <h1 className="text-[1.75rem] leading-tight font-bold">Rider sign-up</h1>
-      <Banner tone="amber" title="Waiting for approval">
-        Finish the steps below; we will text you when you&apos;re approved.
-      </Banner>
+    <div className="mx-auto grid w-full max-w-xl gap-5">
+      <Hero title="Rider sign-up">
+        <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-sodium px-3 py-1.5 text-sm font-bold text-on-sodium">
+          <Clock aria-hidden="true" className="size-4" />
+          Waiting for approval
+        </p>
+        <p className="mt-2 max-w-sm text-night-muted">Finish the steps below; we will text you when you&apos;re approved.</p>
+      </Hero>
       <Progress done={done} />
-      <ol className="grid gap-3">
-        <StepCard n={1} title="Your details" done />
-        <StepCard n={2} title="Driver's license photo" done={rider.has_license}>
-          <PhotoStep kind="license" label="Driver's license" done={rider.has_license} />
-        </StepCard>
-        <StepCard n={3} title="Selfie" done={rider.has_selfie}>
-          <PhotoStep kind="selfie" label="Selfie" done={rider.has_selfie} />
-        </StepCard>
-        <StepCard n={4} title="Orientation video" done={rider.orientation_done}>
-          <div className="grid gap-2">
+      <ol aria-label="Your steps" className="grid gap-3">
+        <StepRow title="Your details" done doneText={rider.name ? `${rider.name}, ${rider.area_name ?? ""}`.replace(/, $/, "") : undefined} />
+        <StepRow title="Driver's license photo" done={rider.has_license} doneText="Driver's license received.">
+          <PhotoStep kind="license" label="Driver's license" />
+        </StepRow>
+        <StepRow title="Selfie" done={rider.has_selfie} doneText="Selfie received.">
+          <PhotoStep kind="selfie" label="Selfie" />
+        </StepRow>
+        <StepRow title="Orientation video" done={rider.orientation_done} doneText="Orientation done.">
+          <div className="grid gap-3">
             <a
               className="inline-flex items-center gap-2 font-semibold text-brand underline underline-offset-2"
               href={rider.orientation_url}
@@ -207,15 +234,11 @@ function Checklist({ rider }: { rider: Rider }) {
               <PlayCircle aria-hidden="true" className="size-5" />
               Watch the orientation video
             </a>
-            {rider.orientation_done ? (
-              <p className="text-sm font-semibold text-brand">Orientation done.</p>
-            ) : (
-              <Button variant="secondary" onClick={() => orientation.mutate(undefined)}>
-                I watched the video
-              </Button>
-            )}
+            <Button variant="secondary" size="lg" disabled={orientation.isPending} onClick={() => orientation.mutate(undefined)}>
+              I watched the video
+            </Button>
           </div>
-        </StepCard>
+        </StepRow>
       </ol>
     </div>
   );

@@ -22,11 +22,11 @@ function newRider() {
 }
 
 describe("UI51-2 rider sign-up", () => {
-  it("opens with a dark header panel: the title, a picture and the perks as chips", async () => {
+  it("opens with a dark header panel: the title, a bike mark and the perks as chips", async () => {
     newRider();
     const hero = await screen.findByRole("region", { name: "Deliver with Openow" });
     expect(hero.getAttribute("data-hero")).toBe("");
-    expect(hero.querySelector("img")?.getAttribute("alt")).toBe("");
+    expect(hero.querySelectorAll("svg[aria-hidden=true]").length).toBeGreaterThan(0);
     expect(within(within(hero).getByRole("list", { name: "Why ride with Openow" })).getAllByRole("listitem")).toHaveLength(3);
   });
 
