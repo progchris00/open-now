@@ -136,9 +136,15 @@ class OrderTimelineSerializer(serializers.ModelSerializer):
     # UI56: the customer's account, so the drawer can disable it.
     customer_id = serializers.SerializerMethodField()
     customer_disabled = serializers.SerializerMethodField()
+    # UI58: active, paused or disabled.
+    customer_status = serializers.SerializerMethodField()
 
     def _customer_account(self, order):
         return getattr(order.customer, "account", None)
+
+    def get_customer_status(self, order) -> str:
+        account = self._customer_account(order)
+        return account.status if account else "active"
 
     def get_customer_id(self, order) -> int | None:
         account = self._customer_account(order)
@@ -168,6 +174,7 @@ class OrderTimelineSerializer(serializers.ModelSerializer):
             "customer_mobile",
             "customer_id",
             "customer_disabled",
+            "customer_status",
             "barangay",
             "street",
             "landmark",

@@ -757,7 +757,6 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/CustomerStatus'
-        required: true
       security:
       - cookieAuth: []
       - basicAuth: []
@@ -8651,6 +8650,9 @@ components:
           maxLength: 120
         status:
           $ref: '#/components/schemas/AccountStatusEnum'
+        status_reason:
+          type: string
+          readOnly: true
         mfa_verified:
           type: boolean
           readOnly: true
@@ -8689,6 +8691,7 @@ components:
       - mfa_verified
       - mobile
       - shop_role
+      - status_reason
     AccountStatusEnum:
       enum:
       - active
@@ -9665,6 +9668,9 @@ components:
           maxLength: 120
         status:
           $ref: '#/components/schemas/AccountStatusEnum'
+        status_reason:
+          type: string
+          readOnly: true
         mfa_verified:
           type: boolean
           readOnly: true
@@ -9709,6 +9715,7 @@ components:
       - mfa_verified
       - mobile
       - shop_role
+      - status_reason
     AdminStats:
       type: object
       properties:
@@ -11083,19 +11090,21 @@ components:
     CustomerStatus:
       type: object
       properties:
+        status:
+          $ref: '#/components/schemas/CustomerStatusStatusEnum'
         active:
           type: boolean
         reason:
           type: string
           default: ''
           maxLength: 300
-      required:
-      - active
     CustomerStatusResult:
       type: object
       properties:
         id:
           type: integer
+        status:
+          type: string
         active:
           type: boolean
         reason:
@@ -11104,6 +11113,17 @@ components:
       - active
       - id
       - reason
+      - status
+    CustomerStatusStatusEnum:
+      enum:
+      - active
+      - paused
+      - disabled
+      type: string
+      description: |-
+        * `active` - active
+        * `paused` - paused
+        * `disabled` - disabled
     DailyRow:
       type: object
       properties:
@@ -13818,6 +13838,9 @@ components:
         customer_disabled:
           type: boolean
           readOnly: true
+        customer_status:
+          type: string
+          readOnly: true
         barangay:
           type: string
           maxLength: 120
@@ -13906,6 +13929,7 @@ components:
       - created_at
       - customer_disabled
       - customer_id
+      - customer_status
       - delivery_fee
       - delivery_photo_at
       - discount_card
@@ -16040,6 +16064,11 @@ components:
         status_reason:
           type: string
           readOnly: true
+        paused_until:
+          type:
+          - string
+          - 'null'
+          format: date-time
       required:
       - area
       - area_name

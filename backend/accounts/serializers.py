@@ -24,6 +24,8 @@ class AccountSerializer(serializers.ModelSerializer):
     admin_access = serializers.SerializerMethodField()
     admin_caps = serializers.SerializerMethodField()
     admin_idle_minutes = serializers.SerializerMethodField()
+    # UI58: why the account is paused (or disabled); empty when active.
+    status_reason = serializers.SerializerMethodField()
 
     class Meta:
         model = Account
@@ -32,12 +34,18 @@ class AccountSerializer(serializers.ModelSerializer):
             "mobile",
             "name",
             "status",
+            "status_reason",
             "mfa_verified",
             "shop_role",
             "admin_access",
             "admin_caps",
             "admin_idle_minutes",
         ]
+
+    def get_status_reason(self, account) -> str:
+        if account.status == Account.Status.ACTIVE:
+            return ""
+        return account.disabled_reason
 
     def get_admin_access(self, account) -> str | None:
         """UI31-7: full | support for admins, else None."""

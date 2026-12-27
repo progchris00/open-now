@@ -21,25 +21,41 @@ from audit.log import record
 from .management.commands.reset_admin_mfa import end_sessions
 from .models import Account
 
+STATUSES = ("active", "paused", "disabled")
+
 
 class CustomerStatusSerializer(serializers.Serializer):
-    active = serializers.BooleanField()
+    # UI58: status (active, paused, disabled); the older active flag still works.
+    status = serializers.ChoiceField(choices=STATUSES, required=False)
+    active = serializers.BooleanField(required=False)
     reason = serializers.CharField(
         max_length=300, allow_blank=True, default="", trim_whitespace=True
     )
 
     def validate(self, data):
-        if not data["active"] and not data["reason"]:
-            raise serializers.ValidationError(
-                {"reason": "Say why the account is disabled."}
-            )
+        if "status" not in data:
+            if "active" not in data:
+                raise serializers.ValidationError(
+                    {"status": "Choose active, paused or disabled."}
+                )
+            data["status"] = "active" if data["active"] else "disabled"
+        if data["status"] != "active" and not data["reason"]:
+            raise serializers.ValidationError({"reason": "Say why."})
         return data
 
 
 class CustomerStatusResultSerializer(serializers.Serializer):
     id = serializers.IntegerField()
+    status = serializers.CharField()
     active = serializers.BooleanField()
     reason = serializers.CharField()
+
+
+WHAT = {
+    "active": "customer.enabled",
+    "paused": "customer.paused",
+    "disabled": "customer.disabled",
+}
 
 
 class AdminCustomerStatusView(APIView):
@@ -53,7 +69,8 @@ class AdminCustomerStatusView(APIView):
     def post(self, request, id: int):
         body = CustomerStatusSerializer(data=request.data)
         body.is_valid(raise_exception=True)
-        active = body.validated_data["active"]
+        to = body.validated_data["status"]
+        active = to == "active"
         reason = "" if active else body.validated_data["reason"]
         with transaction.atomic():
             account = get_object_or_404(
@@ -62,20 +79,22 @@ class AdminCustomerStatusView(APIView):
                 role=Account.Role.CUSTOMER,
             )
             before = account.status
-            account.status = (
-                Account.Status.ACTIVE if active else Account.Status.DISABLED
-            )
+            account.status = to
+            # The status reason (disabled or paused), shown to the person.
             account.disabled_reason = reason
             account.save(update_fields=["status", "disabled_reason"])
-            account.user.is_active = active
+            # A paused customer stays signed in (they just can't order).
+            account.user.is_active = to != "disabled"
             account.user.save(update_fields=["is_active"])
-            if not active:
+            if to == "disabled":
                 end_sessions(account.user_id)
             record(
                 who=request.user,
-                what="customer.enabled" if active else "customer.disabled",
+                what=WHAT[to],
                 target=account,
                 before={"status": before},
-                after={"status": account.status, "reason": reason},
+                after={"status": to, "reason": reason},
             )
-        return Response({"id": account.pk, "active": active, "reason": reason})
+        return Response(
+            {"id": account.pk, "status": to, "active": active, "reason": reason}
+        )

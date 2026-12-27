@@ -104,7 +104,8 @@ class RiderMeSerializer(RiderSerializer):
     status_reason = serializers.SerializerMethodField()
 
     class Meta(RiderSerializer.Meta):
-        fields = [*RiderSerializer.Meta.fields, "status_reason"]
+        # UI58: and until when a pause lasts (empty = until restored).
+        fields = [*RiderSerializer.Meta.fields, "status_reason", "paused_until"]
 
     def get_status_reason(self, rider) -> str:
         if rider.status not in (Rider.Status.DISABLED, Rider.Status.PAUSED):

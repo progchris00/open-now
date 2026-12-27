@@ -29,6 +29,7 @@ def test_admin_disables_a_customer_with_a_reason(api, admin) -> None:
     assert response.status_code == 200, response.content
     assert response.json() == {
         "id": customer.account.pk,
+        "status": "disabled",
         "active": False,
         "reason": "Repeated fake orders",
     }

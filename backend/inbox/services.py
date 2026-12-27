@@ -89,6 +89,10 @@ def own_thread(user, prefer: str = "") -> Thread | None:
         return thread_for_shop(shop)
     if rider:
         return thread_for_rider(rider)
+    # UI58: a paused customer writes to Openow from the paused notice.
+    account = getattr(user, "account", None)
+    if account and account.role == "customer" and account.status == "paused":
+        return thread_for_account(account)
     return None
 
 
