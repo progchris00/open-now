@@ -1,9 +1,9 @@
 "use client";
 
 import { RiderGate } from "@/features/rider/RiderGate";
-import { SupportChat } from "@/features/support/SupportChat";
+import { HelpCentre } from "@/features/support/HelpCentre";
 
-/** UI16-5: Help desk for the rider. */
+/** UI61: the rider's Customer service is a help centre; chat is one step in. */
 export default function Page() {
-  return <RiderGate>{() => <SupportChat variant="messenger" />}</RiderGate>;
+  return <RiderGate>{() => <HelpCentre />}</RiderGate>;
 }

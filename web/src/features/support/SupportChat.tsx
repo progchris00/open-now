@@ -4,7 +4,8 @@
  * UI16-5 / UI60: "Customer service" (was Help desk) in the merchant and rider apps: messages from
  * Openow's team and your replies. Checks for new messages every 15 seconds.
  */
-import { ArrowDown, SendHorizontal } from "lucide-react";
+import { ArrowDown, ArrowLeft, SendHorizontal } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { AttachButton, PhotoPreview } from "@/components/chat/PhotoAttach";
@@ -18,8 +19,8 @@ import { APP_TONE, ChatBubbles } from "@/components/chat/ChatBubbles";
 import { TypingLine, useSendTyping } from "@/components/chat/typing";
 
 /** UI39-3: riders get the messenger layout; shops keep the card. */
-export function SupportChat({ variant = "card" }: { variant?: "card" | "messenger" }) {
-  return variant === "messenger" ? <MessengerChat /> : <CardChat />;
+export function SupportChat({ variant = "card", draft = "", back }: { variant?: "card" | "messenger"; draft?: string; back?: string }) {
+  return variant === "messenger" ? <MessengerChat draft={draft} back={back} /> : <CardChat />;
 }
 
 function CardChat() {
@@ -130,10 +131,11 @@ const QUICK = ["I'm on my way", "I can't find the customer", "Cash problem", "Ap
  * pinned to the bottom (auto-growing, quick replies that only fill the box),
  * "Jump to latest" when scrolled up, and "Not sent. Tap to retry".
  */
-function MessengerChat() {
+function MessengerChat({ draft = "", back }: { draft?: string; back?: string }) {
   const chat = useSupportChat();
   const send = useSupportSend();
-  const [text, setText] = useState("");
+  // UI61: a topic from the help centre starts the message; never sent for them.
+  const [text, setText] = useState(draft);
   const typing = useSendTyping("support");
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -184,6 +186,12 @@ function MessengerChat() {
   return (
     <section className="mx-auto flex h-[calc(100dvh-12rem)] min-h-[26rem] w-full max-w-2xl flex-col overflow-hidden rounded-card border border-line bg-surface shadow-raised xl:h-[calc(100dvh-9rem)]">
       <header className="flex items-center gap-3 border-b border-line px-4 py-3">
+        {back && (
+          <Link href={back} className="-ml-2 grid size-10 shrink-0 place-items-center rounded-control hover:bg-canvas">
+            <ArrowLeft aria-hidden="true" className="size-5" />
+            <span className="sr-only">Back to Customer service</span>
+          </Link>
+        )}
         <span className="relative shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element -- a small static PNG, sized */}
           <img src="/admin/logo/openow-mark-light.png" alt="" width={40} height={40} className="size-10 rounded-full bg-brand-soft object-contain p-1.5" />

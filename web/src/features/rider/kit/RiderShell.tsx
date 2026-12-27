@@ -81,7 +81,7 @@ function StatusStrip({ header }: { header?: ReactNode }) {
 function Rail() {
   const places = usePlaces();
   const pathname = usePathname();
-  const onSupport = pathname === "/rider/support";
+  const onSupport = pathname.startsWith("/rider/support");
   const item = "relative flex min-h-12 items-center gap-3 rounded-full px-3 text-[0.9375rem] font-semibold lg:max-xl:justify-center xl:px-4";
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r border-line bg-surface px-3 py-5 lg:flex xl:px-4">
