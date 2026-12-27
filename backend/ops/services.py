@@ -149,7 +149,8 @@ def shops_today(area: Area) -> list[dict]:
     from catalog.models import DailyCheckIn
 
     today = local_now().date()
-    days = [today - timedelta(days=n) for n in range(6, -1, -1)]
+    # UI48-2: four weeks for the calendar; the last seven stay for older clients.
+    days = [today - timedelta(days=n) for n in range(27, -1, -1)]
     shops = list(
         Shop.objects.filter(area=area)
         .exclude(status=Shop.Status.DISABLED)
@@ -201,8 +202,12 @@ def shops_today(area: Area) -> list[dict]:
                 "province": place.city.province.name if place else "",
                 "province_code": place.city.province_id if place else "",
                 "last_7": [
+                    {"date": d, "answer": answers.get((shop.pk, d))} for d in days[-7:]
+                ],
+                "last_28": [
                     {"date": d, "answer": answers.get((shop.pk, d))} for d in days
                 ],
+                "joined_on": timezone.localtime(shop.created_at).date(),
                 "last_poke_at": (pokes.get(shop.pk) or [None])[-1],
                 "pokes_today": len(pokes.get(shop.pk, [])),
             }
