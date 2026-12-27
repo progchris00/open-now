@@ -132,7 +132,10 @@ def test_ui48_last_28_days_oldest_first_and_join_date(api, admin, area, food) ->
     shop = make_shop(area, food, name="Calendar")
     today = local_now().date()
     DailyCheckIn.objects.create(
-        shop=shop, date=today - timedelta(days=20), answer="closed"
+        shop=shop,
+        date=today - timedelta(days=20),
+        answer="closed",
+        private_reason="holiday",
     )
     row = next(
         r for r in api(admin).get(URL, {"area": area.pk}).json() if r["id"] == shop.pk
