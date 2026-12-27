@@ -37,27 +37,16 @@ describe("Me (UI41-4)", () => {
     expect(await within(profile).findByText("4.8")).toBeTruthy();
   });
 
-  it("the look: follow my phone, day or night ride", async () => {
-    const user = userEvent.setup();
+  it("UI59 no Look section: day or night is the icon in the header", async () => {
     renderWithQuery(<RiderMe />);
-    const look = await screen.findByRole("radiogroup", { name: "Look" });
-    expect(within(look).getByRole("radio", { name: "Follow my phone" }).getAttribute("aria-checked")).toBe("true");
-    await user.click(within(look).getByRole("radio", { name: "Night ride" }));
-    expect(localStorage.getItem("openow-rider-theme")).toBe("night");
-    expect(document.documentElement.dataset.riderTheme).toBe("night");
-    await user.click(within(look).getByRole("radio", { name: "Follow my phone" }));
-    expect(localStorage.getItem("openow-rider-theme")).toBeNull();
+    await screen.findByRole("radiogroup", { name: "Directions open in" });
+    expect(screen.queryByRole("radiogroup", { name: "Look" })).toBeNull();
   });
 
-  it("UI44-1 ride settings stack vertically: the look and the map app are full-width rows", async () => {
+  it("UI44-1 the map app is a full-width row", async () => {
     const user = userEvent.setup();
     renderWithQuery(<RiderMe />);
-    const look = await screen.findByRole("radiogroup", { name: "Look" });
-    expect(look.className).toContain("grid-cols-1");
-    expect(look.className).not.toContain("grid-cols-3");
-    const night = within(look).getByRole("radio", { name: "Night ride" });
-    expect(night.getAttribute("aria-describedby")).toBeTruthy();
-    const maps = screen.getByRole("radiogroup", { name: "Directions open in" });
+    const maps = await screen.findByRole("radiogroup", { name: "Directions open in" });
     expect(maps.className).toContain("grid-cols-1");
     expect(within(maps).getAllByRole("radio").map((r) => r.textContent)).toEqual(["Ask each time", "Google Maps", "Waze", "Apple Maps"]);
     expect(screen.queryByRole("combobox", { name: "Directions open in" })).toBeNull();
