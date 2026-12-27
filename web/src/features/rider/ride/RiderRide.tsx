@@ -6,7 +6,7 @@
  * (an offer takes over from the shell, on any tab). With a delivery: the
  * steps. Today's figures sit beside it on desktop and under it on phones.
  */
-import { CircleCheck, Radar } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -21,6 +21,7 @@ import { ActionDock, Readout, RiderColumns } from "../kit/layout";
 import { Banner, StatusPill } from "../ui";
 import { useShareLocation } from "../useShareLocation";
 import { Delivery, SavedTaps } from "./Delivery";
+import { Finding, ONLINE_SINCE_KEY } from "./Finding";
 
 function greeting(): string {
   const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", hour: "numeric", hourCycle: "h23" }).format(new Date()));
@@ -92,6 +93,12 @@ export function RiderRide() {
   const queued = saved.map((entry) => entry.item.step);
 
   if (!online) {
+    // UI51-3: the online timer starts again next time.
+    try {
+      localStorage.removeItem(ONLINE_SINCE_KEY);
+    } catch {
+      // Private mode: nothing stored.
+    }
     return (
       <RiderColumns aside={<Today alert={alert} />}>
         <header className="grid gap-1.5 pt-1">
@@ -140,19 +147,10 @@ export function RiderRide() {
           {`Delivered. You earned ${formatPeso(delivered)}.`}
         </p>
       )}
-      <header className="grid gap-1.5 pt-1">
+      <div className="pt-1">
         <Greeting name={me.data.name} />
-        <h1 className="text-readout">Looking for orders near you</h1>
-      </header>
-      <div className="flex items-center gap-5 rounded-card bg-surface p-5">
-        <span className="relative grid size-20 shrink-0 place-items-center" aria-hidden="true">
-          <span className="r-pulse absolute inset-0 rounded-full bg-brand/25" />
-          <span className="relative grid size-20 place-items-center rounded-full bg-brand-soft text-brand-strong">
-            <Radar className="size-9" />
-          </span>
-        </span>
-        <p className="text-[1.0625rem]">Keep Openow open. Your phone vibrates when an offer comes.</p>
       </div>
+      <Finding area={me.data.area_name} cash={me.data.cash_on_hand} locationOff={sharing.denied} online={online} />
       {sharing.denied && (
         <Banner
           tone="amber"
@@ -173,7 +171,13 @@ export function RiderRide() {
       )}
       <ActionDock>
         <SavedTaps steps={queued} />
-        <Button variant="secondary" size="lg" className="min-h-16 rounded-dock text-lg" disabled={goOffline.isPending} onClick={() => goOffline.mutate(undefined)}>
+        <Button
+          variant="secondary"
+          size="lg"
+          className="min-h-16 rounded-dock text-lg"
+          disabled={goOffline.isPending}
+          onClick={() => goOffline.mutate(undefined)}
+        >
           Go offline
         </Button>
       </ActionDock>
