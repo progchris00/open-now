@@ -83,7 +83,7 @@ export function Drawer({ title, onClose, children, footer, side = "right", wide 
   if (docked) return <div data-pane={wide ? "wide" : "narrow"}>{panel}</div>;
   return (
     <div className={side === "left" ? "fixed inset-0 z-50 flex justify-start" : "fixed inset-0 z-50 flex justify-end"}>
-      <div data-backdrop aria-hidden="true" className="absolute inset-0 bg-black/30" onClick={onClose} />
+      <div data-backdrop aria-hidden="true" className="ad-fade absolute inset-0 bg-black/30" onClick={onClose} />
       {panel}
     </div>
   );

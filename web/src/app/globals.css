@@ -356,6 +356,25 @@
   }
 }
 
+/* UI47-3: overlays fade in; toasts rise from the corner. */
+[data-admin] .ad-fade {
+  animation: ad-fade 180ms ease-out;
+}
+[data-admin] .ad-rise {
+  animation: ad-rise 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes ad-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ad-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 /* UI47-1: the sign-in success check grows in. */
 [data-admin] .ad-check {
   animation: ad-check 380ms cubic-bezier(0.16, 1, 0.3, 1);

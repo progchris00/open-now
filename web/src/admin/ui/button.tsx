@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 /** UI4: buttons say what happens ("Assign rider"), never "Submit".
  * UI4-12: on touch screens every button is at least 44 px tall. */
 export const adButton = cva(
-  "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55",
+  "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-[color,background-color,border-color,transform] duration-100 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100 motion-reduce:active:scale-100",
   {
     variants: {
       variant: {

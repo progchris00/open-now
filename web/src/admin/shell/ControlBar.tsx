@@ -20,7 +20,12 @@ import { familyOf, HUBS, hubOf, hubPages, isLit, PAGES, waitingByHub, waitingByP
 function Count({ n, className }: { n: number | undefined; className?: string }) {
   if (!n) return null;
   return (
-    <span className={cn("ad-num inline-grid min-w-5 place-content-center rounded-full bg-ad-amber px-1.5 text-xs leading-5 font-extrabold text-on-sodium", className)}>
+    <span
+      className={cn(
+        "ad-num inline-grid min-w-5 place-content-center rounded-full bg-ad-amber px-1.5 text-xs leading-5 font-extrabold text-on-sodium",
+        className,
+      )}
+    >
       {n}
       <span className="sr-only"> waiting</span>
     </span>
@@ -99,29 +104,40 @@ export function Sidebar({ counts }: { counts: AdminCounts | undefined }) {
               {!open && <Count n={total} />}
               <ChevronDown aria-hidden="true" className={cn("size-4 shrink-0 transition-transform motion-reduce:transition-none", !open && "-rotate-90")} />
             </button>
-            <div id={listId} data-closed={open ? undefined : ""} className={cn("grid gap-0.5", !open && "lg:hidden")}>
-              {hubPages(hub.label).map((page) => {
-                const on = isLit(page, pathname);
-                const n = waiting[page.href];
-                const Icon = page.icon;
-                return (
-                  <Link
-                    key={page.href}
-                    href={page.href}
-                    aria-current={on ? "page" : undefined}
-                    title={page.label}
-                    className={cn(
-                      "relative flex min-h-9 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold text-ad-bar-muted hover:bg-ad-raised hover:text-ad-bar-ink max-lg:justify-center max-lg:px-0",
-                      on && "bg-ad-green-soft text-ad-bar-ink before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full before:bg-ad-amber",
-                    )}
-                  >
-                    <Icon aria-hidden="true" className="size-[18px] shrink-0" />
-                    <span className="min-w-0 flex-1 truncate max-lg:sr-only">{page.label}</span>
-                    {n ? " " : null}
-                    <Count n={n} className="max-lg:absolute max-lg:top-0.5 max-lg:right-1 max-lg:min-w-4 max-lg:px-1 max-lg:text-[10px] max-lg:leading-4" />
-                  </Link>
-                );
-              })}
+            {/* UI47-3: the section slides (grid rows 1fr → 0fr); closed links turn invisible, so they leave the tab order. */}
+            <div
+              id={listId}
+              data-closed={open ? undefined : ""}
+              className={cn(
+                "grid transition-[grid-template-rows,visibility] duration-200 ease-out motion-reduce:transition-none",
+                open ? "grid-rows-[1fr]" : "lg:grid-rows-[0fr] lg:invisible",
+              )}
+            >
+              <div className="grid min-h-0 gap-0.5 overflow-hidden">
+                {hubPages(hub.label).map((page) => {
+                  const on = isLit(page, pathname);
+                  const n = waiting[page.href];
+                  const Icon = page.icon;
+                  return (
+                    <Link
+                      key={page.href}
+                      href={page.href}
+                      aria-current={on ? "page" : undefined}
+                      title={page.label}
+                      className={cn(
+                        "relative flex min-h-9 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold text-ad-bar-muted hover:bg-ad-raised hover:text-ad-bar-ink max-lg:justify-center max-lg:px-0",
+                        on &&
+                          "bg-ad-green-soft text-ad-bar-ink before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full before:bg-ad-amber",
+                      )}
+                    >
+                      <Icon aria-hidden="true" className="size-[18px] shrink-0" />
+                      <span className="min-w-0 flex-1 truncate max-lg:sr-only">{page.label}</span>
+                      {n ? " " : null}
+                      <Count n={n} className="max-lg:absolute max-lg:top-0.5 max-lg:right-1 max-lg:min-w-4 max-lg:px-1 max-lg:text-[10px] max-lg:leading-4" />
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
           </div>
         );

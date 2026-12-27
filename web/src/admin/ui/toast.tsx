@@ -28,8 +28,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={toast.id}
             className={
               toast.tone === "error"
-                ? "rounded-lg bg-ad-red px-4 py-3 font-semibold text-ad-on-fill shadow-lg"
-                : "rounded-lg bg-ad-ink px-4 py-3 font-semibold text-ad-bg shadow-lg"
+                ? "ad-rise rounded-lg bg-ad-red px-4 py-3 font-semibold text-ad-on-fill shadow-lg"
+                : "ad-rise rounded-lg bg-ad-ink px-4 py-3 font-semibold text-ad-bg shadow-lg"
             }
           >
             {toast.message}
