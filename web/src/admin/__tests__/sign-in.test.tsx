@@ -98,13 +98,38 @@ describe("admin sign-in (UI4-1)", () => {
     render();
     const steps = () => screen.getByRole("list", { name: "Sign-in steps" });
     const items = () => within(steps()).getAllByRole("listitem");
-    expect(items().map((li) => li.textContent)).toEqual(["1Password, now", "2Authenticator code"]);
+    expect(items().map((li) => li.textContent)).toEqual(["Password, now", "Authenticator code"]);
+    // UI46-1: names only, no step numbers.
+    expect(steps().textContent).not.toMatch(/\d/);
     expect(items()[0].getAttribute("aria-current")).toBe("step");
     expect(screen.queryByText(/Admin, step/)).toBeNull();
     await password(user);
     await screen.findByRole("heading", { name: "Enter your authenticator code" });
     expect(items()[0].textContent).toBe("Password, done");
     expect(items()[1].getAttribute("aria-current")).toBe("step");
+  });
+
+  it("UI46-1: signing in shows a spinner and says so; the code boxes are centred", async () => {
+    let release: () => void = () => undefined;
+    server.use(
+      http.post(
+        `${API}/api/admin/login`,
+        () =>
+          new Promise<Response>((resolve) => {
+            release = () => resolve(HttpResponse.json({ next: "code" }));
+          }),
+      ),
+    );
+    const user = userEvent.setup();
+    render();
+    await password(user);
+    const busy = await screen.findByRole("button", { name: /Signing in/ });
+    expect(busy.getAttribute("aria-busy")).toBe("true");
+    expect((busy as HTMLButtonElement).disabled).toBe(true);
+    expect(busy.querySelector("[data-spinner]")).toBeTruthy();
+    release();
+    const group = await screen.findByRole("group", { name: "6-digit code from your authenticator app" });
+    expect(group.className).toMatch(/justify-items-center/);
   });
 
   it("UI45-1: the eye button inside the field shows and hides the password", async () => {
