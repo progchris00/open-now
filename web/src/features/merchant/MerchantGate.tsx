@@ -13,6 +13,7 @@ import { useMe } from "@/api/auth";
 import { type MerchantShop, useCheckIn, useMerchantShop } from "@/api/merchant";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { SignedInLock } from "@/features/account/LockedScreen";
 
 import { CheckInCard } from "./CheckInCard";
 import { PokeDialog } from "./PokeDialog";
@@ -44,6 +45,8 @@ export function MerchantGate({ children }: MerchantGateProps) {
     }
     return <SignUpForm />;
   }
+  // UI56: disabled by an admin: the locked screen with their reason.
+  if (shop.data.status === "disabled") return <SignedInLock reason={shop.data.status_reason} />;
   if (shop.data.status !== "approved") return <WaitingCard shop={shop.data} />;
   return (
     <CheckInFirst>

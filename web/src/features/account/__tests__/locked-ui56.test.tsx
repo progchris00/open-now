@@ -32,8 +32,8 @@ describe("UI56 locked screen", () => {
   });
 
   it("riders, shops and sign-in use it", () => {
-    expect(src("features/rider/RiderGate.tsx")).toMatch(/status === "disabled"[\s\S]{0,200}<LockedScreen/);
-    expect(src("features/merchant/MerchantGate.tsx")).toMatch(/status === "disabled"[\s\S]{0,200}<LockedScreen/);
+    expect(src("features/rider/RiderGate.tsx")).toMatch(/status === "disabled"[\s\S]{0,200}<SignedInLock/);
+    expect(src("features/merchant/MerchantGate.tsx")).toMatch(/status === "disabled"[\s\S]{0,200}<SignedInLock/);
     expect(src("api/auth.ts")).toContain("account_disabled");
     expect(src("features/auth/SignInScreen.tsx")).toContain("<LockedScreen");
   });

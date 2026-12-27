@@ -8,6 +8,8 @@ import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { useLockedSignIn } from "@/api/auth";
+import { LockedScreen } from "@/features/account/LockedScreen";
 import { customerModeOn } from "@/lib/customer-mode";
 
 import { CodeForm } from "./CodeForm";
@@ -15,8 +17,11 @@ import { homeFor, safeNext } from "./routes";
 
 export function SignInScreen({ next }: { next?: string }) {
   const router = useRouter();
+  const locked = useLockedSignIn();
   return (
     <div className="grid w-full max-w-[26rem] gap-6">
+      {/* UI56: the number belongs to a disabled account. */}
+      {locked.reason !== null && <LockedScreen reason={locked.reason} onClose={locked.clear} />}
       <div className="grid gap-2">
         <h1 className="text-[1.75rem] leading-tight font-bold">Sign in to Openow</h1>
         <p className="text-muted">No password needed. We text a 6-digit code to your phone.</p>
