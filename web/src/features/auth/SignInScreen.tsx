@@ -22,12 +22,14 @@ export function SignInScreen({ next }: { next?: string }) {
         <p className="text-muted">No password needed. We text a 6-digit code to your phone.</p>
       </div>
       <div className="grid gap-5 rounded-card border border-line bg-surface p-5 shadow-raised sm:p-6">
-        <CodeForm
-          onSignedIn={(account) =>
-            router.replace(safeNext(next) ?? (customerModeOn() ? "/" : homeFor(account.role, account.shop_role)))
-          }
-        />
+        <CodeForm onSignedIn={(account) => router.replace(safeNext(next) ?? (customerModeOn() ? "/" : homeFor(account.role, account.shop_role)))} />
       </div>
+      <p className="text-center text-[0.9375rem]">
+        New to Openow?{" "}
+        <Link href="/join" className="font-semibold text-brand underline underline-offset-2">
+          Join Openow
+        </Link>
+      </p>
       <p className="flex items-start gap-2 text-sm text-muted">
         <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />
         <span>
