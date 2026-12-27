@@ -3,6 +3,7 @@ from django.urls import path
 from . import discount_id_views as dv
 from . import profile_views as pv
 from .customer_status import AdminCustomerStatusView
+from .locked_support import LockedSupportView
 from .privacy_views import PrivacyView
 from .tier_views import MyTierView
 from .views import (
@@ -38,6 +39,9 @@ from .views import (
 urlpatterns = [
     path("auth/code", RequestCodeView.as_view(), name="auth-code"),
     path("auth/verify", VerifyCodeView.as_view(), name="auth-verify"),
+    path(
+        "auth/locked-support", LockedSupportView.as_view(), name="auth-locked-support"
+    ),
     path("auth/logout", LogoutView.as_view(), name="auth-logout"),
     path("auth/me", MeView.as_view(), name="auth-me"),
     path("admin/login", AdminLoginView.as_view(), name="admin-login"),

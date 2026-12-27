@@ -81,3 +81,5 @@ class SignInErrorSerializer(serializers.Serializer):
     detail = serializers.CharField()
     # UI56: only with account_disabled.
     reason = serializers.CharField(required=False)
+    # UI57: only with account_disabled; opens customer service.
+    support_token = serializers.CharField(required=False)

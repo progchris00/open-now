@@ -49,6 +49,7 @@ def refused(error: SignInError) -> Response:
     body = {"code": error.code, "detail": str(error)}
     if error.code == "account_disabled":
         body["reason"] = error.reason
+        body["support_token"] = error.support_token
     return Response(body, status=STATUS_FOR[error.code])
 
 

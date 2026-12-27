@@ -33,6 +33,12 @@ from .phone import normalize_mobile
 LOGIN_CODE_TEMPLATE = "login_code"
 
 
+def make_support_token(account) -> str:
+    from .locked_support import make_token
+
+    return make_token(account)
+
+
 class SignInError(Exception):
     """A refused request. code is one of:
 
@@ -42,11 +48,15 @@ class SignInError(Exception):
     account_disabled   the account exists but may not sign in
     """
 
-    def __init__(self, code: str, message: str, reason: str = "") -> None:
+    def __init__(
+        self, code: str, message: str, reason: str = "", support_token: str = ""
+    ) -> None:
         super().__init__(message)
         self.code = code
         # UI56: for account_disabled, the admin's reason.
         self.reason = reason
+        # UI57: and a short-lived token for customer service.
+        self.support_token = support_token
 
 
 @dataclass(frozen=True)
@@ -128,6 +138,7 @@ def verify_code(raw_mobile: str, code: str) -> Account:
             "account_disabled",
             "This account can no longer sign in.",
             account.disabled_reason,
+            make_support_token(account),
         )
     return account
 

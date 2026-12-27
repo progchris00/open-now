@@ -4329,6 +4329,51 @@ paths:
               schema:
                 $ref: '#/components/schemas/SignInError'
           description: ''
+  /api/auth/locked-support:
+    get:
+      operationId: lockedSupportChat
+      parameters:
+      - in: query
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LockedChat'
+          description: ''
+    post:
+      operationId: lockedSupportSend
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LockedSend'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LockedSend'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LockedSend'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportMessage'
+          description: ''
   /api/auth/logout:
     post:
       operationId: signOut
@@ -12438,6 +12483,26 @@ components:
       - accuracy
       - lat
       - lng
+    LockedChat:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupportMessage'
+      required:
+      - messages
+    LockedSend:
+      type: object
+      properties:
+        token:
+          type: string
+        body:
+          type: string
+          maxLength: 1000
+      required:
+      - body
+      - token
     MarkDelivered:
       type: object
       properties:
@@ -16851,6 +16916,8 @@ components:
         detail:
           type: string
         reason:
+          type: string
+        support_token:
           type: string
       required:
       - code

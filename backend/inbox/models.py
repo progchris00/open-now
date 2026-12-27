@@ -27,6 +27,14 @@ class Thread(models.Model):
         blank=True,
         related_name="support_thread",
     )
+    # UI57: a disabled customer writing from the locked screen.
+    account = models.OneToOneField(
+        "accounts.Account",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="support_thread",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     last_message_at = models.DateTimeField(null=True, blank=True, db_index=True)
     admin_read_at = models.DateTimeField(null=True, blank=True)
@@ -36,8 +44,21 @@ class Thread(models.Model):
         ordering = ["-last_message_at", "-pk"]
         constraints = [
             models.CheckConstraint(
-                condition=(Q(shop__isnull=False) & Q(rider__isnull=True))
-                | (Q(shop__isnull=True) & Q(rider__isnull=False)),
+                condition=(
+                    Q(shop__isnull=False)
+                    & Q(rider__isnull=True)
+                    & Q(account__isnull=True)
+                )
+                | (
+                    Q(shop__isnull=True)
+                    & Q(rider__isnull=False)
+                    & Q(account__isnull=True)
+                )
+                | (
+                    Q(shop__isnull=True)
+                    & Q(rider__isnull=True)
+                    & Q(account__isnull=False)
+                ),
                 name="inbox_thread_one_party",
             )
         ]

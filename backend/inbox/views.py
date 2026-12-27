@@ -105,10 +105,12 @@ class SupportThreadSerializer(serializers.Serializer):
         return shop.photo.url if shop and shop.photo else None
 
     def get_party_kind(self, t) -> str:
+        if t.account_id:
+            return "customer"
         return "shop" if t.shop_id else "rider"
 
     def get_party_id(self, t) -> int:
-        return t.shop_id or t.rider_id
+        return t.shop_id or t.rider_id or t.account_id
 
     def get_party_name(self, t) -> str:
         return party_name(t)
@@ -145,7 +147,7 @@ def refused(error: InboxError) -> Response:
 
 
 def threads():
-    return Thread.objects.select_related("shop", "rider")
+    return Thread.objects.select_related("shop", "rider", "account")
 
 
 class AdminThreadListView(APIView):
