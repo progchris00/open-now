@@ -76,10 +76,10 @@ function Hero({ title, children }: { title: string; children?: ReactNode }) {
       {/* eslint-disable-next-line @next/next/no-img-element -- a small static photo */}
       <img
         data-hero-photo=""
-        src="/bg/rider-panel.webp"
+        src="/bg/card-rider.webp"
         alt=""
-        width={900}
-        height={666}
+        width={960}
+        height={600}
         className="pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-full object-cover opacity-30 [mask-image:linear-gradient(to_left,black_25%,transparent_90%)] sm:w-4/5"
       />
       <span className="grid size-11 place-items-center rounded-full bg-sodium text-on-sodium">
@@ -99,7 +99,7 @@ function PagePhoto() {
     <div
       aria-hidden="true"
       data-page-photo=""
-      className="pointer-events-none fixed inset-0 -z-10 bg-[url(/bg/rider-road.webp)] lg:left-20 xl:left-60 bg-cover bg-center opacity-[0.12] print:hidden"
+      className="pointer-events-none fixed inset-0 -z-10 bg-[url(/bg/page-rider.webp)] lg:left-20 xl:left-60 bg-cover bg-center opacity-[0.12] print:hidden"
     />
   );
 }
