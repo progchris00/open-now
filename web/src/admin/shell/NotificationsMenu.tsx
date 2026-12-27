@@ -64,8 +64,9 @@ export function NotificationsMenu() {
         <span className="sr-only">{waiting ? `Notifications, ${waiting} waiting` : "Notifications"}</span>
         {waiting > 0 && (
           <span
+            key={waiting}
             aria-hidden="true"
-            className="ad-num absolute -top-1 -right-1 min-w-5 rounded-full bg-ad-red px-1 text-center text-xs font-bold text-ad-on-fill"
+            className="ad-bump ad-num absolute -top-1 -right-1 min-w-5 rounded-full bg-ad-red px-1 text-center text-xs font-bold text-ad-on-fill"
           >
             {waiting > 9 ? "9+" : waiting}
           </span>
@@ -77,7 +78,7 @@ export function NotificationsMenu() {
           id={panelId}
           role="dialog"
           aria-label="Notifications"
-          className="fixed inset-x-2 top-14 z-50 grid max-h-[80vh] gap-4 overflow-y-auto rounded-xl border border-ad-line bg-ad-surface p-3 shadow-xl sm:absolute sm:inset-x-auto sm:top-12 sm:right-0 sm:w-96"
+          className="ad-pop fixed inset-x-2 top-14 z-50 grid max-h-[80vh] gap-4 overflow-y-auto rounded-xl border border-ad-line bg-ad-surface p-3 shadow-xl sm:absolute sm:inset-x-auto sm:top-12 sm:right-0 sm:w-96"
         >
           <h2 className="text-lg font-bold">Notifications</h2>
 

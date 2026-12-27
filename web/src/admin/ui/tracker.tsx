@@ -228,7 +228,7 @@ export function FilterRail({
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby={headingId}
-                    className="z-50 grid gap-3 border border-ad-line bg-ad-surface p-4 shadow-xl max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[80vh] max-sm:overflow-y-auto max-sm:rounded-t-2xl sm:absolute sm:top-full sm:right-0 sm:mt-2 sm:w-[26rem] sm:max-w-full sm:rounded-xl"
+                    className="ad-pop z-50 grid gap-3 border border-ad-line bg-ad-surface p-4 shadow-xl max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[80vh] max-sm:overflow-y-auto max-sm:rounded-t-2xl sm:absolute sm:top-full sm:right-0 sm:mt-2 sm:w-[26rem] sm:max-w-full sm:rounded-xl"
                   >
                     <h2 id={headingId} className="text-lg font-bold">
                       Filters

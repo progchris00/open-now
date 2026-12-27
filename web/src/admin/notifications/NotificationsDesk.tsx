@@ -191,7 +191,7 @@ export function NotificationsDesk() {
                       const words = phrase(r);
                       const fresh = isNew(r.when);
                       return (
-                        <li key={r.id} aria-label={words}>
+                        <li key={r.id} aria-label={words} className={fresh ? "ad-flash" : undefined}>
                           <Link href={`/admin/audit?open=audit-${r.id}`} className="flex items-start gap-3 px-4 py-3 hover:bg-ad-raised">
                             <KindIcon group={groupOf(r.what)} />
                             <span className="grid min-w-0 flex-1 gap-0.5">
