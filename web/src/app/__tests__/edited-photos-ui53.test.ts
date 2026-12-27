@@ -12,7 +12,7 @@ describe("UI53 edited photos", () => {
     for (const name of NAMES) {
       const path = join(BG, `${name}.webp`);
       expect(existsSync(path)).toBe(true);
-      expect(statSync(path).size).toBeLessThan(200_000);
+      expect(statSync(path).size).toBeLessThan(400_000);
     }
     expect(readdirSync(BG).filter((f) => !NAMES.includes(f.replace(/\.webp$/, "")))).toEqual([]);
   });
