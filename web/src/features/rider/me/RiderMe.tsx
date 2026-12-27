@@ -19,7 +19,6 @@ import { cn } from "@/lib/cn";
 import { MAP_APPS, type MapApp, readMapApp, saveMapApp } from "@/lib/directions";
 
 import { RiderColumns } from "../kit/layout";
-import { setThemeChoice, type ThemeChoice, useThemeChoice } from "../kit/theme";
 import { StatusPill } from "../ui";
 
 const STATUS: Record<string, [string, "green" | "amber" | "neutral" | "red"]> = {
@@ -65,12 +64,6 @@ function LinkRow({ href, icon, label, hint }: { href: string; icon: ReactNode; l
     </Link>
   );
 }
-
-const LOOKS: [ThemeChoice, string, string][] = [
-  ["system", "Follow my phone", "Day or night, as your phone is set."],
-  ["day", "Day", "Light screen, best in sunlight."],
-  ["night", "Night ride", "Dark screen, easy on the eyes at night."],
-];
 
 /** UI44-1: one full-width row per choice, stacked; the whole row is the target. */
 function ChoiceRows<T extends string>({
@@ -138,18 +131,6 @@ function ChoiceRows<T extends string>({
         })}
       </div>
     </div>
-  );
-}
-
-function LookChoice() {
-  const choice = useThemeChoice();
-  return (
-    <ChoiceRows
-      label="Look"
-      options={LOOKS.map(([value, label, hint]) => ({ value, label, hint }))}
-      value={choice}
-      onChange={(value) => setThemeChoice(value)}
-    />
   );
 }
 
@@ -246,9 +227,7 @@ export function RiderMe() {
       </section>
 
       <Group title="Ride settings">
-        <Row>
-          <LookChoice />
-        </Row>
+        {/* UI59: day or night is the icon in the header, not a section here. */}
         <Row>
           <MapAppChoice />
         </Row>
