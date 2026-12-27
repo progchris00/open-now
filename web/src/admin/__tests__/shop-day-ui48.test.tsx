@@ -6,7 +6,7 @@ import { CheckInCalendar } from "../areas/CheckInCalendar";
 const days = Array.from({ length: 28 }, (_, i) => {
   const d = new Date(Date.UTC(2026, 10, 30 + i));
   const date = d.toISOString().slice(0, 10);
-  const answer = i < 3 ? null : i % 7 === 6 ? "closed" : i === 10 ? "different" : i === 20 ? null : "usual";
+  const answer = i < 3 || i === 21 ? null : i % 7 === 6 ? "closed" : i === 11 ? "different" : "usual";
   return { date, answer };
 });
 
