@@ -99,3 +99,17 @@ describe("Notifications in the top bar (UI24-2)", () => {
     expect(items[1].textContent).not.toContain("New");
   });
 });
+
+describe("UI46-3 bell icons", () => {
+  it("rows in the bell start with an icon for their kind", async () => {
+    const user = userEvent.setup();
+    show();
+    await user.click(await screen.findByRole("button", { name: /Notifications/ }));
+    const panel = screen.getByRole("dialog", { name: "Notifications" });
+    const needs = within(panel).getByRole("list", { name: "Needs you" });
+    expect(within(needs).getAllByRole("link")[0].querySelector("[data-icon]")?.getAttribute("data-icon")).toBe("shops_pending");
+    const recent = await within(panel).findByRole("list", { name: "Recent activity" });
+    const rows = within(recent).getAllByRole("listitem");
+    expect(rows[0].querySelector("[data-icon]")?.getAttribute("data-icon")).toBe("shop");
+  });
+});
