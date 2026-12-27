@@ -33,6 +33,7 @@ import { useAdminConfirm } from "../ui/confirm";
 import { Drawer } from "../ui/drawer";
 import { Field, Input, Select, Textarea } from "../ui/field";
 import { DateInput } from "@/components/ui/date-input";
+import { DateRangeInput } from "@/components/ui/date-range-input";
 import { Money } from "../ui/money";
 import { ErrorState, Skeleton } from "../ui/states";
 import { type Column, Table } from "../ui/table";
@@ -52,6 +53,14 @@ const PROBLEM: Record<string, [string, Tone]> = {
 export const PARTIES = ["customer", "rider", "shop", "platform", "coordinator"];
 
 const when = (value: string) => new Date(value).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" });
+
+type Dates = { from: string; to: string };
+const manilaDay = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date(iso));
+/** UI49: was this placed inside the chosen Manila days? Empty ends are open. */
+export function inDates(iso: string, from: string, to: string): boolean {
+  const day = manilaDay(iso);
+  return (!from || day >= from) && (!to || day <= to);
+}
 
 export function localToday(now = new Date()): string {
   return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
@@ -155,7 +164,7 @@ function CaseDecision({ item, onDone }: { item: CashCase; onDone: () => void }) 
   );
 }
 
-function CashProblems({ q }: { q: string }) {
+function CashProblems({ q, dates }: { q: string; dates: Dates }) {
   const cases = useCashCases();
   const [open, setOpen] = useOpenParam();
   const openId = caseKey(open);
@@ -170,7 +179,10 @@ function CashProblems({ q }: { q: string }) {
   if (cases.isError) return <ErrorState message="Cash problems could not be loaded." onRetry={() => void cases.refetch()} />;
   const item = cases.data.find((c) => c.id === openId);
   const needle = q.trim().toLowerCase().replace(/^#/, "");
-  const rows = needle ? cases.data.filter((c) => String(c.id) === needle || c.shop_name.toLowerCase().includes(needle)) : cases.data;
+  const rows = cases.data.filter(
+    (c) => (!needle || String(c.id) === needle || c.shop_name.toLowerCase().includes(needle)) && inDates(c.created_at, dates.from, dates.to),
+  );
+  const dated = Boolean(dates.from || dates.to);
   return (
     <>
       <Table
@@ -181,7 +193,7 @@ function CashProblems({ q }: { q: string }) {
         rowLabel={(c) => `Order #${c.id}`}
         onOpen={(c) => setOpen(`case-${c.id}`)}
         openKey={openId}
-        empty={needle ? "No cash problem matches." : "No cash problems. Every shop has confirmed its cash."}
+        empty={dated ? "No cash problems placed in these dates." : needle ? "No cash problem matches." : "No cash problems. Every shop has confirmed its cash."}
       />
       {openId !== null && (
         <Drawer title={`Cash problem, order #${openId}`} onClose={() => setOpen(null)}>
@@ -226,9 +238,9 @@ function CashProblems({ q }: { q: string }) {
   );
 }
 
-function Payments({ q }: { q: string }) {
+function Payments({ q, dates }: { q: string; dates: Dates }) {
   const [page, setPage] = useState(1);
-  const rows = useMoneyPayments(page, q);
+  const rows = useMoneyPayments(page, q, dates);
   if (rows.isPending) return <Skeleton label="Loading payments" lines={5} />;
   if (rows.isError) return <ErrorState message="Payments could not be loaded." onRetry={() => void rows.refetch()} />;
   type Row = (typeof rows.data.results)[number];
@@ -253,7 +265,7 @@ function Payments({ q }: { q: string }) {
         </span>
       ),
     },
-    { key: "when", header: "Paid", cell: (r) => when(r.created_at), wide: true },
+    { key: "when", header: "Order placed", cell: (r) => when(r.created_at), wide: true },
     { key: "total", header: "Total", cell: (r) => <Money value={r.total} />, align: "right" },
   ];
   return (
@@ -264,16 +276,16 @@ function Payments({ q }: { q: string }) {
         columns={columns}
         rowKey={(r) => r.id}
         rowLabel={(r) => `Order #${r.id}`}
-        empty="No online payment needs you."
+        empty={dates.from || dates.to ? "No online payments placed in these dates." : "No online payment needs you."}
       />
       <Pager page={page} next={rows.data.next_page} onPage={setPage} />
     </div>
   );
 }
 
-function Returns({ q }: { q: string }) {
+function Returns({ q, dates }: { q: string; dates: Dates }) {
   const [page, setPage] = useState(1);
-  const rows = useMoneyReturns(page, q);
+  const rows = useMoneyReturns(page, q, dates);
   if (rows.isPending) return <Skeleton label="Loading returns" lines={5} />;
   if (rows.isError) return <ErrorState message="Returns could not be loaded." onRetry={() => void rows.refetch()} />;
   type Row = (typeof rows.data.results)[number];
@@ -288,7 +300,7 @@ function Returns({ q }: { q: string }) {
       ),
     },
     { key: "shop", header: "Back to", cell: (r) => r.shop_name },
-    { key: "when", header: "Failed", cell: (r) => when(r.created_at), wide: true },
+    { key: "when", header: "Order placed", cell: (r) => when(r.created_at), wide: true },
     { key: "items", header: "Items", cell: (r) => <Money value={r.items_total} />, align: "right" },
     { key: "fee", header: "Return fee", cell: (r) => <Money value={r.return_fee} />, align: "right" },
   ];
@@ -300,7 +312,7 @@ function Returns({ q }: { q: string }) {
         columns={columns}
         rowKey={(r) => r.id}
         rowLabel={(r) => `Order #${r.id}`}
-        empty="No items waiting to go back to a shop."
+        empty={dates.from || dates.to ? "No returns placed in these dates." : "No items waiting to go back to a shop."}
       />
       <Pager page={page} next={rows.data.next_page} onPage={setPage} />
     </div>
@@ -359,6 +371,22 @@ export function CashDesk() {
   const summary = useMoneySummary();
   const [q, setQ] = useState("");
   const [date, setDate] = useState(() => localToday());
+  // UI49: the lists' dates live in the URL, so they survive a reload and tab switches.
+  const dates: Dates = { from: params.get("from") ?? "", to: params.get("to") ?? "" };
+  const dated = Boolean(dates.from || dates.to);
+  const setDates = (from: string, to: string) => {
+    const next = new URLSearchParams(params.toString());
+    for (const [key, value] of [
+      ["from", from],
+      ["to", to],
+    ] as const) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    const text = next.toString();
+    router.replace(text ? `${pathname}?${text}` : pathname, { scroll: false });
+  };
+  const listKey = `${q}|${dates.from}|${dates.to}`;
   const s = summary.data;
   return (
     <div className="grid gap-6">
@@ -385,7 +413,11 @@ export function CashDesk() {
         filters={
           <ShowFilter
             value={tab}
-            onChange={(next) => router.replace(`${pathname}?tab=${next}`, { scroll: false })}
+            onChange={(next) => {
+              const keep = new URLSearchParams(params.toString());
+              keep.set("tab", next);
+              router.replace(`${pathname}?${keep.toString()}`, { scroll: false });
+            }}
             options={[
               { value: "cash", label: "Cash problems", icon: TriangleAlert, count: s?.cash_problems },
               { value: "payments", label: "Online payments", icon: CreditCard, count: s?.payments_to_check },
@@ -399,17 +431,29 @@ export function CashDesk() {
             <Input type="search" aria-label="Find an order or shop" placeholder="Order # or shop" value={q} onChange={(e) => setQ(e.target.value)} />
           )
         }
+        active={tab === "totals" ? undefined : dated ? 1 : 0}
         bar={
           tab === "totals" ? (
             <Field label="Day">
               <DateInput tone="admin" required value={date} max={localToday()} onChange={(v) => setDate(v || localToday())} />
             </Field>
-          ) : undefined
+          ) : (
+            <div className="flex flex-wrap items-end gap-2">
+              <Field label="Dates" className="w-full sm:w-72">
+                <DateRangeInput tone="admin" from={dates.from} to={dates.to} onChange={(a, b) => setDates(a, b)} />
+              </Field>
+              {dated && (
+                <Button variant="quiet" onClick={() => setDates("", "")}>
+                  Clear dates
+                </Button>
+              )}
+            </div>
+          )
         }
       >
-        {tab === "cash" && <CashProblems q={q} />}
-        {tab === "payments" && <Payments q={q} />}
-        {tab === "returns" && <Returns q={q} />}
+        {tab === "cash" && <CashProblems q={q} dates={dates} />}
+        {tab === "payments" && <Payments key={listKey} q={q} dates={dates} />}
+        {tab === "returns" && <Returns key={listKey} q={q} dates={dates} />}
         {tab === "totals" && <Totals date={date} />}
       </FilterRail>
     </div>

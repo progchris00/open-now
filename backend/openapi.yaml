@@ -1297,6 +1297,11 @@ paths:
       operationId: adminMoneyPayments
       parameters:
       - in: query
+        name: from
+        schema:
+          type: string
+        description: YYYY-MM-DD
+      - in: query
         name: page
         schema:
           type: integer
@@ -1304,6 +1309,11 @@ paths:
         name: q
         schema:
           type: string
+      - in: query
+        name: to
+        schema:
+          type: string
+        description: YYYY-MM-DD
       tags:
       - admin
       security:
@@ -1321,9 +1331,23 @@ paths:
       operationId: adminMoneyReturns
       parameters:
       - in: query
+        name: from
+        schema:
+          type: string
+        description: YYYY-MM-DD
+      - in: query
         name: page
         schema:
           type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: to
+        schema:
+          type: string
+        description: YYYY-MM-DD
       tags:
       - admin
       security:
