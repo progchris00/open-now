@@ -33,4 +33,6 @@ def test_ignore_list_entries_carry_a_reason_and_a_live_review_date():
         assert "no fixed version" in reason.lower(), line
         review = re.search(r"review by (\d{4}-\d{2}-\d{2})", reason)
         assert review, line
-        assert date.fromisoformat(review.group(1)) >= date.today(), f"review date passed: {line}"
+        assert date.fromisoformat(review.group(1)) >= date.today(), (
+            f"review date passed: {line}"
+        )
