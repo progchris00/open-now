@@ -212,7 +212,7 @@ export function ShopsTodayDesk() {
         const answer = r.answer ? ANSWERS[r.answer] : null;
         return (
           <span
-            className="grid gap-1"
+            className="inline-flex"
             title={[r.reason && `Private reason: ${r.reason}`, r.message && `Message: “${r.message}”`].filter(Boolean).join("\n") || undefined}
           >
             {answer ? <Badge tone={answer[1]}>{answer[0]}</Badge> : <Badge tone="amber">No answer yet</Badge>}
