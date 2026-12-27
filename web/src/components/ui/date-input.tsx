@@ -123,6 +123,7 @@ export function DateInput({ id, value, onChange, min, max, required, tone = "app
   const t = TONES[tone];
   const [draft, setDraft] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const [flip, setFlip] = useState(false);
   const today = manilaToday();
   const [focus, setFocus] = useState(value || today);
   const wrap = useRef<HTMLDivElement>(null);
@@ -181,7 +182,7 @@ export function DateInput({ id, value, onChange, min, max, required, tone = "app
   };
 
   return (
-    <div ref={wrap} className={cn("relative", className)}>
+    <div ref={wrap} data-date-wrap className={cn("relative", className)}>
       <div className={cn("flex items-center focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ad-focus", t.box)}>
         <input
           id={id}
@@ -208,6 +209,9 @@ export function DateInput({ id, value, onChange, min, max, required, tone = "app
           aria-expanded={open}
           onClick={() => {
             setFocus(value || (max && today > max ? max : today));
+            // UI46-2: open to the left when a 20 rem calendar would cross the right edge.
+            const box = wrap.current?.getBoundingClientRect();
+            setFlip(!!box && box.left + 320 > window.innerWidth - 16);
             setOpen(!open);
           }}
           className={cn("grid size-10 shrink-0 place-items-center rounded-lg", t.hover)}
@@ -227,18 +231,29 @@ export function DateInput({ id, value, onChange, min, max, required, tone = "app
           }}
           className={cn(
             "fixed inset-x-0 bottom-0 z-50 grid gap-2 rounded-t-2xl border p-3 shadow-xl",
-            "sm:absolute sm:inset-x-auto sm:bottom-auto sm:top-full sm:left-0 sm:mt-1 sm:w-80 sm:rounded-xl",
+            "sm:absolute sm:inset-x-auto sm:bottom-auto sm:top-full sm:mt-1 sm:w-80 sm:max-w-[calc(100vw-2rem)] sm:rounded-xl",
+            flip ? "sm:right-0" : "sm:left-0",
             t.pop,
           )}
         >
           <div className="flex items-center justify-between">
-            <button type="button" aria-label="Previous month" onClick={() => setFocus(addMonths(focus, -1))} className={cn("grid size-9 place-items-center rounded-full", t.hover)}>
+            <button
+              type="button"
+              aria-label="Previous month"
+              onClick={() => setFocus(addMonths(focus, -1))}
+              className={cn("grid size-9 place-items-center rounded-full", t.hover)}
+            >
               <ChevronLeft aria-hidden="true" className="size-5" />
             </button>
             <p aria-live="polite" className="font-bold">
               {monthName(focus)}
             </p>
-            <button type="button" aria-label="Next month" onClick={() => setFocus(addMonths(focus, 1))} className={cn("grid size-9 place-items-center rounded-full", t.hover)}>
+            <button
+              type="button"
+              aria-label="Next month"
+              onClick={() => setFocus(addMonths(focus, 1))}
+              className={cn("grid size-9 place-items-center rounded-full", t.hover)}
+            >
               <ChevronRight aria-hidden="true" className="size-5" />
             </button>
           </div>
@@ -286,7 +301,12 @@ export function DateInput({ id, value, onChange, min, max, required, tone = "app
             ))}
           </div>
           <div className="flex justify-between">
-            <button type="button" onClick={() => pick(today)} disabled={!allowed(today)} className={cn("rounded-full px-3 py-1.5 text-sm font-semibold disabled:opacity-40", t.hover)}>
+            <button
+              type="button"
+              onClick={() => pick(today)}
+              disabled={!allowed(today)}
+              className={cn("rounded-full px-3 py-1.5 text-sm font-semibold disabled:opacity-40", t.hover)}
+            >
               Today
             </button>
             {!required && value && (
@@ -343,7 +363,12 @@ export function DatePresets({ onPick, tone = "app", className }: { onPick: (rang
   return (
     <div role="group" aria-label="Quick dates" className={cn("flex flex-wrap gap-1", className)}>
       {PRESETS.map((p) => (
-        <button key={p.key} type="button" onClick={() => onPick(presetRange(p.key))} className={cn("min-h-9 rounded-full border px-3 text-sm font-semibold", t.pop, t.hover)}>
+        <button
+          key={p.key}
+          type="button"
+          onClick={() => onPick(presetRange(p.key))}
+          className={cn("min-h-9 rounded-full border px-3 text-sm font-semibold", t.pop, t.hover)}
+        >
           {p.label}
         </button>
       ))}

@@ -2,8 +2,7 @@
 
 import { type RefObject, useEffect } from "react";
 
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
  * While open: focus moves inside, Tab stays inside, Esc closes, and focus
@@ -18,6 +17,8 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>, open: boolean, 
     (items()[0] ?? node)?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        // UI46-2: a calendar (or other popover) inside already handled this Esc.
+        if (event.defaultPrevented) return;
         event.preventDefault();
         onClose();
         return;
