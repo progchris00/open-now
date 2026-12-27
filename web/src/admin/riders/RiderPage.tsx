@@ -28,6 +28,7 @@ import { MessageButton } from "../messages/MessageButton";
 import { HOLD_LENGTHS, HOLD_REASONS } from "../orders/OrdersDesk";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
+import { RESTORED_REASON } from "../ui/restore";
 import { useAdminConfirm } from "../ui/confirm";
 import { useToast } from "../ui/toast";
 import { adButton } from "../ui/button";
@@ -231,7 +232,25 @@ export function RiderStatusActions({ rider }: { rider: { id: number; name?: stri
   const name = rider.name || "this rider";
   const change = async (status: "paused" | "approved" | "disabled") => {
     let hold = "2h";
-    const words = { paused: "Pause", approved: "Restore", disabled: "Disable" }[status];
+    // UI58: back from a pause is "Unpause"; back from disabled is "Restore".
+    const back = rider.status === "paused" ? "Unpause" : "Restore";
+    const words = { paused: "Pause", approved: back, disabled: "Disable" }[status];
+    if (status === "approved") {
+      const ok = await confirm({
+        title: `${back} ${name}?`,
+        body: "They can go online and take deliveries again.",
+        confirmLabel: `${back} rider`,
+      });
+      if (!ok.ok) return;
+      setStatus.mutate(
+        { id: rider.id, status, reason: RESTORED_REASON },
+        {
+          onSuccess: () => toast(`${name}: ${back === "Unpause" ? "unpaused" : "restored"}`),
+          onError: (error) => toast(errorMessage(error, "The rider could not be changed.")),
+        },
+      );
+      return;
+    }
     const answer = await confirm({
       title: `${words} ${name}?`,
       body:
@@ -252,13 +271,11 @@ export function RiderStatusActions({ rider }: { rider: { id: number; name?: stri
               ))}
             </select>
           </label>
-        ) : status === "disabled" ? (
-          "They can't go online or take deliveries until restored."
         ) : (
-          "They can go online again."
+          "They can't go online or take deliveries until restored."
         ),
       confirmLabel: `${words} rider`,
-      danger: status !== "approved",
+      danger: true,
       reasons: status === "paused" ? HOLD_REASONS : RIDER_REASONS,
     });
     if (!answer.ok || !answer.reason) return;
@@ -279,7 +296,7 @@ export function RiderStatusActions({ rider }: { rider: { id: number; name?: stri
       )}
       {(rider.status === "paused" || rider.status === "disabled") && (
         <Button variant="secondary" size="sm" onClick={() => void change("approved")}>
-          Restore
+          {rider.status === "paused" ? "Unpause" : "Restore"}
         </Button>
       )}
       {rider.status !== "disabled" && rider.status !== "pending" && (

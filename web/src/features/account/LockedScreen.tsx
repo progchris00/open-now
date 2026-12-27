@@ -121,7 +121,7 @@ function time(iso: string): string {
   return new Date(iso).toLocaleTimeString("en-PH", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" });
 }
 
-function SupportPanel({ support }: { support: LockedSupport }) {
+export function SupportPanel({ support, note = "The only thing you can still use. Openow replies here." }: { support: LockedSupport; note?: string }) {
   const [text, setText] = useState("");
   const log = useRef<HTMLDivElement>(null);
   const fieldId = useId();
@@ -146,7 +146,7 @@ function SupportPanel({ support }: { support: LockedSupport }) {
         <h3 id={`${fieldId}-title`} className="font-bold">
           Customer service
         </h3>
-        <p className="text-sm text-muted">The only thing you can still use. Openow replies here.</p>
+        <p className="text-sm text-muted">{note}</p>
       </div>
       <div
         ref={log}

@@ -127,7 +127,7 @@ describe("approvals (UI4-5)", () => {
 
   it("a paused shop can be restored, not paused again", async () => {
     renderWithQuery(<AdminRoot><ShopStatusActions shop={SHOPS[3] as never} /></AdminRoot>);
-    expect(await screen.findByRole("button", { name: "Restore" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Unpause" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
   });
 

@@ -39,6 +39,7 @@ import { Badge, type Tone } from "../ui/badge";
 import { BulkBar, type BulkResult, BulkSummary, runBulk, usePicked } from "../ui/bulk";
 import { Button } from "../ui/button";
 import { useAdminConfirm } from "../ui/confirm";
+import { RESTORED_REASON } from "../ui/restore";
 import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { FilterRail, ShowFilter, StatTiles } from "../ui/tracker";
 import { MessageButton } from "../messages/MessageButton";
@@ -169,12 +170,28 @@ export function ShopStatusActions({ shop }: { shop: Pick<AdminShop, "id" | "name
   const toast = useToast();
   const waiting = shop.status === "pending";
   const [label] = SHOP_STATUS[shop.status ?? "pending"] ?? [shop.status ?? "", "neutral"];
+  // UI58: back from a pause is "Unpause"; back from disabled is "Restore".
+  const back = shop.status === "paused" ? "Unpause" : "Restore";
   const changeStatus = async (status: "paused" | "disabled" | "approved") => {
-    const words = { paused: "Pause", disabled: "Disable", approved: "Restore" }[status];
+    const words = { paused: "Pause", disabled: "Disable", approved: back }[status];
+    if (status === "approved") {
+      const ok = await adminConfirm({
+        title: `${back} ${shop.name}?`,
+        body: "Customers can see the shop and order again.",
+        confirmLabel: `${back} shop`,
+        change: { before: label, after: SHOP_STATUS.approved[0] },
+      });
+      if (!ok.ok) return;
+      setStatus.mutate(
+        { id: shop.id, body: { status, reason: RESTORED_REASON } },
+        { onSuccess: () => toast(`${shop.name}: ${SHOP_STATUS.approved[0].toLowerCase()}`) },
+      );
+      return;
+    }
     const answer = await adminConfirm({
       title: `${words} ${shop.name}?`,
       confirmLabel: `${words} shop`,
-      danger: status !== "approved",
+      danger: true,
       change: { before: label, after: SHOP_STATUS[status][0] },
       reasons: STATUS_REASONS,
     });
@@ -198,7 +215,7 @@ export function ShopStatusActions({ shop }: { shop: Pick<AdminShop, "id" | "name
       )}
       {(shop.status === "paused" || shop.status === "disabled") && (
         <Button variant="secondary" onClick={() => void changeStatus("approved")}>
-          Restore
+          {back}
         </Button>
       )}
     </>
