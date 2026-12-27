@@ -122,7 +122,7 @@ export function RiderOrderDetail({ id }: { id: number }) {
         </Section>
       )}
 
-      <Link href="/rider/support" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-control border border-line bg-surface font-semibold text-brand">
+      <Link href={`/rider/support/chat?about=${encodeURIComponent(`Order #${id}: `)}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-control border border-line bg-surface font-semibold text-brand">
         <MessageCircle aria-hidden="true" className="size-4" />
         Report a problem
       </Link>
