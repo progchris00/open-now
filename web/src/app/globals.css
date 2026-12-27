@@ -322,7 +322,8 @@
   border-color: var(--ad-green);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ad-green) 25%, transparent);
 }
-[data-admin] [data-soft-focus-within] input:focus-visible {
+/* UI50: as specific as the field ring above (plus one), so the blue never wins inside a date field. */
+[data-admin] [data-soft-focus-within] input:not([type="checkbox"]):not([type="radio"]):focus-visible {
   outline: none;
 }
 

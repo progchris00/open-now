@@ -72,7 +72,8 @@ export function MonthInput({ id, value, onChange, min, max, tone = "app", classN
   const dialog = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const target = dialog.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]') ?? dialog.current?.querySelector<HTMLButtonElement>('[aria-current="date"]');
+    const target =
+      dialog.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]') ?? dialog.current?.querySelector<HTMLButtonElement>('[aria-current="date"]');
     (target ?? dialog.current?.querySelector<HTMLButtonElement>("button"))?.focus();
   }, [open]);
 
@@ -94,7 +95,15 @@ export function MonthInput({ id, value, onChange, min, max, tone = "app", classN
 
   return (
     <div ref={wrap} className={cn("relative", className)}>
-      <div className={cn("flex items-center focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ad-focus", t.box)}>
+      <div
+        data-soft-focus-within
+        className={cn(
+          "flex items-center",
+          tone !== "admin" && "focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ad-focus",
+          t.box,
+          open && "border-ad-green",
+        )}
+      >
         <input
           id={id}
           type="text"
@@ -140,13 +149,23 @@ export function MonthInput({ id, value, onChange, min, max, tone = "app", classN
           )}
         >
           <div className="flex items-center justify-between">
-            <button type="button" aria-label="Previous year" onClick={() => setYear(year - 1)} className={cn("grid size-9 place-items-center rounded-full", t.hover)}>
+            <button
+              type="button"
+              aria-label="Previous year"
+              onClick={() => setYear(year - 1)}
+              className={cn("grid size-9 place-items-center rounded-full", t.hover)}
+            >
               <ChevronLeft aria-hidden="true" className="size-5" />
             </button>
             <p aria-live="polite" className="font-bold tabular-nums">
               {year}
             </p>
-            <button type="button" aria-label="Next year" onClick={() => setYear(year + 1)} className={cn("grid size-9 place-items-center rounded-full", t.hover)}>
+            <button
+              type="button"
+              aria-label="Next year"
+              onClick={() => setYear(year + 1)}
+              className={cn("grid size-9 place-items-center rounded-full", t.hover)}
+            >
               <ChevronRight aria-hidden="true" className="size-5" />
             </button>
           </div>
@@ -172,9 +191,7 @@ export function MonthInput({ id, value, onChange, min, max, tone = "app", classN
                           picked && t.picked,
                         )}
                       >
-                        {NAMES[index]}
-                        {" "}
-                        <span className="sr-only">{year}</span>
+                        {NAMES[index]} <span className="sr-only">{year}</span>
                       </button>
                     </div>
                   );
@@ -184,7 +201,13 @@ export function MonthInput({ id, value, onChange, min, max, tone = "app", classN
           </div>
           <div className="flex gap-1">
             {presets.map(([label, m]) => (
-              <button key={label} type="button" disabled={!allowed(m)} onClick={() => pick(m)} className={cn("rounded-full px-3 py-1.5 text-sm font-semibold disabled:opacity-40", t.hover)}>
+              <button
+                key={label}
+                type="button"
+                disabled={!allowed(m)}
+                onClick={() => pick(m)}
+                className={cn("rounded-full px-3 py-1.5 text-sm font-semibold disabled:opacity-40", t.hover)}
+              >
                 {label}
               </button>
             ))}
