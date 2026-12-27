@@ -22,11 +22,15 @@ function newRider() {
 }
 
 describe("UI51-2 rider sign-up", () => {
-  it("opens with a dark header panel: the title, a bike mark and the perks as chips", async () => {
+  it("opens with a dark header panel: the title, a faint rider photo and the perks as chips", async () => {
     newRider();
     const hero = await screen.findByRole("region", { name: "Deliver with Openow" });
     expect(hero.getAttribute("data-hero")).toBe("");
-    expect(hero.querySelectorAll("svg[aria-hidden=true]").length).toBeGreaterThan(0);
+    // UI52-2: a faint rider photo sits behind the panel's words.
+    const photo = hero.querySelector("img[data-hero-photo]")!;
+    expect(photo.getAttribute("src")).toBe("/bg/rider-panel.webp");
+    expect(photo.getAttribute("alt")).toBe("");
+    expect(photo.className).toMatch(/opacity-/);
     expect(within(within(hero).getByRole("list", { name: "Why ride with Openow" })).getAllByRole("listitem")).toHaveLength(3);
   });
 
@@ -45,5 +49,13 @@ describe("UI51-2 rider sign-up", () => {
     expect(items.map((li) => li.getAttribute("data-step"))).toEqual(["done", "done", "todo", "todo"]);
     expect(within(items[1]).queryByRole("button")).toBeNull();
     expect(within(items[2]).getByLabelText("Selfie")).toBeTruthy();
+  });
+
+  it("UI52-2: the sign-up page sits on a faint blurred road photo", async () => {
+    newRider();
+    await screen.findByRole("region", { name: "Deliver with Openow" });
+    const bg = document.querySelector("[data-page-photo]")!;
+    expect(bg.getAttribute("aria-hidden")).toBe("true");
+    expect(bg.className).toContain("bg-[url(/bg/rider-road.webp)]");
   });
 });

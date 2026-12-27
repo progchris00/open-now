@@ -72,7 +72,16 @@ function Hero({ title, children }: { title: string; children?: ReactNode }) {
       aria-labelledby="rider-hero"
       className="relative isolate overflow-hidden rounded-card bg-night p-5 text-on-night shadow-raised sm:p-7"
     >
-      <Bike aria-hidden="true" strokeWidth={1.25} className="pointer-events-none absolute -right-6 -bottom-8 -z-10 hidden size-56 text-sodium/15 sm:block" />
+      {/* UI52-2: a rider photo (from Openow's own photos, no text) faded into the panel. */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- a small static photo */}
+      <img
+        data-hero-photo=""
+        src="/bg/rider-panel.webp"
+        alt=""
+        width={900}
+        height={666}
+        className="pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-full object-cover opacity-30 [mask-image:linear-gradient(to_left,black_25%,transparent_90%)] sm:w-4/5"
+      />
       <span className="grid size-11 place-items-center rounded-full bg-sodium text-on-sodium">
         <Bike aria-hidden="true" className="size-6" />
       </span>
@@ -84,6 +93,17 @@ function Hero({ title, children }: { title: string; children?: ReactNode }) {
   );
 }
 
+/** UI52-2: a faint blurred road photo behind the sign-up pages. */
+function PagePhoto() {
+  return (
+    <div
+      aria-hidden="true"
+      data-page-photo=""
+      className="pointer-events-none fixed inset-0 -z-10 bg-[url(/bg/rider-road.webp)] lg:left-20 xl:left-60 bg-cover bg-center opacity-[0.12] print:hidden"
+    />
+  );
+}
+
 function SignUp() {
   const areas = useAreas();
   const signUp = useRiderSignUp();
@@ -92,7 +112,8 @@ function SignUp() {
   // UI15-3: where the rider lives (optional), from the PSGC list.
   const [home, setHome] = useState<string | null>(null);
   return (
-    <div className="mx-auto grid w-full max-w-xl gap-5">
+    <div className="relative isolate mx-auto grid w-full max-w-xl gap-5">
+      <PagePhoto />
       <Hero title="Deliver with Openow">
         <p className="mt-1.5 max-w-sm text-night-muted">Your town, your hours. Sign up in four short steps.</p>
         <ul aria-label="Why ride with Openow" className="mt-5 flex flex-wrap gap-2">
@@ -206,7 +227,8 @@ function Checklist({ rider }: { rider: Rider }) {
   const orientation = useOrientationDone();
   const done = 1 + Number(rider.has_license) + Number(rider.has_selfie) + Number(rider.orientation_done);
   return (
-    <div className="mx-auto grid w-full max-w-xl gap-5">
+    <div className="relative isolate mx-auto grid w-full max-w-xl gap-5">
+      <PagePhoto />
       <Hero title="Rider sign-up">
         <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-sodium px-3 py-1.5 text-sm font-bold text-on-sodium">
           <Clock aria-hidden="true" className="size-4" />
