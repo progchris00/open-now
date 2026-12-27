@@ -28,7 +28,7 @@ describe("UI51-2 rider sign-up", () => {
     expect(hero.getAttribute("data-hero")).toBe("");
     // UI52-2: a faint rider photo sits behind the panel's words.
     const photo = hero.querySelector("img[data-hero-photo]")!;
-    expect(photo.getAttribute("src")).toBe("/bg/rider-panel.webp");
+    expect(photo.getAttribute("src")).toBe("/bg/rider.svg");
     expect(photo.getAttribute("alt")).toBe("");
     expect(photo.className).toMatch(/opacity-/);
     expect(within(within(hero).getByRole("list", { name: "Why ride with Openow" })).getAllByRole("listitem")).toHaveLength(3);
@@ -56,6 +56,6 @@ describe("UI51-2 rider sign-up", () => {
     await screen.findByRole("region", { name: "Deliver with Openow" });
     const bg = document.querySelector("[data-page-photo]")!;
     expect(bg.getAttribute("aria-hidden")).toBe("true");
-    expect(bg.className).toContain("bg-[url(/bg/rider-road.webp)]");
+    expect(bg.className).toContain("bg-[url(/bg/rider-road.svg)]");
   });
 });
