@@ -20,9 +20,11 @@ type Props = {
   invalid?: boolean;
   disabled?: boolean;
   length?: number;
+  /** UI46-1: centre the label and boxes (admin sign-in). */
+  center?: boolean;
 };
 
-export function OtpInput({ label, value, onChange, onComplete, invalid, disabled, length = 6, tone = "admin" }: Props) {
+export function OtpInput({ label, value, onChange, onComplete, invalid, disabled, length = 6, tone = "admin", center = false }: Props) {
   const labelId = useId();
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
   const digits = Array.from({ length }, (_, i) => value[i] ?? "");
@@ -47,11 +49,11 @@ export function OtpInput({ label, value, onChange, onComplete, invalid, disabled
   };
 
   return (
-    <div role="group" aria-labelledby={labelId} className="grid gap-1.5">
+    <div role="group" aria-labelledby={labelId} className={cn("grid gap-1.5", center && "justify-items-center text-center")}>
       <span id={labelId} className="text-sm font-semibold">
         {label}
       </span>
-      <div className={tone === "admin" ? "flex gap-1.5 sm:gap-2" : "grid grid-cols-6 gap-2"}>
+      <div className={tone === "admin" ? "grid w-full max-w-[21rem] grid-cols-6 gap-1.5 sm:gap-2" : "grid grid-cols-6 gap-2"}>
         {digits.map((digit, index) => (
           <input
             key={index}
@@ -66,7 +68,7 @@ export function OtpInput({ label, value, onChange, onComplete, invalid, disabled
             aria-invalid={invalid || undefined}
             className={cn(
               tone === "admin"
-                ? "ad-num size-10 rounded-lg border border-ad-field bg-ad-surface text-center text-xl font-semibold text-ad-ink min-[400px]:size-12 sm:size-13"
+                ? "ad-num h-12 w-full min-w-0 rounded-lg border border-ad-field bg-ad-surface text-center text-xl font-semibold text-ad-ink sm:h-13"
                 : "r-num h-13 w-full min-w-0 rounded-control border border-field bg-surface text-center text-2xl font-semibold text-ink focus:border-brand",
               tone === "admin" ? "aria-invalid:border-ad-red disabled:opacity-60" : "aria-invalid:border-danger disabled:opacity-60",
             )}
