@@ -54,7 +54,7 @@ export function PlacesToFix() {
         actions={
           suggested.length > 0 &&
           canChange && (
-            <Button onClick={() => void fixAll()} disabled={fix.isPending}>
+            <Button onClick={() => void fixAll()} disabled={fix.isPending} busy={fix.isPending}>
               Fix all suggested ({suggested.length})
             </Button>
           )
@@ -80,7 +80,11 @@ export function PlacesToFix() {
             </thead>
             <tbody className="max-sm:block">
               {rows.data.map((r) => (
-                <tr key={`${r.kind}-${r.id}`} aria-label={r.name} className="border-t border-ad-line max-sm:grid max-sm:gap-1 max-sm:p-3 max-sm:first:border-t-0">
+                <tr
+                  key={`${r.kind}-${r.id}`}
+                  aria-label={r.name}
+                  className="border-t border-ad-line max-sm:grid max-sm:gap-1 max-sm:p-3 max-sm:first:border-t-0"
+                >
                   <td className="px-3 py-2.5 max-sm:block max-sm:p-0">
                     <span className="grid">
                       <span className="font-semibold">{r.name}</span>
@@ -90,8 +94,13 @@ export function PlacesToFix() {
                       </span>
                     </span>
                   </td>
-                  <td className="px-3 py-2.5 max-sm:block max-sm:p-0"><span className="text-sm text-ad-muted sm:sr-only">Typed as </span>“{r.barangay}”</td>
-                  <td className="px-3 py-2.5 max-sm:block max-sm:p-0"><span className="text-sm text-ad-muted sm:sr-only">Suggestion: </span>{r.suggestion ? `${r.suggestion.label}?` : <span className="text-ad-muted">No close match</span>}</td>
+                  <td className="px-3 py-2.5 max-sm:block max-sm:p-0">
+                    <span className="text-sm text-ad-muted sm:sr-only">Typed as </span>“{r.barangay}”
+                  </td>
+                  <td className="px-3 py-2.5 max-sm:block max-sm:p-0">
+                    <span className="text-sm text-ad-muted sm:sr-only">Suggestion: </span>
+                    {r.suggestion ? `${r.suggestion.label}?` : <span className="text-ad-muted">No close match</span>}
+                  </td>
                   <td className="px-3 py-2.5 text-right max-sm:block max-sm:p-0 max-sm:pt-1 max-sm:text-left">
                     {r.suggestion && canChange && (
                       <Button
@@ -99,6 +108,7 @@ export function PlacesToFix() {
                         variant="secondary"
                         aria-label={`Fix ${r.name}`}
                         disabled={fix.isPending}
+                        busy={fix.isPending}
                         onClick={() =>
                           fix.mutate(
                             { kind: r.kind, id: r.id, place: r.suggestion!.code },

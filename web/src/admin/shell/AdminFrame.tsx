@@ -18,6 +18,7 @@ import { PhClock } from "@/components/clock/PhClock";
 import { TablePrefsProvider } from "../ui/tablePrefs";
 import { AdminRoot, useAdminTheme } from "../AdminRoot";
 import { IdleWatch } from "./IdleWatch";
+import { TopProgress } from "./TopProgress";
 import { AdminLogo } from "./AdminLogo";
 import { ProfileMenu } from "./ProfileMenu";
 import { NotificationsMenu } from "./NotificationsMenu";
@@ -104,6 +105,7 @@ function Frame({ children }: { children: ReactNode }) {
             {signedIn && <ProfileMenu />}
           </div>
         </header>
+        <TopProgress />
         <PageTabs counts={counts.data} />
         {counts.isError && !counts.data && (
           <p role="status" className="px-4 pt-3 text-sm text-ad-muted md:hidden">

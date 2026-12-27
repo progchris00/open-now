@@ -106,7 +106,7 @@ function RecordPayment({ bill }: { bill: Bill }) {
           {errorMessage(pay.error, "The payment could not be saved.")}
         </p>
       )}
-      <Button type="submit" disabled={pay.isPending || Boolean(problem)}>
+      <Button type="submit" disabled={pay.isPending || Boolean(problem)} busy={pay.isPending}>
         {pay.isPending ? "Saving…" : "Record payment"}
       </Button>
     </form>

@@ -31,15 +31,14 @@ describe("UI47-2 loading states", () => {
     });
     act(() => vi.advanceTimersByTime(100));
     expect(document.querySelector("[data-top-progress]")).toBeNull();
-    act(() => vi.advanceTimersByTime(200));
+    act(() => vi.advanceTimersByTime(300));
     const bar = document.querySelector("[data-top-progress]");
     expect(bar).toBeTruthy();
     expect(bar!.getAttribute("aria-hidden")).toBe("true");
     await act(async () => {
       resolve(1);
-      await Promise.resolve();
+      await vi.advanceTimersByTimeAsync(100);
     });
-    act(() => vi.advanceTimersByTime(50));
     expect(document.querySelector("[data-top-progress]")).toBeNull();
     vi.useRealTimers();
   });

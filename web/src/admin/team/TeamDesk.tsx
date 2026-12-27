@@ -43,8 +43,7 @@ import { formatPhone } from "../ui/phone";
 import { ErrorState, Skeleton } from "../ui/states";
 import { useToast } from "../ui/toast";
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium", timeStyle: "short" });
+const when = (iso: string) => new Date(iso).toLocaleString("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium", timeStyle: "short" });
 
 /** UI36-4: "Link expires in 5 hours" / "Link expired", for rows waiting for setup. */
 export function linkLeft(expiresAt: string, now = Date.now()): string {
@@ -138,8 +137,8 @@ function OwnerReset({ id, who, onClose }: { id: number; who: string; onClose: ()
         }}
       >
         <p className="text-ad-muted">
-          {who}&apos;s authenticator app and recovery codes stop working, and they are signed out everywhere. Next time they sign in with
-          their password, they set up a new app. Check it is really them first (call them).
+          {who}&apos;s authenticator app and recovery codes stop working, and they are signed out everywhere. Next time they sign in with their password, they
+          set up a new app. Check it is really them first (call them).
         </p>
         <Field label="Reason">
           <Input value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
@@ -170,8 +169,7 @@ function RoleCell({ member, canChange }: { member: { id: number; name: string; m
   const toast = useToast();
   const who = member.name || formatPhone(member.mobile);
   const labelOf = (key: string) => roles.data?.find((r) => r.key === key)?.label ?? key;
-  if (!canChange || member.you || !roles.data)
-    return <Badge tone={member.admin_access === "full" ? "green" : "neutral"}>{labelOf(member.admin_access)}</Badge>;
+  if (!canChange || member.you || !roles.data) return <Badge tone={member.admin_access === "full" ? "green" : "neutral"}>{labelOf(member.admin_access)}</Badge>;
   return (
     <span className="grid min-w-0 gap-1 max-sm:w-full">
       <Select
@@ -222,11 +220,21 @@ function Team() {
         <table aria-label="Admin team" className="w-full text-left text-[15px] max-sm:block">
           <thead className="bg-ad-raised text-sm text-ad-muted max-sm:sr-only">
             <tr>
-              <th scope="col" className="px-4 py-2">Name</th>
-              <th scope="col" className="px-4 py-2">Mobile</th>
-              <th scope="col" className="px-4 py-2">Role</th>
-              <th scope="col" className="px-4 py-2">Authenticator</th>
-              <th scope="col" className="px-4 py-2">Last sign-in</th>
+              <th scope="col" className="px-4 py-2">
+                Name
+              </th>
+              <th scope="col" className="px-4 py-2">
+                Mobile
+              </th>
+              <th scope="col" className="px-4 py-2">
+                Role
+              </th>
+              <th scope="col" className="px-4 py-2">
+                Authenticator
+              </th>
+              <th scope="col" className="px-4 py-2">
+                Last sign-in
+              </th>
               {actions && (
                 <th scope="col" className="px-4 py-2">
                   <span className="sr-only">Actions</span>
@@ -255,14 +263,30 @@ function Team() {
                     <span className="mt-0.5 block text-sm whitespace-nowrap text-ad-muted">{linkLeft(m.link_expires_at)}</span>
                   )}
                 </td>
-                <td data-label="Mobile" className="ad-num px-4 py-2.5 max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)] max-sm:items-center max-sm:justify-items-start max-sm:gap-2 max-sm:p-0 max-sm:before:text-sm max-sm:before:text-ad-muted max-sm:before:content-[attr(data-label)] sm:whitespace-nowrap">{formatPhone(m.mobile)}</td>
-                <td data-label="Role" className="px-4 py-2.5 max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)] max-sm:items-center max-sm:justify-items-start max-sm:gap-2 max-sm:p-0 max-sm:before:text-sm max-sm:before:text-ad-muted max-sm:before:content-[attr(data-label)]">
+                <td
+                  data-label="Mobile"
+                  className="ad-num px-4 py-2.5 max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)] max-sm:items-center max-sm:justify-items-start max-sm:gap-2 max-sm:p-0 max-sm:before:text-sm max-sm:before:text-ad-muted max-sm:before:content-[attr(data-label)] sm:whitespace-nowrap"
+                >
+                  {formatPhone(m.mobile)}
+                </td>
+                <td
+                  data-label="Role"
+                  className="px-4 py-2.5 max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)] max-sm:items-center max-sm:justify-items-start max-sm:gap-2 max-sm:p-0 max-sm:before:text-sm max-sm:before:text-ad-muted max-sm:before:content-[attr(data-label)]"
+                >
                   <RoleCell member={m} canChange={iAmFull} />
                 </td>
-                <td data-label="Authenticator" className="px-4 py-2.5 max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)] max-sm:items-center max-sm:justify-items-start max-sm:gap-2 max-sm:p-0 max-sm:before:text-sm max-sm:before:text-ad-muted max-sm:before:content-[attr(data-label)]">
+                <td
+                  data-label="Authenticator"
+                  className="px-4 py-2.5 max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)] max-sm:items-center max-sm:justify-items-start max-sm:gap-2 max-sm:p-0 max-sm:before:text-sm max-sm:before:text-ad-muted max-sm:before:content-[attr(data-label)]"
+                >
                   {m.authenticator_on ? <Badge tone="green">On</Badge> : <Badge tone="amber">Not set up</Badge>}
                 </td>
-                <td data-label="Last sign-in" className="ad-num px-4 py-2.5 max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)] max-sm:items-center max-sm:justify-items-start max-sm:gap-2 max-sm:p-0 max-sm:before:text-sm max-sm:before:text-ad-muted max-sm:before:content-[attr(data-label)] sm:whitespace-nowrap">{m.last_sign_in ? when(m.last_sign_in) : "Never"}</td>
+                <td
+                  data-label="Last sign-in"
+                  className="ad-num px-4 py-2.5 max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)] max-sm:items-center max-sm:justify-items-start max-sm:gap-2 max-sm:p-0 max-sm:before:text-sm max-sm:before:text-ad-muted max-sm:before:content-[attr(data-label)] sm:whitespace-nowrap"
+                >
+                  {m.last_sign_in ? when(m.last_sign_in) : "Never"}
+                </td>
                 {actions && (
                   <td className="px-4 py-2.5 text-right max-sm:p-0 max-sm:pt-1 max-sm:text-left">
                     {!m.you && (
@@ -302,7 +326,6 @@ function Team() {
   );
 }
 
-
 type Member = { id: number; name: string; mobile: string; status: string; set_up?: boolean };
 
 /** UI34-2: resend the setup link (before they've set up) and switch off or on. Full only. */
@@ -321,6 +344,7 @@ function ManageButtons({ member }: { member: Member }) {
           size="sm"
           aria-label={`Resend setup link to ${who}`}
           disabled={resend.isPending}
+          busy={resend.isPending}
           onClick={() =>
             resend.mutate(member.id, {
               onSuccess: () => toast(`New setup link sent to ${who}. The old one no longer works.`),
@@ -336,6 +360,7 @@ function ManageButtons({ member }: { member: Member }) {
         size="sm"
         aria-label={`${active ? "Switch off" : "Switch on"} ${who}`}
         disabled={status.isPending}
+        busy={status.isPending}
         onClick={async () => {
           const answer = await confirm({
             title: `${active ? "Switch off" : "Switch on"} ${who}?`,
@@ -404,8 +429,7 @@ function AddAdminModal({ onClose }: { onClose: () => void }) {
             {done.member.name} is added as {label}. The setup link was sent to {formatPhone(done.sent_to)}.
           </p>
           <p className="text-sm text-ad-muted">
-            It works once, for 24 hours. They set up their authenticator app and password from it. Not arriving? Use Resend setup link on their
-            row.
+            It works once, for 24 hours. They set up their authenticator app and password from it. Not arriving? Use Resend setup link on their row.
           </p>
           <div className="flex justify-end">
             <Button onClick={onClose}>Done</Button>
@@ -453,7 +477,7 @@ function AddAdminModal({ onClose }: { onClose: () => void }) {
             <Button variant="secondary" type="button" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" disabled={add.isPending}>
+            <Button type="submit" disabled={add.isPending} busy={add.isPending}>
               Add admin
             </Button>
           </div>

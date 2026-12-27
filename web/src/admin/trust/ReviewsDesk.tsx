@@ -138,7 +138,7 @@ export function ReviewsDesk() {
       header: "Action",
       cell: (r) =>
         r.hidden || !canChange ? null : (
-          <Button variant="secondary" size="sm" disabled={hide.isPending} onClick={() => void onHide(r)}>
+          <Button variant="secondary" size="sm" disabled={hide.isPending} busy={hide.isPending} onClick={() => void onHide(r)}>
             Hide
           </Button>
         ),
@@ -151,13 +151,16 @@ export function ReviewsDesk() {
       <StatTiles
         label="Reviews at a glance"
         loading={summary.isPending}
-        tiles={pickTiles([
-          { key: "shop", label: "Shop rating", value: sum ? (sum.shop_average === null ? "No data" : `${sum.shop_average}★`) : "–", sub: "last 30 days" },
-          { key: "rider", label: "Rider rating", value: sum ? (sum.rider_average === null ? "No data" : `${sum.rider_average}★`) : "–", sub: "last 30 days" },
-          { key: "week", label: "Reviews this week", value: sum?.week ?? "–" },
-          { key: "low", label: "Low ratings", value: sum?.low ?? "–", sub: "1–2★, last 30 days", tone: sum && sum.low > 0 ? "amber" : "plain" },
-          { key: "hidden", label: "Hidden", value: sum?.hidden ?? "–" },
-        ], view?.tiles)}
+        tiles={pickTiles(
+          [
+            { key: "shop", label: "Shop rating", value: sum ? (sum.shop_average === null ? "No data" : `${sum.shop_average}★`) : "–", sub: "last 30 days" },
+            { key: "rider", label: "Rider rating", value: sum ? (sum.rider_average === null ? "No data" : `${sum.rider_average}★`) : "–", sub: "last 30 days" },
+            { key: "week", label: "Reviews this week", value: sum?.week ?? "–" },
+            { key: "low", label: "Low ratings", value: sum?.low ?? "–", sub: "1–2★, last 30 days", tone: sum && sum.low > 0 ? "amber" : "plain" },
+            { key: "hidden", label: "Hidden", value: sum?.hidden ?? "–" },
+          ],
+          view?.tiles,
+        )}
       />
       {summary.isError && <ErrorState message="The totals could not be loaded." onRetry={() => void summary.refetch()} />}
       {hide.isError && (
@@ -290,7 +293,7 @@ export function ReviewsDesk() {
                   Open order #{r.order_id}
                 </Link>
                 {!r.hidden && canChange && (
-                  <Button variant="danger" size="sm" disabled={hide.isPending} onClick={() => void onHide(r)}>
+                  <Button variant="danger" size="sm" disabled={hide.isPending} busy={hide.isPending} onClick={() => void onHide(r)}>
                     Hide review
                   </Button>
                 )}

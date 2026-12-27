@@ -33,11 +33,27 @@ import { Can, useCan } from "../shell/useRole";
 
 type Day = { date: string; answer: string | null };
 type Row = {
-  id: number; name: string; status: string; answer: string | null; reason: string; message: string; is_open: boolean;
-  lat?: number; lng?: number; phone?: string;
-  hours_today?: string; checked_in_at?: string | null; area_id?: number; area_name?: string; category?: string;
-  barangay?: string; city?: string; province?: string; last_7?: Day[];
-  last_poke_at?: string | null; pokes_today?: number;
+  id: number;
+  name: string;
+  status: string;
+  answer: string | null;
+  reason: string;
+  message: string;
+  is_open: boolean;
+  lat?: number;
+  lng?: number;
+  phone?: string;
+  hours_today?: string;
+  checked_in_at?: string | null;
+  area_id?: number;
+  area_name?: string;
+  category?: string;
+  barangay?: string;
+  city?: string;
+  province?: string;
+  last_7?: Day[];
+  last_poke_at?: string | null;
+  pokes_today?: number;
 };
 
 /** UI15-5: the same shop can be poked again after this many minutes (server default). */
@@ -106,6 +122,7 @@ function PauseArea({ area }: { area: Area }) {
         <Button
           variant="secondary"
           disabled={pause.isPending}
+          busy={pause.isPending}
           onClick={async () => {
             const answer = await confirm({
               title: `Resume ${area.name}?`,
@@ -123,6 +140,7 @@ function PauseArea({ area }: { area: Area }) {
         <Button
           variant="danger"
           disabled={pause.isPending}
+          busy={pause.isPending}
           onClick={async () => {
             const answer = await confirm({
               title: `Pause ordering in ${area.name}?`,
@@ -162,7 +180,7 @@ export function ShopsTodayDesk() {
   const [category, setCategory] = useState("");
   const [open, setOpen] = useState<Row | null>(null);
   const raw = params.get("show") ?? "";
-  const card: Card = (raw in CARD_LABELS ? raw : OLD_SHOW[raw]) as Card || "no_answer";
+  const card: Card = ((raw in CARD_LABELS ? raw : OLD_SHOW[raw]) as Card) || "no_answer";
 
   const go = (changes: Record<string, string>) => {
     const next = new URLSearchParams(params.toString());
@@ -193,14 +211,22 @@ export function ShopsTodayDesk() {
       cell: (r) => {
         const answer = r.answer ? ANSWERS[r.answer] : null;
         return (
-          <span className="grid gap-1" title={[r.reason && `Private reason: ${r.reason}`, r.message && `Message: “${r.message}”`].filter(Boolean).join("\n") || undefined}>
+          <span
+            className="grid gap-1"
+            title={[r.reason && `Private reason: ${r.reason}`, r.message && `Message: “${r.message}”`].filter(Boolean).join("\n") || undefined}
+          >
             {answer ? <Badge tone={answer[1]}>{answer[0]}</Badge> : <Badge tone="amber">No answer yet</Badge>}
           </span>
         );
       },
     },
     hours: { key: "hours", header: "Hours today", cell: (r) => <span className="ad-num whitespace-nowrap">{r.hours_today ?? "—"}</span> },
-    checked_in_at: { key: "checked_in_at", header: "Checked in at", cell: (r) => <span className="ad-num">{r.checked_in_at ? clock(r.checked_in_at) : "—"}</span>, sortBy: (r) => r.checked_in_at ?? "" },
+    checked_in_at: {
+      key: "checked_in_at",
+      header: "Checked in at",
+      cell: (r) => <span className="ad-num">{r.checked_in_at ? clock(r.checked_in_at) : "—"}</span>,
+      sortBy: (r) => r.checked_in_at ?? "",
+    },
     now: { key: "now", header: "Now", cell: (r) => <Badge tone={r.is_open ? "green" : "neutral"}>{r.is_open ? "Open" : "Closed"}</Badge> },
     reach: { key: "reach", header: "Reach", cell: (r) => <ReachIcons row={r} /> },
     poke: { key: "poke", header: "Poke", cell: (r) => (canPoke ? <PokeButton row={r} /> : null) },
@@ -208,7 +234,9 @@ export function ShopsTodayDesk() {
     barangay: { key: "barangay", header: "Barangay", cell: (r) => r.barangay ?? "", sortBy: (r) => r.barangay ?? "" },
     category: { key: "category", header: "Type", cell: (r) => r.category ?? "" },
   };
-  const columns: Column<Row>[] = (pref.data?.columns ?? [{ key: "shop" }, { key: "checkin" }, { key: "hours" }, { key: "checked_in_at" }, { key: "now" }, { key: "reach" }])
+  const columns: Column<Row>[] = (
+    pref.data?.columns ?? [{ key: "shop" }, { key: "checkin" }, { key: "hours" }, { key: "checked_in_at" }, { key: "now" }, { key: "reach" }]
+  )
     .filter((c) => ALL[c.key])
     .map((c) => ({ ...ALL[c.key], header: c.label || ALL[c.key].header }));
 
@@ -220,11 +248,13 @@ export function ShopsTodayDesk() {
       <PageHeader
         title="Today's shops"
         description="Who checked in, who is open now, and who hasn't answered."
-        actions={area && (
-          <Can cap="operations">
-            <PauseArea area={area} />
-          </Can>
-        )}
+        actions={
+          area && (
+            <Can cap="operations">
+              <PauseArea area={area} />
+            </Can>
+          )
+        }
       />
       {area?.paused && (
         <p role="status" className="rounded-xl bg-ad-red-soft px-4 py-3 font-semibold text-ad-red">
@@ -248,16 +278,16 @@ export function ShopsTodayDesk() {
       <FilterRail
         filters={
           <>
-        <ShowFilter
-          value={card}
-          onChange={(value) => go({ show: value === "no_answer" ? "" : value })}
-          options={(["no_answer", "open_now", "open_today", "closed_today", "all"] as Card[]).map((key) => ({
-            value: key,
-            label: key === "all" ? "All" : CARD_LABELS[key],
-            icon: CARD_ICONS[key],
-            count: shops.data ? cardRows(narrowed, key).length : undefined,
-          }))}
-        />
+            <ShowFilter
+              value={card}
+              onChange={(value) => go({ show: value === "no_answer" ? "" : value })}
+              options={(["no_answer", "open_now", "open_today", "closed_today", "all"] as Card[]).map((key) => ({
+                value: key,
+                label: key === "all" ? "All" : CARD_LABELS[key],
+                icon: CARD_ICONS[key],
+                count: shops.data ? cardRows(narrowed, key).length : undefined,
+              }))}
+            />
           </>
         }
         // UI26: search · filter icon · Poke-all icon in one row.
@@ -292,31 +322,30 @@ export function ShopsTodayDesk() {
           ) : undefined
         }
       >
-      {shops.isPending ? (
-        <Skeleton label="Loading shops" lines={5} />
-      ) : shops.isError ? (
-        <ErrorState message="Shops could not be loaded." onRetry={() => void shops.refetch()} />
-      ) : (
-        <Table
-          caption={area ? `Shops in ${area.name} today` : "Shops today"}
-          prefKey="shops-today"
-          rows={shown}
-          columns={columns}
-          rowKey={(r) => r.id}
-          rowLabel={(r) => r.name}
-          onOpen={(r) => setOpen(r)}
-          openKey={open?.id ?? null}
-          empty={rows.length === 0 ? "No shops in this location." : card === "no_answer" ? "Every shop has checked in." : "No shops match."}
-        />
-      )}
+        {shops.isPending ? (
+          <Skeleton label="Loading shops" lines={5} />
+        ) : shops.isError ? (
+          <ErrorState message="Shops could not be loaded." onRetry={() => void shops.refetch()} />
+        ) : (
+          <Table
+            caption={area ? `Shops in ${area.name} today` : "Shops today"}
+            prefKey="shops-today"
+            rows={shown}
+            columns={columns}
+            rowKey={(r) => r.id}
+            rowLabel={(r) => r.name}
+            onOpen={(r) => setOpen(r)}
+            openKey={open?.id ?? null}
+            empty={rows.length === 0 ? "No shops in this location." : card === "no_answer" ? "Every shop has checked in." : "No shops match."}
+          />
+        )}
       </FilterRail>
       {open && <ShopDayModal row={open} onClose={() => setOpen(null)} />}
     </div>
   );
 }
 
-const clock = (iso: string) =>
-  new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
+const clock = (iso: string) => new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 
 /** Call, text and map as icons; the number isn't printed (it's in the link). */
 function ReachIcons({ row }: { row: Row }) {
@@ -422,7 +451,9 @@ function ShopDayModal({ row, onClose }: { row: Row; onClose: () => void }) {
               Poke
             </h3>
             <p className="text-sm text-ad-muted">
-              {row.pokes_today ? `Poked ${row.pokes_today} ${row.pokes_today === 1 ? "time" : "times"} today, last at ${clock(row.last_poke_at!)}.` : "Not poked today."}
+              {row.pokes_today
+                ? `Poked ${row.pokes_today} ${row.pokes_today === 1 ? "time" : "times"} today, last at ${clock(row.last_poke_at!)}.`
+                : "Not poked today."}
             </p>
             <Can cap="dispatch">
               <PokeButton row={row} wide />

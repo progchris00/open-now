@@ -40,7 +40,10 @@ export function parseValue(text: string, current: unknown): { value?: unknown; p
     return text.trim() === "" || Number.isNaN(value) ? { problem: "Enter a number." } : { value };
   }
   if (Array.isArray(current)) {
-    const parts = text.split(",").map((part) => part.trim()).filter(Boolean);
+    const parts = text
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
     const numbers = parts.map(Number);
     return numbers.some(Number.isNaN) ? { problem: "Numbers separated by commas, like 7, 3, 1." } : { value: numbers };
   }
@@ -61,9 +64,11 @@ export function metaOf(setting: Setting) {
     label: setting.label || fallback.label,
     group: setting.group || fallback.group,
     subgroup: setting.subgroup ?? "",
-    kind: setting.kind || (typeof setting.value === "boolean" ? "switch" : Array.isArray(setting.value) ? "number_list" : typeof setting.value === "number" ? "number" : "text"),
-    prefix: has(setting.prefix) || has(setting.kind) ? setting.prefix ?? "" : unit.prefix ?? "",
-    suffix: has(setting.suffix) || has(setting.kind) ? setting.suffix ?? "" : unit.suffix ?? "",
+    kind:
+      setting.kind ||
+      (typeof setting.value === "boolean" ? "switch" : Array.isArray(setting.value) ? "number_list" : typeof setting.value === "number" ? "number" : "text"),
+    prefix: has(setting.prefix) || has(setting.kind) ? (setting.prefix ?? "") : (unit.prefix ?? ""),
+    suffix: has(setting.suffix) || has(setting.kind) ? (setting.suffix ?? "") : (unit.suffix ?? ""),
     min: setting.min ?? null,
     max: setting.max ?? null,
     step: setting.step ?? null,
@@ -117,7 +122,10 @@ function SettingRow({ setting }: { setting: Setting }) {
   };
 
   return (
-    <li id={setting.key} className="grid scroll-mt-24 gap-2 rounded-lg border-b target:bg-ad-green-soft/40 border-ad-line py-4 last:border-0 md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-6">
+    <li
+      id={setting.key}
+      className="grid scroll-mt-24 gap-2 rounded-lg border-b target:bg-ad-green-soft/40 border-ad-line py-4 last:border-0 md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-6"
+    >
       <div className="grid gap-0.5">
         <span className="font-semibold">{label}</span>
         {setting.description && <span className="text-sm text-ad-muted">{setting.description}</span>}
@@ -168,7 +176,7 @@ function SettingRow({ setting }: { setting: Setting }) {
             {unit.suffix && <span className="text-ad-muted">{unit.suffix}</span>}
             {dirty && (
               <>
-                <Button type="submit" size="sm" disabled={update.isPending || Boolean(live)}>
+                <Button type="submit" size="sm" disabled={update.isPending || Boolean(live)} busy={update.isPending}>
                   Save
                 </Button>
                 <Button
@@ -261,7 +269,10 @@ function Panes() {
           ) : settings.isError ? (
             <ErrorState message="Settings could not be loaded." onRetry={() => void settings.refetch()} />
           ) : (
-            <GroupPanel section={{ id: active, label: group?.label ?? "Other", summary: group?.summary ?? "" }} rows={list.filter((s) => metaOf(s).group === active)} />
+            <GroupPanel
+              section={{ id: active, label: group?.label ?? "Other", summary: group?.summary ?? "" }}
+              rows={list.filter((s) => metaOf(s).group === active)}
+            />
           )}
         </div>
       </div>
@@ -281,10 +292,7 @@ export function SettingsDesk() {
   }, [oldAuditLink, params, router]);
   return (
     <div className="grid gap-6">
-      <PageHeader
-        title="Settings"
-        description="How Openow runs, and how your console looks."
-      />
+      <PageHeader title="Settings" description="How Openow runs, and how your console looks." />
       <Panes />
     </div>
   );

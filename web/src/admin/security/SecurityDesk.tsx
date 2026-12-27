@@ -6,7 +6,19 @@
  * authenticator app, and the recent sign-ins. Losing everything is
  * `manage.py reset_admin_mfa` (decision record 0001).
  */
-import { AlertTriangle, BellRing, ChevronRight, History as HistoryIcon, KeyRound, LockKeyhole, type LucideIcon, MonitorSmartphone, ShieldCheck, Smartphone, UsersRound } from "lucide-react";
+import {
+  AlertTriangle,
+  BellRing,
+  ChevronRight,
+  History as HistoryIcon,
+  KeyRound,
+  LockKeyhole,
+  type LucideIcon,
+  MonitorSmartphone,
+  ShieldCheck,
+  Smartphone,
+  UsersRound,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useState } from "react";
@@ -20,7 +32,11 @@ import {
   useEndOtherSessions,
   useEndSession,
   useSignInHistory,
-  useAdminSecurity, useConfirmNewAuthenticator, useRegenerateCodes, useStartNewAuthenticator } from "@/api/admin";
+  useAdminSecurity,
+  useConfirmNewAuthenticator,
+  useRegenerateCodes,
+  useStartNewAuthenticator,
+} from "@/api/admin";
 import { useMe } from "@/api/auth";
 import { errorMessage } from "@/api/client";
 import { cn } from "@/lib/cn";
@@ -40,8 +56,7 @@ import { RecoveryCodesPanel } from "./RecoveryCodesPanel";
 export const ALL_CODES = 10;
 export const LOW = 3;
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium", timeStyle: "short" });
+const when = (iso: string) => new Date(iso).toLocaleString("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium", timeStyle: "short" });
 
 function CodeField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return <OtpInput label={label} value={value} onChange={onChange} />;
@@ -80,7 +95,7 @@ function NewCodes({ left }: { left: number }) {
           {errorMessage(regenerate.error, "That code didn't work. Codes change every 30 seconds.")}
         </p>
       )}
-      <Button type="submit" variant="secondary" className="justify-self-start" disabled={regenerate.isPending || code.length !== 6}>
+      <Button type="submit" variant="secondary" className="justify-self-start" disabled={regenerate.isPending || code.length !== 6} busy={regenerate.isPending}>
         Make new recovery codes
       </Button>
     </form>
@@ -116,7 +131,7 @@ function NewAuthenticator() {
             {errorMessage(finish.error, "That code didn't work. Check the new app's clock.")}
           </p>
         )}
-        <Button type="submit" className="justify-self-start" disabled={finish.isPending || newCode.length !== 6}>
+        <Button type="submit" className="justify-self-start" disabled={finish.isPending || newCode.length !== 6} busy={finish.isPending}>
           Switch to the new app
         </Button>
       </form>
@@ -137,7 +152,7 @@ function NewAuthenticator() {
           {errorMessage(start.error, "That code didn't work. Codes change every 30 seconds.")}
         </p>
       )}
-      <Button type="submit" variant="secondary" className="justify-self-start" disabled={start.isPending || code.length !== 6}>
+      <Button type="submit" variant="secondary" className="justify-self-start" disabled={start.isPending || code.length !== 6} busy={start.isPending}>
         Set up a new authenticator app
       </Button>
     </form>
@@ -194,8 +209,8 @@ function AppSection({ data }: { data: AdminSecurity }) {
         <Badge tone={data.authenticator_since ? "green" : "amber"}>{data.authenticator_since ? "On" : "Not set up"}</Badge>
       </div>
       <p className="text-ad-muted">
-        {data.authenticator_since ? `Set up ${when(data.authenticator_since)}.` : "Not set up yet."} Lost every device and code? Ask the
-        tech lead to run reset_admin_mfa.
+        {data.authenticator_since ? `Set up ${when(data.authenticator_since)}.` : "Not set up yet."} Lost every device and code? Ask the tech lead to run
+        reset_admin_mfa.
       </p>
       <NewAuthenticator />
     </section>
@@ -354,10 +369,18 @@ function History() {
             <table aria-label="Sign-in history" className="w-full text-left text-[15px]">
               <thead className="bg-ad-raised text-sm text-ad-muted">
                 <tr>
-                  <th scope="col" className="px-4 py-2">When</th>
-                  <th scope="col" className="px-4 py-2">Result</th>
-                  <th scope="col" className="px-4 py-2">Device</th>
-                  <th scope="col" className="px-4 py-2">IP</th>
+                  <th scope="col" className="px-4 py-2">
+                    When
+                  </th>
+                  <th scope="col" className="px-4 py-2">
+                    Result
+                  </th>
+                  <th scope="col" className="px-4 py-2">
+                    Device
+                  </th>
+                  <th scope="col" className="px-4 py-2">
+                    IP
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -417,9 +440,7 @@ function Alerts() {
                 aria-checked={Boolean(value[item.key])}
                 checked={Boolean(value[item.key])}
                 disabled={save.isPending}
-                onChange={(e) =>
-                  save.mutate({ ...value, [item.key]: e.target.checked }, { onSuccess: () => toast("Alerts saved.") })
-                }
+                onChange={(e) => save.mutate({ ...value, [item.key]: e.target.checked }, { onSuccess: () => toast("Alerts saved.") })}
                 className="mt-1 size-5 accent-ad-green"
               />
               <span className="grid">
@@ -496,15 +517,18 @@ function SecurityCheck({ data, onOpen }: { data: AdminSecurity; onOpen: (key: Pa
       <div className="flex items-center gap-3 px-4 py-4">
         <span
           aria-hidden="true"
-          className={cn("grid size-10 shrink-0 place-content-center rounded-full", fine ? "bg-ad-green-soft text-ad-green" : "bg-ad-amber-soft text-ad-amber-ink")}
+          className={cn(
+            "grid size-10 shrink-0 place-content-center rounded-full",
+            fine ? "bg-ad-green-soft text-ad-green" : "bg-ad-amber-soft text-ad-amber-ink",
+          )}
         >
           {fine ? <ShieldCheck className="size-5" /> : <AlertTriangle className="size-5" />}
         </span>
         <span className="grid">
-          <span className="text-[17px] font-bold">{fine ? "Your account is protected" : `${todos.length} ${todos.length === 1 ? "thing" : "things"} to check`}</span>
-          <span className="text-sm text-ad-muted">
-            {fine ? "Authenticator on and enough recovery codes." : "Fix these to keep your admin account safe."}
+          <span className="text-[17px] font-bold">
+            {fine ? "Your account is protected" : `${todos.length} ${todos.length === 1 ? "thing" : "things"} to check`}
           </span>
+          <span className="text-sm text-ad-muted">{fine ? "Authenticator on and enough recovery codes." : "Fix these to keep your admin account safe."}</span>
         </span>
       </div>
       {!fine && (
@@ -540,9 +564,7 @@ export function SecurityDesk({ initialOpen }: { initialOpen?: Panel }) {
   const params = useSearchParams();
   const tab = params.get("tab");
   const fromUrl = params.get("open") as Panel | null;
-  const [open, setOpenState] = useState<Panel | null>(
-    initialOpen ?? (fromUrl && PANELS.includes(fromUrl) ? fromUrl : tab ? (FROM_TAB[tab] ?? null) : null),
-  );
+  const [open, setOpenState] = useState<Panel | null>(initialOpen ?? (fromUrl && PANELS.includes(fromUrl) ? fromUrl : tab ? (FROM_TAB[tab] ?? null) : null));
   useEffect(() => {
     if (tab === "team") router.replace("/admin/team");
   }, [tab, router]);

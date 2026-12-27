@@ -303,6 +303,7 @@ function ShopDetail({ shop, onDecided }: { shop: AdminShop; onDecided: () => voi
             <Button
               variant="danger"
               disabled={setStatus.isPending}
+              busy={setStatus.isPending}
               onClick={async () => {
                 const answer = await adminConfirm({
                   title: `Reject ${shop.name}?`,
@@ -414,6 +415,7 @@ function RiderDetail({ rider, onDecided }: { rider: AdminRider; onDecided: () =>
           <Button
             variant="danger"
             disabled={reject.isPending}
+            busy={reject.isPending}
             onClick={async () => {
               const answer = await confirm({
                 title: `Reject ${name}?`,

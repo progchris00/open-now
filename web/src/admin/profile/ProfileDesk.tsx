@@ -92,7 +92,7 @@ function NameCard({ name }: { name: string }) {
             <Input value={text} maxLength={80} onChange={(e) => setText(e.target.value)} autoFocus />
           </Field>
           <div className="flex gap-2">
-            <Button type="submit" aria-label="Save name" disabled={update.isPending}>
+            <Button type="submit" aria-label="Save name" disabled={update.isPending} busy={update.isPending}>
               Save
             </Button>
             <Button variant="secondary" onClick={() => (setEditing(false), setProblem(null))}>
@@ -165,7 +165,7 @@ function ChangeNumber({ admin, onClose }: { admin: boolean; onClose: () => void 
                 {problem}
               </p>
             )}
-            <Button type="submit" disabled={send.isPending || mobile.trim().length < 10 || (admin && authCode.length !== 6)}>
+            <Button type="submit" disabled={send.isPending || mobile.trim().length < 10 || (admin && authCode.length !== 6)} busy={send.isPending}>
               Send code
             </Button>
           </form>
@@ -195,7 +195,7 @@ function ChangeNumber({ admin, onClose }: { admin: boolean; onClose: () => void 
               </p>
             )}
             <div className="flex flex-wrap gap-2">
-              <Button type="submit" disabled={change.isPending || code.length !== 6}>
+              <Button type="submit" disabled={change.isPending || code.length !== 6} busy={change.isPending}>
                 Change number
               </Button>
               <Button variant="secondary" disabled={left > 0 || send.isPending} onClick={() => (admin ? setStep("number") : sendCode())}>

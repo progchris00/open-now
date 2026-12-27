@@ -48,8 +48,7 @@ function AppStep({ token, secret, url, onDone }: { token: string; secret: string
     >
       <h2 className="text-xl font-bold">Add Openow to your authenticator app</h2>
       <p className="text-ad-muted">
-        Open Google Authenticator, Microsoft Authenticator or a similar app, and scan this code. You&apos;ll need the app every time you sign
-        in.
+        Open Google Authenticator, Microsoft Authenticator or a similar app, and scan this code. You&apos;ll need the app every time you sign in.
       </p>
       <AuthenticatorQr url={url} />
       <p className="text-sm text-ad-muted">
@@ -100,7 +99,7 @@ function PasswordStep({ token, onDone }: { token: string; onDone: (codes: string
           {problem(setup.error)}
         </p>
       )}
-      <Button type="submit" disabled={setup.isPending}>
+      <Button type="submit" disabled={setup.isPending} busy={setup.isPending}>
         Set password
       </Button>
     </form>
