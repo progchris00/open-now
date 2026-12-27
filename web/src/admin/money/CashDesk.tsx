@@ -148,7 +148,7 @@ function CaseDecision({ item, onDone }: { item: CashCase; onDone: () => void }) 
           {errorMessage(decide.error, "The case could not be closed.")}
         </p>
       )}
-      <Button type="submit" disabled={decide.isPending || !amountOk || !partiesOk}>
+      <Button type="submit" disabled={decide.isPending || !amountOk || !partiesOk} busy={decide.isPending}>
         {decide.isPending ? "Closing…" : "Close the case"}
       </Button>
     </form>
@@ -233,7 +233,15 @@ function Payments({ q }: { q: string }) {
   if (rows.isError) return <ErrorState message="Payments could not be loaded." onRetry={() => void rows.refetch()} />;
   type Row = (typeof rows.data.results)[number];
   const columns: Column<Row>[] = [
-    { key: "id", header: "Order", cell: (r) => <Link href={`/admin/orders?open=order-${r.id}`} className="font-semibold text-ad-blue hover:underline">#{r.id}</Link> },
+    {
+      key: "id",
+      header: "Order",
+      cell: (r) => (
+        <Link href={`/admin/orders?open=order-${r.id}`} className="font-semibold text-ad-blue hover:underline">
+          #{r.id}
+        </Link>
+      ),
+    },
     { key: "shop", header: "Shop", cell: (r) => r.shop_name },
     {
       key: "problem",
@@ -250,7 +258,14 @@ function Payments({ q }: { q: string }) {
   ];
   return (
     <div className="grid gap-3">
-      <Table caption="Online payments that need you" rows={rows.data.results} columns={columns} rowKey={(r) => r.id} rowLabel={(r) => `Order #${r.id}`} empty="No online payment needs you." />
+      <Table
+        caption="Online payments that need you"
+        rows={rows.data.results}
+        columns={columns}
+        rowKey={(r) => r.id}
+        rowLabel={(r) => `Order #${r.id}`}
+        empty="No online payment needs you."
+      />
       <Pager page={page} next={rows.data.next_page} onPage={setPage} />
     </div>
   );
@@ -263,7 +278,15 @@ function Returns({ q }: { q: string }) {
   if (rows.isError) return <ErrorState message="Returns could not be loaded." onRetry={() => void rows.refetch()} />;
   type Row = (typeof rows.data.results)[number];
   const columns: Column<Row>[] = [
-    { key: "id", header: "Order", cell: (r) => <Link href={`/admin/orders?open=order-${r.id}`} className="font-semibold text-ad-blue hover:underline">#{r.id}</Link> },
+    {
+      key: "id",
+      header: "Order",
+      cell: (r) => (
+        <Link href={`/admin/orders?open=order-${r.id}`} className="font-semibold text-ad-blue hover:underline">
+          #{r.id}
+        </Link>
+      ),
+    },
     { key: "shop", header: "Back to", cell: (r) => r.shop_name },
     { key: "when", header: "Failed", cell: (r) => when(r.created_at), wide: true },
     { key: "items", header: "Items", cell: (r) => <Money value={r.items_total} />, align: "right" },
@@ -271,7 +294,14 @@ function Returns({ q }: { q: string }) {
   ];
   return (
     <div className="grid gap-3">
-      <Table caption="Items going back to shops" rows={rows.data.results} columns={columns} rowKey={(r) => r.id} rowLabel={(r) => `Order #${r.id}`} empty="No items waiting to go back to a shop." />
+      <Table
+        caption="Items going back to shops"
+        rows={rows.data.results}
+        columns={columns}
+        rowKey={(r) => r.id}
+        rowLabel={(r) => `Order #${r.id}`}
+        empty="No items waiting to go back to a shop."
+      />
       <Pager page={page} next={rows.data.next_page} onPage={setPage} />
     </div>
   );
@@ -332,17 +362,23 @@ export function CashDesk() {
   const s = summary.data;
   return (
     <div className="grid gap-6">
-      <PageHeader title={<>Cash &amp; payments</>} description={<>The daily money check: cash problems, online payments that need you, returns and the day&apos;s totals.</>} />
+      <PageHeader
+        title={<>Cash &amp; payments</>}
+        description={<>The daily money check: cash problems, online payments that need you, returns and the day&apos;s totals.</>}
+      />
       <StatTiles
         label="Money at a glance"
         loading={summary.isPending}
-        tiles={pickTiles([
-          { key: "cash", label: "Cash problems", value: s?.cash_problems ?? "–", tone: s && s.cash_problems > 0 ? "amber" : "plain" },
-          { key: "payments", label: "Payments to check", value: s?.payments_to_check ?? "–", tone: s && s.payments_to_check > 0 ? "amber" : "plain" },
-          { key: "returns", label: "Returns waiting", value: s?.returns_waiting ?? "–" },
-          { key: "carry", label: "Cash riders carry", value: peso(s?.cash_with_riders) },
-          { key: "today", label: "Collected today", value: peso(s?.collected_today) },
-        ], view?.tiles)}
+        tiles={pickTiles(
+          [
+            { key: "cash", label: "Cash problems", value: s?.cash_problems ?? "–", tone: s && s.cash_problems > 0 ? "amber" : "plain" },
+            { key: "payments", label: "Payments to check", value: s?.payments_to_check ?? "–", tone: s && s.payments_to_check > 0 ? "amber" : "plain" },
+            { key: "returns", label: "Returns waiting", value: s?.returns_waiting ?? "–" },
+            { key: "carry", label: "Cash riders carry", value: peso(s?.cash_with_riders) },
+            { key: "today", label: "Collected today", value: peso(s?.collected_today) },
+          ],
+          view?.tiles,
+        )}
       />
       {summary.isError && <ErrorState message="The totals could not be loaded." onRetry={() => void summary.refetch()} />}
       <FilterRail

@@ -80,14 +80,14 @@ function useFlash<Row>(rows: Row[], rowKey: (row: Row) => string | number, rowVe
   return flash;
 }
 
-
 /** First, last and around the current page, with "…" for gaps (1-based). */
 export function pageNumbers(current: number, total: number): (number | "…")[] {
   const keep = [...new Set([1, total, current - 1, current, current + 1])].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
   const out: (number | "…")[] = [];
   keep.forEach((n, i) => {
     const gap = i > 0 ? n - keep[i - 1] : 1;
-    if (gap === 2) out.push(n - 1); // one hidden page: show it, not "…"
+    if (gap === 2)
+      out.push(n - 1); // one hidden page: show it, not "…"
     else if (gap > 2) out.push("…");
     out.push(n);
   });
@@ -138,7 +138,15 @@ function Pager({
       {pages > 1 && (
         <nav aria-label={`${caption} pages`} className="flex items-center gap-1">
           {/* Icon-only: the name comes from aria-label, the tooltip from title. */}
-          <Button variant="secondary" size="sm" aria-label="Previous page" title="Previous page" className="min-w-8 px-2" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-label="Previous page"
+            title="Previous page"
+            className="min-w-8 px-2"
+            disabled={page <= 1}
+            onClick={() => onPage(page - 1)}
+          >
             <ChevronLeft aria-hidden="true" className="size-4" />
           </Button>
           <span className="hidden items-center gap-1 sm:flex">
@@ -167,7 +175,15 @@ function Pager({
           <span className="ad-num px-1 text-ad-muted sm:hidden">
             Page {page} of {pages}
           </span>
-          <Button variant="secondary" size="sm" aria-label="Next page" title="Next page" className="min-w-8 px-2" disabled={page >= pages} onClick={() => onPage(page + 1)}>
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-label="Next page"
+            title="Next page"
+            className="min-w-8 px-2"
+            disabled={page >= pages}
+            onClick={() => onPage(page + 1)}
+          >
             <ChevronRight aria-hidden="true" className="size-4" />
           </Button>
         </nav>
@@ -220,10 +236,7 @@ export function Table<Row>({
   const count = server ? server.count : shown.length;
   const pages = Math.max(1, Math.ceil(count / pageSize));
   const current = server ? Math.min(server.page, pages) - 1 : Math.min(page, pages - 1);
-  const visible = useMemo(
-    () => (server ? shown : shown.slice(current * pageSize, (current + 1) * pageSize)),
-    [server, shown, current, pageSize],
-  );
+  const visible = useMemo(() => (server ? shown : shown.slice(current * pageSize, (current + 1) * pageSize)), [server, shown, current, pageSize]);
   // UI13-1: the pager stays where it was on screen after a page or size change.
   const frame = useRef<HTMLDivElement>(null);
   const anchor = useRef<{ top: number; rows: Row[] } | null>(null);
@@ -287,15 +300,21 @@ export function Table<Row>({
         </div>
       )}
       {shown.length === 0 ? (
-        typeof empty === "string" ? <EmptyState title={empty} /> : empty
+        typeof empty === "string" ? (
+          <EmptyState title={empty} />
+        ) : (
+          empty
+        )
       ) : (
         // UI12-2: no inner vertical scroll; the page scrolls and the header stays put.
         <div
           ref={frame}
           data-table-frame
           aria-busy={server?.busy || undefined}
-          className={cn("rounded-xl border border-ad-line bg-ad-surface max-2xl:overflow-x-auto", server?.busy && "opacity-70")}
+          className={cn("relative rounded-xl border border-ad-line bg-ad-surface max-2xl:overflow-x-auto", server?.busy && "opacity-80")}
         >
+          {/* UI47-2: a shimmer bar along the top while the table refreshes. */}
+          {server?.busy && <span data-table-progress aria-hidden="true" className="ad-shimmer absolute inset-x-0 top-0 z-20 h-0.5 rounded-t-xl" />}
           <table className="w-full border-collapse text-[15px] max-sm:block">
             <caption className="sr-only">{caption}</caption>
             <thead className="z-10 bg-ad-raised 2xl:sticky 2xl:top-14 text-left text-sm text-ad-muted max-sm:sr-only">
@@ -386,11 +405,7 @@ export function Table<Row>({
                         )}
                       >
                         {index === 0 && onOpen ? (
-                          <button
-                            type="button"
-                            className="text-left font-semibold text-ad-ink underline-offset-2 hover:underline"
-                            onClick={() => onOpen(row)}
-                          >
+                          <button type="button" className="text-left font-semibold text-ad-ink underline-offset-2 hover:underline" onClick={() => onOpen(row)}>
                             {column.cell(row)}
                           </button>
                         ) : (

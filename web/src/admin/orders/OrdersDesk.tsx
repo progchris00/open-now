@@ -118,6 +118,7 @@ function HoldRider({ rider, riders }: { rider: AdminRider; riders: AdminRider[] 
       <Button
         variant="secondary"
         disabled={hold.isPending}
+        busy={hold.isPending}
         onClick={async () => {
           const answer = await confirm({
             title: `Hold ${riderName(rider)}?`,
@@ -326,6 +327,7 @@ function MarkDelivered({ id }: { id: number }) {
           variant="secondary"
           size="sm"
           disabled={mark.isPending}
+          busy={mark.isPending}
           onClick={async () => {
             const answer = await confirm({
               title: "Mark delivered without a photo?",
@@ -532,7 +534,12 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
         loading={summary.isPending}
         tiles={pickTiles(
           [
-            { key: "today", label: "Orders today", value: summary.data?.orders_today ?? "–", sub: weekChange(summary.data?.orders_today, summary.data?.same_day_last_week) },
+            {
+              key: "today",
+              label: "Orders today",
+              value: summary.data?.orders_today ?? "–",
+              sub: weekChange(summary.data?.orders_today, summary.data?.same_day_last_week),
+            },
             {
               key: "needs_rider",
               label: "Needs a rider now",
@@ -563,7 +570,15 @@ export function OrdersDesk({ initialId = null }: { initialId?: number | null }) 
           />
         }
         // UI26: search · filters · Export · Choose filters · Choose columns, one row.
-        search={<Input type="search" aria-label="Find an order" placeholder="Order #, customer name or phone, shop" value={q} onChange={(e) => setQ(e.target.value)} />}
+        search={
+          <Input
+            type="search"
+            aria-label="Find an order"
+            placeholder="Order #, customer name or phone, shop"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
+        }
         actions={
           <>
             <Can cap="export">

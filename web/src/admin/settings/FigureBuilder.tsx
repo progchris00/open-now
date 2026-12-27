@@ -88,8 +88,7 @@ export function FigureBuilder({ panel, figure, onClose }: { panel: "figures" | "
   const preview = usePreviewFigure(useDebouncedSpec(spec));
   const shown = preview.data ? customValue(preview.data, compare) : null;
   const value = preview.data?.value == null ? null : Number(preview.data.value);
-  const warning =
-    value !== null && ((warn_above !== null && value > Number(warn_above)) || (warn_below !== null && value < Number(warn_below)));
+  const warning = value !== null && ((warn_above !== null && value > Number(warn_above)) || (warn_below !== null && value < Number(warn_below)));
 
   return (
     <Drawer title={figure ? "Edit figure" : "New figure"} onClose={onClose}>
@@ -183,9 +182,7 @@ export function FigureBuilder({ panel, figure, onClose }: { panel: "figures" | "
         </div>
         <div aria-live="polite" className="grid gap-0.5 rounded-xl border border-ad-line bg-ad-raised p-4">
           <span className="text-sm text-ad-muted">{name.trim() || "Preview"}</span>
-          <span className={cn("ad-num text-[24px] font-semibold", warning && "text-ad-amber-ink")}>
-            {preview.isPending ? "…" : shown ? shown.text : "–"}
-          </span>
+          <span className={cn("ad-num text-[24px] font-semibold", warning && "text-ad-amber-ink")}>{preview.isPending ? "…" : shown ? shown.text : "–"}</span>
           {shown?.note && <span className="text-xs text-ad-muted">{shown.note}</span>}
           {preview.isError && <span className="text-xs text-ad-red">The preview could not be worked out.</span>}
         </div>
@@ -194,7 +191,7 @@ export function FigureBuilder({ panel, figure, onClose }: { panel: "figures" | "
             {problem}
           </p>
         )}
-        <Button type="submit" disabled={create.isPending || update.isPending}>
+        <Button type="submit" disabled={create.isPending || update.isPending} busy={create.isPending}>
           {figure ? "Save changes" : "Save figure"}
         </Button>
       </form>

@@ -1,4 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
+import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import type { ComponentProps } from "react";
 
@@ -26,10 +27,19 @@ export const adButton = cva(
   },
 );
 
-type ButtonProps = ComponentProps<"button"> & VariantProps<typeof adButton>;
+type ButtonProps = ComponentProps<"button"> &
+  VariantProps<typeof adButton> & {
+    /** UI47-2: waiting on its action: a spinner, aria-busy, and no second press. */
+    busy?: boolean;
+  };
 
-export function Button({ className, variant, size, type = "button", ...props }: ButtonProps) {
-  return <button type={type} className={cn(adButton({ variant, size }), className)} {...props} />;
+export function Button({ className, variant, size, type = "button", busy, disabled, children, ...props }: ButtonProps) {
+  return (
+    <button type={type} className={cn(adButton({ variant, size }), className)} disabled={disabled || busy} aria-busy={busy || undefined} {...props}>
+      {busy && <LoaderCircle data-spinner aria-hidden="true" className="size-4 shrink-0 animate-spin motion-reduce:animate-none" />}
+      {children}
+    </button>
+  );
 }
 
 type Tip = { label: string; tipAlign?: "center" | "end" };

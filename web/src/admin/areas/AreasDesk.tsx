@@ -15,16 +15,7 @@ import { ChevronRight, Pencil, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
-import {
-  type AdminArea,
-  useAdminAreas,
-  useAreaPreview,
-  useAreaRegions,
-  useAreaPins,
-  useAreaStats,
-  useDeleteArea,
-  useSaveArea,
-} from "@/api/admin";
+import { type AdminArea, useAdminAreas, useAreaPreview, useAreaRegions, useAreaPins, useAreaStats, useDeleteArea, useSaveArea } from "@/api/admin";
 import { ApiError, errorMessage } from "@/api/client";
 import { useCities, useProvinces } from "@/api/places";
 import { cn } from "@/lib/cn";
@@ -59,7 +50,17 @@ type Draft = {
 };
 
 const EMPTY: Draft = {
-  name: "", province: "", lat: "", lng: "", radius: "10", barangays: "", base: "", perKm: "", minFee: "", provinceCode: "", cityCodes: [],
+  name: "",
+  province: "",
+  lat: "",
+  lng: "",
+  radius: "10",
+  barangays: "",
+  base: "",
+  perKm: "",
+  minFee: "",
+  provinceCode: "",
+  cityCodes: [],
 };
 
 const money = (value: string | null | undefined) => (value == null ? "" : String(Number(value)));
@@ -67,8 +68,15 @@ const orNull = (value: string) => (value.trim() === "" ? null : Number(value));
 
 /** DRF field errors ({radius_km: ["..."]}) mapped onto the form's fields. */
 const SERVER_FIELD: Record<string, keyof Draft> = {
-  name: "name", province: "province", lat: "lat", lng: "lng", radius_km: "radius", barangays: "barangays",
-  delivery_base_fee: "base", delivery_per_km: "perKm", delivery_min_fee: "minFee",
+  name: "name",
+  province: "province",
+  lat: "lat",
+  lng: "lng",
+  radius_km: "radius",
+  barangays: "barangays",
+  delivery_base_fee: "base",
+  delivery_per_km: "perKm",
+  delivery_min_fee: "minFee",
 };
 
 function serverProblems(error: unknown): Partial<Record<keyof Draft, string>> {
@@ -155,22 +163,14 @@ function useSettled<T>(value: T, ms = 400): T {
 
 /** AD1: what the moved or resized area does, before saving. */
 function ChangePreview({ area, draft }: { area: AdminArea; draft: Draft }) {
-  const moved =
-    Number(draft.lat) !== area.lat ||
-    Number(draft.lng) !== area.lng ||
-    Number(draft.radius) !== Number(area.radius_km);
-  const at = useSettled(
-    moved && circleOf(draft, area.id)
-      ? { lat: Number(draft.lat), lng: Number(draft.lng), radius: Number(draft.radius) }
-      : null,
-  );
+  const moved = Number(draft.lat) !== area.lat || Number(draft.lng) !== area.lng || Number(draft.radius) !== Number(area.radius_km);
+  const at = useSettled(moved && circleOf(draft, area.id) ? { lat: Number(draft.lat), lng: Number(draft.lng), radius: Number(draft.radius) } : null);
   const preview = useAreaPreview(area.id, at);
   if (!moved) return null;
   return (
     <ul aria-label="Change preview" className="grid gap-1.5 rounded-xl border border-ad-line bg-ad-raised p-3">
       <li>
-        <span className="text-ad-muted">Before:</span> {Number(area.radius_km)} km around {round(area.lat, 5)},{" "}
-        {round(area.lng, 5)}
+        <span className="text-ad-muted">Before:</span> {Number(area.radius_km)} km around {round(area.lat, 5)}, {round(area.lng, 5)}
       </li>
       <li>
         <span className="text-ad-muted">After:</span> {Number(draft.radius)} km around {draft.lat}, {draft.lng}
@@ -192,9 +192,7 @@ function DeleteArea({ area, onDone }: { area: AdminArea; onDone: () => void }) {
   const confirm = useConfirm();
   const remove = useDeleteArea();
   const save = useSaveArea();
-  const [inUse, setInUse] = useState<string | null>(
-    area.shops > 0 ? `${area.shops} ${area.shops === 1 ? "shop uses" : "shops use"} this area.` : null,
-  );
+  const [inUse, setInUse] = useState<string | null>(area.shops > 0 ? `${area.shops} ${area.shops === 1 ? "shop uses" : "shops use"} this area.` : null);
 
   const onDelete = async () => {
     const answer = await confirm({
@@ -228,9 +226,7 @@ function DeleteArea({ area, onDone }: { area: AdminArea; onDone: () => void }) {
   if (inUse) {
     return (
       <div className="grid gap-2 rounded-xl border border-ad-line p-3">
-        <p>
-          {inUse} It can&apos;t be deleted; turn it off instead.
-        </p>
+        <p>{inUse} It can&apos;t be deleted; turn it off instead.</p>
         {area.active && (
           <Button variant="secondary" size="sm" className="justify-self-start" onClick={() => void onTurnOff()}>
             Turn off area
@@ -246,13 +242,7 @@ function DeleteArea({ area, onDone }: { area: AdminArea; onDone: () => void }) {
   }
   return (
     <div className="grid gap-1">
-      <Button
-        variant="danger"
-        size="sm"
-        className="justify-self-start"
-        disabled={remove.isPending}
-        onClick={() => void onDelete()}
-      >
+      <Button variant="danger" size="sm" className="justify-self-start" disabled={remove.isPending} busy={remove.isPending} onClick={() => void onDelete()}>
         Delete area
       </Button>
       {remove.isError && !inUse && (
@@ -275,9 +265,7 @@ type FormProps = {
 
 /** UI9-4: areas whose circle the given one would overlap (the server refuses overlaps). */
 export function overlaps(circle: AreaCircle, all: AreaCircle[]): AreaCircle[] {
-  return all.filter(
-    (other) => other.id !== circle.id && kmBetween(circle.center, other.center) < circle.radiusKm + other.radiusKm,
-  );
+  return all.filter((other) => other.id !== circle.id && kmBetween(circle.center, other.center) < circle.radiusKm + other.radiusKm);
 }
 
 /** UI15-8: the PSGC province and the cities/municipalities the area covers. */
@@ -350,8 +338,7 @@ function AreaForm({ area, draft, setDraft, onDone, clashes = [] }: FormProps) {
   const save = useSaveArea();
   const [outside, setOutside] = useState<Outside | null>(null);
   const [tried, setTried] = useState(false);
-  const set = (key: keyof Draft) => (event: { target: { value: string } }) =>
-    setDraft({ ...draft, [key]: event.target.value });
+  const set = (key: keyof Draft) => (event: { target: { value: string } }) => setDraft({ ...draft, [key]: event.target.value });
   const local = checkDraft(draft);
   const server = serverProblems(save.error);
   const problem = (key: keyof Draft) => local[key] ?? (tried ? server[key] : undefined);
@@ -363,7 +350,10 @@ function AreaForm({ area, draft, setDraft, onDone, clashes = [] }: FormProps) {
       lat: Number(draft.lat),
       lng: Number(draft.lng),
       radius_km: Number(draft.radius) as unknown as string,
-      barangays: draft.barangays.split("\n").map((name) => name.trim()).filter(Boolean),
+      barangays: draft.barangays
+        .split("\n")
+        .map((name) => name.trim())
+        .filter(Boolean),
       delivery_base_fee: orNull(draft.base) as unknown as string,
       delivery_per_km: orNull(draft.perKm) as unknown as string,
       delivery_min_fee: orNull(draft.minFee) as unknown as string,
@@ -457,23 +447,20 @@ function AreaForm({ area, draft, setDraft, onDone, clashes = [] }: FormProps) {
       </section>
       {draft.base !== "" && draft.perKm !== "" && (
         <p className="text-sm text-ad-muted">
-          Example: 2.5 km → ₱
-          {Math.max(Number(draft.base) + Number(draft.perKm) * 2.5, Number(draft.minFee || 0)).toFixed(2)}{" "}
-          (before rounding).
+          Example: 2.5 km → ₱{Math.max(Number(draft.base) + Number(draft.perKm) * 2.5, Number(draft.minFee || 0)).toFixed(2)} (before rounding).
         </p>
       )}
       {outside && (
         <div role="alert" className="grid gap-2 rounded-xl bg-ad-amber-soft p-3 text-ad-amber-ink">
           <p className="font-bold">
-            {outside.length} {outside.length === 1 ? "shop" : "shops"} would be outside the area
-            and will be paused:
+            {outside.length} {outside.length === 1 ? "shop" : "shops"} would be outside the area and will be paused:
           </p>
           <ul className="list-disc pl-5">
             {outside.map((shop) => (
               <li key={shop.id}>{shop.name}</li>
             ))}
           </ul>
-          <Button variant="danger" onClick={() => send(true)} disabled={save.isPending}>
+          <Button variant="danger" onClick={() => send(true)} disabled={save.isPending} busy={save.isPending}>
             Pause them and save
           </Button>
         </div>
@@ -485,7 +472,7 @@ function AreaForm({ area, draft, setDraft, onDone, clashes = [] }: FormProps) {
         </p>
       )}
       <div className="sticky bottom-0 -mx-4 flex gap-2 border-t border-ad-line bg-ad-surface px-4 py-3">
-        <Button type="submit" disabled={save.isPending}>
+        <Button type="submit" disabled={save.isPending} busy={save.isPending}>
           Save area
         </Button>
         <Button variant="secondary" onClick={onDone}>
@@ -521,13 +508,10 @@ function AreaRow({ area, selected, onEdit, onShow }: { area: AdminArea; selected
           )}{" "}
           <span className="text-sm font-normal text-ad-muted">{area.province}</span>
         </h5>
-        <Badge tone={!area.active ? "red" : area.paused ? "amber" : "green"}>
-          {!area.active ? "Off" : area.paused ? "Paused" : "Working"}
-        </Badge>
+        <Badge tone={!area.active ? "red" : area.paused ? "amber" : "green"}>{!area.active ? "Off" : area.paused ? "Paused" : "Working"}</Badge>
       </div>
       <p className="ad-num text-ad-muted">
-        {Number(area.radius_km)} km radius, {area.shops} {area.shops === 1 ? "shop" : "shops"}, {barangays}{" "}
-        {barangays === 1 ? "barangay" : "barangays"}
+        {Number(area.radius_km)} km radius, {area.shops} {area.shops === 1 ? "shop" : "shops"}, {barangays} {barangays === 1 ? "barangay" : "barangays"}
       </p>
       {!selected && canChange && (
         <IconButton label={`Edit ${area.name}`} className="justify-self-start text-ad-green" onClick={onEdit}>
@@ -594,7 +578,10 @@ function AreaFigures({ stat }: { stat: Stat }) {
       {/* UI43-6: a card per figure, like every other page. */}
       <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 max-sm:gap-2 sm:grid-cols-[repeat(3,minmax(0,1fr))] xl:grid-cols-[repeat(5,minmax(0,1fr))]">
         {cards.map(([label, n, sub]) => (
-          <div key={label} className="relative grid min-w-0 content-start gap-1 overflow-hidden rounded-xl border border-ad-line bg-ad-surface px-4 py-3.5 max-sm:px-3">
+          <div
+            key={label}
+            className="relative grid min-w-0 content-start gap-1 overflow-hidden rounded-xl border border-ad-line bg-ad-surface px-4 py-3.5 max-sm:px-3"
+          >
             <span className="text-sm font-semibold text-ad-muted">{label}</span>
             <strong className="ad-num text-[28px] leading-tight font-extrabold max-sm:text-[22px]">{n.toLocaleString("en-PH")}</strong>
             <span className="text-xs text-ad-muted">{sub}</span>
@@ -764,8 +751,7 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
   const edit = (row: AdminArea) => setEditing({ id: row.id, draft: draftOf(row) });
   const setDraft = (draft: Draft) => setEditing((now) => (now ? { ...now, draft } : now));
   // UI15-8: one area (the last chosen, or the first) or all of them.
-  const focusId: number | "all" | null =
-    picked === "all" ? "all" : areas.data?.some((a) => a.id === picked) ? picked : (areas.data?.[0]?.id ?? null);
+  const focusId: number | "all" | null = picked === "all" ? "all" : areas.data?.some((a) => a.id === picked) ? picked : (areas.data?.[0]?.id ?? null);
   const pick = (next: number | "all") => {
     setPicked(next);
     try {
@@ -814,35 +800,29 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
       <PageHeader
         id="areas-heading"
         title="Service areas"
-        description={
-          <>
-            Shops get their area from their map pin, and customers&apos; pins must be inside the shop&apos;s area. Areas
-            can&apos;t overlap.
-          </>
-        }
+        description={<>Shops get their area from their map pin, and customers&apos; pins must be inside the shop&apos;s area. Areas can&apos;t overlap.</>}
         // UI26: the Area filter is an icon beside "Add area"; it opens a small menu.
         actions={
           <>
             {areas.data && areas.data.length > 0 && (
               <AreaFilter label={focusId ? (areas.data.find((x) => x.id === focusId)?.name ?? "") : ""}>
-                  <label className="grid gap-1 text-sm font-semibold">
-                    Area
-                    <Select value={String(focusId ?? "")} onChange={(e) => pick(e.target.value === "all" ? "all" : Number(e.target.value))}>
-                      <option value="all">All areas</option>
-                      {areas.data.map((a) => (
-                        <option key={a.id} value={a.id}>
-                          {a.name}
-                        </option>
-                      ))}
-                    </Select>
-                  </label>
+                <label className="grid gap-1 text-sm font-semibold">
+                  Area
+                  <Select value={String(focusId ?? "")} onChange={(e) => pick(e.target.value === "all" ? "all" : Number(e.target.value))}>
+                    <option value="all">All areas</option>
+                    {areas.data.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name}
+                      </option>
+                    ))}
+                  </Select>
+                </label>
               </AreaFilter>
             )}
             {!editing && canChange && <Button onClick={() => setEditing({ id: "new", draft: EMPTY })}>Add area</Button>}
           </>
         }
-      >
-      </PageHeader>
+      ></PageHeader>
       {/* UI16-2: figures on top; the map on the left, the areas on the right. */}
       {all && stats.data && stats.data.length > 0 && <AreasCompared stats={stats.data} onPick={pick} />}
       {!all && focusStat && <AreaFigures stat={focusStat} />}
@@ -850,7 +830,9 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
         <div className="grid gap-2 lg:sticky lg:top-20">
           <fieldset className="flex flex-wrap items-center gap-4 text-sm">
             <legend className="sr-only">Show on map</legend>
-            <span aria-hidden="true" className="font-semibold text-ad-muted">Show on map:</span>
+            <span aria-hidden="true" className="font-semibold text-ad-muted">
+              Show on map:
+            </span>
             <label className="flex items-center gap-1.5">
               <input type="checkbox" checked={showShops} onChange={(e) => setShowShops(e.target.checked)} className="size-4 accent-[var(--ad-green)]" />
               Shops
@@ -860,9 +842,18 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
               Riders online
             </label>
             <span className="flex items-center gap-3 text-xs text-ad-muted">
-              <span className="flex items-center gap-1"><span aria-hidden="true" className="size-2.5 rounded-full bg-ad-green" />Open</span>
-              <span className="flex items-center gap-1"><span aria-hidden="true" className="size-2.5 rounded-full bg-ad-muted" />Closed</span>
-              <span className="flex items-center gap-1"><span aria-hidden="true" className="size-2.5 rounded-full bg-ad-amber" />No answer</span>
+              <span className="flex items-center gap-1">
+                <span aria-hidden="true" className="size-2.5 rounded-full bg-ad-green" />
+                Open
+              </span>
+              <span className="flex items-center gap-1">
+                <span aria-hidden="true" className="size-2.5 rounded-full bg-ad-muted" />
+                Closed
+              </span>
+              <span className="flex items-center gap-1">
+                <span aria-hidden="true" className="size-2.5 rounded-full bg-ad-amber" />
+                No answer
+              </span>
             </span>
           </fieldset>
           <AreasMap
@@ -881,10 +872,7 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
                 edit(row);
               }
             }}
-            onMove={(center) =>
-              editing &&
-              setDraft({ ...editing.draft, lat: round(center.latitude, 6), lng: round(center.longitude, 6) })
-            }
+            onMove={(center) => editing && setDraft({ ...editing.draft, lat: round(center.latitude, 6), lng: round(center.longitude, 6) })}
             onResize={(km) => editing && setDraft({ ...editing.draft, radius: round(km, 1) })}
           />
         </div>
@@ -893,12 +881,7 @@ export function AreasDesk({ mapDriver, mapConfig }: ScreenProps = {}) {
           {areas.isError && <ErrorState message="Areas could not be loaded." onRetry={() => void areas.refetch()} />}
           {areas.data?.length === 0 && <EmptyState title="No areas yet." />}
           {areas.data && areas.data.length > 0 && (
-            <AreasByRegion
-              areas={areas.data}
-              editingId={editing?.id ?? null}
-              onEdit={edit}
-              onShow={(row) => pick(row.id)}
-            />
+            <AreasByRegion areas={areas.data} editingId={editing?.id ?? null} onEdit={edit} onShow={(row) => pick(row.id)} />
           )}
         </div>
       </div>
@@ -969,13 +952,21 @@ function AreaFilter({ label, children }: { label: string; children: ReactNode })
       >
         <SlidersHorizontal aria-hidden="true" className="size-5" />
         {label && (
-          <span aria-hidden="true" className="ad-num absolute -top-1.5 -right-1.5 min-w-5 rounded-full bg-ad-green px-1 text-center text-xs font-bold text-ad-on-fill">
+          <span
+            aria-hidden="true"
+            className="ad-num absolute -top-1.5 -right-1.5 min-w-5 rounded-full bg-ad-green px-1 text-center text-xs font-bold text-ad-on-fill"
+          >
             1
           </span>
         )}
       </IconButton>
       {open && (
-        <div id={id} role="group" aria-label="Filter by area" className="absolute right-0 z-40 mt-2 w-64 rounded-xl border border-ad-line bg-ad-surface p-3 shadow-lg max-sm:right-auto max-sm:left-0">
+        <div
+          id={id}
+          role="group"
+          aria-label="Filter by area"
+          className="absolute right-0 z-40 mt-2 w-64 rounded-xl border border-ad-line bg-ad-surface p-3 shadow-lg max-sm:right-auto max-sm:left-0"
+        >
           {children}
         </div>
       )}

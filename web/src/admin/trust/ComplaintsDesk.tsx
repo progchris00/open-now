@@ -111,7 +111,7 @@ function Resolve({ complaint, onDone }: { complaint: Complaint; onDone: () => vo
           {errorMessage(resolve.error, "The complaint could not be resolved.")}
         </p>
       )}
-      <Button type="submit" disabled={resolve.isPending || resolution.trim().length < 5}>
+      <Button type="submit" disabled={resolve.isPending || resolution.trim().length < 5} busy={resolve.isPending}>
         {resolve.isPending ? "Resolving…" : "Resolve complaint"}
       </Button>
     </form>
@@ -168,7 +168,7 @@ function Blocks() {
               {errorMessage(block.error, "The number could not be blocked.")}
             </p>
           )}
-          <Button type="submit" variant="danger" disabled={block.isPending || !mobileOk || reason.trim().length < 3}>
+          <Button type="submit" variant="danger" disabled={block.isPending || !mobileOk || reason.trim().length < 3} busy={block.isPending}>
             Block number
           </Button>
         </form>
@@ -198,6 +198,7 @@ function Blocks() {
                     size="sm"
                     variant="secondary"
                     disabled={unblock.isPending}
+                    busy={unblock.isPending}
                     onClick={async () => {
                       const answer = await confirm({
                         title: `Unblock ${b.mobile}?`,
