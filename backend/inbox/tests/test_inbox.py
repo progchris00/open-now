@@ -100,12 +100,14 @@ def test_limits_and_read_only(api, admin, area, food, monkeypatch) -> None:
     assert client.post(url, {"body": "one"}, format="json").status_code == 201
     assert client.post(url, {"body": "two"}, format="json").status_code == 201
     assert client.post(url, {"body": "three"}, format="json").status_code == 429
+    # UI57: a disabled shop can still reach Openow support (the only way in).
     Shop.objects.filter(pk=shop.pk).update(status="disabled")
+    monkeypatch.setattr(services, "PER_MINUTE", 20)
     assert (
         api(shop.owner)
         .post("/api/support-chat", {"body": "hi"}, format="json")
         .status_code
-        == 409
+        == 201
     )
 
 
