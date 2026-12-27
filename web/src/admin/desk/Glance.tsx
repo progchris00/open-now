@@ -95,12 +95,7 @@ function Row({ label, value, series, before }: { label: string; value: number; s
         <span className="flex items-baseline gap-2">
           <span className="ad-num text-[22px] leading-tight font-semibold">{value.toLocaleString("en-PH")}</span>
           {change !== null && (
-            <span
-              className={cn(
-                "ad-num text-xs font-semibold",
-                change > 0 ? "text-ad-green" : change < 0 ? "text-ad-red" : "text-ad-muted",
-              )}
-            >
+            <span className={cn("ad-num text-xs font-semibold", change > 0 ? "text-ad-green" : change < 0 ? "text-ad-red" : "text-ad-muted")}>
               {sign}
               {Math.abs(change)}%
             </span>
@@ -108,9 +103,7 @@ function Row({ label, value, series, before }: { label: string; value: number; s
         </span>
       </span>
       <Sparkline values={series} label={label} />
-      <span className="sr-only">
-        {`${label} ${verb} on ${before}.`}
-      </span>
+      <span className="sr-only">{`${label} ${verb} on ${before}.`}</span>
     </li>
   );
 }
@@ -132,7 +125,7 @@ export function Glance({ className }: { className?: string }) {
     <section aria-label="At a glance" className={cn("grid gap-2 rounded-xl border border-ad-line bg-ad-surface p-4", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-[17px] font-bold">At a glance</h2>
-        <div role="radiogroup" aria-label="Period" className="flex max-w-full min-w-0 gap-0.5 rounded-lg bg-ad-raised p-0.5">
+        <div role="radiogroup" aria-label="Period" className="flex max-w-full min-w-0 gap-1 rounded-lg bg-ad-raised p-1">
           {PERIODS.map((p) => (
             <button
               key={p.value}
@@ -141,7 +134,7 @@ export function Glance({ className }: { className?: string }) {
               aria-checked={period === p.value}
               onClick={() => setPeriod(p.value)}
               className={cn(
-                "min-h-7 min-w-0 flex-1 rounded-md px-1.5 text-xs whitespace-nowrap text-ad-muted sm:px-2",
+                "min-h-8 min-w-0 flex-1 rounded-md px-3 text-xs whitespace-nowrap text-ad-muted",
                 period === p.value && "bg-ad-surface font-semibold text-ad-ink shadow-sm",
               )}
             >

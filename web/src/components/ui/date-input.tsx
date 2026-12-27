@@ -183,7 +183,7 @@ export function DateInput({ id, value, onChange, min, max, required, tone = "app
 
   return (
     <div ref={wrap} data-date-wrap className={cn("relative", className)}>
-      <div className={cn("flex items-center focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ad-focus", t.box)}>
+      <div data-soft-focus-within className={cn("flex items-center", t.box, open && "border-ad-green")}>
         <input
           id={id}
           type="text"

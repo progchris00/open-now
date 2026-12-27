@@ -170,9 +170,12 @@ export function DateRangeInput({ from, to, onChange, labelledBy, id, min, max, m
         aria-labelledby={labelledBy ? `${labelledBy} ${id ?? ""}`.trim() : undefined}
         onClick={() => (open ? close() : openIt())}
         className={cn(
-          "flex min-h-11 w-full items-center justify-between gap-2 px-3 text-left tabular-nums focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ad-focus",
+          // UI46-5: a soft green ring (data-soft-focus) and a green edge while open, not the blue outline.
+          "flex min-h-11 w-full items-center justify-between gap-2 px-3 text-left tabular-nums focus-visible:ring-ad-green/25",
           t.box,
+          open && "border-ad-green",
         )}
+        data-soft-focus
       >
         <span className={cn(!from && !to && t.muted)}>{rangeLabel(from, to)}</span>
         <CalendarRange aria-hidden="true" className="size-5 shrink-0" />
