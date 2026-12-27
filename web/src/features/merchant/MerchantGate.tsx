@@ -46,7 +46,7 @@ export function MerchantGate({ children }: MerchantGateProps) {
     return <SignUpForm />;
   }
   // UI56: disabled by an admin: the locked screen with their reason.
-  if (shop.data.status === "disabled") return <SignedInLock reason={shop.data.status_reason} />;
+  if (shop.data.status === "disabled") return <SignedInLock as="shop" reason={shop.data.status_reason} />;
   if (shop.data.status !== "approved") return <WaitingCard shop={shop.data} />;
   return (
     <CheckInFirst>

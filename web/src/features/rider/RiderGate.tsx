@@ -290,7 +290,7 @@ export function RiderGate({ children }: { children: (rider: Rider) => ReactNode 
     return <SignUp />;
   }
   // UI56: disabled by an admin: the locked screen with their reason.
-  if (rider.data.status === "disabled") return <SignedInLock reason={rider.data.status_reason ?? ""} />;
+  if (rider.data.status === "disabled") return <SignedInLock as="rider" reason={rider.data.status_reason ?? ""} />;
   if (rider.data.status !== "approved") return <Checklist rider={rider.data} />;
   return children(rider.data);
 }

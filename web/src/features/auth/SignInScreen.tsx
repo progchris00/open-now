@@ -9,6 +9,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { useLockedSignIn } from "@/api/auth";
+import { errorMessage } from "@/api/client";
+import { useLockedSupport } from "@/api/inbox";
 import { LockedScreen } from "@/features/account/LockedScreen";
 import { customerModeOn } from "@/lib/customer-mode";
 
@@ -18,10 +20,28 @@ import { homeFor, safeNext } from "./routes";
 export function SignInScreen({ next }: { next?: string }) {
   const router = useRouter();
   const locked = useLockedSignIn();
+  const support = useLockedSupport(locked.token);
   return (
     <div className="grid w-full max-w-[26rem] gap-6">
       {/* UI56: the number belongs to a disabled account. */}
-      {locked.reason !== null && <LockedScreen reason={locked.reason} onClose={locked.clear} />}
+      {locked.reason !== null && (
+        <LockedScreen
+          reason={locked.reason}
+          onClose={locked.clear}
+          support={{
+            messages: support.chat.data?.messages ?? [],
+            send: (body) => support.send.mutate(body),
+            sending: support.send.isPending,
+            error: !locked.token
+              ? "Sign in again to message customer service."
+              : support.send.error
+                ? errorMessage(support.send.error, "The message could not be sent.")
+                : support.chat.isError
+                  ? errorMessage(support.chat.error, "Sign in again to message customer service.")
+                  : "",
+          }}
+        />
+      )}
       <div className="grid gap-2">
         <h1 className="text-[1.75rem] leading-tight font-bold">Sign in to Openow</h1>
         <p className="text-muted">No password needed. We text a 6-digit code to your phone.</p>
