@@ -7,7 +7,8 @@
  */
 import { Bike, Camera, Check, Clock, HandCoins, PlayCircle, Wallet } from "lucide-react";
 import Link from "next/link";
-import { type ReactNode, useState } from "react";
+import { useRouter } from "next/navigation";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { useMe } from "@/api/auth";
 import { useAreas } from "@/api/catalog";
@@ -289,4 +290,27 @@ export function RiderGate({ children }: { children: (rider: Rider) => ReactNode 
   }
   if (rider.data.status !== "approved") return <Checklist rider={rider.data} />;
   return children(rider.data);
+}
+
+/**
+ * UI54: /rider/sign-up, where Join's "Start delivering" lands. Guests sign in
+ * first and come back here; people who are already riders go to Ride.
+ */
+export function RiderSignUpGate() {
+  const router = useRouter();
+  const rider = useRiderMe();
+  const me = useMe();
+  const guest = rider.data === null && !me.isPending && !me.data;
+  const isRider = Boolean(rider.data);
+
+  useEffect(() => {
+    if (guest) router.replace("/sign-in?next=/rider/sign-up");
+    else if (isRider) router.replace("/rider");
+  }, [guest, isRider, router]);
+
+  if (rider.isError) {
+    return <ErrorState message="Your rider account could not be loaded." onRetry={() => void rider.refetch()} />;
+  }
+  if (rider.isPending || me.isPending || guest || isRider) return <LoadingState />;
+  return <SignUp />;
 }
