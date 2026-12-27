@@ -57,7 +57,7 @@ describe("Me (UI41-4)", () => {
 
   it("help and notifications are one tap away", async () => {
     renderWithQuery(<RiderMe />);
-    expect((await screen.findByRole("link", { name: /Help desk/ })).getAttribute("href")).toBe("/rider/support");
+    expect((await screen.findByRole("link", { name: /Customer service/ })).getAttribute("href")).toBe("/rider/support");
     expect(screen.getByRole("link", { name: /Notifications/ }).getAttribute("href")).toBe("/rider/notifications");
   });
 });
