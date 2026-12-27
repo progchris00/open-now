@@ -381,7 +381,7 @@ export function Table<Row>({
                     )}
                   >
                     {pick && (
-                      <td className="w-10 px-3 py-2.5 align-top max-sm:block max-sm:p-0">
+                      <td className="w-10 px-3 py-2.5 align-middle max-sm:block max-sm:p-0">
                         <input
                           type="checkbox"
                           aria-label={`Pick ${rowLabel(row)}`}
@@ -396,8 +396,8 @@ export function Table<Row>({
                         key={column.key}
                         data-label={index === 0 ? undefined : column.header}
                         className={cn(
-                          "px-3 py-2.5 align-top",
-                          "max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)] max-sm:gap-2 max-sm:p-0 max-sm:text-left",
+                          "px-3 py-2.5 align-middle",
+                          "max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)] max-sm:items-center max-sm:gap-2 max-sm:p-0 max-sm:text-left",
                           index > 0 && "max-sm:before:text-sm max-sm:before:text-ad-muted max-sm:before:content-[attr(data-label)]",
                           column.align === "right" && "ad-num text-right",
                           column.wide && "hidden md:table-cell",
