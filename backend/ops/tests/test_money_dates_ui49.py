@@ -10,7 +10,6 @@ from django.utils import timezone
 from catalog.tests.factories import make_shop, make_user
 from ops.tests.test_money import URL
 from ops.tests.test_ops import make_order
-from orders.models import Order
 
 
 @pytest.fixture
@@ -19,6 +18,8 @@ def admin(set_settings):
 
 
 def placed(order, day):
+    from orders.models import Order
+
     when = datetime.combine(day, time(23, 30), timezone.get_current_timezone())
     Order.objects.filter(pk=order.pk).update(created_at=when)
 
