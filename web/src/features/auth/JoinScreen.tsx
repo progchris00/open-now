@@ -17,7 +17,7 @@ const WAYS: Way[] = [
     bullets: ["Food, groceries and more from local shops", "Pay cash at the door, or online", "Follow your rider live on the map"],
     cta: "Start ordering",
     href: "/sign-in?next=/",
-    picture: "/bg/card-customer.webp",
+    picture: "/bg/customer.svg",
   },
   {
     title: "Be our Merchant",
@@ -25,7 +25,7 @@ const WAYS: Way[] = [
     bullets: ["List your shop and products", "Say each morning if you're open", "Riders pay you in cash when they pick up"],
     cta: "Open your shop",
     href: "/merchant",
-    picture: "/bg/card-merchant.webp",
+    picture: "/bg/merchant.svg",
   },
   {
     title: "Be our Rider",
@@ -33,7 +33,7 @@ const WAYS: Way[] = [
     bullets: ["Keep your whole delivery fee", "Go online only when you want", "No end-of-day cash handover"],
     cta: "Start delivering",
     href: "/rider",
-    picture: "/bg/card-rider.webp",
+    picture: "/bg/rider.svg",
   },
 ];
 
