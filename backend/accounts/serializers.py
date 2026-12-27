@@ -79,3 +79,5 @@ class AccountSerializer(serializers.ModelSerializer):
 class SignInErrorSerializer(serializers.Serializer):
     code = serializers.CharField()
     detail = serializers.CharField()
+    # UI56: only with account_disabled.
+    reason = serializers.CharField(required=False)

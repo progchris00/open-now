@@ -395,6 +395,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/customers/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adminSetCustomerStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/dashboard": {
         parameters: {
             query?: never;
@@ -5331,6 +5347,16 @@ export interface components {
         CurrentTask: {
             order: components["schemas"]["Task"] | null;
         };
+        CustomerStatus: {
+            active: boolean;
+            /** @default  */
+            reason: string;
+        };
+        CustomerStatusResult: {
+            id: number;
+            active: boolean;
+            reason: string;
+        };
         DailyRow: {
             /** Format: date */
             day: string;
@@ -6035,6 +6061,7 @@ export interface components {
             readonly latitude: number;
             /** Format: double */
             readonly longitude: number;
+            readonly status_reason: string;
         };
         Message: {
             readonly id: number;
@@ -6420,6 +6447,8 @@ export interface components {
             change: string;
             customer_name?: string;
             customer_mobile?: string;
+            readonly customer_id: number | null;
+            readonly customer_disabled: boolean;
             barangay?: string;
             street?: string;
             landmark?: string;
@@ -7259,6 +7288,25 @@ export interface components {
             /** Format: decimal */
             delivery_fee: string;
         };
+        /** @description UI56: the rider's own record plus why it was disabled or paused. */
+        RiderMe: {
+            readonly id: number;
+            name?: string;
+            place?: string | null;
+            readonly place_label: string;
+            area: number;
+            readonly area_name: string;
+            status?: components["schemas"]["ShopStatusEnum"];
+            online?: boolean;
+            /** Format: decimal */
+            cash_on_hand?: string;
+            readonly has_license: boolean;
+            readonly has_selfie: boolean;
+            readonly orientation_done: boolean;
+            readonly orientation_url: string;
+            readonly cash_alert: string;
+            readonly status_reason: string;
+        };
         RiderMessage: {
             id: number;
             side: components["schemas"]["RiderMessageSideEnum"];
@@ -7583,6 +7631,7 @@ export interface components {
         SignInError: {
             code: string;
             detail: string;
+            reason?: string;
         };
         SignInLine: {
             /** Format: date-time */
@@ -8623,6 +8672,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Counts"];
+                };
+            };
+        };
+    };
+    adminSetCustomerStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerStatus"];
+                "application/x-www-form-urlencoded": components["schemas"]["CustomerStatus"];
+                "multipart/form-data": components["schemas"]["CustomerStatus"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerStatusResult"];
                 };
             };
         };
@@ -15561,7 +15637,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Rider"];
+                    "application/json": components["schemas"]["RiderMe"];
                 };
             };
         };

@@ -135,6 +135,8 @@ VIEW_CAP: dict[str, frozenset[str]] = {
     # Trust & Safety.
     "reviews.views.AdminHideView": frozenset({"trust"}),
     "support.views.AdminBlocksView": frozenset({"trust"}),
+    # UI56: disable or restore a customer account.
+    "accounts.customer_status.AdminCustomerStatusView": frozenset({"trust"}),
     "support.views.AdminUnblockView": frozenset({"trust"}),
     # Full only.
     "settings_store.views.admin_setting": frozenset({"settings"}),

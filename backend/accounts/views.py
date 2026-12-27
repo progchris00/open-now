@@ -46,9 +46,10 @@ REFUSED = {
 
 
 def refused(error: SignInError) -> Response:
-    return Response(
-        {"code": error.code, "detail": str(error)}, status=STATUS_FOR[error.code]
-    )
+    body = {"code": error.code, "detail": str(error)}
+    if error.code == "account_disabled":
+        body["reason"] = error.reason
+    return Response(body, status=STATUS_FOR[error.code])
 
 
 def invalid_mobile(error: InvalidMobile) -> Response:
