@@ -21,14 +21,14 @@ describe("Help desk in the top bar (UI18-2)", () => {
   it("merchant: links to support with the unread count", async () => {
     server.use(me("merchant"), http.get(`${API}/api/support-chat/unread`, () => HttpResponse.json({ unread: 3 })));
     renderWithQuery(<SupportIcon />);
-    const link = await screen.findByRole("link", { name: "Help desk, 3 unread" });
+    const link = await screen.findByRole("link", { name: "Customer service, 3 unread" });
     expect(link.getAttribute("href")).toBe("/merchant/support");
   });
 
   it("rider: no badge at zero", async () => {
     server.use(me("rider"), http.get(`${API}/api/support-chat/unread`, () => HttpResponse.json({ unread: 0 })));
     renderWithQuery(<SupportIcon />);
-    const link = await screen.findByRole("link", { name: "Help desk" });
+    const link = await screen.findByRole("link", { name: "Customer service" });
     expect(link.getAttribute("href")).toBe("/rider/support");
   });
 

@@ -45,7 +45,7 @@ describe("messenger-style support for riders (UI39-3)", () => {
 
   it("has a chat header and a New messages line at the first unread", async () => {
     renderWithQuery(<SupportChat variant="messenger" />);
-    expect(await screen.findByRole("heading", { level: 1, name: "Help desk" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Customer service" })).toBeTruthy();
     expect(screen.getByText("Usually replies within minutes")).toBeTruthy();
     const log = screen.getByRole("log", { name: "Messages with Openow" });
     const line = within(log).getByText("New messages");

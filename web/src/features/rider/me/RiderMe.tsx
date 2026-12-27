@@ -5,7 +5,7 @@
  * (look, directions, alerts, customer mode), help, and sign out. Documents
  * sit beside it on desktop and under the profile on phones.
  */
-import { Bell, ChevronRight, LogOut, MapPin, MessageCircle, Star } from "lucide-react";
+import { Bell, ChevronRight, Headset, LogOut, MapPin, Star } from "lucide-react";
 import Link from "next/link";
 import { type KeyboardEvent, type ReactNode, useId, useState } from "react";
 
@@ -238,7 +238,7 @@ export function RiderMe() {
       </Group>
 
       <Group title="Help and updates">
-        <LinkRow href="/rider/support" icon={<MessageCircle aria-hidden="true" className="size-5" />} label="Help desk" hint="Chat with the Openow team" />
+        <LinkRow href="/rider/support" icon={<Headset aria-hidden="true" className="size-5" />} label="Customer service" hint="Chat with the Openow team" />
         <LinkRow href="/rider/notifications" icon={<Bell aria-hidden="true" className="size-5" />} label="Notifications" hint="Offers, orders and money updates" />
       </Group>
 
