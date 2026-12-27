@@ -79,7 +79,7 @@ export function AppShell(props: AppShellProps) {
 function BaseShell({ role, header, children }: AppShellProps) {
   const side = role !== "customer";
   return (
-    <div className="min-h-screen bg-canvas pb-20 xl:pb-0">
+    <div data-bg={role} className="min-h-screen bg-canvas pb-20 xl:pb-0">
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-control focus:bg-surface focus:p-2"
