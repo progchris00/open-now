@@ -123,3 +123,26 @@ def test_preference_defaults_save_and_validation(api, admin) -> None:
     ]
     for b in bad:
         assert client.put(PREF, b, format="json").status_code == 400, b
+
+
+def test_ui48_last_28_days_oldest_first_and_join_date(api, admin, area, food) -> None:
+    from catalog.hours import local_now
+    from catalog.models import DailyCheckIn
+
+    shop = make_shop(area, food, name="Calendar")
+    today = local_now().date()
+    DailyCheckIn.objects.create(
+        shop=shop, date=today - timedelta(days=20), answer="closed"
+    )
+    row = next(
+        r for r in api(admin).get(URL, {"area": area.pk}).json() if r["id"] == shop.pk
+    )
+    days = row["last_28"]
+    assert len(days) == 28
+    assert days[0]["date"] == (today - timedelta(days=27)).isoformat()
+    assert days[-1]["date"] == today.isoformat()
+    assert {d["date"]: d["answer"] for d in days}[
+        (today - timedelta(days=20)).isoformat()
+    ] == "closed"
+    assert row["joined_on"] == today.isoformat()
+    assert len(row["last_7"]) == 7
