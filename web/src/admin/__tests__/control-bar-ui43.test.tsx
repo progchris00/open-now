@@ -144,7 +144,8 @@ describe("login on ink (UI43-1)", () => {
     renderWithQuery(<AdminSignIn />);
     const main = screen.getByRole("main");
     expect(main.className).toContain("bg-ad-surface");
-    expect(within(screen.getByRole("list", { name: "Sign-in steps" })).getAllByRole("listitem")).toHaveLength(2);
+    // UI47-1: no step labels.
+    expect(screen.queryByRole("list", { name: "Sign-in steps" })).toBeNull();
     expect(within(main).getByText("For Openow staff.")).toBeTruthy();
     expect(main.textContent).not.toMatch(/recorded/);
   });

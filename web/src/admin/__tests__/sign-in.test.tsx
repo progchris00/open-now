@@ -92,21 +92,24 @@ describe("admin sign-in (UI4-1)", () => {
     expect(container.querySelector("[data-admin]")!.getAttribute("data-theme")).toBe("light");
   });
 
-  it("UI45-5: a step guide names both steps, marks the current one and checks off the done one", async () => {
-    server.use(http.post(`${API}/api/admin/login`, () => HttpResponse.json({ next: "code" })));
+  it("UI47-1: no step labels; the heading says the step; success shows Signed in, then the desk opens", async () => {
+    server.use(
+      http.post(`${API}/api/admin/login`, () => HttpResponse.json({ next: "code" })),
+      http.post(`${API}/api/admin/mfa/verify`, () => HttpResponse.json({ ...ADMIN, mfa_verified: true, recovery_codes_left: 8 })),
+    );
     const user = userEvent.setup();
     render();
-    const steps = () => screen.getByRole("list", { name: "Sign-in steps" });
-    const items = () => within(steps()).getAllByRole("listitem");
-    expect(items().map((li) => li.textContent)).toEqual(["Password, now", "Authenticator code"]);
-    // UI46-1: names only, no step numbers.
-    expect(steps().textContent).not.toMatch(/\d/);
-    expect(items()[0].getAttribute("aria-current")).toBe("step");
-    expect(screen.queryByText(/Admin, step/)).toBeNull();
+    expect(screen.queryByRole("list", { name: "Sign-in steps" })).toBeNull();
+    expect(screen.queryByText("Authenticator code")).toBeNull();
     await password(user);
     await screen.findByRole("heading", { name: "Enter your authenticator code" });
-    expect(items()[0].textContent).toBe("Password, done");
-    expect(items()[1].getAttribute("aria-current")).toBe("step");
+    expect(screen.queryByRole("list", { name: "Sign-in steps" })).toBeNull();
+    await user.type(screen.getByLabelText("Digit 1 of 6"), "123456");
+    const done = await screen.findByRole("status", { name: "Signed in" });
+    expect(done.querySelector("[data-success-check]")).toBeTruthy();
+    // The check shows first; the desk opens a moment later.
+    expect(replace).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/admin"));
   });
 
   it("UI46-1: signing in shows a spinner and says so; the code boxes are centred", async () => {
