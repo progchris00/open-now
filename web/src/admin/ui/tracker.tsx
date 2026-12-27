@@ -101,7 +101,7 @@ export function ShowFilter({
   // UI43-2: a row of view tabs with counts. UI46-2: it wraps at every width, never scrolling sideways.
   return (
     <div className="flex min-w-0 items-start gap-3">
-      <span id={labelId} className="shrink-0 text-sm font-semibold text-ad-muted max-sm:sr-only">
+      <span id={labelId} className="flex min-h-10 shrink-0 items-center text-sm font-semibold text-ad-muted max-sm:sr-only">
         {label}
       </span>
       <div role="radiogroup" aria-labelledby={labelId} className="-my-1 flex min-w-0 flex-wrap gap-1 py-1">
@@ -254,7 +254,7 @@ export function FilterRail({
             <div
               role="search"
               aria-label="Search and filters"
-              className="flex flex-wrap items-end gap-x-4 gap-y-3 rounded-xl border border-ad-line bg-ad-surface p-3 [&>*]:min-w-0 [&_input]:w-full [&_select]:w-full [&_select]:sm:w-52"
+              className="flex flex-wrap items-end gap-x-4 gap-y-3 justify-self-start rounded-xl border border-ad-line bg-ad-surface p-3 [&>*]:min-w-0 [&_input]:w-full [&_select]:w-full [&_select]:sm:w-52"
             >
               {bar}
             </div>

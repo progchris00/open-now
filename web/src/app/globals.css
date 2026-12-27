@@ -315,6 +315,17 @@
   }
 }
 
+/* UI46-5: date fields focus with a soft green ring and a green edge, not the blue outline. */
+[data-admin] [data-soft-focus]:focus-visible,
+[data-admin] [data-soft-focus-within]:focus-within {
+  outline: none;
+  border-color: var(--ad-green);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ad-green) 25%, transparent);
+}
+[data-admin] [data-soft-focus-within] input:focus-visible {
+  outline: none;
+}
+
 /* UI46-4: calm motion. Popups pop in, skeletons shimmer, new rows flash once,
    a changed count bumps. The reduced-motion rule above cuts them all. */
 [data-admin] .ad-pop {
