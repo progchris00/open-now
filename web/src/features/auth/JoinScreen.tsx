@@ -7,9 +7,8 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/cn";
 
-type Way = { title: string; blurb: string; bullets: string[]; cta: string; href: string; picture: string; wash: string };
+type Way = { title: string; blurb: string; bullets: string[]; cta: string; href: string; picture: string };
 
 const WAYS: Way[] = [
   {
@@ -18,8 +17,7 @@ const WAYS: Way[] = [
     bullets: ["Food, groceries and more from local shops", "Pay cash at the door, or online", "Follow your rider live on the map"],
     cta: "Start ordering",
     href: "/sign-in?next=/",
-    picture: "/join/customer.svg",
-    wash: "bg-[#e1eaf8]",
+    picture: "/bg/card-customer.webp",
   },
   {
     title: "Be our Merchant",
@@ -27,8 +25,7 @@ const WAYS: Way[] = [
     bullets: ["List your shop and products", "Say each morning if you're open", "Riders pay you in cash when they pick up"],
     cta: "Open your shop",
     href: "/merchant",
-    picture: "/join/merchant.svg",
-    wash: "bg-[#fbe9cf]",
+    picture: "/bg/card-merchant.webp",
   },
   {
     title: "Be our Rider",
@@ -36,8 +33,7 @@ const WAYS: Way[] = [
     bullets: ["Keep your whole delivery fee", "Go online only when you want", "No end-of-day cash handover"],
     cta: "Start delivering",
     href: "/rider",
-    picture: "/join/rider.svg",
-    wash: "bg-[#ddefe5]",
+    picture: "/bg/card-rider.webp",
   },
 ];
 
@@ -45,20 +41,20 @@ export function JoinScreen() {
   return (
     <div className="grid w-full max-w-6xl gap-8">
       <div className="grid gap-2 text-center">
-        <h1 className="text-[2rem] leading-tight font-extrabold tracking-tight sm:text-[2.5rem]">Join Openow</h1>
-        <p className="mx-auto max-w-xl text-[1.0625rem] text-muted">Pick how you want to use Openow. You only need your mobile number.</p>
+        <h1 className="text-[2rem] leading-tight font-extrabold tracking-tight text-white sm:text-[2.5rem]">Join Openow</h1>
+        <p className="mx-auto max-w-xl text-[1.0625rem] text-white/85">Pick how you want to use Openow. You only need your mobile number.</p>
       </div>
       <ul aria-label="Ways to join" className="grid gap-5 lg:grid-cols-3">
         {WAYS.map((way) => (
           <li key={way.title} className="flex">
             <article className="group relative flex w-full flex-col overflow-hidden rounded-card border border-line bg-surface shadow-raised transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-lg focus-within:ring-3 focus-within:ring-focus/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-              <div className={cn("aspect-[16/10] overflow-hidden", way.wash)}>
+              <div className="aspect-[16/10] overflow-hidden bg-night">
                 {/* eslint-disable-next-line @next/next/no-img-element -- a small static illustration */}
                 <img
                   src={way.picture}
                   alt=""
-                  width={640}
-                  height={420}
+                  width={960}
+                  height={600}
                   className="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                 />
               </div>
@@ -91,9 +87,9 @@ export function JoinScreen() {
           </li>
         ))}
       </ul>
-      <p className="text-center text-sm text-muted">
+      <p className="text-center text-sm text-white/85">
         Already on Openow?{" "}
-        <Link href="/sign-in" className="font-semibold text-brand underline underline-offset-2">
+        <Link href="/sign-in" className="font-semibold text-white underline underline-offset-2">
           Sign in
         </Link>
       </p>
