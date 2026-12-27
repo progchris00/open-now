@@ -21,7 +21,7 @@ import { Avatar } from "./Avatar";
 import { Conversation } from "./Conversation";
 import { preview, shortAgo } from "./MessagesDesk";
 
-const FILTERS = ["All", "Unread", "Shops", "Riders"] as const;
+const FILTERS = ["All", "Unread", "Shops", "Riders", "Customers"] as const;
 type Filter = (typeof FILTERS)[number];
 const MAX_WINDOWS = 2;
 
@@ -30,6 +30,7 @@ function matches(thread: InboxThread, filter: Filter, query: string) {
   if (filter === "Unread" && thread.unread === 0) return false;
   if (filter === "Shops" && thread.party_kind !== "shop") return false;
   if (filter === "Riders" && thread.party_kind !== "rider") return false;
+  if (filter === "Customers" && thread.party_kind !== "customer") return false;
   return thread.party_name.toLowerCase().includes(query.trim().toLowerCase());
 }
 

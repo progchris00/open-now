@@ -277,6 +277,9 @@ class OwnThreadView(APIView):
 
     @extend_schema(
         operation_id="supportChatSend",
+        parameters=[
+            OpenApiParameter("as", str, required=False, enum=["shop", "rider"])
+        ],
         request={
             "application/json": SupportSendSerializer,
             "multipart/form-data": SupportSendSerializer,

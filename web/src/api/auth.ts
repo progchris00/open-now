@@ -47,8 +47,9 @@ export function useVerifyCode() {
     onSuccess: (account) => client.setQueryData(["me"], account),
     // UI56: a disabled account: keep the admin's reason for the locked screen.
     onError: (error) => {
-      const body = error instanceof ApiError ? (error.body as { code?: string; reason?: string } | null) : null;
-      if (body?.code === "account_disabled") client.setQueryData(LOCKED_KEY, { reason: body.reason ?? "" });
+      const body = error instanceof ApiError ? (error.body as { code?: string; reason?: string; support_token?: string } | null) : null;
+      // UI57: with a short-lived token for customer service.
+      if (body?.code === "account_disabled") client.setQueryData(LOCKED_KEY, { reason: body.reason ?? "", token: body.support_token ?? null });
     },
   });
 }
@@ -58,13 +59,17 @@ const LOCKED_KEY = ["sign-in-locked"];
 /** UI56: set when sign-in was refused because the account is disabled. */
 export function useLockedSignIn() {
   const client = useQueryClient();
-  const locked = useQuery<{ reason: string } | null>({
+  const locked = useQuery<{ reason: string; token: string | null } | null>({
     queryKey: LOCKED_KEY,
     queryFn: () => null,
     staleTime: Infinity,
     initialData: null,
   });
-  return { reason: locked.data?.reason ?? null, clear: () => client.setQueryData(LOCKED_KEY, null) };
+  return {
+    reason: locked.data?.reason ?? null,
+    token: locked.data?.token ?? null,
+    clear: () => client.setQueryData(LOCKED_KEY, null),
+  };
 }
 
 export function useSignOut() {

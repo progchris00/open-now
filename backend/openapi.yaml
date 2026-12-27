@@ -8528,6 +8528,14 @@ paths:
           description: ''
     post:
       operationId: supportChatSend
+      parameters:
+      - in: query
+        name: as
+        schema:
+          type: string
+          enum:
+          - rider
+          - shop
       tags:
       - support-chat
       requestBody:

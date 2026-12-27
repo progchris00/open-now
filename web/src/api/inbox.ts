@@ -93,3 +93,37 @@ export function useSupportUnread(enabled: boolean) {
   const every = useLiveInterval(EVERY);
   return useQuery({ queryKey: ["support-chat-unread"], queryFn: () => unwrap(api.GET("/api/support-chat/unread")), refetchInterval: every, enabled });
 }
+
+/** UI57: a disabled rider's or shop's own support thread, from the locked screen. */
+export function useOwnSupport(as: "rider" | "shop") {
+  const client = useQueryClient();
+  const every = useLiveInterval(EVERY);
+  const chat = useQuery({
+    queryKey: ["support-chat", as],
+    queryFn: () => unwrap(api.GET("/api/support-chat", { params: { query: { as } } })),
+    refetchInterval: every,
+  });
+  const send = useMutation({
+    mutationFn: (body: string) => unwrap(api.POST("/api/support-chat", { params: { query: { as } }, body: { body } })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: ["support-chat", as] }),
+  });
+  return { chat, send };
+}
+
+/** UI57: a disabled customer's customer-service thread (not signed in: the token from sign-in). */
+export function useLockedSupport(token: string | null) {
+  const client = useQueryClient();
+  const every = useLiveInterval(EVERY);
+  const chat = useQuery({
+    queryKey: ["locked-support", token],
+    queryFn: () => unwrap(api.GET("/api/auth/locked-support", { params: { query: { token: token ?? "" } } })),
+    enabled: Boolean(token),
+    refetchInterval: every,
+    retry: false,
+  });
+  const send = useMutation({
+    mutationFn: (body: string) => unwrap(api.POST("/api/auth/locked-support", { body: { token: token ?? "", body } })),
+    onSuccess: () => void client.invalidateQueries({ queryKey: ["locked-support", token] }),
+  });
+  return { chat, send };
+}

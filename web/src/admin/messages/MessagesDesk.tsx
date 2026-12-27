@@ -24,7 +24,7 @@ import { EmptyState, ErrorState, Skeleton } from "../ui/states";
 import { Avatar } from "./Avatar";
 import { Conversation } from "./Conversation";
 
-const FILTERS = ["All", "Unread", "Shops", "Riders"] as const;
+const FILTERS = ["All", "Unread", "Shops", "Riders", "Customers"] as const;
 type Filter = (typeof FILTERS)[number];
 
 /** "5m", "2h", "Mon", "Dec 3": short, like Messenger. */
@@ -50,6 +50,10 @@ export function shortAgo(iso: string | null | undefined, now = Date.now()) {
 
 export const preview = (t: InboxThread) =>
   t.last_side === "admin" ? `You: ${t.last_message}` : t.last_message;
+/** UI57: customers write only from the locked screen (account disabled). */
+export const kindLabel = (t: InboxThread) =>
+  t.party_kind === "shop" ? "Shop" : t.party_kind === "customer" ? "Customer" : "Rider";
+export const hasPage = (t: InboxThread) => t.party_kind !== "customer";
 export const pageOf = (t: InboxThread) =>
   t.party_kind === "shop"
     ? `/admin/shops/${t.party_id}`
@@ -59,6 +63,7 @@ function keep(t: InboxThread, filter: Filter, query: string) {
   if (filter === "Unread" && t.unread === 0) return false;
   if (filter === "Shops" && t.party_kind !== "shop") return false;
   if (filter === "Riders" && t.party_kind !== "rider") return false;
+  if (filter === "Customers" && t.party_kind !== "customer") return false;
   return t.party_name.toLowerCase().includes(query.trim().toLowerCase());
 }
 
@@ -222,9 +227,10 @@ export function MessagesDesk() {
                 <div className="min-w-0 flex-1">
                   <h2 className="truncate font-bold">{open.party_name}</h2>
                   <p className="text-xs text-ad-muted">
-                    {open.party_kind === "shop" ? "Shop" : "Rider"}
+                    {kindLabel(open)}
                   </p>
                 </div>
+                {hasPage(open) && (
                 <Link
                   href={pageOf(open)}
                   aria-label={`Open ${open.party_kind} page`}
@@ -232,6 +238,7 @@ export function MessagesDesk() {
                 >
                   <ExternalLink aria-hidden="true" className="size-5" />
                 </Link>
+                )}
                 <button
                   type="button"
                   aria-label={details ? "Hide details" : "Show details"}
@@ -270,7 +277,7 @@ export function MessagesDesk() {
             <div>
               <p className="text-lg font-bold">{open.party_name}</p>
               <p className="text-sm text-ad-muted">
-                {open.party_kind === "shop" ? "Shop" : "Rider"}
+                {kindLabel(open)}
               </p>
             </div>
             {open.read_only && (
@@ -279,12 +286,14 @@ export function MessagesDesk() {
               </p>
             )}
             <nav aria-label="Go to" className="grid gap-1 text-left">
+              {hasPage(open) && (
               <Link
                 href={pageOf(open)}
                 className="rounded-lg px-3 py-2 font-semibold hover:bg-ad-raised"
               >
                 Open {open.party_kind} page
               </Link>
+              )}
               <Link
                 href="/admin/orders"
                 className="rounded-lg px-3 py-2 font-semibold hover:bg-ad-raised"

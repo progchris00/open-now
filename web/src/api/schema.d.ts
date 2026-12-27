@@ -16544,7 +16544,9 @@ export interface operations {
     };
     supportChatSend: {
         parameters: {
-            query?: never;
+            query?: {
+                as?: "rider" | "shop";
+            };
             header?: never;
             path?: never;
             cookie?: never;
