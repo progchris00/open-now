@@ -6,7 +6,7 @@ records. Openow holds no customer money; this is a report, not a wallet.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
 from django.db.models import Q, Sum
@@ -37,6 +37,26 @@ def page_of(request, queryset):
 PAGE_PARAM = OpenApiParameter("page", int, required=False)
 # UI22-1: find by order number ("#123" or "123") or shop name.
 Q_PARAM = OpenApiParameter("q", str, required=False)
+
+
+# UI49: the day the order was placed, Manila days, both ends included.
+FROM_PARAM = OpenApiParameter("from", str, required=False, description="YYYY-MM-DD")
+TO_PARAM = OpenApiParameter("to", str, required=False, description="YYYY-MM-DD")
+
+
+def placed_between(request, orders):
+    from ops.order_browse import _day
+
+    zone = timezone.get_current_timezone()
+    start = _day(request.query_params.get("from"), "from")
+    end = _day(request.query_params.get("to"), "to")
+    if start:
+        orders = orders.filter(created_at__gte=datetime.combine(start, time.min, zone))
+    if end:
+        orders = orders.filter(
+            created_at__lt=datetime.combine(end + timedelta(days=1), time.min, zone)
+        )
+    return orders
 
 
 def searched(request, orders):
@@ -95,13 +115,13 @@ class MoneyPaymentsView(APIView):
 
     @extend_schema(
         operation_id="adminMoneyPayments",
-        parameters=[PAGE_PARAM, Q_PARAM],
+        parameters=[PAGE_PARAM, Q_PARAM, FROM_PARAM, TO_PARAM],
         responses={200: PaymentPageSerializer},
     )
     def get(self, request):
         orders = searched(
             request,
-            payments_needing_admin()
+            placed_between(request, payments_needing_admin())
             .select_related("shop")
             .order_by("created_at", "pk"),
         )
@@ -146,7 +166,7 @@ class MoneyReturnsView(APIView):
 
     @extend_schema(
         operation_id="adminMoneyReturns",
-        parameters=[PAGE_PARAM],
+        parameters=[PAGE_PARAM, Q_PARAM, FROM_PARAM, TO_PARAM],
         responses={200: ReturnPageSerializer},
     )
     def get(self, request):
@@ -161,7 +181,7 @@ class MoneyReturnsView(APIView):
             )
             .order_by("created_at", "pk")
         )
-        orders = searched(request, orders)
+        orders = placed_between(request, searched(request, orders))
         rows, next_page = page_of(request, orders)
         results = [
             {

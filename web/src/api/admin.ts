@@ -25,8 +25,7 @@ export function idPhotoUrl(shopId: number): string {
 export function useApproveShop() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) =>
-      unwrap(api.POST("/api/admin/shops/{id}/approve", { params: { path: { id } } })),
+    mutationFn: (id: number) => unwrap(api.POST("/api/admin/shops/{id}/approve", { params: { path: { id } } })),
     onSettled: () => client.invalidateQueries({ queryKey: ["admin-shops"] }),
   });
 }
@@ -34,10 +33,7 @@ export function useApproveShop() {
 export function useSetShopStatus() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, body }: { id: number; body: ShopStatusChange }) =>
-      unwrap(
-        api.POST("/api/admin/shops/{id}/status", { params: { path: { id } }, body }),
-      ),
+    mutationFn: ({ id, body }: { id: number; body: ShopStatusChange }) => unwrap(api.POST("/api/admin/shops/{id}/status", { params: { path: { id } }, body })),
     onSettled: (_data, _error, { id }) => {
       void client.invalidateQueries({ queryKey: ["admin-shops"] });
       void client.invalidateQueries({ queryKey: ["admin-shop", id] });
@@ -68,8 +64,7 @@ export function riderPhotoUrl(riderId: number, kind: "license" | "selfie"): stri
 export function useApproveRider() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) =>
-      unwrap(api.POST("/api/admin/riders/{id}/approve", { params: { path: { id } } })),
+    mutationFn: (id: number) => unwrap(api.POST("/api/admin/riders/{id}/approve", { params: { path: { id } } })),
     onSettled: () => client.invalidateQueries({ queryKey: ["admin-riders"] }),
   });
 }
@@ -136,13 +131,8 @@ export function useShopIncomeOrders(shopId: number | null, month: string) {
 export function useRecordPayment() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      id,
-      body,
-    }: {
-      id: number;
-      body: { amount: string; receipt_number: string; coordinator: string };
-    }) => unwrap(api.POST("/api/admin/bills/{id}/payments", { params: { path: { id } }, body })),
+    mutationFn: ({ id, body }: { id: number; body: { amount: string; receipt_number: string; coordinator: string } }) =>
+      unwrap(api.POST("/api/admin/bills/{id}/payments", { params: { path: { id } }, body })),
     onSettled: () => client.invalidateQueries({ queryKey: ["admin-bills"] }),
   });
 }
@@ -168,8 +158,7 @@ export function useFindOrders(q: string) {
 export function useOrderTimeline(id: number | null) {
   return useQuery({
     queryKey: ["admin-order", id],
-    queryFn: () =>
-      unwrap(api.GET("/api/admin/orders/{id}", { params: { path: { id: id ?? 0 } } })),
+    queryFn: () => unwrap(api.GET("/api/admin/orders/{id}", { params: { path: { id: id ?? 0 } } })),
     enabled: id !== null,
   });
 }
@@ -263,8 +252,7 @@ export function useSavedViews(page: SavedViewPage, enabled = true) {
 export function useSetSavedViews(page: SavedViewPage) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (views: SavedView[]) =>
-      unwrap(api.PUT("/api/admin/preferences/saved-views/{page}", { params: { path: { page } }, body: views })),
+    mutationFn: (views: SavedView[]) => unwrap(api.PUT("/api/admin/preferences/saved-views/{page}", { params: { path: { page } }, body: views })),
     onSuccess: (views) => client.setQueryData(["admin-saved-views", page], views),
   });
 }
@@ -333,7 +321,10 @@ export function useRiderOverview(id: number, periods: string[]) {
 }
 
 export function useRiderDeliveries(id: number) {
-  return useQuery({ queryKey: ["admin-rider-deliveries", id], queryFn: () => unwrap(api.GET("/api/admin/riders/{id}/deliveries", { params: { path: { id } } })) });
+  return useQuery({
+    queryKey: ["admin-rider-deliveries", id],
+    queryFn: () => unwrap(api.GET("/api/admin/riders/{id}/deliveries", { params: { path: { id } } })),
+  });
 }
 
 export function useRiderPagePref() {
@@ -382,8 +373,7 @@ export function useShopsTodayPref() {
 export function useSetShopsTodayPref() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (body: ShopsTodayPref) =>
-      unwrap(api.PUT("/api/admin/preferences/shops-today", { body: body as never })) as Promise<ShopsTodayPref>,
+    mutationFn: (body: ShopsTodayPref) => unwrap(api.PUT("/api/admin/preferences/shops-today", { body: body as never })) as Promise<ShopsTodayPref>,
     onSuccess: (data) => client.setQueryData(["admin-shops-today-pref"], data),
   });
 }
@@ -417,15 +407,7 @@ export function useCashCases() {
 export function useDecideCashCase() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      id,
-      note,
-      correction,
-    }: {
-      id: number;
-      note: string;
-      correction?: { amount: string; from_party: string; to_party: string };
-    }) =>
+    mutationFn: ({ id, note, correction }: { id: number; note: string; correction?: { amount: string; from_party: string; to_party: string } }) =>
       unwrap(
         api.POST("/api/admin/cash-cases/{id}", {
           params: { path: { id } },
@@ -531,7 +513,6 @@ export function useReportCharts(section: string, query: ChartQuery) {
   });
 }
 
-
 /** A2: recovery codes left, the authenticator and recent sign-ins. */
 export type AdminSecurity = components["schemas"]["Security"];
 export function useAdminSecurity() {
@@ -544,24 +525,21 @@ export function useAdminSecurity() {
 export function useRegenerateCodes() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (code: string) =>
-      unwrap(api.POST("/api/admin/security/recovery-codes", { body: { code } })),
+    mutationFn: (code: string) => unwrap(api.POST("/api/admin/security/recovery-codes", { body: { code } })),
     onSettled: () => client.invalidateQueries({ queryKey: ["admin-security"] }),
   });
 }
 
 export function useStartNewAuthenticator() {
   return useMutation({
-    mutationFn: (code: string) =>
-      unwrap(api.POST("/api/admin/security/authenticator", { body: { code } })),
+    mutationFn: (code: string) => unwrap(api.POST("/api/admin/security/authenticator", { body: { code } })),
   });
 }
 
 export function useConfirmNewAuthenticator() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (code: string) =>
-      unwrap(api.POST("/api/admin/security/authenticator/confirm", { body: { code } })),
+    mutationFn: (code: string) => unwrap(api.POST("/api/admin/security/authenticator/confirm", { body: { code } })),
     onSuccess: (summary) => client.setQueryData(["admin-security"], summary),
   });
 }
@@ -612,8 +590,7 @@ export function useAreaPreview(id: number | undefined, at: { lat: number; lng: n
 export function useDeleteArea() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) =>
-      unwrap(api.DELETE("/api/admin/areas/{id}", { params: { path: { id }, query: { confirm: "DELETE" } } })),
+    mutationFn: (id: number) => unwrap(api.DELETE("/api/admin/areas/{id}", { params: { path: { id }, query: { confirm: "DELETE" } } })),
     onSettled: () => {
       void client.invalidateQueries({ queryKey: ["admin-areas"] });
       void client.invalidateQueries({ queryKey: ["areas"] });
@@ -641,8 +618,7 @@ export type ShopMember = components["schemas"]["Member"];
 export function useShopStaff(shopId: number | null) {
   return useQuery({
     queryKey: ["shop-staff", shopId],
-    queryFn: () =>
-      unwrap(api.GET("/api/admin/shops/{id}/staff", { params: { path: { id: shopId! } } })),
+    queryFn: () => unwrap(api.GET("/api/admin/shops/{id}/staff", { params: { path: { id: shopId! } } })),
     enabled: shopId !== null,
   });
 }
@@ -677,8 +653,7 @@ export const adminDocumentUrl = (id: number) => `/api/admin/documents/${id}/file
 export function useAdminShopDocuments(shopId: number) {
   return useQuery({
     queryKey: ["admin-shop-documents", shopId],
-    queryFn: () =>
-      unwrap(api.GET("/api/admin/shops/{id}/documents", { params: { path: { id: shopId } } })),
+    queryFn: () => unwrap(api.GET("/api/admin/shops/{id}/documents", { params: { path: { id: shopId } } })),
   });
 }
 
@@ -692,8 +667,7 @@ export function useReviewDocument(shopId: number) {
           body: { approve, reason },
         }),
       ),
-    onSettled: () =>
-      client.invalidateQueries({ queryKey: ["admin-shop-documents", shopId] }),
+    onSettled: () => client.invalidateQueries({ queryKey: ["admin-shop-documents", shopId] }),
   });
 }
 
@@ -737,10 +711,14 @@ export type MoneyPayment = components["schemas"]["PaymentRow"];
 export type MoneyReturn = components["schemas"]["ReturnRow"];
 export type MoneyTotals = components["schemas"]["Totals"];
 
-export function useMoneyPayments(page: number, q = "") {
+/** UI49: `dates` filters by the day the order was placed (Manila). */
+type Dates = { from?: string; to?: string };
+const dateQuery = ({ from, to }: Dates = {}) => ({ ...(from ? { from } : {}), ...(to ? { to } : {}) });
+
+export function useMoneyPayments(page: number, q = "", dates: Dates = {}) {
   return useQuery({
-    queryKey: ["admin-money", "payments", page, q],
-    queryFn: () => unwrap(api.GET("/api/admin/money/payments", { params: { query: { page, ...(q ? { q } : {}) } } })),
+    queryKey: ["admin-money", "payments", page, q, dates.from ?? "", dates.to ?? ""],
+    queryFn: () => unwrap(api.GET("/api/admin/money/payments", { params: { query: { page, ...(q ? { q } : {}), ...dateQuery(dates) } } })),
   });
 }
 
@@ -762,10 +740,10 @@ export function useMoneySummary() {
   });
 }
 
-export function useMoneyReturns(page: number, q = "") {
+export function useMoneyReturns(page: number, q = "", dates: Dates = {}) {
   return useQuery({
-    queryKey: ["admin-money", "returns", page, q],
-    queryFn: () => unwrap(api.GET("/api/admin/money/returns", { params: { query: { page, ...(q ? { q } : {}) } } })),
+    queryKey: ["admin-money", "returns", page, q, dates.from ?? "", dates.to ?? ""],
+    queryFn: () => unwrap(api.GET("/api/admin/money/returns", { params: { query: { page, ...(q ? { q } : {}), ...dateQuery(dates) } } })),
   });
 }
 
@@ -830,9 +808,7 @@ export function useRiderSettle() {
     // UI37-4: a bulk run sends an Idempotency-Key, so a resent tap texts once.
     mutationFn: (input: number | { id: number; key?: string }) => {
       const { id, key } = typeof input === "number" ? { id: input, key: undefined } : input;
-      return unwrap(
-        api.POST("/api/admin/riders/{id}/settle", { params: { path: { id }, ...(key ? { header: { "Idempotency-Key": key } } : {}) } }),
-      );
+      return unwrap(api.POST("/api/admin/riders/{id}/settle", { params: { path: { id }, ...(key ? { header: { "Idempotency-Key": key } } : {}) } }));
     },
     onSettled: () => void client.invalidateQueries({ queryKey: ["admin-audit"] }),
   });
@@ -930,8 +906,7 @@ export function useDashboardPreference() {
 export function useSetDashboardPreference() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (body: DashboardPreference) =>
-      unwrap(api.PUT("/api/admin/preferences/dashboard", { body })),
+    mutationFn: (body: DashboardPreference) => unwrap(api.PUT("/api/admin/preferences/dashboard", { body })),
     onSuccess: (data) => client.setQueryData(["admin-dashboard-preference"], data),
   });
 }
@@ -961,8 +936,7 @@ export function useSearchPreference() {
 export function useSetSearchPreference() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (types: string[]) =>
-      unwrap(api.PUT("/api/admin/preferences/search", { body: { types: types as never } })),
+    mutationFn: (types: string[]) => unwrap(api.PUT("/api/admin/preferences/search", { body: { types: types as never } })),
     onSuccess: (data) => client.setQueryData(["admin-search-preference"], data),
   });
 }
@@ -1030,8 +1004,7 @@ export function useAdminSessions() {
 export function useEndSession() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) =>
-      unwrap(api.POST("/api/admin/security/sessions/{id}/end", { params: { path: { id } } })),
+    mutationFn: (id: number) => unwrap(api.POST("/api/admin/security/sessions/{id}/end", { params: { path: { id } } })),
     onSuccess: () => client.invalidateQueries({ queryKey: ["admin-sessions"] }),
   });
 }
@@ -1047,16 +1020,14 @@ export function useEndOtherSessions() {
 export function useSignInHistory(failed: boolean) {
   return useQuery({
     queryKey: ["admin-sign-in-history", failed],
-    queryFn: () =>
-      unwrap(api.GET("/api/admin/security/history", { params: { query: failed ? { failed: "1" } : {} } })),
+    queryFn: () => unwrap(api.GET("/api/admin/security/history", { params: { query: failed ? { failed: "1" } : {} } })),
   });
 }
 
 export function useChangePassword() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (body: { current: string; new: string; code: string }) =>
-      unwrap(api.POST("/api/admin/security/password", { body })),
+    mutationFn: (body: { current: string; new: string; code: string }) => unwrap(api.POST("/api/admin/security/password", { body })),
     onSuccess: () => client.invalidateQueries({ queryKey: ["admin-sessions"] }),
   });
 }
@@ -1087,8 +1058,7 @@ export function useAdminTeam(all = false) {
 export function useUpdateFigure() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, body }: { id: number; body: Partial<AdminFigure> }) =>
-      unwrap(api.PATCH("/api/admin/figures/{id}", { params: { path: { id } }, body })),
+    mutationFn: ({ id, body }: { id: number; body: Partial<AdminFigure> }) => unwrap(api.PATCH("/api/admin/figures/{id}", { params: { path: { id } }, body })),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ["admin-figures"] });
       void client.invalidateQueries({ queryKey: ["admin-figure-values"] });
@@ -1251,8 +1221,7 @@ export function useOrdersFilters() {
 export function useSetOrdersFilters() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (filters: string[]) =>
-      unwrap(api.PUT("/api/admin/preferences/orders-filters", { body: { filters: filters as never } })),
+    mutationFn: (filters: string[]) => unwrap(api.PUT("/api/admin/preferences/orders-filters", { body: { filters: filters as never } })),
     onSuccess: (data) => client.setQueryData(["admin-orders-filters"], data),
   });
 }
@@ -1271,8 +1240,7 @@ export function useTablesPref(enabled = true) {
 export function useSetTablesPref() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (body: TablesPref) =>
-      unwrap(api.PUT("/api/admin/preferences/tables", { body: body as never })) as Promise<TablesPref>,
+    mutationFn: (body: TablesPref) => unwrap(api.PUT("/api/admin/preferences/tables", { body: body as never })) as Promise<TablesPref>,
     onSuccess: (data) => client.setQueryData(["admin-tables-pref"], data),
   });
 }
@@ -1290,8 +1258,7 @@ export function useOrdersTable() {
 export function useSetOrdersTable() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (columns: OrderColumnPref[]) =>
-      unwrap(api.PUT("/api/admin/preferences/orders-table", { body: { columns: columns as never } })),
+    mutationFn: (columns: OrderColumnPref[]) => unwrap(api.PUT("/api/admin/preferences/orders-table", { body: { columns: columns as never } })),
     onSuccess: (data) => client.setQueryData(["admin-orders-table"], data),
   });
 }

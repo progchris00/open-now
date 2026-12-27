@@ -9197,8 +9197,12 @@ export interface operations {
     adminMoneyPayments: {
         parameters: {
             query?: {
+                /** @description YYYY-MM-DD */
+                from?: string;
                 page?: number;
                 q?: string;
+                /** @description YYYY-MM-DD */
+                to?: string;
             };
             header?: never;
             path?: never;
@@ -9219,7 +9223,12 @@ export interface operations {
     adminMoneyReturns: {
         parameters: {
             query?: {
+                /** @description YYYY-MM-DD */
+                from?: string;
                 page?: number;
+                q?: string;
+                /** @description YYYY-MM-DD */
+                to?: string;
             };
             header?: never;
             path?: never;
