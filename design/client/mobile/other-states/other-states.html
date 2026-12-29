@@ -20,7 +20,7 @@
       <div class="app-screen">
         <!-- Header -->
         <header class="app-header">
-          <button class="header-button back-button" aria-label="Back">
+          <button type="button" class="header-button back-button" aria-label="Back">
             <img
               class="back-icon"
               src="../../assets/icons/utility/arrow-right.svg"
@@ -33,7 +33,7 @@
             <p>Track your order in real time</p>
           </div>
 
-          <button class="header-button support-button" aria-label="Support">
+          <button type="button" class="header-button support-button" aria-label="Support">
             <img
               class="support-icon"
               src="../../assets/icons/utility/customer-support.svg"
@@ -44,7 +44,7 @@
         </header>
 
         <!-- Scrollable content -->
-        <main class="app-content">
+        <div class="app-content">
           <!-- Waiting for shop -->
           <section class="waiting-card">
             <div class="status-icon">
@@ -148,9 +148,9 @@
 
           <!-- Find another shop -->
           <section class="action-section">
-            <button class="find-shop-button">Find another shop</button>
+            <button type="button" class="find-shop-button">Find another shop</button>
           </section>
-        </main>
+        </div>
 
         <!-- Bottom navigation -->
         <nav class="bottom-navigation" aria-label="Main navigation">
@@ -159,8 +159,9 @@
               <img
                 class="home-icon"
                 src="../../assets/icons/navigation/home-default.svg"
-                alt="Home Icon"
+                alt=""
                 aria-label="Home Button"
+                aria-hidden="true"
               />
             </div>
 
@@ -172,8 +173,9 @@
               <img
                 class="order-icon"
                 src="../../assets/icons/navigation/orders-active.svg"
-                alt="Orders Icon"
+                alt=""
                 aria-label="Orders Button"
+                aria-hidden="true"
               />
             </div>
 
@@ -185,8 +187,9 @@
               <img
                 class="account-icon"
                 src="../../assets/icons/navigation/account-default.svg"
-                alt="Account Icon"
+                alt=""
                 aria-label="Account Button"
+                aria-hidden="true"
               />
             </div>
 

@@ -45,7 +45,7 @@
       <!-- Main App Surface -->
       <section class="app-content">
         <!-- Scrollable Form Content -->
-        <div class="form-content">
+        <form id="unauthorized-order-report" class="form-content">
           <p class="intro-text">An order was placed with your number.</p>
 
           <!-- Order Details Card -->
@@ -97,10 +97,12 @@
 
           <!-- Additional Information -->
           <div class="description-box">
+            <label class="visually-hidden" for="description">Additional information (optional)</label>
             <textarea
               id="description"
               name="description"
               maxlength="500"
+              aria-describedby="char-count"
               placeholder="Anything else? (optional)"
             ></textarea>
 
@@ -108,11 +110,11 @@
               <span id="char-count">0</span> / 500
             </span>
           </div>
-        </div>
+        </form>
 
         <!-- Bottom Action -->
         <footer class="form-footer">
-          <button class="submit-button" type="button">Report this order</button>
+          <button class="submit-button" type="submit" form="unauthorized-order-report">Report this order</button>
         </footer>
       </section>
     </main>
@@ -121,6 +123,7 @@
     <script>
       const description = document.getElementById("description");
       const charCount = document.getElementById("char-count");
+      const reportForm = document.getElementById("unauthorized-order-report");
 
       description.addEventListener("input", () => {
         charCount.textContent = description.value.length;
@@ -134,7 +137,8 @@
         });
 
       // Connect the report submission API here.
-      document.querySelector(".submit-button").addEventListener("click", () => {
+      reportForm.addEventListener("submit", (event) => {
+        event.preventDefault();
         // Submit report.
       });
     </script>

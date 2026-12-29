@@ -17,18 +17,20 @@
           <img
             class="header-pin"
             src="../../assets/icons/utility/location.svg"
-            alt="Header Pin Watermark"
+            alt=""
+            aria-hidden="true"
           />
         </div>
 
         <div class="header-content">
-          <div class="back-button">
+          <button type="button" class="back-button" aria-label="Go back">
             <img
               class="back-icon"
               src="../../assets/icons/utility/arrow-right.svg"
-              alt="Back Icon"
+              alt=""
+              aria-hidden="true"
             />
-          </div>
+          </button>
 
           <div class="header-title">
             <h1>Delivery details</h1>
@@ -48,16 +50,21 @@
               <img
                 class="field-icon"
                 src="../../assets/icons/utility/user.svg"
-                alt="Field Icon"
+                alt=""
+                aria-hidden="true"
               />
 
+              <label class="visually-hidden" for="delivery-fullname">Full name</label>
               <input
+                id="delivery-fullname"
+                aria-describedby="delivery-fullname-error"
                 type="text"
                 name="fullname"
                 placeholder="Full name"
                 required
               />
             </div>
+            <small class="field-error" id="delivery-fullname-error" hidden>Enter your full name.</small>
 
             <!-- MOBILE NUMBER -->
 
@@ -65,16 +72,21 @@
               <img
                 class="field-icon"
                 src="../../assets/icons/utility/phone.svg"
-                alt="Field Icon"
+                alt=""
+                aria-hidden="true"
               />
 
+              <label class="visually-hidden" for="delivery-mobile">Mobile number</label>
               <input
+                id="delivery-mobile"
+                aria-describedby="delivery-mobile-error"
                 type="tel"
                 name="mobile"
                 placeholder="Mobile number"
                 required
               />
             </div>
+            <small class="field-error" id="delivery-mobile-error" hidden>Enter your mobile number.</small>
 
             <!-- BARANGAY -->
 
@@ -82,10 +94,12 @@
               <img
                 class="field-icon"
                 src="../../assets/icons/utility/location-outline.svg"
-                alt="Field Icon"
+                alt=""
+                aria-hidden="true"
               />
 
-              <select name="barangay" required>
+              <label class="visually-hidden" for="delivery-barangay">Barangay</label>
+              <select id="delivery-barangay" name="barangay" aria-describedby="delivery-barangay-error" required>
                 <option value="" selected disabled>
                   Barangay (pick from list)
                 </option>
@@ -95,8 +109,9 @@
                 <option value="barangay-3">Barangay 3</option>
               </select>
 
-              <img class="dropdown-icon" src="../../assets/icons/utility/chevron-down.svg" alt="Dropdown Icon" />
+              <img class="dropdown-icon" src="../../assets/icons/utility/chevron-down.svg" alt="" aria-hidden="true" />
             </div>
+            <small class="field-error" id="delivery-barangay-error" hidden>Choose a barangay.</small>
 
             <!-- STREET ADDRESS -->
 
@@ -104,16 +119,21 @@
               <img
                 class="field-icon"
                 src="../../assets/icons/utility/house.svg"
-                alt="Field Icon"
+                alt=""
+                aria-hidden="true"
               />
 
+              <label class="visually-hidden" for="delivery-address">Street and house number</label>
               <input
+                id="delivery-address"
+                aria-describedby="delivery-address-error"
                 type="text"
                 name="address"
                 placeholder="Street and house number"
                 required
               />
             </div>
+            <small class="field-error" id="delivery-address-error" hidden>Enter your street and house number.</small>
 
             <!-- LANDMARK -->
 
@@ -121,16 +141,21 @@
               <img
                 class="field-icon"
                 src="../../assets/icons/utility/landmark.svg"
-                alt="Field Icon"
+                alt=""
+                aria-hidden="true"
               />
 
+              <label class="visually-hidden" for="delivery-landmark">Landmark</label>
               <input
+                id="delivery-landmark"
+                aria-describedby="delivery-landmark-error"
                 type="text"
                 name="landmark"
                 placeholder="Landmark (required)"
                 required
               />
             </div>
+            <small class="field-error" id="delivery-landmark-error" hidden>Enter a nearby landmark.</small>
           </div>
 
           <!-- MAP -->
@@ -140,16 +165,17 @@
               <img
                 class="map-image"
                 src="../../assets/graphics-illustrations/mobile/delivery-details/map-background.svg"
-                alt="Map Image"
+                alt=""
+                aria-hidden="true"
               />
             </div>
 
             <div class="map-pin">
-                <img class="map-pin-icon" src="../../assets/icons/utility/location.svg" alt="Map Pin Icon" />
+                <img class="map-pin-icon" src="../../assets/icons/utility/location.svg" alt="" aria-hidden="true" />
             </div>
 
             <button type="button" class="pin-button">
-              <img class="pin-button-icon" src="../../assets/icons/utility/crosshair.svg" alt="Pin Icon" />
+              <img class="pin-button-icon" src="../../assets/icons/utility/crosshair.svg" alt="" aria-hidden="true" />
 
               <span>Pin your exact spot (optional)</span>
             </button>
@@ -161,10 +187,13 @@
             <img
               class="field-icon"
               src="../../assets/icons/utility/message.svg"
-              alt="Field Icon"
+              alt=""
+              aria-hidden="true"
             />
 
+            <label class="visually-hidden" for="delivery-rider-note">Note for the rider (optional)</label>
             <input
+              id="delivery-rider-note"
               type="text"
               name="riderNote"
               placeholder="Note for the rider (optional)"
@@ -181,5 +210,35 @@
         </button>
       </div>
     </main>
+    <script>
+      const deliveryForm = document.getElementById("deliveryForm");
+
+      deliveryForm.addEventListener(
+        "invalid",
+        (event) => {
+          const control = event.target;
+          const message = document.getElementById(`${control.id}-error`);
+
+          if (message) {
+            message.hidden = false;
+            control.setAttribute("aria-invalid", "true");
+          }
+        },
+        true,
+      );
+
+      deliveryForm.querySelectorAll("[required]").forEach((control) => {
+        const clearError = () => {
+          if (control.validity.valid) {
+            const message = document.getElementById(`${control.id}-error`);
+            if (message) message.hidden = true;
+            control.removeAttribute("aria-invalid");
+          }
+        };
+
+        control.addEventListener("input", clearError);
+        control.addEventListener("change", clearError);
+      });
+    </script>
   </body>
 </html>

@@ -17,7 +17,7 @@
     <main class="mobile-app">
       <!-- Fixed App Header -->
       <header class="app-header">
-        <button class="back-button" aria-label="Go back">
+        <button type="button" class="back-button" aria-label="Go back">
           <img
             class="back-icon"
             src="../../assets/icons/utility/arrow-right.svg"
@@ -135,10 +135,12 @@
             <h3>Tell us more</h3>
 
             <div class="description-box">
+              <label class="visually-hidden" for="description">Describe the issue (optional)</label>
               <textarea
                 name="description"
                 id="description"
                 maxlength="500"
+                aria-describedby="char-count"
                 placeholder="Describe the issue in detail..."
               ></textarea>
 
