@@ -11,7 +11,7 @@ import { type ReactNode, useEffect, useState } from "react";
 
 import { useMe } from "@/api/auth";
 import { useAreas } from "@/api/catalog";
-import { errorMessage } from "@/api/client";
+import { ApiError, errorMessage } from "@/api/client";
 import { type Rider, useOrientationDone, useRiderMe, useRiderPhoto, useRiderSignUp } from "@/api/rider";
 import { Button } from "@/components/ui/button";
 import { PlacePicker } from "@/components/places/PlacePicker";
@@ -20,6 +20,7 @@ import { ErrorState, LoadingState } from "@/components/ui/states";
 import { SignedInLock } from "@/features/account/LockedScreen";
 import { PausedFor } from "@/features/account/PausedNotice";
 
+import { AlreadyRegistered } from "./AlreadyRegistered";
 import { RiderWelcome } from "./RiderWelcome";
 import { cn } from "@/lib/cn";
 
@@ -98,6 +99,7 @@ function Hero({ title, children }: { title: string; children?: ReactNode }) {
 }
 
 function SignUp() {
+  const me = useMe();
   const areas = useAreas();
   const signUp = useRiderSignUp();
   const [area, setArea] = useState("");
@@ -146,10 +148,15 @@ function SignUp() {
           </p>
           <PlacePicker value={home} onChange={(picked) => setHome(picked?.code ?? null)} />
         </div>
-        {signUp.isError && (
-          <p role="alert" className="text-danger">
-            {errorMessage(signUp.error, "Signing up failed. Try again.")}
-          </p>
+        {/* UI68: a rider account already exists for this number (e.g. another tab). */}
+        {signUp.error instanceof ApiError && (signUp.error.body as { code?: string } | null)?.code === "already_a_rider" ? (
+          <AlreadyRegistered mobile={me.data?.mobile} />
+        ) : (
+          signUp.isError && (
+            <p role="alert" className="text-danger">
+              {errorMessage(signUp.error, "Signing up failed. Try again.")}
+            </p>
+          )
         )}
       </form>
       {/* In thumb reach on phones (above the tab bar); in the flow on wider screens. */}
@@ -301,12 +308,13 @@ export function RiderSignUpGate() {
 
   useEffect(() => {
     if (guest) router.replace("/sign-in?next=/rider/sign-up");
-    else if (isRider) router.replace("/rider");
-  }, [guest, isRider, router]);
+  }, [guest, router]);
 
   if (rider.isError) {
     return <ErrorState message="Your rider account could not be loaded." onRetry={() => void rider.refetch()} />;
   }
-  if (rider.isPending || me.isPending || guest || isRider) return <LoadingState />;
+  if (rider.isPending || me.isPending || guest) return <LoadingState />;
+  // UI68: this number already has a rider account: say so, don't jump silently.
+  if (isRider) return <AlreadyRegistered mobile={me.data?.mobile} />;
   return <SignUp />;
 }
