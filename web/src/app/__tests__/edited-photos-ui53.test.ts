@@ -31,6 +31,11 @@ describe("UI53 edited photos", () => {
     expect(existsSync(join(BG, "page-rider.webp"))).toBe(false);
   });
 
+  it("UI67: the Join cards are sharp stock photos, credited", () => {
+    const joinScreen = src("features/auth/JoinScreen.tsx");
+    for (const credit of ["Mizuno K", "Ketut Subiyanto", "Roman Odintsov"]) expect(joinScreen).toContain(credit);
+  });
+
   it("UI55: the customer and merchant apps have no page photo", () => {
     const css = src("app/globals.css");
     expect(css).not.toMatch(/page-(customer|merchant)\.webp/);
