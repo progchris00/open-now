@@ -6,7 +6,6 @@
  * video). Approved: the page.
  */
 import { Bike, Camera, Check, Clock, HandCoins, PlayCircle, Wallet } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 
@@ -14,12 +13,14 @@ import { useMe } from "@/api/auth";
 import { useAreas } from "@/api/catalog";
 import { errorMessage } from "@/api/client";
 import { type Rider, useOrientationDone, useRiderMe, useRiderPhoto, useRiderSignUp } from "@/api/rider";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { PlacePicker } from "@/components/places/PlacePicker";
 import { Field, Input, Select } from "@/components/ui/field";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { ErrorState, LoadingState } from "@/components/ui/states";
 import { SignedInLock } from "@/features/account/LockedScreen";
 import { PausedFor } from "@/features/account/PausedNotice";
+
+import { RiderWelcome } from "./RiderWelcome";
 import { cn } from "@/lib/cn";
 
 import { ActionDock } from "./kit/layout";
@@ -267,13 +268,8 @@ export function RiderGate({ children }: { children: (rider: Rider) => ReactNode 
   if (rider.data === null) {
     if (me.isPending) return <LoadingState />;
     if (!me.data) {
-      return (
-        <EmptyState title="Sign in with your mobile number to deliver.">
-          <Link href="/sign-in?next=/rider" className={buttonVariants({ className: "mt-2" })}>
-            Sign in
-          </Link>
-        </EmptyState>
-      );
+      // UI65: signed out: the rider welcome (sign in, or become a rider).
+      return <RiderWelcome />;
     }
     return <SignUp />;
   }
