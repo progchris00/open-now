@@ -50,7 +50,7 @@ export function RiderWelcome() {
             Sign in
           </Link>
           <Link
-            href="/rider/sign-up"
+            href="/join/rider"
             className="flex min-h-14 items-center justify-center rounded-control border-2 border-on-night/70 font-bold hover:bg-on-night/10"
           >
             Become a rider

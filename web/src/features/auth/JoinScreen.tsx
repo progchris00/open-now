@@ -34,7 +34,7 @@ const WAYS: Way[] = [
     blurb: "Deliver in your town, on your own time.",
     bullets: ["Keep your whole delivery fee", "Go online only when you want", "No end-of-day cash handover"],
     cta: "Start delivering",
-    href: "/rider/sign-up",
+    href: "/join/rider",
     // UI67: stock photo, Roman Odintsov on Pexels (free licence).
     picture: "/bg/card-rider.webp",
   },
