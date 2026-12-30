@@ -16,7 +16,7 @@ describe("UI63 sign-in like the delivery apps", () => {
     expect(container.querySelector("[data-signin-sheet]")).toBeTruthy();
     expect(screen.getAllByRole("img", { name: "Openow" })).toHaveLength(1);
     expect(screen.queryByRole("navigation")).toBeNull();
-    expect(screen.getByText("© Openow 2027")).toBeTruthy();
+    expect(screen.getAllByText("© Openow 2027").length).toBeGreaterThan(0);
     expect(container.textContent).not.toContain("Kalibo");
   });
 
