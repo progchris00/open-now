@@ -23,7 +23,7 @@ export default function JoinLayout({ children }: Readonly<{ children: React.Reac
       <main id="content" className="relative z-10 grid flex-1 place-items-center px-4 py-8">
         {children}
       </main>
-      <footer className="relative z-10 px-5 pb-6 text-center text-sm text-white/75">© Openow, Kalibo, Aklan</footer>
+      <footer className="relative z-10 px-5 pb-6 text-center text-sm text-white/75">© Openow 2027</footer>
     </div>
   );
 }

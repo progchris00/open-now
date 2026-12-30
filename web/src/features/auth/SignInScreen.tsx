@@ -2,7 +2,7 @@
 
 /**
  * Sign in (S1-10.2). UI38-2: a title, one line of help, the number then the
- * code. UI62: the form column of the split layout (see SignInFrame).
+ * code. UI63: the sheet's content, worded like the delivery apps (see SignInFrame).
  */
 import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
@@ -22,7 +22,7 @@ export function SignInScreen({ next }: { next?: string }) {
   const locked = useLockedSignIn();
   const support = useLockedSupport(locked.token);
   return (
-    <div className="grid w-full max-w-[26rem] gap-6">
+    <div className="grid w-full gap-5">
       {/* UI56: the number belongs to a disabled account. */}
       {locked.reason !== null && (
         <LockedScreen
@@ -42,24 +42,25 @@ export function SignInScreen({ next }: { next?: string }) {
           }}
         />
       )}
-      <div className="grid gap-2">
-        <h1 className="text-[1.75rem] leading-tight font-bold">Sign in to Openow</h1>
-        <p className="text-muted">No password needed. We text a 6-digit code to your phone.</p>
+      <div className="grid gap-1.5">
+        <h1 className="text-[1.875rem] leading-tight font-extrabold tracking-tight">
+          Welcome!<span className="sr-only"> Sign in or sign up</span>
+        </h1>
+        <p className="text-muted">Sign in or sign up with your mobile number. We text you a 6-digit code.</p>
       </div>
-      {/* UI62: the form sits on the page's own surface; a card only on desktop's canvas. */}
-      <div className="grid gap-5 lg:rounded-card lg:border lg:border-line lg:bg-surface lg:p-6 lg:shadow-raised">
-        <CodeForm onSignedIn={(account) => router.replace(safeNext(next) ?? (customerModeOn() ? "/" : homeFor(account.role, account.shop_role)))} />
+      <CodeForm onSignedIn={(account) => router.replace(safeNext(next) ?? (customerModeOn() ? "/" : homeFor(account.role, account.shop_role)))} />
+      <div className="flex items-center gap-3 text-sm text-muted">
+        <span className="h-px flex-1 bg-line" />
+        New here?
+        <span className="h-px flex-1 bg-line" />
       </div>
-      <p className="text-center text-[0.9375rem]">
-        New to Openow?{" "}
-        <Link href="/join" className="font-semibold text-brand underline underline-offset-2">
-          Join Openow
-        </Link>
-      </p>
+      <Link href="/join" className="flex min-h-12 items-center justify-center rounded-control border-2 border-brand font-bold text-brand hover:bg-brand-soft">
+        Join Openow
+      </Link>
       <p className="flex items-start gap-2 text-sm text-muted">
         <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />
         <span>
-          You stay signed in on this phone. By signing in you agree to how we use your data:{" "}
+          You stay signed in on this phone. By continuing you agree to our{" "}
           <Link href="/privacy" className="font-semibold text-brand underline underline-offset-2">
             privacy notice
           </Link>

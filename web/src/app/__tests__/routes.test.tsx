@@ -120,7 +120,7 @@ describe("every route renders its loading state", () => {
 
     render(withQuery(<>{shop}{order}{signIn}{adminOrders}</>));
     expect(screen.getAllByRole("status").length).toBeGreaterThan(0);
-    expect(screen.getByRole("heading", { name: "Sign in to Openow" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /Welcome!\s*Sign in or sign up/ })).toBeTruthy();
   });
 
   it("server pages refuse ids that are not numbers", async () => {

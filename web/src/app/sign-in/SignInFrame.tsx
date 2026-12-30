@@ -1,50 +1,43 @@
 /**
  * UI38-2: sign-in stands on its own, with no app navigation before signing
- * in, and the rider look for everyone. UI62: a split layout. The edited photo
- * is a panel on the left on desktop and a band on top on phones; the form sits
- * on the surface beside it (desktop) or on a sheet over it (phone).
+ * in, and the rider look for everyone. UI63: set up like the delivery and
+ * ride apps. A green canvas with the photo behind it; on phones the photo
+ * fills the top and a white sheet rises from the bottom; on desktop one card
+ * sits in the middle.
  */
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { riderFontClass } from "@/app/rider/fonts";
 
-const ROLES = ["Order food", "Run a shop", "Deliver with us"];
-
 export function SignInFrame({ children }: { children: ReactNode }) {
   return (
-    <div data-app="rider" className={`${riderFontClass} flex min-h-dvh flex-col bg-canvas lg:flex-row lg:gap-0 lg:p-3`}>
-      <aside
-        aria-label="About Openow"
-        data-signin-photo=""
-        className="relative h-[min(32vh,15rem)] shrink-0 overflow-hidden bg-night lg:h-auto lg:w-[55%] lg:rounded-[1.75rem]"
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element -- a decorative edited photo, sized by its panel */}
-        <img src="/bg/join.webp" alt="" decoding="async" fetchPriority="high" className="absolute inset-0 size-full object-cover object-[50%_30%]" />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night via-night/40 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 hidden gap-4 p-10 text-on-night lg:grid xl:p-12">
-          <p className="max-w-[18ch] text-[2.5rem] leading-[1.1] font-extrabold tracking-tight xl:text-5xl">Food, shops and rides in Kalibo, open now.</p>
-          <ul className="flex flex-wrap gap-2">
-            {ROLES.map((role) => (
-              <li key={role} className="rounded-full bg-on-night/15 px-4 py-1.5 font-semibold backdrop-blur-sm">
-                {role}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </aside>
+    <div data-app="rider" className={`${riderFontClass} relative isolate flex min-h-dvh flex-col bg-brand-strong`}>
+      <div data-signin-photo="" aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[42vh] overflow-hidden lg:inset-0 lg:h-auto">
+        {/* eslint-disable-next-line @next/next/no-img-element -- a decorative edited photo */}
+        <img src="/bg/join.webp" alt="" decoding="async" className="size-full object-cover object-[50%_30%]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-brand-strong/10 via-brand-strong/40 to-brand-strong lg:bg-brand-strong/85" />
+      </div>
 
-      <div className="relative -mt-6 flex flex-1 flex-col rounded-t-[1.75rem] bg-surface lg:mt-0 lg:rounded-none lg:bg-canvas">
-        <header className="px-5 pt-6 md:px-10 lg:pt-8">
-          <Link href="/" aria-label="Openow home" className="inline-block rounded-control py-1">
-            {/* eslint-disable-next-line @next/next/no-img-element -- a small static PNG, sized */}
-            <img src="/admin/logo/openow-logo-light.png" alt="Openow" width={130} height={28} className="h-7 w-auto" />
-          </Link>
-        </header>
-        <main id="content" className="grid flex-1 place-items-center px-5 py-8 md:px-10">
-          {children}
-        </main>
-        <footer className="px-5 pb-6 text-center text-sm text-muted">© Openow, Kalibo, Aklan</footer>
+      <div className="flex flex-1 flex-col pt-[30vh] lg:items-center lg:justify-center lg:px-6 lg:py-12">
+        <div
+          data-signin-sheet=""
+          className="flex flex-1 flex-col rounded-t-[2rem] bg-surface px-6 pt-7 pb-6 shadow-raised lg:w-full lg:max-w-[28rem] lg:flex-none lg:rounded-[2rem] lg:p-9"
+        >
+          <header>
+            <Link href="/" aria-label="Openow home" className="inline-block rounded-control py-1">
+              {/* eslint-disable-next-line @next/next/no-img-element -- a small static PNG, sized */}
+              <img src="/admin/logo/openow-logo-light.png" alt="Openow" width={130} height={28} className="h-7 w-auto" />
+            </Link>
+          </header>
+          <main id="content" className="mt-6 grid flex-1 content-start">
+            {children}
+          </main>
+          <footer className="mt-8 text-center text-sm text-muted lg:hidden">© Openow 2027</footer>
+        </div>
+        <p aria-hidden="true" className="mt-6 hidden text-sm text-on-night/80 lg:block">
+          © Openow 2027
+        </p>
       </div>
     </div>
   );
