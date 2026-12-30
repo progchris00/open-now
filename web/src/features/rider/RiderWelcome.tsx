@@ -3,7 +3,9 @@
 /**
  * UI65: the rider app when signed out, set up like the driver apps' welcome:
  * a rider on the road, one question, three true facts, and two actions within
- * thumb reach. Sign in comes back to the page they opened.
+ * thumb reach. Sign in comes back to the page they opened. UI66: the photo is a
+ * sharp stock photo (Roman Odintsov, Pexels, free licence), cropped, with the
+ * bike's badge blurred.
  */
 import { Clock, MapPin, Wallet } from "lucide-react";
 import Link from "next/link";
@@ -20,8 +22,8 @@ export function RiderWelcome() {
   return (
     <section className="relative isolate mx-auto flex min-h-[calc(100dvh-10rem)] w-full max-w-xl flex-col overflow-hidden rounded-[2rem] bg-night text-on-night">
       {/* eslint-disable-next-line @next/next/no-img-element -- a decorative edited photo */}
-      <img src="/bg/card-rider.webp" alt="" decoding="async" className="absolute inset-0 -z-10 size-full object-cover object-[60%_35%]" />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-night/20 via-night/60 to-night" />
+      <img src="/bg/rider-welcome.webp" alt="" decoding="async" className="absolute inset-x-0 top-0 -z-10 h-[62%] w-full object-cover object-[50%_35%]" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-night/10 via-night/30 via-40% to-night to-62%" />
 
       <p className="m-5 self-start rounded-full bg-night/60 px-3 py-1 text-sm font-semibold backdrop-blur-sm">For riders</p>
 

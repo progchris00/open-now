@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 
 const BG = join(__dirname, "../../../public/bg");
 const src = (p: string) => readFileSync(join(__dirname, "../..", p), "utf8");
-const NAMES = ["card-customer", "card-merchant", "card-rider", "join"];
+// UI66: rider-welcome is a sharp stock photo (Pexels, free licence).
+const NAMES = ["card-customer", "card-merchant", "card-rider", "join", "rider-welcome"];
 
 describe("UI53 edited photos", () => {
   it("ships one edited WebP per use, each small", () => {
