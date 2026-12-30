@@ -12,6 +12,7 @@ Rules:
 
 from __future__ import annotations
 
+import re
 from datetime import timedelta
 
 import pytest
@@ -86,6 +87,10 @@ def test_resend_waits_for_the_timer(api, set_settings, sent_sms, mobile) -> None
     assert response.status_code == 429
     assert response.json()["code"] == "resend_too_soon"
     assert len(sent_sms) == 1
+    # UI70: the person sees how long to wait.
+    body = response.json()
+    assert 1 <= body["retry_in_seconds"] <= 60
+    assert re.fullmatch(r"Wait \d+ seconds? before asking again\.", body["detail"])
 
 
 def test_resend_allowed_after_the_timer(api, set_settings, sent_sms, mobile) -> None:

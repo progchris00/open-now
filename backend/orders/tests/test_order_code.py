@@ -119,6 +119,10 @@ def test_resend(api, buyer, waiting, texts) -> None:
     too_soon = api(buyer).post(f"/api/orders/{waiting.pk}/resend-code")
     assert too_soon.status_code == 429
     assert too_soon.json()["code"] == "resend_too_soon"
+    # UI70: the detail says how many seconds are left.
+    assert re.fullmatch(
+        r"Wait \d+ seconds? before asking again\.", too_soon.json()["detail"]
+    )
 
     Order.objects.filter(pk=waiting.pk).update(
         confirm_code_sent_at=timezone.now() - timedelta(seconds=31)
