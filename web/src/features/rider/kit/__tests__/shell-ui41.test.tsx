@@ -20,15 +20,15 @@ afterEach(() => {
 });
 
 describe("rider shell (UI41-1)", () => {
-  it("has four places: Ride, Orders, Wallet, Me", () => {
-    expect(NAV.rider.map((item) => item.label)).toEqual(["Ride", "Orders", "Wallet", "Me"]);
+  it("UI73: five places: Ride, Wallet, Orders (the middle), Messages, Me", () => {
+    expect(NAV.rider.map((item) => item.label)).toEqual(["Ride", "Wallet", "Orders", "Messages", "Me"]);
   });
 
   it("the phone tab bar marks the current place, and Ride covers the old Tasks page", () => {
     pathname = "/rider/tasks";
     renderWithQuery(<AppShell role="rider">x</AppShell>);
     const bar = screen.getByRole("navigation", { name: "Main (phone)" });
-    expect(within(bar).getAllByRole("link")).toHaveLength(4);
+    expect(within(bar).getAllByRole("link")).toHaveLength(5);
     expect(within(bar).getByRole("link", { name: /Ride/ }).getAttribute("aria-current")).toBe("page");
   });
 
@@ -50,12 +50,15 @@ describe("rider shell (UI41-1)", () => {
     expect(await within(bar).findByRole("link", { name: "Ride, delivery in progress" })).toBeTruthy();
   });
 
-  it("the desktop rail has the same places plus Customer service", () => {
+  it("UI73: the rail has the same places; Messages opens the chat; no header support icon", () => {
     pathname = "/rider/orders";
     renderWithQuery(<AppShell role="rider">x</AppShell>);
     const rail = screen.getByRole("navigation", { name: "Main" });
     expect(within(rail).getByRole("link", { name: "Orders" }).getAttribute("aria-current")).toBe("page");
-    expect(within(rail).getByRole("link", { name: "Customer service" }).getAttribute("href")).toBe("/rider/support");
+    expect(within(rail).getByRole("link", { name: /^Messages/ }).getAttribute("href")).toBe("/rider/support/chat");
+    expect(within(rail).queryByRole("link", { name: "Customer service" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /^Customer service/ })).toBeNull();
+    expect(screen.getByRole("link", { name: /^Your profile/ }).getAttribute("href")).toBe("/rider/me");
   });
 
   it("the status strip says online or offline, with the area", async () => {
