@@ -20,7 +20,6 @@ import { ErrorState, LoadingState } from "@/components/ui/states";
 import { SignedInLock } from "@/features/account/LockedScreen";
 import { PausedFor } from "@/features/account/PausedNotice";
 
-import { AlreadyRegistered } from "./AlreadyRegistered";
 import { RiderWelcome } from "./RiderWelcome";
 import { cn } from "@/lib/cn";
 
@@ -98,8 +97,14 @@ function Hero({ title, children }: { title: string; children?: ReactNode }) {
   );
 }
 
+/** UI68 / UI69: already_a_rider from the details form: the warning lives on /join/rider. */
+function AlreadyRedirect() {
+  const router = useRouter();
+  useEffect(() => router.replace("/join/rider"), [router]);
+  return null;
+}
+
 function SignUp() {
-  const me = useMe();
   const areas = useAreas();
   const signUp = useRiderSignUp();
   const [area, setArea] = useState("");
@@ -150,7 +155,7 @@ function SignUp() {
         </div>
         {/* UI68: a rider account already exists for this number (e.g. another tab). */}
         {signUp.error instanceof ApiError && (signUp.error.body as { code?: string } | null)?.code === "already_a_rider" ? (
-          <AlreadyRegistered mobile={me.data?.mobile} />
+          <AlreadyRedirect />
         ) : (
           signUp.isError && (
             <p role="alert" className="text-danger">
@@ -307,14 +312,13 @@ export function RiderSignUpGate() {
   const isRider = Boolean(rider.data);
 
   useEffect(() => {
-    if (guest) router.replace("/sign-in?next=/rider/sign-up");
-  }, [guest, router]);
+    // UI69: the number is taken on /join/rider, and a rider is warned there.
+    if (guest || isRider) router.replace("/join/rider");
+  }, [guest, isRider, router]);
 
   if (rider.isError) {
     return <ErrorState message="Your rider account could not be loaded." onRetry={() => void rider.refetch()} />;
   }
-  if (rider.isPending || me.isPending || guest) return <LoadingState />;
-  // UI68: this number already has a rider account: say so, don't jump silently.
-  if (isRider) return <AlreadyRegistered mobile={me.data?.mobile} />;
+  if (rider.isPending || me.isPending || guest || isRider) return <LoadingState />;
   return <SignUp />;
 }

@@ -12,6 +12,6 @@ describe("UI65 rider app when signed out", () => {
     expect(container.querySelector('img[src="/bg/rider-welcome.webp"]')?.getAttribute("alt")).toBe("");
     for (const fact of ["Offers near you", "Go online when you want", "Earnings and cash in one place"]) expect(screen.getByText(fact)).toBeTruthy();
     expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/sign-in?next=%2Frider%2Fwallet");
-    expect(screen.getByRole("link", { name: "Become a rider" }).getAttribute("href")).toBe("/rider/sign-up");
+    expect(screen.getByRole("link", { name: "Become a rider" }).getAttribute("href")).toBe("/join/rider");
   });
 });

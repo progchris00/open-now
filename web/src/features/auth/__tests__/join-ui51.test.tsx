@@ -12,7 +12,7 @@ describe("UI51-1 Join Openow", () => {
     const cards = screen.getAllByRole("article");
     expect(cards.map((c) => within(c).getByRole("heading", { level: 2 }).textContent)).toEqual(["Be our Customer", "Be our Merchant", "Be our Rider"]);
     const links = cards.map((c) => within(c).getByRole("link"));
-    expect(links.map((l) => l.getAttribute("href"))).toEqual(["/sign-in?next=/", "/merchant", "/rider/sign-up"]);
+    expect(links.map((l) => l.getAttribute("href"))).toEqual(["/sign-in?next=/", "/merchant", "/join/rider"]);
     expect(links.map((l) => l.textContent)).toEqual(["Start ordering", "Open your shop", "Start delivering"]);
     for (const card of cards) {
       expect(card.querySelector("img")?.getAttribute("alt")).toBe("");
