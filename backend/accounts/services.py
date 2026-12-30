@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import math
 import secrets
 from dataclasses import dataclass
 from datetime import timedelta
@@ -39,6 +40,17 @@ def make_support_token(account) -> str:
     return make_token(account)
 
 
+def seconds_left(until, now) -> int:
+    """UI70: whole seconds until `until`, rounded up, at least 1."""
+    return max(1, math.ceil((until - now).total_seconds()))
+
+
+def wait_message(seconds: int) -> str:
+    """UI70: "Wait 42 seconds before asking again." (1 second, singular)."""
+    unit = "second" if seconds == 1 else "seconds"
+    return f"Wait {seconds} {unit} before asking again."
+
+
 class SignInError(Exception):
     """A refused request. code is one of:
 
@@ -49,10 +61,17 @@ class SignInError(Exception):
     """
 
     def __init__(
-        self, code: str, message: str, reason: str = "", support_token: str = ""
+        self,
+        code: str,
+        message: str,
+        reason: str = "",
+        support_token: str = "",
+        retry_in: int = 0,
     ) -> None:
         super().__init__(message)
         self.code = code
+        # UI70: for resend_too_soon, the seconds left before a new code.
+        self.retry_in = retry_in
         # UI56: for account_disabled, the admin's reason.
         self.reason = reason
         # UI57: and a short-lived token for customer service.
@@ -100,7 +119,8 @@ def request_code(raw_mobile: str) -> CodeSent:
     resend = int(get_setting("otp_resend_seconds"))
     latest = PhoneCode.objects.filter(mobile=mobile).first()
     if latest is not None and now < latest.created_at + timedelta(seconds=resend):
-        raise SignInError("resend_too_soon", "Wait a moment before asking again.")
+        left = seconds_left(latest.created_at + timedelta(seconds=resend), now)
+        raise SignInError("resend_too_soon", wait_message(left), retry_in=left)
 
     expiry_minutes = int(get_setting("otp_expiry_minutes"))
     code = f"{secrets.randbelow(10**6):06d}"

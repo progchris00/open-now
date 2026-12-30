@@ -50,6 +50,8 @@ def refused(error: SignInError) -> Response:
     if error.code == "account_disabled":
         body["reason"] = error.reason
         body["support_token"] = error.support_token
+    if error.code == "resend_too_soon":
+        body["retry_in_seconds"] = error.retry_in  # UI70
     return Response(body, status=STATUS_FOR[error.code])
 
 

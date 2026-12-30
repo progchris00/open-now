@@ -163,7 +163,11 @@ def resend_code(order_id: int, customer) -> Order:
         raise CodeError("code_expired", "The time to confirm this order has passed.")
     after = resend_after(order)
     if after is not None and timezone.now() < after:
-        raise CodeError("resend_too_soon", "Wait a moment before asking again.")
+        from accounts.services import seconds_left, wait_message
+
+        raise CodeError(
+            "resend_too_soon", wait_message(seconds_left(after, timezone.now()))
+        )
     send_code(order)
     record(who=customer, what="order.code_resent", target=order)
     return order
