@@ -164,7 +164,6 @@ export function RiderShell({ header, children }: { header?: ReactNode; children:
   return (
     <div
       data-app="rider"
-      data-bg="rider"
       className={cn(riderFontClass, "min-h-dvh bg-canvas text-ink lg:grid lg:grid-cols-[5rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)]")}
     >
       <a

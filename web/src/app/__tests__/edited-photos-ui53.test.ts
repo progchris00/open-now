@@ -36,11 +36,4 @@ describe("UI53 edited photos", () => {
     expect(existsSync(join(BG, "page-customer.webp"))).toBe(false);
     expect(existsSync(join(BG, "page-merchant.webp"))).toBe(false);
   });
-
-  it("each app's page background is its photo under the canvas colour", () => {
-    const css = src("app/globals.css");
-    for (const role of ["rider"]) {
-      expect(css).toMatch(new RegExp(`\\[data-bg="${role}"\\]\\s*\\{[^}]*color-mix\\(in srgb, var\\(--color-canvas\\) 88%[^}]*url\\("/bg/page-${role}\\.webp"\\)`));
-    }
-  });
 });
