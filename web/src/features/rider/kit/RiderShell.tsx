@@ -14,6 +14,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect } from "react";
 
+import { useMe } from "@/api/auth";
 import { useRiderMe, useRiderTask } from "@/api/rider";
 import { riderFontClass } from "@/app/rider/fonts";
 import { Bell } from "@/features/notifications/Bell";
@@ -44,13 +45,13 @@ function usePlaces() {
   }));
 }
 
-function StatusStrip({ header }: { header?: ReactNode }) {
+function StatusStrip({ header, guest = false }: { header?: ReactNode; guest?: boolean }) {
   const me = useRiderMe();
   const rider = me.data;
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur-md">
       <div className="flex min-h-16 items-center gap-2 px-4 lg:px-8">
-        <Link href="/rider" aria-label="Openow home" className="shrink-0 rounded-full lg:hidden">
+        <Link href="/rider" aria-label="Openow home" className={cn("shrink-0 rounded-full", !guest && "lg:hidden")}>
           {/* eslint-disable-next-line @next/next/no-img-element -- a small static PNG, sized */}
           <img src="/admin/logo/openow-mark-light.png" alt="Openow" width={36} height={36} className="size-9 night:hidden" />
           {/* eslint-disable-next-line @next/next/no-img-element -- a small static PNG, sized */}
@@ -66,12 +67,14 @@ function StatusStrip({ header }: { header?: ReactNode }) {
           )}
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-0.5">
-          {header}
-          <span className="lg:hidden">
-            <SupportIcon />
-          </span>
+          {!guest && header}
+          {!guest && (
+            <span className="lg:hidden">
+              <SupportIcon />
+            </span>
+          )}
           <ThemeToggle />
-          <Bell />
+          {!guest && <Bell />}
         </div>
       </div>
     </header>
@@ -152,6 +155,9 @@ function TabBar() {
 }
 
 export function RiderShell({ header, children }: { header?: ReactNode; children: ReactNode }) {
+  // UI71: signed out: no sidebar, tab bar, bell or offers; just the logo and the page.
+  const me = useMe();
+  const guest = me.data === null;
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.app = "rider";
@@ -164,7 +170,12 @@ export function RiderShell({ header, children }: { header?: ReactNode; children:
   return (
     <div
       data-app="rider"
-      className={cn(riderFontClass, "min-h-dvh bg-canvas text-ink lg:grid lg:grid-cols-[5rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)]")}
+      data-guest={guest ? "" : undefined}
+      className={cn(
+        riderFontClass,
+        "min-h-dvh bg-canvas text-ink",
+        !guest && "lg:grid lg:grid-cols-[5rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)]",
+      )}
     >
       <a
         href="#content"
@@ -172,18 +183,21 @@ export function RiderShell({ header, children }: { header?: ReactNode; children:
       >
         Skip to content
       </a>
-      <Rail />
+      {!guest && <Rail />}
       <div className="min-w-0">
-        <StatusStrip header={header} />
+        <StatusStrip header={header} guest={guest} />
         <main
           id="content"
-          className="w-full px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] has-[[data-dock]]:pb-[calc(12rem+env(safe-area-inset-bottom))] lg:px-8 lg:pt-6 lg:pb-10 lg:has-[[data-dock]]:pb-10"
+          className={cn(
+            "w-full px-4",
+            guest ? "py-6 lg:px-8" : "pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] has-[[data-dock]]:pb-[calc(12rem+env(safe-area-inset-bottom))] lg:px-8 lg:pt-6 lg:pb-10 lg:has-[[data-dock]]:pb-10",
+          )}
         >
           {children}
         </main>
       </div>
-      <TabBar />
-      <OfferTakeover />
+      {!guest && <TabBar />}
+      {!guest && <OfferTakeover />}
     </div>
   );
 }
