@@ -38,7 +38,7 @@ describe("AppShell", () => {
       "Records",
       "Settings",
     ]);
-    expect(NAV.rider.map((item) => item.label)).toEqual(["Ride", "Orders", "Wallet", "Me"]);
+    expect(NAV.rider.map((item) => item.label)).toEqual(["Ride", "Wallet", "Orders", "Messages", "Me"]);
     expect(NAV.admin.map((item) => item.label)).toEqual([
       "Dashboard",
       "Orders",

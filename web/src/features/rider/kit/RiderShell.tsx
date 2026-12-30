@@ -9,17 +9,17 @@
  * it; pages put their summary column inside <main>, so it stays wide.
  * Also marks <html data-app="rider"> so sheets in portals share the look.
  */
-import { Bike, CircleUserRound, Headset, ReceiptText, Wallet } from "lucide-react";
+import { Bike, CircleUserRound, MessageCircle, ReceiptText, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect } from "react";
 
 import { useMe } from "@/api/auth";
+import { useSupportUnread } from "@/api/inbox";
 import { useRiderMe, useRiderTask } from "@/api/rider";
 import { riderFontClass } from "@/app/rider/fonts";
 import { Bell } from "@/features/notifications/Bell";
 import { isCurrent, NAV } from "@/features/shell/nav";
-import { SupportIcon } from "@/features/support/SupportIcon";
 import { cn } from "@/lib/cn";
 
 import { OfferTakeover } from "./OfferTakeover";
@@ -30,6 +30,7 @@ export const RIDER_ICONS: Record<string, typeof Bike> = {
   "/rider": Bike,
   "/rider/orders": ReceiptText,
   "/rider/wallet": Wallet,
+  "/rider/support/chat": MessageCircle,
   "/rider/me": CircleUserRound,
 };
 
@@ -37,12 +38,38 @@ function usePlaces() {
   const pathname = usePathname();
   const task = useRiderTask();
   const busy = Boolean(task.data?.order);
-  return NAV.rider.map((item) => ({
-    ...item,
-    Icon: RIDER_ICONS[item.href] ?? Bike,
-    current: isCurrent(item, pathname, "rider"),
-    dot: item.href === "/rider" && busy,
-  }));
+  const unread = useSupportUnread(true).data?.unread ?? 0;
+  return NAV.rider.map((item) => {
+    const messages = item.href === "/rider/support/chat";
+    return {
+      ...item,
+      Icon: RIDER_ICONS[item.href] ?? Bike,
+      current: isCurrent(item, pathname, "rider"),
+      dot: (item.href === "/rider" && busy) || (messages && unread > 0),
+      // UI73: what the dot means, for screen readers.
+      dotLabel: messages ? `${item.label}, ${unread} unread` : `${item.label}, delivery in progress`,
+    };
+  });
+}
+
+/** UI73: the rider's initials on the right of the header, to Me. */
+function ProfileIcon({ name }: { name: string }) {
+  const initials = name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+  return (
+    <Link
+      href="/rider/me"
+      className="ml-1 grid size-10 shrink-0 place-items-center rounded-full bg-brand text-sm font-bold text-on-fill hover:bg-brand-strong"
+    >
+      <span aria-hidden="true">{initials || <CircleUserRound className="size-5" />}</span>
+      <span className="sr-only">{name ? `Your profile (${name})` : "Your profile"}</span>
+    </Link>
+  );
 }
 
 function StatusStrip({ header, guest = false }: { header?: ReactNode; guest?: boolean }) {
@@ -68,13 +95,10 @@ function StatusStrip({ header, guest = false }: { header?: ReactNode; guest?: bo
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-0.5">
           {!guest && header}
-          {!guest && (
-            <span className="lg:hidden">
-              <SupportIcon />
-            </span>
-          )}
           <ThemeToggle />
           {!guest && <Bell />}
+          {/* UI73: the rider's profile on the right; customer service lives in Messages. */}
+          {!guest && <ProfileIcon name={rider?.name ?? ""} />}
         </div>
       </div>
     </header>
@@ -83,8 +107,6 @@ function StatusStrip({ header, guest = false }: { header?: ReactNode; guest?: bo
 
 function Rail() {
   const places = usePlaces();
-  const pathname = usePathname();
-  const onSupport = pathname.startsWith("/rider/support");
   const item = "relative flex min-h-12 items-center gap-3 rounded-full px-3 text-[0.9375rem] font-semibold lg:max-xl:justify-center xl:px-4";
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r border-line bg-surface px-3 py-5 lg:flex xl:px-4">
@@ -97,12 +119,12 @@ function Rail() {
       {/* eslint-disable-next-line @next/next/no-img-element -- a small static PNG, sized */}
       <img src="/admin/logo/openow-logo-dark.png" alt="" width={111} height={24} className="hidden h-6 w-auto self-start pl-4 night:xl:block" />
       <nav aria-label="Main" className="grid gap-1">
-        {places.map(({ href, label, Icon, current, dot }) => (
+        {places.map(({ href, label, Icon, current, dot, dotLabel }) => (
           <Link
             key={href}
             href={href}
             aria-current={current ? "page" : undefined}
-            aria-label={dot ? `${label}, delivery in progress` : undefined}
+            aria-label={dot ? dotLabel : undefined}
             title={label}
             className={cn(item, current ? "bg-brand text-on-fill" : "text-muted hover:bg-canvas hover:text-ink")}
           >
@@ -111,16 +133,6 @@ function Rail() {
             {dot && <span aria-hidden="true" className="absolute top-2.5 left-7 size-2 rounded-full bg-sodium ring-2 ring-surface" />}
           </Link>
         ))}
-        <hr className="my-2 border-line" />
-        <Link
-          href="/rider/support"
-          aria-current={onSupport ? "page" : undefined}
-          title="Customer service"
-          className={cn(item, onSupport ? "bg-brand-soft text-brand-strong" : "text-muted hover:bg-canvas hover:text-ink")}
-        >
-          <Headset aria-hidden="true" className="size-5 shrink-0" />
-          <span className="lg:max-xl:sr-only">Customer service</span>
-        </Link>
       </nav>
     </aside>
   );
@@ -133,13 +145,13 @@ function TabBar() {
       aria-label="Main (phone)"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
     >
-      <div className="mx-auto grid max-w-xl grid-cols-4 px-1">
-        {places.map(({ href, label, Icon, current, dot }) => (
+      <div className="mx-auto grid max-w-xl grid-cols-5 px-1">
+        {places.map(({ href, label, Icon, current, dot, dotLabel }) => (
           <Link
             key={href}
             href={href}
             aria-current={current ? "page" : undefined}
-            aria-label={dot ? `${label}, delivery in progress` : undefined}
+            aria-label={dot ? dotLabel : undefined}
             className={cn("flex min-h-16 flex-col items-center justify-center gap-1 text-xs", current ? "font-bold text-ink" : "font-semibold text-muted")}
           >
             <span className={cn("relative grid h-8 w-14 place-items-center rounded-full", current && "bg-brand text-on-fill")}>
