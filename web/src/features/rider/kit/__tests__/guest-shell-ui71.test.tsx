@@ -11,8 +11,8 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/rider", useRouter: () =
 describe("UI71 signed out: no rider navigation", () => {
   it("hides the sidebar, the tab bar and the bell for a guest", async () => {
     server.use(
-      http.get(`${API}/api/auth/me`, () => HttpResponse.json({ code: "not_authenticated", detail: "x" }, { status: 401 })),
-      http.get(`${API}/api/rider/me`, () => HttpResponse.json({ code: "not_authenticated", detail: "x" }, { status: 401 })),
+      http.get(`${API}/api/auth/me`, () => HttpResponse.json({ code: "not_authenticated", detail: "x" }, { status: 403 })),
+      http.get(`${API}/api/rider/me`, () => HttpResponse.json({ code: "not_authenticated", detail: "x" }, { status: 403 })),
     );
     renderWithQuery(<AppShell role="rider">welcome</AppShell>);
     expect(await screen.findByText("welcome")).toBeTruthy();
