@@ -35,8 +35,23 @@ export async function requestCode(mobile: string) {
   );
 }
 
+/** UI72: a code was sent to this number moments ago. It still works, so go to
+ * the code step with the seconds left; the Resend button counts them down live
+ * (instead of a fixed "Wait 42 seconds" line on the number step). */
+async function requestOrReuseCode(mobile: string) {
+  try {
+    return await requestCode(mobile);
+  } catch (error) {
+    const body = error instanceof ApiError ? (error.body as { code?: string; retry_in_seconds?: number } | null) : null;
+    if (error instanceof ApiError && error.status === 429 && body?.code === "resend_too_soon" && body.retry_in_seconds) {
+      return { expires_in_seconds: body.retry_in_seconds, resend_in_seconds: body.retry_in_seconds };
+    }
+    throw error;
+  }
+}
+
 export function useRequestCode() {
-  return useMutation({ mutationFn: requestCode });
+  return useMutation({ mutationFn: requestOrReuseCode });
 }
 
 export function useVerifyCode() {
