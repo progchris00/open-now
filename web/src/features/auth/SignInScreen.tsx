@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * Sign in (S1-10.2). UI38-2: one centred card in the admin look: a title,
- * one line of help, the number then the code. Phone: full width.
+ * Sign in (S1-10.2). UI38-2: a title, one line of help, the number then the
+ * code. UI62: the form column of the split layout (see SignInFrame).
  */
 import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
@@ -46,7 +46,8 @@ export function SignInScreen({ next }: { next?: string }) {
         <h1 className="text-[1.75rem] leading-tight font-bold">Sign in to Openow</h1>
         <p className="text-muted">No password needed. We text a 6-digit code to your phone.</p>
       </div>
-      <div className="grid gap-5 rounded-card border border-line bg-surface p-5 shadow-raised sm:p-6">
+      {/* UI62: the form sits on the page's own surface; a card only on desktop's canvas. */}
+      <div className="grid gap-5 lg:rounded-card lg:border lg:border-line lg:bg-surface lg:p-6 lg:shadow-raised">
         <CodeForm onSignedIn={(account) => router.replace(safeNext(next) ?? (customerModeOn() ? "/" : homeFor(account.role, account.shop_role)))} />
       </div>
       <p className="text-center text-[0.9375rem]">
