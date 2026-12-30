@@ -14,7 +14,11 @@ const ROLES = ["Order food", "Run a shop", "Deliver with us"];
 export function SignInFrame({ children }: { children: ReactNode }) {
   return (
     <div data-app="rider" className={`${riderFontClass} flex min-h-dvh flex-col bg-canvas lg:flex-row lg:gap-0 lg:p-3`}>
-      <div data-signin-photo="" className="relative h-[min(32vh,15rem)] shrink-0 overflow-hidden bg-night lg:h-auto lg:w-[55%] lg:rounded-[1.75rem]">
+      <aside
+        aria-label="About Openow"
+        data-signin-photo=""
+        className="relative h-[min(32vh,15rem)] shrink-0 overflow-hidden bg-night lg:h-auto lg:w-[55%] lg:rounded-[1.75rem]"
+      >
         {/* eslint-disable-next-line @next/next/no-img-element -- a decorative edited photo, sized by its panel */}
         <img src="/bg/join.webp" alt="" decoding="async" fetchPriority="high" className="absolute inset-0 size-full object-cover object-[50%_30%]" />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night via-night/40 to-transparent" />
@@ -28,7 +32,7 @@ export function SignInFrame({ children }: { children: ReactNode }) {
             ))}
           </ul>
         </div>
-      </div>
+      </aside>
 
       <div className="relative -mt-6 flex flex-1 flex-col rounded-t-[1.75rem] bg-surface lg:mt-0 lg:rounded-none lg:bg-canvas">
         <header className="px-5 pt-6 md:px-10 lg:pt-8">
