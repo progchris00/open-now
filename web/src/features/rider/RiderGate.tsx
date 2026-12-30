@@ -96,17 +96,6 @@ function Hero({ title, children }: { title: string; children?: ReactNode }) {
   );
 }
 
-/** UI52-2: a faint blurred road photo behind the sign-up pages. */
-function PagePhoto() {
-  return (
-    <div
-      aria-hidden="true"
-      data-page-photo=""
-      className="pointer-events-none fixed inset-0 -z-10 bg-[url(/bg/page-rider.webp)] lg:left-20 xl:left-60 bg-cover bg-center opacity-[0.12] print:hidden"
-    />
-  );
-}
-
 function SignUp() {
   const areas = useAreas();
   const signUp = useRiderSignUp();
@@ -116,7 +105,6 @@ function SignUp() {
   const [home, setHome] = useState<string | null>(null);
   return (
     <div className="relative isolate mx-auto grid w-full max-w-xl gap-5">
-      <PagePhoto />
       <Hero title="Deliver with Openow">
         <p className="mt-1.5 max-w-sm text-night-muted">Your town, your hours. Sign up in four short steps.</p>
         <ul aria-label="Why ride with Openow" className="mt-5 flex flex-wrap gap-2">
@@ -231,7 +219,6 @@ function Checklist({ rider }: { rider: Rider }) {
   const done = 1 + Number(rider.has_license) + Number(rider.has_selfie) + Number(rider.orientation_done);
   return (
     <div className="relative isolate mx-auto grid w-full max-w-xl gap-5">
-      <PagePhoto />
       <Hero title="Rider sign-up">
         <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-sodium px-3 py-1.5 text-sm font-bold text-on-sodium">
           <Clock aria-hidden="true" className="size-4" />

@@ -655,16 +655,7 @@ html[data-rider-theme="night"] [data-app="rider"] {
   background-size: 1.1rem;
 }
 
-/* UI52-3 / UI53: each app's page background is an edited Openow photo (UI55: rider only, a street from a tricycle; blurred, no text) under the canvas
-   colour at 88%, so it shows at about 12% and text stays readable. */
-[data-bg="rider"] {
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--color-canvas) 88%, transparent), color-mix(in srgb, var(--color-canvas) 88%, transparent)),
-    url("/bg/page-rider.webp");
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-}
+/* UI64: no app has a page photo now; print still clears any [data-bg] (admin sign-in). */
 @media print {
   [data-bg],
   [data-admin] [data-bg] {

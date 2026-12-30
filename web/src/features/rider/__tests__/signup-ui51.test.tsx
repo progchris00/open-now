@@ -51,11 +51,9 @@ describe("UI51-2 rider sign-up", () => {
     expect(within(items[2]).getByLabelText("Selfie")).toBeTruthy();
   });
 
-  it("UI52-2: the sign-up page sits on a faint blurred road photo", async () => {
+  it("UI64: the sign-up page has no background photo", async () => {
     newRider();
     await screen.findByRole("region", { name: "Deliver with Openow" });
-    const bg = document.querySelector("[data-page-photo]")!;
-    expect(bg.getAttribute("aria-hidden")).toBe("true");
-    expect(bg.className).toContain("bg-[url(/bg/page-rider.webp)]");
+    expect(document.querySelector("[data-page-photo]")).toBeNull();
   });
 });

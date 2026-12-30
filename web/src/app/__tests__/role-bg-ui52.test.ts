@@ -10,7 +10,8 @@ describe("UI52-3 role backgrounds", () => {
 
   it("each app frame names its role for the background", () => {
     expect(read("features/shell/AppShell.tsx")).toContain("data-bg={role}");
-    expect(read("features/rider/kit/RiderShell.tsx")).toContain('data-bg="rider"');
+    // UI64: the rider app has no page background.
+    expect(read("features/rider/kit/RiderShell.tsx")).not.toContain("data-bg");
     expect(read("admin/sign-in/AdminSignIn.tsx")).toContain('data-bg="admin"');
   });
 
