@@ -10,6 +10,8 @@ import Link from "next/link";
 import { type RiderChatRow, useRiderChats } from "@/api/riderChats";
 import { cn } from "@/lib/cn";
 
+import { RiderPage } from "../kit/layout";
+
 const MANILA = "Asia/Manila";
 
 /** "now", "5m", "10:42 AM" today, "Mon" this week, else "Dec 3". */
@@ -77,28 +79,31 @@ export function RiderInbox() {
   const rows = chats.data ?? [];
   const customers = rows.filter((row) => row.kind === "order");
   return (
-    <section aria-labelledby="inbox-title" className="mx-auto grid w-full max-w-2xl min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
-      <h1 id="inbox-title" className="text-2xl font-bold">
-        Messages
-      </h1>
-      {chats.isPending ? (
-        <p className="text-muted">Loading your messages…</p>
-      ) : chats.isError ? (
-        <p role="alert" className="rounded-control bg-canvas p-3 text-muted">
-          Messages could not be loaded. They try again in a few seconds.
-        </p>
-      ) : (
-        <>
-          <ul aria-label="Conversations" className="grid min-w-0">
-            {rows.map((row) => (
-              <Row key={row.kind === "support" ? "support" : row.order_id} row={row} />
-            ))}
-          </ul>
-          {customers.length === 0 && (
-            <p className="text-sm text-muted">Chats with customers appear here while you carry their order, and close an hour after delivery.</p>
-          )}
-        </>
-      )}
-    </section>
+    // UI83: the shared rider frame; the list sits on a card.
+    <RiderPage className="gap-3">
+      <section aria-labelledby="inbox-title" className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
+        <h1 id="inbox-title" className="text-2xl font-bold">
+          Messages
+        </h1>
+        {chats.isPending ? (
+          <p className="text-muted">Loading your messages…</p>
+        ) : chats.isError ? (
+          <p role="alert" className="rounded-control bg-canvas p-3 text-muted">
+            Messages could not be loaded. They try again in a few seconds.
+          </p>
+        ) : (
+          <>
+            <ul aria-label="Conversations" className="grid min-w-0 divide-y divide-line overflow-hidden rounded-card bg-surface p-1">
+              {rows.map((row) => (
+                <Row key={row.kind === "support" ? "support" : row.order_id} row={row} />
+              ))}
+            </ul>
+            {customers.length === 0 && (
+              <p className="text-sm text-muted">Chats with customers appear here while you carry their order, and close an hour after delivery.</p>
+            )}
+          </>
+        )}
+      </section>
+    </RiderPage>
   );
 }

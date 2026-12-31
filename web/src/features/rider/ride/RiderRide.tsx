@@ -17,7 +17,7 @@ import { Field, Input } from "@/components/ui/field";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { formatPeso } from "@/lib/money";
 
-import { ActionDock, Readout, RiderColumns } from "../kit/layout";
+import { ActionDock, Readout, RiderPage } from "../kit/layout";
 import { Banner, StatusPill } from "../ui";
 import { useShareLocation } from "../useShareLocation";
 import { Delivery, SavedTaps } from "./Delivery";
@@ -35,7 +35,8 @@ function Today({ alert }: { alert: number }) {
   const cash = Number(data?.cash_on_hand ?? 0);
   const settle = alert > 0 && cash >= alert;
   return (
-    <section aria-labelledby="today-heading" className="grid gap-5 rounded-card bg-surface p-5">
+    // UI83: a strip under the hero; three tiles in a row when there is room.
+    <section aria-labelledby="today-heading" className="@container grid gap-4 rounded-card bg-surface p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 id="today-heading" className="text-lg font-bold">
           Today
@@ -46,18 +47,18 @@ function Today({ alert }: { alert: number }) {
       </div>
       {data ? (
         <>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-4 @[32rem]:grid-cols-3">
             <Readout label="Earned" value={formatPeso(data.today.fees)} tone="brand" />
             <Readout label="Deliveries" value={data.today.deliveries} />
-          </div>
-          <div className="grid gap-2 border-t border-line pt-4">
-            <Readout label="Cash on hand" value={formatPeso(data.cash_on_hand)} size="sm" tone={settle ? "sodium" : undefined} />
-            {settle && (
-              <div className="flex flex-wrap items-center gap-2">
-                <StatusPill tone="amber">Settle soon</StatusPill>
-                <span className="text-sm text-muted">Pay Openow from your wallet.</span>
-              </div>
-            )}
+            <div className="col-span-2 grid gap-2 border-t border-line pt-4 @[32rem]:col-span-1 @[32rem]:border-t-0 @[32rem]:border-l @[32rem]:pt-0 @[32rem]:pl-4">
+              <Readout label="Cash on hand" value={formatPeso(data.cash_on_hand)} tone={settle ? "sodium" : undefined} />
+              {settle && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusPill tone="amber">Settle soon</StatusPill>
+                  <span className="text-sm text-muted">Pay Openow from your wallet.</span>
+                </div>
+              )}
+            </div>
           </div>
         </>
       ) : (
@@ -100,7 +101,7 @@ export function RiderRide() {
       // Private mode: nothing stored.
     }
     return (
-      <RiderColumns aside={<Today alert={alert} />}>
+      <RiderPage>
         <header className="grid gap-1.5 pt-1">
           <Greeting name={me.data.name} />
           <h1 className="text-readout">You&apos;re offline</h1>
@@ -135,12 +136,13 @@ export function RiderRide() {
             Go online
           </Button>
         </ActionDock>
-      </RiderColumns>
+        <Today alert={alert} />
+      </RiderPage>
     );
   }
 
   return (
-    <RiderColumns aside={<Today alert={alert} />}>
+    <RiderPage>
       {delivered && (
         <p role="status" className="flex items-center gap-3 rounded-card bg-brand-soft p-4 font-bold text-brand-strong">
           <CircleCheck aria-hidden="true" className="size-6 shrink-0" />
@@ -151,6 +153,7 @@ export function RiderRide() {
         <Greeting name={me.data.name} />
       </div>
       <Finding area={me.data.area_name} cash={me.data.cash_on_hand} locationOff={sharing.denied} online={online} />
+      <Today alert={alert} />
       {sharing.denied && (
         <Banner
           tone="amber"
@@ -181,6 +184,6 @@ export function RiderRide() {
           Go offline
         </Button>
       </ActionDock>
-    </RiderColumns>
+    </RiderPage>
   );
 }

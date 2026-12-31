@@ -16,7 +16,7 @@ import { cn } from "@/lib/cn";
 import { formatPeso } from "@/lib/money";
 
 import { Freshness } from "../kit/Freshness";
-import { Readout, RiderColumns } from "../kit/layout";
+import { Readout, RiderPage } from "../kit/layout";
 import { EmptyState } from "../ui";
 
 const PERIODS = [
@@ -96,13 +96,17 @@ export function RiderWallet() {
   const alert = Number(me.data?.cash_alert ?? 0);
 
   const periods = (
-    <section aria-labelledby="all-periods" className="grid gap-3 rounded-card bg-surface p-5">
+    // UI83: three tiles in a row when there is room; a list on narrow phones.
+    <section aria-labelledby="all-periods" className="@container grid gap-3 rounded-card bg-surface p-5">
       <h2 id="all-periods" className="text-lg font-bold">
         All periods
       </h2>
-      <dl className="grid">
+      <dl className="grid @[32rem]:grid-cols-3 @[32rem]:divide-x @[32rem]:divide-line">
         {PERIODS.map(([key, label]) => (
-          <div key={key} className="flex items-baseline justify-between gap-3 border-t border-line py-3 first:border-t-0 first:pt-0">
+          <div
+            key={key}
+            className="flex items-baseline justify-between gap-3 border-t border-line py-3 first:border-t-0 first:pt-0 @[32rem]:flex-col-reverse @[32rem]:justify-end @[32rem]:gap-1 @[32rem]:border-t-0 @[32rem]:px-4 @[32rem]:py-0 @[32rem]:first:pl-0"
+          >
             <dt className="grid">
               <span className="font-semibold">{label}</span>
               <span className="text-sm text-muted">{count(data[key].deliveries)}</span>
@@ -115,41 +119,46 @@ export function RiderWallet() {
   );
 
   return (
-    <RiderColumns aside={periods}>
+    <RiderPage>
       <h1 className="text-readout">Wallet</h1>
       <Freshness updatedAt={earnings.dataUpdatedAt} />
-      <CashOnHand cash={Number(data.cash_on_hand)} alert={alert} />
+      {/* UI83: cash and earnings side by side on wide screens; all periods under them. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-2 xl:items-stretch">
+        <CashOnHand cash={Number(data.cash_on_hand)} alert={alert} />
 
-      <section aria-labelledby="earnings-heading" className="grid gap-4 rounded-card bg-surface p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="earnings-heading" className="text-lg font-bold">
-            Earnings
-          </h2>
-          <div role="radiogroup" aria-label="Period" className="grid w-full grid-cols-3 gap-1 rounded-full bg-canvas p-1 sm:w-auto">
-            {PERIODS.map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                role="radio"
-                aria-checked={pick === key}
-                onClick={() => setPick(key)}
-                className={cn(
-                  "min-h-12 rounded-full px-1.5 text-[0.8125rem] font-bold whitespace-nowrap sm:px-3 sm:text-sm",
-                  pick === key ? "bg-brand text-on-fill" : "text-muted hover:text-ink",
-                )}
-              >
-                {label}
-              </button>
-            ))}
+        <section aria-labelledby="earnings-heading" className="grid gap-4 rounded-card bg-surface p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="earnings-heading" className="text-lg font-bold">
+              Earnings
+            </h2>
+            <div role="radiogroup" aria-label="Period" className="grid w-full grid-cols-3 gap-1 rounded-full bg-canvas p-1 sm:w-auto">
+              {PERIODS.map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="radio"
+                  aria-checked={pick === key}
+                  onClick={() => setPick(key)}
+                  className={cn(
+                    "min-h-12 rounded-full px-1.5 text-[0.8125rem] font-bold whitespace-nowrap sm:px-3 sm:text-sm",
+                    pick === key ? "bg-brand text-on-fill" : "text-muted hover:text-ink",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-        <Readout label={PERIODS.find(([key]) => key === pick)?.[1] ?? "Today"} value={formatPeso(chosen.fees)} size="lg" tone="brand" />
-        <div className="flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem]">
-          <span className="font-semibold">{count(chosen.deliveries)}</span>
-          {chosen.deliveries > 0 && <span className="r-num text-muted">{`${formatPeso(average.toFixed(2))} a delivery`}</span>}
-        </div>
-        {Number(chosen.return_fees) > 0 && <p className="text-sm text-muted">{`Includes ${formatPeso(chosen.return_fees)} in return fees`}</p>}
-      </section>
+          <Readout label={PERIODS.find(([key]) => key === pick)?.[1] ?? "Today"} value={formatPeso(chosen.fees)} size="lg" tone="brand" />
+          <div className="flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem]">
+            <span className="font-semibold">{count(chosen.deliveries)}</span>
+            {chosen.deliveries > 0 && <span className="r-num text-muted">{`${formatPeso(average.toFixed(2))} a delivery`}</span>}
+          </div>
+          {Number(chosen.return_fees) > 0 && <p className="text-sm text-muted">{`Includes ${formatPeso(chosen.return_fees)} in return fees`}</p>}
+        </section>
+      </div>
+
+      {periods}
 
       <section aria-labelledby="delivered-heading" className="grid gap-3">
         <div className="flex items-center justify-between gap-3 px-1">
@@ -183,6 +192,6 @@ export function RiderWallet() {
           </ul>
         )}
       </section>
-    </RiderColumns>
+    </RiderPage>
   );
 }

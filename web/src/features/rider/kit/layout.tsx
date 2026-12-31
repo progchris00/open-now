@@ -23,6 +23,14 @@ export function RiderColumns({ children, aside, className }: { children: ReactNo
   );
 }
 
+/**
+ * UI83: the rider page frame (Ride, Wallet, Orders, Messages, Me): one centred
+ * column, 40rem on phones and up to 56rem on desktop; summaries sit inline.
+ */
+export function RiderPage({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("mx-auto grid w-full max-w-[40rem] grid-cols-[minmax(0,1fr)] content-start gap-5 lg:max-w-[56rem]", className)}>{children}</div>;
+}
+
 /** A label above one figure. Money and counts use tabular figures. */
 export function Readout({
   label,
