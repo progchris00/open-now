@@ -1,7 +1,5 @@
 import { OrdersPage } from "@/features/admin/OrdersPage";
 
-export const metadata = { title: "Orders" };
-
 export default async function Page({
   searchParams,
 }: {

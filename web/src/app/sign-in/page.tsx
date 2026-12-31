@@ -1,7 +1,5 @@
 import { SignInScreen } from "@/features/auth/SignInScreen";
 
-export const metadata = { title: "Sign in" };
-
 export default async function Page({
   searchParams,
 }: {

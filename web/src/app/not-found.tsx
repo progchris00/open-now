@@ -2,8 +2,6 @@ import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
 
-export const metadata = { title: "Page not found" };
-
 /** Any address with no page (F1). */
 export default function NotFound() {
   return (
