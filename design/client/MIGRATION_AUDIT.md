@@ -109,7 +109,7 @@ Priority means impact if left unresolved during migration. Statuses describe onl
 | Needs Improvement | Placeholders explicitly mention future APIs in reporting scripts; no actual submission contract exists. | Define endpoint, payload, authorization, validation, idempotency, and error response for each required operation. | High |
 | Not Applicable | Authentication, roles, and permissions are not evidenced by this frontend. | Do not add auth/role infrastructure until product requirements confirm accounts or protected actions. | Medium |
 | Needs Improvement | Forms include user contact/address and report/photo concepts (`delivery-details`, `report-a-problem`), which will require data handling and privacy decisions if persisted. | Minimize collected data, validate server-side, authorize access, and define retention/upload policy before API implementation. | High |
-| Needs Improvement | No client configuration or environment variable convention exists. | Use client-exposed variables only for non-secret API base URLs; keep database credentials and secrets server-side. | High |
+| Passed | `client/app/.env.example` documents the optional public API origin; no credentials are stored in the frontend. | Keep only non-secret API origins client-exposed; keep database credentials and secrets server-side. | High |
 | Not Applicable | No direct database access from the frontend exists. | Keep MongoDB access exclusively in Express services/models; expose only validated API responses to React. | Low |
 
 ### Performance and accessibility
