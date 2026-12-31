@@ -128,8 +128,8 @@ export function StorePage() {
             <Image
               src="/assets/restaurant-logos/kanto-eats.png"
               alt=""
-              width={1335}
-              height={1310}
+              width={200}
+              height={196}
               sizes="80px"
               priority
             />
