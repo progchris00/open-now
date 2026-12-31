@@ -6,18 +6,19 @@
  * told first: no deliveries until Openow approves. The server refuses while
  * a delivery is in progress and says why.
  */
-import { Camera, Eye, Trash2 } from "lucide-react";
+import { Camera, Eye, IdCard, PlayCircle, ScanFace, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { ApiError } from "@/api/client";
 import { ownPhotoUrl, type Rider, useDeleteRiderPhoto, useRiderPhoto } from "@/api/rider";
-import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
 import { Dialog } from "@/components/ui/dialog";
 import { StatusPill } from "@/features/rider/ui";
+import { cn } from "@/lib/cn";
 
 type Kind = "license" | "selfie";
 const LABEL: Record<Kind, string> = { license: "Driver's license", selfie: "Selfie" };
+const HINT: Record<Kind, string> = { license: "Front side, clear and readable", selfie: "Your face, no cap or sunglasses" };
 const lower = (kind: Kind) => (kind === "license" ? "driver's license" : "selfie");
 
 function messageOf(error: unknown): string {
@@ -67,49 +68,73 @@ function DocumentRow({ kind, has, reviewed }: { kind: Kind; has: boolean; review
     remove.mutate({ kind }, { onError: (e) => setError(messageOf(e)) });
   };
 
+  const tile = has ? "bg-brand-soft text-brand" : "bg-sodium-soft text-sodium-ink";
+  const Icon = kind === "license" ? IdCard : ScanFace;
+  const action =
+    "flex min-h-14 flex-col items-center justify-center gap-1 px-2 text-sm font-semibold hover:bg-canvas disabled:opacity-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand";
+  const picker = (
+    <input
+      id={fileId}
+      type="file"
+      accept="image/*"
+      capture={kind === "selfie" ? "user" : "environment"}
+      aria-label={`${has ? "Replace" : "Add"} ${lower(kind)}`}
+      disabled={busy}
+      className="sr-only"
+      onChange={(event) => {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        void replace(file);
+      }}
+    />
+  );
+
   return (
-    <li aria-label={name} className="grid gap-3 px-5 py-4">
-      <div className="flex min-h-8 items-center justify-between gap-3">
-        <span className="font-medium">{name}</span>
-        <StatusPill tone={has ? "green" : "amber"}>{has ? "Received" : "Missing"}</StatusPill>
+    <li aria-label={name} className="@container overflow-hidden rounded-card border border-line bg-surface">
+      <div className="flex items-start gap-3 p-4">
+        <span aria-hidden="true" className={cn("grid size-12 shrink-0 place-items-center rounded-control", tile)}>
+          <Icon className="size-6" />
+        </span>
+        <div className="grid min-w-0 flex-1 gap-0.5">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <span className="font-bold">{name}</span>
+            <StatusPill tone={has ? "green" : "amber"}>{has ? "Received" : "Missing"}</StatusPill>
+          </div>
+          <p className="text-sm text-muted">{HINT[kind]}</p>
+        </div>
       </div>
-      <div className="flex flex-wrap gap-2">
-        {has && (
-          <Button variant="secondary" disabled={busy} onClick={() => setViewing(true)}>
+
+      {has ? (
+        <div role="group" aria-label={`${name} actions`} className="grid grid-cols-1 divide-y divide-line border-t border-line @[15rem]:grid-cols-3 @[15rem]:divide-x @[15rem]:divide-y-0">
+          <button type="button" disabled={busy} onClick={() => setViewing(true)} className={cn(action, "text-ink")}>
             <Eye aria-hidden="true" className="size-5" />
             View
-          </Button>
-        )}
-        <label
-          htmlFor={fileId}
-          className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-control border border-line bg-surface px-4 font-semibold text-ink hover:bg-canvas has-[:disabled]:opacity-60 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand"
-        >
-          <Camera aria-hidden="true" className="size-5" />
-          {upload.isPending ? "Sending…" : has ? "Replace" : "Add"}
-          <input
-            id={fileId}
-            type="file"
-            accept="image/*"
-            capture={kind === "selfie" ? "user" : "environment"}
-            aria-label={`${has ? "Replace" : "Add"} ${lower(kind)}`}
-            disabled={busy}
-            className="sr-only"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              void replace(file);
-            }}
-          />
-        </label>
-        {has && (
-          <Button variant="secondary" disabled={busy} onClick={() => void del()} className="text-danger">
+          </button>
+          <label htmlFor={fileId} className={cn(action, "cursor-pointer text-ink has-[:disabled]:opacity-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-brand")}>
+            <Camera aria-hidden="true" className="size-5" />
+            {upload.isPending ? "Sending…" : "Replace"}
+            {picker}
+          </label>
+          <button type="button" disabled={busy} onClick={() => void del()} className={cn(action, "text-danger")}>
             <Trash2 aria-hidden="true" className="size-5" />
-            Delete
-          </Button>
-        )}
-      </div>
+            {remove.isPending ? "Deleting…" : "Delete"}
+          </button>
+        </div>
+      ) : (
+        <div className="border-t border-line p-3">
+          <label
+            htmlFor={fileId}
+            className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control bg-brand px-4 font-bold text-on-fill hover:opacity-90 has-[:disabled]:opacity-60 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand"
+          >
+            <Camera aria-hidden="true" className="size-5" />
+            {upload.isPending ? "Sending…" : "Add photo"}
+            {picker}
+          </label>
+        </div>
+      )}
+
       {error && (
-        <p role="alert" className="text-sm font-semibold text-danger">
+        <p role="alert" className="border-t border-line px-4 py-3 text-sm font-semibold text-danger">
           {error}
         </p>
       )}
@@ -124,16 +149,31 @@ function DocumentRow({ kind, has, reviewed }: { kind: Kind; has: boolean; review
   );
 }
 
-/** `receivedOnly`: the sign-up checklist already asks for what's missing. */
-export function DocumentManager({ rider, receivedOnly = false }: { rider: Rider; receivedOnly?: boolean }) {
+/**
+ * `receivedOnly`: the sign-up checklist already asks for what's missing.
+ * `showOrientation`: Me lists the orientation in the same section.
+ */
+export function DocumentManager({ rider, receivedOnly = false, showOrientation = false }: { rider: Rider; receivedOnly?: boolean; showOrientation?: boolean }) {
   const reviewed = rider.status === "approved" || rider.status === "paused";
   const kinds = (["license", "selfie"] as const).filter((kind) => !receivedOnly || (kind === "license" ? rider.has_license : rider.has_selfie));
   if (kinds.length === 0) return null;
   return (
-    <ul aria-label="Your documents" className="grid divide-y divide-line overflow-hidden rounded-card bg-surface">
-      {kinds.map((kind) => (
-        <DocumentRow key={kind} kind={kind} has={Boolean(kind === "license" ? rider.has_license : rider.has_selfie)} reviewed={reviewed} />
-      ))}
-    </ul>
+    <div className="grid gap-2">
+      {reviewed && <p className="px-1 text-sm text-muted">Changing a document pauses deliveries until Openow checks it.</p>}
+      <ul aria-label="Your documents" className="grid gap-3">
+        {kinds.map((kind) => (
+          <DocumentRow key={kind} kind={kind} has={Boolean(kind === "license" ? rider.has_license : rider.has_selfie)} reviewed={reviewed} />
+        ))}
+        {showOrientation && (
+          <li className="flex min-h-14 items-center gap-3 rounded-card border border-line bg-surface px-4 py-3">
+            <span aria-hidden="true" className={cn("grid size-9 shrink-0 place-items-center rounded-full", rider.orientation_done ? "bg-brand-soft text-brand" : "bg-sodium-soft text-sodium-ink")}>
+              <PlayCircle className="size-5" />
+            </span>
+            <span className="flex-1 font-semibold">Orientation video</span>
+            <StatusPill tone={rider.orientation_done ? "green" : "amber"}>{rider.orientation_done ? "Done" : "To do"}</StatusPill>
+          </li>
+        )}
+      </ul>
+    </div>
   );
 }
