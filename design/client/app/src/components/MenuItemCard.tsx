@@ -1,3 +1,4 @@
+import Image from "next/image";
 import styles from "./shared-components.module.css";
 
 export type MenuItem = {
@@ -6,6 +7,9 @@ export type MenuItem = {
   description: string;
   price: number;
   initials: string;
+  imageSrc?: string;
+  imageWidth?: number;
+  imageHeight?: number;
 };
 
 type MenuItemCardProps = {
@@ -30,7 +34,15 @@ export function MenuItemCard({ item, onSelect, onAdd }: MenuItemCardProps) {
         aria-label={`View ${item.name} details`}
       >
         <span className={styles.menuItemMark} aria-hidden="true">
-          {item.initials}
+          {item.imageSrc ? (
+            <Image
+              src={item.imageSrc}
+              alt=""
+              width={item.imageWidth ?? 500}
+              height={item.imageHeight ?? 500}
+              sizes="68px"
+            />
+          ) : item.initials}
         </span>
         <span className={styles.menuItemCopy}>
           <strong>{item.name}</strong>

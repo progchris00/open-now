@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import { BottomNavigation, type NavigationItem } from "../../components/BottomNavigation";
 import { type MenuItem, MenuItemCard } from "../../components/MenuItemCard";
 import { type Restaurant, RestaurantCard } from "../../components/RestaurantCard";
@@ -15,6 +16,9 @@ const menu: MenuItem[] = [
     description: "Slow-braised chicken, garlic rice, pickled vegetables",
     price: 185,
     initials: "CA",
+    imageSrc: "/assets/catalog/menu-items/chicken-adobo.jpeg",
+    imageWidth: 468,
+    imageHeight: 654,
   },
   {
     id: "sisig",
@@ -22,6 +26,9 @@ const menu: MenuItem[] = [
     description: "Sizzling chopped pork, calamansi, steamed rice",
     price: 210,
     initials: "PS",
+    imageSrc: "/assets/catalog/menu-items/pork-sisig.jpeg",
+    imageWidth: 481,
+    imageHeight: 636,
   },
   {
     id: "pancit",
@@ -29,6 +36,9 @@ const menu: MenuItem[] = [
     description: "Wok-tossed noodles, vegetables, citrus",
     price: 165,
     initials: "PC",
+    imageSrc: "/assets/catalog/menu-items/pancit-canton.jpeg",
+    imageWidth: 452,
+    imageHeight: 678,
   },
 ];
 
@@ -109,7 +119,16 @@ export function StorePage() {
         />
 
         <section className={styles.storeIntro} aria-labelledby="store-name">
-          <div className={styles.storeArtwork} aria-hidden="true">KE</div>
+          <div className={styles.storeArtwork}>
+            <Image
+              src="/assets/restaurant-logos/kanto-eats.png"
+              alt=""
+              width={1335}
+              height={1310}
+              sizes="80px"
+              priority
+            />
+          </div>
           <div className={styles.storeInfo}>
             <p className={styles.kicker}>Filipino · Rice meals</p>
             <h1 id="store-name">Kanto Eats</h1>

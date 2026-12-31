@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import type { MenuItem } from "../../components/MenuItemCard";
 import { QuantityControl } from "../../components/QuantityControl";
 import styles from "./storefront.module.css";
@@ -66,7 +67,15 @@ export function ItemSheetDialog({ item, onClose, onAddToCart }: ItemSheetDialogP
           ×
         </button>
         <div className={styles.sheetArtwork} aria-hidden="true">
-          {item.initials}
+          {item.imageSrc ? (
+            <Image
+              src={item.imageSrc}
+              alt=""
+              width={item.imageWidth ?? 500}
+              height={item.imageHeight ?? 500}
+              sizes="(max-width: 480px) 100vw, 448px"
+            />
+          ) : item.initials}
         </div>
         <p className={styles.sheetEyebrow}>Kanto Eats · Rice meals</p>
         <h2 id="item-sheet-title">{item.name}</h2>

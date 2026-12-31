@@ -2,16 +2,16 @@
 @import url("./storefront.css");
 
 .food-image-placeholder--chicken-adobo {
-  background-image: url("../../assets/graphics-illustrations/mobile/shop-page/food-images/chicken-adobo.jpeg");
+  background-image: url("../../assets/catalog/menu-items/chicken-adobo.jpeg");
 }
 .food-image-placeholder--lechon-kawali {
-  background-image: url("../../assets/graphics-illustrations/mobile/shop-page/food-images/lechon-kawali.jpeg");
+  background-image: url("../../assets/catalog/menu-items/lechon-kawali.jpeg");
 }
 .food-image-placeholder--pork-sisig {
-  background-image: url("../../assets/graphics-illustrations/mobile/shop-page/food-images/pork-sisig.jpeg");
+  background-image: url("../../assets/catalog/menu-items/pork-sisig.jpeg");
 }
 .food-image-placeholder--pancit-canton {
-  background-image: url("../../assets/graphics-illustrations/mobile/shop-page/food-images/pancit-canton.jpeg");
+  background-image: url("../../assets/catalog/menu-items/pancit-canton.jpeg");
 }
 
 @media (min-width: 431px) {
