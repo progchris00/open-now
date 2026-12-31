@@ -17,7 +17,6 @@ import { type ReactNode, useEffect } from "react";
 import { useMe } from "@/api/auth";
 import { useRiderMe, useRiderTask } from "@/api/rider";
 import { useRiderChatsUnread } from "@/api/riderChats";
-import { riderFontClass } from "@/app/rider/fonts";
 import { Bell } from "@/features/notifications/Bell";
 import { isCurrent, NAV } from "@/features/shell/nav";
 import { cn } from "@/lib/cn";
@@ -187,7 +186,6 @@ export function RiderShell({ header, children }: { header?: ReactNode; children:
       data-app="rider"
       data-guest={guest ? "" : undefined}
       className={cn(
-        riderFontClass,
         "min-h-dvh bg-canvas text-ink",
         !guest && "lg:grid lg:grid-cols-[5rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)]",
       )}

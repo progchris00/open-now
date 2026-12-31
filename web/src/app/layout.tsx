@@ -4,6 +4,7 @@ import "./globals.css";
 import { Hydrated } from "@/components/Hydrated";
 import { PageTitle } from "@/components/PageTitle";
 
+import { fontVariables } from "./fonts";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={fontVariables}>
       <body>
         <PageTitle />
         <Providers>{children}</Providers>

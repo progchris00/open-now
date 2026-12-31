@@ -8,11 +8,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { riderFontClass } from "@/app/rider/fonts";
 
 export function SignInFrame({ children }: { children: ReactNode }) {
   return (
-    <div data-app="rider" className={`${riderFontClass} relative isolate flex min-h-dvh flex-col bg-brand-strong`}>
+    <div data-app="rider" className={`relative isolate flex min-h-dvh flex-col bg-brand-strong`}>
       <div data-signin-photo="" aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[42vh] overflow-hidden lg:inset-0 lg:h-auto">
         {/* eslint-disable-next-line @next/next/no-img-element -- a decorative edited photo */}
         <img src="/bg/join.webp" alt="" decoding="async" className="size-full object-cover object-[50%_30%]" />
