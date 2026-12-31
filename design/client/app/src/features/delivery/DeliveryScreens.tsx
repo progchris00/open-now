@@ -74,7 +74,7 @@ export function DeliveryScreen({ kind, entityId }: { kind: DeliveryScreenKind; e
   if (kind === "rider-arrived") {
     return (
       <PreviewPageFrame title="Rider arrival" backTo={`/orders/${entityId}`}>
-        <section className={styles.centeredState}><div className={styles.riderAvatar}><Image src="/assets/graphics-illustrations/mobile/order-status/rider-profile.png" alt="" width={152} height={152} sizes="76px" /></div><p className={styles.eyebrow}>Order #{entityId === "preview" ? "ON-48276" : entityId}</p><h2>Your rider is here</h2><h3>Juan Dela Cruz</h3><p>Please meet your rider at the delivery address.</p><button className={styles.secondaryButton} type="button" onClick={() => setStatus("Calling and messaging are not connected in this preview.")}>Contact rider</button>{status ? <p role="status" className={styles.notice}>{status}</p> : null}</section>
+        <section className={styles.centeredState}><div className={styles.riderAvatar}><Image src="/assets/graphics-illustrations/mobile/order-status/rider-profile.png" alt="" width={152} height={152} sizes="5rem" /></div><p className={styles.eyebrow}>Order #{entityId === "preview" ? "ON-48276" : entityId}</p><h2>Your rider is here</h2><h3>Juan Dela Cruz</h3><p>Please meet your rider at the delivery address.</p><button className={styles.secondaryButton} type="button" onClick={() => setStatus("Calling and messaging are not connected in this preview.")}>Contact rider</button>{status ? <p role="status" className={styles.notice}>{status}</p> : null}</section>
       </PreviewPageFrame>
     );
   }

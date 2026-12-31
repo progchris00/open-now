@@ -13,8 +13,8 @@ export function CustomerScreen({ kind }: { kind: CustomerScreenKind }) {
     return (
       <PreviewPageFrame title="Choose your area">
         <div className={styles.heroImage}>
-          <Image src="/assets/graphics-illustrations/mobile/area-picker/antique-landscape.png" alt="Antique landscape" width={1383} height={598} sizes="(max-width: 480px) 100vw, 430px" priority />
-          <div className={styles.heroLogo}><Image src="/assets/logo/opennow-logo.png" alt="OpenNow" width={460} height={136} sizes="145px" /></div>
+          <Image src="/assets/graphics-illustrations/mobile/area-picker/antique-landscape.png" alt="Antique landscape" width={886} height={383} sizes="(max-width: 480px) calc(100vw - 2.3rem), 27.7rem" priority />
+          <div className={styles.heroLogo}><Image src="/assets/logo/opennow-logo.png" alt="OpenNow" width={290} height={86} sizes="145px" /></div>
         </div>
         <section className={styles.intro}>
           <p className={styles.eyebrow}>Delivery where you are</p>
@@ -35,7 +35,7 @@ export function CustomerScreen({ kind }: { kind: CustomerScreenKind }) {
       <PreviewPageFrame title="OpenNow" showNavigation activeItem="home">
         <div className={styles.homeHero}>
           <div><p className={styles.eyebrow}>Delivering to your area</p><h2>Hungry?</h2><p>Open now, delivers to you.</p></div>
-          <Image src="/assets/graphics-illustrations/mobile/home-page/food-delivery-box.png" alt="Food delivery box illustration" width={488} height={452} sizes="(max-width: 480px) 55vw, 244px" />
+          <Image src="/assets/graphics-illustrations/mobile/home-page/food-delivery-box.png" alt="Food delivery box illustration" width={344} height={319} sizes="(max-width: 480px) 36vw, 10.8rem" />
         </div>
         <label className={styles.fieldLabel} htmlFor="home-search">Find a shop or dish</label>
         <input id="home-search" className={styles.field} placeholder="Search nearby" />
@@ -57,10 +57,10 @@ export function CustomerScreen({ kind }: { kind: CustomerScreenKind }) {
   if (kind === "business") {
     return (
       <PreviewPageFrame title="Poblacion Barbershop" backTo="/home">
-        <div className={styles.businessCover}><Image src="/assets/graphics-illustrations/mobile/business-page/barbershop.jpg" alt="Barbershop interior" width={736} height={1096} sizes="(max-width: 480px) 100vw, 430px" /></div>
+        <div className={styles.businessCover}><Image src="/assets/graphics-illustrations/mobile/business-page/barbershop.jpg" alt="Barbershop interior" width={736} height={1096} sizes="(max-width: 480px) 100vw, 30rem" /></div>
         <section className={styles.intro}><p className={styles.eyebrow}>Open today · Quezon City</p><h2>Poblacion Barbershop</h2><p>Good cuts, easy bookings, and friendly local service.</p></section>
         <section className={styles.section}><div className={styles.sectionHeading}><h2>Services</h2><span>Choose a service</span></div>
-          {[["Haircut", "₱350", "/assets/graphics-illustrations/mobile/business-page/haircut.jpg"], ["Beard trim", "₱180", "/assets/graphics-illustrations/mobile/business-page/beard-trim.jpg"], ["Hair wash", "₱120", "/assets/graphics-illustrations/mobile/business-page/hairwash.jpg"]].map(([name, price, image]) => <article className={styles.serviceCard} key={name}><Image src={image} alt="" width={160} height={200} sizes="78px" /><div><h3>{name}</h3><p>About 30 minutes</p><strong>{price}</strong></div><button type="button" onClick={() => setStatus(`${name} booking is not connected in this preview.`)}>Select</button></article>)}
+          {[["Haircut", "₱350", "/assets/graphics-illustrations/mobile/business-page/haircut.jpg"], ["Beard trim", "₱180", "/assets/graphics-illustrations/mobile/business-page/beard-trim.jpg"], ["Hair wash", "₱120", "/assets/graphics-illustrations/mobile/business-page/hairwash.jpg"]].map(([name, price, image]) => <article className={styles.serviceCard} key={name}><Image src={image} alt="" width={160} height={200} sizes="4.5rem" /><div><h3>{name}</h3><p>About 30 minutes</p><strong>{price}</strong></div><button type="button" onClick={() => setStatus(`${name} booking is not connected in this preview.`)}>Select</button></article>)}
         </section>
         {status ? <p className={styles.notice} role="status">{status}</p> : null}
       </PreviewPageFrame>

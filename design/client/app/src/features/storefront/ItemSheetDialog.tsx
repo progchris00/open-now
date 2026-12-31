@@ -83,7 +83,7 @@ export function ItemSheetDialog({ item, onClose, onAddToCart }: ItemSheetDialogP
               alt=""
               width={item.imageWidth ?? 500}
               height={item.imageHeight ?? 500}
-              sizes="(max-width: 480px) 100vw, 448px"
+              sizes="(max-width: 480px) calc(100vw - 2.5rem), 27.5rem"
             />
           ) : item.initials}
         </div>
