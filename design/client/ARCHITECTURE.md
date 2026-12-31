@@ -8,15 +8,15 @@
 - Keep page-specific composition close to its route. Put components in a shared `components/` area only when they have a demonstrated reuse case.
 - Do not add API routes or domain persistence here until the product flows and API contracts are agreed.
 
-## Route and flow map
+## Confirmed route and flow map
 
-Routes below are proposed product paths, not a claim that the static prototype currently navigates between them. Dynamic identifiers are placeholders for future data-backed pages.
+The route map below is the approved first migration target. Dynamic identifiers are placeholders until backend data is available.
 
 | Flow | Proposed route | Prototype screen | Notes |
 |---|---|---|---|
-| Customer | `/area-picker` (proposed) | `mobile/area-picker/area-picker.html` | Entry and service-area selection; destination remains unconfirmed. |
+| Customer | `/area-picker` | `mobile/area-picker/area-picker.html` | Entry and service-area selection; continue opens `/home`. |
 | Customer | `/home` | `mobile/home/home.html` | Browse categories and nearby places. |
-| Commerce | `/` (current app route); `/shops/[shopId]` (proposed data-backed route) | `mobile/shop-page/shop-page.html` | Current storefront route; a dynamic shop route remains a future product decision. |
+| Commerce | `/` (current app route) | `mobile/shop-page/shop-page.html` | Current storefront route. |
 | Commerce | Dialog state on `/` | `mobile/item-sheet/item-sheet.html` | Current item selection is composed as a dialog under the storefront, not a second route. |
 | Commerce | `/cart` | `mobile/cart/cart.html` | Cart review and quantity changes. |
 | Commerce | `/checkout/review` | `mobile/review-and-place/review-and-place.html` | Review before order placement. |
@@ -24,15 +24,15 @@ Routes below are proposed product paths, not a claim that the static prototype c
 | Delivery | `/orders/[orderId]` | `mobile/order-status/order-status.html` | Order status and timeline. |
 | Delivery | `/orders/[orderId]/delivered` | `mobile/delivered/delivered.html` | Delivered state. |
 | Delivery | `/orders/[orderId]/rider-arrived` | `mobile/rider-at-the-door/rider-at-the-door.html` | Rider arrival state. |
-| Delivery | `/orders/[orderId]/states` | `mobile/other-states/other-states.html` | Alternate order states; likely becomes status variants under the order route. |
-| Support | `/orders/[orderId]/report` | `mobile/report-a-problem/report-a-problem.html` | Report an issue with an order. |
-| Support | `/orders/[orderId]/report/unauthorized` | `mobile/i-didnt-place-this-order/report-order.html` | Unauthorized order report. |
+| Delivery | `/orders/[orderId]/states` | `mobile/other-states/other-states.html` | Separate order update preview under the order route. |
+| Support | `/orders/[orderId]/report` and `/report-problem` | `mobile/report-a-problem/report-a-problem.html` | Migrated reporting form; submission remains unconnected. |
+| Support | `/orders/[orderId]/report/unauthorized` and `/report-order` | `mobile/i-didnt-place-this-order/report-order.html` | Migrated reporting form; submission remains unconnected. |
 | Support | `/support/inquiry` | `mobile/inquiry-form/inquiry-form.html` | General inquiry. |
 | Support | `/support/verify` | `mobile/text-code/text-code.html` | Verification code entry. |
 | Support | `/orders/[orderId]/unusual-activity` | `mobile/quick-check-unusual-orders/quick-check-unusual-orders.html` | Review unusual order activity. |
-| Customer | `/businesses/[businessId]` | `mobile/business-page/business-page.html` | Service-business profile; confirm whether it shares commerce routing. |
+| Customer | `/businesses/[businessId]` | `mobile/business-page/business-page.html` | Service-business profile preview; booking remains unconnected. |
 
-The bottom navigation belongs in the customer shell used by home and relevant order states. Checkout, delivery entry, and support pages should use focused layouts when the navigation would distract from the task.
+The bottom navigation belongs in the customer shell used by home and relevant order states. Checkout, delivery entry, and support pages use focused layouts when the navigation would distract from the task.
 
 ## Shared UI boundaries
 
@@ -43,7 +43,7 @@ The bottom navigation belongs in the customer shell used by home and relevant or
 - `FormField`: labeled input or textarea with optional hint/error associations and a feature style hook; share field semantics while keeping validation in each domain form.
 - `StorePage` and `ItemSheet`: one storefront composition with a dialog state for item details; do not carry forward duplicate storefront markup.
 
-Use CSS Modules for feature/component styling and a small global token/reset file. Keep flow-specific content and behavior in route components. Use local React state for dialog/form state; introduce cross-route cart state only when the migrated journey needs it.
+Use CSS Modules for feature/component styling and a small global token/reset file. Keep flow-specific content and behavior in route components. `CartProvider` owns cart lines, delivery address, and instructions across the confirmed storefront, cart, delivery, and checkout routes for the current app session. State resets on refresh until product requirements define persistence.
 
 ### CSS conventions
 
@@ -59,6 +59,11 @@ Use CSS Modules for feature/component styling and a small global token/reset fil
 | `/` | `mobile/shop-page/shop-page.html` and `mobile/item-sheet/item-sheet.html` | `app/src/app/page.tsx`, `app/src/features/storefront/StorePage.tsx`, and `ItemSheetDialog.tsx` |
 | `/report-problem` | `mobile/report-a-problem/report-a-problem.html` | `app/src/app/report-problem/page.tsx` and `app/src/features/reporting/ProblemReportForm.tsx` |
 | `/report-order` | `mobile/i-didnt-place-this-order/report-order.html` | `app/src/app/report-order/page.tsx` and `app/src/features/reporting/UnauthorizedOrderForm.tsx` |
+| `/area-picker`, `/home` | `mobile/area-picker/area-picker.html`, `mobile/home/home.html` | `app/src/app/area-picker/page.tsx`, `app/src/app/home/page.tsx`, and `app/src/features/migration/PrototypeScreens.tsx` |
+| `/businesses/[businessId]` | `mobile/business-page/business-page.html` | `app/src/app/businesses/[businessId]/page.tsx` and `app/src/features/migration/PrototypeScreens.tsx` |
+| `/cart`, `/delivery-details`, `/checkout/review` | `mobile/cart/cart.html`, `mobile/delivery-details/delivery.html`, `mobile/review-and-place/review-and-place.html` | `CartProvider`, `CartPage`, and `CheckoutReviewPage` in `app/src/features/cart/` and `app/src/features/migration/` |
+| `/orders/[orderId]` and child order states | `mobile/order-status/`, `mobile/delivered/`, `mobile/rider-at-the-door/`, `mobile/other-states/`, and `mobile/quick-check-unusual-orders/` | Dynamic pages under `app/src/app/orders/[orderId]/` and `app/src/features/migration/PrototypeScreens.tsx` |
+| `/support/inquiry`, `/support/verify` | `mobile/inquiry-form/inquiry-form.html`, `mobile/text-code/text-code.html` | `app/src/app/support/` and `app/src/features/migration/PrototypeScreens.tsx` |
 
 Shared migrated UI lives in `app/src/components/`; component styles use
 `shared-components.module.css`, while feature styles stay next to their feature.
@@ -69,7 +74,7 @@ Prototype CSS remains separate and is not imported by the Next app.
 1. App shell, Next App Router, global tokens, and CSS Modules are established.
 2. Storefront and item dialog are migrated at `/` as one composed slice.
 3. Reporting flows are migrated at `/report-problem` and `/report-order`.
-4. Continue with product-confirmed cart/review, delivery/order, and remaining
-   support flows; keep each source-to-route mapping in `INTERACTION_INVENTORY.md`.
+4. Continue refining the confirmed cart/review, delivery/order, and support
+   preview routes; keep each source-to-route mapping in `INTERACTION_INVENTORY.md`.
 5. Define API boundaries from confirmed actions before implementing backend
    integration.

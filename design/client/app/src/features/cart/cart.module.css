@@ -1,0 +1,149 @@
+.page {
+  width: min(100%, 30rem);
+  min-height: 100dvh;
+  margin-inline: auto;
+  background: var(--color-surface);
+  box-shadow: 0 0 2rem rgb(24 40 30 / 8%);
+}
+
+.content {
+  padding: 0.55rem 1.15rem 2rem;
+}
+
+.storeHeading {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1.3rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.storeMark,
+.emptyMark {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 1rem;
+  background: var(--color-success-surface);
+  color: var(--color-brand);
+  font-weight: 800;
+}
+
+.storeHeading h1,
+.line h2,
+.emptyState h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.2rem;
+  color: var(--color-muted);
+  font-size: 0.7rem;
+}
+
+.textLink {
+  margin-left: auto;
+  color: var(--color-brand);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.lines {
+  display: grid;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.55rem 1rem;
+  align-items: center;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.lineCopy p {
+  margin: 0.25rem 0;
+  color: var(--color-muted);
+  font-size: 0.76rem;
+}
+
+.lineCopy strong {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.86rem;
+}
+
+.line :global([role="group"]) {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.removeButton {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-danger);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.summary {
+  margin-top: 1.3rem;
+  padding: 1rem;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-subtle);
+}
+
+.summary div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.summary p,
+.emptyState p {
+  margin: 0.55rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.primaryButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3rem;
+  margin-top: 1rem;
+  padding: 0.8rem 1rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-brand);
+  color: white;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.emptyState {
+  display: grid;
+  justify-items: center;
+  padding: 4rem 1rem;
+  text-align: center;
+}
+
+.emptyMark {
+  width: 4rem;
+  height: 4rem;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  font-size: 1.7rem;
+}
+
+.emptyState .primaryButton {
+  justify-content: center;
+  width: 100%;
+}

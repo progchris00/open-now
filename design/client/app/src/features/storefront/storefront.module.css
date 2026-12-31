@@ -169,6 +169,8 @@
   background: #e9efe9;
   color: #202521;
   text-align: left;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 .cartSummaryEmpty {

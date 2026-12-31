@@ -1,0 +1,559 @@
+.page {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  width: min(100%, 30rem);
+  min-height: 100dvh;
+  margin-inline: auto;
+  overflow: hidden;
+  background: var(--color-surface);
+  box-shadow: 0 0 2rem rgb(24 40 30 / 8%);
+}
+
+.content {
+  min-height: 0;
+  overflow: auto;
+  padding: 0.55rem 1.15rem 2rem;
+}
+
+.intro {
+  padding: 1.3rem 0 1rem;
+}
+
+.intro h2,
+.homeHero h2,
+.orderHeading h2,
+.centeredState h2 {
+  margin: 0.2rem 0 0.45rem;
+  color: var(--color-ink);
+  font-size: clamp(1.55rem, 7vw, 2rem);
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+}
+
+.intro p,
+.homeHero p,
+.centeredState > p,
+.orderHeading > p {
+  color: var(--color-muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.eyebrow {
+  margin: 0 0 0.25rem;
+  color: var(--color-brand);
+  font-size: 0.69rem;
+  font-weight: 750;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.heroImage {
+  position: relative;
+  height: 11.5rem;
+  overflow: hidden;
+  border-radius: 1.1rem;
+  background: #e2e8dc;
+}
+
+.heroImage > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.heroLogo {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.7rem;
+  width: 9rem;
+  height: 2.7rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: 0.7rem;
+  background: rgb(255 255 255 / 88%);
+}
+
+.heroLogo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left;
+}
+
+.homeHero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42%;
+  align-items: center;
+  min-height: 9.5rem;
+  margin-top: 0.5rem;
+  padding: 1rem;
+  overflow: hidden;
+  border-radius: 1.2rem;
+  background: linear-gradient(130deg, #136b44, #278954);
+  color: white;
+}
+
+.homeHero h2,
+.homeHero p,
+.homeHero .eyebrow {
+  color: white;
+}
+
+.homeHero > img {
+  width: 100%;
+  height: auto;
+}
+
+.section {
+  margin-top: 1.35rem;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-bottom: 0.65rem;
+}
+
+.sectionHeading h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  letter-spacing: -0.035em;
+}
+
+.sectionHeading > span,
+.sectionHeading > a {
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  text-decoration: none;
+}
+
+.categoryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.categoryTile {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 0.75rem 0.2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.9rem;
+  color: var(--color-ink);
+  font-size: 0.66rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.categoryTile span {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.7rem;
+  background: var(--color-success-surface);
+  color: var(--color-brand);
+  font-size: 1.1rem;
+}
+
+.restaurantCard {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4.7rem;
+  margin-top: 0.55rem;
+  padding: 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.95rem;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.restaurantCard > img {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 0.75rem;
+  object-fit: cover;
+}
+
+.restaurantCard > span:nth-child(2) {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.restaurantCard small {
+  color: var(--color-muted);
+  font-size: 0.68rem;
+}
+
+.restaurantCard > span:last-child {
+  color: var(--color-brand);
+  font-size: 1.3rem;
+}
+
+.fieldLabel {
+  display: block;
+  margin: 1rem 0 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.fieldLabel span {
+  color: var(--color-muted);
+  font-weight: 450;
+}
+
+.field {
+  display: block;
+  width: 100%;
+  min-height: 2.8rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+textarea.field {
+  resize: vertical;
+}
+
+.primaryLink,
+.primaryButton,
+.secondaryLink,
+.secondaryButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 2.9rem;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  font-size: 0.84rem;
+  font-weight: 750;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primaryLink,
+.primaryButton {
+  background: var(--color-brand);
+  color: white;
+}
+
+.primaryButton:disabled {
+  background: #aeb8af;
+  cursor: not-allowed;
+}
+
+.secondaryLink,
+.secondaryButton {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-brand);
+}
+
+.businessCover {
+  height: 13rem;
+  margin-inline: -1.15rem;
+  overflow: hidden;
+  background: #e3ddd1;
+}
+
+.businessCover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+}
+
+.serviceCard {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.serviceCard > img {
+  width: 4.5rem;
+  height: 4rem;
+  border-radius: 0.7rem;
+  object-fit: cover;
+}
+
+.serviceCard h3,
+.serviceCard p {
+  margin: 0 0 0.18rem;
+}
+
+.serviceCard h3 {
+  font-size: 0.85rem;
+}
+
+.serviceCard p,
+.serviceCard strong {
+  color: var(--color-muted);
+  font-size: 0.7rem;
+}
+
+.serviceCard button {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--color-brand);
+  border-radius: 0.6rem;
+  background: white;
+  color: var(--color-brand);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.form {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.form .primaryButton {
+  margin-top: 1.1rem;
+}
+
+.notice {
+  padding: 0.7rem 0.8rem;
+  border-radius: 0.75rem;
+  background: var(--color-success-surface);
+  color: var(--color-success-strong);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.orderHeading {
+  padding: 1.3rem 0 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.statusPill {
+  display: inline-flex;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  background: var(--color-success-surface);
+  color: var(--color-success-strong) !important;
+  font-size: 0.72rem !important;
+  font-weight: 700;
+}
+
+.timeline {
+  display: grid;
+  gap: 0;
+  margin: 1.3rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: 0.35rem 0.6rem;
+  min-height: 3.8rem;
+  color: #8a918b;
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+.timeline li:not(:last-child)::after {
+  position: absolute;
+  top: 1.1rem;
+  bottom: 0;
+  left: 0.46rem;
+  width: 2px;
+  background: var(--color-border);
+  content: "";
+}
+
+.timeline li > span {
+  z-index: 1;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid #c4ccc4;
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+
+.timeline small {
+  grid-column: 2;
+  color: var(--color-muted);
+  font-size: 0.73rem;
+  font-weight: 450;
+}
+
+.timelineDone,
+.timelineCurrent {
+  color: var(--color-ink) !important;
+}
+
+.timelineDone > span,
+.timelineCurrent > span {
+  border-color: var(--color-brand) !important;
+}
+
+.timelineDone > span {
+  background: var(--color-brand) !important;
+}
+
+.actions {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.actions .secondaryLink {
+  justify-content: flex-start;
+  min-height: 2.6rem;
+  margin: 0;
+}
+
+.centeredState {
+  display: grid;
+  justify-items: center;
+  padding: 1.5rem 0.5rem;
+  text-align: center;
+}
+
+.deliveredImage {
+  width: min(100%, 16rem);
+  height: auto;
+  margin-bottom: 1.1rem;
+}
+
+.riderAvatar {
+  width: 5rem;
+  height: 5rem;
+  margin-bottom: 1rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-success-surface);
+}
+
+.riderAvatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.centeredState h2 {
+  margin: 0.2rem 0;
+  font-size: clamp(1.4rem, 6vw, 1.8rem);
+}
+
+.centeredState h3 {
+  margin: 0.2rem 0;
+  font-size: 1rem;
+}
+
+.statusCard,
+.reviewCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-subtle);
+}
+
+.statusCard p,
+.reviewCard p {
+  margin: 0.3rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.statusIcon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #fff0d9;
+  color: #985600;
+  font-weight: 800;
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  padding: 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  font-size: 0.85rem;
+}
+
+.checkRow input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--color-brand);
+}
+
+.helpText {
+  color: var(--color-muted);
+  font-size: 0.74rem;
+  line-height: 1.45;
+}
+
+.chatBubble {
+  width: 84%;
+  padding: 0.8rem;
+  border-radius: 1rem 1rem 1rem 0.25rem;
+  background: var(--color-success-surface);
+  font-size: 0.78rem;
+}
+
+.chatBubble p {
+  margin: 0.35rem 0 0;
+  color: var(--color-muted);
+  line-height: 1.45;
+}
+
+.reviewCard {
+  display: block;
+}
+
+.reviewLine {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.78rem;
+}
+
+.textButton {
+  display: block;
+  margin: 1rem auto;
+  padding: 0.4rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.content a:focus-visible,
+.content button:focus-visible,
+.content input:focus-visible,
+.content select:focus-visible,
+.content textarea:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-brand) 58%, white);
+  outline-offset: 2px;
+}

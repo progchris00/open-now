@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import Link from "next/link";
 import Image from "next/image";
 import { BottomNavigation, type NavigationItem } from "../../components/BottomNavigation";
 import { type CartAddition, type MenuItem, MenuItemCard } from "../../components/MenuItemCard";
 import { type Restaurant, RestaurantCard } from "../../components/RestaurantCard";
 import { ScreenHeader } from "../../components/ScreenHeader";
 import { ItemSheetDialog } from "./ItemSheetDialog";
+import { useCart } from "../cart/CartProvider";
 import styles from "./storefront.module.css";
 
 const menu: MenuItem[] = [
@@ -60,8 +62,8 @@ const nearby: Restaurant[] = [
 ];
 
 const navigation: NavigationItem[] = [
-  { id: "home", label: "Home", href: "/", icon: "⌂" },
-  { id: "search", label: "Explore", icon: "⌕" },
+  { id: "home", label: "Home", href: "/home", icon: "⌂" },
+  { id: "explore", label: "Explore", href: "/", icon: "⌕" },
   { id: "orders", label: "Orders", icon: "▤" },
   { id: "account", label: "Account", icon: "○" },
 ];
@@ -74,30 +76,17 @@ const peso = new Intl.NumberFormat("en-PH", {
 
 export function StorePage() {
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
-  const [cart, setCart] = useState<{
-    count: number;
-    total: number;
-    lines: CartAddition[];
-  }>({
-    count: 0,
-    total: 0,
-    lines: [],
-  });
+  const cart = useCart();
   const [saved, setSaved] = useState(false);
   const [notice, setNotice] = useState("");
 
-  const cartLabel = useMemo(() => {
-    if (!cart.count) return "Your cart is empty";
-    return `${cart.count} ${cart.count === 1 ? "item" : "items"} · ${peso.format(cart.total)}`;
-  }, [cart]);
+  const cartLabel = cart.itemCount === 0
+    ? "Your cart is empty"
+    : `${cart.itemCount} ${cart.itemCount === 1 ? "item" : "items"} · ${peso.format(cart.subtotal)}`;
 
   function addToCart(addition: CartAddition) {
     const { item, quantity, note, totalPrice } = addition;
-    setCart((current) => ({
-      count: current.count + quantity,
-      total: current.total + totalPrice,
-      lines: [...current.lines, addition],
-    }));
+    cart.addLine(addition);
     setNotice(
       `${quantity} ${item.name} added to cart${note ? ". Note saved." : ""}`,
     );
@@ -190,15 +179,15 @@ export function StorePage() {
       </div>
 
       <div className={styles.bottomDock}>
-        <section
-          className={`${styles.cartSummary} ${cart.count === 0 ? styles.cartSummaryEmpty : ""}`}
+        <Link
+          className={`${styles.cartSummary} ${cart.itemCount === 0 ? styles.cartSummaryEmpty : ""}`}
+          href="/cart"
           aria-label="Cart summary"
-          aria-live="polite"
         >
           <span>{cartLabel}</span>
-          <span>{cart.count > 0 ? "Added to your order" : "Add a dish to get started"}</span>
-        </section>
-        <BottomNavigation items={navigation} activeItem="home" />
+          <span>{cart.itemCount > 0 ? "View your order" : "Add a dish to get started"}</span>
+        </Link>
+        <BottomNavigation items={navigation} activeItem="explore" />
       </div>
 
       <ItemSheetDialog

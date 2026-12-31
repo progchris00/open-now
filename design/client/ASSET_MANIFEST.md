@@ -77,7 +77,16 @@ Display sizes below come from the prototype CSS at its 430 px mobile canvas; hig
 | `app/public/assets/catalog/menu-items/lechon-kawali.jpeg` | 52379 | 0 |
 | `app/public/assets/catalog/menu-items/pancit-canton.jpeg` | 56122 | 1 |
 | `app/public/assets/catalog/menu-items/pork-sisig.jpeg` | 82709 | 1 |
-| `app/public/assets/restaurant-logos/kanto-eats.png` | 46235 | 2 |
+| `app/public/assets/graphics-illustrations/mobile/area-picker/antique-landscape.png` | 619910 | 2 |
+| `app/public/assets/graphics-illustrations/mobile/business-page/barbershop.jpg` | 108140 | 3 |
+| `app/public/assets/graphics-illustrations/mobile/business-page/beard-trim.jpg` | 8171 | 1 |
+| `app/public/assets/graphics-illustrations/mobile/business-page/haircut.jpg` | 5513 | 1 |
+| `app/public/assets/graphics-illustrations/mobile/business-page/hairwash.jpg` | 6274 | 1 |
+| `app/public/assets/graphics-illustrations/mobile/delivered/delivered-illustration-transparent.png` | 92429 | 2 |
+| `app/public/assets/graphics-illustrations/mobile/home-page/food-delivery-box.png` | 285857 | 2 |
+| `app/public/assets/graphics-illustrations/mobile/order-status/rider-profile.png` | 15108 | 2 |
+| `app/public/assets/logo/opennow-logo.png` | 27004 | 2 |
+| `app/public/assets/restaurant-logos/kanto-eats.png` | 46235 | 3 |
 | `assets/catalog/menu-items/chicken-adobo.jpeg` | 61373 | 4 |
 | `assets/catalog/menu-items/lechon-kawali.jpeg` | 52379 | 4 |
 | `assets/catalog/menu-items/pancit-canton.jpeg` | 56122 | 4 |
@@ -191,4 +200,4 @@ Display sizes below come from the prototype CSS at its 430 px mobile canvas; hig
 | `assets/restaurant-logos/mobile/casa-grill.png` | 37500 | 1 |
 | `assets/restaurant-logos/mobile/kanto-eats.png` | 46235 | 7 |
 
-Reference check: passed across 57 source files.
+Reference check: passed across 77 source files.

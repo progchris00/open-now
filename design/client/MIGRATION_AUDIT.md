@@ -96,8 +96,8 @@ Priority means impact if left unresolved during migration. Statuses describe onl
 |---|---|---|---|
 | Passed | The storefront and both reporting slices have been converted to JSX and use CSS Modules. | Preserve the static prototypes as visual references while migrating additional routes. | Low |
 | Passed | Item-sheet and reporting interactions now use React-owned state and handlers; the migrated app does not copy the prototype DOM listeners. | Keep one state owner per interactive flow. | Low |
-| Needs Improvement | The Next App Router now maps the storefront and two report flows; the other 13 prototype screens remain unassigned and product flow/navigation destinations are not confirmed. | Confirm the route and flow map before adding routes; continue using the existing Next App Router. | High |
-| Needs Improvement | Cart state is route-local and in-memory; delivery, order, and support state remain in prototype screens. | Keep route-local state until confirmed journeys require sharing; define persistence and transitions before adding global state. | High |
+| Passed | The approved route map now assigns all 13 remaining prototype screens to Next App Router pages, including dynamic business and order paths. | Keep route mappings current as the product journey evolves. | High |
+| Passed | `CartProvider` shares cart lines and delivery details across storefront, cart, delivery, and checkout routes for the current app session. | Keep session state in memory until cart and address persistence requirements are confirmed. | High |
 | Needs Improvement | The two migrated report forms have controlled state and client validation, but report submission and photo upload are unavailable; delivery forms are still prototypes. | Confirm validation, upload, and success/error contracts before connecting form services. | Medium |
 | Passed | Screen boundaries make incremental migration practical. | Migrate vertical slices with one shared layout and a small number of components first. | Low |
 
