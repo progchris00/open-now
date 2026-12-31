@@ -1,4 +1,4 @@
-import { CheckoutReviewPage } from "../../../features/migration/PrototypeScreens";
+import { CheckoutReviewPage } from "../../../features/cart/CheckoutReviewPage";
 
 export const metadata = { title: "Review order" };
 

@@ -59,11 +59,12 @@ Use CSS Modules for feature/component styling and a small global token/reset fil
 | `/` | `mobile/shop-page/shop-page.html` and `mobile/item-sheet/item-sheet.html` | `app/src/app/page.tsx`, `app/src/features/storefront/StorePage.tsx`, and `ItemSheetDialog.tsx` |
 | `/report-problem` | `mobile/report-a-problem/report-a-problem.html` | `app/src/app/report-problem/page.tsx` and `app/src/features/reporting/ProblemReportForm.tsx` |
 | `/report-order` | `mobile/i-didnt-place-this-order/report-order.html` | `app/src/app/report-order/page.tsx` and `app/src/features/reporting/UnauthorizedOrderForm.tsx` |
-| `/area-picker`, `/home` | `mobile/area-picker/area-picker.html`, `mobile/home/home.html` | `app/src/app/area-picker/page.tsx`, `app/src/app/home/page.tsx`, and `app/src/features/migration/PrototypeScreens.tsx` |
-| `/businesses/[businessId]` | `mobile/business-page/business-page.html` | `app/src/app/businesses/[businessId]/page.tsx` and `app/src/features/migration/PrototypeScreens.tsx` |
-| `/cart`, `/delivery-details`, `/checkout/review` | `mobile/cart/cart.html`, `mobile/delivery-details/delivery.html`, `mobile/review-and-place/review-and-place.html` | `CartProvider`, `CartPage`, and `CheckoutReviewPage` in `app/src/features/cart/` and `app/src/features/migration/` |
-| `/orders/[orderId]` and child order states | `mobile/order-status/`, `mobile/delivered/`, `mobile/rider-at-the-door/`, `mobile/other-states/`, and `mobile/quick-check-unusual-orders/` | Dynamic pages under `app/src/app/orders/[orderId]/` and `app/src/features/migration/PrototypeScreens.tsx` |
-| `/support/inquiry`, `/support/verify` | `mobile/inquiry-form/inquiry-form.html`, `mobile/text-code/text-code.html` | `app/src/app/support/` and `app/src/features/migration/PrototypeScreens.tsx` |
+| `/area-picker`, `/home`, `/businesses/[businessId]` | `mobile/area-picker/area-picker.html`, `mobile/home/home.html`, `mobile/business-page/business-page.html` | Customer routes use `app/src/features/customer/CustomerScreens.tsx` |
+| `/cart`, `/delivery-details`, `/checkout/review` | `mobile/cart/cart.html`, `mobile/delivery-details/delivery.html`, `mobile/review-and-place/review-and-place.html` | `CartProvider`, `CartPage`, and `CheckoutReviewPage` in `app/src/features/cart/`; delivery details in `app/src/features/delivery/DeliveryScreens.tsx` |
+| `/orders/[orderId]` and child order states | `mobile/order-status/`, `mobile/delivered/`, `mobile/rider-at-the-door/`, `mobile/other-states/`, and `mobile/quick-check-unusual-orders/` | Dynamic pages under `app/src/app/orders/[orderId]/` and `app/src/features/delivery/DeliveryScreens.tsx` |
+| `/support/inquiry`, `/support/verify` | `mobile/inquiry-form/inquiry-form.html`, `mobile/text-code/text-code.html` | `app/src/app/support/` and `app/src/features/support/SupportScreens.tsx` |
+
+`app/src/features/migration/PrototypeScreens.tsx` is a small route-kind dispatcher for the preview pages. It delegates customer, delivery/order, and support screens to their feature modules. Keep shared preview framing and CSS scoped to those screens until a second confirmed app feature needs the same patterns.
 
 Shared migrated UI lives in `app/src/components/`; component styles use
 `shared-components.module.css`, while feature styles stay next to their feature.
