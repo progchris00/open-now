@@ -5,6 +5,7 @@
  * sample layout's item sheet / item dialog). Escape or the backdrop closes it;
  * focus moves into it when it opens.
  */
+import { X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef } from "react";
 
 import { cn } from "@/lib/cn";
@@ -55,15 +56,18 @@ export function Dialog({ title, onClose, children, className }: DialogProps) {
           className,
         )}
       >
-        <h2 id={titleId} className="pr-10 text-xl font-bold">
+        <h2 id={titleId} className="pr-12 text-xl font-bold">
           {title}
         </h2>
+        {/* UI80: an X icon, not the word; the name stays "Close". */}
         <button
           type="button"
+          aria-label="Close"
+          title="Close"
           onClick={onClose}
-          className="absolute top-4 right-4 rounded-control px-2 py-1 text-muted hover:bg-canvas"
+          className="absolute top-3 right-3 grid size-11 place-items-center rounded-full text-muted hover:bg-canvas hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand pointer-coarse:size-12"
         >
-          Close
+          <X aria-hidden="true" className="size-5" />
         </button>
         <div className="mt-4">{children}</div>
       </div>
