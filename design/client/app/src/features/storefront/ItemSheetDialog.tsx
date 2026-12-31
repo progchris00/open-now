@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import type { MenuItem } from "../../components/MenuItemCard";
+import type { CartAddition, MenuItem } from "../../components/MenuItemCard";
 import { QuantityControl } from "../../components/QuantityControl";
 import styles from "./storefront.module.css";
 
 type ItemSheetDialogProps = {
   item: MenuItem | null;
   onClose: () => void;
-  onAddToCart: (item: MenuItem, quantity: number, note: string) => void;
+  onAddToCart: (addition: CartAddition) => void;
 };
 
 const peso = new Intl.NumberFormat("en-PH", {
@@ -22,6 +22,13 @@ export function ItemSheetDialog({ item, onClose, onAddToCart }: ItemSheetDialogP
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [quantity, setQuantity] = useState(1);
   const [note, setNote] = useState("");
+  const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([]);
+  const selectedOptions = (item?.options ?? []).filter((option) =>
+    selectedOptionIds.includes(option.id),
+  );
+  const unitPrice =
+    (item?.price ?? 0) +
+    selectedOptions.reduce((total, option) => total + option.price, 0);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -30,6 +37,7 @@ export function ItemSheetDialog({ item, onClose, onAddToCart }: ItemSheetDialogP
     if (item && !dialog.open) {
       setQuantity(1);
       setNote("");
+      setSelectedOptionIds([]);
       dialog.showModal();
     } else if (!item && dialog.open) {
       dialog.close();
@@ -81,9 +89,34 @@ export function ItemSheetDialog({ item, onClose, onAddToCart }: ItemSheetDialogP
         <h2 id="item-sheet-title">{item.name}</h2>
         <p className={styles.sheetDescription}>{item.description}</p>
         <div className={styles.sheetPriceRow}>
-          <span>Price</span>
-          <strong>{peso.format(item.price)}</strong>
+          <span>Unit price</span>
+          <strong>{peso.format(unitPrice)}</strong>
         </div>
+        {item.options?.length ? (
+          <fieldset className={styles.optionGroup}>
+            <legend>Make it yours</legend>
+            {item.options.map((option) => {
+              const checked = selectedOptionIds.includes(option.id);
+              return (
+                <label className={styles.optionRow} key={option.id}>
+                  <input
+                    checked={checked}
+                    type="checkbox"
+                    onChange={() =>
+                      setSelectedOptionIds((current) =>
+                        checked
+                          ? current.filter((id) => id !== option.id)
+                          : [...current, option.id],
+                      )
+                    }
+                  />
+                  <span>{option.name}</span>
+                  <strong>+{peso.format(option.price)}</strong>
+                </label>
+              );
+            })}
+          </fieldset>
+        ) : null}
         <label className={styles.noteLabel} htmlFor="item-note">
           Add a note <span>(optional)</span>
         </label>
@@ -107,11 +140,18 @@ export function ItemSheetDialog({ item, onClose, onAddToCart }: ItemSheetDialogP
             className={styles.addToCartButton}
             type="button"
             onClick={() => {
-              onAddToCart(item, quantity, note.trim());
+              onAddToCart({
+                item,
+                quantity,
+                note: note.trim(),
+                options: selectedOptions,
+                unitPrice,
+                totalPrice: unitPrice * quantity,
+              });
               close();
             }}
           >
-            Add · {peso.format(item.price * quantity)}
+            Add · {peso.format(unitPrice * quantity)}
           </button>
         </div>
       </section>

@@ -10,6 +10,22 @@ export type MenuItem = {
   imageSrc?: string;
   imageWidth?: number;
   imageHeight?: number;
+  options?: MenuItemOption[];
+};
+
+export type MenuItemOption = {
+  id: string;
+  name: string;
+  price: number;
+};
+
+export type CartAddition = {
+  item: MenuItem;
+  quantity: number;
+  note: string;
+  options: MenuItemOption[];
+  unitPrice: number;
+  totalPrice: number;
 };
 
 type MenuItemCardProps = {

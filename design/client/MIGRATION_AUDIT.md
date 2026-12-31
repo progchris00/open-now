@@ -84,11 +84,11 @@ Priority means impact if left unresolved during migration. Statuses describe onl
 
 | Status | Finding | Recommended action | Priority |
 |---|---|---|---|
-| Needs Improvement | `mobile/item-sheet/app.js` directly queries and mutates DOM, class names, body overflow, and image markup. | Rebuild modal visibility, selected options, quantity, and note as React state; retain pricing as derived state. | High |
-| Needs Improvement | The item sheet dispatches a custom `opennow:add-to-cart` event; it has no cart service/API wiring in this directory. | Replace with an explicit `onAddToCart` callback and later a cart service boundary. | High |
-| Needs Improvement | `report-a-problem` and `i-didnt-place-this-order` use inline scripts. The former prevents submission with an API TODO; the latter listeners are placeholders. | Move behavior into React page handlers and define pending/success/error states. | High |
-| Needs Improvement | Most visible controls are static prototypes (navigation, quantity, search, filters, select options, checkout, call/message). | Create a screen interaction inventory and preserve only intended behavior; mark prototype-only controls explicitly in the product spec. | High |
-| Needs Improvement | No module system or shared utility layer exists. | Prefer plain React hooks and focused service functions initially; add state libraries only when cross-route state complexity proves necessary. | Medium |
+| Passed | The migrated item sheet uses React state for dialog visibility, add-on selection, quantity, and note; unit and line totals derive from the selected options and quantity. | Retain one React state owner and preserve the native dialog’s keyboard close behavior. | Low |
+| Passed | The React item sheet calls a typed `onAddToCart` callback; the current storefront owns an in-memory cart state. | Connect that callback to a cart service only after persistence and API requirements are defined. | Medium |
+| Needs Improvement | Both report flows now use React handlers with pending/success/error UI and controlled fields. Their injected submitters intentionally return a not-connected error because no report endpoint/upload contract exists. | Define the report API and upload policy, then replace the unavailable submitters. | High |
+| Passed | `INTERACTION_INVENTORY.md` records controls across all 17 screens and distinguishes migrated behavior from prototype-only controls. | Update the inventory as route and interaction decisions are confirmed. | Medium |
+| Passed | The Next app uses focused component modules, React hooks, and a small reporting service boundary. | Keep domain requests in focused service functions; add shared state only when cross-route behavior requires it. | Low |
 
 ### React migration readiness
 

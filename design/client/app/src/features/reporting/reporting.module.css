@@ -1,0 +1,266 @@
+.reportPage {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  width: min(100% - 2rem, 28rem);
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: 0.5rem 0 2rem;
+}
+
+.pageIntro {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.8rem 0 0.55rem;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--color-brand);
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pageIntro h1 {
+  max-width: 17ch;
+  margin: 0;
+  color: var(--color-ink);
+  font-size: clamp(1.55rem, 7vw, 2.2rem);
+  letter-spacing: -0.05em;
+  line-height: 1.08;
+}
+
+.pageIntro > p:last-child {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.form {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1.2rem;
+  background: var(--color-surface);
+  box-shadow: 0 0.6rem 1.8rem rgb(26 44 32 / 5%);
+}
+
+.issueFieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.issueFieldset legend {
+  margin-bottom: 0.6rem;
+  color: var(--color-ink);
+  font-size: 0.87rem;
+  font-weight: 750;
+}
+
+.issueGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.issueOption {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 3.2rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.8rem;
+  color: var(--color-ink);
+  font-size: 0.77rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.issueOption:last-child {
+  grid-column: 1 / -1;
+}
+
+.issueOption input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.issueOption:focus-within {
+  outline: 3px solid color-mix(in srgb, var(--color-brand) 50%, white);
+  outline-offset: 2px;
+}
+
+.issueSelected {
+  border-color: var(--color-brand);
+  background: #eef5ec;
+}
+
+.issueIcon {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  flex: none;
+  border-radius: 0.6rem;
+  background: var(--color-surface);
+  color: var(--color-brand);
+  font-size: 1rem;
+}
+
+.characterCount {
+  justify-self: end;
+  margin: -0.55rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.69rem;
+}
+
+.photoField {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.photoLabel,
+.fieldLabel {
+  color: var(--color-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.photoLabel span,
+.fieldLabel span {
+  color: var(--color-muted);
+  font-weight: 450;
+}
+
+.photoField input[type="file"] {
+  width: 100%;
+  padding: 0.65rem;
+  border: 1px dashed #cbd4c9;
+  border-radius: 0.75rem;
+  background: #f7f8f4;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.fileName {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+}
+
+.orderSummary {
+  display: grid;
+  grid-template-columns: 2.7rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem;
+  border-radius: 0.85rem;
+  background: #f4f5f0;
+}
+
+.orderMark {
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 0.75rem;
+  background: #e5eddf;
+  color: var(--color-brand);
+  font-weight: 800;
+}
+
+.orderSummary h2 {
+  margin: 0;
+  font-size: 0.86rem;
+}
+
+.orderSummary p {
+  margin: 0.15rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+}
+
+.confirmOption {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  color: var(--color-ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.confirmOption input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--color-brand);
+}
+
+.textarea {
+  width: 100%;
+  min-height: 6.5rem;
+  padding: 0.7rem;
+  resize: vertical;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.textarea:focus-visible,
+.photoField input:focus-visible,
+.confirmOption input:focus-visible,
+.submitButton:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-brand) 50%, white);
+  outline-offset: 2px;
+}
+
+.submitButton {
+  min-height: 2.9rem;
+  margin-top: 0.2rem;
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-radius: 0.8rem;
+  background: var(--color-brand);
+  color: white;
+  font-size: 0.84rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.submitButton:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.errorMessage,
+.successMessage {
+  margin: 0;
+  padding: 0.7rem 0.75rem;
+  border-radius: 0.7rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.errorMessage {
+  background: #fff0ee;
+  color: #a52a1d;
+}
+
+.successMessage {
+  background: #eaf5e9;
+  color: #205d36;
+}

@@ -1,19 +1,32 @@
-import type { InputHTMLAttributes } from "react";
+import type {
+  InputHTMLAttributes,
+  TextareaHTMLAttributes,
+} from "react";
 import styles from "./shared-components.module.css";
 
-type FormFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> & {
+type SharedFieldProps = {
   id: string;
   label: string;
   hint?: string;
   error?: string;
 };
 
+type FormFieldProps =
+  | (SharedFieldProps & {
+      as: "textarea";
+      inputProps?: never;
+    } & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "id">)
+  | (SharedFieldProps & {
+      as?: "input";
+    } & Omit<InputHTMLAttributes<HTMLInputElement>, "id">);
+
 export function FormField({
   id,
   label,
   hint,
   error,
-  ...inputProps
+  as = "input",
+  ...fieldProps
 }: FormFieldProps) {
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
@@ -24,13 +37,23 @@ export function FormField({
       <label className={styles.fieldLabel} htmlFor={id}>
         {label}
       </label>
-      <input
-        {...inputProps}
-        aria-describedby={describedBy}
-        aria-invalid={error ? true : undefined}
-        className={`${styles.fieldInput} ${error ? styles.fieldInputError : ""}`}
-        id={id}
-      />
+      {as === "textarea" ? (
+        <textarea
+          {...(fieldProps as TextareaHTMLAttributes<HTMLTextAreaElement>)}
+          aria-describedby={describedBy}
+          aria-invalid={error ? true : undefined}
+          className={`${styles.fieldInput} ${error ? styles.fieldInputError : ""}`}
+          id={id}
+        />
+      ) : (
+        <input
+          {...(fieldProps as InputHTMLAttributes<HTMLInputElement>)}
+          aria-describedby={describedBy}
+          aria-invalid={error ? true : undefined}
+          className={`${styles.fieldInput} ${error ? styles.fieldInputError : ""}`}
+          id={id}
+        />
+      )}
       {hint ? (
         <span className={styles.fieldHint} id={hintId}>
           {hint}

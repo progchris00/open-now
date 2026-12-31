@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import { BottomNavigation, type NavigationItem } from "../../components/BottomNavigation";
-import { type MenuItem, MenuItemCard } from "../../components/MenuItemCard";
+import { type CartAddition, type MenuItem, MenuItemCard } from "../../components/MenuItemCard";
 import { type Restaurant, RestaurantCard } from "../../components/RestaurantCard";
 import { ScreenHeader } from "../../components/ScreenHeader";
 import { ItemSheetDialog } from "./ItemSheetDialog";
@@ -19,6 +19,10 @@ const menu: MenuItem[] = [
     imageSrc: "/assets/catalog/menu-items/chicken-adobo.jpeg",
     imageWidth: 468,
     imageHeight: 654,
+    options: [
+      { id: "extra-rice", name: "Extra rice", price: 20 },
+      { id: "add-egg", name: "Add egg", price: 15 },
+    ],
   },
   {
     id: "sisig",
@@ -57,9 +61,9 @@ const nearby: Restaurant[] = [
 
 const navigation: NavigationItem[] = [
   { id: "home", label: "Home", href: "/", icon: "⌂" },
-  { id: "search", label: "Explore", href: "/explore", icon: "⌕" },
-  { id: "orders", label: "Orders", href: "/orders", icon: "▤" },
-  { id: "account", label: "Account", href: "/account", icon: "○" },
+  { id: "search", label: "Explore", icon: "⌕" },
+  { id: "orders", label: "Orders", icon: "▤" },
+  { id: "account", label: "Account", icon: "○" },
 ];
 
 const peso = new Intl.NumberFormat("en-PH", {
@@ -73,11 +77,11 @@ export function StorePage() {
   const [cart, setCart] = useState<{
     count: number;
     total: number;
-    notes: string[];
+    lines: CartAddition[];
   }>({
     count: 0,
     total: 0,
-    notes: [],
+    lines: [],
   });
   const [saved, setSaved] = useState(false);
   const [notice, setNotice] = useState("");
@@ -87,11 +91,12 @@ export function StorePage() {
     return `${cart.count} ${cart.count === 1 ? "item" : "items"} · ${peso.format(cart.total)}`;
   }, [cart]);
 
-  function addToCart(item: MenuItem, quantity = 1, note = "") {
+  function addToCart(addition: CartAddition) {
+    const { item, quantity, note, totalPrice } = addition;
     setCart((current) => ({
       count: current.count + quantity,
-      total: current.total + item.price * quantity,
-      notes: note ? [...current.notes, `${item.name}: ${note}`] : current.notes,
+      total: current.total + totalPrice,
+      lines: [...current.lines, addition],
     }));
     setNotice(
       `${quantity} ${item.name} added to cart${note ? ". Note saved." : ""}`,
@@ -156,7 +161,16 @@ export function StorePage() {
                 key={item.id}
                 item={item}
                 onSelect={setSelectedItem}
-                onAdd={(selected) => addToCart(selected)}
+                onAdd={(selected) =>
+                  addToCart({
+                    item: selected,
+                    quantity: 1,
+                    note: "",
+                    options: [],
+                    unitPrice: selected.price,
+                    totalPrice: selected.price,
+                  })
+                }
               />
             ))}
           </div>
@@ -189,7 +203,7 @@ export function StorePage() {
       <ItemSheetDialog
         item={selectedItem}
         onClose={() => setSelectedItem(null)}
-        onAddToCart={(item, quantity, note) => addToCart(item, quantity, note)}
+        onAddToCart={addToCart}
       />
       <p className={styles.screenReaderNotice} aria-live="polite">{notice}</p>
     </main>
