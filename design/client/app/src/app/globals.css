@@ -51,3 +51,36 @@ textarea {
   font: inherit;
 }
 
+button,
+a[href] {
+  min-block-size: 2.75rem;
+}
+
+button {
+  min-inline-size: 2.75rem;
+}
+
+:where(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex]:not([tabindex="-1"])
+  ):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-brand) 58%, white);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+

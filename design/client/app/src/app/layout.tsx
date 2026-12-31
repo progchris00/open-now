@@ -8,6 +8,17 @@ export const metadata: Metadata = {
     template: "%s | OpenNow",
   },
   description: "OpenNow mobile experience",
+  openGraph: {
+    type: "website",
+    siteName: "OpenNow",
+    title: "OpenNow",
+    description: "OpenNow mobile experience",
+  },
+  twitter: {
+    card: "summary",
+    title: "OpenNow",
+    description: "OpenNow mobile experience",
+  },
 };
 
 export default function RootLayout({
