@@ -3908,6 +3908,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rider/chats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description UI77: the rider's inbox (support first, then order chats). */
+        get: operations["riderChats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rider/earnings": {
         parameters: {
             query?: never;
@@ -7314,6 +7331,24 @@ export interface components {
         RiderBody: {
             body: string;
         };
+        RiderChatRow: {
+            kind: components["schemas"]["RiderChatRowKindEnum"];
+            order_id: number | null;
+            title: string;
+            subtitle: string;
+            last_message: string;
+            last_from_me: boolean;
+            /** Format: date-time */
+            last_at: string | null;
+            unread: number;
+            open: boolean;
+        };
+        /**
+         * @description * `support` - support
+         *     * `order` - order
+         * @enum {string}
+         */
+        RiderChatRowKindEnum: "support" | "order";
         RiderDelivery: {
             id: number;
             shop_name: string;
@@ -15643,6 +15678,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductReviews"];
+                };
+            };
+        };
+    };
+    riderChats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiderChatRow"][];
                 };
             };
         };

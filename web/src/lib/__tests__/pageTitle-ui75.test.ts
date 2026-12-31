@@ -10,7 +10,7 @@ describe("UI75 tab titles", () => {
     ["/orders/55", "Openow | Order status"],
     ["/sign-in", "Openow | Sign in"],
     ["/rider", "Openow | Ride"],
-    ["/rider/support/chat", "Openow | Messages"],
+    ["/rider/support/chat", "Openow | Customer service"],
     ["/rider/orders/9", "Openow | Order"],
     ["/merchant/products", "Openow | Products"],
     ["/admin", "Openow Admin | Dashboard"],

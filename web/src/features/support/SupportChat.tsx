@@ -19,8 +19,18 @@ import { APP_TONE, ChatBubbles } from "@/components/chat/ChatBubbles";
 import { TypingLine, useSendTyping } from "@/components/chat/typing";
 
 /** UI39-3: riders get the messenger layout; shops keep the card. */
-export function SupportChat({ variant = "card", draft = "", back }: { variant?: "card" | "messenger"; draft?: string; back?: string }) {
-  return variant === "messenger" ? <MessengerChat draft={draft} back={back} /> : <CardChat />;
+export function SupportChat({
+  variant = "card",
+  draft = "",
+  back,
+  backLabel = "Back to Customer service",
+}: {
+  variant?: "card" | "messenger";
+  draft?: string;
+  back?: string;
+  backLabel?: string;
+}) {
+  return variant === "messenger" ? <MessengerChat draft={draft} back={back} backLabel={backLabel} /> : <CardChat />;
 }
 
 function CardChat() {
@@ -131,7 +141,7 @@ const QUICK = ["I'm on my way", "I can't find the customer", "Cash problem", "Ap
  * pinned to the bottom (auto-growing, quick replies that only fill the box),
  * "Jump to latest" when scrolled up, and "Not sent. Tap to retry".
  */
-function MessengerChat({ draft = "", back }: { draft?: string; back?: string }) {
+function MessengerChat({ draft = "", back, backLabel }: { draft?: string; back?: string; backLabel: string }) {
   const chat = useSupportChat();
   const send = useSupportSend();
   // UI61: a topic from the help centre starts the message; never sent for them.
@@ -189,7 +199,7 @@ function MessengerChat({ draft = "", back }: { draft?: string; back?: string }) 
         {back && (
           <Link href={back} className="-ml-2 grid size-10 shrink-0 place-items-center rounded-control hover:bg-canvas">
             <ArrowLeft aria-hidden="true" className="size-5" />
-            <span className="sr-only">Back to Customer service</span>
+            <span className="sr-only">{backLabel}</span>
           </Link>
         )}
         <span className="relative shrink-0">

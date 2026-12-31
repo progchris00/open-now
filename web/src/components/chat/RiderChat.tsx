@@ -10,7 +10,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Keyboard, MessageCircle, Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { api, unwrap } from "@/api/client";
+import { api, ApiError, unwrap } from "@/api/client";
 import type { components } from "@/api/schema";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -41,14 +41,20 @@ function useThread(side: Side, orderId: number) {
   return useQuery({
     queryKey: ["rider-chat", side, orderId],
     queryFn: () => unwrap(api.GET(path(side), { params: { path: { id: orderId } } })) as Promise<Thread>,
-    refetchInterval: POLL_MS,
+    refetchInterval: (query) => (query.state.error instanceof ApiError && query.state.error.status === 404 ? false : POLL_MS),
+    retry: (count, error) => !(error instanceof ApiError && error.status === 404) && count < 3,
   });
 }
 
 const time = (iso: string) =>
   new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 
-function ChatSheet({ side, orderId, name, onClose }: { side: Side; orderId: number; name: string; onClose: () => void }) {
+/**
+ * UI77: the thread itself (messages, quick replies, composer), shared by the
+ * sheet on the Delivery screen and the full-screen chat from the inbox.
+ * `fill` lets the messages take the height they're given.
+ */
+export function ChatBody({ side, orderId, fill = false }: { side: Side; orderId: number; fill?: boolean }) {
   const client = useQueryClient();
   const thread = useThread(side, orderId);
   const [typing, setTyping] = useState(side === "customer");
@@ -77,18 +83,23 @@ function ChatSheet({ side, orderId, name, onClose }: { side: Side; orderId: numb
     end.current?.scrollIntoView?.({ block: "end" });
   }, [count]);
 
+  // The server answers 404 once a chat has closed (or was never this rider's).
+  const gone = thread.error instanceof ApiError && thread.error.status === 404;
+
   const open = thread.data?.open ?? true;
   const messages = thread.data?.messages ?? [];
   return (
-    <Dialog title={`Chat with ${name}`} onClose={onClose} className="grid gap-3">
+    <>
       {thread.isPending ? (
         <p className="text-muted">Loading the chat…</p>
+      ) : gone ? (
+        <p className="rounded-control bg-canvas p-3 text-muted">This chat has closed.</p>
       ) : thread.isError ? (
         <p className="text-muted">The chat could not be loaded. It tries again in a few seconds.</p>
       ) : messages.length === 0 ? (
         <p className="text-muted">{side === "rider" ? "No messages yet. Tap a quick reply to send one." : "No messages yet."}</p>
       ) : (
-        <ol aria-label="Messages" className="grid max-h-[45vh] gap-2 overflow-y-auto">
+        <ol aria-label="Messages" className={cn("grid content-start gap-2 overflow-y-auto", fill ? "min-h-0 flex-1" : "max-h-[45vh]")}>
           {messages.map((m) => {
             const mine = m.side === side;
             return (
@@ -104,7 +115,7 @@ function ChatSheet({ side, orderId, name, onClose }: { side: Side; orderId: numb
         </ol>
       )}
 
-      {!open ? (
+      {gone ? null : !open ? (
         <p className="rounded-control bg-canvas p-3 text-muted">This chat closed when the order ended.</p>
       ) : (
         <>
@@ -161,6 +172,14 @@ function ChatSheet({ side, orderId, name, onClose }: { side: Side; orderId: numb
           )}
         </>
       )}
+    </>
+  );
+}
+
+function ChatSheet({ side, orderId, name, onClose }: { side: Side; orderId: number; name: string; onClose: () => void }) {
+  return (
+    <Dialog title={`Chat with ${name}`} onClose={onClose} className="grid gap-3">
+      <ChatBody side={side} orderId={orderId} />
     </Dialog>
   );
 }

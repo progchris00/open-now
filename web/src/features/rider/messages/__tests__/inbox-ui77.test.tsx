@@ -22,7 +22,7 @@ describe("UI77 rider inbox", () => {
     server.use(http.get(`${API}/api/rider/chats`, () => HttpResponse.json([SUPPORT, ORDER, ENDED])));
     renderWithQuery(<RiderInbox />);
     expect(await screen.findByRole("heading", { name: "Messages" })).toBeTruthy();
-    const rows = within(screen.getByRole("list", { name: "Conversations" })).getAllByRole("link");
+    const rows = within(await screen.findByRole("list", { name: "Conversations" })).getAllByRole("link");
     expect(rows).toHaveLength(3);
     expect(rows[0].getAttribute("href")).toBe("/rider/support/chat");
     expect(rows[0].textContent).toContain("Openow support");
@@ -30,7 +30,7 @@ describe("UI77 rider inbox", () => {
     expect(rows[1].textContent).toContain("You: On my way");
     expect(rows[1].textContent).toContain("Order #12 from Lola's Kitchen");
     expect(rows[2].textContent).toContain("Delivery ended");
-    expect(rows[2].getAttribute("aria-label")).toMatch(/Ben, 2 unread/);
+    expect(rows[2].textContent).toMatch(/Ben.*2 unread/);
   });
 
   it("with only support, says where customer chats will appear", async () => {
@@ -65,5 +65,13 @@ describe("UI77 rider inbox", () => {
     expect(messages.match).toContain("/rider/support/chat");
     expect(pageTitle("/rider/messages")).toBe("Openow | Messages");
     expect(pageTitle("/rider/messages/12")).toBe("Openow | Chat");
+  });
+});
+
+describe("UI77 Messages tab icon", () => {
+  it("is the chat bubble, not the bike", async () => {
+    const { RIDER_ICONS } = await import("@/features/rider/kit/RiderShell");
+    const { MessageCircle } = await import("lucide-react");
+    expect(RIDER_ICONS["/rider/messages"]).toBe(MessageCircle);
   });
 });
