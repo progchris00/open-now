@@ -1,0 +1,299 @@
+.bottomNavigation {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.55rem 0.75rem calc(0.55rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+.navItem,
+.navItemActive {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  color: var(--color-muted);
+  font-size: 0.68rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.navItemActive {
+  color: var(--color-brand);
+}
+
+.navIcon {
+  display: grid;
+  place-items: center;
+  min-height: 1.6rem;
+  font-size: 1.25rem;
+}
+
+.screenHeader {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  min-height: 3.5rem;
+  gap: 0.5rem;
+}
+
+.headerSide {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+.headerActions {
+  justify-content: flex-end;
+}
+
+.backLink {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  color: var(--color-ink);
+  font-size: 1.3rem;
+  text-decoration: none;
+}
+
+.headerTitle {
+  overflow: hidden;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 750;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.restaurantCard {
+  display: grid;
+  grid-template-columns: 3.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.restaurantCard:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--color-brand) 38%, var(--color-border));
+}
+
+.restaurantMark,
+.menuItemMark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 1rem;
+  background: #e9efe3;
+  color: #255741;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.restaurantMark {
+  width: 3.75rem;
+  height: 3.75rem;
+}
+
+.restaurantDetails,
+.menuItemCopy {
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
+}
+
+.restaurantTopline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+}
+
+.openStatus {
+  flex: none;
+  color: #287246;
+  font-size: 0.69rem;
+  font-weight: 700;
+}
+
+.restaurantMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+}
+
+.cardChevron {
+  color: var(--color-muted);
+  font-size: 1.4rem;
+}
+
+.menuItemCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.menuItemSelect {
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menuItemMark {
+  width: 4.25rem;
+  height: 4.25rem;
+  border-radius: 0.85rem;
+  background: #f1e7d5;
+  color: #80502f;
+}
+
+.menuItemCopy strong {
+  overflow: hidden;
+  font-size: 0.91rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuItemCopy > span {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 0.74rem;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.menuItemCopy b {
+  margin-top: 0.1rem;
+  font-size: 0.84rem;
+}
+
+.addMenuItem,
+.quantityButton {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-brand);
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quantityControl {
+  display: inline-grid;
+  grid-template-columns: 2.25rem 2rem 2.25rem;
+  align-items: center;
+  justify-items: center;
+  gap: 0.25rem;
+}
+
+.quantityButton {
+  width: 2rem;
+  height: 2rem;
+}
+
+.quantityButton:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.quantityValue {
+  min-width: 1.5rem;
+  font-size: 0.9rem;
+  font-weight: 750;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.formField {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.fieldLabel {
+  color: var(--color-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.fieldInput {
+  width: 100%;
+  min-height: 2.8rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.fieldInput:focus-visible,
+.backLink:focus-visible,
+.navItem:focus-visible,
+.navItemActive:focus-visible,
+.restaurantCard:focus-visible,
+.menuItemSelect:focus-visible,
+.addMenuItem:focus-visible,
+.quantityButton:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-brand) 58%, white);
+  outline-offset: 2px;
+}
+
+.fieldInputError {
+  border-color: #b42318;
+}
+
+.fieldHint,
+.fieldError {
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
+.fieldHint {
+  color: var(--color-muted);
+}
+
+.fieldError {
+  color: #b42318;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .restaurantCard {
+    transition: none;
+  }
+}

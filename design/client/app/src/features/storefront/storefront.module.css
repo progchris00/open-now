@@ -1,0 +1,356 @@
+.storeShell {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  width: min(100%, 30rem);
+  min-height: 100dvh;
+  margin-inline: auto;
+  overflow: hidden;
+  background: var(--color-surface);
+  box-shadow: 0 0 2rem rgb(24 40 30 / 8%);
+}
+
+.storeContent {
+  min-height: 0;
+  overflow: auto;
+  padding: 0.55rem 1.15rem 2rem;
+  scrollbar-width: thin;
+  scrollbar-color: #d9ded6 transparent;
+}
+
+.headerIconButton {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-brand);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.storeIntro {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.15rem 0 1.1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.storeArtwork {
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  border: 3px solid var(--color-surface);
+  border-radius: 1.5rem;
+  background: #e5eee2;
+  color: #1b5940;
+  font-size: 1.25rem;
+  font-weight: 850;
+  letter-spacing: -0.08em;
+  box-shadow: 0 0.3rem 1rem rgb(24 40 30 / 8%);
+}
+
+.storeInfo {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.storeInfo h1 {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: clamp(1.35rem, 6vw, 1.7rem);
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+
+.storeMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.05rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+}
+
+.openPill {
+  padding: 0.23rem 0.5rem;
+  border-radius: 999px;
+  background: #e7f2e4;
+  color: #226b40;
+  font-size: 0.66rem;
+  font-weight: 750;
+}
+
+.deliveryNotice {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.9rem;
+  padding: 0.75rem 0.8rem;
+  border-radius: 0.85rem;
+  background: #f3f5ef;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+}
+
+.deliveryNotice > span {
+  color: var(--color-brand);
+  font-size: 1.05rem;
+}
+
+.deliveryNotice strong {
+  overflow: hidden;
+  color: var(--color-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuSection,
+.nearbySection {
+  padding-top: 1.4rem;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.45rem;
+}
+
+.sectionHeading h2 {
+  margin: 0.2rem 0 0;
+  color: var(--color-ink);
+  font-size: 1.35rem;
+  letter-spacing: -0.045em;
+}
+
+.sectionCount {
+  padding-bottom: 0.2rem;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+}
+
+.bottomDock {
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.cartButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(100% - 2rem);
+  min-height: 3.25rem;
+  margin: 0.7rem auto 0.3rem;
+  padding: 0.7rem 0.9rem;
+  border: 0;
+  border-radius: 0.85rem;
+  background: var(--color-brand);
+  color: white;
+  text-align: left;
+}
+
+.cartButtonEmpty {
+  background: #eef1eb;
+  color: #667269;
+}
+
+.cartButton span:first-child {
+  font-size: 0.84rem;
+  font-weight: 750;
+}
+
+.cartButton span:last-child {
+  font-size: 0.72rem;
+}
+
+.itemDialog {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, 30rem);
+  max-width: none;
+  max-height: min(90dvh, 48rem);
+  margin: 0 auto;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 1.65rem 1.65rem 0 0;
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.itemDialog::backdrop {
+  background: rgb(18 26 21 / 52%);
+  backdrop-filter: blur(2px);
+}
+
+.itemSheet {
+  position: relative;
+  padding: 0.75rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+  border-radius: 1.65rem 1.65rem 0 0;
+  background: var(--color-surface);
+  box-shadow: 0 -0.6rem 2rem rgb(25 35 28 / 12%);
+}
+
+.sheetHandle {
+  width: 2.5rem;
+  height: 0.25rem;
+  margin: 0 auto 1rem;
+  border-radius: 999px;
+  background: #d9ded8;
+}
+
+.closeButton {
+  position: absolute;
+  top: 0.75rem;
+  right: 1.15rem;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 0;
+  border-radius: 50%;
+  background: #f0f2ed;
+  color: var(--color-ink);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.sheetArtwork {
+  display: grid;
+  place-items: center;
+  height: clamp(8rem, 33vh, 12rem);
+  margin-bottom: 1rem;
+  border-radius: 1.1rem;
+  background: linear-gradient(135deg, #ead5b9, #f4e8d5 55%, #d7e3d1);
+  color: #795637;
+  font-size: 3rem;
+  font-weight: 850;
+  letter-spacing: -0.08em;
+}
+
+.sheetEyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--color-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.itemSheet h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: -0.045em;
+}
+
+.sheetDescription {
+  margin: 0.4rem 0 1rem;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.sheetPriceRow {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.8rem 0;
+  border-block: 1px solid var(--color-border);
+  font-size: 0.88rem;
+}
+
+.sheetPriceRow span {
+  color: var(--color-muted);
+}
+
+.noteLabel {
+  display: block;
+  margin-top: 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.noteLabel span {
+  color: var(--color-muted);
+  font-weight: 450;
+}
+
+.noteInput {
+  display: block;
+  width: 100%;
+  min-height: 4rem;
+  margin-top: 0.4rem;
+  padding: 0.7rem;
+  resize: vertical;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.sheetFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.addToCartButton {
+  flex: 1;
+  min-height: 2.8rem;
+  padding: 0.65rem 0.9rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--color-brand);
+  color: white;
+  font-size: 0.84rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.headerIconButton:focus-visible,
+.cartButton:focus-visible,
+.closeButton:focus-visible,
+.addToCartButton:focus-visible,
+.noteInput:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-brand) 58%, white);
+  outline-offset: 2px;
+}
+
+.screenReaderNotice {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (min-width: 31rem) {
+  .storeShell {
+    min-height: min(100dvh, 58rem);
+    height: 100dvh;
+    border-inline: 1px solid var(--color-border);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .itemDialog::backdrop {
+    backdrop-filter: none;
+  }
+}
