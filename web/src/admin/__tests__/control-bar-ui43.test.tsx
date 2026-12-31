@@ -143,7 +143,8 @@ describe("login on ink (UI43-1)", () => {
     nav.pathname = "/admin/login";
     renderWithQuery(<AdminSignIn />);
     const main = screen.getByRole("main");
-    expect(main.className).toContain("bg-ad-surface");
+    // UI76: the page is a town photo now; the card carries the surface.
+    expect(main.querySelector("[data-login-photo]")).toBeTruthy();
     // UI47-1: no step labels.
     expect(screen.queryByRole("list", { name: "Sign-in steps" })).toBeNull();
     expect(within(main).getByText("For Openow staff.")).toBeTruthy();

@@ -80,7 +80,8 @@ describe("admin sign-in (UI4-1)", () => {
     const user = userEvent.setup();
     const { container } = render();
     const main = screen.getByRole("main");
-    expect(main.className).toContain("bg-ad-surface");
+    // UI76: the page is a town photo under a scrim; the card carries the surface.
+    expect(main.querySelector("[data-login-scrim]")).toBeTruthy();
     expect(main.className).not.toContain("bg-ad-bar");
     // UI45-4: no grid of squares behind the card.
     expect(main.innerHTML).not.toMatch(/bg-\[size:48px_48px\]/);

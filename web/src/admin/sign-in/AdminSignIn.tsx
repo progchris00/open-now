@@ -225,22 +225,30 @@ export function AdminSignIn() {
   const idleMinutes = Number(params.get("mins")) || 30;
   const [step, setStep] = useState<AdminLoginStep | null>(null);
   return (
-    // UI45-2: one wide card centred on the ink screen. A soft green glow gives the page depth;
-    // a thin gold edge tops the card. min-h-dvh with padding (not fixed centring), so the keyboard can scroll the page.
+    // UI45-2: one wide card centred on the page; a thin gold edge tops the card.
+    // UI76: behind it, a drone photo of a provincial town under an ink-green scrim.
+    // Photo: Pexels 7418804 (free licence). min-h-dvh with padding (not fixed centring), so the keyboard can scroll the page.
     <main
       id="content"
       data-bg="admin"
-      className="relative isolate grid min-h-dvh place-items-center overflow-hidden bg-ad-surface px-4 pt-20 pb-10 sm:px-8 sm:py-20"
+      className="relative isolate grid min-h-dvh place-items-center overflow-hidden px-4 pt-20 pb-10 sm:px-8 sm:py-20"
     >
+      <div data-login-photo aria-hidden="true" className="pointer-events-none absolute inset-0 -z-20">
+        <picture>
+          <source media="(max-width: 639px)" srcSet="/admin/bg/login-portrait.webp" />
+          <img src="/admin/bg/login.webp" alt="" decoding="async" fetchPriority="low" className="absolute inset-0 size-full object-cover" />
+        </picture>
+      </div>
       <div
+        data-login-scrim
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_40rem_at_50%_-10%,rgb(46_160_110/0.14),transparent_70%),radial-gradient(40rem_30rem_at_50%_110%,rgb(214_160_60/0.08),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(8_34_23/0.62)_0%,rgb(8_34_23/0.74)_55%,rgb(6_26_18/0.9)_100%)]"
       />
       <ThemeSwitch />
       <div className="grid w-full max-w-[34rem] grid-cols-[minmax(0,1fr)] gap-6">
         <div
           data-card
-          className="relative grid w-full max-w-[34rem] grid-cols-[minmax(0,1fr)] gap-7 overflow-hidden rounded-[1.75rem] border border-ad-line bg-ad-surface px-5 py-9 shadow-[0_30px_70px_-30px_rgb(16_32_26/0.35)] sm:px-12 sm:py-12"
+          className="relative grid w-full max-w-[34rem] grid-cols-[minmax(0,1fr)] gap-7 overflow-hidden rounded-[1.75rem] border border-ad-line bg-ad-surface px-5 py-9 shadow-[0_40px_90px_-30px_rgb(0_0_0/0.6)] sm:px-12 sm:py-12"
         >
           <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-ad-amber to-transparent" />
           <div className="grid justify-items-center gap-5 text-center">
@@ -261,8 +269,8 @@ export function AdminSignIn() {
           )}
           {step ? <CodeStep step={step} next={next} /> : <PasswordStep onDone={setStep} />}
         </div>
-        <p className="flex items-center justify-center gap-2 text-center text-sm text-ad-muted">
-          <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-ad-amber-ink" />
+        <p className="flex items-center justify-center gap-2 text-center text-sm text-white/85">
+          <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-ad-amber" />
           For Openow staff.
         </p>
       </div>
