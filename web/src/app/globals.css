@@ -1,6 +1,4 @@
 @import "tailwindcss";
-/* UI4: the admin console's typeface (files load only where it is used). */
-@import "@fontsource-variable/public-sans";
 
 /*
  * Design tokens (S1-06). These are the only place colours, radii and fonts
@@ -82,7 +80,8 @@
   --text-label--line-height: 1.125rem;
   --text-label--font-weight: 700;
 
-  --font-sans: Arial, Helvetica, sans-serif;
+  /* UI81: Inter for text, Poppins for headings (src/app/fonts.ts). */
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 }
 
 /*
@@ -122,6 +121,15 @@
 
   body {
     @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  /* UI81: headings are Poppins everywhere; everything else stays Inter. */
+  h1,
+  h2,
+  h3,
+  .ad-display {
+    font-family: var(--font-display), var(--font-body), ui-sans-serif, sans-serif;
+    letter-spacing: -0.01em;
   }
 
   :focus-visible {
@@ -208,8 +216,8 @@
   --ad-bar-muted: #a9bcb2;
 
   color-scheme: light;
-  /* UI42-1: Plus Jakarta Sans, shared with the rider app. */
-  font-family: var(--font-rider, "Public Sans Variable"), ui-sans-serif, system-ui, sans-serif;
+  /* UI81: Inter (headings are Poppins, below). */
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   font-weight: 500;
   font-size: 15px;
   line-height: 1.5;
@@ -276,7 +284,7 @@
   outline-offset: 2px;
 }
 
-/* UI42-1: one family; titles are heavier and slightly tighter. */
+/* UI42-1 / UI81: titles (Poppins) are heavier and slightly tighter. */
 [data-admin] h1,
 [data-admin] .ad-display {
   font-weight: 800;
@@ -552,7 +560,7 @@
   --shadow-raised: none;
   --shadow-float: 0 10px 30px rgb(20 35 28 / 0.14), 0 2px 6px rgb(20 35 28 / 0.08);
   --shadow-overlay: 0 16px 40px rgb(20 35 28 / 0.18), 0 2px 8px rgb(20 35 28 / 0.08);
-  font-family: var(--font-rider), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   font-weight: 500;
   background-color: var(--color-canvas);
   color: var(--color-ink);
