@@ -20,6 +20,7 @@ import { MAP_APPS, type MapApp, readMapApp, saveMapApp } from "@/lib/directions"
 
 import { RiderColumns } from "../kit/layout";
 import { StatusPill } from "../ui";
+import { DocumentManager } from "./DocumentManager";
 
 const STATUS: Record<string, [string, "green" | "amber" | "neutral" | "red"]> = {
   pending: ["Waiting for approval", "amber"],
@@ -187,10 +188,10 @@ export function RiderMe() {
         )}
       </div>
       <ul aria-label="Documents" className="grid divide-y divide-line overflow-hidden rounded-card bg-surface">
-        <Doc label="Driver's license" done={Boolean(data.has_license)} />
-        <Doc label="Selfie" done={Boolean(data.has_selfie)} />
         <Doc label="Orientation video" done={Boolean(data.orientation_done)} doneText="Done" />
       </ul>
+      {/* UI78: view, replace or delete; a change goes back to Openow for review. */}
+      <DocumentManager rider={data} />
     </section>
   );
 

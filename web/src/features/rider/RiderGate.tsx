@@ -20,6 +20,7 @@ import { ErrorState, LoadingState } from "@/components/ui/states";
 import { SignedInLock } from "@/features/account/LockedScreen";
 import { PausedFor } from "@/features/account/PausedNotice";
 
+import { DocumentManager } from "./me/DocumentManager";
 import { RiderWelcome } from "./RiderWelcome";
 import { cn } from "@/lib/cn";
 
@@ -232,12 +233,17 @@ function Checklist({ rider }: { rider: Rider }) {
   const done = 1 + Number(rider.has_license) + Number(rider.has_selfie) + Number(rider.orientation_done);
   return (
     <div className="relative isolate mx-auto grid w-full max-w-xl gap-5">
-      <Hero title="Rider sign-up">
+      {/* UI78: an approved rider who changed a document is back in review. */}
+      <Hero title={rider.docs_changed_at ? "Openow is checking your documents" : "Rider sign-up"}>
         <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-sodium px-3 py-1.5 text-sm font-bold text-on-sodium">
           <Clock aria-hidden="true" className="size-4" />
           Waiting for approval
         </p>
-        <p className="mt-2 max-w-sm text-night-muted">Finish the steps below; we will text you when you&apos;re approved.</p>
+        <p className="mt-2 max-w-sm text-night-muted">
+          {rider.docs_changed_at
+            ? "Your documents changed, so you can't take deliveries until Openow approves them. We will text you."
+            : "Finish the steps below; we will text you when you're approved."}
+        </p>
       </Hero>
       <Progress done={done} />
       <ol aria-label="Your steps" className="grid gap-3">
@@ -265,6 +271,14 @@ function Checklist({ rider }: { rider: Rider }) {
           </div>
         </StepRow>
       </ol>
+      {(rider.has_license || rider.has_selfie) && (
+        <section aria-labelledby="checklist-docs" className="grid gap-2">
+          <h2 id="checklist-docs" className="px-1 text-sm font-bold text-muted">
+            Received documents
+          </h2>
+          <DocumentManager rider={rider} receivedOnly />
+        </section>
+      )}
     </div>
   );
 }

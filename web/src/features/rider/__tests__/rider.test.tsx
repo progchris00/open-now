@@ -120,7 +120,8 @@ describe("RiderGate (R1)", () => {
 
     expect(await screen.findByText(/Waiting for approval/)).toBeTruthy();
     expect(screen.getByText("Driver's license received.")).toBeTruthy();
-    expect(screen.getByLabelText("Selfie")).toBeTruthy();
+    // UI78: "Your documents" below also names the selfie row; this is the upload step.
+    expect(screen.getByLabelText("Selfie", { selector: "input" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Watch the orientation video" }).getAttribute("href")).toBe(
       "https://example.org/video",
     );
