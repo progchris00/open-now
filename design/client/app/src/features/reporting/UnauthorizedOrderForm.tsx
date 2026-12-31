@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { FormField } from "../../components/FormField";
 import type {
   ReportSubmitter,
   UnauthorizedOrderPayload,
@@ -68,12 +69,16 @@ export function UnauthorizedOrderForm({ submitReport }: UnauthorizedOrderFormPro
         <span>I didn’t place this order</span>
       </label>
 
-      <label className={styles.fieldLabel} htmlFor="unauthorized-description">
-        Additional information <span>(optional)</span>
-      </label>
-      <textarea
-        className={styles.textarea}
+      <FormField
+        as="textarea"
+        fieldClassName={styles.textarea}
         id="unauthorized-description"
+        label={
+          <>
+            Additional information{" "}
+            <span className={styles.optionalLabel}>(optional)</span>
+          </>
+        }
         maxLength={500}
         placeholder="Anything else?"
         value={description}

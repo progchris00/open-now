@@ -6,9 +6,10 @@ import styles from "./shared-components.module.css";
 
 type SharedFieldProps = {
   id: string;
-  label: string;
+  label: React.ReactNode;
   hint?: string;
   error?: string;
+  fieldClassName?: string;
 };
 
 type FormFieldProps =
@@ -25,12 +26,18 @@ export function FormField({
   label,
   hint,
   error,
+  fieldClassName,
   as = "input",
   ...fieldProps
 }: FormFieldProps) {
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
+  const inputClassName = [
+    styles.fieldInput,
+    error ? styles.fieldInputError : "",
+    fieldClassName ?? "",
+  ].filter(Boolean).join(" ");
 
   return (
     <div className={styles.formField}>
@@ -42,7 +49,7 @@ export function FormField({
           {...(fieldProps as TextareaHTMLAttributes<HTMLTextAreaElement>)}
           aria-describedby={describedBy}
           aria-invalid={error ? true : undefined}
-          className={`${styles.fieldInput} ${error ? styles.fieldInputError : ""}`}
+          className={inputClassName}
           id={id}
         />
       ) : (
@@ -50,7 +57,7 @@ export function FormField({
           {...(fieldProps as InputHTMLAttributes<HTMLInputElement>)}
           aria-describedby={describedBy}
           aria-invalid={error ? true : undefined}
-          className={`${styles.fieldInput} ${error ? styles.fieldInputError : ""}`}
+          className={inputClassName}
           id={id}
         />
       )}

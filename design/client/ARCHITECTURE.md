@@ -40,7 +40,7 @@ The bottom navigation belongs in the customer shell used by home and relevant or
 - `BottomNavigation`: typed route links and active destination, used only on screens that show the existing bottom navigation.
 - `RestaurantCard` and `MenuItemCard`: extract when their data shapes are shared by browse and storefront screens.
 - `QuantityControl`: controlled value, minimum, change callback, and accessible label; use in cart and item selection.
-- Labeled field and error-message primitives: share semantics and presentation while keeping validation in each domain form.
+- `FormField`: labeled input or textarea with optional hint/error associations and a feature style hook; share field semantics while keeping validation in each domain form.
 - `StorePage` and `ItemSheet`: one storefront composition with a dialog state for item details; do not carry forward duplicate storefront markup.
 
 Use CSS Modules for feature/component styling and a small global token/reset file. Keep flow-specific content and behavior in route components. Use local React state for dialog/form state; introduce cross-route cart state only when the migrated journey needs it.

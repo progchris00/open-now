@@ -220,6 +220,11 @@
   line-height: 1.5;
 }
 
+.optionalLabel {
+  color: var(--color-muted);
+  font-weight: 450;
+}
+
 .textarea:focus-visible,
 .photoField input:focus-visible,
 .confirmOption input:focus-visible,
