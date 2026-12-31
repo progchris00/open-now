@@ -10,12 +10,12 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.permissions import CanOrder, IsAdmin, IsMerchant
+from accounts.permissions import CanOrder, IsAdmin, IsMerchant, IsRider
 from audit.log import record
 from catalog.models import Shop
 from catalog.services import merchant_shop
 
-from . import rider_chat, services
+from . import rider_chat, rider_inbox, services
 from .models import Conversation, Message
 
 
@@ -431,3 +431,33 @@ class CustomerSideReadView(_RiderChatReadBase):
     )
     def post(self, request, id: int):
         return super().post(request, id)
+
+
+class RiderChatRowSerializer(serializers.Serializer):
+    kind = serializers.ChoiceField(choices=["support", "order"])
+    order_id = serializers.IntegerField(allow_null=True)
+    title = serializers.CharField()
+    subtitle = serializers.CharField()
+    last_message = serializers.CharField(allow_blank=True)
+    last_from_me = serializers.BooleanField()
+    last_at = serializers.DateTimeField(allow_null=True)
+    unread = serializers.IntegerField()
+    open = serializers.BooleanField()
+
+
+class RiderChatsView(APIView):
+    """UI77: the rider's inbox (support first, then order chats)."""
+
+    permission_classes = [IsRider]
+
+    @extend_schema(
+        operation_id="riderChats", responses={200: RiderChatRowSerializer(many=True)}
+    )
+    def get(self, request):
+        from riders.models import Rider
+
+        rider = Rider.objects.filter(user=request.user).first()
+        if rider is None:
+            raise Http404
+        rows = rider_inbox.rows_for(rider)
+        return Response(RiderChatRowSerializer(rows, many=True).data)

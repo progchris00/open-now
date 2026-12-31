@@ -3,6 +3,8 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    # UI77: the rider's inbox.
+    path("rider/chats", views.RiderChatsView.as_view(), name="rider-chats"),
     # UI44-2: the rider and the customer about one order.
     path(
         "rider/orders/<int:id>/chat",
