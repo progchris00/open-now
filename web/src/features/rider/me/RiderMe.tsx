@@ -18,7 +18,6 @@ import { CustomerModeSwitch } from "@/features/shell/CustomerModeSwitch";
 import { cn } from "@/lib/cn";
 import { MAP_APPS, type MapApp, readMapApp, saveMapApp } from "@/lib/directions";
 
-import { RiderColumns } from "../kit/layout";
 import { StatusPill } from "../ui";
 import { DocumentManager } from "./DocumentManager";
 
@@ -44,7 +43,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
       <h2 id={id} className="px-1 text-sm font-bold text-muted">
         {title}
       </h2>
-      <div className="grid divide-y divide-line overflow-hidden rounded-card bg-surface">{children}</div>
+      <div className="grid content-start divide-y divide-line overflow-hidden rounded-card bg-surface">{children}</div>
     </section>
   );
 }
@@ -184,7 +183,8 @@ export function RiderMe() {
   );
 
   return (
-    <RiderColumns aside={documents}>
+    // UI82: one column, documents under the profile (blockers first); desktop pairs cards instead of a side rail.
+    <div data-me-page className="mx-auto grid w-full max-w-[40rem] grid-cols-[minmax(0,1fr)] content-start gap-6 lg:max-w-[56rem]">
       <section aria-labelledby="profile-name" className="flex items-center gap-4 pt-1">
         <span aria-hidden="true" className="grid size-[4.5rem] shrink-0 place-items-center rounded-full bg-brand text-2xl font-extrabold text-on-fill">
           {initials(data.name || "")}
@@ -215,37 +215,44 @@ export function RiderMe() {
         </div>
       </section>
 
-      <Group title="Ride settings">
-        {/* UI59: day or night is the icon in the header, not a section here. */}
-        <Row>
-          <MapAppChoice />
-        </Row>
-        {/* UI20-2: a chime and desktop notifications for offers and messages. */}
-        <Row>
-          <AlertSettings who="rider" />
-        </Row>
-      </Group>
+      {documents}
 
-      <Group title="Help and updates">
-        <LinkRow href="/rider/support" icon={<Headset aria-hidden="true" className="size-5" />} label="Customer service" hint="Chat with the Openow team" />
-        <LinkRow href="/rider/notifications" icon={<Bell aria-hidden="true" className="size-5" />} label="Notifications" hint="Offers, orders and money updates" />
-      </Group>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-2 xl:items-start">
+        <Group title="Ride settings">
+          {/* UI59: day or night is the icon in the header, not a section here. */}
+          <Row>
+            <MapAppChoice />
+          </Row>
+          {/* UI20-2: a chime and desktop notifications for offers and messages. */}
+          <Row>
+            <AlertSettings who="rider" />
+          </Row>
+        </Group>
 
-      <Group title="Account">
-        <Row>
-          <CustomerModeSwitch />
-        </Row>
-      </Group>
+        {/* UI82: help, account and sign out share the right column on wide screens. */}
+        <div className="grid content-start gap-6">
+          <Group title="Help and updates">
+            <LinkRow href="/rider/support" icon={<Headset aria-hidden="true" className="size-5" />} label="Customer service" hint="Chat with the Openow team" />
+            <LinkRow href="/rider/notifications" icon={<Bell aria-hidden="true" className="size-5" />} label="Notifications" hint="Offers, orders and money updates" />
+          </Group>
 
-      <button
-        type="button"
-        disabled={signOut.isPending}
-        onClick={() => signOut.mutate()}
-        className="flex min-h-14 items-center justify-center gap-2 rounded-card bg-surface font-bold text-danger hover:bg-danger-soft disabled:opacity-50"
-      >
-        <LogOut aria-hidden="true" className="size-5" />
-        Sign out
-      </button>
-    </RiderColumns>
+          <Group title="Account">
+            <Row>
+              <CustomerModeSwitch />
+            </Row>
+          </Group>
+
+          <button
+            type="button"
+            disabled={signOut.isPending}
+            onClick={() => signOut.mutate()}
+            className="flex min-h-14 items-center justify-center gap-2 rounded-card bg-surface font-bold text-danger hover:bg-danger-soft disabled:opacity-50"
+          >
+            <LogOut aria-hidden="true" className="size-5" />
+            Sign out
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }

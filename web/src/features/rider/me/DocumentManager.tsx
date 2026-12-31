@@ -158,14 +158,15 @@ export function DocumentManager({ rider, receivedOnly = false, showOrientation =
   const kinds = (["license", "selfie"] as const).filter((kind) => !receivedOnly || (kind === "license" ? rider.has_license : rider.has_selfie));
   if (kinds.length === 0) return null;
   return (
-    <div className="grid gap-2">
+    <div className="@container grid gap-2">
       {reviewed && <p className="px-1 text-sm text-muted">Changing a document pauses deliveries until Openow checks it.</p>}
-      <ul aria-label="Your documents" className="grid gap-3">
+      {/* UI82: side by side when there is room (desktop Me); one column in narrow places. */}
+      <ul aria-label="Your documents" className="grid grid-cols-[minmax(0,1fr)] gap-3 @[40rem]:grid-cols-2">
         {kinds.map((kind) => (
           <DocumentRow key={kind} kind={kind} has={Boolean(kind === "license" ? rider.has_license : rider.has_selfie)} reviewed={reviewed} />
         ))}
         {showOrientation && (
-          <li className="flex min-h-14 items-center gap-3 rounded-card border border-line bg-surface px-4 py-3">
+          <li className="col-span-full flex min-h-14 items-center gap-3 rounded-card border border-line bg-surface px-4 py-3">
             <span aria-hidden="true" className={cn("grid size-9 shrink-0 place-items-center rounded-full", rider.orientation_done ? "bg-brand-soft text-brand" : "bg-sodium-soft text-sodium-ink")}>
               <PlayCircle className="size-5" />
             </span>
