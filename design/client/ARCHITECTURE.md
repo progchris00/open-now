@@ -38,9 +38,10 @@ The bottom navigation belongs in the customer shell used by home and relevant or
 
 - `ScreenHeader`: title, optional back destination, and optional right action. Keep decorative hero headers local.
 - `BottomNavigation`: typed route links and active destination, used only on screens that show the existing bottom navigation.
+- `PreviewPageFrame`: shared header, content frame, and optional navigation for the migrated preview routes. It stays under `features/migration/` because it is scoped to those screens.
 - `RestaurantCard` and `MenuItemCard`: extract when their data shapes are shared by browse and storefront screens.
 - `QuantityControl`: controlled value, minimum, change callback, and accessible label; use in cart and item selection.
-- `FormField`: labeled input or textarea with optional hint/error associations and a feature style hook; share field semantics while keeping validation in each domain form.
+- `FormField`: labeled input or textarea with optional hint/error associations and feature style hooks; reporting, delivery details, and support screens use the same field semantics while keeping validation in each domain form.
 - `StorePage` and `ItemSheet`: one storefront composition with a dialog state for item details; do not carry forward duplicate storefront markup.
 
 Use CSS Modules for feature/component styling and a small global token/reset file. Keep flow-specific content and behavior in route components. `CartProvider` owns cart lines, delivery address, and instructions across the confirmed storefront, cart, delivery, and checkout routes for the current app session. State resets on refresh until product requirements define persistence.

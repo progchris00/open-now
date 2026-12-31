@@ -9,6 +9,8 @@ type SharedFieldProps = {
   label: React.ReactNode;
   hint?: string;
   error?: string;
+  containerClassName?: string;
+  labelClassName?: string;
   fieldClassName?: string;
 };
 
@@ -26,6 +28,8 @@ export function FormField({
   label,
   hint,
   error,
+  containerClassName,
+  labelClassName,
   fieldClassName,
   as = "input",
   ...fieldProps
@@ -40,8 +44,8 @@ export function FormField({
   ].filter(Boolean).join(" ");
 
   return (
-    <div className={styles.formField}>
-      <label className={styles.fieldLabel} htmlFor={id}>
+    <div className={[styles.formField, containerClassName].filter(Boolean).join(" ")}>
+      <label className={[styles.fieldLabel, labelClassName].filter(Boolean).join(" ")} htmlFor={id}>
         {label}
       </label>
       {as === "textarea" ? (

@@ -207,6 +207,10 @@
   font-weight: 450;
 }
 
+.fieldGroup {
+  display: contents;
+}
+
 .field {
   display: block;
   width: 100%;
