@@ -17,7 +17,7 @@ import { cn } from "@/lib/cn";
 import { formatPeso } from "@/lib/money";
 
 import { Freshness } from "./kit/Freshness";
-import { RiderColumns } from "./kit/layout";
+import { RiderPage } from "./kit/layout";
 import { EmptyState, StatusPill } from "./ui";
 
 const TZ = "Asia/Manila";
@@ -128,20 +128,26 @@ export function RiderOrders() {
     router.replace(pathname, { scroll: false });
   };
 
+  // UI83: the total sits in the title row (right on wide screens), not in a side column.
   const summary = totals ? (
-    <section aria-labelledby="orders-total" className="grid gap-1 rounded-card bg-surface p-5">
+    <section aria-labelledby="orders-total" aria-live="polite" className="grid gap-0.5 sm:text-right">
       <h2 id="orders-total" className="text-sm font-semibold text-muted">
         {filtered ? "These orders" : "This month"}
       </h2>
-      <p className="r-num text-readout text-brand-strong night:text-brand">{formatPeso(totals.fees)}</p>
-      <p className="font-semibold">{`earned from ${totals.orders} ${totals.orders === 1 ? "order" : "orders"}`}</p>
+      <p className="r-num text-[1.625rem] leading-tight font-extrabold whitespace-nowrap text-brand-strong night:text-brand">{formatPeso(totals.fees)}</p>
+      <p className="text-sm font-semibold">{`earned from ${totals.orders} ${totals.orders === 1 ? "order" : "orders"}`}</p>
     </section>
   ) : null;
 
   return (
-    <RiderColumns aside={summary}>
-      <h1 className="text-readout">Orders</h1>
-      <Freshness updatedAt={list.dataUpdatedAt} />
+    <RiderPage>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="grid gap-1">
+          <h1 className="text-readout">Orders</h1>
+          <Freshness updatedAt={list.dataUpdatedAt} />
+        </div>
+        {summary}
+      </div>
 
       <div className="grid gap-2.5">
         <label className="flex min-h-12 items-center gap-2 rounded-full border border-field bg-surface px-4 focus-within:border-brand focus-within:ring-4 focus-within:ring-focus">
@@ -159,16 +165,13 @@ export function RiderOrders() {
             className="min-w-0 flex-1 bg-transparent outline-none"
           />
         </label>
-        <Chips label="Status" options={STATUS} value={status} onChange={(v) => (setStatus(v), sync({ status: v }))} />
-        <Chips label="When" options={WHEN} value={when} onChange={(v) => (setWhen(v), sync({ when: v }))} />
-        <Chips label="Payment" options={PAYMENT} value={payment} onChange={(v) => (setPayment(v), sync({ payment: v }))} />
+        {/* UI83: the three filter groups share one wrapping row on wide screens. */}
+        <div className="grid gap-2.5 xl:flex xl:flex-wrap xl:items-center xl:gap-x-6">
+          <Chips label="Status" options={STATUS} value={status} onChange={(v) => (setStatus(v), sync({ status: v }))} />
+          <Chips label="When" options={WHEN} value={when} onChange={(v) => (setWhen(v), sync({ when: v }))} />
+          <Chips label="Payment" options={PAYMENT} value={payment} onChange={(v) => (setPayment(v), sync({ payment: v }))} />
+        </div>
       </div>
-
-      {totals && (
-        <p className="text-sm font-semibold text-muted xl:sr-only" aria-live="polite">
-          {`${totals.orders} ${totals.orders === 1 ? "order" : "orders"}, ${formatPeso(totals.fees)} earned`}
-        </p>
-      )}
 
       {list.isPending ? (
         <LoadingState />
@@ -226,6 +229,6 @@ export function RiderOrders() {
           Load more
         </Button>
       )}
-    </RiderColumns>
+    </RiderPage>
   );
 }
