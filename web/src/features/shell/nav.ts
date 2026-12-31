@@ -57,11 +57,11 @@ export const NAV: Record<Role, NavItem[]> = {
   // UI41: four places, named by what the rider wants. Ride also covers the
   // old Tasks page; Wallet and Me the old Earnings and Account addresses.
   rider: [
-    // UI73: Wallet second, Orders in the middle, Messages (the chat with Openow) fourth.
+    // UI73: Wallet second, Orders in the middle, Messages fourth. UI77: Messages is the inbox.
     { label: "Ride", href: "/rider", match: ["/rider/tasks"] },
     { label: "Wallet", href: "/rider/wallet", match: ["/rider/earnings"] },
     { label: "Orders", href: "/rider/orders" },
-    { label: "Messages", href: "/rider/support/chat", match: ["/rider/support"] },
+    { label: "Messages", href: "/rider/messages", match: ["/rider/support/chat"] },
     { label: "Me", href: "/rider/me", match: ["/rider/account"] },
   ],
   admin: [

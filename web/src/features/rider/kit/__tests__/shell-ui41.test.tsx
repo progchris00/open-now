@@ -56,12 +56,12 @@ describe("rider shell (UI41-1)", () => {
     expect(await within(bar).findByRole("link", { name: "Ride, delivery in progress" })).toBeTruthy();
   });
 
-  it("UI73: the rail has the same places; Messages opens the chat; no header support icon", async () => {
+  it("UI73: the rail has the same places; Messages opens the inbox (UI77); no header support icon", async () => {
     pathname = "/rider/orders";
     renderWithQuery(<AppShell role="rider">x</AppShell>);
     const rail = await screen.findByRole("navigation", { name: "Main" });
     expect(within(rail).getByRole("link", { name: "Orders" }).getAttribute("aria-current")).toBe("page");
-    expect(within(rail).getByRole("link", { name: /^Messages/ }).getAttribute("href")).toBe("/rider/support/chat");
+    expect(within(rail).getByRole("link", { name: /^Messages/ }).getAttribute("href")).toBe("/rider/messages");
     expect(within(rail).queryByRole("link", { name: "Customer service" })).toBeNull();
     expect(screen.queryByRole("link", { name: /^Customer service/ })).toBeNull();
     expect(screen.getByRole("link", { name: /^Your profile/ }).getAttribute("href")).toBe("/rider/me");

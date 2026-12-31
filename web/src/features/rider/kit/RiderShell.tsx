@@ -15,8 +15,8 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect } from "react";
 
 import { useMe } from "@/api/auth";
-import { useSupportUnread } from "@/api/inbox";
 import { useRiderMe, useRiderTask } from "@/api/rider";
+import { useRiderChatsUnread } from "@/api/riderChats";
 import { riderFontClass } from "@/app/rider/fonts";
 import { Bell } from "@/features/notifications/Bell";
 import { isCurrent, NAV } from "@/features/shell/nav";
@@ -30,7 +30,7 @@ export const RIDER_ICONS: Record<string, typeof Bike> = {
   "/rider": Bike,
   "/rider/orders": ReceiptText,
   "/rider/wallet": Wallet,
-  "/rider/support/chat": MessageCircle,
+  "/rider/messages": MessageCircle,
   "/rider/me": CircleUserRound,
 };
 
@@ -38,9 +38,10 @@ function usePlaces() {
   const pathname = usePathname();
   const task = useRiderTask();
   const busy = Boolean(task.data?.order);
-  const unread = useSupportUnread(true).data?.unread ?? 0;
+  // UI77: Openow support and customer chats together.
+  const unread = useRiderChatsUnread();
   return NAV.rider.map((item) => {
-    const messages = item.href === "/rider/support/chat";
+    const messages = item.href === "/rider/messages";
     return {
       ...item,
       Icon: RIDER_ICONS[item.href] ?? Bike,
