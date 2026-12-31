@@ -151,15 +151,6 @@ function MapAppChoice() {
   );
 }
 
-function Doc({ label, done, doneText = "Received" }: { label: string; done: boolean; doneText?: string }) {
-  return (
-    <li className="flex min-h-14 items-center justify-between gap-3 px-5 py-3">
-      <span className="font-medium">{label}</span>
-      <StatusPill tone={done ? "green" : "amber"}>{done ? doneText : "Missing"}</StatusPill>
-    </li>
-  );
-}
-
 export function RiderMe() {
   const rider = useRiderMe();
   const me = useMe();
@@ -187,11 +178,8 @@ export function RiderMe() {
           </Link>
         )}
       </div>
-      <ul aria-label="Documents" className="grid divide-y divide-line overflow-hidden rounded-card bg-surface">
-        <Doc label="Orientation video" done={Boolean(data.orientation_done)} doneText="Done" />
-      </ul>
-      {/* UI78: view, replace or delete; a change goes back to Openow for review. */}
-      <DocumentManager rider={data} />
+      {/* UI78: view, replace or delete; a change goes back to Openow for review. UI79: one section. */}
+      <DocumentManager rider={data} showOrientation />
     </section>
   );
 
