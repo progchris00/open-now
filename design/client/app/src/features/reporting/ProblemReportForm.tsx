@@ -83,7 +83,7 @@ export function ProblemReportForm({ submitReport }: ProblemReportFormProps) {
           setMessage("");
         }}
       />
-      <p className={styles.characterCount} aria-live="polite">
+      <p className={styles.characterCount}>
         {description.length} / 500 characters
       </p>
 

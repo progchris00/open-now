@@ -216,8 +216,8 @@
 .quantityButton {
   display: grid;
   place-items: center;
-  width: 2.35rem;
-  height: 2.35rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border: 1px solid var(--color-border);
   border-radius: 50%;
   background: var(--color-surface);

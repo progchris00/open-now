@@ -39,7 +39,7 @@ The current route map is intentionally incomplete. The app uses the Next App Rou
 
 | Route | Controls | Current behavior | Boundary / remaining work |
 | --- | --- | --- | --- |
-| `/` | Menu row, add button, item sheet, option checkboxes, quantity, note, save store, bottom navigation | Opens a controlled item sheet; option selection and quantity derive the displayed total; add invokes a typed callback and updates in-memory cart totals; save toggles locally. | Cart state is page-local and resets on refresh. Explore, Orders, Account destinations are not migrated. |
+| `/` | Menu row, add button, item sheet, option checkboxes, quantity, note, save store, bottom navigation | Opens a controlled item sheet; option selection and quantity derive the displayed total; add invokes a typed callback and updates in-memory cart totals; save toggles locally. Cart dock is a non-interactive live summary. | Cart state is page-local and resets on refresh. Explore, Orders, Account destinations are not migrated. |
 | `/report-problem` | Issue radios, description, image picker, submit | React-controlled values and character count; submit enters pending then shows success/error based on the injected submitter. | Default submitter returns an explicit not-connected error; no report API or upload policy is defined. |
 | `/report-order` | Unauthorized-order confirmation, description, submit | React-controlled values and character count; requires confirmation; submit enters pending then shows success/error based on the injected submitter. | Default submitter returns an explicit not-connected error; order lookup and report API are undefined. |
 

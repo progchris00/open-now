@@ -39,6 +39,7 @@ export function ItemSheetDialog({ item, onClose, onAddToCart }: ItemSheetDialogP
       setNote("");
       setSelectedOptionIds([]);
       dialog.showModal();
+      dialog.querySelector<HTMLButtonElement>("[data-dialog-initial-focus]")?.focus();
     } else if (!item && dialog.open) {
       dialog.close();
     }
@@ -70,6 +71,7 @@ export function ItemSheetDialog({ item, onClose, onAddToCart }: ItemSheetDialogP
           className={styles.closeButton}
           type="button"
           aria-label="Close item details"
+          data-dialog-initial-focus
           onClick={close}
         >
           ×

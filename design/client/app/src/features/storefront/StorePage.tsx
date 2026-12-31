@@ -190,13 +190,14 @@ export function StorePage() {
       </div>
 
       <div className={styles.bottomDock}>
-        <div
-          className={`${styles.cartButton} ${cart.count === 0 ? styles.cartButtonEmpty : ""}`}
+        <section
+          className={`${styles.cartSummary} ${cart.count === 0 ? styles.cartSummaryEmpty : ""}`}
+          aria-label="Cart summary"
           aria-live="polite"
         >
           <span>{cartLabel}</span>
           <span>{cart.count > 0 ? "Added to your order" : "Add a dish to get started"}</span>
-        </div>
+        </section>
         <BottomNavigation items={navigation} activeItem="home" />
       </div>
 
