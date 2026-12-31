@@ -47,6 +47,16 @@ export function useRiderSignUp() {
   );
 }
 
+/** UI78: remove the license or selfie (an approved account goes back to review). */
+export function useDeleteRiderPhoto() {
+  return useRiderMutation(({ kind }: { kind: "license" | "selfie" }) => unwrap(api.DELETE("/api/rider/photos/{kind}", { params: { path: { kind } } })));
+}
+
+/** UI78: the rider's own photo (same origin, the session cookie, never cached). */
+export function ownPhotoUrl(kind: "license" | "selfie"): string {
+  return `/api/rider/photos/${kind}`;
+}
+
 export function useRiderPhoto() {
   return useRiderMutation(async ({ kind, photo }: { kind: "license" | "selfie"; photo: File }) =>
     unwrap(

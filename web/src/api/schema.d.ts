@@ -4274,10 +4274,22 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * @description The rider's own license or selfie. UI78: view, replace and delete; a
+         *     change by an approved rider sends the account back to review.
+         */
+        get: operations["riderOwnPhoto"];
         put?: never;
+        /**
+         * @description The rider's own license or selfie. UI78: view, replace and delete; a
+         *     change by an approved rider sends the account back to review.
+         */
         post: operations["uploadRiderPhoto"];
-        delete?: never;
+        /**
+         * @description The rider's own license or selfie. UI78: view, replace and delete; a
+         *     change by an approved rider sends the account back to review.
+         */
+        delete: operations["deleteRiderPhoto"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4678,6 +4690,8 @@ export interface components {
             readonly orientation_done: boolean;
             readonly orientation_url: string;
             readonly cash_alert: string;
+            /** Format: date-time */
+            readonly docs_changed_at: string | null;
             readonly mobile: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -4703,6 +4717,8 @@ export interface components {
             readonly orientation_done: boolean;
             readonly orientation_url: string;
             readonly cash_alert: string;
+            /** Format: date-time */
+            readonly docs_changed_at: string | null;
             readonly mobile: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -4736,6 +4752,8 @@ export interface components {
             readonly orientation_done: boolean;
             readonly orientation_url: string;
             readonly cash_alert: string;
+            /** Format: date-time */
+            readonly docs_changed_at: string | null;
             readonly mobile: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -7327,6 +7345,8 @@ export interface components {
             readonly orientation_done: boolean;
             readonly orientation_url: string;
             readonly cash_alert: string;
+            /** Format: date-time */
+            readonly docs_changed_at: string | null;
         };
         RiderBody: {
             body: string;
@@ -7375,6 +7395,8 @@ export interface components {
             readonly orientation_done: boolean;
             readonly orientation_url: string;
             readonly cash_alert: string;
+            /** Format: date-time */
+            readonly docs_changed_at: string | null;
             readonly status_reason: string;
             /** Format: date-time */
             paused_until?: string | null;
@@ -16356,6 +16378,26 @@ export interface operations {
             };
         };
     };
+    riderOwnPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The photo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     uploadRiderPhoto: {
         parameters: {
             query?: never;
@@ -16378,6 +16420,41 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Rider"];
                 };
+            };
+        };
+    };
+    deleteRiderPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rider"];
+                };
+            };
+            /** @description No photo */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Busy with a delivery */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

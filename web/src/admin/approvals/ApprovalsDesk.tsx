@@ -364,9 +364,17 @@ function RiderDetail({ rider, onDecided }: { rider: AdminRider; onDecided: () =>
   return (
     <article aria-labelledby={`rider-${rider.id}`} className="grid gap-5">
       <header className="flex flex-wrap items-start justify-between gap-2">
-        <h2 id={`rider-${rider.id}`} className="text-[24px] font-bold">
-          {rider.name || "No name yet"}
-        </h2>
+        <div className="grid gap-1">
+          <h2 id={`rider-${rider.id}`} className="text-[24px] font-bold">
+            {rider.name || "No name yet"}
+          </h2>
+          {/* UI78: an approved rider changed a document and is back in review. */}
+          {rider.docs_changed_at && (
+            <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-ad-amber-soft px-2.5 py-0.5 text-sm font-semibold text-ad-amber-ink">
+              Updated documents, {new Date(rider.docs_changed_at).toLocaleDateString("en-PH", { timeZone: "Asia/Manila", month: "short", day: "numeric" })}
+            </p>
+          )}
+        </div>
         <MessageButton party={{ rider: rider.id }} name={name} />
       </header>
       <ul aria-label="Checklist" className="grid gap-1 rounded-xl bg-ad-raised p-3">
