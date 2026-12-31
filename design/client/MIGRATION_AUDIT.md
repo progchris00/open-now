@@ -127,10 +127,10 @@ Priority means impact if left unresolved during migration. Statuses describe onl
 
 | Status | Finding | Recommended action | Priority |
 |---|---|---|---|
-| Needs Improvement | Repeated storefront markup/style is the strongest confirmed duplication (`shop-page` vs `item-sheet`). | Consolidate around one page and a composable modal. | Critical |
-| Needs Improvement | CSS has repeated declarations and later override sections in some large files (`home.css`, `area-picker.css`, `item-sheet/styles.css`). | Refactor as each screen migrates; avoid a risky global CSS rewrite before rendering comparisons. | Medium |
-| Needs Improvement | Naming and structure vary between `*-page.css`, generic `styles.css`, and route-style names. | Adopt consistent route/component filenames in the new app, with a route inventory to preserve traceability. | Low |
-| Passed | The static source is readable and asset folders are generally understandable; screen-specific files are easy to locate. | Preserve this clarity and link each migrated route to its source prototype in documentation during transition. | Low |
+| Passed | The migrated Next route composes one `StorePage` and an `ItemSheetDialog`; storefront markup is not duplicated in the app. The two static prototype documents remain as visual references. | Keep the dialog composed under the single storefront when the flow is extended. | Critical |
+| Needs Improvement | Repeated declarations and later overrides remain in legacy prototype CSS (`home.css`, `area-picker.css`, `item-sheet/styles.css`). The migrated app uses scoped CSS Modules and does not import those stylesheets. | Refactor prototype CSS only when that screen migrates and its visual baseline can be compared. | Medium |
+| Passed | The migrated app uses feature/component folders, TypeScript component names, and CSS Module names consistently. Prototype filenames remain varied for source traceability. | Keep the app convention as routes and features are added. | Low |
+| Passed | The static source remains readable and the route inventory maps migrated screens to their source prototypes. | Keep prototype references accurate as routes migrate. | Low |
 | Not Applicable | No unused asset can be confirmed from static reference checks alone. | Use build-time asset/reference analysis plus visual product review before deleting files. | Low |
 
 ## C. Recommended production structure
@@ -222,8 +222,8 @@ The asset pass created `ASSET_MANIFEST.md` and `scripts/check-asset-references.m
 
 | Risk | Evidence | Impact | Mitigation |
 |---|---|---|---|
-| Storefront duplication | `shop-page/index.html` and `item-sheet/index.html` share the storefront; item-sheet CSS extends the other screen's base with modal rules. | Changes can drift and migration can duplicate work. | Migrate one shared `StorePage`; represent item sheet as a child dialog. |
-| Imperative DOM behavior | `item-sheet/app.js` mutates text, image markup, classes, styles, body scroll, and dispatches a custom event. | State can become split between React and DOM; bugs around repeated opens and cleanup. | Port to one React state owner and callback-based cart action. |
+| Prototype storefront duplication | `shop-page/index.html` and `item-sheet/index.html` share the storefront; item-sheet CSS extends the other screen's base with modal rules. The migrated Next app already has one `StorePage` with a child dialog. | Keep the prototype copies for reference, and migrate future storefront changes through the single app composition. | Low |
+| Legacy prototype DOM behavior | `item-sheet/app.js` mutates text, image markup, classes, styles, body scroll, and dispatches a custom event. The migrated app uses React state and a typed cart callback. | The imperative script remains only in the visual reference prototype. | Keep new behavior in React state and callbacks. |
 | Placeholder actions | Multiple buttons are inert and scripts contain “connect API/navigation” comments. | Visual parity can be mistaken for feature parity. | Maintain a control/action matrix and scope functional acceptance explicitly. |
 | CSS override drift | Repeated body rules and later repeated breakpoint blocks in several stylesheets. | Unexpected visual regressions when shared styles are introduced. | Migrate screen by screen with screenshots and keep page modules scoped. |
 | Accessibility gaps | Invalid image sources, generic alt text, non-button back control, missing labels, no evident modal focus management. | Keyboard/screen-reader barriers and potentially inaccessible forms/dialogs. | Address semantic basics and dialog/form behavior during each vertical slice. |
@@ -258,13 +258,13 @@ The asset pass created `ASSET_MANIFEST.md` and `scripts/check-asset-references.m
 
 ## Overall readiness and exact next steps
 
-**Readiness assessment:** Moderate for frontend migration, low for MERN/backend integration. Keep the current designs and screen-level flow as the source of truth where behavior is not yet specified. The strongest implementation path is a feature-by-feature migration, beginning with a storefront slice because its duplication and item-sheet interaction exercise the highest-value reusable patterns.
+**Readiness assessment:** Moderate for frontend migration, low for MERN/backend integration. The app shell, storefront/item dialog, and two reporting slices are already migrated. Keep the current designs and screen-level flow as the source of truth where behavior is not yet specified, and continue feature by feature from product-confirmed journeys.
 
-### Top 10 issues to address before migration
+### Migration findings to track
 
 1. Define the route and user-flow map for the 17 screens.
 2. Specify which current controls are intended to work versus decorative prototype controls.
-3. Consolidate the duplicate shop/item-sheet storefront into one target page plus modal.
+3. The shop/item-sheet composition is consolidated in the Next app; preserve the prototype files as visual references.
 4. Keep the storefront back-icon references valid and continue checking local paths after asset moves.
 5. Inventory and document repeated shared navigation/header/card/form patterns.
 6. Define a small token set and CSS Module migration rules from observed styles.
@@ -273,13 +273,12 @@ The asset pass created `ASSET_MANIFEST.md` and `scripts/check-asset-references.m
 9. Decide whether catalog/cart/delivery/report data actually requires APIs, accounts, persistence, or uploads.
 10. Establish visual and interaction acceptance criteria before choosing backend models or removing assets.
 
-### Exact next steps
+### Remaining next steps
 
-1. Create the route/flow and interaction matrix from the 17 screen files.
+1. Confirm the remaining route/flow and interaction decisions with product owners; the prototype and migrated-slice map is recorded in `INTERACTION_INVENTORY.md`.
 2. Confirm expected behavior for cart, checkout, delivery address, order tracking, and support/report submission.
 3. Record current mobile screenshots for representative screens and create an asset reference manifest.
 4. Fix the two invalid image references and the double-main landmark during a cleanup pass.
-5. Set up the React frontend package and migrate the storefront as the first vertical slice, keeping this directory’s screens as references.
-6. After the first slice validates shared styling/state patterns, migrate the remaining screens by product flow.
-7. Define backend API contracts from confirmed actions, then decide Express/MongoDB models and authentication scope.
+5. The React app and storefront vertical slice are in place; migrate remaining screens by confirmed product flow.
+6. Define backend API contracts from confirmed actions, then decide Express/MongoDB models and authentication scope.
 

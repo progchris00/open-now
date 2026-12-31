@@ -14,10 +14,10 @@ Routes below are proposed product paths, not a claim that the static prototype c
 
 | Flow | Proposed route | Prototype screen | Notes |
 |---|---|---|---|
-| Customer | `/` | `mobile/area-picker/area-picker.html` | Entry and service-area selection. |
+| Customer | `/area-picker` (proposed) | `mobile/area-picker/area-picker.html` | Entry and service-area selection; destination remains unconfirmed. |
 | Customer | `/home` | `mobile/home/home.html` | Browse categories and nearby places. |
-| Commerce | `/shops/[shopId]` | `mobile/shop-page/shop-page.html` | Shared storefront route. |
-| Commerce | `/shops/[shopId]` + item dialog | `mobile/item-sheet/item-sheet.html` | Item selection belongs to the storefront; migrate as a dialog state, not a second storefront route. |
+| Commerce | `/` (current app route); `/shops/[shopId]` (proposed data-backed route) | `mobile/shop-page/index.html` | Current storefront route; a dynamic shop route remains a future product decision. |
+| Commerce | Dialog state on `/` | `mobile/item-sheet/index.html` | Current item selection is composed as a dialog under the storefront, not a second route. |
 | Commerce | `/cart` | `mobile/cart/cart.html` | Cart review and quantity changes. |
 | Commerce | `/checkout/review` | `mobile/review-and-place/review-and-place.html` | Review before order placement. |
 | Delivery | `/delivery-details` | `mobile/delivery-details/delivery.html` | Address and delivery instructions. |
@@ -45,9 +45,24 @@ The bottom navigation belongs in the customer shell used by home and relevant or
 
 Use CSS Modules for feature/component styling and a small global token/reset file. Keep flow-specific content and behavior in route components. Use local React state for dialog/form state; introduce cross-route cart state only when the migrated journey needs it.
 
-## Migration order
+## Current migrated route sources
 
-1. Establish the app shell and route skeleton.
-2. Migrate the storefront and item dialog as the first shared-component slice.
-3. Migrate cart and review, then delivery and order status, then support flows.
-4. Define API boundaries from confirmed actions before implementing backend integration.
+| Next route | Source prototype | App implementation |
+|---|---|---|
+| `/` | `mobile/shop-page/index.html` and `mobile/item-sheet/index.html` | `app/src/app/page.tsx`, `app/src/features/storefront/StorePage.tsx`, and `ItemSheetDialog.tsx` |
+| `/report-problem` | `mobile/report-a-problem/report-a-problem.html` | `app/src/app/report-problem/page.tsx` and `app/src/features/reporting/ProblemReportForm.tsx` |
+| `/report-order` | `mobile/i-didnt-place-this-order/report-order.html` | `app/src/app/report-order/page.tsx` and `app/src/features/reporting/UnauthorizedOrderForm.tsx` |
+
+Shared migrated UI lives in `app/src/components/`; component styles use
+`shared-components.module.css`, while feature styles stay next to their feature.
+Prototype CSS remains separate and is not imported by the Next app.
+
+## Migration progress and next slices
+
+1. App shell, Next App Router, global tokens, and CSS Modules are established.
+2. Storefront and item dialog are migrated at `/` as one composed slice.
+3. Reporting flows are migrated at `/report-problem` and `/report-order`.
+4. Continue with product-confirmed cart/review, delivery/order, and remaining
+   support flows; keep each source-to-route mapping in `INTERACTION_INVENTORY.md`.
+5. Define API boundaries from confirmed actions before implementing backend
+   integration.
