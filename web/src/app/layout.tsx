@@ -2,11 +2,11 @@ import type { Metadata, Viewport } from "next";
 
 import "./globals.css";
 import { Hydrated } from "@/components/Hydrated";
+import { PageTitle } from "@/components/PageTitle";
 
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
-  title: { default: "Openow", template: "%s · Openow" },
   description: "Order from local shops and pay cash on delivery.",
 };
 
@@ -21,6 +21,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        <PageTitle />
         <Providers>{children}</Providers>
         <Hydrated />
       </body>
