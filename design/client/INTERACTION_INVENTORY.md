@@ -2,6 +2,39 @@
 
 This inventory separates behavior present in the static prototypes from behavior implemented in the Next app. Prototype-only controls remain visual references until their route, product behavior, and API needs are confirmed.
 
+## Prototype-to-route map
+
+| Prototype source | Current Next route | Mapping status |
+| --- | --- | --- |
+| `mobile/shop-page/index.html` + `mobile/item-sheet/index.html` | `/` | Migrated as one storefront slice with a composed item sheet. |
+| `mobile/report-a-problem/report-a-problem.html` | `/report-problem` | Migrated; report service is unconfigured. |
+| `mobile/i-didnt-place-this-order/report-order.html` | `/report-order` | Migrated; report service and order details are unconfigured. |
+| `mobile/home/home.html` | Unassigned | Product route and relation to the storefront are not confirmed. |
+| `mobile/area-picker/area-picker.html` | Unassigned | Product route and entry/exit flow are not confirmed. |
+| `mobile/business-page/business-page.html` | Unassigned | Product route is not confirmed. |
+| `mobile/cart/cart.html` | Unassigned | Checkout route and shared cart lifetime are not confirmed. |
+| `mobile/delivery-details/delivery.html` | Unassigned | Entry point and address persistence are not confirmed. |
+| `mobile/delivered/delivered.html` | Unassigned | Order route and preceding status flow are not confirmed. |
+| `mobile/rider-at-the-door/rider-at-the-door.html` | Unassigned | Order route and preceding status flow are not confirmed. |
+| `mobile/order-status/order-status.html` | Unassigned | Order identifier and status route are not confirmed. |
+| `mobile/other-states/other-states.html` | Unassigned | State variants and navigation destination are not confirmed. |
+| `mobile/quick-check-unusual-orders/quick-check-unusual-orders.html` | Unassigned | Entry point and decision flow are not confirmed. |
+| `mobile/review-and-place/review-and-place.html` | Unassigned | Checkout route and order payload are not confirmed. |
+| `mobile/inquiry-form/inquiry-form.html` | Unassigned | Support conversation route and data ownership are not confirmed. |
+| `mobile/text-code/text-code.html` | Unassigned | Verification route and retry rules are not confirmed. |
+
+The current route map is intentionally incomplete. The app uses the Next App Router; no alternate router is needed unless the confirmed product flow requires one.
+
+## State ownership
+
+| State | Current owner | Lifetime / boundary |
+| --- | --- | --- |
+| Item sheet visibility, add-on selection, quantity, note | `StorePage` selection plus `ItemSheetDialog` local state | Component-local; resets when the sheet opens for another item. |
+| Cart lines and totals | `StorePage` | In-memory for the current route; refresh loses it and other route prototypes do not share it. |
+| Saved-store toggle | `StorePage` | In-memory UI state only. |
+| Report form values and submit status | Each reporting form | Route-local; not persisted. |
+| Delivery address, order status, support conversation | Not yet migrated | Remain prototype data until ownership and route flow are defined. |
+
 ## Migrated React routes
 
 | Route | Controls | Current behavior | Boundary / remaining work |
