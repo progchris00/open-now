@@ -678,135 +678,6 @@ body {
 }
 
 /* ==========================================
-   RESPONSIVE DESIGN
-   ========================================== */
-
-@media (max-width: 480px) {
-  .main-header {
-    padding: 55px 25px 14px;
-  }
-
-  .home-content {
-    padding: 18px 22px 10px;
-  }
-
-  .brand {
-    font-size: 25px;
-  }
-
-  .promo-banner {
-    height: 175px;
-  }
-
-  .promo-content {
-    padding-left: 19px;
-  }
-
-  .promo-content h1 {
-    font-size: 29px;
-  }
-
-  .restaurant-logo {
-    width: 72px;
-    height: 72px;
-  }
-
-  .restaurant-meta {
-    gap: 8px;
-    font-size: 10px;
-  }
-
-  .section-header h2 {
-    font-size: 17px;
-  }
-
-  .nav-icon {
-    width: 85px;
-  }
-}
-
-@media (max-width: 380px) {
-  .main-header {
-    padding: 45px 18px 13px;
-  }
-
-  .home-content {
-    padding: 16px 16px 10px;
-  }
-
-  .categories {
-    gap: 6px;
-  }
-
-  .category-item {
-    height: 66px;
-    font-size: 10px;
-  }
-
-  .category-icon {
-    width: 25px;
-    height: 25px;
-  }
-
-  .promo-banner {
-    height: 165px;
-  }
-
-  .promo-content {
-    width: 58%;
-    padding-left: 15px;
-  }
-
-  .promo-content h1 {
-    font-size: 26px;
-  }
-
-  .promo-content p {
-    font-size: 12px;
-  }
-
-  .promo-image {
-    width: 53%;
-  }
-
-  .restaurant-card {
-    gap: 9px;
-    padding: 8px;
-  }
-
-  .restaurant-logo {
-    width: 62px;
-    height: 65px;
-  }
-
-  .restaurant-details h3 {
-    font-size: 14px;
-  }
-
-  .restaurant-category {
-    font-size: 10px;
-  }
-
-  .restaurant-meta {
-    gap: 6px;
-    font-size: 9px;
-  }
-
-  .status-badge {
-    font-size: 10px;
-    padding: 3px 7px;
-  }
-
-  .section-header h2 {
-    font-size: 15px;
-  }
-
-  .see-all {
-    font-size: 12px;
-  }
-}
-
-/* ==========================================
    FIXED VIEWPORT - NO SCROLL
    ========================================== */
 
@@ -1015,15 +886,50 @@ body {
    NARROW SCREEN OPTIMIZATION
    ========================================== */
 
-@media (max-width: 380px) {
+@media (max-width: 480px) {
   .main-header {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-inline: 25px;
+    padding-bottom: 14px;
   }
 
   .home-content {
-    padding-left: 14px;
-    padding-right: 14px;
+    padding-inline: 22px;
+  }
+
+  .brand {
+    font-size: 25px;
+  }
+
+  .promo-content {
+    padding-left: 19px;
+  }
+
+  .nav-icon {
+    width: 85px;
+  }
+}
+
+@media (max-width: 380px) {
+  .main-header {
+    padding-inline: 16px;
+    padding-bottom: 13px;
+  }
+
+  .home-content {
+    padding-inline: 14px;
+  }
+
+  .categories {
+    gap: 6px;
+  }
+
+  .category-item {
+    font-size: 10px;
+  }
+
+  .category-icon {
+    width: 25px;
+    height: 25px;
   }
 
   .restaurant-card {
@@ -1036,5 +942,18 @@ body {
 
   .status-badge {
     right: 6px;
+  }
+
+  .see-all {
+    font-size: 12px;
+  }
+
+  .promo-content {
+    width: 58%;
+    padding-left: 15px;
+  }
+
+  .promo-image {
+    width: 53%;
   }
 }

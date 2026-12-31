@@ -171,18 +171,10 @@ body {
 /* Shorter phone screens */
 
 @media (max-height: 700px) {
-  .hero {
-    height: 140px;
-  }
-
   .hero-logo {
     top: 8px;
     width: 120px;
     height: 32px;
-  }
-
-  .hero-wave {
-    height: 24px;
   }
 }
 
@@ -491,17 +483,9 @@ body {
     font-size: 26px;
   }
 
-  .heading p {
-    font-size: 14px;
-  }
-
   .location-card {
     padding-left: 13px;
     gap: 10px;
-  }
-
-  .filter-tab {
-    font-size: 13px;
   }
 }
 
