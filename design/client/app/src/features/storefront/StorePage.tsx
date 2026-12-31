@@ -120,12 +120,12 @@ export function StorePage() {
               width={200}
               height={196}
               sizes="80px"
-              priority
+              preload
             />
           </div>
           <div className={styles.storeInfo}>
             <p className={styles.kicker}>Filipino · Rice meals</p>
-            <h1 id="store-name">Kanto Eats</h1>
+            <h2 id="store-name">Kanto Eats</h2>
             <p className={styles.storeMeta}>★ 4.8 <span>·</span> 20–30 min <span>·</span> ₱29 delivery</p>
             <span className={styles.openPill}>Open now</span>
           </div>

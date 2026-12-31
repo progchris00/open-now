@@ -558,6 +558,6 @@ textarea.field {
 .content input:focus-visible,
 .content select:focus-visible,
 .content textarea:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--color-brand) 58%, white);
+  outline: 3px solid var(--color-focus-ring);
   outline-offset: 2px;
 }

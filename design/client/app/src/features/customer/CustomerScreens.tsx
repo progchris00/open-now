@@ -13,7 +13,7 @@ export function CustomerScreen({ kind }: { kind: CustomerScreenKind }) {
     return (
       <PreviewPageFrame title="Choose your area">
         <div className={styles.heroImage}>
-          <Image src="/assets/graphics-illustrations/mobile/area-picker/antique-landscape.png" alt="Antique landscape" width={886} height={383} sizes="(max-width: 480px) calc(100vw - 2.3rem), 27.7rem" priority />
+          <Image src="/assets/graphics-illustrations/mobile/area-picker/antique-landscape.png" alt="Antique landscape" width={886} height={383} sizes="(max-width: 480px) calc(100vw - 2.3rem), 27.7rem" preload />
           <div className={styles.heroLogo}><Image src="/assets/logo/opennow-logo.png" alt="OpenNow" width={290} height={86} sizes="145px" /></div>
         </div>
         <section className={styles.intro}>

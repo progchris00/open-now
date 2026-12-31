@@ -11,7 +11,7 @@ export default async function Page({ params }: { params: Promise<{ orderId: stri
     <ReportPageShell title="Report a problem">
       <section className={styles.pageIntro}>
         <p className={styles.eyebrow}>Order support · #{orderId}</p>
-        <h1>Having an issue with your order?</h1>
+        <h2>Having an issue with your order?</h2>
         <p>Tell us what went wrong so we can help you.</p>
       </section>
       <ProblemReportForm submitReport={submitProblemReport} />

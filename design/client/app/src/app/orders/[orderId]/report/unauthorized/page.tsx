@@ -11,7 +11,7 @@ export default async function Page({ params }: { params: Promise<{ orderId: stri
     <ReportPageShell title="Report this order">
       <section className={styles.pageIntro}>
         <p className={styles.eyebrow}>Account security · #{orderId}</p>
-        <h1>An order was placed with your number.</h1>
+        <h2>An order was placed with your number.</h2>
         <p>Confirm whether you placed it and share any details that can help us review it.</p>
       </section>
       <UnauthorizedOrderForm submitReport={submitUnauthorizedOrderReport} />

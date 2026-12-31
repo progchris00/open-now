@@ -23,7 +23,7 @@
   text-transform: uppercase;
 }
 
-.pageIntro h1 {
+.pageIntro h2 {
   max-width: 17ch;
   margin: 0;
   color: var(--color-ink);
@@ -95,7 +95,7 @@
 }
 
 .issueOption:focus-within {
-  outline: 3px solid color-mix(in srgb, var(--color-brand) 50%, white);
+  outline: 3px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -229,7 +229,7 @@
 .photoField input:focus-visible,
 .confirmOption input:focus-visible,
 .submitButton:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--color-brand) 50%, white);
+  outline: 3px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 

@@ -23,7 +23,7 @@ export function CartPage() {
           <div className={styles.storeMark}>KE</div>
           <div>
             <p className={styles.eyebrow}>Your order from</p>
-            <h1>Kanto Eats</h1>
+            <h2>Kanto Eats</h2>
           </div>
           <Link className={styles.textLink} href="/">Add items</Link>
         </section>
@@ -34,7 +34,7 @@ export function CartPage() {
               {cart.lines.map((line) => (
                 <article className={styles.line} key={line.lineId}>
                   <div className={styles.lineCopy}>
-                    <h2>{line.item.name}</h2>
+                    <h3>{line.item.name}</h3>
                     {line.options.length ? (
                       <p>{line.options.map((option) => option.name).join(", ")}</p>
                     ) : null}
@@ -52,6 +52,7 @@ export function CartPage() {
                   />
                   <button
                     className={styles.removeButton}
+                    aria-label={`Remove ${line.item.name} from cart`}
                     type="button"
                     onClick={() => cart.removeLine(line.lineId)}
                   >
