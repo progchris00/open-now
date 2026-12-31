@@ -41,6 +41,25 @@ retries can duplicate an action, and stable error codes/messages. The server
 must validate all input regardless of client validation. Do not send database
 models directly to the browser.
 
+## Open readiness gates
+
+These gates map to the `Needs Improvement` rows in the backend integration
+readiness section of `MIGRATION_AUDIT.md`. They stay open until the named
+decision makers provide the inputs; this frontend repository does not contain
+those decisions. No endpoint, retention period, upload policy, or authorization
+rule should be inferred from the prototype forms.
+
+| Audit finding | Required decision owner | Evidence required to close the finding |
+|---|---|---|
+| No API or persistence contract is connected. | Product owner and backend owner | An approved contract for each operation that will be integrated, including its lifecycle and success/error behavior. Explicitly record operations that will remain local or out of scope. |
+| Reporting submitters are placeholders. | Product owner and backend owner | Approved problem-report and unauthorized-order contracts, including identifiers/lookup flow, accepted values, validation limits, authorization, duplicate-submit handling, and stable errors. If photo upload is supported, specify its transport and limits. |
+| Contact, address, report, and photo data need handling decisions before persistence. | Product owner and privacy/security owner | A data inventory for each confirmed flow that names collected fields, purpose, whether each field is sent or stored, access controls, retention/deletion, and upload restrictions. Server-side validation must be part of the corresponding contract. |
+
+Until those artifacts exist, the existing disabled reporting submitters are the
+correct frontend behavior. Do not add a guessed API route or enable submission
+based only on the visible form fields. Once decisions are approved, update the
+contract table above and `INTERACTION_INVENTORY.md` alongside implementation.
+
 ## Integration sequence
 
 1. Confirm the operation and data lifecycle in the table above.
