@@ -1,5 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
+
+import { API, server } from "@/test/msw";
 
 import { renderWithQuery } from "@/test/render";
 
@@ -14,13 +17,14 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("rider shell (UI38-1)", () => {
-  it("wraps rider screens in the rider look, with the logo", () => {
+  it("wraps rider screens in the rider look, with the logo", async () => {
+    server.use(http.get(`${API}/api/auth/me`, () => HttpResponse.json({ role: "rider", mobile: "+639171234567", name: "Juan Cruz", status: "active" })));
     pathname = "/rider";
     const { container } = renderWithQuery(<AppShell role="rider">x</AppShell>);
     expect(container.querySelector('[data-app="rider"]')).toBeTruthy();
     const home = screen.getByRole("link", { name: "Openow home" });
     expect(within(home).getByRole("img", { name: "Openow" })).toBeTruthy();
-    const nav = screen.getByRole("navigation", { name: "Main (phone)" });
+    const nav = await screen.findByRole("navigation", { name: "Main (phone)" });
     expect(within(nav).getByRole("link", { name: "Ride" }).getAttribute("aria-current")).toBe("page");
   });
 

@@ -169,7 +169,9 @@ function TabBar() {
 export function RiderShell({ header, children }: { header?: ReactNode; children: ReactNode }) {
   // UI71: signed out: no sidebar, tab bar, bell or offers; just the logo and the page.
   const me = useMe();
-  const guest = me.data === null;
+  // Hide the chrome until we know who is signed in, so a refresh never flashes it.
+  // A failed check (bad signal) keeps it, so a signed-in rider is never stranded.
+  const guest = me.isPending || me.data === null;
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.app = "rider";
