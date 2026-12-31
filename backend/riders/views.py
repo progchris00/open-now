@@ -16,6 +16,7 @@ from rest_framework.views import APIView
 
 from accounts.models import Account
 from accounts.permissions import IsAdmin, IsRider, account_of
+from audit.log import record
 from catalog.models import Area
 from core.idempotency import IDEMPOTENCY_PARAMETER, idempotent
 from core.private_files import private_file
@@ -28,6 +29,7 @@ from .services import (
     PHOTO_FIELDS,
     RiderError,
     approve_rider,
+    delete_photo,
     finish_orientation,
     go_offline,
     go_online,
@@ -43,6 +45,8 @@ STATUS_FOR = {
     "photo_too_large": status.HTTP_400_BAD_REQUEST,
     "not_ready": status.HTTP_409_CONFLICT,
     "not_approved": status.HTTP_409_CONFLICT,
+    "busy": status.HTTP_409_CONFLICT,
+    "no_photo": status.HTTP_404_NOT_FOUND,
 }
 
 
@@ -75,7 +79,9 @@ class RiderSerializer(serializers.ModelSerializer):
             "orientation_done",
             "orientation_url",
             "cash_alert",
+            "docs_changed_at",
         ]
+        read_only_fields = ["docs_changed_at"]
 
     def get_cash_alert(self, rider) -> str:
         from decimal import Decimal
@@ -342,8 +348,29 @@ class MeView(APIView):
 
 
 class PhotoView(APIView):
+    """The rider's own license or selfie. UI78: view, replace and delete; a
+    change by an approved rider sends the account back to review."""
+
     permission_classes = [IsRider]
     parser_classes = [MultiPartParser]
+
+    def _kind(self, kind: str) -> str:
+        if kind not in PHOTO_FIELDS:
+            raise Http404("Unknown photo.")
+        return kind
+
+    @extend_schema(
+        operation_id="riderOwnPhoto",
+        responses={(200, "image/*"): OpenApiResponse(description="The photo")},
+    )
+    def get(self, request, kind: str):
+        kind = self._kind(kind)
+        rider = own_rider(request.user)
+        photo = getattr(rider, PHOTO_FIELDS[kind])
+        if not photo:
+            raise Http404("No photo yet.")
+        record(who=request.user, what=f"rider.{kind}_viewed", target=rider)
+        return private_file(photo)
 
     @extend_schema(
         operation_id="uploadRiderPhoto",
@@ -351,13 +378,29 @@ class PhotoView(APIView):
         responses={200: RiderSerializer},
     )
     def post(self, request, kind: str):
-        if kind not in PHOTO_FIELDS:
-            raise Http404("Unknown photo.")
+        kind = self._kind(kind)
         rider = own_rider(request.user)
         body = PhotoSerializer(data=request.data)
         body.is_valid(raise_exception=True)
         try:
             rider = save_photo(rider, kind, body.validated_data["photo"])
+        except RiderError as error:
+            return refused(error)
+        return Response(RiderSerializer(rider).data)
+
+    @extend_schema(
+        operation_id="deleteRiderPhoto",
+        request=None,
+        responses={
+            200: RiderSerializer,
+            404: OpenApiResponse(description="No photo"),
+            409: OpenApiResponse(description="Busy with a delivery"),
+        },
+    )
+    def delete(self, request, kind: str):
+        kind = self._kind(kind)
+        try:
+            rider = delete_photo(own_rider(request.user), kind)
         except RiderError as error:
             return refused(error)
         return Response(RiderSerializer(rider).data)
