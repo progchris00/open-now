@@ -20,6 +20,25 @@ Copy `.env.example` to a local environment file when an API is available. A
 blank value is valid and means API integration remains disabled. Avoid adding
 real credentials or deployment-specific values to version control.
 
+## React reporting form readiness
+
+The current form controls are preview-side behavior, not an approved API
+validation contract. Keep the distinction explicit when these flows are
+connected:
+
+| React form behavior | Current implementation | Contract decision before service integration |
+|---|---|---|
+| Problem category | Controlled radio selection from `missing`, `wrong`, `damaged`, `late`, and `other`; defaults to `missing`. | Confirm accepted values and whether a selection is required. The server must validate the submitted value. |
+| Descriptions | Optional textareas cap input at 500 characters and trim text before invoking the submitter. | Confirm max length, whitespace/empty handling, and any content rules for each report. |
+| Problem photo | One optional file input advertises `image/*`; no size, decoded-content, storage, or retention checks are implemented. | Decide whether photos are supported, accepted formats, size limits, upload transport, access, and retention. Do not treat the browser `accept` hint as validation. |
+| Unauthorized-order confirmation | A controlled checkbox is checked before the submitter is called. The preview has no order identifier or lookup data. | Confirm the identity/lookup flow and what server evidence authorizes a report. Keep server checks authoritative. |
+| Submission states | Forms show local pending, success, or error feedback. The routes currently inject a submitter that rejects as unavailable, so no report-success state is reachable in normal app use. | Define success response semantics, duplicate/retry behavior, stable error codes, and which messages can safely be shown to the user. |
+
+Resolve these decisions with product, backend, and privacy/security owners before
+replacing the unavailable submitters. Client-side constraints can improve the
+form experience, but they do not replace server-side validation or become
+server guarantees by appearing in React controls.
+
 ## Contract decisions required
 
 No endpoint path or payload is committed until its product behavior is
