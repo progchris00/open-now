@@ -47,9 +47,10 @@ Use CSS Modules for feature/component styling and a small global token/reset fil
 
 ### CSS conventions
 
-- Keep the reset and shared design tokens in `app/src/app/globals.css`; define feature-specific rules in colocated `.module.css` files.
+- Keep the reset and shared design tokens in `app/src/app/globals.css`; define feature-specific rules in colocated `.module.css` files. The `--phone-frame-width` and `--shadow-phone-frame` tokens keep the storefront, cart, and preview shell aligned without changing their per-screen rules.
 - Use camelCase names for CSS Module classes (for example, `.pageIntro` and `.menuItemCard`) and kebab-case names for custom properties (for example, `--color-brand` and `--space-4`).
 - The storefront uses `31rem` as its wide-viewport breakpoint for the centered phone frame. Keep short-viewport and narrow-phone exceptions beside the screen styles that need them until another migrated route demonstrates a shared breakpoint.
+- Keep the legacy `home.css` and `area-picker.css` responsive overrides as independent prototype references until their mapped app screens have a captured visual baseline. The app preview screens use scoped CSS Modules and do not import either prototype stylesheet.
 - `mobile/` stylesheets remain independent prototype references. Move their values into app tokens as each screen migrates and visual parity is reviewed.
 
 ## Current migrated route sources

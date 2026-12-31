@@ -1,12 +1,12 @@
 .storeShell {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
-  width: min(100%, 30rem);
+  width: min(100%, var(--phone-frame-width));
   min-height: 100dvh;
   margin-inline: auto;
   overflow: hidden;
   background: var(--color-surface);
-  box-shadow: 0 0 2rem rgb(24 40 30 / 8%);
+  box-shadow: var(--shadow-phone-frame);
 }
 
 .storeContent {
@@ -167,7 +167,7 @@
   border: 0;
   border-radius: 0.85rem;
   background: #e9efe9;
-  color: #202521;
+  color: var(--color-ink);
   text-align: left;
   text-decoration: none;
   cursor: pointer;
@@ -190,7 +190,7 @@
 .itemDialog {
   position: fixed;
   inset: auto 0 0;
-  width: min(100%, 30rem);
+  width: min(100%, var(--phone-frame-width));
   max-width: none;
   max-height: min(90dvh, 48rem);
   margin: 0 auto;

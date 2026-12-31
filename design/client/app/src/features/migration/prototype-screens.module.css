@@ -1,12 +1,12 @@
 .page {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
-  width: min(100%, 30rem);
+  width: min(100%, var(--phone-frame-width));
   min-height: 100dvh;
   margin-inline: auto;
   overflow: hidden;
   background: var(--color-surface);
-  box-shadow: 0 0 2rem rgb(24 40 30 / 8%);
+  box-shadow: var(--shadow-phone-frame);
 }
 
 .content {
