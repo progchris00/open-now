@@ -60,6 +60,8 @@ class Rider(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     # UI10-5: when the rider was first approved.
     approved_at = models.DateTimeField(null=True, blank=True)
+    # UI78: an approved rider changed a document; back in review until approved.
+    docs_changed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["created_at", "pk"]

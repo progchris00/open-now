@@ -8298,8 +8298,30 @@ paths:
                 $ref: '#/components/schemas/Rider'
           description: ''
   /api/rider/photos/{kind}:
+    get:
+      operationId: riderOwnPhoto
+      description: |-
+        The rider's own license or selfie. UI78: view, replace and delete; a
+        change by an approved rider sends the account back to review.
+      parameters:
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          description: The photo
     post:
       operationId: uploadRiderPhoto
+      description: |-
+        The rider's own license or selfie. UI78: view, replace and delete; a
+        change by an approved rider sends the account back to review.
       parameters:
       - in: path
         name: kind
@@ -8324,6 +8346,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/Rider'
           description: ''
+    delete:
+      operationId: deleteRiderPhoto
+      description: |-
+        The rider's own license or selfie. UI78: view, replace and delete; a
+        change by an approved rider sends the account back to review.
+      parameters:
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rider'
+          description: ''
+        '404':
+          description: No photo
+        '409':
+          description: Busy with a delivery
   /api/rider/rating:
     get:
       operationId: getMyRiderRating
@@ -9180,6 +9229,12 @@ components:
         cash_alert:
           type: string
           readOnly: true
+        docs_changed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
         mobile:
           type: string
           readOnly: true
@@ -9208,6 +9263,7 @@ components:
       - cash_alert
       - city_code
       - created_at
+      - docs_changed_at
       - has_license
       - has_selfie
       - id
@@ -9261,6 +9317,12 @@ components:
         cash_alert:
           type: string
           readOnly: true
+        docs_changed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
         mobile:
           type: string
           readOnly: true
@@ -9311,6 +9373,7 @@ components:
       - cash_alert
       - city_code
       - created_at
+      - docs_changed_at
       - has_license
       - has_selfie
       - id
@@ -9366,6 +9429,12 @@ components:
         cash_alert:
           type: string
           readOnly: true
+        docs_changed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
         mobile:
           type: string
           readOnly: true
@@ -9414,6 +9483,7 @@ components:
       - city_code
       - created_at
       - delivered_today
+      - docs_changed_at
       - has_license
       - has_selfie
       - id
@@ -15994,10 +16064,17 @@ components:
         cash_alert:
           type: string
           readOnly: true
+        docs_changed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
       required:
       - area
       - area_name
       - cash_alert
+      - docs_changed_at
       - has_license
       - has_selfie
       - id
@@ -16123,6 +16200,12 @@ components:
         cash_alert:
           type: string
           readOnly: true
+        docs_changed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
         status_reason:
           type: string
           readOnly: true
@@ -16135,6 +16218,7 @@ components:
       - area
       - area_name
       - cash_alert
+      - docs_changed_at
       - has_license
       - has_selfie
       - id

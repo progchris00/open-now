@@ -189,6 +189,11 @@ def accept_offer(offer: Offer, rider: Rider) -> Order:
         raise OfferError("not_yours", "This offer is for another rider.")
     if offer.result != Offer.Result.PENDING:
         raise OfferError("not_pending", "This offer was already answered.")
+    # UI78: a rider back in review (or paused) can't take an order.
+    if Rider.objects.filter(pk=rider.pk).values_list("status", flat=True).first() != (
+        Rider.Status.APPROVED
+    ):
+        raise OfferError("not_approved", "Only approved riders can take orders.")
     if timezone.now() >= offer.expires_at:
         raise OfferError("expired", "The time to accept has passed.")
     if order.rider_id is not None:

@@ -27,7 +27,7 @@ ADMIN_STATUSES = (Rider.Status.APPROVED, Rider.Status.PAUSED, Rider.Status.DISAB
 
 class RiderError(Exception):
     """code: already_a_rider | invalid_photo | photo_too_large | not_ready |
-    not_approved"""
+    not_approved | busy | no_photo"""
 
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
@@ -72,9 +72,60 @@ def sign_up(account: Account, area: Area, name: str = "", *, place=None) -> Ride
     return rider
 
 
+REVIEWED = (Rider.Status.APPROVED, Rider.Status.PAUSED)
+
+
+def _check_not_busy(rider: Rider) -> None:
+    from .dispatch import busy_rider_ids
+
+    if busy_rider_ids().filter(rider_id=rider.pk).exists():
+        raise RiderError("busy", "Finish your delivery first.")
+
+
+def _back_to_review(rider: Rider, kind: str, change: str) -> None:
+    """UI78: an approved (or paused) rider changed a document: pending and
+    offline until an admin approves again; an open offer is passed on."""
+    from notifications.services import notify
+
+    from .dispatch import OfferError, decline_offer
+    from .models import Offer
+
+    before = rider.status
+    rider.status = Rider.Status.PENDING
+    rider.online = False
+    rider.location = None
+    rider.location_at = None
+    rider.docs_changed_at = timezone.now()
+    rider.save(
+        update_fields=["status", "online", "location", "location_at", "docs_changed_at"]
+    )
+    record(
+        who=rider.user,
+        what="rider.documents_changed",
+        target=rider,
+        before={"status": before},
+        after={"status": rider.status, "photo": kind, "change": change},
+    )
+    for open_offer in Offer.objects.filter(rider=rider, result=Offer.Result.PENDING):
+        try:
+            decline_offer(open_offer, rider)
+        except OfferError:
+            pass
+    notify(
+        rider.user,
+        kind="rider_review",
+        title="Openow is checking your documents",
+        body="You can't take deliveries until they're approved.",
+        link="/rider",
+    )
+
+
+@transaction.atomic
 def save_photo(rider: Rider, kind: str, photo: UploadedFile) -> Rider:
     from core.images import ImageError, compress
 
+    rider = Rider.objects.select_for_update().get(pk=rider.pk)
+    _check_not_busy(rider)
     profile = "selfie" if kind == "selfie" else "document"
     try:
         photo, extension = compress(
@@ -87,8 +138,28 @@ def save_photo(rider: Rider, kind: str, photo: UploadedFile) -> Rider:
     old = field.name if field else None
     field.save(f"rider-{rider.pk}-{kind}{extension}", photo, save=True)
     if old:
-        field.storage.delete(old)
+        transaction.on_commit(lambda: field.storage.delete(old))
     record(who=rider.user, what=f"rider.{kind}_added", target=rider)
+    if rider.status in REVIEWED:
+        _back_to_review(rider, kind, "replaced")
+    return rider
+
+
+@transaction.atomic
+def delete_photo(rider: Rider, kind: str) -> Rider:
+    """UI78: the rider removes a document (the file is deleted too)."""
+    rider = Rider.objects.select_for_update().get(pk=rider.pk)
+    field = getattr(rider, PHOTO_FIELDS[kind])
+    if not field:
+        raise RiderError("no_photo", "There is no photo to delete.")
+    _check_not_busy(rider)
+    name, storage = field.name, field.storage
+    setattr(rider, PHOTO_FIELDS[kind], "")
+    rider.save(update_fields=[PHOTO_FIELDS[kind]])
+    transaction.on_commit(lambda: storage.delete(name))
+    record(who=rider.user, what=f"rider.{kind}_deleted", target=rider)
+    if rider.status in REVIEWED:
+        _back_to_review(rider, kind, "deleted")
     return rider
 
 
@@ -108,7 +179,8 @@ def approve_rider(rider: Rider, *, by) -> Rider:
         )
     before = rider.status
     rider.status = Rider.Status.APPROVED
-    rider.save(update_fields=["status"])
+    rider.docs_changed_at = None
+    rider.save(update_fields=["status", "docs_changed_at"])
     record(
         who=by,
         what="rider.approved",
