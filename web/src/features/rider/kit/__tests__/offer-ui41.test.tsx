@@ -20,6 +20,8 @@ let accepted: string[];
 beforeEach(() => {
   accepted = [];
   server.use(
+    // UI74: the rider chrome waits for the session.
+    http.get(`${API}/api/auth/me`, () => HttpResponse.json({ role: "rider", mobile: "+639171234567", name: "Pedro", status: "active" })),
     http.get(`${API}/api/rider/me`, () => HttpResponse.json({ id: 3, name: "Pedro", online: true, area_name: "Kalibo", status: "approved" })),
     http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: null })),
     http.get(`${API}/api/rider/offer`, () => HttpResponse.json({ offer: OFFER })),

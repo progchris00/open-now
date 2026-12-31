@@ -135,11 +135,13 @@ describe("every route renders its loading state", () => {
   it.each([
     ["merchant", MerchantLayout],
     ["rider", RiderLayout],
-  ])("%s layout wraps the page in the role shell", (_name, Layout) => {
+  ])("%s layout wraps the page in the role shell", async (name, Layout) => {
+    // UI74: the rider chrome waits for a signed-in session.
+    server.use(http.get(`${API}/api/auth/me`, () => Response.json({ role: name, mobile: "+639171234567", name: "Juan Cruz", status: "active" })));
     render(withQuery(<Layout><p>Inside</p></Layout>));
 
     expect(screen.getByText("Inside")).toBeTruthy();
-    expect(screen.getByRole("navigation", { name: "Main" })).toBeTruthy();
+    expect(await screen.findByRole("navigation", { name: "Main" })).toBeTruthy();
   });
 
   it("admin layout wraps the page in the admin console's own frame (UI4-2)", () => {

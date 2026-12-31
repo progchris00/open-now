@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NAV } from "@/features/shell/nav";
 import { AppShell } from "@/features/shell/AppShell";
@@ -14,6 +14,12 @@ vi.mock("next/navigation", () => ({ usePathname: () => pathname, useRouter: () =
 const me = (online: boolean) =>
   http.get(`${API}/api/rider/me`, () => HttpResponse.json({ id: 1, name: "Juan Cruz", online, area_name: "Kalibo", status: "approved", cash_alert: "2000.00" }));
 
+// UI74: the rider chrome waits for the session.
+const RIDER = { role: "rider", mobile: "+639171234567", name: "Juan Cruz", status: "active" };
+beforeEach(() => {
+  server.use(http.get(`${API}/api/auth/me`, () => HttpResponse.json(RIDER)));
+});
+
 afterEach(() => {
   localStorage.clear();
   delete document.documentElement.dataset.riderTheme;
@@ -24,36 +30,36 @@ describe("rider shell (UI41-1)", () => {
     expect(NAV.rider.map((item) => item.label)).toEqual(["Ride", "Wallet", "Orders", "Messages", "Me"]);
   });
 
-  it("the phone tab bar marks the current place, and Ride covers the old Tasks page", () => {
+  it("the phone tab bar marks the current place, and Ride covers the old Tasks page", async () => {
     pathname = "/rider/tasks";
     renderWithQuery(<AppShell role="rider">x</AppShell>);
-    const bar = screen.getByRole("navigation", { name: "Main (phone)" });
+    const bar = await screen.findByRole("navigation", { name: "Main (phone)" });
     expect(within(bar).getAllByRole("link")).toHaveLength(5);
     expect(within(bar).getByRole("link", { name: /Ride/ }).getAttribute("aria-current")).toBe("page");
   });
 
-  it("Wallet and Me cover the old Earnings and Account pages", () => {
+  it("Wallet and Me cover the old Earnings and Account pages", async () => {
     pathname = "/rider/earnings";
     const first = renderWithQuery(<AppShell role="rider">x</AppShell>);
-    expect(within(screen.getByRole("navigation", { name: "Main (phone)" })).getByRole("link", { name: "Wallet" }).getAttribute("aria-current")).toBe("page");
+    expect(within(await screen.findByRole("navigation", { name: "Main (phone)" })).getByRole("link", { name: "Wallet" }).getAttribute("aria-current")).toBe("page");
     first.unmount();
     pathname = "/rider/account";
     renderWithQuery(<AppShell role="rider">x</AppShell>);
-    expect(within(screen.getByRole("navigation", { name: "Main (phone)" })).getByRole("link", { name: "Me" }).getAttribute("aria-current")).toBe("page");
+    expect(within(await screen.findByRole("navigation", { name: "Main (phone)" })).getByRole("link", { name: "Me" }).getAttribute("aria-current")).toBe("page");
   });
 
   it("Ride carries a dot while a delivery is active", async () => {
     server.use(http.get(`${API}/api/rider/task`, () => HttpResponse.json({ order: { id: 5, status: "ready" } })));
     pathname = "/rider/orders";
     renderWithQuery(<AppShell role="rider">x</AppShell>);
-    const bar = screen.getByRole("navigation", { name: "Main (phone)" });
+    const bar = await screen.findByRole("navigation", { name: "Main (phone)" });
     expect(await within(bar).findByRole("link", { name: "Ride, delivery in progress" })).toBeTruthy();
   });
 
-  it("UI73: the rail has the same places; Messages opens the chat; no header support icon", () => {
+  it("UI73: the rail has the same places; Messages opens the chat; no header support icon", async () => {
     pathname = "/rider/orders";
     renderWithQuery(<AppShell role="rider">x</AppShell>);
-    const rail = screen.getByRole("navigation", { name: "Main" });
+    const rail = await screen.findByRole("navigation", { name: "Main" });
     expect(within(rail).getByRole("link", { name: "Orders" }).getAttribute("aria-current")).toBe("page");
     expect(within(rail).getByRole("link", { name: /^Messages/ }).getAttribute("href")).toBe("/rider/support/chat");
     expect(within(rail).queryByRole("link", { name: "Customer service" })).toBeNull();
