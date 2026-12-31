@@ -16,8 +16,8 @@ Routes below are proposed product paths, not a claim that the static prototype c
 |---|---|---|---|
 | Customer | `/area-picker` (proposed) | `mobile/area-picker/area-picker.html` | Entry and service-area selection; destination remains unconfirmed. |
 | Customer | `/home` | `mobile/home/home.html` | Browse categories and nearby places. |
-| Commerce | `/` (current app route); `/shops/[shopId]` (proposed data-backed route) | `mobile/shop-page/index.html` | Current storefront route; a dynamic shop route remains a future product decision. |
-| Commerce | Dialog state on `/` | `mobile/item-sheet/index.html` | Current item selection is composed as a dialog under the storefront, not a second route. |
+| Commerce | `/` (current app route); `/shops/[shopId]` (proposed data-backed route) | `mobile/shop-page/shop-page.html` | Current storefront route; a dynamic shop route remains a future product decision. |
+| Commerce | Dialog state on `/` | `mobile/item-sheet/item-sheet.html` | Current item selection is composed as a dialog under the storefront, not a second route. |
 | Commerce | `/cart` | `mobile/cart/cart.html` | Cart review and quantity changes. |
 | Commerce | `/checkout/review` | `mobile/review-and-place/review-and-place.html` | Review before order placement. |
 | Delivery | `/delivery-details` | `mobile/delivery-details/delivery.html` | Address and delivery instructions. |
@@ -45,11 +45,18 @@ The bottom navigation belongs in the customer shell used by home and relevant or
 
 Use CSS Modules for feature/component styling and a small global token/reset file. Keep flow-specific content and behavior in route components. Use local React state for dialog/form state; introduce cross-route cart state only when the migrated journey needs it.
 
+### CSS conventions
+
+- Keep the reset and shared design tokens in `app/src/app/globals.css`; define feature-specific rules in colocated `.module.css` files.
+- Use camelCase names for CSS Module classes (for example, `.pageIntro` and `.menuItemCard`) and kebab-case names for custom properties (for example, `--color-brand` and `--space-4`).
+- The storefront uses `31rem` as its wide-viewport breakpoint for the centered phone frame. Keep short-viewport and narrow-phone exceptions beside the screen styles that need them until another migrated route demonstrates a shared breakpoint.
+- `mobile/` stylesheets remain independent prototype references. Move their values into app tokens as each screen migrates and visual parity is reviewed.
+
 ## Current migrated route sources
 
 | Next route | Source prototype | App implementation |
 |---|---|---|
-| `/` | `mobile/shop-page/index.html` and `mobile/item-sheet/index.html` | `app/src/app/page.tsx`, `app/src/features/storefront/StorePage.tsx`, and `ItemSheetDialog.tsx` |
+| `/` | `mobile/shop-page/shop-page.html` and `mobile/item-sheet/item-sheet.html` | `app/src/app/page.tsx`, `app/src/features/storefront/StorePage.tsx`, and `ItemSheetDialog.tsx` |
 | `/report-problem` | `mobile/report-a-problem/report-a-problem.html` | `app/src/app/report-problem/page.tsx` and `app/src/features/reporting/ProblemReportForm.tsx` |
 | `/report-order` | `mobile/i-didnt-place-this-order/report-order.html` | `app/src/app/report-order/page.tsx` and `app/src/features/reporting/UnauthorizedOrderForm.tsx` |
 

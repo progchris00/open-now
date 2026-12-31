@@ -6,7 +6,7 @@ This inventory separates behavior present in the static prototypes from behavior
 
 | Prototype source | Current Next route | Mapping status |
 | --- | --- | --- |
-| `mobile/shop-page/index.html` + `mobile/item-sheet/index.html` | `/` | Migrated as one storefront slice with a composed item sheet. |
+| `mobile/shop-page/shop-page.html` + `mobile/item-sheet/item-sheet.html` | `/` | Migrated as one storefront slice with a composed item sheet. |
 | `mobile/report-a-problem/report-a-problem.html` | `/report-problem` | Migrated; report service is unconfigured. |
 | `mobile/i-didnt-place-this-order/report-order.html` | `/report-order` | Migrated; report service and order details are unconfigured. |
 | `mobile/home/home.html` | Unassigned | Product route and relation to the storefront are not confirmed. |

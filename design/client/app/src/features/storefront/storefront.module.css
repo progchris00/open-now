@@ -95,8 +95,8 @@
 .openPill {
   padding: 0.23rem 0.5rem;
   border-radius: 999px;
-  background: #e7f2e4;
-  color: #226b40;
+  background: var(--color-success-surface);
+  color: var(--color-success-strong);
   font-size: 0.66rem;
   font-weight: 750;
 }
@@ -108,7 +108,7 @@
   margin-top: 0.9rem;
   padding: 0.75rem 0.8rem;
   border-radius: 0.85rem;
-  background: #f3f5ef;
+  background: var(--color-surface-subtle);
   color: var(--color-muted);
   font-size: 0.72rem;
 }
@@ -134,7 +134,7 @@
   display: flex;
   align-items: end;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-4);
   margin-bottom: 0.45rem;
 }
 
@@ -172,7 +172,7 @@
 }
 
 .cartSummaryEmpty {
-  background: #f1f2ed;
+  background: var(--color-surface-muted);
   color: #4f5951;
 }
 
@@ -195,7 +195,7 @@
   padding: 0;
   overflow: auto;
   border: 0;
-  border-radius: 1.65rem 1.65rem 0 0;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   background: transparent;
   color: var(--color-ink);
 }
@@ -208,7 +208,7 @@
 .itemSheet {
   position: relative;
   padding: 0.75rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
-  border-radius: 1.65rem 1.65rem 0 0;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   background: var(--color-surface);
   box-shadow: 0 -0.6rem 2rem rgb(25 35 28 / 12%);
 }
@@ -216,7 +216,7 @@
 .sheetHandle {
   width: 2.5rem;
   height: 0.25rem;
-  margin: 0 auto 1rem;
+  margin: 0 auto var(--space-4);
   border-radius: 999px;
   background: #d9ded8;
 }
@@ -343,7 +343,7 @@
   padding: 0.7rem;
   resize: vertical;
   border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-control);
   background: var(--color-surface);
   color: var(--color-ink);
 }
@@ -361,7 +361,7 @@
   min-height: 2.8rem;
   padding: 0.65rem 0.9rem;
   border: 0;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-control);
   background: var(--color-brand);
   color: white;
   font-size: 0.84rem;
