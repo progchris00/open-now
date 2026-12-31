@@ -4,6 +4,13 @@ This document records the frontend boundary and the decisions required before
 implementing API endpoints. It follows `MIGRATION_AUDIT.md`: do not infer
 authentication, persistence, uploads, or domain behavior from prototype UI.
 
+## Current decision
+
+Backend integration is deferred. Keep API routes, persistence, and report
+submission disabled until product, backend, and privacy/security owners approve
+the contracts recorded below. The open gates are intentional and do not block
+the continued frontend preview migration.
+
 ## Current frontend boundary
 
 - The Next app has no API calls or backend implementation.
