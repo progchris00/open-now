@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.db.models import Count, Sum
+from django.db.models.functions import TruncDate
 
 from cash.models import CashRecord
 from catalog.hours import local_now
@@ -61,6 +62,30 @@ def period(rider: Rider, start: date, end: date) -> dict:
     }
 
 
+def week_days(rider: Rider, monday: date) -> list[dict]:
+    """UI84-5: fees and deliveries for each Manila day, Monday to Sunday."""
+    sunday = monday + timedelta(days=6)
+    rows = (
+        _delivered(rider, monday, sunday)
+        .annotate(day=TruncDate("created_at", tzinfo=MANILA))
+        .values("day")
+        .annotate(deliveries=Count("pk"), fees=Sum("delivery_fee"))
+    )
+    by_day = {row["day"]: row for row in rows}
+    days = []
+    for offset in range(7):
+        day = monday + timedelta(days=offset)
+        row = by_day.get(day, {})
+        days.append(
+            {
+                "date": day,
+                "deliveries": row.get("deliveries") or 0,
+                "fees": row.get("fees") or ZERO,
+            }
+        )
+    return days
+
+
 def range_of(start: date | None, end: date | None) -> tuple[date, date]:
     today = local_now().date()
     end = end or today
@@ -86,6 +111,7 @@ def earnings(rider: Rider, start: date | None = None, end: date | None = None) -
         "week": period(rider, week_start, today),
         "month": period(rider, today.replace(day=1), today),
         "cash_on_hand": rider.cash_on_hand,
+        "days": week_days(rider, week_start),
         "orders": [
             {
                 "id": order.pk,
