@@ -79,6 +79,8 @@ type AreasMapProps = Partial<AreasCallbacks> & {
   focus?: AreaCircle["id"][];
   /** UI16-3: shops to show at their pins (photo or icon). */
   shops?: MapShop[];
+  /** UI84-3: the region's accessible name (defaults to "Areas map"). */
+  label?: string;
   driver?: AreasDriver;
   config?: MapConfig;
 };
@@ -96,6 +98,7 @@ export function AreasMap({
   fallback,
   focus,
   shops,
+  label = "Areas map",
   ...callbacks
 }: AreasMapProps) {
   const { styleUrl, rasterUrl } = config ?? mapConfig();
@@ -180,7 +183,7 @@ export function AreasMap({
 
   return (
     <section
-      aria-label="Areas map"
+      aria-label={label}
       className={cn("relative isolate h-64 w-full overflow-hidden rounded-card border border-line bg-placeholder md:h-[28rem]", className)}
     >
       <div className="absolute! inset-0!" ref={container} />
