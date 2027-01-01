@@ -37,9 +37,12 @@ const DEFAULT_DRIVER = lazyAreasDriver();
 
 export type MapSpot = {
   id: string;
-  kind: "waiting" | "moving" | "rider";
+  /** UI84-9d: "rider" is free, "rider-busy" is on a delivery (drawn as a ring). */
+  kind: "waiting" | "moving" | "rider" | "rider-busy";
   at: MapPoint;
   label: string;
+  /** UI84-9d: the location is old; the dot fades. */
+  stale?: boolean;
 };
 
 export type AreasMountOptions = {

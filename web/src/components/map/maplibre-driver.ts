@@ -366,7 +366,7 @@ export const mapLibreAreasDriver: AreasDriver = {
       type: "FeatureCollection" as const,
       features: spots.map((spot) => ({
         type: "Feature" as const,
-        properties: { id: spot.id, kind: spot.kind, label: spot.label },
+        properties: { id: spot.id, kind: spot.kind, label: spot.label, stale: !!spot.stale },
         geometry: { type: "Point" as const, coordinates: lngLat(spot.at) },
       })),
     });
@@ -412,10 +412,14 @@ export const mapLibreAreasDriver: AreasDriver = {
         type: "circle",
         source: "spots",
         paint: {
-          "circle-radius": ["case", ["==", ["get", "kind"], "rider"], 5, 7],
-          "circle-color": ["match", ["get", "kind"], "waiting", "#b7791f", "rider", "#2b6cb0", "#176b46"],
-          "circle-stroke-color": "#ffffff",
-          "circle-stroke-width": 2,
+          // UI84-9d: a free rider is a solid blue dot; one on a delivery is a
+          // blue ring (shape, not only colour); an old location fades.
+          "circle-radius": ["match", ["get", "kind"], ["rider", "rider-busy"], 6, 7],
+          "circle-color": ["match", ["get", "kind"], "waiting", "#b7791f", "rider", "#2b6cb0", "rider-busy", "#ffffff", "#176b46"],
+          "circle-stroke-color": ["match", ["get", "kind"], "rider-busy", "#2b6cb0", "#ffffff"],
+          "circle-stroke-width": ["match", ["get", "kind"], "rider-busy", 3.5, 2],
+          "circle-opacity": ["case", ["get", "stale"], 0.45, 1],
+          "circle-stroke-opacity": ["case", ["get", "stale"], 0.45, 1],
         },
       });
     };

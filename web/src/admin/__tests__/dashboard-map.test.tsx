@@ -71,7 +71,7 @@ describe("dashboard map (UI6-2)", () => {
     await vi.waitFor(() => expect(seen.spots.length).toBe(3));
     expect(seen.circles).toHaveLength(2);
     expect(screen.getByText(/Needs a rider \(1\)/)).toBeTruthy();
-    expect(screen.getByText(/Rider \(1 online\)/)).toBeTruthy();
+    expect(screen.getByText(/Free rider \(1\)/)).toBeTruthy();
     expect(screen.getByText("Paused")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Edit areas" }).getAttribute("href")).toBe("/admin/areas");
   });

@@ -40,9 +40,7 @@ describe("UI84-9d live rider dots", () => {
       },
     };
     server.use(
-      http.get(`${API}/api/admin/areas`, () =>
-        HttpResponse.json([{ id: 1, name: "Kalibo", province: "Aklan", lat: 11.7, lng: 122.37, radius_km: "5.00" }]),
-      ),
+      http.get(`${API}/api/admin/areas`, () => HttpResponse.json([{ id: 1, name: "Kalibo", province: "Aklan", lat: 11.7, lng: 122.37, radius_km: "5.00" }])),
       http.get(`${API}/api/admin/live-map`, () => HttpResponse.json({ orders: [], riders: RIDERS, riders_online: 5 })),
     );
     renderWithQuery(

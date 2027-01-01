@@ -22,8 +22,17 @@ type LiveRider = components["schemas"]["LiveRider"];
 /** At most this many order dots; a note says how many are hidden. */
 export const MAX_SPOTS = 300;
 
+/** UI84-9d: a rider location older than this fades on the map. */
+export const STALE_MS = 2 * 60_000;
+
+function seenText(iso: string | undefined, now: number): string {
+  if (!iso) return "";
+  const minutes = Math.floor((now - Date.parse(iso)) / 60_000);
+  return minutes < 1 ? ", seen just now" : `, seen ${minutes} min ago`;
+}
+
 /** Waiting orders first (they matter most when capped), then moving ones, then riders. */
-export function spotsOf(orders: LiveOrder[], riders: LiveRider[]): MapSpot[] {
+export function spotsOf(orders: LiveOrder[], riders: LiveRider[], now = Date.now()): MapSpot[] {
   const sorted = [...orders].sort((a, b) => Number(a.has_rider) - Number(b.has_rider));
   return [
     ...sorted.slice(0, MAX_SPOTS).map((o) => ({
@@ -34,9 +43,10 @@ export function spotsOf(orders: LiveOrder[], riders: LiveRider[]): MapSpot[] {
     })),
     ...riders.map((r) => ({
       id: `rider-${r.id}`,
-      kind: "rider" as const,
+      kind: r.busy ? ("rider-busy" as const) : ("rider" as const),
       at: { latitude: r.lat, longitude: r.lng },
-      label: r.name,
+      label: `${r.name}, ${r.busy ? "on a delivery" : "free"}${seenText(r.seen_at, now)}`,
+      stale: !!r.seen_at && now - Date.parse(r.seen_at) > STALE_MS,
     })),
   ];
 }
@@ -86,6 +96,8 @@ export function DashboardMap({ driver, config }: { driver?: AreasDriver; config?
     const riders = live.data?.riders ?? [];
     const waiting = orders.filter((o) => !o.has_rider).length;
     const paused = areas.data.some((a) => a.paused);
+    // UI84-9d: online riders the map can't place (no location in 10 minutes).
+    const unplaced = Math.max(0, (live.data?.riders_online ?? 0) - riders.length);
     body = (
       <>
         <AreasMap
@@ -109,7 +121,13 @@ export function DashboardMap({ driver, config }: { driver?: AreasDriver; config?
           <span className="sr-only">Areas: {areas.data.map((a) => `${a.name}${a.paused ? " (paused)" : ""}`).join(", ")}.</span>
           <Dot className="size-2.5 rounded-full bg-ad-amber">Needs a rider ({waiting})</Dot>
           <Dot className="size-2.5 rounded-full bg-ad-green">With a rider ({orders.length - waiting})</Dot>
-          <Dot className="size-2.5 rounded-full bg-ad-blue">Rider ({live.data?.riders_online ?? 0} online)</Dot>
+          <Dot className="size-2.5 rounded-full bg-ad-blue">Free rider ({riders.filter((r) => !r.busy).length})</Dot>
+          <Dot className="size-2.5 rounded-full border-2 border-ad-blue bg-ad-surface">On a delivery ({riders.filter((r) => r.busy).length})</Dot>
+          {unplaced > 0 && (
+            <span className="text-ad-ink">
+              {unplaced} online {unplaced === 1 ? "rider has" : "riders have"} no location in the last 10 minutes
+            </span>
+          )}
           {paused && <Dot className="size-2.5 rounded-full bg-ad-red">Paused</Dot>}
           {orders.length > MAX_SPOTS && (
             <span className="font-semibold text-ad-ink">
