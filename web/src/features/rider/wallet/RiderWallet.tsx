@@ -18,6 +18,7 @@ import { formatPeso } from "@/lib/money";
 import { Freshness } from "../kit/Freshness";
 import { Readout, RiderPage } from "../kit/layout";
 import { EmptyState } from "../ui";
+import { WeekChart } from "./WeekChart";
 
 const PERIODS = [
   ["today", "Today"],
@@ -26,6 +27,7 @@ const PERIODS = [
 ] as const;
 type PeriodKey = (typeof PERIODS)[number][0];
 
+const manilaToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(new Date());
 const count = (n: number) => `${n} ${n === 1 ? "delivery" : "deliveries"}`;
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-PH", { timeZone: "Asia/Manila", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -157,6 +159,9 @@ export function RiderWallet() {
           {Number(chosen.return_fees) > 0 && <p className="text-sm text-muted">{`Includes ${formatPeso(chosen.return_fees)} in return fees`}</p>}
         </section>
       </div>
+
+      {/* UI84-5: this week by day, then every period. */}
+      {data.days.length > 0 && <WeekChart days={data.days} today={manilaToday()} />}
 
       {periods}
 
