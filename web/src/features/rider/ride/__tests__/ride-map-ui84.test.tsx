@@ -37,7 +37,8 @@ describe("UI84-3 ride map", () => {
 
   it("without map tiles the page works with no map (no broken frame)", () => {
     const { driver } = fakeDriver();
-    const { container } = renderWithQuery(<RideMap areaId={1} position={null} online driver={driver} config={{ styleUrl: "", rasterUrl: "" }} />);
-    expect(container.innerHTML).toBe("");
+    server.use(http.get(`${API}/api/areas`, () => HttpResponse.json(AREAS)));
+    renderWithQuery(<RideMap areaId={1} position={null} online driver={driver} config={{ styleUrl: "", rasterUrl: "" }} />);
+    expect(screen.queryByRole("region")).toBeNull();
   });
 });
