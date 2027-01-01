@@ -112,3 +112,27 @@ def test_shops_today_has_map_and_phone(api, admin, area, food) -> None:
     )
     assert row["lat"] == shop.location.y and row["lng"] == shop.location.x
     assert row["phone"] == shop.owner.account.mobile
+
+
+def test_live_map_marks_riders_on_a_delivery_as_busy(api, admin, area, food) -> None:
+    """UI84-9c: a rider with an open order is busy; one with only done orders is free."""
+    from riders.models import Rider
+
+    shop = make_shop(area, food)
+    here = {"location": Point(122.36, 11.7, srid=4326), "location_at": timezone.now()}
+    busy = Rider.objects.create(
+        user=make_user("rider"), area=area, status="approved", online=True, **here
+    )
+    free = Rider.objects.create(
+        user=make_user("rider"), area=area, status="approved", online=True, **here
+    )
+    open_order = make_order(shop, status="picked_up")
+    open_order.rider = busy
+    open_order.save(update_fields=["rider"])
+    done = make_order(shop, status="delivered")
+    done.rider = free
+    done.save(update_fields=["rider"])
+
+    body = api(admin).get("/api/admin/live-map").json()
+    by_id = {r["id"]: r["busy"] for r in body["riders"]}
+    assert by_id == {busy.pk: True, free.pk: False}
