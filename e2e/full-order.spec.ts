@@ -89,7 +89,13 @@ for (const viewport of [
     // Rider: the offer, then pay ₱540 at pickup.
     await rider.goto("/rider");
     await expect(rider.getByText("₱540.00").first()).toBeVisible({ timeout: 30_000 });
-    await rider.getByRole("dialog", { name: "New delivery" }).getByRole("button", { name: "Accept" }).click();
+    // UI84-4: a touch must be held for 600ms to accept.
+    const accept = rider.getByRole("dialog", { name: "New delivery" }).getByRole("button", { name: "Hold to accept" });
+    const box = (await accept.boundingBox())!;
+    await rider.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await rider.mouse.down();
+    await rider.waitForTimeout(900);
+    await rider.mouse.up();
     // UI41-2: the delivery is on Ride; money steps are swiped or pressed twice.
     await expect(rider.getByRole("heading", { name: "Go to the shop" })).toBeVisible();
     const pay = rider.getByRole("button", { name: /^Paid the shop ₱540\.00/ });
