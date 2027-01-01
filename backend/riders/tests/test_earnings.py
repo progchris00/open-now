@@ -91,3 +91,22 @@ def test_only_the_riders_own_orders(api, flow) -> None:
 @pytest.mark.parametrize("query", [{"from": "2026-12-10", "to": "2026-12-01"}])
 def test_bad_ranges_are_400(api, flow, query) -> None:
     assert api(flow["rider"].user).get(URL, query).status_code == 400
+
+
+def test_ui84_days_of_this_week_monday_first(api, flow) -> None:
+    """UI84-5: the Wallet week chart: one entry per Manila day, Monday to Sunday."""
+    from catalog.hours import local_now
+
+    deliver(flow)
+    body = api(flow["rider"].user).get(URL).json()
+
+    today = local_now().date()
+    monday = today - timedelta(days=today.weekday())
+    assert [day["date"] for day in body["days"]] == [
+        (monday + timedelta(days=i)).isoformat() for i in range(7)
+    ]
+    todays = next(day for day in body["days"] if day["date"] == today.isoformat())
+    assert todays == {"date": today.isoformat(), "deliveries": 1, "fees": "59.00"}
+    others = [day for day in body["days"] if day["date"] != today.isoformat()]
+    assert all(day["deliveries"] == 0 and day["fees"] == "0.00" for day in others)
+
