@@ -183,7 +183,9 @@ describe("RiderHome (R2, R3)", () => {
     expect(within(card).getByText("₱540.00")).toBeTruthy();
     expect(within(card).getByText("₱59.00")).toBeTruthy();
     expect(within(card).getByText(/left to accept/)).toBeTruthy();
-    await user.click(within(card).getByRole("button", { name: "Accept" }));
+    // UI84-4: a touch must be held; a keyboard press accepts at once.
+    within(card).getByRole("button", { name: "Hold to accept" }).focus();
+    await user.keyboard("{Enter}");
 
     await vi.waitFor(() =>
       expect(posts.map((p) => p.url)).toContain("/api/rider/offers/9/accept"),

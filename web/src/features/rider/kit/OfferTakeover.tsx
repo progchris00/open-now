@@ -6,6 +6,8 @@
  * biggest thing on it; the cash needed is amber; Accept is the larger,
  * green button under the thumb. The phone vibrates once per offer. When
  * the countdown ends the offer simply goes (the server declines it).
+ * UI84-4: the sheet rises on phones (pops on desktop), the route reads as
+ * two stops on a line, and Accept is held (HoldToAccept), never tapped.
  */
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -13,6 +15,8 @@ import { errorMessage } from "@/api/client";
 import { type Offer, useAnswerOffer, useCurrentOffer, useRiderMe, useRiderTask } from "@/api/rider";
 import { cn } from "@/lib/cn";
 import { formatPeso } from "@/lib/money";
+
+import { HoldToAccept } from "./HoldToAccept";
 
 function useSecondsLeft(until: string): number {
   const [now, setNow] = useState(() => Date.now());
@@ -61,12 +65,12 @@ function OfferSheet({ offer }: { offer: Offer }) {
   }, [offer.id]);
   const clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
   return (
-    <div className="fixed inset-0 z-50 grid bg-canvas lg:place-items-center lg:bg-scrim/50 lg:p-6">
+    <div className="m-fade fixed inset-0 z-50 grid bg-canvas lg:place-items-center lg:bg-scrim/50 lg:p-6">
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby={heading}
-        className="flex min-h-full w-full flex-col gap-6 overflow-y-auto bg-canvas px-5 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:min-h-0 lg:max-w-md lg:rounded-dock lg:bg-surface lg:p-7 lg:shadow-overlay"
+        className="m-sheet lg:m-pop flex min-h-full w-full flex-col gap-6 overflow-y-auto overscroll-contain bg-canvas px-5 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:min-h-0 lg:max-w-md lg:rounded-dock lg:bg-surface lg:p-7 lg:shadow-overlay"
       >
         <div className="flex items-start justify-between gap-4">
           <div className="grid gap-1">
@@ -83,22 +87,32 @@ function OfferSheet({ offer }: { offer: Offer }) {
           <p className="r-num text-hero text-brand-strong">{formatPeso(offer.fee)}</p>
         </div>
 
-        <dl className="grid gap-4 rounded-card bg-surface p-5 lg:bg-canvas">
-          <div className="grid gap-0.5">
-            <dt className="text-sm font-semibold text-muted">Pick up</dt>
-            <dd className="text-[1.0625rem] font-bold">
-              {offer.shop_name}, {offer.pickup_barangay}
-            </dd>
+        {/* UI84-4: pick up and drop off as two stops on one line. */}
+        <div className="grid gap-4 rounded-card bg-surface p-5 lg:bg-canvas">
+          <ol aria-label="Route" className="relative grid gap-5">
+            <span aria-hidden="true" className="absolute top-3 bottom-3 left-[0.4375rem] w-0.5 rounded-full bg-line" />
+            <li className="relative grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-3">
+              <span aria-hidden="true" className="mt-1 size-4 rounded-full border-4 border-brand bg-surface" />
+              <div className="grid gap-0.5">
+                <span className="text-sm font-semibold text-muted">Pick up</span>
+                <span className="text-[1.0625rem] font-bold">
+                  {offer.shop_name}, {offer.pickup_barangay}
+                </span>
+              </div>
+            </li>
+            <li className="relative grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-3">
+              <span aria-hidden="true" className="mt-1 size-4 rounded-full bg-sodium ring-4 ring-sodium-soft" />
+              <div className="grid gap-0.5">
+                <span className="text-sm font-semibold text-muted">Drop off</span>
+                <span className="text-[1.0625rem] font-bold">{offer.dropoff_barangay || "Customer's address"}</span>
+              </div>
+            </li>
+          </ol>
+          <div className="flex items-baseline justify-between gap-3 border-t border-line pt-4">
+            <span className="text-sm font-semibold text-muted">Cash you need for the shop</span>
+            <span className="r-num text-[1.375rem] font-extrabold whitespace-nowrap text-sodium-ink">{formatPeso(offer.cash_needed)}</span>
           </div>
-          <div className="grid gap-0.5">
-            <dt className="text-sm font-semibold text-muted">Drop off</dt>
-            <dd className="text-[1.0625rem] font-bold">{offer.dropoff_barangay}</dd>
-          </div>
-          <div className="grid gap-0.5">
-            <dt className="text-sm font-semibold text-muted">Cash you need for the shop</dt>
-            <dd className="r-num text-readout text-sodium-ink">{formatPeso(offer.cash_needed)}</dd>
-          </div>
-        </dl>
+        </div>
 
         {answer.isError && (
           <p role="alert" className="font-semibold text-danger">
@@ -115,15 +129,12 @@ function OfferSheet({ offer }: { offer: Offer }) {
           >
             Decline
           </button>
-          <button
-            ref={accept}
-            type="button"
+          <HoldToAccept
+            buttonRef={accept}
+            label="Hold to accept"
             disabled={answer.isPending || left === 0}
-            onClick={() => answer.mutate({ id: offer.id, accept: true })}
-            className="min-h-16 rounded-dock bg-brand text-lg font-extrabold text-on-fill hover:bg-brand-strong disabled:opacity-50"
-          >
-            Accept
-          </button>
+            onConfirm={() => answer.mutate({ id: offer.id, accept: true })}
+          />
         </div>
       </section>
     </div>
