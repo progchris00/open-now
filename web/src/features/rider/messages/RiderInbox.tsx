@@ -49,7 +49,7 @@ function Row({ row }: { row: RiderChatRow }) {
     <li>
       <Link
         href={href}
-        className="flex min-h-18 min-w-0 items-center gap-3 rounded-card px-2 py-2.5 hover:bg-canvas focus-visible:bg-canvas"
+        className="flex min-h-18 min-w-0 items-center gap-3 rounded-card px-2 py-2.5 transition-colors duration-150 hover:bg-canvas focus-visible:bg-canvas active:bg-brand-soft/50"
       >
         <Avatar row={row} />
         <span className="grid min-w-0 flex-1 gap-0.5">
@@ -93,7 +93,7 @@ export function RiderInbox() {
           </p>
         ) : (
           <>
-            <ul aria-label="Conversations" className="grid min-w-0 divide-y divide-line overflow-hidden rounded-card bg-surface p-1">
+            <ul aria-label="Conversations" className="m-stagger grid min-w-0 divide-y divide-line overflow-hidden rounded-card bg-surface p-1">
               {rows.map((row) => (
                 <Row key={row.kind === "support" ? "support" : row.order_id} row={row} />
               ))}
