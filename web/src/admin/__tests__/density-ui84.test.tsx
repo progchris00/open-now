@@ -15,8 +15,8 @@ const rows: Row[] = [
 function Two() {
   return (
     <>
-      <Table caption="First" rows={rows} columns={columns} rowKey={(r) => r.id} rowLabel={(r) => r.name} />
-      <Table caption="Second" rows={rows} columns={columns} rowKey={(r) => r.id} rowLabel={(r) => r.name} />
+      <Table caption="First" rows={rows} columns={columns} rowKey={(r) => r.id} rowLabel={(r) => r.name} empty="None" />
+      <Table caption="Second" rows={rows} columns={columns} rowKey={(r) => r.id} rowLabel={(r) => r.name} empty="None" />
     </>
   );
 }
@@ -28,12 +28,12 @@ describe("UI84-9a row spacing", () => {
     const { unmount } = render(<Two />);
     const compact = screen.getAllByRole("button", { name: "Compact" });
     expect(compact).toHaveLength(2);
-    expect(screen.getAllByRole("button", { name: "Comfortable" })[0]).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getAllByRole("button", { name: "Comfortable" })[0].getAttribute("aria-pressed")).toBe("true");
     expect(document.querySelectorAll("[data-density='comfortable']")).toHaveLength(2);
 
     await userEvent.click(compact[0]);
     expect(document.querySelectorAll("[data-density='compact']")).toHaveLength(2);
-    expect(screen.getAllByRole("button", { name: "Compact" })[1]).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getAllByRole("button", { name: "Compact" })[1].getAttribute("aria-pressed")).toBe("true");
     expect(localStorage.getItem(DENSITY_KEY)).toBe("compact");
 
     unmount();
