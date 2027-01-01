@@ -11607,16 +11607,37 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/EarningsDay'
         orders:
           type: array
           items:
             $ref: '#/components/schemas/EarnedOrder'
       required:
       - cash_on_hand
+      - days
       - month
       - orders
       - today
       - week
+    EarningsDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        deliveries:
+          type: integer
+        fees:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - date
+      - deliveries
+      - fees
     EarningsPeriod:
       type: object
       properties:

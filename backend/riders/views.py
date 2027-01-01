@@ -604,11 +604,19 @@ class EarnedOrderSerializer(serializers.Serializer):
     fee = serializers.DecimalField(**MONEY)
 
 
+class EarningsDaySerializer(serializers.Serializer):
+    date = serializers.DateField()
+    deliveries = serializers.IntegerField()
+    fees = serializers.DecimalField(**MONEY)
+
+
 class EarningsSerializer(serializers.Serializer):
     today = EarningsPeriodSerializer()
     week = EarningsPeriodSerializer()
     month = EarningsPeriodSerializer()
     cash_on_hand = serializers.DecimalField(**MONEY)
+    # UI84-5: this week, Monday to Sunday, for the Wallet chart.
+    days = EarningsDaySerializer(many=True)
     orders = EarnedOrderSerializer(many=True)
 
 

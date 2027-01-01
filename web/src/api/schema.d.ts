@@ -5582,7 +5582,15 @@ export interface components {
             month: components["schemas"]["EarningsPeriod"];
             /** Format: decimal */
             cash_on_hand: string;
+            days: components["schemas"]["EarningsDay"][];
             orders: components["schemas"]["EarnedOrder"][];
+        };
+        EarningsDay: {
+            /** Format: date */
+            date: string;
+            deliveries: number;
+            /** Format: decimal */
+            fees: string;
         };
         EarningsPeriod: {
             deliveries: number;
