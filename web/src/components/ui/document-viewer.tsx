@@ -5,8 +5,10 @@
  * that open large: not cropped, zoom, rotate, previous/next, Escape closes.
  * The images come from authenticated API endpoints (never a public URL);
  * the server audits every open.
+ * UI84-9b: `compare` adds "Compare side by side": every document at once,
+ * each large with its own caption (a face beside the ID that carries it).
  */
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -22,9 +24,12 @@ type DocumentViewerProps = {
   documents: ViewedDocument[];
   onOpen?: (index: number) => void;
   thumbClassName?: string;
+  compare?: boolean;
 };
 
-export function DocumentViewer({ documents, onOpen, thumbClassName }: DocumentViewerProps) {
+export function DocumentViewer({ documents, onOpen, thumbClassName, compare }: DocumentViewerProps) {
+  const [comparing, setComparing] = useState(false);
+  const compareButton = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState<number | null>(null);
   const [zoom, setZoom] = useState(0);
   const [turn, setTurn] = useState(0);
@@ -54,6 +59,33 @@ export function DocumentViewer({ documents, onOpen, thumbClassName }: DocumentVi
           <img src={doc.src} alt="" className="h-28 w-full object-cover" />
         </button>
       ))}
+      {compare && documents.length > 1 && (
+        <Button ref={compareButton} variant="secondary" size="sm" className="col-span-full w-fit" onClick={() => setComparing(true)}>
+          Compare side by side
+        </Button>
+      )}
+      {comparing && (
+        <Dialog
+          title="Compare documents"
+          onClose={() => {
+            setComparing(false);
+            compareButton.current?.focus();
+          }}
+          className="md:max-w-5xl"
+        >
+          <div className="grid max-h-[75vh] gap-3 overflow-auto md:grid-cols-2">
+            {documents.map((doc) => (
+              <figure key={doc.src} className="grid content-start gap-2">
+                <div className="grid place-items-center rounded-control bg-ink/5 p-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={doc.src} alt={doc.label} className="max-h-[60vh] w-auto object-contain" />
+                </div>
+                <figcaption className="text-sm font-semibold">{doc.label}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </Dialog>
+      )}
       {current && open !== null && (
         <Dialog title={current.label} onClose={() => show(null)} className="md:max-w-3xl">
           <div className="grid gap-3">
