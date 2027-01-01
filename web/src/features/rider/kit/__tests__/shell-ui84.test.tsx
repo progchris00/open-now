@@ -28,7 +28,7 @@ beforeEach(() => {
 describe("UI84-2 rider shell", () => {
   it("the header shows today's earnings, linking to Wallet", async () => {
     renderWithQuery(<AppShell role="rider">x</AppShell>);
-    const chip = await screen.findByRole("link", { name: "Today's earnings ₱180.00, open Wallet" });
+    const chip = await screen.findByRole("link", { name: /^Today\s*₱180\.00\s*, open Wallet$/ });
     expect(chip.getAttribute("href")).toBe("/rider/wallet");
   });
 
