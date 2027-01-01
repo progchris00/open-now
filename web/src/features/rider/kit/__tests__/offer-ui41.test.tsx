@@ -47,7 +47,9 @@ describe("offer takeover (UI41-2)", () => {
     const user = userEvent.setup();
     renderWithQuery(<AppShell role="rider">x</AppShell>);
     const offer = await screen.findByRole("dialog", { name: "New delivery" });
-    await user.click(within(offer).getByRole("button", { name: "Accept" }));
+    // UI84-4: a touch must be held; a keyboard press accepts at once.
+    within(offer).getByRole("button", { name: "Hold to accept" }).focus();
+    await user.keyboard("{Enter}");
     await vi.waitFor(() => expect(accepted).toEqual(["accept"]));
   });
 
