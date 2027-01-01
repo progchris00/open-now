@@ -39,9 +39,11 @@ function Lane({ title, count, children, more }: { title: string; count: number |
         <h2 id={id} className="pt-1 text-[17px] font-bold">
           {title}
         </h2>
+        {/* UI84-8: a new value remounts the number, so it pops once (reduced motion: no pop). */}
         <span
+          key={count ?? "none"}
           data-warn={warn || undefined}
-          className={cn("ad-num text-[34px] leading-none font-extrabold", warn ? "text-ad-amber-ink" : "text-ad-muted")}
+          className={cn("ad-num ad-bump inline-block text-[34px] leading-none font-extrabold", warn ? "text-ad-amber-ink" : "text-ad-muted")}
         >
           {count === null ? "–" : count}
         </span>
