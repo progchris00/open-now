@@ -6,6 +6,7 @@ export type NavigationItem = {
   label: string;
   href?: string;
   icon: React.ReactNode;
+  activeIcon?: React.ReactNode;
 };
 
 type BottomNavigationProps = {
@@ -32,7 +33,7 @@ export function BottomNavigation({
               aria-current={active ? "page" : undefined}
             >
               <span className={styles.navIcon} aria-hidden="true">
-                {item.icon}
+                {active ? item.activeIcon ?? item.icon : item.icon}
               </span>
               <span>{item.label}</span>
             </Link>
@@ -43,7 +44,7 @@ export function BottomNavigation({
               aria-disabled="true"
             >
               <span className={styles.navIcon} aria-hidden="true">
-                {item.icon}
+                {active ? item.activeIcon ?? item.icon : item.icon}
               </span>
               <span>{item.label}</span>
             </span>

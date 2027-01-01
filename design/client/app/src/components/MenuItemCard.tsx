@@ -11,6 +11,7 @@ export type MenuItem = {
   imageWidth?: number;
   imageHeight?: number;
   options?: MenuItemOption[];
+  soldOut?: boolean;
 };
 
 export type MenuItemOption = {
@@ -47,6 +48,7 @@ export function MenuItemCard({ item, onSelect, onAdd }: MenuItemCardProps) {
         className={styles.menuItemSelect}
         type="button"
         onClick={() => onSelect?.(item)}
+        disabled={item.soldOut}
         aria-label={`View ${item.name} details`}
       >
         <span className={styles.menuItemMark} aria-hidden="true">
@@ -63,16 +65,17 @@ export function MenuItemCard({ item, onSelect, onAdd }: MenuItemCardProps) {
         <span className={styles.menuItemCopy}>
           <strong>{item.name}</strong>
           <span>{item.description}</span>
-          <b>{peso.format(item.price)}</b>
+          <b>{item.soldOut ? "Sold out" : peso.format(item.price)}</b>
         </span>
       </button>
       <button
         className={styles.addMenuItem}
         type="button"
         aria-label={`Add ${item.name} to cart`}
+        disabled={item.soldOut}
         onClick={() => onAdd?.(item)}
       >
-        +
+        {item.soldOut ? "×" : "+"}
       </button>
     </article>
   );

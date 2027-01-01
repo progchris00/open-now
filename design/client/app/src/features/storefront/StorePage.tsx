@@ -3,9 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { BottomNavigation, type NavigationItem } from "../../components/BottomNavigation";
 import { type CartAddition, type MenuItem, MenuItemCard } from "../../components/MenuItemCard";
-import { type Restaurant, RestaurantCard } from "../../components/RestaurantCard";
 import { ScreenHeader } from "../../components/ScreenHeader";
 import { ItemSheetDialog } from "./ItemSheetDialog";
 import { useCart } from "../cart/CartProvider";
@@ -25,6 +23,17 @@ const menu: MenuItem[] = [
       { id: "extra-rice", name: "Extra rice", price: 20 },
       { id: "add-egg", name: "Add egg", price: 15 },
     ],
+  },
+  {
+    id: "lechon",
+    name: "Lechon Kawali",
+    description: "Crisp pork belly, atchara, garlic rice",
+    price: 220,
+    initials: "LK",
+    imageSrc: "/assets/catalog/menu-items/lechon-kawali.jpeg",
+    imageWidth: 480,
+    imageHeight: 640,
+    soldOut: true,
   },
   {
     id: "sisig",
@@ -48,26 +57,6 @@ const menu: MenuItem[] = [
   },
 ];
 
-const nearby: Restaurant[] = [
-  {
-    name: "Tita Mila's Kitchen",
-    cuisine: "Filipino · Comfort food",
-    rating: "4.8",
-    eta: "20–30 min",
-    deliveryFee: "₱29 delivery",
-    status: "Open now",
-    href: "/",
-    initials: "TM",
-  },
-];
-
-const navigation: NavigationItem[] = [
-  { id: "home", label: "Home", href: "/home", icon: "⌂" },
-  { id: "explore", label: "Explore", href: "/", icon: "⌕" },
-  { id: "orders", label: "Orders", icon: "▤" },
-  { id: "account", label: "Account", icon: "○" },
-];
-
 const peso = new Intl.NumberFormat("en-PH", {
   style: "currency",
   currency: "PHP",
@@ -85,7 +74,7 @@ export function StorePage() {
     : `${cart.itemCount} ${cart.itemCount === 1 ? "item" : "items"} · ${peso.format(cart.subtotal)}`;
 
   function addToCart(addition: CartAddition) {
-    const { item, quantity, note, totalPrice } = addition;
+    const { item, quantity, note } = addition;
     cart.addLine(addition);
     setNotice(
       `${quantity} ${item.name} added to cart${note ? ". Note saved." : ""}`,
@@ -97,52 +86,53 @@ export function StorePage() {
     <main className={styles.storeShell}>
       <div className={styles.storeContent}>
         <ScreenHeader
-          title="Kanto Eats"
+          title="Shop"
           backTo="/"
           rightAction={
             <button
-              className={styles.headerIconButton}
+              className={`${styles.headerIconButton} ${saved ? styles.headerIconButtonSaved : ""}`}
               type="button"
               aria-label={saved ? "Remove Kanto Eats from saved stores" : "Save Kanto Eats"}
               aria-pressed={saved}
               onClick={() => setSaved((current) => !current)}
             >
-              {saved ? "♥" : "♡"}
+              <Image src="/assets/icons/utility/heart.svg" alt="" width={22} height={22} />
             </button>
           }
         />
 
+        <div className={styles.storeCover}>
+          <Image
+            src="/assets/graphics-illustrations/mobile/shop-page/restaurant-hero-background.png"
+            alt=""
+            width={1200}
+            height={480}
+            sizes="(max-width: 390px) 100vw, 24.375rem"
+            priority
+          />
+          <span className={styles.storeCoverLabel}>Local favorite · San Jose</span>
+        </div>
+
         <section className={styles.storeIntro} aria-labelledby="store-name">
-          <div className={styles.storeArtwork}>
-            <Image
-              src="/assets/restaurant-logos/kanto-eats.png"
-              alt=""
-              width={200}
-              height={196}
-              sizes="80px"
-              preload
-            />
-          </div>
           <div className={styles.storeInfo}>
-            <p className={styles.kicker}>Filipino · Rice meals</p>
-            <h2 id="store-name">Kanto Eats</h2>
-            <p className={styles.storeMeta}>★ 4.8 <span>·</span> 20–30 min <span>·</span> ₱29 delivery</p>
-            <span className={styles.openPill}>Open now</span>
+            <div className={styles.storeNameLine}><h2 id="store-name">Kanto Eats</h2><span className={styles.openPill}>Open</span></div>
+            <p className={styles.storeMeta}>Today 9:00 AM–9:00 PM <span>·</span> ₱29 delivery</p>
+            <p className={styles.storeMeta}>Filipino · Rice meals · ★ 4.8 · 20–30 min</p>
           </div>
         </section>
 
-        <div className={styles.deliveryNotice}>
-          <span aria-hidden="true">⌖</span>
-          Delivering to <strong>Home · Quezon City</strong>
-        </div>
+        <nav className={styles.menuCategories} aria-label="Menu categories">
+          {["All", "Rice meals", "Noodles", "Drinks", "Snacks"].map((category, index) => (
+            <a className={index === 0 ? styles.menuCategoryActive : styles.menuCategory} href={`#${index === 0 ? "all-items" : "all-items"}`} key={category}>{category}</a>
+          ))}
+        </nav>
 
-        <section className={styles.menuSection} aria-labelledby="popular-title">
+        <section className={styles.menuSection} aria-labelledby="popular-title" id="all-items">
           <div className={styles.sectionHeading}>
             <div>
-              <p className={styles.kicker}>Made fresh today</p>
-              <h2 id="popular-title">Popular</h2>
+              <h2 id="popular-title">Menu</h2>
             </div>
-            <span className={styles.sectionCount}>{menu.length} dishes</span>
+            <span className={styles.sectionCount}>{menu.length - 1} available</span>
           </div>
           <div>
             {menu.map((item) => (
@@ -165,17 +155,6 @@ export function StorePage() {
           </div>
         </section>
 
-        <section className={styles.nearbySection} aria-labelledby="nearby-title">
-          <div className={styles.sectionHeading}>
-            <div>
-              <p className={styles.kicker}>A few more places</p>
-              <h2 id="nearby-title">Nearby favorites</h2>
-            </div>
-          </div>
-          {nearby.map((restaurant) => (
-            <RestaurantCard key={restaurant.name} restaurant={restaurant} />
-          ))}
-        </section>
       </div>
 
       <div className={styles.bottomDock}>
@@ -187,7 +166,6 @@ export function StorePage() {
           <span>{cartLabel}</span>
           <span>{cart.itemCount > 0 ? "View your order" : "Add a dish to get started"}</span>
         </Link>
-        <BottomNavigation items={navigation} activeItem="explore" />
       </div>
 
       <ItemSheetDialog

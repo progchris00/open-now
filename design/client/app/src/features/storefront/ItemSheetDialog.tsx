@@ -22,9 +22,9 @@ export function ItemSheetDialog({ item, onClose, onAddToCart }: ItemSheetDialogP
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [quantity, setQuantity] = useState(1);
   const [note, setNote] = useState("");
-  const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([]);
+  const [selectedOptionId, setSelectedOptionId] = useState("");
   const selectedOptions = (item?.options ?? []).filter((option) =>
-    selectedOptionIds.includes(option.id),
+    option.id === selectedOptionId,
   );
   const unitPrice =
     (item?.price ?? 0) +
@@ -37,7 +37,7 @@ export function ItemSheetDialog({ item, onClose, onAddToCart }: ItemSheetDialogP
     if (item && !dialog.open) {
       setQuantity(1);
       setNote("");
-      setSelectedOptionIds([]);
+      setSelectedOptionId("");
       dialog.showModal();
       dialog.querySelector<HTMLButtonElement>("[data-dialog-initial-focus]")?.focus();
     } else if (!item && dialog.open) {
@@ -96,21 +96,16 @@ export function ItemSheetDialog({ item, onClose, onAddToCart }: ItemSheetDialogP
         </div>
         {item.options?.length ? (
           <fieldset className={styles.optionGroup}>
-            <legend>Make it yours</legend>
+            <legend>Choose one (optional)</legend>
             {item.options.map((option) => {
-              const checked = selectedOptionIds.includes(option.id);
+              const checked = selectedOptionId === option.id;
               return (
                 <label className={styles.optionRow} key={option.id}>
                   <input
                     checked={checked}
-                    type="checkbox"
-                    onChange={() =>
-                      setSelectedOptionIds((current) =>
-                        checked
-                          ? current.filter((id) => id !== option.id)
-                          : [...current, option.id],
-                      )
-                    }
+                    name="item-option"
+                    type="radio"
+                    onChange={() => setSelectedOptionId(option.id)}
                   />
                   <span>{option.name}</span>
                   <strong>+{peso.format(option.price)}</strong>

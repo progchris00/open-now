@@ -3,7 +3,7 @@
   bottom: 0;
   z-index: 2;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: var(--space-1);
   padding: 0.55rem 0.75rem calc(0.55rem + env(safe-area-inset-bottom));
   border-top: 1px solid var(--color-border);
@@ -35,7 +35,18 @@
   display: grid;
   place-items: center;
   min-height: 1.6rem;
-  font-size: 1.25rem;
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.navIcon img {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.navItemActive .navIcon {
+  border-radius: 0.55rem;
+  background: var(--color-brand-green);
 }
 
 .screenHeader {
@@ -212,6 +223,15 @@
   font-size: 0.84rem;
 }
 
+.menuItemSelect:disabled {
+  opacity: 0.54;
+  cursor: not-allowed;
+}
+
+.menuItemSelect:disabled .menuItemCopy b {
+  color: var(--color-muted);
+}
+
 .addMenuItem,
 .quantityButton {
   display: grid;
@@ -220,11 +240,18 @@
   height: 2.75rem;
   border: 1px solid var(--color-border);
   border-radius: 50%;
-  background: var(--color-surface);
-  color: var(--color-brand);
+  background: var(--color-brand-orange);
+  color: var(--color-text-charcoal);
   font-size: 1.2rem;
   font-weight: 700;
   cursor: pointer;
+}
+
+.addMenuItem:disabled {
+  border-color: var(--color-border);
+  background: var(--color-surface-muted);
+  color: var(--color-muted);
+  cursor: not-allowed;
 }
 
 .quantityControl {
@@ -238,6 +265,8 @@
 .quantityButton {
   width: 2rem;
   height: 2rem;
+  background: var(--color-surface);
+  color: var(--color-brand-green);
 }
 
 .quantityButton:disabled {

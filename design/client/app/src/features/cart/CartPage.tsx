@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ScreenHeader } from "../../components/ScreenHeader";
 import { QuantityControl } from "../../components/QuantityControl";
 import { useCart } from "./CartProvider";
@@ -14,13 +15,16 @@ const peso = new Intl.NumberFormat("en-PH", {
 
 export function CartPage() {
   const cart = useCart();
+  const deliveryFee = cart.itemCount ? 35 : 0;
+  const serviceFee = cart.itemCount ? 5 : 0;
+  const total = cart.subtotal + deliveryFee + serviceFee;
 
   return (
     <main className={styles.page}>
       <div className={styles.content}>
         <ScreenHeader title="Your cart" backTo="/" />
         <section className={styles.storeHeading}>
-          <div className={styles.storeMark}>KE</div>
+          <Image className={styles.storeMark} src="/assets/restaurant-logos/kanto-eats.png" alt="" width={72} height={72} />
           <div>
             <p className={styles.eyebrow}>Your order from</p>
             <h2>Kanto Eats</h2>
@@ -33,6 +37,7 @@ export function CartPage() {
             <section className={styles.lines} aria-label="Items in your cart">
               {cart.lines.map((line) => (
                 <article className={styles.line} key={line.lineId}>
+                  {line.item.imageSrc ? <Image className={styles.lineImage} src={line.item.imageSrc} alt="" width={88} height={88} sizes="4rem" /> : null}
                   <div className={styles.lineCopy}>
                     <h3>{line.item.name}</h3>
                     {line.options.length ? (
@@ -63,10 +68,12 @@ export function CartPage() {
             </section>
             <section className={styles.summary} aria-label="Order summary">
               <div><span>Subtotal</span><strong>{peso.format(cart.subtotal)}</strong></div>
-              <p>Delivery and service fees are shown before checkout.</p>
+              <div><span>Delivery fee <small>(base + per km)</small></span><strong>{peso.format(deliveryFee)}</strong></div>
+              <div><span>Service fee</span><strong>{peso.format(serviceFee)}</strong></div>
+              <div className={styles.totalRow}><span>Total</span><strong>{peso.format(total)}</strong></div>
             </section>
             <Link className={styles.primaryButton} href="/checkout/review">
-              Review order <span>{peso.format(cart.subtotal)}</span>
+              Continue to checkout <span>{peso.format(total)}</span>
             </Link>
           </>
         ) : (
