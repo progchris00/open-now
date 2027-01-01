@@ -37,8 +37,7 @@ function PausedChip({ count }: { count: number }) {
 export function Desk() {
   const dashboard = useDashboard();
   return (
-    // UI84-8: the sections cascade in once (reduced motion: a short fade).
-    <div className="m-stagger grid grid-cols-[minmax(0,1fr)] gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <PageHeader
         title="Dashboard"
         description="Work first, then today's figures."
