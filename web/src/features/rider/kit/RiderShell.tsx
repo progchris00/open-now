@@ -177,7 +177,7 @@ function TabBar() {
     <nav
       aria-label="Main (phone)"
       data-floating=""
-      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-lg rounded-[1.75rem] bg-surface shadow-float ring-1 ring-line lg:hidden"
+      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-lg rounded-[1.75rem] bg-surface shadow-float night:shadow-none night:ring-1 night:ring-line lg:hidden"
     >
       <div className="grid grid-cols-5 p-1.5">
         {places.map(({ href, label, Icon, current, dot, dotLabel }) => (
