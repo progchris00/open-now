@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 import { Button } from "./button";
 import { Input } from "./field";
 import { EmptyState } from "./states";
+import { DensityToggle, useDensity } from "./density";
 import { readPick, resolveSize, savePick, tableKey, useTablePrefs } from "./tablePrefs";
 
 export type Column<Row> = {
@@ -135,6 +136,7 @@ function Pager({
           ))}
         </select>
       </label>
+      <DensityToggle />
       {pages > 1 && (
         <nav aria-label={`${caption} pages`} className="flex items-center gap-1">
           {/* Icon-only: the name comes from aria-label, the tooltip from title. */}
@@ -209,6 +211,8 @@ export function Table<Row>({
   rowVersion,
 }: TableProps<Row>) {
   const flash = useFlash(rows, rowKey, rowVersion);
+  const density = useDensity();
+  const cellY = density === "compact" ? "sm:py-1.5" : "sm:py-2.5";
   const prefs = useTablePrefs();
   const sizeName = prefKey ?? tableKey(caption);
   const [picked, setPicked] = useState(() => readPick(sizeName));
@@ -310,6 +314,7 @@ export function Table<Row>({
         <div
           ref={frame}
           data-table-frame
+          data-density={density}
           aria-busy={server?.busy || undefined}
           className={cn("relative rounded-xl border border-ad-line bg-ad-surface max-2xl:overflow-x-auto", server?.busy && "opacity-80")}
         >
@@ -381,7 +386,7 @@ export function Table<Row>({
                     )}
                   >
                     {pick && (
-                      <td className="w-10 px-3 py-2.5 align-middle max-sm:block max-sm:p-0">
+                      <td className={cn("w-10 px-3 align-middle max-sm:block max-sm:p-0", cellY)}>
                         <input
                           type="checkbox"
                           aria-label={`Pick ${rowLabel(row)}`}
@@ -396,7 +401,8 @@ export function Table<Row>({
                         key={column.key}
                         data-label={index === 0 ? undefined : column.header}
                         className={cn(
-                          "px-3 py-2.5 align-middle",
+                          "px-3 align-middle",
+                          cellY,
                           "max-sm:grid max-sm:grid-cols-[7.5rem_minmax(0,1fr)] max-sm:items-center max-sm:gap-2 max-sm:p-0 max-sm:text-left",
                           index > 0 && "max-sm:before:text-sm max-sm:before:text-ad-muted max-sm:before:content-[attr(data-label)]",
                           column.align === "right" && "ad-num text-right",
