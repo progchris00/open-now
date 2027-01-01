@@ -662,3 +662,199 @@ html[data-rider-theme="night"] [data-app="rider"] {
     background-image: none;
   }
 }
+
+/* ===== UI84 motion: start =====
+ * Shared motion and shape for the rider app and the admin console (UI84-1).
+ * Motion explains what changed; it never decorates. Movement only runs when
+ * the visitor has not asked to reduce it; under reduce, state still changes
+ * instantly (or by a short fade). Only transform and opacity animate. */
+:root {
+  --dur-instant: 100ms;
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+  --dur-slow: 360ms;
+  --dur-sheet: 500ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Cards stay at 16px or less, sheets and docks at 24px, controls at 14px. */
+[data-app="rider"],
+[data-admin] {
+  --radius-card: 1rem;
+  --radius-control: 0.875rem;
+  --radius-dock: 1.5rem;
+}
+
+@keyframes m-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes m-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes m-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes m-sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes m-slide-left {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes m-glow {
+  from {
+    background-color: var(--color-brand-soft);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .m-fade {
+    animation: m-fade var(--dur-base) var(--ease-out) both;
+  }
+  .m-rise {
+    animation: m-rise var(--dur-base) var(--ease-out) both;
+  }
+  .m-pop {
+    animation: m-pop var(--dur-fast) var(--ease-out) both;
+  }
+  .m-sheet {
+    animation: m-sheet var(--dur-sheet) var(--ease-sheet) both;
+  }
+  .m-slide-left {
+    animation: m-slide-left var(--dur-base) var(--ease-out) both;
+  }
+  /* A list cascades once: children lift in 30ms apart (first 8 only). */
+  .m-stagger > * {
+    animation: m-rise var(--dur-base) var(--ease-out) both;
+  }
+  .m-stagger > :nth-child(2) { animation-delay: 30ms; }
+  .m-stagger > :nth-child(3) { animation-delay: 60ms; }
+  .m-stagger > :nth-child(4) { animation-delay: 90ms; }
+  .m-stagger > :nth-child(5) { animation-delay: 120ms; }
+  .m-stagger > :nth-child(6) { animation-delay: 150ms; }
+  .m-stagger > :nth-child(7) { animation-delay: 180ms; }
+  .m-stagger > :nth-child(n + 8) { animation-delay: 210ms; }
+  /* A physical press on touch and click. */
+  .m-press {
+    transition: transform var(--dur-instant) var(--ease-out);
+  }
+  .m-press:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  /* A changed row glows once, then settles. */
+  .m-glow {
+    animation: m-glow 1.2s var(--ease-out) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-fade,
+  .m-rise,
+  .m-pop,
+  .m-slide-left,
+  .m-stagger > * {
+    animation: m-fade var(--dur-fast) linear both;
+  }
+}
+
+/* View transitions (React <ViewTransition>; recipes from vercel-react-view-transitions). */
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes vt-slide {
+  from {
+    translate: var(--slide-offset);
+  }
+  to {
+    translate: 0;
+  }
+}
+@keyframes vt-slide-y {
+  from {
+    transform: translateY(var(--slide-y-offset, 10px));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+::view-transition-group(root) {
+  animation-duration: var(--dur-fast);
+}
+::view-transition-old(.fade-out) {
+  animation: 150ms var(--ease-in) vt-fade reverse;
+}
+::view-transition-new(.fade-in) {
+  animation: 210ms var(--ease-out) 150ms both vt-fade;
+}
+::view-transition-old(.slide-down) {
+  animation:
+    150ms var(--ease-out) both vt-fade reverse,
+    150ms var(--ease-out) both vt-slide-y reverse;
+}
+::view-transition-new(.slide-up) {
+  animation:
+    210ms var(--ease-out) 150ms both vt-fade,
+    360ms var(--ease-out) both vt-slide-y;
+}
+::view-transition-old(.nav-forward) {
+  --slide-offset: -48px;
+  animation:
+    150ms var(--ease-in) both vt-fade reverse,
+    360ms var(--ease-in-out) both vt-slide reverse;
+}
+::view-transition-new(.nav-forward) {
+  --slide-offset: 48px;
+  animation:
+    210ms var(--ease-out) 150ms both vt-fade,
+    360ms var(--ease-in-out) both vt-slide;
+}
+::view-transition-old(.nav-back) {
+  --slide-offset: 48px;
+  animation:
+    150ms var(--ease-in) both vt-fade reverse,
+    360ms var(--ease-in-out) both vt-slide reverse;
+}
+::view-transition-new(.nav-back) {
+  --slide-offset: -48px;
+  animation:
+    210ms var(--ease-out) 150ms both vt-fade,
+    360ms var(--ease-in-out) both vt-slide;
+}
+/* The active tab pill slides between tabs instead of cross-fading. */
+::view-transition-group(.tab-pill) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+}
+::view-transition-old(.tab-pill),
+::view-transition-new(.tab-pill) {
+  animation: none;
+  height: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+/* ===== UI84 motion: end ===== */
