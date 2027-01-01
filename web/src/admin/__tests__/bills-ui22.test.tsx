@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { API, server } from "@/test/msw";
 import { renderWithQuery } from "@/test/render";
@@ -20,7 +20,12 @@ const ROW = (id: number, name: string, status: string | null) => ({
   fees_owed: "300.00", bill_id: status ? id : null, bill_status: status, due_date: status ? "2026-12-07" : null,
 });
 
+// The desk only offers recent months; pin "today" so the fixture month stays in range.
+afterEach(() => vi.useRealTimers());
+
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-15T04:00:00Z"));
   search = "month=2026-11-01";
   server.use(
     http.get(`${API}/api/admin/bills/income`, () =>
