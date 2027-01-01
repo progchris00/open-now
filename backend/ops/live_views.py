@@ -52,6 +52,7 @@ class LiveRiderSerializer(serializers.Serializer):
     lat = serializers.FloatField()
     lng = serializers.FloatField()
     seen_at = serializers.DateTimeField()
+    busy = serializers.BooleanField()
 
 
 class LiveMapSerializer(serializers.Serializer):
@@ -84,6 +85,12 @@ def live_map() -> dict:
     fresh = online.filter(
         location__isnull=False, location_at__gte=timezone.now() - FRESH
     )
+    # UI84-9c: on a delivery = holds an order that is still open.
+    busy = set(
+        Order.objects.filter(
+            status__in=OPEN_STATUSES, rider__in=fresh[:300]
+        ).values_list("rider_id", flat=True)
+    )
     riders = [
         {
             "id": r.pk,
@@ -91,6 +98,7 @@ def live_map() -> dict:
             "lat": r.location.y,
             "lng": r.location.x,
             "seen_at": r.location_at,
+            "busy": r.pk in busy,
         }
         for r in fresh[:300]
     ]
