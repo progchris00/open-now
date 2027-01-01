@@ -194,12 +194,12 @@ export function RiderOrders() {
         [...groups].map(([day, items]) => (
           <section key={day} aria-label={day} className="grid gap-2">
             <h2 className="px-1 text-sm font-bold text-muted">{day}</h2>
-            <ul className="grid divide-y divide-line overflow-hidden rounded-card bg-surface">
+            <ul className="m-stagger grid divide-y divide-line overflow-hidden rounded-card bg-surface">
               {items.map((row) => {
                 const [label, tone] = ORDER_STATUS[row.status] ?? [row.status, "neutral"];
                 return (
                   <li key={row.id}>
-                    <Link href={`/rider/orders/${row.id}`} className="flex min-h-20 items-center gap-3 px-5 py-4 hover:bg-canvas">
+                    <Link href={`/rider/orders/${row.id}`} className="flex min-h-20 items-center gap-3 px-5 py-4 transition-colors duration-150 hover:bg-canvas active:bg-brand-soft/50">
                       <div className="grid min-w-0 flex-1 gap-1">
                         <div className="flex items-center justify-between gap-2">
                           <span className="truncate font-semibold">{row.shop_name}</span>

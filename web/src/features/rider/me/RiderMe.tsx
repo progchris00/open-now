@@ -11,14 +11,13 @@ import { type KeyboardEvent, type ReactNode, useId, useState } from "react";
 
 import { useMe, useSignOut } from "@/api/auth";
 import { useRiderRating } from "@/api/reviews";
-import { useRiderMe } from "@/api/rider";
+import { useRiderEarnings, useRiderMe } from "@/api/rider";
 import { ErrorState, LoadingState } from "@/components/ui/states";
 import { AlertSettings } from "@/features/merchant/AlertSettings";
 import { CustomerModeSwitch } from "@/features/shell/CustomerModeSwitch";
 import { cn } from "@/lib/cn";
 import { MAP_APPS, type MapApp, readMapApp, saveMapApp } from "@/lib/directions";
 
-import { StatusPill } from "../ui";
 import { DocumentManager } from "./DocumentManager";
 
 const STATUS: Record<string, [string, "green" | "amber" | "neutral" | "red"]> = {
@@ -156,6 +155,7 @@ export function RiderMe() {
   const signOut = useSignOut();
   // C9: only the rider (and admins) see the rider's rating.
   const rating = useRiderRating();
+  const earnings = useRiderEarnings();
 
   if (rider.isPending || me.isPending) return <LoadingState />;
   if (rider.isError || !rider.data) {
@@ -185,34 +185,61 @@ export function RiderMe() {
   return (
     // UI82: one column, documents under the profile (blockers first); desktop pairs cards instead of a side rail.
     <div data-me-page className="mx-auto grid w-full max-w-[40rem] grid-cols-[minmax(0,1fr)] content-start gap-6 lg:max-w-[56rem]">
-      <section aria-labelledby="profile-name" className="flex items-center gap-4 pt-1">
-        <span aria-hidden="true" className="grid size-[4.5rem] shrink-0 place-items-center rounded-full bg-brand text-2xl font-extrabold text-on-fill">
-          {initials(data.name || "")}
-        </span>
-        <div className="grid min-w-0 gap-1">
-          <h1 id="profile-name" className="text-[1.625rem] leading-tight font-extrabold break-words">
-            {data.name || "Not set"}
-          </h1>
-          <p className="r-num text-[0.9375rem] text-muted">{me.data?.mobile ?? ""}</p>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
-            <StatusPill tone={statusTone}>{statusText}</StatusPill>
-            <span className="inline-flex items-center gap-1 text-muted">
-              <MapPin aria-hidden="true" className="size-4" />
-              {data.area_name}
-            </span>
-            <span className="inline-flex items-center gap-1 font-semibold">
-              <Star aria-hidden="true" className="size-4 fill-sodium text-sodium" />
-              {rating.data?.average ? (
-                <>
-                  <span className="r-num">{rating.data.average}</span>
-                  <span className="r-num font-normal text-muted">{`(${rating.data.count})`}</span>
-                </>
-              ) : (
-                <span className="font-normal text-muted">No ratings yet</span>
+      {/* UI84-6: the rider card: who they are and their numbers, on the dark anchor colour
+          (white 14.8:1, mint 8.9:1 on #0b2a1d). */}
+      <section
+        aria-labelledby="profile-name"
+        data-rider-card=""
+        className="m-rise grid gap-5 rounded-card bg-[#0b2a1d] p-5 text-white shadow-float sm:p-6"
+      >
+        <div className="flex items-center gap-4">
+          <span
+            aria-hidden="true"
+            className="grid size-[4.5rem] shrink-0 place-items-center rounded-full bg-[#8ee0b6] text-2xl font-extrabold text-[#0b2a1d] ring-4 ring-white/10"
+          >
+            {initials(data.name || "")}
+          </span>
+          <div className="grid min-w-0 gap-1">
+            <h1 id="profile-name" className="text-[1.625rem] leading-tight font-extrabold break-words">
+              {data.name || "Not set"}
+            </h1>
+            <p className="r-num text-[0.9375rem] text-[#a9cdb9]">{me.data?.mobile ?? ""}</p>
+            <span
+              className={cn(
+                "inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.8125rem] font-bold",
+                statusTone === "green"
+                  ? "bg-[#8ee0b6]/15 text-[#8ee0b6]"
+                  : statusTone === "red"
+                    ? "bg-[#f2948a]/15 text-[#f2948a]"
+                    : "bg-[#f0be6a]/15 text-[#f0be6a]",
               )}
+            >
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+              {statusText}
             </span>
           </div>
         </div>
+        <ul aria-label="Your numbers" className="grid grid-cols-3 gap-2 border-t border-white/10 pt-4">
+          <li className="grid gap-0.5">
+            <span className="flex items-center gap-1 text-[1.375rem] leading-tight font-extrabold">
+              <Star aria-hidden="true" className="size-4 fill-sodium text-sodium" />
+              <span className="r-num">{rating.data?.average ? rating.data.average : "New"}</span>
+              {rating.data?.count ? <span className="r-num text-[0.8125rem] font-semibold text-[#a9cdb9]">{`(${rating.data.count})`}</span> : null}
+            </span>
+            <span className="text-[0.8125rem] text-[#a9cdb9]">Rating</span>
+          </li>
+          <li className="grid gap-0.5">
+            <span className="r-num text-[1.375rem] leading-tight font-extrabold">{earnings.data?.month.deliveries ?? "–"}</span>
+            <span className="text-[0.8125rem] text-[#a9cdb9]">Deliveries this month</span>
+          </li>
+          <li className="grid min-w-0 gap-0.5">
+            <span className="flex min-w-0 items-center gap-1 text-[1.125rem] leading-tight font-extrabold">
+              <MapPin aria-hidden="true" className="size-4 shrink-0 text-[#8ee0b6]" />
+              <span className="truncate">{data.area_name}</span>
+            </span>
+            <span className="text-[0.8125rem] text-[#a9cdb9]">Area</span>
+          </li>
+        </ul>
       </section>
 
       {documents}

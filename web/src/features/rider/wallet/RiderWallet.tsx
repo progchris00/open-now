@@ -181,10 +181,10 @@ export function RiderWallet() {
             hint="Each delivery you finish shows here with your fee."
           />
         ) : (
-          <ul className="grid overflow-hidden rounded-card bg-surface">
+          <ul className="m-stagger grid overflow-hidden rounded-card bg-surface">
             {data.orders.map((order) => (
               <li key={order.id} className="border-t border-line first:border-t-0">
-                <Link href={`/rider/orders/${order.id}`} className="flex min-h-16 items-center gap-3 px-5 py-3 hover:bg-canvas">
+                <Link href={`/rider/orders/${order.id}`} className="flex min-h-16 items-center gap-3 px-5 py-3 transition-colors duration-150 hover:bg-canvas active:bg-brand-soft/50">
                   <span className="grid min-w-0 flex-1">
                     <span className="truncate font-semibold">{order.shop_name}</span>
                     <span className="r-num text-sm text-muted">{when(order.delivered_at)}</span>
