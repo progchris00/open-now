@@ -386,18 +386,17 @@ function RiderDetail({ rider, onDecided }: { rider: AdminRider; onDecided: () =>
           </li>
         ))}
       </ul>
+      {/* UI84-9b: one viewer, so Previous/Next and Compare span both documents. */}
       <section aria-label="Documents" className="grid gap-3 sm:grid-cols-2">
-        {(["selfie", "license"] as const).map((kind) =>
-          (kind === "selfie" ? rider.has_selfie : rider.has_license) ? (
-            <DocumentViewer
-              key={kind}
-              documents={[{ src: riderPhotoUrl(rider.id, kind), label: `${kind === "selfie" ? "Selfie" : "License"} of ${name}` }]}
-              thumbClassName="h-40 w-full"
-            />
-          ) : (
-            <NoFile key={kind} label={`No ${kind} yet.`} />
-          ),
-        )}
+        <DocumentViewer
+          documents={(["selfie", "license"] as const)
+            .filter((kind) => (kind === "selfie" ? rider.has_selfie : rider.has_license))
+            .map((kind) => ({ src: riderPhotoUrl(rider.id, kind), label: `${kind === "selfie" ? "Selfie" : "License"} of ${name}` }))}
+          thumbClassName="h-40 w-full"
+          compare
+        />
+        {!rider.has_selfie && <NoFile label="No selfie yet." />}
+        {!rider.has_license && <NoFile label="No license yet." />}
       </section>
       <Facts
         rows={[
