@@ -12592,7 +12592,10 @@ components:
         seen_at:
           type: string
           format: date-time
+        busy:
+          type: boolean
       required:
+      - busy
       - id
       - lat
       - lng

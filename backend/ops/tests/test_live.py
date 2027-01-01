@@ -115,7 +115,7 @@ def test_shops_today_has_map_and_phone(api, admin, area, food) -> None:
 
 
 def test_live_map_marks_riders_on_a_delivery_as_busy(api, admin, area, food) -> None:
-    """UI84-9c: a rider with an open order is busy; one with only done orders is free."""
+    """UI84-9c: an open order makes a rider busy; done orders do not."""
     from riders.models import Rider
 
     shop = make_shop(area, food)
@@ -126,7 +126,7 @@ def test_live_map_marks_riders_on_a_delivery_as_busy(api, admin, area, food) -> 
     free = Rider.objects.create(
         user=make_user("rider"), area=area, status="approved", online=True, **here
     )
-    open_order = make_order(shop, status="picked_up")
+    open_order = make_order(shop, status="with_rider")
     open_order.rider = busy
     open_order.save(update_fields=["rider"])
     done = make_order(shop, status="delivered")

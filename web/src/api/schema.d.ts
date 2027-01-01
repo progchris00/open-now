@@ -5994,6 +5994,7 @@ export interface components {
             lng: number;
             /** Format: date-time */
             seen_at: string;
+            busy: boolean;
         };
         Location: {
             /** Format: double */
