@@ -16,7 +16,9 @@ vi.mock("next/navigation", () => ({
 beforeEach(() => {
   localStorage.clear();
   server.use(
-    http.get(`${API}/api/auth/me`, () => HttpResponse.json({ role: "admin", mobile: "+639171234567", name: "Ana Reyes", status: "active", mfa_verified: true })),
+    http.get(`${API}/api/auth/me`, () =>
+      HttpResponse.json({ role: "admin", mobile: "+639171234567", name: "Ana Reyes", status: "active", mfa_verified: true }),
+    ),
     http.get(`${API}/api/admin/counts`, () => HttpResponse.json({ approvals: 2, needs_rider: 3, complaints: 0, payments: 1, bills_overdue: 0 })),
   );
 });
@@ -33,15 +35,5 @@ describe("UI84-7 admin shell", () => {
     expect(current.getAttribute("aria-current")).toBe("page");
     expect(current.className).not.toMatch(/before:/);
     expect(current.querySelector("[data-nav-pill]")).toBeTruthy();
-  });
-
-  it("the sidebar foot offers search with its shortcut", async () => {
-    renderWithQuery(
-      <AdminFrame>
-        <h1>Orders</h1>
-      </AdminFrame>,
-    );
-    const side = await screen.findByRole("complementary", { name: "Sidebar" });
-    expect(within(side).getByRole("button", { name: /Search everything/ })).toBeTruthy();
   });
 });

@@ -64,7 +64,7 @@ function Frame({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       {/* UI43 (revised): the ink sidebar with every page and what waits on it. */}
-      <aside data-bar aria-label="Sidebar" className="sticky top-0 hidden h-screen flex-col gap-6 overflow-y-auto bg-ad-bar pt-4 md:flex">
+      <aside data-bar aria-label="Sidebar" className="sticky top-0 hidden h-screen flex-col gap-6 overflow-y-auto overscroll-contain bg-ad-bar pt-4 md:flex">
         <div className="flex h-10 items-center px-5 max-lg:justify-center max-lg:px-0">
           <AdminLogo />
         </div>

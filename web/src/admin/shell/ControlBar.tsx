@@ -8,7 +8,7 @@
  */
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore, ViewTransition } from "react";
 import { usePathname } from "next/navigation";
 
 import type { AdminCounts } from "@/api/admin";
@@ -125,12 +125,17 @@ export function Sidebar({ counts }: { counts: AdminCounts | undefined }) {
                       aria-current={on ? "page" : undefined}
                       title={page.label}
                       className={cn(
-                        "relative flex min-h-9 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold text-ad-bar-muted hover:bg-ad-raised hover:text-ad-bar-ink max-lg:justify-center max-lg:px-0",
-                        on &&
-                          "bg-ad-green-soft text-ad-bar-ink before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full before:bg-ad-amber",
+                        "relative isolate flex min-h-9 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold text-ad-bar-muted transition-colors duration-150 hover:bg-ad-raised hover:text-ad-bar-ink max-lg:justify-center max-lg:px-0",
+                        on && "text-ad-bar-ink hover:bg-transparent",
                       )}
                     >
-                      <Icon aria-hidden="true" className="size-[18px] shrink-0" />
+                      {/* UI84-7: a filled pill that slides to the new page (no side bar). */}
+                      {on && (
+                        <ViewTransition name="admin-nav-pill" share="tab-pill">
+                          <span data-nav-pill="" aria-hidden="true" className="absolute inset-0 -z-10 rounded-lg bg-ad-green-soft ring-1 ring-white/10" />
+                        </ViewTransition>
+                      )}
+                      <Icon aria-hidden="true" className={cn("size-[18px] shrink-0", on && "text-[#8ee0b6]")} />
                       <span className="min-w-0 flex-1 truncate max-lg:sr-only">{page.label}</span>
                       {n ? " " : null}
                       <Count n={n} className="max-lg:absolute max-lg:top-0.5 max-lg:right-1 max-lg:min-w-4 max-lg:px-1 max-lg:text-[10px] max-lg:leading-4" />
