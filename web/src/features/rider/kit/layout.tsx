@@ -86,7 +86,7 @@ export function ActionDock({ children, label = "Next action" }: { children: Reac
         role="region"
         data-dock=""
         aria-label={label}
-        className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 mx-auto grid max-w-xl gap-2 rounded-dock bg-surface p-2 shadow-float lg:sticky lg:inset-x-auto lg:bottom-6 lg:mx-0 lg:max-w-none"
+        className="fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 mx-auto grid max-w-lg gap-2 rounded-dock bg-surface p-2 shadow-float lg:sticky lg:inset-x-auto lg:bottom-6 lg:mx-0 lg:max-w-none"
       >
         {children}
       </div>
