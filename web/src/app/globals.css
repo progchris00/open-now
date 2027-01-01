@@ -716,6 +716,11 @@ html[data-rider-theme="night"] [data-app="rider"] {
     transform: translateX(24px);
   }
 }
+@keyframes m-grow {
+  from {
+    transform: scaleY(0.04);
+  }
+}
 @keyframes m-glow {
   from {
     background-color: var(--color-brand-soft);
@@ -755,6 +760,10 @@ html[data-rider-theme="night"] [data-app="rider"] {
   }
   .m-press:active:not(:disabled) {
     transform: scale(0.97);
+  }
+  /* UI84-5: chart bars grow once from the baseline. */
+  .m-grow {
+    animation: m-grow var(--dur-slow) var(--ease-out) both;
   }
   /* A changed row glows once, then settles. */
   .m-glow {
