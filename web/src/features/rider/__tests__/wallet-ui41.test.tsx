@@ -15,6 +15,7 @@ const EARNINGS = {
   week: { deliveries: 9, fees: "531.00", return_fees: "20.00" },
   month: { deliveries: 30, fees: "1770.00", return_fees: "40.00" },
   cash_on_hand: "1059.00",
+  days: [],
   orders: [{ id: 42, delivered_at: "2026-12-06T12:30:00+08:00", shop_name: "Lola's Kitchen", fee: "59.00" }],
 };
 const ME = { id: 4, name: "Pedro Penduko", area_name: "Kalibo", status: "approved", online: true, cash_alert: "3000.00" };
@@ -31,6 +32,12 @@ beforeEach(() => {
 });
 
 describe("Wallet (UI41-3)", () => {
+  it("UI84-5: shows this week by day", async () => {
+    earnings = { ...EARNINGS, days: [{ date: "2026-12-28", deliveries: 1, fees: "59.00" }] as never };
+    renderWithQuery(<RiderWallet />);
+    expect(await screen.findByRole("group", { name: "This week by day" })).toBeTruthy();
+  });
+
   it("leads with cash on hand, measured against the settle level", async () => {
     renderWithQuery(<RiderWallet />);
     expect(await screen.findByRole("heading", { level: 1, name: "Wallet" })).toBeTruthy();
