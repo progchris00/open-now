@@ -39,50 +39,75 @@ export default function JoinLayout({ children }: Readonly<{ children: React.Reac
   );
 }
 
-const WAYS_IN = [
-  ["Order as a customer", "/sign-in?next=/"],
-  ["Sell as a shop", "/merchant"],
-  ["Deliver as a rider", "/join/rider"],
-];
-const ACCOUNT = [
-  ["Sign in", "/sign-in"],
-  ["Privacy notice", "/privacy"],
+/** UI88-3: grouped by who you are, as delivery apps do; every link is a real route. */
+const COLUMNS: [string, [string, string][]][] = [
+  [
+    "For customers",
+    [
+      ["Start ordering", "/sign-in?next=/"],
+      ["Your orders", "/orders"],
+    ],
+  ],
+  [
+    "For shops",
+    [
+      ["Open your shop", "/merchant"],
+      ["Shop sign-in", "/sign-in?next=/merchant"],
+    ],
+  ],
+  [
+    "For riders",
+    [
+      ["Start delivering", "/join/rider"],
+      ["Rider sign-in", "/sign-in?next=/rider"],
+    ],
+  ],
+  [
+    "Openow",
+    [
+      ["Sign in", "/sign-in"],
+      ["Privacy notice", "/privacy"],
+    ],
+  ],
 ];
 
 const footLink =
-  "rounded-sm text-white/75 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
+  "rounded-sm text-white/85 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
 
-/** UI88-2: the brand and its line, the ways in, account links, then the copyright. */
+/**
+ * UI88-3: a full-width Openow-green band that rises from the ink stage
+ * (rounded top): the logo and line, a column per audience, the legal row.
+ */
 function JoinFooter() {
   return (
-    <footer className="mt-6 px-5 sm:px-10">
-      <div className="mx-auto grid max-w-[84rem] gap-10 border-t border-white/10 pt-10 pb-8 md:grid-cols-[minmax(0,1fr)_auto_auto] md:gap-16">
-        <div className="grid content-start gap-3">
+    <footer className="mt-10 rounded-t-[28px] bg-[#176b46] px-5 text-white sm:px-10">
+      <div className="mx-auto grid max-w-[84rem] gap-10 pt-12 pb-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16 lg:pt-16">
+        <div className="grid content-start gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- a small static PNG, sized */}
-          <img src="/admin/logo/openow-logo-dark.png" alt="" width={112} height={24} className="h-6 w-auto justify-self-start" />
-          <p className="max-w-[22rem] text-[0.9375rem] text-white/75">Order from the shops in your town.</p>
+          <img src="/admin/logo/openow-logo-dark.png" alt="" width={150} height={32} className="h-8 w-auto justify-self-start" />
+          <p className="max-w-[20rem] font-[family-name:var(--font-display)] text-[1.375rem] leading-snug font-bold">Order from the shops in your town.</p>
         </div>
-        {(
-          [
-            ["Use Openow", WAYS_IN],
-            ["Account", ACCOUNT],
-          ] as const
-        ).map(([title, links]) => (
-          <nav key={title} aria-label={title} className="grid content-start gap-3">
-            <p className="text-[0.9375rem] font-semibold text-white">{title}</p>
-            <ul className="grid gap-2.5 text-[0.9375rem]">
-              {links.map(([label, href]) => (
-                <li key={href}>
-                  <Link href={href} className={footLink}>
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-4">
+          {COLUMNS.map(([title, links]) => (
+            <nav key={title} aria-label={title} className="grid content-start gap-3">
+              <p className="font-semibold">{title}</p>
+              <ul className="grid gap-2.5 text-[0.9375rem]">
+                {links.map(([label, href]) => (
+                  <li key={href}>
+                    <Link href={href} className={footLink}>
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
       </div>
-      <p className="mx-auto max-w-[84rem] border-t border-white/10 py-6 text-sm text-white/60">© Openow 2027</p>
+      <div className="mx-auto flex max-w-[84rem] flex-wrap items-center justify-between gap-3 border-t border-white/20 py-6 text-sm text-white/85">
+        <p>© Openow 2027</p>
+        <p>Pay cash on delivery, or online.</p>
+      </div>
     </footer>
   );
 }
