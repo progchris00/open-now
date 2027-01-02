@@ -21,7 +21,8 @@ describe("UI63 sign-in stands on its own (UI87-1: the entry frame)", () => {
     const s = src("features/auth/SignInScreen.tsx");
     expect(s).toContain("Sign in or sign up");
     expect(s).toContain('href="/join"');
-    expect(src("app/join/layout.tsx")).toContain("© Openow 2027");
+    expect(src("app/join/layout.tsx")).toContain("<SiteFooter />");
+    expect(src("components/SiteFooter.tsx")).toContain("© Openow 2027");
     expect(src("app/join/layout.tsx")).not.toContain("Kalibo, Aklan");
   });
 });
