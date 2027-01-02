@@ -24,7 +24,8 @@ const WAYS: Way[] = [
     blurb: msg("Order from the shops in your town."),
     bullets: [msg("Food, groceries and more from local shops"), msg("Pay cash at the door, or online"), msg("Follow your rider live on the map")],
     cta: msg("Start ordering"),
-    href: "/sign-in?next=/",
+    // Browse first; sign-in comes at checkout.
+    href: "/",
     // UI67: stock photo, Mizuno K on Pexels (free licence); the receipt is blurred.
     picture: "/bg/card-customer.webp",
     // UI88: the crop keeps the face in a narrow door.

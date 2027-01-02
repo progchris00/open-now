@@ -11,7 +11,7 @@ const COLUMNS: [string, [string, string][]][] = [
   [
     msg("For customers"),
     [
-      [msg("Start ordering"), "/sign-in?next=/"],
+      [msg("Start ordering"), "/"],
       [msg("Your orders"), "/orders"],
     ],
   ],
