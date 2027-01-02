@@ -77,11 +77,9 @@ describe("Join Openow (UI51-1; UI88: three doors into one town)", () => {
     );
     expect(within(screen.getByRole("banner")).getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/sign-in");
     expect(screen.getByAltText("Openow").getAttribute("src")).toBe("/admin/logo/openow-logo-light.png");
-    // UI90b: a white page with the stock photo as a faint, decorative wash.
+    // UI90c: a plain white page, no background photo.
     expect(document.querySelector("[data-join-stage]")!.className).toContain("bg-white");
-    const wash = document.querySelector("[data-join-wash]")!;
-    expect(wash.getAttribute("alt")).toBe("");
-    expect(wash.className).toMatch(/opacity-\[0\.0\d\]/);
+    expect(document.querySelector("[data-join-wash]")).toBeNull();
   });
 });
 
