@@ -7,6 +7,7 @@
  */
 import { X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef } from "react";
+import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/cn";
 
@@ -36,7 +37,9 @@ export function Dialog({ title, onClose, children, className }: DialogProps) {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  return (
+  // UI87-6: on <body>, so no parent stacking context (an isolate, a transform)
+  // can put a fixed bar, such as the rider's bottom nav, over it.
+  const sheet = (
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center">
       <button
         type="button"
@@ -73,4 +76,5 @@ export function Dialog({ title, onClose, children, className }: DialogProps) {
       </div>
     </div>
   );
+  return typeof document === "undefined" ? sheet : createPortal(sheet, document.body);
 }

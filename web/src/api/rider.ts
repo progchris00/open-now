@@ -77,6 +77,11 @@ export function useOrientationDone() {
   return useRiderMutation(() => unwrap(api.POST("/api/rider/orientation")));
 }
 
+/** UI87-5/6: send the finished sign-up to Openow for review (once). */
+export function useSubmitSignUp() {
+  return useRiderMutation(() => unwrap(api.POST("/api/rider/submit")));
+}
+
 export function useGoOnline() {
   return useRiderMutation((cash: string) =>
     unwrap(api.POST("/api/rider/online", { body: { cash_on_hand: cash } })),

@@ -26,6 +26,7 @@ import { cn } from "@/lib/cn";
 
 import { ActionDock } from "./kit/layout";
 import { StatusPill } from "./ui";
+import { SubmitReview, sentOn, useMobile } from "./SubmitReview";
 
 const STEPS = ["Details", "License", "Selfie", "Orientation"];
 
@@ -235,26 +236,32 @@ function PhotoStep({ kind, label }: { kind: "license" | "selfie"; label: string 
 
 function Checklist({ rider }: { rider: Rider }) {
   const orientation = useOrientationDone();
+  const mobile = useMobile();
+  // UI87-6: sent to Openow (cleared again when a document changes).
+  const submitted = rider.submitted_at;
   const done = 1 + Number(rider.has_license) + Number(rider.has_selfie) + Number(rider.orientation_done);
   return (
     // UI86-4: desktop, the hero and progress in a sticky left column, the work on the right.
     <div className="relative isolate mx-auto grid w-full max-w-xl gap-5 lg:max-w-5xl lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start lg:gap-8">
       <div data-signup-intro="" className="grid gap-5 lg:sticky lg:top-24">
         {/* UI78: an approved rider who changed a document is back in review. */}
-        <Hero title={rider.docs_changed_at ? "Openow is checking your documents" : "Rider sign-up"}>
+        <Hero title={submitted ? "Submitted for review" : rider.docs_changed_at ? "Openow is checking your documents" : "Rider sign-up"}>
           <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-sodium px-3 py-1.5 text-sm font-bold text-on-sodium">
             <Clock aria-hidden="true" className="size-4" />
             Waiting for approval
           </p>
           <p className="mt-2 max-w-sm text-night-muted">
-            {rider.docs_changed_at
-              ? "Your documents changed, so you can't take deliveries until Openow approves them. We will text you."
-              : "Finish the steps below; we will text you when you're approved."}
+            {submitted
+              ? `Sent ${sentOn(submitted)}. Openow checks your details and documents; this can take some time. We text you at ${mobile} when you're approved.`
+              : rider.docs_changed_at
+                ? "Your documents changed, so you can't take deliveries until Openow approves them. We will text you."
+                : "Finish the steps below; we will text you when you're approved."}
           </p>
         </Hero>
         <Progress done={done} />
       </div>
       <div className="grid gap-5">
+        <SubmitReview rider={rider} />
         <ol aria-label="Your steps" className="grid gap-3">
           <StepRow title="Your details" done doneText={rider.name ? `${rider.name}, ${rider.area_name ?? ""}`.replace(/, $/, "") : undefined} />
           <StepRow title="Driver's license photo" done={rider.has_license} doneText="Driver's license received.">
