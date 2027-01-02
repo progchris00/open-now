@@ -15,9 +15,13 @@ describe("UI90 entry pages: a photo band, one centred card, the site footer", ()
     ["rider", "/bg/card-rider.webp"],
   ] as const)("%s shows its photo on top, decorative", (world, photo) => {
     const { container } = render(<EntryFrame world={world}>form</EntryFrame>);
-    const band = container.querySelector("[data-entry-band]")!;
-    const img = band.querySelector(`img[src="${photo}"]`)!;
+    // UI92: the photo sits on the stage behind the band and the card: a top band on phones, the whole stage on desktop.
+    const stage = container.querySelector("[data-entry-stage]")!;
+    const img = stage.querySelector(`img[src="${photo}"]`)!;
     expect(img.getAttribute("alt")).toBe("");
+    expect(img.parentElement!.className).toMatch(/h-\[18rem\].*lg:h-full/);
+    expect(stage.contains(screen.getByRole("main"))).toBe(true);
+    const band = container.querySelector("[data-entry-band]")!;
     expect(band.compareDocumentPosition(screen.getByRole("main")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
