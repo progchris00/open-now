@@ -58,3 +58,13 @@ describe("UI94 the sign-in card is a swipeable stack", () => {
     expect(again.container.querySelector("[data-card]")!.hasAttribute("data-hint")).toBe(false);
   });
 });
+
+describe("UI95 the role icon floats on the card's top-right corner", () => {
+  it("one decorative icon badge, absolutely placed top-right", () => {
+    const { container } = render(<EntryFrame world="merchant">form</EntryFrame>);
+    const icon = container.querySelector("[data-card] [data-role-icon]")!;
+    expect(icon.getAttribute("aria-hidden")).toBe("true");
+    expect(icon.className).toMatch(/absolute.*-top-6.*right-5/);
+    expect(icon.querySelector("svg")).toBeTruthy();
+  });
+});
