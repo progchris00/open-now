@@ -25,6 +25,7 @@ import { cn } from "@/lib/cn";
 import { formatPeso } from "@/lib/money";
 
 import { OfferTakeover } from "./OfferTakeover";
+import { ProfileMenu } from "./ProfileMenu";
 import { applyTheme } from "./theme";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -53,26 +54,6 @@ function usePlaces() {
       dotLabel: messages ? `${item.label}, ${unread} unread` : `${item.label}, delivery in progress`,
     };
   });
-}
-
-/** UI73: the rider's initials on the right of the header, to Me. */
-function ProfileIcon({ name }: { name: string }) {
-  const initials = name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
-  return (
-    <Link
-      href="/rider/me"
-      className="ml-1 grid size-10 shrink-0 place-items-center rounded-full bg-brand text-sm font-bold text-on-fill hover:bg-brand-strong"
-    >
-      <span aria-hidden="true">{initials || <CircleUserRound className="size-5" />}</span>
-      <span className="sr-only">{name ? `Your profile (${name})` : "Your profile"}</span>
-    </Link>
-  );
 }
 
 /** UI84-2: today's earnings at a glance, to Wallet (from a small phone up). */
@@ -124,7 +105,7 @@ function StatusStrip({ header, guest = false }: { header?: ReactNode; guest?: bo
           <ThemeToggle />
           {!guest && <Bell />}
           {/* UI73: the rider's profile on the right; customer service lives in Messages. */}
-          {!guest && <ProfileIcon name={rider?.name ?? ""} />}
+          {!guest && <ProfileMenu name={rider?.name ?? ""} hasSelfie={Boolean(rider?.has_selfie)} />}
         </div>
       </div>
     </header>

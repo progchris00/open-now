@@ -18,6 +18,8 @@ import { CustomerModeSwitch } from "@/features/shell/CustomerModeSwitch";
 import { cn } from "@/lib/cn";
 import { MAP_APPS, type MapApp, readMapApp, saveMapApp } from "@/lib/directions";
 
+import { RiderAvatar } from "../kit/RiderAvatar";
+
 import { DocumentManager } from "./DocumentManager";
 
 const STATUS: Record<string, [string, "green" | "amber" | "neutral" | "red"]> = {
@@ -27,13 +29,6 @@ const STATUS: Record<string, [string, "green" | "amber" | "neutral" | "red"]> = 
   disabled: ["Disabled", "red"],
 };
 
-const initials = (name: string) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("") || "R";
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   const id = `group-${title.toLowerCase().replace(/\W+/g, "-")}`;
@@ -193,12 +188,12 @@ export function RiderMe() {
         className="m-rise grid gap-5 rounded-card bg-[#0b2a1d] p-5 text-white shadow-float sm:p-6"
       >
         <div className="flex items-center gap-4">
-          <span
-            aria-hidden="true"
-            className="grid size-[4.5rem] shrink-0 place-items-center rounded-full bg-[#8ee0b6] text-2xl font-extrabold text-[#0b2a1d] ring-4 ring-white/10"
-          >
-            {initials(data.name || "")}
-          </span>
+          {/* UI87-7: the sign-up selfie, or initials. */}
+          <RiderAvatar
+            name={data.name || ""}
+            hasSelfie={Boolean(data.has_selfie)}
+            className="size-[4.5rem] bg-[#8ee0b6] text-2xl font-extrabold text-[#0b2a1d] ring-4 ring-white/10"
+          />
           <div className="grid min-w-0 gap-1">
             <h1 id="profile-name" className="text-[1.625rem] leading-tight font-extrabold break-words">
               {data.name || "Not set"}
