@@ -9,7 +9,7 @@
  */
 import Link from "next/link";
 import { Bike, type LucideIcon, ShoppingBag, Store } from "lucide-react";
-import { type PointerEvent, type ReactNode, useRef } from "react";
+import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
 import { SiteFooter } from "@/components/SiteFooter";
 import { msg } from "@/i18n/core";
@@ -71,22 +71,97 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
   const t = useT();
   const Main = embedded ? "div" : "main";
   const tabs = useRef<Partial<Record<World, HTMLAnchorElement | null>>>({});
-  const start = useRef<{ x: number; y: number } | null>(null);
-  // UI91: a sideways swipe on the card moves to the next role (left) or the previous (right).
+  const card = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; y: number; id: number; sideways: boolean } | null>(null);
+  const arrived = useRef<number>(0);
+  const [hint, setHint] = useState(false);
+  const still = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+  const go = (step: number) => {
+    const next = ORDER[(ORDER.indexOf(world) + step + ORDER.length) % ORDER.length];
+    arrived.current = step;
+    const el = card.current;
+    if (!el || still()) return tabs.current[next]?.click();
+    // UI94: the card flies off the way it was flicked, then the next role slides in.
+    el.style.transition = "transform 180ms cubic-bezier(0.4, 0, 1, 1), opacity 180ms";
+    el.style.transform = `translateX(${-step * 110}%) rotate(${-step * 8}deg)`;
+    el.style.opacity = "0";
+    window.setTimeout(() => tabs.current[next]?.click(), 170);
+  };
+
+  // A new role: slide in from the side the swipe came from (none on first load).
+  useEffect(() => {
+    const el = card.current;
+    const step = arrived.current;
+    arrived.current = 0;
+    if (!el || !step || still()) {
+      if (el) Object.assign(el.style, { transition: "", transform: "", opacity: "" });
+      return;
+    }
+    el.style.transition = "none";
+    el.style.transform = `translateX(${step * 40}%) rotate(${step * 4}deg)`;
+    el.style.opacity = "0";
+    void el.offsetWidth;
+    el.style.transition = "transform 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms";
+    el.style.transform = "";
+    el.style.opacity = "";
+  }, [world]);
+
+  // The first visit only: the card nudges sideways once, so people learn it swipes.
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("openow_swipe_hint")) return;
+      localStorage.setItem("openow_swipe_hint", "1");
+    } catch {
+      return;
+    }
+    const timer = window.setTimeout(() => setHint(true), 900);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // UI91 → UI94: a swipe (finger or mouse) drags the card; let go past 72px and it changes role.
   const onDown = (event: PointerEvent) => {
     const target = event.target as HTMLElement;
-    start.current = event.pointerType === "mouse" || target.closest("input, textarea, select, button, a") ? null : { x: event.clientX, y: event.clientY };
+    if (target.closest("input, textarea, select, button, a, [role=dialog]")) return;
+    drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, sideways: false };
+  };
+  const onMove = (event: PointerEvent) => {
+    const from = drag.current;
+    const el = card.current;
+    if (!from || !el || from.id !== event.pointerId) return;
+    const dx = event.clientX - from.x;
+    const dy = event.clientY - from.y;
+    if (!from.sideways) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return void (drag.current = null);
+      if (Math.abs(dx) < 8) return;
+      from.sideways = true;
+      el.setPointerCapture?.(event.pointerId);
+    }
+    if (still()) return;
+    el.style.transition = "none";
+    el.style.transform = `translateX(${dx}px) rotate(${dx / 40}deg)`;
   };
   const onUp = (event: PointerEvent) => {
-    const from = start.current;
-    start.current = null;
-    if (!from) return;
+    const from = drag.current;
+    drag.current = null;
+    const el = card.current;
+    if (!from || !el) return;
     const dx = event.clientX - from.x;
-    if (Math.abs(dx) < 56 || Math.abs(event.clientY - from.y) > Math.abs(dx) * 0.6) return;
-    const at = ORDER.indexOf(world);
-    const next = ORDER[(at + Math.sign(-dx) + ORDER.length) % ORDER.length];
-    tabs.current[next]?.click();
+    const far = Math.abs(dx) >= 72;
+    if (far && Math.abs(event.clientY - from.y) <= Math.abs(dx) * 0.6) return go(Math.sign(-dx));
+    el.style.transition = "transform 240ms cubic-bezier(0.16, 1, 0.3, 1)";
+    el.style.transform = "";
   };
+  const onCancel = () => {
+    drag.current = null;
+    if (card.current) card.current.style.transform = "";
+  };
+  const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest("input, textarea, select")) return;
+    if (event.key === "ArrowLeft") go(-1);
+    if (event.key === "ArrowRight") go(1);
+  };
+  const { Icon } = WORLDS[world];
   const photo = PHOTOS[world];
   return (
     <div data-app="rider" data-world={world} className="flex min-h-dvh flex-col bg-canvas caret-brand selection:bg-brand-soft">
@@ -118,19 +193,39 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
         </header>
 
         <Main id={embedded ? undefined : "content"} className="relative z-10 mx-auto -mt-10 w-full max-w-[30rem] px-4 sm:-mt-16 lg:mt-0 lg:max-w-[32rem]">
-          <div
-            data-card=""
-            onPointerDown={onDown}
-            onPointerUp={onUp}
-            onPointerCancel={() => (start.current = null)}
-            className="m-rise grid touch-pan-y gap-5 rounded-[1.75rem] bg-surface p-5 shadow-[0_24px_60px_-28px_rgb(11_42_29/0.45)] ring-1 ring-line sm:p-7"
-          >
-            {/* UI91: who is signing in, as tabs with an icon; swipe the card sideways to switch. */}
-            <nav aria-label={t("Sign in as")} className="-mx-2 -mt-2 grid grid-cols-3 gap-1 rounded-2xl bg-canvas p-1 sm:-mx-3 sm:-mt-3">
-              {ORDER.map((w) => {
-                const { Icon } = WORLDS[w];
-                const current = w === world;
-                return (
+          {/* UI94: a stack of cards: two paler ones peek out behind, so the card reads as swipeable. */}
+          <div className="relative">
+            <div aria-hidden="true" className="absolute inset-x-9 -bottom-5 h-full rounded-[1.75rem] bg-[#c9e4d3] ring-1 ring-brand/15" />
+            <div aria-hidden="true" className="absolute inset-x-4 -bottom-2.5 h-full rounded-[1.75rem] bg-brand-soft ring-1 ring-brand/15" />
+            <div
+              ref={card}
+              data-card=""
+              data-hint={hint || undefined}
+              onPointerDown={onDown}
+              onPointerMove={onMove}
+              onPointerUp={onUp}
+              onPointerCancel={onCancel}
+              onKeyDown={onKey}
+              onAnimationEnd={() => setHint(false)}
+              className="m-rise relative grid cursor-grab touch-pan-y gap-5 rounded-[1.75rem] bg-surface p-5 shadow-[0_24px_60px_-28px_rgb(11_42_29/0.45)] ring-1 ring-line select-none active:cursor-grabbing data-[hint]:animate-[swipe-hint_1.1s_ease-in-out] sm:p-7 [&_input]:select-text [&_input]:cursor-text"
+            >
+              {/* Who is signing in, and where this card sits in the stack (the dots only show; swiping moves). */}
+              <div className="flex items-center justify-between gap-3">
+                <p className="flex items-center gap-2.5 font-semibold text-brand">
+                  <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-brand-soft">
+                    <Icon className="size-[1.125rem]" />
+                  </span>
+                  {t(WORLDS[world].tab)}
+                </p>
+                <span aria-hidden="true" data-dots="" className="flex items-center gap-1.5">
+                  {ORDER.map((w) => (
+                    <span key={w} className={cn("h-1.5 rounded-full transition-all duration-300", w === world ? "w-5 bg-brand" : "w-1.5 bg-line")} />
+                  ))}
+                </span>
+              </div>
+              {/* Screen readers and keyboards switch here; on screen, swiping does. */}
+              <nav aria-label={t("Sign in as")} className="sr-only focus-within:not-sr-only focus-within:flex focus-within:gap-3 focus-within:text-sm">
+                {ORDER.map((w) => (
                   <Link
                     key={w}
                     ref={(el) => {
@@ -138,22 +233,18 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
                     }}
                     href={WORLDS[w].href}
                     replace
-                    aria-current={current ? "page" : undefined}
+                    aria-current={w === world ? "page" : undefined}
                     data-role-tab={w}
-                    className={cn(
-                      "grid min-h-14 place-items-center gap-0.5 rounded-xl px-1 py-2 text-[0.8125rem] font-semibold transition-colors duration-150",
-                      current ? "bg-surface text-brand shadow-sm ring-1 ring-line" : "text-muted hover:text-ink",
-                    )}
+                    className="font-semibold text-brand underline"
                   >
-                    <Icon aria-hidden="true" className="size-5" strokeWidth={current ? 2.4 : 2} />
                     {t(WORLDS[w].tab)}
                   </Link>
-                );
-              })}
-            </nav>
-            {/* The number field reads larger here; the form itself is unchanged. */}
-            <div className="[&_input[inputmode=tel]]:text-xl [&_input[inputmode=tel]]:font-semibold [&_input[inputmode=tel]]:tracking-wide">{children}</div>
-            {aside}
+                ))}
+              </nav>
+              {/* The number field reads larger here; the form itself is unchanged. */}
+              <div className="[&_input[inputmode=tel]]:text-xl [&_input[inputmode=tel]]:font-semibold [&_input[inputmode=tel]]:tracking-wide">{children}</div>
+              {aside}
+            </div>
           </div>
         </Main>
       </div>
