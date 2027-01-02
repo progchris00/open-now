@@ -16,15 +16,7 @@ export default function JoinLayout({ children }: Readonly<{ children: React.Reac
   const t = useT();
   if (usePathname() === "/join/rider") return children;
   return (
-    <div data-join-stage="" className="relative isolate flex min-h-dvh flex-col bg-white text-ink caret-brand selection:bg-brand-soft">
-      {/* UI90b: white leads; the edited stock photo is only a faint wash behind the top of the page. */}
-      {/* eslint-disable-next-line @next/next/no-img-element -- an edited static photo, decorative */}
-      <img
-        data-join-wash=""
-        src="/bg/join.webp"
-        alt=""
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[42rem] w-full object-cover opacity-[0.07] [mask-image:linear-gradient(to_bottom,black_40%,transparent)]"
-      />
+    <div data-join-stage="" className="flex min-h-dvh flex-col bg-white text-ink caret-brand selection:bg-brand-soft">
       <header className="flex items-center justify-between gap-2 px-4 pt-5 sm:gap-4 sm:px-10 sm:pt-7">
         <Link
           href="/"

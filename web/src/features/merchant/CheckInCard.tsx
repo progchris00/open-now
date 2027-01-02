@@ -64,7 +64,14 @@ export function CheckInCard({ onAnswered }: { onAnswered?: () => void } = {}) {
       if (!why.ok) return;
       body = { ...body, change_reason: why.reason };
     }
-    answer.mutate(body, options);
+    // The answer refetches the check-in, which can unmount this card before a
+    // mutate()-level onSuccess runs; the promise still resolves, so go on from it.
+    try {
+      await answer.mutateAsync(body);
+    } catch {
+      return; // the error shows from the mutation state
+    }
+    options?.onSuccess?.();
   };
   const usual = today.usual_closed
     ? "usually closed today"
