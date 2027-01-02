@@ -192,7 +192,10 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
             <LanguageSwitch tone="dark" />
           </div>
           <div className="mx-auto max-w-[84rem] px-5 pt-24 sm:px-10 sm:pt-20 lg:pt-12">
-            <p className="max-w-[34rem] font-[family-name:var(--font-display)] text-[1.625rem] leading-[1.08] font-extrabold tracking-tight text-balance sm:text-[2.25rem] lg:text-[3.25rem]">
+            <p
+              data-tagline=""
+              className="max-w-[34rem] font-[family-name:var(--font-display)] text-[1.625rem] leading-[1.08] font-extrabold tracking-tight text-balance sm:text-[2.25rem] lg:min-h-[2.16em] lg:max-w-[46rem] lg:text-[3.25rem]"
+            >
               {t(WORLDS[world].line)}
             </p>
           </div>
