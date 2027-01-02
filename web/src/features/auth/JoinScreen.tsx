@@ -26,7 +26,7 @@ const WAYS: Way[] = [
     // UI67: stock photo, Mizuno K on Pexels (free licence); the receipt is blurred.
     picture: "/bg/card-customer.webp",
     // UI88: the crop keeps the face in a narrow door.
-    focus: "30% 18%",
+    focus: "object-[30%_18%]",
   },
   {
     verb: "Sell",
@@ -38,7 +38,7 @@ const WAYS: Way[] = [
     // UI67: stock photo, Ketut Subiyanto on Pexels (free licence); the apron logo is blurred.
     picture: "/bg/card-merchant.webp",
     // UI88: the crop keeps the face in a narrow door.
-    focus: "64% 30%",
+    focus: "object-[64%_30%]",
   },
   {
     verb: "Deliver",
@@ -50,7 +50,7 @@ const WAYS: Way[] = [
     // UI67: stock photo, Roman Odintsov on Pexels (free licence).
     picture: "/bg/card-rider.webp",
     // UI88: the crop keeps the face in a narrow door.
-    focus: "74% 40%",
+    focus: "object-[74%_40%]",
   },
 ];
 
@@ -94,8 +94,7 @@ export function JoinScreen() {
                 width={1920}
                 height={1200}
                 decoding="async"
-                style={{ objectPosition: way.focus }}
-                className="absolute inset-0 -z-10 size-full object-cover"
+                className={cn("absolute inset-0 -z-10 size-full object-cover", way.focus)}
               />
               <div
                 aria-hidden="true"
