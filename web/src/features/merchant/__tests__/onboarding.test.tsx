@@ -66,7 +66,7 @@ describe("MerchantGate (M1)", () => {
     );
     renderWithQuery(<MerchantGate>{() => <p>Board</p>}</MerchantGate>);
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Sign in or sign up" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Continue to your shop" })).toBeTruthy();
     expect(screen.getAllByText("Run your shop on Openow.").length).toBeGreaterThan(0);
     expect(screen.getByLabelText("Mobile number")).toBeTruthy();
   });

@@ -52,6 +52,6 @@ describe("UI87-1 entry frame (UI90: the stage is gone)", () => {
   it("sign-in and the rider sign-up use it; the old split is gone", () => {
     expect(src("features/auth/SignInScreen.tsx")).toContain("<EntryFrame world={worldFor(next)}");
     expect(src("features/rider/JoinRider.tsx")).toContain('<EntryFrame world="rider"');
-    expect(src("features/auth/SignInScreen.tsx")).toContain("Sign in or sign up");
+    expect(src("features/auth/SignInScreen.tsx")).toContain("Continue to Openow");
   });
 });
