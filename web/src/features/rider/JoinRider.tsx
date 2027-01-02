@@ -13,10 +13,12 @@ import { useMe } from "@/api/auth";
 import { LoadingState } from "@/components/ui/states";
 import { EntryFrame } from "@/features/auth/EntryFrame";
 import { CodeForm } from "@/features/auth/CodeForm";
+import { useT } from "@/i18n/I18nProvider";
 
 import { AlreadyRegistered } from "./AlreadyRegistered";
 
 export function JoinRider() {
+  const t = useT();
   const me = useMe();
   const router = useRouter();
   const [form, setForm] = useState(0);
@@ -33,8 +35,8 @@ export function JoinRider() {
     <EntryFrame world="rider">
       <section className="grid w-full gap-5 text-ink">
         <div className="grid gap-1.5">
-          <h1 className="text-[2rem] leading-[1.1] font-extrabold tracking-tight text-balance">Become an Openow rider</h1>
-          <p className="text-muted">Enter your mobile number. We text you a 6-digit code, then ask for your area and name.</p>
+          <h1 className="text-[2rem] leading-[1.1] font-extrabold tracking-tight text-balance">{t("Become an Openow rider")}</h1>
+          <p className="text-muted">{t("Enter your mobile number. We text you a 6-digit code, then ask for your area and name.")}</p>
         </div>
         <CodeForm
           key={form}
@@ -43,9 +45,9 @@ export function JoinRider() {
           }}
         />
         <p className="text-center text-[0.9375rem]">
-          Already a rider?{" "}
+          {t("Already a rider?")}{" "}
           <Link href="/sign-in?next=/rider" className="font-semibold text-brand underline underline-offset-2">
-            Sign in
+            {t("Sign in")}
           </Link>
         </p>
         {/* UI69: the number already has a rider account: say so here. */}

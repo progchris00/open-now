@@ -11,17 +11,19 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import { type KeyboardEvent, useRef, useState } from "react";
 
+import { msg } from "@/i18n/core";
+import { useT } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/cn";
 
 type Way = { verb: string; who: string; blurb: string; bullets: string[]; cta: string; href: string; picture: string; focus: string };
 
 const WAYS: Way[] = [
   {
-    verb: "Order",
-    who: "as a customer",
-    blurb: "Order from the shops in your town.",
-    bullets: ["Food, groceries and more from local shops", "Pay cash at the door, or online", "Follow your rider live on the map"],
-    cta: "Start ordering",
+    verb: msg("Order"),
+    who: msg("as a customer"),
+    blurb: msg("Order from the shops in your town."),
+    bullets: [msg("Food, groceries and more from local shops"), msg("Pay cash at the door, or online"), msg("Follow your rider live on the map")],
+    cta: msg("Start ordering"),
     href: "/sign-in?next=/",
     // UI67: stock photo, Mizuno K on Pexels (free licence); the receipt is blurred.
     picture: "/bg/card-customer.webp",
@@ -29,11 +31,11 @@ const WAYS: Way[] = [
     focus: "object-[30%_18%]",
   },
   {
-    verb: "Sell",
-    who: "as a shop",
-    blurb: "Put your shop in front of nearby customers.",
-    bullets: ["List your shop and products", "Say each morning if you're open", "Riders pay you in cash when they pick up"],
-    cta: "Open your shop",
+    verb: msg("Sell"),
+    who: msg("as a shop"),
+    blurb: msg("Put your shop in front of nearby customers."),
+    bullets: [msg("List your shop and products"), msg("Say each morning if you're open"), msg("Riders pay you in cash when they pick up")],
+    cta: msg("Open your shop"),
     href: "/merchant",
     // UI67: stock photo, Ketut Subiyanto on Pexels (free licence); the apron logo is blurred.
     picture: "/bg/card-merchant.webp",
@@ -41,11 +43,11 @@ const WAYS: Way[] = [
     focus: "object-[64%_30%]",
   },
   {
-    verb: "Deliver",
-    who: "as a rider",
-    blurb: "Deliver in your town, on your own time.",
-    bullets: ["Keep your whole delivery fee", "Go online only when you want", "No end-of-day cash handover"],
-    cta: "Start delivering",
+    verb: msg("Deliver"),
+    who: msg("as a rider"),
+    blurb: msg("Deliver in your town, on your own time."),
+    bullets: [msg("Keep your whole delivery fee"), msg("Go online only when you want"), msg("No end-of-day cash handover")],
+    cta: msg("Start delivering"),
     href: "/join/rider",
     // UI67: stock photo, Roman Odintsov on Pexels (free licence).
     picture: "/bg/card-rider.webp",
@@ -55,6 +57,7 @@ const WAYS: Way[] = [
 ];
 
 export function JoinScreen() {
+  const t = useT();
   const [chosen, setChosen] = useState(0);
   const radios = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -71,12 +74,12 @@ export function JoinScreen() {
     <div className="grid w-full max-w-[84rem] content-start gap-7 sm:gap-9">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
         <h1 className="max-w-[13ch] font-[family-name:var(--font-display)] text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.98] font-extrabold tracking-[-0.03em] text-balance text-white">
-          How will you use Openow?
+          {t("How will you use Openow?")}
         </h1>
-        <p className="text-[1.0625rem] text-white/75 sm:pb-2">You only need your mobile number.</p>
+        <p className="text-[1.0625rem] text-white/75 sm:pb-2">{t("You only need your mobile number.")}</p>
       </div>
 
-      <div role="radiogroup" aria-label="I want to" data-doors="" data-open={chosen} onKeyDown={onKey} className="m-stagger grid gap-3">
+      <div role="radiogroup" aria-label={t("I want to")} data-doors="" data-open={chosen} onKeyDown={onKey} className="m-stagger grid gap-3">
         {WAYS.map((way, index) => {
           const on = index === chosen;
           return (
@@ -107,7 +110,7 @@ export function JoinScreen() {
                 type="button"
                 role="radio"
                 aria-checked={on}
-                aria-label={`${way.verb}, ${way.who}`}
+                aria-label={`${t(way.verb)}, ${t(way.who)}`}
                 tabIndex={on ? 0 : -1}
                 onClick={() => setChosen(index)}
                 className={cn(
@@ -120,35 +123,35 @@ export function JoinScreen() {
                   <div data-door-copy="" className="grid max-w-[34rem] gap-4">
                     <p className="flex items-center gap-2 text-[0.9375rem] text-white/80">
                       <span aria-hidden="true" className="size-2 rounded-full bg-sodium" />
-                      {way.who[0].toUpperCase() + way.who.slice(1)}
+                      {t(way.who)[0].toUpperCase() + t(way.who).slice(1)}
                     </p>
                     <div className="grid gap-2">
                       <h2 className="font-[family-name:var(--font-display)] text-[clamp(2.5rem,5vw,4rem)] leading-[0.95] font-extrabold tracking-[-0.03em] text-white">
-                        {way.verb}
+                        {t(way.verb)}
                       </h2>
-                      <p className="text-[1.0625rem] text-white/85 sm:text-[1.1875rem]">{way.blurb}</p>
+                      <p className="text-[1.0625rem] text-white/85 sm:text-[1.1875rem]">{t(way.blurb)}</p>
                     </div>
                     <ul className="grid gap-2">
                       {way.bullets.map((bullet) => (
                         <li key={bullet} className="flex items-start gap-2.5 text-[0.9375rem] text-white/85">
                           <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-sodium" strokeWidth={3} />
-                          {bullet}
+                          {t(bullet)}
                         </li>
                       ))}
                     </ul>
                     <Link
                       href={way.href}
-                      className="m-press pointer-events-auto mt-1 inline-flex h-12 w-full items-center justify-center rounded-full bg-white px-8 text-[1.0625rem] font-bold text-[#0b2a1d] transition-colors duration-150 hover:bg-[#e3f1e8] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-white sm:w-fit"
+                      className="m-press pointer-events-auto mt-1 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-white px-8 py-2.5 text-center leading-tight text-[1.0625rem] font-bold text-[#0b2a1d] transition-colors duration-150 hover:bg-[#e3f1e8] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-white sm:w-fit"
                     >
-                      {way.cta}
+                      {t(way.cta)}
                     </Link>
                   </div>
                 ) : (
                   <div aria-hidden="true" className="grid gap-0.5">
                     <span className="font-[family-name:var(--font-display)] text-[1.625rem] leading-none font-extrabold tracking-[-0.02em] text-white md:text-[2rem]">
-                      {way.verb}
+                      {t(way.verb)}
                     </span>
-                    <span className="text-sm text-white/75">{way.who}</span>
+                    <span className="text-sm text-white/75">{t(way.who)}</span>
                   </div>
                 )}
               </div>
