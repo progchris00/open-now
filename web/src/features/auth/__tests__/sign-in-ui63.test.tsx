@@ -21,7 +21,7 @@ describe("UI63 sign-in stands on its own (UI87-1: the entry frame)", () => {
     const s = src("features/auth/SignInScreen.tsx");
     expect(s).not.toContain("You stay signed in on this phone");
     expect(s).toContain('t("By continuing you agree to our {link}.")');
-    expect(s).toContain("Sign in or sign up");
+    expect(s).toContain("Continue to Openow");
     expect(s).toContain('href="/join"');
     expect(src("app/join/layout.tsx")).toContain("<SiteFooter />");
     expect(src("components/SiteFooter.tsx")).toContain("© Openow 2027");

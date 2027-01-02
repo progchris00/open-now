@@ -16,8 +16,14 @@ import { useT } from "@/i18n/I18nProvider";
 import { customerModeOn } from "@/lib/customer-mode";
 
 import { CodeForm } from "./CodeForm";
-import { EntryFrame, worldFor } from "./EntryFrame";
+import { EntryFrame, type World, worldFor } from "./EntryFrame";
 import { homeFor, safeNext } from "./routes";
+
+const HEADINGS: Record<World, string> = {
+  customer: msg("Continue to Openow"),
+  rider: msg("Continue as a rider"),
+  merchant: msg("Continue to your shop"),
+};
 
 export function SignInScreen({ next, embedded = false }: { next?: string; embedded?: boolean }) {
   const t = useT();
@@ -48,8 +54,9 @@ export function SignInScreen({ next, embedded = false }: { next?: string; embedd
           />
         )}
         <div className="grid gap-2">
-          <h1 className="text-[2rem] leading-[1.1] font-extrabold tracking-tight text-balance">{t("Sign in or sign up")}</h1>
-          <p className="text-muted">{t("We text a 6-digit code to your number. No password to remember.")}</p>
+          {/* UI99: one action, named for the role (the number decides whether it signs in or creates the account). */}
+          <h1 className="text-[2rem] leading-[1.1] font-extrabold tracking-tight text-balance">{t(HEADINGS[worldFor(next)])}</h1>
+          <p className="text-muted">{t("Enter your mobile number. If you're new, we'll create your account for you.")}</p>
         </div>
         <CodeForm onSignedIn={(account) => router.replace(safeNext(next) ?? (customerModeOn() ? "/" : homeFor(account.role, account.shop_role)))} />
         {/* UI93: joining is one line (sending a code already signs a new number up). */}
