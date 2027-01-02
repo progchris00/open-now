@@ -885,3 +885,68 @@ html[data-rider-theme="night"] [data-app="rider"] {
 html[data-bare] [data-shell-chrome] {
   display: none;
 }
+
+/* UI88: Join's three doors. The open door takes the wide track; choosing
+   another glides the tracks and warms its photo from grey to colour. */
+[data-doors] {
+  height: 44rem;
+  grid-template-rows: 3.6fr 1fr 1fr;
+}
+[data-doors][data-open="1"] {
+  grid-template-rows: 1fr 3.6fr 1fr;
+}
+[data-doors][data-open="2"] {
+  grid-template-rows: 1fr 1fr 3.6fr;
+}
+@media (min-width: 48rem) {
+  [data-doors] {
+    height: clamp(34rem, 66vh, 40rem);
+    grid-template-rows: none;
+    grid-template-columns: 3.4fr 1fr 1fr;
+  }
+  [data-doors][data-open="1"] {
+    grid-template-rows: none;
+    grid-template-columns: 1fr 3.4fr 1fr;
+  }
+  [data-doors][data-open="2"] {
+    grid-template-rows: none;
+    grid-template-columns: 1fr 1fr 3.4fr;
+  }
+}
+[data-door-photo] {
+  filter: grayscale(1) brightness(0.55);
+  transform: scale(1.06);
+  transition:
+    filter 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-door]:not([data-door-open]):hover [data-door-photo] {
+  filter: grayscale(1) brightness(0.75);
+  transition-duration: 160ms;
+}
+[data-door-open] [data-door-photo] {
+  filter: none;
+  transform: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-doors] {
+    transition:
+      grid-template-columns 700ms cubic-bezier(0.16, 1, 0.3, 1),
+      grid-template-rows 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  [data-door-copy] {
+    animation: door-copy 520ms cubic-bezier(0.16, 1, 0.3, 1) 160ms backwards;
+  }
+}
+@keyframes door-copy {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-doors] [data-door-photo] {
+    transform: none;
+    transition: filter 160ms linear;
+  }
+}

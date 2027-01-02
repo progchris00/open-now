@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
@@ -6,49 +9,74 @@ import JoinLayout from "@/app/join/layout";
 
 import { JoinScreen } from "../JoinScreen";
 
-describe("Join Openow (UI51-1; UI87-2: an 'I want to' chooser)", () => {
-  it("three choices as a radio group; one panel shows the chosen way with its photo, benefits and link", async () => {
+const css = readFileSync(join(__dirname, "..", "..", "..", "app", "globals.css"), "utf8");
+
+describe("Join Openow (UI51-1; UI88: three doors into one town)", () => {
+  it("asks the question; three doors as a radio group, Order open first", () => {
     render(<JoinScreen />);
-    expect(screen.getByRole("heading", { level: 1, name: "Join Openow" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "How will you use Openow?" })).toBeTruthy();
+    expect(screen.getByText("You only need your mobile number.")).toBeTruthy();
     const group = screen.getByRole("radiogroup", { name: "I want to" });
-    const choices = within(group).getAllByRole("radio");
-    expect(choices.map((c) => c.textContent?.split(/(?=as )/)[0])).toEqual(["Order", "Sell", "Deliver"]);
-    expect(choices[0].getAttribute("aria-checked")).toBe("true");
-
-    const expectPanel = (title: string, href: string, cta: string, picture: string) => {
-      const panel = screen.getByRole("article");
-      expect(within(panel).getByRole("heading", { level: 2 }).textContent).toBe(title);
-      expect(within(panel).getByRole("link", { name: cta }).getAttribute("href")).toBe(href);
-      expect(within(panel).getAllByRole("listitem")).toHaveLength(3);
-      const img = panel.querySelector("img")!;
-      expect(img.getAttribute("alt")).toBe("");
-      expect(img.getAttribute("src")).toBe(picture);
-    };
-    expectPanel("Be our Customer", "/sign-in?next=/", "Start ordering", "/bg/card-customer.webp");
-    await userEvent.click(choices[1]);
-    expectPanel("Be our Merchant", "/merchant", "Open your shop", "/bg/card-merchant.webp");
-    await userEvent.click(choices[2]);
-    expectPanel("Be our Rider", "/join/rider", "Start delivering", "/bg/card-rider.webp");
-    expect(choices[2].getAttribute("aria-checked")).toBe("true");
+    const doors = within(group).getAllByRole("radio");
+    expect(doors.map((d) => d.getAttribute("aria-label"))).toEqual(["Order, as a customer", "Sell, as a shop", "Deliver, as a rider"]);
+    expect(doors.map((d) => d.getAttribute("aria-checked"))).toEqual(["true", "false", "false"]);
+    expect(group.getAttribute("data-open")).toBe("0");
   });
 
-  it("arrow keys move between choices", async () => {
+  it("only the open door carries its heading, benefits and link; every photo is decorative and framed on its subject", async () => {
     render(<JoinScreen />);
-    const choices = screen.getAllByRole("radio");
-    choices[0].focus();
-    await userEvent.keyboard("{ArrowDown}");
-    expect(document.activeElement).toBe(choices[1]);
-    expect(choices[1].getAttribute("aria-checked")).toBe("true");
+    const group = screen.getByRole("radiogroup", { name: "I want to" });
+    const expectOpen = (verb: string, href: string, cta: string, picture: string) => {
+      expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([verb]);
+      const links = within(group).getAllByRole("link");
+      expect(links).toHaveLength(1);
+      expect(links[0].textContent).toBe(cta);
+      expect(links[0].getAttribute("href")).toBe(href);
+      expect(within(group).getAllByRole("listitem")).toHaveLength(3);
+      const open = group.querySelector("[data-door-open]")!;
+      expect(open.querySelector("img")!.getAttribute("src")).toBe(picture);
+      // A link never sits inside the radio button.
+      expect(open.querySelector("[role=radio] a")).toBeNull();
+    };
+    expectOpen("Order", "/sign-in?next=/", "Start ordering", "/bg/card-customer.webp");
+    await userEvent.click(screen.getByRole("radio", { name: "Sell, as a shop" }));
+    expectOpen("Sell", "/merchant", "Open your shop", "/bg/card-merchant.webp");
+    await userEvent.click(screen.getByRole("radio", { name: "Deliver, as a rider" }));
+    expectOpen("Deliver", "/join/rider", "Start delivering", "/bg/card-rider.webp");
+    expect(group.getAttribute("data-open")).toBe("2");
+    const imgs = [...group.querySelectorAll("img")];
+    expect(imgs).toHaveLength(3);
+    expect(imgs.every((img) => img.getAttribute("alt") === "")).toBe(true);
+    expect(imgs.map((img) => img.className.match(/object-\[[^\]]+\]/)?.[0])).toEqual(["object-[30%_18%]", "object-[64%_30%]", "object-[74%_40%]"]);
   });
 
-  it("sign-in sits with the title; the page is the plain canvas with the logo", () => {
+  it("arrow keys choose and focus, with one tab stop", async () => {
+    render(<JoinScreen />);
+    const doors = screen.getAllByRole("radio");
+    expect(doors.map((d) => d.tabIndex)).toEqual([0, -1, -1]);
+    doors[0].focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(document.activeElement).toBe(doors[1]);
+    expect(doors[1].getAttribute("aria-checked")).toBe("true");
+    await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
+    expect(document.activeElement).toBe(doors[2]);
+  });
+
+  it("the doors glide: grid tracks per open door, photo warms from grey; reduced motion snaps", () => {
+    expect(css).toMatch(/\[data-doors\]\[data-open="1"\]/);
+    expect(css).toMatch(/transition:[^;]*grid-template-columns/);
+    expect(css).toMatch(/grayscale\(1\)/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*\[data-doors\]/);
+  });
+
+  it("the page is the ink stage: light logo on dark, Sign in in the header", () => {
     render(
       <JoinLayout>
         <JoinScreen />
       </JoinLayout>,
     );
     expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/sign-in");
-    expect(screen.getByAltText("Openow").getAttribute("src")).toBe("/admin/logo/openow-logo-light.png");
-    expect(document.querySelector("[data-join-bg]")).toBeNull();
+    expect(screen.getByAltText("Openow").getAttribute("src")).toBe("/admin/logo/openow-logo-dark.png");
+    expect(document.querySelector("[data-join-stage]")!.className).toContain("bg-[#0b2a1d]");
   });
 });
