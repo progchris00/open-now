@@ -149,7 +149,7 @@ export function RiderRide() {
                 </p>
               )}
             </form>
-            <div data-ride-map="" className="h-48 overflow-hidden rounded-card ring-1 ring-line empty:hidden sm:h-56 lg:h-72">
+            <div data-ride-map="" className="h-72 overflow-hidden rounded-card ring-1 ring-line empty:hidden sm:h-80">
               <RideMap areaId={me.data.area} position={null} online={false} />
             </div>
           </>

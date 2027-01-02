@@ -123,7 +123,7 @@ export function Finding({
         )}
       </ul>
       {map && (
-        <div data-finding-map="" className="mt-4 h-48 overflow-hidden rounded-control ring-1 ring-night-line empty:hidden sm:h-56 lg:h-72">
+        <div data-finding-map="" className="mt-4 h-72 overflow-hidden rounded-control ring-1 ring-night-line empty:hidden sm:h-80">
           {map}
         </div>
       )}
