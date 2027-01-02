@@ -24,7 +24,7 @@ export function AuthSplit({ photo, line, facts, children, focus = "object-[50%_3
       data-app="rider"
       className="relative isolate grid min-h-dvh grid-rows-[auto_1fr] bg-[#0b2a1d] lg:grid-cols-[minmax(0,1.1fr)_minmax(28rem,1fr)] lg:grid-rows-1 lg:bg-canvas"
     >
-      <div
+      <header
         data-signin-photo=""
         className="relative h-[34vh] min-h-48 overflow-hidden bg-[#0b2a1d] lg:sticky lg:top-3 lg:m-3 lg:h-[calc(100dvh-1.5rem)] lg:rounded-[2rem]"
       >
@@ -50,7 +50,7 @@ export function AuthSplit({ photo, line, facts, children, focus = "object-[50%_3
             ))}
           </ul>
         </div>
-      </div>
+      </header>
 
       <div
         data-signin-sheet=""
