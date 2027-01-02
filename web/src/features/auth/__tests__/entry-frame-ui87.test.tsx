@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 
 import { EntryFrame, formatTo, worldFor } from "../EntryFrame";
 
@@ -19,7 +19,7 @@ function Fake({ sent = false }: { sent?: boolean }) {
   );
 }
 
-describe("UI87-1 entry frame: the text message is the hero", () => {
+describe("UI87-1 entry frame (UI90: the stage is gone)", () => {
   it("picks the world from next", () => {
     expect(worldFor("/rider/orders")).toBe("rider");
     expect(worldFor("/merchant")).toBe("merchant");
@@ -31,28 +31,6 @@ describe("UI87-1 entry frame: the text message is the hero", () => {
     expect(formatTo("09171234567")).toBe("+63 917 123 4567");
     expect(formatTo("917 12")).toBe("+63 917 12");
     expect(formatTo("")).toBe("+63");
-  });
-
-  it("the stage echoes the number, is decorative, and shows the code bubble only after sending", async () => {
-    const { rerender } = render(
-      <EntryFrame world="customer">
-        <Fake />
-      </EntryFrame>,
-    );
-    const stage = document.querySelector("[data-entry-stage]") as HTMLElement;
-    for (const band of document.querySelectorAll("[aria-hidden='true']")) expect(band.closest("main")).toBeNull();
-    expect(stage.getAttribute("aria-hidden")).toBe("true");
-    fireEvent.input(screen.getByLabelText("Mobile number"), { target: { value: "09171234567" } });
-    expect(within(stage).getByText("To: +63 917 123 4567")).toBeTruthy();
-    expect(stage.querySelector("[data-code-bubble]")).toBeNull();
-    rerender(
-      <EntryFrame world="customer">
-        <Fake sent />
-      </EntryFrame>,
-    );
-    await vi.waitFor(() => expect(stage.querySelector("[data-code-bubble]")).toBeTruthy());
-    expect(stage.querySelector("[data-code-bubble]")?.textContent).toContain("Your Openow code is ●●●●●●");
-    expect(stage.textContent).not.toMatch(/\d{6}/);
   });
 
   it("each world has its own line and a switch to the other two", () => {
