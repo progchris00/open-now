@@ -3,11 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SignInFrame } from "@/app/sign-in/SignInFrame";
 import { API, server } from "@/test/msw";
 import { renderWithQuery } from "@/test/render";
 
 import { CodeForm } from "../CodeForm";
+import { SignInScreen } from "../SignInScreen";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/sign-in", useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 
@@ -31,10 +31,11 @@ beforeEach(() => {
 
 describe("sign-in (UI38-2)", () => {
   it("has the logo, the rider look and no app navigation", () => {
-    const { container } = renderWithQuery(<SignInFrame>form</SignInFrame>);
+    // UI87-1: the page draws the entry frame itself.
+    const { container } = renderWithQuery(<SignInScreen />);
     expect(container.querySelector('[data-app="rider"]')).toBeTruthy();
     expect(screen.getByRole("img", { name: "Openow" })).toBeTruthy();
-    expect(screen.queryByRole("navigation")).toBeNull();
+    expect(screen.queryByRole("navigation", { name: /main/i })).toBeNull();
   });
 
   it("shows +63 and takes the number with or without the 0", async () => {

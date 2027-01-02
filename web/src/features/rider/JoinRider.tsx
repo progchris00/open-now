@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 
 import { useMe } from "@/api/auth";
 import { LoadingState } from "@/components/ui/states";
-import { AuthSplit } from "@/features/auth/AuthSplit";
+import { EntryFrame } from "@/features/auth/EntryFrame";
 import { CodeForm } from "@/features/auth/CodeForm";
 
 import { AlreadyRegistered } from "./AlreadyRegistered";
@@ -29,16 +29,11 @@ export function JoinRider() {
 
   if (me.isPending || (role && role !== "rider")) return <LoadingState />;
   return (
-    // UI86-1: the split entry frame with the rider photo and the rider's three benefits.
-    <AuthSplit
-      photo="/bg/card-rider.webp"
-      focus="object-[60%_35%]"
-      line="Deliver in your town, on your own time."
-      facts={["Keep your whole delivery fee", "Go online only when you want", "No end-of-day cash handover"]}
-    >
+    // UI87-1: the entry frame in the rider world.
+    <EntryFrame world="rider">
       <section className="grid w-full gap-5 text-ink">
         <div className="grid gap-1.5">
-          <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight">Become an Openow rider</h1>
+          <h1 className="text-[2rem] leading-[1.1] font-extrabold tracking-tight text-balance">Become an Openow rider</h1>
           <p className="text-muted">Enter your mobile number. We text you a 6-digit code, then ask for your area and name.</p>
         </div>
         <CodeForm
@@ -56,6 +51,6 @@ export function JoinRider() {
         {/* UI69: the number already has a rider account: say so here. */}
         {role === "rider" && <AlreadyRegistered mobile={me.data?.mobile} onSignedOut={() => setForm((n) => n + 1)} />}
       </section>
-    </AuthSplit>
+    </EntryFrame>
   );
 }
