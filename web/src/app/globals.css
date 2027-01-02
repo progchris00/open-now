@@ -950,3 +950,22 @@ html[data-bare] [data-shell-chrome] {
     transition: filter 160ms linear;
   }
 }
+
+/* UI94: the sign-in card nudges sideways once on a first visit, so people learn it swipes. */
+@keyframes swipe-hint {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  30% {
+    transform: translateX(-28px) rotate(-1.5deg);
+  }
+  60% {
+    transform: translateX(14px) rotate(0.8deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-card][data-hint] {
+    animation: none !important;
+  }
+}
