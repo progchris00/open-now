@@ -24,7 +24,11 @@ describe("UI86-1 split entry frame", () => {
     expect(panel.querySelector("img[alt='']")?.getAttribute("src")).toBe("/bg/join.webp");
     expect(within(panel).getByRole("link", { name: "Openow home" })).toBeTruthy();
     expect(within(panel).getByText("A line.")).toBeTruthy();
-    expect(within(panel).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["One", "Two", "Three"]);
+    expect(
+      within(panel)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual(["One", "Two", "Three"]);
     expect(screen.getAllByRole("img", { name: "Openow" })).toHaveLength(1);
     const sheet = document.querySelector("[data-signin-sheet]") as HTMLElement;
     expect(within(sheet).getByRole("main")).toBeTruthy();
