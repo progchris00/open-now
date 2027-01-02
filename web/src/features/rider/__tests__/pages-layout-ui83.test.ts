@@ -15,9 +15,9 @@ describe("UI83 rider pages: one centred column, no right-hand summaries", () => 
     },
   );
 
-  it("UI84-3: Ride is map-first instead (map beside or above the cards)", () => {
+  it("UI85: Ride has its own two columns (map inside the cards)", () => {
     const src = read("features/rider/ride/RiderRide.tsx");
-    expect(src).toContain("<RideLayout");
+    expect(src).toContain("<RideColumns");
     expect(src).not.toContain("RiderColumns");
   });
 

@@ -8,7 +8,7 @@
  * radar and the sweep; the words and the timer stay.
  */
 import { Banknote, LocateFixed, LocateOff, MapPin, Radar } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 import { formatPeso } from "@/lib/money";
@@ -61,7 +61,20 @@ function useTip(): string {
   return TIPS[index];
 }
 
-export function Finding({ area, cash, locationOff, online }: { area?: string | null; cash?: string | null; locationOff: boolean; online: boolean }) {
+export function Finding({
+  area,
+  cash,
+  locationOff,
+  online,
+  map,
+}: {
+  area?: string | null;
+  cash?: string | null;
+  locationOff: boolean;
+  online: boolean;
+  /** UI85: the area map, inside the card after the chips (empty: no frame). */
+  map?: ReactNode;
+}) {
   const minutes = useOnlineMinutes(online);
   const tip = useTip();
   const chip = "inline-flex items-center gap-1.5 rounded-full border border-night-line bg-white/5 px-3 py-1.5 text-sm font-semibold";
@@ -109,6 +122,11 @@ export function Finding({ area, cash, locationOff, online }: { area?: string | n
           </li>
         )}
       </ul>
+      {map && (
+        <div data-finding-map="" className="mt-4 h-48 overflow-hidden rounded-control ring-1 ring-night-line empty:hidden sm:h-56 lg:h-72">
+          {map}
+        </div>
+      )}
       <p aria-hidden="true" className="mt-4 border-t border-night-line pt-3 text-sm text-night-muted">
         Tip: {tip}
       </p>
