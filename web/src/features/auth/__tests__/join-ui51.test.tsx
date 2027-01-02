@@ -47,7 +47,7 @@ describe("Join Openow (UI51-1; UI88: three doors into one town)", () => {
     const imgs = [...group.querySelectorAll("img")];
     expect(imgs).toHaveLength(3);
     expect(imgs.every((img) => img.getAttribute("alt") === "")).toBe(true);
-    expect(imgs.map((img) => img.style.objectPosition)).toEqual(["30% 30%", "64% 30%", "74% 40%"]);
+    expect(imgs.map((img) => img.style.objectPosition)).toEqual(["30% 18%", "64% 30%", "74% 40%"]);
   });
 
   it("arrow keys choose and focus, with one tab stop", async () => {

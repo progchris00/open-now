@@ -1,64 +1,62 @@
 "use client";
 
 /**
- * UI87-2: an "I want to" chooser: three large choices (Order, Sell,
- * Deliver) as a radio group, and one panel showing the chosen way (photo,
- * benefits, the link to start). Arrow keys move between choices.
- * UI51-1: Join Openow. Three ways in (UI86-2: rows beside a title column): a
- * picture, who it's for, what you get, and one link to that sign-up. The
- * whole card is the link's target; the link text names the action.
+ * UI88: Join Openow as three doors into one town. Three tall photo panels
+ * (the customer, the shop, the rider) in a radio group; the chosen door opens
+ * wide in colour with its copy and link, the other two stay narrow and grey.
+ * Choosing glides the grid tracks (globals.css "UI88" block). Arrow keys move.
+ * The link sits beside the radio button, never inside it.
  */
-import { Bike, Check, ShoppingBag, Store } from "lucide-react";
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { type KeyboardEvent, useRef, useState } from "react";
 
-import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
-type Way = { verb: string; who: string; title: string; blurb: string; bullets: string[]; cta: string; href: string; picture: string };
+type Way = { verb: string; who: string; blurb: string; bullets: string[]; cta: string; href: string; picture: string; focus: string };
 
 const WAYS: Way[] = [
   {
     verb: "Order",
     who: "as a customer",
-    title: "Be our Customer",
     blurb: "Order from the shops in your town.",
     bullets: ["Food, groceries and more from local shops", "Pay cash at the door, or online", "Follow your rider live on the map"],
     cta: "Start ordering",
     href: "/sign-in?next=/",
     // UI67: stock photo, Mizuno K on Pexels (free licence); the receipt is blurred.
     picture: "/bg/card-customer.webp",
+    // UI88: the crop keeps the face in a narrow door.
+    focus: "30% 18%",
   },
   {
     verb: "Sell",
     who: "as a shop",
-    title: "Be our Merchant",
     blurb: "Put your shop in front of nearby customers.",
     bullets: ["List your shop and products", "Say each morning if you're open", "Riders pay you in cash when they pick up"],
     cta: "Open your shop",
     href: "/merchant",
     // UI67: stock photo, Ketut Subiyanto on Pexels (free licence); the apron logo is blurred.
     picture: "/bg/card-merchant.webp",
+    // UI88: the crop keeps the face in a narrow door.
+    focus: "64% 30%",
   },
   {
     verb: "Deliver",
     who: "as a rider",
-    title: "Be our Rider",
     blurb: "Deliver in your town, on your own time.",
     bullets: ["Keep your whole delivery fee", "Go online only when you want", "No end-of-day cash handover"],
     cta: "Start delivering",
     href: "/join/rider",
     // UI67: stock photo, Roman Odintsov on Pexels (free licence).
     picture: "/bg/card-rider.webp",
+    // UI88: the crop keeps the face in a narrow door.
+    focus: "74% 40%",
   },
 ];
-
-const ICONS = [ShoppingBag, Store, Bike];
 
 export function JoinScreen() {
   const [chosen, setChosen] = useState(0);
   const radios = useRef<(HTMLButtonElement | null)[]>([]);
-  const way = WAYS[chosen];
 
   const onKey = (event: KeyboardEvent) => {
     const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
@@ -70,79 +68,94 @@ export function JoinScreen() {
   };
 
   return (
-    <div className="grid w-full max-w-6xl gap-8 lg:gap-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="grid gap-2">
-          <h1 className="text-[2.25rem] leading-[1.05] font-extrabold tracking-tight sm:text-[3rem]">Join Openow</h1>
-          <p className="max-w-lg text-[1.0625rem] text-muted">Pick how you want to use Openow. You only need your mobile number.</p>
-        </div>
-        <p className="text-[0.9375rem] text-muted">
-          Already on Openow?{" "}
-          <Link href="/sign-in" className="font-semibold text-brand underline underline-offset-4">
-            Sign in
-          </Link>
-        </p>
+    <div className="grid w-full max-w-[84rem] content-start gap-7 sm:gap-9">
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+        <h1 className="max-w-[13ch] font-[family-name:var(--font-display)] text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.98] font-extrabold tracking-[-0.03em] text-balance text-white">
+          How will you use Openow?
+        </h1>
+        <p className="text-[1.0625rem] text-white/75 sm:pb-2">You only need your mobile number.</p>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-8">
-        <div role="radiogroup" aria-label="I want to" onKeyDown={onKey} className="grid grid-cols-3 gap-2 lg:grid-cols-1 lg:content-start lg:gap-3">
-          {WAYS.map((item, index) => {
-            const Icon = ICONS[index];
-            const on = index === chosen;
-            return (
+      <div role="radiogroup" aria-label="I want to" data-doors="" data-open={chosen} onKeyDown={onKey} className="m-stagger grid gap-3">
+        {WAYS.map((way, index) => {
+          const on = index === chosen;
+          return (
+            <div
+              key={way.verb}
+              data-door=""
+              data-door-open={on ? "" : undefined}
+              className="relative isolate min-h-0 min-w-0 overflow-hidden rounded-[28px] bg-[#123826]"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- an edited stock photo */}
+              <img
+                data-door-photo=""
+                src={way.picture}
+                alt=""
+                width={1920}
+                height={1200}
+                decoding="async"
+                style={{ objectPosition: way.focus }}
+                className="absolute inset-0 -z-10 size-full object-cover"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(6_26_18/0.95)_0%,rgb(6_26_18/0.7)_46%,rgb(6_26_18/0.05)_80%)]"
+              />
               <button
-                key={item.verb}
                 ref={(el) => {
                   radios.current[index] = el;
                 }}
                 type="button"
                 role="radio"
                 aria-checked={on}
+                aria-label={`${way.verb}, ${way.who}`}
                 tabIndex={on ? 0 : -1}
                 onClick={() => setChosen(index)}
                 className={cn(
-                  "grid justify-items-start gap-2 rounded-card border-2 p-3 text-left transition-colors duration-150 sm:p-4 lg:grid-cols-[auto_1fr] lg:items-center lg:gap-x-4 lg:px-5 lg:py-4",
-                  on ? "border-brand bg-brand-soft" : "border-line bg-surface hover:border-brand/40",
+                  "absolute inset-0 rounded-[28px] focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-white",
+                  on ? "cursor-default" : "cursor-pointer",
                 )}
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn("grid size-10 place-items-center rounded-full lg:row-span-2", on ? "bg-brand text-white" : "bg-canvas text-brand")}
-                >
-                  <Icon className="size-5" />
-                </span>
-                <span className="font-[family-name:var(--font-display)] text-[1.375rem] leading-none font-extrabold sm:text-[1.75rem]">{item.verb}</span>
-                <span className="text-sm text-muted max-sm:sr-only lg:col-start-2">{item.who}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <article key={way.verb} className="m-fade grid overflow-hidden rounded-card bg-surface shadow-raised md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="relative aspect-[16/10] bg-night md:aspect-auto md:min-h-[24rem]">
-            {/* eslint-disable-next-line @next/next/no-img-element -- an edited stock photo */}
-            <img src={way.picture} alt="" width={960} height={600} className="absolute inset-0 size-full object-cover" />
-          </div>
-          <div className="flex flex-col gap-5 p-6 sm:p-8">
-            <div className="grid gap-1.5">
-              <h2 className="text-[1.75rem] leading-tight font-extrabold">{way.title}</h2>
-              <p className="text-[1.0625rem] text-muted">{way.blurb}</p>
+              />
+              <div className="pointer-events-none relative flex h-full flex-col justify-end p-5 sm:p-7 lg:p-9">
+                {on ? (
+                  <div data-door-copy="" className="grid max-w-[34rem] gap-4">
+                    <p className="flex items-center gap-2 text-[0.9375rem] text-white/80">
+                      <span aria-hidden="true" className="size-2 rounded-full bg-sodium" />
+                      {way.who[0].toUpperCase() + way.who.slice(1)}
+                    </p>
+                    <div className="grid gap-2">
+                      <h2 className="font-[family-name:var(--font-display)] text-[clamp(2.5rem,5vw,4rem)] leading-[0.95] font-extrabold tracking-[-0.03em] text-white">
+                        {way.verb}
+                      </h2>
+                      <p className="text-[1.0625rem] text-white/85 sm:text-[1.1875rem]">{way.blurb}</p>
+                    </div>
+                    <ul className="grid gap-2">
+                      {way.bullets.map((bullet) => (
+                        <li key={bullet} className="flex items-start gap-2.5 text-[0.9375rem] text-white/85">
+                          <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-sodium" strokeWidth={3} />
+                          {bullet}
+                        </li>
+                      ))}
+                    </ul>
+                    <Link
+                      href={way.href}
+                      className="m-press pointer-events-auto mt-1 inline-flex h-12 w-full items-center justify-center rounded-full bg-white px-8 text-[1.0625rem] font-bold text-[#0b2a1d] transition-colors duration-150 hover:bg-[#e3f1e8] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-white sm:w-fit"
+                    >
+                      {way.cta}
+                    </Link>
+                  </div>
+                ) : (
+                  <div aria-hidden="true" className="grid gap-0.5">
+                    <span className="font-[family-name:var(--font-display)] text-[1.625rem] leading-none font-extrabold tracking-[-0.02em] text-white md:text-[2rem]">
+                      {way.verb}
+                    </span>
+                    <span className="text-sm text-white/75">{way.who}</span>
+                  </div>
+                )}
+              </div>
             </div>
-            <ul className="grid gap-3">
-              {way.bullets.map((bullet) => (
-                <li key={bullet} className="flex items-start gap-3">
-                  <span aria-hidden="true" className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-brand-soft text-brand-strong">
-                    <Check className="size-3.5" strokeWidth={3} />
-                  </span>
-                  {bullet}
-                </li>
-              ))}
-            </ul>
-            <Link href={way.href} className={buttonVariants({ size: "lg", className: "mt-auto w-full sm:w-fit sm:px-10" })}>
-              {way.cta}
-            </Link>
-          </div>
-        </article>
+          );
+        })}
       </div>
     </div>
   );
