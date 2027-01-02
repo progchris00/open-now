@@ -35,3 +35,15 @@ describe("UI100 swiping is for phones; desktop gets visible tabs", () => {
     expect(within(nav).getByRole("link", { name: "Rider" }).getAttribute("aria-current")).toBe("page");
   });
 });
+
+describe("UI101 desktop: an icon in each tab, no floating icon", () => {
+  it("every tab has its icon (desktop only); the floating icon hides on desktop", () => {
+    const { container } = render(<EntryFrame world="merchant">form</EntryFrame>);
+    for (const tab of container.querySelectorAll("[data-role-tab]")) {
+      const icon = tab.querySelector("svg")!;
+      expect(icon.getAttribute("aria-hidden")).toBe("true");
+      expect(icon.getAttribute("class")).toMatch(/hidden.*lg:block/);
+    }
+    expect(container.querySelector("[data-role-icon]")!.className).toContain("lg:hidden");
+  });
+});

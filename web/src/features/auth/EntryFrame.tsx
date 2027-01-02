@@ -219,7 +219,7 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
               <span
                 aria-hidden="true"
                 data-role-icon=""
-                className="absolute -top-6 right-5 grid size-14 place-items-center rounded-full bg-brand text-white shadow-[0_12px_28px_-10px_rgb(11_42_29/0.6)] ring-4 ring-surface sm:right-7"
+                className="absolute -top-6 right-5 grid size-14 lg:hidden place-items-center rounded-full bg-brand text-white shadow-[0_12px_28px_-10px_rgb(11_42_29/0.6)] ring-4 ring-surface sm:right-7"
               >
                 <Icon className="size-6" strokeWidth={2.2} />
               </span>
@@ -252,7 +252,7 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
               {/* UI100: phones swipe; on desktop these are plain visible tabs (the swipe is off there). */}
               <nav
                 aria-label={t("Sign in as")}
-                className="sr-only max-lg:focus-within:not-sr-only max-lg:focus-within:flex max-lg:focus-within:gap-3 max-lg:focus-within:text-sm lg:not-sr-only lg:mt-5 lg:grid lg:grid-cols-3 lg:gap-1 lg:rounded-2xl lg:bg-canvas lg:p-1"
+                className="sr-only max-lg:focus-within:not-sr-only max-lg:focus-within:flex max-lg:focus-within:gap-3 max-lg:focus-within:text-sm lg:not-sr-only lg:grid lg:grid-cols-3 lg:gap-1 lg:rounded-2xl lg:bg-canvas lg:p-1"
               >
                 {ORDER.map((w) => (
                   <Link
@@ -265,10 +265,11 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
                     aria-current={w === world ? "page" : undefined}
                     data-role-tab={w}
                     className={cn(
-                      "font-semibold text-brand underline lg:grid lg:min-h-11 lg:place-items-center lg:rounded-xl lg:text-[0.875rem] lg:no-underline lg:transition-colors",
+                      "font-semibold text-brand underline lg:flex lg:min-h-11 lg:items-center lg:justify-center lg:gap-2 lg:rounded-xl lg:text-[0.875rem] lg:no-underline lg:transition-colors",
                       w === world ? "lg:bg-surface lg:shadow-sm lg:ring-1 lg:ring-line" : "lg:text-muted lg:hover:text-ink",
                     )}
                   >
+                    <TabIcon world={w} />
                     {t(WORLDS[w].tab)}
                   </Link>
                 ))}
@@ -283,4 +284,10 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
       <SiteFooter className="mt-16 sm:mt-20 lg:mt-0 lg:border-t-0" />
     </div>
   );
+}
+
+/** UI101: each desktop tab carries its role's icon (phones show the floating one instead). */
+function TabIcon({ world }: { world: World }) {
+  const { Icon } = WORLDS[world];
+  return <Icon aria-hidden="true" className="hidden size-[1.125rem] lg:block" />;
 }
