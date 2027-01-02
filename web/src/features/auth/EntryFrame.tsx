@@ -212,8 +212,16 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
               onAnimationEnd={() => setHint(false)}
               className="m-rise relative grid cursor-grab touch-pan-y gap-5 rounded-[1.75rem] bg-surface p-5 shadow-[0_24px_60px_-28px_rgb(11_42_29/0.45)] ring-1 ring-line select-none active:cursor-grabbing data-[hint]:animate-[swipe-hint_1.1s_ease-in-out] sm:p-7 [&_input]:select-text [&_input]:cursor-text"
             >
-              {/* UI96: who is signing in: the name and position dots on the left, the role's icon in the top-right corner. */}
-              <div className="flex items-center justify-between gap-3">
+              {/* UI95/UI97: the role's icon floats on the card's top-right corner. */}
+              <span
+                aria-hidden="true"
+                data-role-icon=""
+                className="absolute -top-6 right-5 grid size-14 place-items-center rounded-full bg-brand text-white shadow-[0_12px_28px_-10px_rgb(11_42_29/0.6)] ring-4 ring-surface sm:right-7"
+              >
+                <Icon className="size-6" strokeWidth={2.2} />
+              </span>
+              {/* Who is signing in, where this card sits in the stack, and (UI97, inside the card so it is seen) which role each slide brings. */}
+              <div className="grid gap-2 pr-16">
                 <div className="flex items-center gap-3">
                   <p className="font-semibold text-brand">{t(WORLDS[world].tab)}</p>
                   <span aria-hidden="true" data-dots="" className="flex items-center gap-1.5">
@@ -222,8 +230,19 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
                     ))}
                   </span>
                 </div>
-                <span aria-hidden="true" data-role-icon="" className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
-                  <Icon className="size-5" />
+              </div>
+              <div
+                aria-hidden="true"
+                data-swipe-help=""
+                className="-mt-2 flex items-start justify-between gap-3 rounded-xl bg-canvas px-3 py-2 text-[0.75rem] leading-snug text-muted sm:text-[0.8125rem]"
+              >
+                <span className="grid">
+                  {t("Slide right")}
+                  <span className="font-semibold text-ink">{t(WORLDS[prev].tab)}</span>
+                </span>
+                <span className="grid text-right">
+                  {t("Slide left")}
+                  <span className="font-semibold text-ink">{t(WORLDS[next].tab)}</span>
                 </span>
               </div>
               {/* Screen readers and keyboards switch here; on screen, swiping does. */}
@@ -248,17 +267,6 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
               <div className="[&_input[inputmode=tel]]:text-xl [&_input[inputmode=tel]]:font-semibold [&_input[inputmode=tel]]:tracking-wide">{children}</div>
               {aside}
             </div>
-          </div>
-          {/* UI96: how to move between roles (the swipe itself is the control; screen readers get the links above). */}
-          <div aria-hidden="true" data-swipe-help="" className="mt-7 flex items-start justify-between gap-4 px-2 text-[0.8125rem] text-muted lg:text-white/85">
-            <p className="grid gap-0.5">
-              <span>{t("Slide right")}</span>
-              <span className="font-semibold text-ink lg:text-white">{t(WORLDS[prev].tab)}</span>
-            </p>
-            <p className="grid gap-0.5 text-right">
-              <span>{t("Slide left")}</span>
-              <span className="font-semibold text-ink lg:text-white">{t(WORLDS[next].tab)}</span>
-            </p>
           </div>
         </Main>
       </div>

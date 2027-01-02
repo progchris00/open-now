@@ -59,17 +59,17 @@ describe("UI94 the sign-in card is a swipeable stack", () => {
   });
 });
 
-describe("UI96 slide helper, the icon inside the card", () => {
-  it("the role icon sits inside the card's top-right, not floating off its edge", () => {
+describe("UI97 the floating role icon; the slide helper inside the card", () => {
+  it("the role icon floats on the card's top-right corner", () => {
     const { container } = render(<EntryFrame world="merchant">form</EntryFrame>);
     const icon = container.querySelector("[data-card] [data-role-icon]")!;
     expect(icon.getAttribute("aria-hidden")).toBe("true");
-    expect(icon.className).not.toMatch(/absolute|-top-/);
+    expect(icon.className).toMatch(/absolute.*-top-6.*right-5.*rounded-full/);
   });
 
-  it("labels say which role each slide brings", () => {
+  it("the helper sits inside the card and names the role each slide brings", () => {
     const { container } = render(<EntryFrame world="rider">form</EntryFrame>);
-    const help = container.querySelector("[data-swipe-help]")!;
+    const help = container.querySelector("[data-card] [data-swipe-help]")!;
     expect(help.textContent).toBe("Slide rightCustomerSlide leftShop");
   });
 });
