@@ -44,7 +44,9 @@ const WORLDS: Record<World, { line: string; label: string; href: string }> = {
 
 const STEPS = ["Enter your mobile number", "Type the 6-digit code we text you", "You're in"];
 
-export function EntryFrame({ world, children, aside }: { world: World; children: ReactNode; aside?: ReactNode }) {
+/** `embedded`: inside another page's <main> (the shop app), so no second main landmark. */
+export function EntryFrame({ world, children, aside, embedded = false }: { world: World; children: ReactNode; aside?: ReactNode; embedded?: boolean }) {
+  const Main = embedded ? "div" : "main";
   const form = useRef<HTMLDivElement>(null);
   const [typed, setTyped] = useState("");
   const [sent, setSent] = useState(false);
@@ -78,7 +80,10 @@ export function EntryFrame({ world, children, aside }: { world: World; children:
           <Stage typed={typed} sent={sent} />
         </div>
 
-        <main id="content" className="mx-auto grid w-full max-w-[26rem] flex-1 content-start gap-6 pt-8 lg:mx-0 lg:content-center lg:pt-0">
+        <Main
+          id={embedded ? undefined : "content"}
+          className="mx-auto grid w-full max-w-[26rem] flex-1 content-start gap-6 pt-8 lg:mx-0 lg:content-center lg:pt-0"
+        >
           <p className={cn("text-[1.0625rem] font-semibold lg:hidden", world === "rider" ? "text-[#9a5b00]" : "text-brand")}>{WORLDS[world].line}</p>
           {/* The number field reads larger here; the form itself is unchanged. */}
           <div
@@ -99,7 +104,7 @@ export function EntryFrame({ world, children, aside }: { world: World; children:
               </Link>
             ))}
           </nav>
-        </main>
+        </Main>
         <footer className="mx-auto mt-10 w-full max-w-[26rem] text-sm text-muted lg:mx-0">© Openow 2027</footer>
       </div>
 

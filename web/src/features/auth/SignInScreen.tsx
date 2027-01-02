@@ -18,13 +18,13 @@ import { CodeForm } from "./CodeForm";
 import { EntryFrame, worldFor } from "./EntryFrame";
 import { homeFor, safeNext } from "./routes";
 
-export function SignInScreen({ next }: { next?: string }) {
+export function SignInScreen({ next, embedded = false }: { next?: string; embedded?: boolean }) {
   const router = useRouter();
   const locked = useLockedSignIn();
   const support = useLockedSupport(locked.token);
   return (
     // UI87-1: the entry frame, in the world the next page belongs to (customer, shop or rider).
-    <EntryFrame world={worldFor(next)}>
+    <EntryFrame world={worldFor(next)} embedded={embedded}>
       <div className="grid w-full gap-5">
         {/* UI56: the number belongs to a disabled account. */}
         {locked.reason !== null && (

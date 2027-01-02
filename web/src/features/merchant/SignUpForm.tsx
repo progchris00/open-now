@@ -1,6 +1,9 @@
 "use client";
 
 /** M1a/M1b: sign up a shop. No business papers; the ID photo comes next. */
+import Link from "next/link";
+
+import { cn } from "@/lib/cn";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "@/lib/zod";
@@ -25,6 +28,14 @@ const schema = z.object({
 });
 
 type Values = z.infer<typeof schema>;
+
+/** UI87-3: what happens, in order (the first is this form). */
+const STEPS: [string, string][] = [
+  ["Your shop", "Name, category and where customers find you."],
+  ["Photo of a valid ID", "Only Openow admins can see it."],
+  ["Openow checks it", "Approved within 1 day."],
+  ["You go live", "Customers in your town can order."],
+];
 
 export function SignUpForm() {
   const areas = useAreas();
@@ -51,16 +62,49 @@ export function SignUpForm() {
   });
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-8 xl:grid-cols-2 xl:items-start">
-      <div className="hidden xl:grid xl:gap-3">
-        <p className="text-4xl font-bold">Sell on Openow</p>
-        <p className="text-muted">
-          No business papers needed: your shop details and a photo of a valid ID.
-          Customers pay cash on delivery.
-        </p>
+    // UI87-3: onboarding on its own page: the logo, "Sell on Openow" and the four
+    // steps (this one current) on the left; the form on the right.
+    <div className="mx-auto grid min-h-dvh w-full max-w-6xl content-start gap-8 px-6 py-6 sm:px-10 lg:py-10">
+      <Link href="/" aria-label="Openow home" className="w-fit rounded-control py-1">
+        {/* eslint-disable-next-line @next/next/no-img-element -- a small static PNG, sized */}
+        <img src="/admin/logo/openow-logo-light.png" alt="Openow" width={130} height={28} className="h-7 w-auto" />
+      </Link>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:items-start lg:gap-14">
+      <div className="grid gap-6 lg:sticky lg:top-10">
+        <div className="grid gap-2">
+          <h1 className="text-[2.25rem] leading-[1.05] font-extrabold tracking-tight sm:text-[3rem]">Sell on Openow</h1>
+          <p className="text-[1.0625rem] text-muted">
+            No business papers needed: your shop details and a photo of a valid ID.
+            Customers pay cash on delivery.
+          </p>
+        </div>
+        <ol aria-label="How it works" className="grid gap-0">
+          {STEPS.map(([title, text], index) => (
+            <li
+              key={title}
+              aria-current={index === 0 ? "step" : undefined}
+              className="relative grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4 pb-6 last:pb-0"
+            >
+              {index < STEPS.length - 1 && <span aria-hidden="true" className="absolute top-8 bottom-0 left-4 w-px -translate-x-1/2 bg-line" />}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "r-num grid size-8 place-items-center rounded-full text-sm font-bold",
+                  index === 0 ? "bg-brand text-white" : "bg-surface text-muted ring-1 ring-line",
+                )}
+              >
+                {index + 1}
+              </span>
+              <span className="grid gap-0.5 pt-1">
+                <span className={cn("font-semibold", index === 0 ? "text-ink" : "text-muted")}>{title}</span>
+                <span className="text-sm text-muted">{text}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
       </div>
-      <Card className="grid gap-4">
-        <h1 className="text-2xl font-bold">Your shop</h1>
+      <Card className="grid gap-4 p-6 sm:p-8">
+        <h2 className="text-2xl font-bold">Your shop</h2>
         <form noValidate onSubmit={submit} className="grid gap-4">
           <Field label="Shop name" error={errors.name?.message}>
             <Input aria-invalid={Boolean(errors.name)} {...form.register("name")} />
@@ -109,6 +153,7 @@ export function SignUpForm() {
           </Button>
         </form>
       </Card>
+      </div>
     </div>
   );
 }

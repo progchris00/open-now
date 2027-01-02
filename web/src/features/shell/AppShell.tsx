@@ -86,7 +86,7 @@ function BaseShell({ role, header, children }: AppShellProps) {
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 border-b border-line bg-surface">
+      <header data-shell-chrome="" className="sticky top-0 z-30 border-b border-line bg-surface">
         <div className="mx-auto flex max-w-[90rem] items-center gap-3 px-4 py-3 xl:gap-4 xl:px-8">
           <Logo />
           {/* UI19-7: shops see the PH time beside the logo. */}
@@ -104,7 +104,11 @@ function BaseShell({ role, header, children }: AppShellProps) {
 
       <div className={cn("mx-auto max-w-[90rem] px-4 py-4 xl:px-8 xl:py-6", side && "xl:grid xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-8")}>
         {side && (
-          <nav aria-label="Main" className="hidden self-start rounded-card border border-line bg-surface p-3 xl:sticky xl:top-24 xl:flex xl:flex-col xl:gap-1">
+          <nav
+            data-shell-chrome=""
+            aria-label="Main"
+            className="hidden self-start rounded-card border border-line bg-surface p-3 xl:sticky xl:top-24 xl:flex xl:flex-col xl:gap-1"
+          >
             <NavLinks role={role} variant="side" />
           </nav>
         )}
@@ -116,7 +120,11 @@ function BaseShell({ role, header, children }: AppShellProps) {
       {role === "merchant" ? (
         <ShopPhoneBar />
       ) : (
-        <nav aria-label="Main (phone)" className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t border-line bg-surface px-2 py-2 xl:hidden">
+        <nav
+          data-shell-chrome=""
+          aria-label="Main (phone)"
+          className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t border-line bg-surface px-2 py-2 xl:hidden"
+        >
           <NavLinks role={role} variant="bottom" />
         </nav>
       )}
@@ -150,7 +158,11 @@ function ShopPhoneBar() {
   };
   return (
     <>
-      <nav aria-label="Main (phone)" className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t border-line bg-surface px-2 py-2 xl:hidden">
+      <nav
+        data-shell-chrome=""
+        aria-label="Main (phone)"
+        className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t border-line bg-surface px-2 py-2 xl:hidden"
+      >
         {bar.map((item) => link(item, bottom))}
         <button
           type="button"
