@@ -96,8 +96,17 @@ def _back_to_review(rider: Rider, kind: str, change: str) -> None:
     rider.location = None
     rider.location_at = None
     rider.docs_changed_at = timezone.now()
+    # UI87-5: the changed sign-up is reviewed and submitted again.
+    rider.submitted_at = None
     rider.save(
-        update_fields=["status", "online", "location", "location_at", "docs_changed_at"]
+        update_fields=[
+            "status",
+            "online",
+            "location",
+            "location_at",
+            "docs_changed_at",
+            "submitted_at",
+        ]
     )
     record(
         who=rider.user,
@@ -172,6 +181,27 @@ def finish_orientation(rider: Rider) -> Rider:
 
 
 @transaction.atomic
+def submit_sign_up(rider: Rider) -> Rider:
+    """UI87-5: the rider sends their finished sign-up for review (once)."""
+    done = (rider.name, rider.license_photo, rider.selfie, rider.orientation_done_at)
+    if not all(done):
+        raise RiderError(
+            "not_ready",
+            "Finish your details, both photos and the orientation first.",
+        )
+    if rider.submitted_at is None:
+        rider.submitted_at = timezone.now()
+        rider.save(update_fields=["submitted_at"])
+        record(
+            who=rider.user,
+            what="rider.submitted",
+            target=rider,
+            before={},
+            after={"submitted_at": rider.submitted_at.isoformat()},
+        )
+    return rider
+
+
 def approve_rider(rider: Rider, *, by) -> Rider:
     if not (rider.license_photo and rider.selfie and rider.orientation_done_at):
         raise RiderError(

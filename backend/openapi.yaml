@@ -8415,6 +8415,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/Rider'
           description: ''
+  /api/rider/submit:
+    post:
+      operationId: submitRiderSignUp
+      description: 'UI87-5: send the finished sign-up to Openow for review.'
+      tags:
+      - rider
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rider'
+          description: ''
   /api/rider/task:
     get:
       operationId: getRiderTask
@@ -9235,6 +9251,12 @@ components:
           - 'null'
           format: date-time
           readOnly: true
+        submitted_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
         mobile:
           type: string
           readOnly: true
@@ -9272,6 +9294,7 @@ components:
       - orientation_url
       - place_label
       - province_code
+      - submitted_at
     AdminRiderDetail:
       type: object
       description: The rider's own record. The photos themselves are never returned.
@@ -9318,6 +9341,12 @@ components:
           type: string
           readOnly: true
         docs_changed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        submitted_at:
           type:
           - string
           - 'null'
@@ -9384,6 +9413,7 @@ components:
       - orientation_url
       - place_label
       - province_code
+      - submitted_at
     AdminRiderRow:
       type: object
       description: 'UI37-2: one row of the Riders list, with today''s work and flags.'
@@ -9430,6 +9460,12 @@ components:
           type: string
           readOnly: true
         docs_changed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        submitted_at:
           type:
           - string
           - 'null'
@@ -9496,6 +9532,7 @@ components:
       - province_code
       - rating
       - ratings
+      - submitted_at
     AdminRole:
       type: object
       properties:
@@ -16094,6 +16131,12 @@ components:
           - 'null'
           format: date-time
           readOnly: true
+        submitted_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
       required:
       - area
       - area_name
@@ -16105,6 +16148,7 @@ components:
       - orientation_done
       - orientation_url
       - place_label
+      - submitted_at
     RiderBody:
       type: object
       properties:
@@ -16230,6 +16274,12 @@ components:
           - 'null'
           format: date-time
           readOnly: true
+        submitted_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
         status_reason:
           type: string
           readOnly: true
@@ -16250,6 +16300,7 @@ components:
       - orientation_url
       - place_label
       - status_reason
+      - submitted_at
     RiderMessage:
       type: object
       properties:
