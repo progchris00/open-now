@@ -25,14 +25,21 @@ const HEADINGS: Record<World, string> = {
   merchant: msg("Continue to your shop"),
 };
 
-export function SignInScreen({ next, embedded = false }: { next?: string; embedded?: boolean }) {
+/** UI104: the same number-and-code step, worded as joining (Join's doors and the sign-up tabs lead here). */
+const JOIN_HEADINGS: Record<World, string> = {
+  customer: msg("Create your Openow account"),
+  rider: msg("Become an Openow rider"),
+  merchant: msg("Open your shop on Openow"),
+};
+
+export function SignInScreen({ next, embedded = false, join = false }: { next?: string; embedded?: boolean; join?: boolean }) {
   const t = useT();
   const router = useRouter();
   const locked = useLockedSignIn();
   const support = useLockedSupport(locked.token);
   return (
     // UI87-1: the entry frame, in the world the next page belongs to (customer, shop or rider).
-    <EntryFrame world={worldFor(next)} embedded={embedded}>
+    <EntryFrame world={worldFor(next)} embedded={embedded} mode={join ? "sign-up" : "sign-in"}>
       <div className="grid w-full gap-4">
         {/* UI56: the number belongs to a disabled account. */}
         {locked.reason !== null && (
@@ -55,16 +62,35 @@ export function SignInScreen({ next, embedded = false }: { next?: string; embedd
         )}
         <div className="grid gap-2">
           {/* UI99: one action, named for the role (the number decides whether it signs in or creates the account). */}
-          <h1 className="text-[2rem] leading-[1.1] font-extrabold tracking-tight text-balance">{t(HEADINGS[worldFor(next)])}</h1>
-          <p className="text-muted">{t("Enter your mobile number. If you're new, we'll create your account for you.")}</p>
+          <h1 className="text-[2rem] leading-[1.1] font-extrabold tracking-tight text-balance">{t((join ? JOIN_HEADINGS : HEADINGS)[worldFor(next)])}</h1>
+          <p className="text-muted">
+            {join
+              ? t("Enter your mobile number. We'll text you a code to create your account.")
+              : t("Enter your mobile number. If you're new, you'll create your account here too.")}
+          </p>
         </div>
         <CodeForm onSignedIn={(account) => router.replace(safeNext(next) ?? (customerModeOn() ? "/" : homeFor(account.role, account.shop_role)))} />
         {/* UI93: joining is one line (sending a code already signs a new number up). */}
         <p className="text-center text-[0.9375rem] text-muted">
-          {t("New here?")}{" "}
-          <Link href="/join" className="inline-flex min-h-11 items-center font-bold text-brand underline underline-offset-4">
-            {t("Join Openow")}
-          </Link>
+          {join ? (
+            <>
+              {t("Already have an account?")}{" "}
+              <Link
+                data-back-to-sign-in=""
+                href={next ? `/sign-in?next=${encodeURIComponent(next)}` : "/sign-in"}
+                className="inline-flex min-h-11 items-center font-bold text-brand underline underline-offset-4"
+              >
+                {t("Sign in")}
+              </Link>
+            </>
+          ) : (
+            <>
+              {t("New here?")}{" "}
+              <Link href="/join" className="inline-flex min-h-11 items-center font-bold text-brand underline underline-offset-4">
+                {t("Join Openow")}
+              </Link>
+            </>
+          )}
         </p>
         <p className="border-t border-line pt-3 text-center text-[0.8125rem] text-muted">
           {richText(t("By continuing you agree to our {link}."), {

@@ -3,8 +3,8 @@ import { SignInScreen } from "@/features/auth/SignInScreen";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; join?: string }>;
 }) {
-  const { next } = await searchParams;
-  return <SignInScreen next={next} />;
+  const { next, join } = await searchParams;
+  return <SignInScreen next={next} join={join === "1"} />;
 }

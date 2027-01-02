@@ -32,7 +32,7 @@ export function JoinRider() {
   if (me.isPending || (role && role !== "rider")) return <LoadingState />;
   return (
     // UI87-1: the entry frame in the rider world.
-    <EntryFrame world="rider">
+    <EntryFrame world="rider" mode="sign-up">
       <section className="grid w-full gap-5 text-ink">
         <div className="grid gap-1.5">
           <h1 className="text-[2rem] leading-[1.1] font-extrabold tracking-tight text-balance">{t("Become an Openow rider")}</h1>

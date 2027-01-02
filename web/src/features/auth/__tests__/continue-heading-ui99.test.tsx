@@ -17,7 +17,7 @@ describe("UI99 one action, named for the role", () => {
   ])("next=%s reads %s (Tagalog: %s)", (next, en, fil) => {
     const { unmount } = renderWithQuery(<SignInScreen next={next} />);
     expect(screen.getByRole("heading", { level: 1, name: en })).toBeTruthy();
-    expect(screen.getByText("Enter your mobile number. If you're new, we'll create your account for you.")).toBeTruthy();
+    expect(screen.getByText("Enter your mobile number. If you're new, you'll create your account here too.")).toBeTruthy();
     expect(screen.queryByText(/Sign in or sign up/)).toBeNull();
     unmount();
     renderWithQuery(
@@ -26,6 +26,6 @@ describe("UI99 one action, named for the role", () => {
       </I18nProvider>,
     );
     expect(screen.getByRole("heading", { level: 1, name: fil })).toBeTruthy();
-    expect(screen.getByText("Ilagay ang mobile number mo. Kung bago ka, gagawa kami ng account para sa 'yo.")).toBeTruthy();
+    expect(screen.getByText("Ilagay ang mobile number mo. Kung bago ka, dito ka na rin gagawa ng account.")).toBeTruthy();
   });
 });
