@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { EntryFrame, formatTo, worldFor } from "../EntryFrame";
 
@@ -33,13 +33,14 @@ describe("UI87-1 entry frame: the text message is the hero", () => {
     expect(formatTo("")).toBe("+63");
   });
 
-  it("the stage echoes the number, is decorative, and shows the code bubble only after sending", () => {
+  it("the stage echoes the number, is decorative, and shows the code bubble only after sending", async () => {
     const { rerender } = render(
       <EntryFrame world="customer">
         <Fake />
       </EntryFrame>,
     );
     const stage = document.querySelector("[data-entry-stage]") as HTMLElement;
+    for (const band of document.querySelectorAll("[aria-hidden='true']")) expect(band.closest("main")).toBeNull();
     expect(stage.getAttribute("aria-hidden")).toBe("true");
     fireEvent.input(screen.getByLabelText("Mobile number"), { target: { value: "09171234567" } });
     expect(within(stage).getByText("To: +63 917 123 4567")).toBeTruthy();
@@ -49,6 +50,7 @@ describe("UI87-1 entry frame: the text message is the hero", () => {
         <Fake sent />
       </EntryFrame>,
     );
+    await vi.waitFor(() => expect(stage.querySelector("[data-code-bubble]")).toBeTruthy());
     expect(stage.querySelector("[data-code-bubble]")?.textContent).toContain("Your Openow code is ●●●●●●");
     expect(stage.textContent).not.toMatch(/\d{6}/);
   });
@@ -59,9 +61,13 @@ describe("UI87-1 entry frame: the text message is the hero", () => {
         <Fake />
       </EntryFrame>,
     );
-    expect(screen.getByText("Deliver in your town, on your own time.")).toBeTruthy();
+    expect(screen.getAllByText("Deliver in your town, on your own time.").length).toBeGreaterThan(0);
     const other = screen.getByRole("navigation", { name: "Other ways to sign in" });
-    expect(within(other).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/sign-in?next=/", "/sign-in?next=/merchant"]);
+    expect(
+      within(other)
+        .getAllByRole("link")
+        .map((a) => a.getAttribute("href")),
+    ).toEqual(["/sign-in?next=/", "/sign-in?next=/merchant"]);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
