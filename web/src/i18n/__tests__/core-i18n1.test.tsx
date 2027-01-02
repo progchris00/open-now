@@ -25,13 +25,11 @@ describe("I18N-1: the English text is the key", () => {
     expect(screen.getByText("privacy notice").closest("p")!.textContent).toBe("Agree to our privacy notice.");
   });
 
-  it("the cookie wins; otherwise the browser's Tagalog or Filipino; otherwise English", () => {
-    expect(pickLocale("fil", "en-US")).toBe("fil");
-    expect(pickLocale("en", "fil-PH")).toBe("en");
-    expect(pickLocale(undefined, "fil-PH,fil;q=0.9")).toBe("fil");
-    expect(pickLocale(undefined, "en-US,tl;q=0.8")).toBe("fil");
-    expect(pickLocale(undefined, "en-US,en;q=0.9")).toBe("en");
-    expect(pickLocale("xx", null)).toBe("en");
+  it("Tagalog is the default; a saved choice wins, whatever the phone's language", () => {
+    expect(pickLocale(undefined)).toBe("fil");
+    expect(pickLocale("xx")).toBe("fil");
+    expect(pickLocale("fil")).toBe("fil");
+    expect(pickLocale("en")).toBe("en");
   });
 
   it("the provider gives t() and the locale; nested providers add their own words", () => {
