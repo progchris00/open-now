@@ -33,10 +33,12 @@ export function richText(text: string, parts: Record<string, ReactNode>): ReactN
     .map((piece, index) => createElement(Fragment, { key: index }, piece.match(/^\{(\w+)\}$/) ? (parts[piece.slice(1, -1)] ?? piece) : piece));
 }
 
-/** The saved choice wins; a first visit follows the browser (Filipino or Tagalog); else English. */
-export function pickLocale(cookie: string | undefined, acceptLanguage: string | null | undefined): Locale {
-  if (cookie === "en" || cookie === "fil") return cookie;
-  return /(^|,)\s*(fil|tl)\b/i.test(acceptLanguage ?? "") ? "fil" : "en";
+/**
+ * I18N-1b: Tagalog is the default. A saved choice wins. The phone's language
+ * is not followed: most phones in the Philippines are set to English.
+ */
+export function pickLocale(cookie: string | undefined): Locale {
+  return cookie === "en" ? "en" : "fil";
 }
 
 /** Dates and numbers in the chosen language, Philippine style. */
