@@ -44,9 +44,12 @@ export function SavedTaps({ steps }: { steps: Step["step"][] }) {
 
 function usePreview(file: File | null) {
   const url = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
-  useEffect(() => () => {
-    if (url) URL.revokeObjectURL(url);
-  }, [url]);
+  useEffect(
+    () => () => {
+      if (url) URL.revokeObjectURL(url);
+    },
+    [url],
+  );
   return url;
 }
 
@@ -100,7 +103,11 @@ function ProblemForm({ order }: { order: Task }) {
   const [waited, setWaited] = useState("0");
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="min-h-12 justify-self-start px-1 font-semibold text-danger underline-offset-4 hover:underline">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="min-h-12 justify-self-start px-1 font-semibold text-danger underline-offset-4 hover:underline"
+      >
         Something went wrong
       </button>
     );
@@ -258,7 +265,11 @@ export function Delivery({ order, onDelivered }: { order: Task; onDelivered: (fe
     main = (
       <>
         <h1 className="text-[1.625rem] leading-tight font-extrabold">Return to the shop</h1>
-        <Place title="Bring the items back to" name={order.shop_name} lines={[`${order.shop_street}, ${order.shop_barangay}`, order.shop_landmark && `Landmark: ${order.shop_landmark}`]}>
+        <Place
+          title="Bring the items back to"
+          name={order.shop_name}
+          lines={[`${order.shop_street}, ${order.shop_barangay}`, order.shop_landmark && `Landmark: ${order.shop_landmark}`]}
+        >
           <OpenInMapApp lat={order.shop_lat} lng={order.shop_lng} label={order.shop_name} />
         </Place>
         <p className="rounded-card bg-surface p-5 text-[1.0625rem]">
@@ -270,7 +281,11 @@ export function Delivery({ order, onDelivered }: { order: Task; onDelivered: (fe
   } else if (current <= 1) {
     main = (
       <>
-        <Place title="Pick up at" name={order.shop_name} lines={[`${order.shop_street}, ${order.shop_barangay}`, order.shop_landmark && `Landmark: ${order.shop_landmark}`]}>
+        <Place
+          title="Pick up at"
+          name={order.shop_name}
+          lines={[`${order.shop_street}, ${order.shop_barangay}`, order.shop_landmark && `Landmark: ${order.shop_landmark}`]}
+        >
           <OpenInMapApp lat={order.shop_lat} lng={order.shop_lng} label={order.shop_name} />
         </Place>
         <Panel aria-label="Money at the shop">
@@ -323,7 +338,11 @@ export function Delivery({ order, onDelivered }: { order: Task; onDelivered: (fe
         <Place
           title="Drop off at"
           name={order.customer_name || "The customer"}
-          lines={[[order.street, order.barangay].filter(Boolean).join(", "), order.landmark && `Landmark: ${order.landmark}`, order.delivery_note && `Note: ${order.delivery_note}`]}
+          lines={[
+            [order.street, order.barangay].filter(Boolean).join(", "),
+            order.landmark && `Landmark: ${order.landmark}`,
+            order.delivery_note && `Note: ${order.delivery_note}`,
+          ]}
         >
           {/* UI44-3: at the door, call or message (one-tap quick replies). */}
           <div className="flex flex-wrap gap-2">
@@ -332,7 +351,12 @@ export function Delivery({ order, onDelivered }: { order: Task; onDelivered: (fe
           </div>
         </Place>
         <section aria-label="Money at the door" className="grid gap-4 rounded-card bg-surface p-5">
-          <Readout label={online ? "Collect the delivery fee" : "Collect"} value={formatPeso(online ? order.door_amount : order.total)} size="lg" tone="sodium" />
+          <Readout
+            label={online ? "Collect the delivery fee" : "Collect"}
+            value={formatPeso(online ? order.door_amount : order.total)}
+            size="lg"
+            tone="sodium"
+          />
           {online ? (
             <p className="text-muted">Paid online to the shop. Collect only the delivery fee.</p>
           ) : (
@@ -343,7 +367,11 @@ export function Delivery({ order, onDelivered }: { order: Task; onDelivered: (fe
           )}
           {order.senior_pwd && <p className="font-bold">Check the Senior or PWD ID.</p>}
           {other === null ? (
-            <button type="button" onClick={() => setOther("")} className="min-h-12 justify-self-start font-semibold text-brand underline-offset-4 hover:underline">
+            <button
+              type="button"
+              onClick={() => setOther("")}
+              className="min-h-12 justify-self-start font-semibold text-brand underline-offset-4 hover:underline"
+            >
               The customer paid a different amount
             </button>
           ) : (

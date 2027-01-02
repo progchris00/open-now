@@ -20,9 +20,7 @@ export function AccountScreen() {
 
   if (me.isPending) return <LoadingState />;
   if (me.isError) {
-    return (
-      <ErrorState message="Your account could not be loaded." onRetry={() => void me.refetch()} />
-    );
+    return <ErrorState message="Your account could not be loaded." onRetry={() => void me.refetch()} />;
   }
 
   return (
@@ -43,11 +41,7 @@ export function AccountScreen() {
           {me.data.role === "customer" && <MyPointsCard />}
           {me.data.role === "customer" && <DiscountIdsCard />}
           {me.data.role === "customer" && <PreferencesCard />}
-          <Button
-            variant="secondary"
-            disabled={signOut.isPending}
-            onClick={() => signOut.mutate()}
-          >
+          <Button variant="secondary" disabled={signOut.isPending} onClick={() => signOut.mutate()}>
             Sign out
           </Button>
           <Link href="/privacy" className="text-sm text-brand underline">
