@@ -40,3 +40,12 @@ describe("UI84 fix: entrances leave no transform behind", () => {
     expect(block).not.toMatch(/animation:\s*m-[a-z-]+[^;]*\bforwards\b/);
   });
 });
+
+describe("UI86-3 the admin sign-in photo settles once", () => {
+  it("m-photo scales 1.04 to 1 only when motion is allowed", () => {
+    const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
+    expect(css).toMatch(/@keyframes m-photo\s*\{\s*from\s*\{\s*transform:\s*scale\(1\.04\)/);
+    const allowed = css.slice(css.indexOf("@media (prefers-reduced-motion: no-preference)", css.indexOf("UI84 motion: start")));
+    expect(allowed).toMatch(/\.m-photo\s*\{\s*animation:\s*m-photo 1\.2s/);
+  });
+});

@@ -729,7 +729,17 @@ html[data-rider-theme="night"] [data-app="rider"] {
   }
 }
 
+/* UI86-3: the admin sign-in photo settles once (no motion under reduce). */
+@keyframes m-photo {
+  from {
+    transform: scale(1.04);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .m-photo {
+    animation: m-photo 1.2s var(--ease-out) backwards;
+  }
   .m-fade {
     animation: m-fade var(--dur-base) var(--ease-out) backwards;
   }
