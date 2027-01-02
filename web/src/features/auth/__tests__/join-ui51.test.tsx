@@ -38,7 +38,7 @@ describe("Join Openow (UI51-1; UI88: three doors into one town)", () => {
       // A link never sits inside the radio button.
       expect(open.querySelector("[role=radio] a")).toBeNull();
     };
-    expectOpen("Order", "/sign-in?next=/", "Start ordering", "/bg/card-customer.webp");
+    expectOpen("Order", "/", "Start ordering", "/bg/card-customer.webp");
     await userEvent.click(screen.getByRole("radio", { name: "Sell, as a shop" }));
     expectOpen("Sell", "/merchant", "Open your shop", "/bg/card-merchant.webp");
     await userEvent.click(screen.getByRole("radio", { name: "Deliver, as a rider" }));
@@ -98,7 +98,7 @@ describe("UI88-3: Join's footer, grouped by who you are (the delivery-app patter
     const col = (name: string) =>
       within(within(footer).getByRole("navigation", { name })).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")]);
     expect(col("For customers")).toEqual([
-      ["Start ordering", "/sign-in?next=/"],
+      ["Start ordering", "/"],
       ["Your orders", "/orders"],
     ]);
     expect(col("For shops")).toEqual([
