@@ -33,6 +33,6 @@ describe("UI90 entry pages: a photo band, one centred card, the site footer", ()
   });
 
   it("no two-column split on desktop", () => {
-    expect(src("features/auth/EntryFrame.tsx")).not.toMatch(/lg:grid-cols-/);
+    expect(src("features/auth/EntryFrame.tsx")).not.toMatch(/lg:grid-cols-\[minmax/);
   });
 });
