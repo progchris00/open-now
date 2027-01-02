@@ -58,15 +58,16 @@ beforeEach(() => {
 });
 
 describe("MerchantGate (M1)", () => {
-  it("asks people who are not signed in to sign in", async () => {
+  it("asks people who are not signed in to sign in, right here (UI87-3: the shop sign-in)", async () => {
     server.use(
       http.get(`${API}/api/merchant/shop`, () => HttpResponse.json({}, { status: 403 })),
       http.get(`${API}/api/auth/me`, () => HttpResponse.json({}, { status: 403 })),
     );
     renderWithQuery(<MerchantGate>{() => <p>Board</p>}</MerchantGate>);
 
-    const link = await screen.findByRole("link", { name: "Sign in" });
-    expect(link.getAttribute("href")).toBe("/sign-in?next=/merchant");
+    expect(await screen.findByRole("heading", { level: 1, name: "Sign in or sign up" })).toBeTruthy();
+    expect(screen.getByText("Run your shop on Openow.")).toBeTruthy();
+    expect(screen.getByLabelText("Mobile number")).toBeTruthy();
   });
 
   it("M1a/M1b: a signed-in customer signs up a shop at the area center", async () => {
