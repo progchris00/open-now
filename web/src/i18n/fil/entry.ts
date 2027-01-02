@@ -44,8 +44,14 @@ export const entry: Record<string, string> = {
   "Continue to Openow": "Tuloy sa Openow",
   "Continue as a rider": "Tuloy bilang rider",
   "Continue to your shop": "Tuloy sa tindahan mo",
-  "Enter your mobile number. If you're new, we'll create your account for you.":
-    "Ilagay ang mobile number mo. Kung bago ka, gagawa kami ng account para sa 'yo.",
+  // UI104: you create the account (no one creates it for you).
+  "Enter your mobile number. If you're new, you'll create your account here too.":
+    "Ilagay ang mobile number mo. Kung bago ka, dito ka na rin gagawa ng account.",
+  "Enter your mobile number. We'll text you a code to create your account.":
+    "Ilagay ang mobile number mo. Ite-text namin ang code para makagawa ka ng account.",
+  "Create your Openow account": "Gumawa ng Openow account",
+  "Already have an account?": "May account ka na?",
+  "Open your shop on Openow": "Buksan ang tindahan mo sa Openow",
   "New here?": "Bago ka rito?",
   "Join Openow": "Sumali sa Openow",
   "By continuing you agree to our {link}.": "Sa pagpapatuloy, sumasang-ayon ka sa aming {link}.",

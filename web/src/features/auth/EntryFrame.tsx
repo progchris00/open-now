@@ -35,6 +35,13 @@ export function formatTo(raw: string): string {
   return ["+63", ...groups].join(" ");
 }
 
+/** UI104: where each role's tab leads when the frame is a sign-up (rider has its own page). */
+const SIGN_UP_HREF: Record<World, string> = {
+  customer: "/sign-in?next=/&join=1",
+  merchant: "/sign-in?next=/merchant&join=1",
+  rider: "/join/rider",
+};
+
 const WORLDS: Record<World, { line: string; href: string; tab: string; Icon: LucideIcon }> = {
   customer: {
     line: msg("Order from the shops in your town."),
@@ -67,7 +74,20 @@ const PHOTOS: Record<World, { src: string; crop: string }> = {
 };
 
 /** `embedded`: inside another page's <main> (the shop app), so no second main landmark. */
-export function EntryFrame({ world, children, aside, embedded = false }: { world: World; children: ReactNode; aside?: ReactNode; embedded?: boolean }) {
+export function EntryFrame({
+  world,
+  children,
+  aside,
+  embedded = false,
+  mode = "sign-in",
+}: {
+  world: World;
+  children: ReactNode;
+  aside?: ReactNode;
+  embedded?: boolean;
+  /** UI104: switching roles keeps you signing up if you were signing up. */
+  mode?: "sign-in" | "sign-up";
+}) {
   const t = useT();
   const Main = embedded ? "div" : "main";
   const tabs = useRef<Partial<Record<World, HTMLAnchorElement | null>>>({});
@@ -202,10 +222,18 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
         </header>
 
         <Main id={embedded ? undefined : "content"} className="relative z-10 mx-auto -mt-10 w-full max-w-[30rem] px-4 sm:-mt-16 lg:mt-0 lg:max-w-[32rem]">
-          {/* UI94: a stack of cards: two paler ones peek out behind, so the card reads as swipeable. */}
-          <div className="relative">
-            <div aria-hidden="true" className="absolute inset-x-9 -bottom-5 h-full lg:hidden rounded-[1.75rem] bg-[#c9e4d3] ring-1 ring-brand/15" />
-            <div aria-hidden="true" className="absolute inset-x-4 -bottom-2.5 h-full lg:hidden rounded-[1.75rem] bg-brand-soft ring-1 ring-brand/15" />
+          {/* UI94 → UI104: a stack of cards stepping down to the right behind (depth); room kept on the right so it never overflows. */}
+          <div className="relative max-lg:mr-5 max-lg:mb-5">
+            <div
+              aria-hidden="true"
+              data-ghost=""
+              className="absolute inset-0 translate-x-5 translate-y-5 rounded-[1.75rem] bg-[#c9e4d3] ring-1 ring-brand/15 lg:hidden"
+            />
+            <div
+              aria-hidden="true"
+              data-ghost=""
+              className="absolute inset-0 translate-x-2.5 translate-y-2.5 rounded-[1.75rem] bg-brand-soft ring-1 ring-brand/15 lg:hidden"
+            />
             <div
               ref={card}
               data-card=""
@@ -263,7 +291,7 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
                     ref={(el) => {
                       tabs.current[w] = el;
                     }}
-                    href={WORLDS[w].href}
+                    href={mode === "sign-up" ? SIGN_UP_HREF[w] : WORLDS[w].href}
                     replace
                     aria-current={w === world ? "page" : undefined}
                     data-role-tab={w}
