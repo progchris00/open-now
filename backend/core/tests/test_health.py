@@ -44,11 +44,7 @@ def test_database_has_postgis_extension() -> None:
     from django.db import connection
 
     with connection.cursor() as cursor:
-        cursor.execute(
-            "SELECT extversion "
-            "FROM pg_extension "
-            "WHERE extname = 'postgis'"
-        )
+        cursor.execute("SELECT extversion FROM pg_extension WHERE extname = 'postgis'")
         postgis_version = cursor.fetchone()
 
     assert postgis_version is not None

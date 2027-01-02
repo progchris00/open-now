@@ -1,0 +1,66 @@
+/** I18N-1: Join, the sign-in frame and the rider join page. */
+export const entry: Record<string, string> = {
+  // Join
+  "How will you use Openow?": "Paano mo gagamitin ang Openow?",
+  "You only need your mobile number.": "Mobile number mo lang ang kailangan.",
+  "I want to": "Gusto kong",
+  Order: "Mag-order",
+  Sell: "Magbenta",
+  Deliver: "Mag-deliver",
+  "as a customer": "bilang customer",
+  "as a shop": "bilang tindahan",
+  "as a rider": "bilang rider",
+  "Order from the shops in your town.": "Mag-order mula sa mga tindahan sa bayan mo.",
+  "Put your shop in front of nearby customers.": "Ipakita ang tindahan mo sa mga customer na malapit.",
+  "Deliver in your town, on your own time.": "Mag-deliver sa bayan mo, sa sarili mong oras.",
+  "Food, groceries and more from local shops": "Pagkain, grocery at iba pa mula sa mga lokal na tindahan",
+  "Pay cash at the door, or online": "Magbayad ng cash pagdating, o online",
+  "Follow your rider live on the map": "Sundan nang live sa mapa ang rider mo",
+  "List your shop and products": "Ilista ang tindahan at mga produkto mo",
+  "Say each morning if you're open": "Sabihin tuwing umaga kung bukas ka",
+  "Riders pay you in cash when they pick up": "Babayaran ka ng rider ng cash pagkuha ng order",
+  "Keep your whole delivery fee": "Sa iyo ang buong delivery fee",
+  "Go online only when you want": "Mag-online lang kapag gusto mo",
+  "No end-of-day cash handover": "Walang cash na isusuko sa dulo ng araw",
+  "Start ordering": "Mag-order na",
+  "Open your shop": "Buksan ang tindahan mo",
+  "Start delivering": "Mag-deliver na",
+  "Already on Openow?": "Nasa Openow ka na?",
+  // Join footer
+  "For customers": "Para sa customer",
+  "Your orders": "Mga order mo",
+  "For shops": "Para sa tindahan",
+  "Shop sign-in": "Sign in ng tindahan",
+  "For riders": "Para sa rider",
+  "Rider sign-in": "Sign in ng rider",
+  "Pay cash on delivery, or online.": "Magbayad ng cash pagdating, o online.",
+  // Sign-in frame
+  "Run your shop on Openow.": "Patakbuhin ang tindahan mo sa Openow.",
+  "Sign in as": "Mag-sign in bilang",
+  "Slide right": "I-slide pakanan",
+  "Slide left": "I-slide pakaliwa",
+  Messages: "Mga mensahe",
+  // Sign in
+  "Continue to Openow": "Tuloy sa Openow",
+  "Continue as a rider": "Tuloy bilang rider",
+  "Continue to your shop": "Tuloy sa tindahan mo",
+  // UI104: you create the account (no one creates it for you).
+  "Enter your mobile number. If you're new, you'll create your account here too.":
+    "Ilagay ang mobile number mo. Kung bago ka, dito ka na rin gagawa ng account.",
+  "Enter your mobile number. We'll text you a code to create your account.":
+    "Ilagay ang mobile number mo. Ite-text namin ang code para makagawa ka ng account.",
+  "Create your Openow account": "Gumawa ng Openow account",
+  "Already have an account?": "May account ka na?",
+  "Open your shop on Openow": "Buksan ang tindahan mo sa Openow",
+  "New here?": "Bago ka rito?",
+  "Join Openow": "Sumali sa Openow",
+  "By continuing you agree to our {link}.": "Sa pagpapatuloy, sumasang-ayon ka sa aming {link}.",
+  "privacy notice": "abiso sa privacy",
+  "Sign in again to message customer service.": "Mag-sign in ulit para makapag-message sa customer service.",
+  "The message could not be sent.": "Hindi naipadala ang mensahe.",
+  // Rider join
+  "Become an Openow rider": "Maging rider ng Openow",
+  "Enter your mobile number. We text you a 6-digit code, then ask for your area and name.":
+    "Ilagay ang mobile number mo. Magte-text kami ng 6-digit code, tapos itatanong namin ang lugar at pangalan mo.",
+  "Already a rider?": "Rider ka na?",
+};
