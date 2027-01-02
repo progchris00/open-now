@@ -64,7 +64,8 @@ describe("rider shell (UI41-1)", () => {
     expect(within(rail).getByRole("link", { name: /^Messages/ }).getAttribute("href")).toBe("/rider/messages");
     expect(within(rail).queryByRole("link", { name: "Customer service" })).toBeNull();
     expect(screen.queryByRole("link", { name: /^Customer service/ })).toBeNull();
-    expect(screen.getByRole("link", { name: /^Your profile/ }).getAttribute("href")).toBe("/rider/me");
+    // UI87-7: the avatar opens the account menu (Me, Sign out).
+    expect(screen.getByRole("button", { name: /^Your account/ }).getAttribute("aria-haspopup")).toBe("menu");
   });
 
   it("the status strip says online or offline, with the area", async () => {
