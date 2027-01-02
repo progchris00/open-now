@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import { axe } from "./tests/axe";
 import { expect, test } from "@playwright/test";
 
 
@@ -14,13 +14,13 @@ for (const viewport of [
     await page.goto("/sign-in");
 
     await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
-    expect(await new AxeBuilder({ page }).analyze()).toMatchObject({ violations: [] });
+    expect(await axe(page)).toMatchObject({ violations: [] });
 
     // A fresh number each run, so the resend timer never blocks a rerun.
     const number = `0917${String(Date.now()).slice(-7)}`;
     await page.getByLabel("Mobile number").fill(number);
     await page.getByRole("button", { name: "Send code" }).click();
     await expect(page.getByLabel("6-digit code")).toBeVisible();
-    expect(await new AxeBuilder({ page }).analyze()).toMatchObject({ violations: [] });
+    expect(await axe(page)).toMatchObject({ violations: [] });
   });
 }
