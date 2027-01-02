@@ -10,19 +10,14 @@ import { renderWithQuery } from "@/test/render";
 import { CheckInCard } from "../CheckInCard";
 import { HoursForm } from "../HoursForm";
 import { MerchantGate } from "../MerchantGate";
-
-vi.mock("next/navigation", () => ({
-  usePathname: () => "/merchant",
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
-  useSearchParams: () => new URLSearchParams(),
-}));
 import { ProductsScreen } from "../ProductsScreen";
 
-
-const push = vi.fn();
+// One navigation mock (two made the winner unpredictable, so `push` was sometimes never the one called).
+const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/merchant",
   useRouter: () => ({ push, replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 const AREAS = [
