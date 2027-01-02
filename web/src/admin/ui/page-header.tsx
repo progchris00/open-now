@@ -1,5 +1,5 @@
 /**
- * UI5-7: every admin page opens the same way: the title (Poppins), one line
+ * UI5-7: every admin page opens the same way: the title (Instrument Sans), one line
  * on what the page is for, the page's main action on the right, and its
  * filters in one row underneath. Same spacing and rule on every page.
  */
