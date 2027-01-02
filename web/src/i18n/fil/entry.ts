@@ -37,18 +37,13 @@ export const entry: Record<string, string> = {
   // Sign-in frame
   "Run your shop on Openow.": "Patakbuhin ang tindahan mo sa Openow.",
   "Sign in as": "Mag-sign in bilang",
-  "Sign in as a customer": "Mag-sign in bilang customer",
-  "Sign in as a shop": "Mag-sign in bilang tindahan",
-  "Sign in as a rider": "Mag-sign in bilang rider",
-  "Other ways to sign in": "Ibang paraan ng pag-sign in",
   Messages: "Mga mensahe",
   // Sign in
   "Sign in or sign up": "Mag-sign in o mag-sign up",
   "We text a 6-digit code to your number. No password to remember.": "Magte-text kami ng 6-digit code sa number mo. Walang password na tatandaan.",
   "New here?": "Bago ka rito?",
   "Join Openow": "Sumali sa Openow",
-  "You stay signed in on this phone. By continuing you agree to our {link}.":
-    "Mananatili kang naka-sign in sa phone na ito. Kapag nagpatuloy ka, sumasang-ayon ka sa aming {link}.",
+  "By continuing you agree to our {link}.": "Sa pagpapatuloy, sumasang-ayon ka sa aming {link}.",
   "privacy notice": "abiso sa privacy",
   "Sign in again to message customer service.": "Mag-sign in ulit para makapag-message sa customer service.",
   "The message could not be sent.": "Hindi naipadala ang mensahe.",

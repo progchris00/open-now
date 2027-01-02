@@ -4,7 +4,6 @@
  * Sign in (S1-10.2). UI38-2: a title, one line of help, the number then the
  * code. UI63: the sheet's content, worded like the delivery apps (see SignInFrame).
  */
-import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -28,7 +27,7 @@ export function SignInScreen({ next, embedded = false }: { next?: string; embedd
   return (
     // UI87-1: the entry frame, in the world the next page belongs to (customer, shop or rider).
     <EntryFrame world={worldFor(next)} embedded={embedded}>
-      <div className="grid w-full gap-5">
+      <div className="grid w-full gap-4">
         {/* UI56: the number belongs to a disabled account. */}
         {locked.reason !== null && (
           <LockedScreen
@@ -53,25 +52,21 @@ export function SignInScreen({ next, embedded = false }: { next?: string; embedd
           <p className="text-muted">{t("We text a 6-digit code to your number. No password to remember.")}</p>
         </div>
         <CodeForm onSignedIn={(account) => router.replace(safeNext(next) ?? (customerModeOn() ? "/" : homeFor(account.role, account.shop_role)))} />
-        <div className="flex items-center gap-3 text-sm text-muted">
-          <span className="h-px flex-1 bg-line" />
-          {t("New here?")}
-          <span className="h-px flex-1 bg-line" />
-        </div>
-        <Link href="/join" className="flex min-h-12 items-center justify-center rounded-control border-2 border-brand font-bold text-brand hover:bg-brand-soft">
-          {t("Join Openow")}
-        </Link>
-        <p className="flex items-start gap-2 text-sm text-muted">
-          <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />
-          <span>
-            {richText(t("You stay signed in on this phone. By continuing you agree to our {link}."), {
-              link: (
-                <Link href="/privacy" className="font-semibold text-brand underline underline-offset-2">
-                  {t("privacy notice")}
-                </Link>
-              ),
-            })}
-          </span>
+        {/* UI93: joining is one line (sending a code already signs a new number up). */}
+        <p className="text-center text-[0.9375rem] text-muted">
+          {t("New here?")}{" "}
+          <Link href="/join" className="inline-flex min-h-11 items-center font-bold text-brand underline underline-offset-4">
+            {t("Join Openow")}
+          </Link>
+        </p>
+        <p className="border-t border-line pt-3 text-center text-[0.8125rem] text-muted">
+          {richText(t("By continuing you agree to our {link}."), {
+            link: (
+              <Link href="/privacy" className="font-semibold text-brand underline underline-offset-2">
+                {t("privacy notice")}
+              </Link>
+            ),
+          })}
         </p>
       </div>
     </EntryFrame>

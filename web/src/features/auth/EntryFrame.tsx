@@ -8,7 +8,7 @@
  * UI87 two-column split with its text-message stage.
  */
 import Link from "next/link";
-import { Bike, ChevronRight, type LucideIcon, ShoppingBag, Store } from "lucide-react";
+import { Bike, type LucideIcon, ShoppingBag, Store } from "lucide-react";
 import { type PointerEvent, type ReactNode, useRef } from "react";
 
 import { SiteFooter } from "@/components/SiteFooter";
@@ -35,24 +35,21 @@ export function formatTo(raw: string): string {
   return ["+63", ...groups].join(" ");
 }
 
-const WORLDS: Record<World, { line: string; other: string; href: string; tab: string; Icon: LucideIcon }> = {
+const WORLDS: Record<World, { line: string; href: string; tab: string; Icon: LucideIcon }> = {
   customer: {
     line: msg("Order from the shops in your town."),
-    other: msg("Sign in as a customer"),
     href: "/sign-in?next=/",
     tab: msg("Customer"),
     Icon: ShoppingBag,
   },
   merchant: {
     line: msg("Run your shop on Openow."),
-    other: msg("Sign in as a shop"),
     href: "/sign-in?next=/merchant",
     tab: msg("Shop"),
     Icon: Store,
   },
   rider: {
     line: msg("Deliver in your town, on your own time."),
-    other: msg("Sign in as a rider"),
     href: "/sign-in?next=/rider",
     tab: msg("Rider"),
     Icon: Bike,
@@ -75,7 +72,6 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
   const Main = embedded ? "div" : "main";
   const tabs = useRef<Partial<Record<World, HTMLAnchorElement | null>>>({});
   const start = useRef<{ x: number; y: number } | null>(null);
-  const others = ORDER.filter((w) => w !== world);
   // UI91: a sideways swipe on the card moves to the next role (left) or the previous (right).
   const onDown = (event: PointerEvent) => {
     const target = event.target as HTMLElement;
@@ -127,7 +123,7 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
             onPointerDown={onDown}
             onPointerUp={onUp}
             onPointerCancel={() => (start.current = null)}
-            className="m-rise grid touch-pan-y gap-6 rounded-[1.75rem] bg-surface p-6 shadow-[0_24px_60px_-28px_rgb(11_42_29/0.45)] ring-1 ring-line sm:p-8"
+            className="m-rise grid touch-pan-y gap-5 rounded-[1.75rem] bg-surface p-5 shadow-[0_24px_60px_-28px_rgb(11_42_29/0.45)] ring-1 ring-line sm:p-7"
           >
             {/* UI91: who is signing in, as tabs with an icon; swipe the card sideways to switch. */}
             <nav aria-label={t("Sign in as")} className="-mx-2 -mt-2 grid grid-cols-3 gap-1 rounded-2xl bg-canvas p-1 sm:-mx-3 sm:-mt-3">
@@ -158,26 +154,6 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
             {/* The number field reads larger here; the form itself is unchanged. */}
             <div className="[&_input[inputmode=tel]]:text-xl [&_input[inputmode=tel]]:font-semibold [&_input[inputmode=tel]]:tracking-wide">{children}</div>
             {aside}
-            {/* UI91: the other two roles as icon rows (the tabs above switch too). */}
-            <nav aria-label={t("Other ways to sign in")} className="grid gap-2 border-t border-line pt-4">
-              {others.map((w) => {
-                const { Icon } = WORLDS[w];
-                return (
-                  <Link
-                    key={w}
-                    href={WORLDS[w].href}
-                    replace
-                    className="flex min-h-12 items-center gap-3 rounded-xl px-2 text-[0.9375rem] font-semibold text-ink transition-colors duration-150 hover:bg-canvas"
-                  >
-                    <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
-                      <Icon className="size-[1.125rem]" />
-                    </span>
-                    <span className="flex-1">{t(WORLDS[w].other)}</span>
-                    <ChevronRight aria-hidden="true" className="size-4 text-muted" />
-                  </Link>
-                );
-              })}
-            </nav>
           </div>
         </Main>
       </div>
