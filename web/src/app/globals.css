@@ -667,7 +667,9 @@ html[data-rider-theme="night"] [data-app="rider"] {
  * Shared motion and shape for the rider app and the admin console (UI84-1).
  * Motion explains what changed; it never decorates. Movement only runs when
  * the visitor has not asked to reduce it; under reduce, state still changes
- * instantly (or by a short fade). Only transform and opacity animate. */
+ * instantly (or by a short fade). Only transform and opacity animate.
+ * Fill mode is `backwards`, never `both`: a transform kept after the
+ * animation makes the element a containing block and traps fixed docks. */
 :root {
   --dur-instant: 100ms;
   --dur-fast: 160ms;
@@ -729,23 +731,23 @@ html[data-rider-theme="night"] [data-app="rider"] {
 
 @media (prefers-reduced-motion: no-preference) {
   .m-fade {
-    animation: m-fade var(--dur-base) var(--ease-out) both;
+    animation: m-fade var(--dur-base) var(--ease-out) backwards;
   }
   .m-rise {
-    animation: m-rise var(--dur-base) var(--ease-out) both;
+    animation: m-rise var(--dur-base) var(--ease-out) backwards;
   }
   .m-pop {
-    animation: m-pop var(--dur-fast) var(--ease-out) both;
+    animation: m-pop var(--dur-fast) var(--ease-out) backwards;
   }
   .m-sheet {
-    animation: m-sheet var(--dur-sheet) var(--ease-sheet) both;
+    animation: m-sheet var(--dur-sheet) var(--ease-sheet) backwards;
   }
   .m-slide-left {
-    animation: m-slide-left var(--dur-base) var(--ease-out) both;
+    animation: m-slide-left var(--dur-base) var(--ease-out) backwards;
   }
   /* A list cascades once: children lift in 30ms apart (first 8 only). */
   .m-stagger > * {
-    animation: m-rise var(--dur-base) var(--ease-out) both;
+    animation: m-rise var(--dur-base) var(--ease-out) backwards;
   }
   .m-stagger > :nth-child(2) { animation-delay: 30ms; }
   .m-stagger > :nth-child(3) { animation-delay: 60ms; }
@@ -763,11 +765,11 @@ html[data-rider-theme="night"] [data-app="rider"] {
   }
   /* UI84-5: chart bars grow once from the baseline. */
   .m-grow {
-    animation: m-grow var(--dur-slow) var(--ease-out) both;
+    animation: m-grow var(--dur-slow) var(--ease-out) backwards;
   }
   /* A changed row glows once, then settles. */
   .m-glow {
-    animation: m-glow 1.2s var(--ease-out) both;
+    animation: m-glow 1.2s var(--ease-out) backwards;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -776,7 +778,7 @@ html[data-rider-theme="night"] [data-app="rider"] {
   .m-pop,
   .m-slide-left,
   .m-stagger > * {
-    animation: m-fade var(--dur-fast) linear both;
+    animation: m-fade var(--dur-fast) linear backwards;
   }
 }
 
