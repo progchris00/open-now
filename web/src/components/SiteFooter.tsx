@@ -42,13 +42,14 @@ const footLink =
   "rounded-sm text-white/85 underline-offset-4 transition-colors duration-150 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
 
 /**
- * UI88-3: a full-width Openow-green band (rounded top): the logo and line, a
+ * UI88-3: a full-width band (UI90b: the darker ink green, square; a hairline
+ * parts it from the Join stage of the same colour): the logo and line, a
  * column per audience, the legal row. UI90: shared by Join and the sign-in pages.
  */
 export function SiteFooter({ className }: { className?: string }) {
   const t = useT();
   return (
-    <footer className={cn("mt-10 rounded-t-[28px] bg-[#176b46] px-5 text-white sm:px-10", className)}>
+    <footer className={cn("mt-10 border-t border-white/10 bg-[#0b2a1d] px-5 text-white sm:px-10", className)}>
       <div className="mx-auto grid max-w-[84rem] gap-10 pt-12 pb-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16 lg:pt-16">
         <div className="grid content-start gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- a small static PNG, sized */}

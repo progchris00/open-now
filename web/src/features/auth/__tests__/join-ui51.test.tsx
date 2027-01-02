@@ -69,15 +69,19 @@ describe("Join Openow (UI51-1; UI88: three doors into one town)", () => {
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*\[data-doors\]/);
   });
 
-  it("the page is the ink stage: light logo on dark, Sign in in the header", () => {
+  it("the page is white (UI90b): the dark logo on white, Sign in in the header", () => {
     render(
       <JoinLayout>
         <JoinScreen />
       </JoinLayout>,
     );
     expect(within(screen.getByRole("banner")).getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/sign-in");
-    expect(screen.getByAltText("Openow").getAttribute("src")).toBe("/admin/logo/openow-logo-dark.png");
-    expect(document.querySelector("[data-join-stage]")!.className).toContain("bg-[#0b2a1d]");
+    expect(screen.getByAltText("Openow").getAttribute("src")).toBe("/admin/logo/openow-logo-light.png");
+    // UI90b: a white page with the stock photo as a faint, decorative wash.
+    expect(document.querySelector("[data-join-stage]")!.className).toContain("bg-white");
+    const wash = document.querySelector("[data-join-wash]")!;
+    expect(wash.getAttribute("alt")).toBe("");
+    expect(wash.className).toMatch(/opacity-\[0\.0\d\]/);
   });
 });
 
@@ -89,7 +93,9 @@ describe("UI88-3: Join's footer, grouped by who you are (the delivery-app patter
       </JoinLayout>,
     );
     const footer = screen.getByRole("contentinfo");
-    expect(footer.className).toContain("bg-[#176b46]");
+    // UI90b: the darker ink green, square (no rounded top).
+    expect(footer.className).toContain("bg-[#0b2a1d]");
+    expect(footer.className).not.toMatch(/rounded/);
     expect(within(footer).getByText("Order from the shops in your town.")).toBeTruthy();
     const col = (name: string) =>
       within(within(footer).getByRole("navigation", { name })).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")]);
