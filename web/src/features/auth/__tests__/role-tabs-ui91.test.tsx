@@ -42,18 +42,13 @@ describe("UI91 role tabs on the sign-in card", () => {
     expect(click).not.toHaveBeenCalled();
   });
 
-  it("the other two roles are icon rows at the bottom, in Tagalog too", () => {
+  it("UI93: the tabs are the only role switch, in Tagalog too", () => {
     render(
       <I18nProvider locale="fil" messages={FIL}>
         <EntryFrame world="customer">form</EntryFrame>
       </I18nProvider>,
     );
-    const other = screen.getByRole("navigation", { name: "Ibang paraan ng pag-sign in" });
-    expect(
-      within(other)
-        .getAllByRole("link")
-        .map((a) => a.textContent),
-    ).toEqual(["Mag-sign in bilang rider", "Mag-sign in bilang tindahan"]);
+    expect(screen.queryByRole("navigation", { name: "Ibang paraan ng pag-sign in" })).toBeNull();
     expect(within(screen.getByRole("navigation", { name: "Mag-sign in bilang" })).getByRole("link", { name: "Tindahan" })).toBeTruthy();
   });
 });
