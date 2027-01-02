@@ -8,7 +8,6 @@ import { renderWithQuery } from "@/test/render";
 
 import { CodeForm } from "../CodeForm";
 
-
 const ACCOUNT = { role: "customer", mobile: "+639171234567", name: "", status: "active" };
 
 let codeRequests = 0;
@@ -18,19 +17,13 @@ beforeEach(() => {
   server.use(
     http.post(`${API}/api/auth/code`, () => {
       codeRequests += 1;
-      return HttpResponse.json(
-        { expires_in_seconds: 300, resend_in_seconds: 60 },
-        { status: 202 },
-      );
+      return HttpResponse.json({ expires_in_seconds: 300, resend_in_seconds: 60 }, { status: 202 });
     }),
     http.post(`${API}/api/auth/verify`, async ({ request }) => {
       const body = (await request.json()) as { code: string };
       return body.code === "123456"
         ? HttpResponse.json(ACCOUNT)
-        : HttpResponse.json(
-            { code: "invalid_code", detail: "That code is wrong or has expired." },
-            { status: 400 },
-          );
+        : HttpResponse.json({ code: "invalid_code", detail: "That code is wrong or has expired." }, { status: 400 });
     }),
   );
 });
@@ -93,10 +86,7 @@ describe("CodeForm (C3b)", () => {
   it("shows when the number is blocked after too many tries", async () => {
     server.use(
       http.post(`${API}/api/auth/code`, () =>
-        HttpResponse.json(
-          { code: "too_many_attempts", detail: "Too many wrong codes. Try again later." },
-          { status: 429 },
-        ),
+        HttpResponse.json({ code: "too_many_attempts", detail: "Too many wrong codes. Try again later." }, { status: 429 }),
       ),
     );
     const user = userEvent.setup();
