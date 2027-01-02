@@ -75,7 +75,7 @@ describe("Join Openow (UI51-1; UI88: three doors into one town)", () => {
         <JoinScreen />
       </JoinLayout>,
     );
-    expect(within(screen.getByRole("banner")).getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/sign-in");
+    expect(within(screen.getByRole("banner")).getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/sign-in?next=/");
     expect(screen.getByAltText("Openow").getAttribute("src")).toBe("/admin/logo/openow-logo-light.png");
     // UI90c: a plain white page, no background photo.
     expect(document.querySelector("[data-join-stage]")!.className).toContain("bg-white");
