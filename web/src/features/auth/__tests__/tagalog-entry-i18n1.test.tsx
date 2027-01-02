@@ -19,12 +19,14 @@ describe("I18N-1: the entry pages in Tagalog", () => {
       </I18nProvider>,
     );
     expect(screen.getByRole("heading", { level: 1, name: "Paano mo gagamitin ang Openow?" })).toBeTruthy();
-    expect(screen.getByRole("radiogroup", { name: "Gusto kong" })).toBeTruthy();
+    const doors = screen.getByRole("radiogroup", { name: "Gusto kong" });
     expect(screen.getByRole("radio", { name: "Magbenta, bilang tindahan" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Magsimulang mag-order" })).toBeTruthy();
+    expect(within(doors).getByRole("link", { name: "Mag-order na" })).toBeTruthy();
     const banner = screen.getByRole("banner");
     expect(within(banner).getByRole("radiogroup", { name: "Wika" })).toBeTruthy();
     expect(within(banner).getByRole("link", { name: "Mag-sign in" })).toBeTruthy();
-    expect(within(screen.getByRole("contentinfo")).getByRole("navigation", { name: "Para sa rider" })).toBeTruthy();
+    const footer = screen.getByRole("contentinfo");
+    expect(within(footer).getByRole("navigation", { name: "Para sa rider" })).toBeTruthy();
+    expect(within(footer).getByText("Mag-order mula sa mga tindahan sa bayan mo.")).toBeTruthy();
   });
 });

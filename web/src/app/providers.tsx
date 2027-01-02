@@ -7,6 +7,8 @@ import { reportRoleChange } from "@/admin/shell/useRole";
 import { useMe } from "@/api/auth";
 import { ConfirmProvider } from "@/components/ui/confirm";
 import { useCartStore } from "@/features/customer/cart/store";
+import type { Locale, Messages } from "@/i18n/core";
+import { I18nProvider } from "@/i18n/I18nProvider";
 import { LiveUpdates } from "@/lib/live";
 
 /** Server state for every screen. Retries and refetches suit weak signal. */
@@ -22,16 +24,18 @@ export function makeQueryClient(): QueryClient {
   return client;
 }
 
-export function Providers({ children }: { children: ReactNode }) {
+export function Providers({ children, locale = "en", messages = {} }: { children: ReactNode; locale?: Locale; messages?: Messages }) {
   const [client] = useState(makeQueryClient);
   useEffect(() => {
     void useCartStore.persist.rehydrate();
   }, []);
   return (
-    <QueryClientProvider client={client}>
-      <Live />
-      <ConfirmProvider>{children}</ConfirmProvider>
-    </QueryClientProvider>
+    <I18nProvider locale={locale} messages={messages}>
+      <QueryClientProvider client={client}>
+        <Live />
+        <ConfirmProvider>{children}</ConfirmProvider>
+      </QueryClientProvider>
+    </I18nProvider>
   );
 }
 

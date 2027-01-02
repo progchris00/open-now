@@ -6,14 +6,14 @@ import { describe, expect, it } from "vitest";
 import { FIL, SERVER_TEXT } from "../fil";
 
 /**
- * I18N-1: "all text" stays true. Every t("…"), msg("…") and the fallback of
- * errorMessage(…, "…") in the app must have a Tagalog line, and the
+ * I18N-1: "all text" stays true. Every t("…") and msg("…") in the app (an
+ * errorMessage fallback is written msg("…")) must have a Tagalog line, and the
  * dictionary has no leftovers. Three files with someone else's uncommitted
  * edits are not touched (ui89 plan, section 6) and are named here.
  */
 const SRC = join(__dirname, "..", "..");
 export const BLOCKED = ["features/auth/CodeForm.tsx", "features/auth/AccountScreen.tsx", "features/rider/ride/Delivery.tsx"];
-const PATTERN = /(?:\bt|\bmsg|\berrorMessage\([^,()]*(?:\([^()]*\))?[^,()]*,)\(?\s*"((?:[^"\\]|\\.)*)"/g;
+const PATTERN = /\b(?:t|msg)\(\s*"((?:[^"\\]|\\.)*)"/g;
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -27,7 +27,11 @@ export function sourceTexts(): Set<string> {
   const found = new Set<string>();
   for (const path of files(SRC)) {
     if (BLOCKED.includes(relative(SRC, path).replaceAll("\\", "/"))) continue;
-    for (const match of readFileSync(path, "utf8").matchAll(PATTERN)) found.add(JSON.parse(`"${match[1]}"`));
+    // Comments may show t("…") as an example; they are not text.
+    const code = readFileSync(path, "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/^\s*\/\/.*$/gm, "");
+    for (const match of code.matchAll(PATTERN)) found.add(JSON.parse(`"${match[1]}"`));
   }
   return found;
 }
@@ -45,5 +49,23 @@ describe("I18N-1: every text has Tagalog", () => {
 
   it("the dictionary has no leftovers (server messages aside)", () => {
     expect(Object.keys(FIL).filter((key) => !texts.has(key) && !(key in SERVER_TEXT))).toEqual([]);
+  });
+});
+
+/** Files already translated: no raw text between JSX tags (it would stay English). Grows each PR. */
+export const TRANSLATED = [
+  "app/join/layout.tsx",
+  "features/auth/JoinScreen.tsx",
+  "features/auth/EntryFrame.tsx",
+  "features/auth/SignInScreen.tsx",
+  "features/rider/JoinRider.tsx",
+  "i18n/LanguageSwitch.tsx",
+];
+
+describe("I18N-1: translated files have no raw English between tags", () => {
+  it.each(TRANSLATED)("%s", (file) => {
+    const code = readFileSync(join(SRC, file), "utf8").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
+    const raw = [...code.matchAll(/>\s*([A-Za-z][^<>{}]*[A-Za-z.?!])\s*</g)].map((m) => m[1]).filter((text) => !/^(Openow|English|Tagalog)$/.test(text));
+    expect(raw).toEqual([]);
   });
 });

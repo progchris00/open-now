@@ -7,8 +7,8 @@ import { FIL } from "../fil";
 import { I18nProvider, useLocale, useT } from "../I18nProvider";
 import { LanguageSwitch } from "../LanguageSwitch";
 
-const router = { refresh: vi.fn(), replace: vi.fn(), push: vi.fn() };
-vi.mock("next/navigation", () => ({ useRouter: () => router, usePathname: () => "/join" }));
+const reload = vi.hoisted(() => vi.fn());
+vi.mock("../refresh", () => ({ reloadPage: reload }));
 
 describe("I18N-1: the English text is the key", () => {
   it("translates, falls back to English, and fills {placeholders}", () => {
@@ -61,7 +61,7 @@ describe("I18N-1: the English text is the key", () => {
     expect(screen.getByText("Sign in")).toBeTruthy();
   });
 
-  it("the switch: English and Tagalog, each in its own language; choosing sets the cookie, <html lang> and refreshes", async () => {
+  it("the switch: English and Tagalog, each in its own language; choosing sets the cookie, <html lang> and reloads", async () => {
     render(
       <I18nProvider locale="en" messages={{}}>
         <LanguageSwitch />
@@ -76,7 +76,7 @@ describe("I18N-1: the English text is the key", () => {
     await userEvent.click(tagalog);
     expect(document.cookie).toContain("openow_lang=fil");
     expect(document.documentElement.lang).toBe("fil");
-    expect(router.refresh).toHaveBeenCalled();
+    expect(reload).toHaveBeenCalled();
   });
 
   it("the Tagalog dictionary keeps every {placeholder} of its English key", () => {

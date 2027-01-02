@@ -6,6 +6,7 @@ import { PageTitle } from "@/components/PageTitle";
 
 import { fontVariables } from "./fonts";
 import { Providers } from "./providers";
+import { getLocale, messagesFor } from "@/i18n/server";
 
 export const metadata: Metadata = {
   description: "Order from local shops and pay cash on delivery.",
@@ -16,14 +17,18 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // I18N-1: English or Tagalog (the cookie, else the browser); only that dictionary is sent.
+  const locale = await getLocale();
   return (
-    <html lang="en" className={fontVariables}>
+    <html lang={locale} className={fontVariables}>
       <body>
         <PageTitle />
-        <Providers>{children}</Providers>
+        <Providers locale={locale} messages={messagesFor(locale)}>
+          {children}
+        </Providers>
         <Hydrated />
       </body>
     </html>
