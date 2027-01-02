@@ -24,3 +24,14 @@ for (const viewport of [
     expect(await axe(page)).toMatchObject({ violations: [] });
   });
 }
+
+// I18N-1b: Tagalog is the default for a first visit; the suite pins English with
+// the openow_lang cookie (playwright.config.ts), so this test clears it.
+test("a first visit is in Tagalog", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+  const page = await context.newPage();
+  await page.goto("/join");
+  await expect(page.locator("html")).toHaveAttribute("lang", "fil");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Paano mo gagamitin ang Openow?");
+  await context.close();
+});
