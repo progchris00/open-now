@@ -22,6 +22,7 @@ describe("UI51-1 Join Openow", () => {
 
   it("lays the cards out in one column on phones and three across on wide screens", () => {
     render(<JoinScreen />);
-    expect(screen.getByRole("list", { name: "Ways to join" }).className).toMatch(/lg:grid-cols-3/);
+    // UI86-2: the title column on the left, the three ways as rows on the right.
+    expect(screen.getByRole("list", { name: "Ways to join" }).closest("[data-join-layout]")?.className).toMatch(/lg:grid-cols-\[minmax\(0,22rem\)_minmax\(0,1fr\)\]/);
   });
 });
