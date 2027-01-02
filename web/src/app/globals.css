@@ -879,3 +879,9 @@ html[data-rider-theme="night"] [data-app="rider"] {
   }
 }
 /* ===== UI84 motion: end ===== */
+
+/* UI87-3: before a shop exists, its sign-in and onboarding stand alone: the
+   app's header and menus are removed (from view and from the tab order). */
+html[data-bare] [data-shell-chrome] {
+  display: none;
+}

@@ -5,16 +5,15 @@
  * Signed in without a shop: the sign-up form. Waiting for approval: the
  * waiting card with the ID photo upload. Approved: the page itself.
  */
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 
 import { useMe } from "@/api/auth";
 import { type MerchantShop, useCheckIn, useMerchantShop } from "@/api/merchant";
-import { buttonVariants } from "@/components/ui/button";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/states";
+import { ErrorState, LoadingState } from "@/components/ui/states";
 import { SignedInLock } from "@/features/account/LockedScreen";
 import { PausedFor } from "@/features/account/PausedNotice";
+import { SignInScreen } from "@/features/auth/SignInScreen";
 
 import { CheckInCard } from "./CheckInCard";
 import { PokeDialog } from "./PokeDialog";
@@ -35,16 +34,19 @@ export function MerchantGate({ children }: MerchantGateProps) {
   }
   if (shop.data === null) {
     if (me.isPending) return <LoadingState />;
+    // UI87-3: the shop sign-in, right here; then the onboarding. Both stand alone.
     if (!me.data) {
       return (
-        <EmptyState title="Sign in with your mobile number to run your shop.">
-          <Link href="/sign-in?next=/merchant" className={buttonVariants({ className: "mt-2" })}>
-            Sign in
-          </Link>
-        </EmptyState>
+        <Bare>
+          <SignInScreen next="/merchant" embedded />
+        </Bare>
       );
     }
-    return <SignUpForm />;
+    return (
+      <Bare>
+        <SignUpForm />
+      </Bare>
+    );
   }
   // UI56: disabled by an admin: the locked screen with their reason.
   if (shop.data.status === "disabled") return <SignedInLock as="shop" reason={shop.data.status_reason} />;
@@ -106,4 +108,13 @@ function CheckInFirst({ children }: { children: ReactNode }) {
       {children}
     </>
   );
+}
+
+/** UI87-3: a full-screen page with the shop app's header and menus removed. */
+function Bare({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    document.documentElement.setAttribute("data-bare", "");
+    return () => document.documentElement.removeAttribute("data-bare");
+  }, []);
+  return <div className="fixed inset-0 z-40 overflow-y-auto bg-canvas">{children}</div>;
 }

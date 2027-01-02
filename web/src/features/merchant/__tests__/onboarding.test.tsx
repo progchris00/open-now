@@ -10,6 +10,12 @@ import { renderWithQuery } from "@/test/render";
 import { CheckInCard } from "../CheckInCard";
 import { HoursForm } from "../HoursForm";
 import { MerchantGate } from "../MerchantGate";
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/merchant",
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
 import { ProductsScreen } from "../ProductsScreen";
 
 
@@ -66,7 +72,7 @@ describe("MerchantGate (M1)", () => {
     renderWithQuery(<MerchantGate>{() => <p>Board</p>}</MerchantGate>);
 
     expect(await screen.findByRole("heading", { level: 1, name: "Sign in or sign up" })).toBeTruthy();
-    expect(screen.getByText("Run your shop on Openow.")).toBeTruthy();
+    expect(screen.getAllByText("Run your shop on Openow.").length).toBeGreaterThan(0);
     expect(screen.getByLabelText("Mobile number")).toBeTruthy();
   });
 

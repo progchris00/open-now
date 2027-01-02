@@ -39,7 +39,11 @@ describe("UI87-3 the merchant way in stands on its own", () => {
     renderWithQuery(<MerchantGate>{() => <p>Board</p>}</MerchantGate>);
     expect(await screen.findByRole("heading", { level: 1, name: "Sell on Openow" })).toBeTruthy();
     const steps = screen.getByRole("list", { name: "How it works" });
-    expect(within(steps).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+    expect(
+      within(steps)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual([
       expect.stringContaining("Your shop"),
       expect.stringContaining("Photo of a valid ID"),
       expect.stringContaining("Openow checks it"),
