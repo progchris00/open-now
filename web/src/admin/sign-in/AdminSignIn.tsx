@@ -225,15 +225,11 @@ export function AdminSignIn() {
   const idleMinutes = Number(params.get("mins")) || 30;
   const [step, setStep] = useState<AdminLoginStep | null>(null);
   return (
-    // UI86-3: the form in a full-height panel (30rem, left on desktop) and the
-    // UI76 town photo filling the rest, settling once. Phones: the photo band on
-    // top, the panel below. Photo: Pexels 7418804 (free licence).
-    <main
-      id="content"
-      data-bg="admin"
-      className="relative isolate grid min-h-dvh grid-rows-[auto_1fr] bg-ad-surface lg:grid-cols-[30rem_minmax(0,1fr)] lg:grid-rows-1"
-    >
-      <div className="relative h-[28vh] min-h-44 overflow-hidden bg-[#082217] lg:order-2 lg:h-auto">
+    // UI87-4: the UI76 town photo fills the page (it settles once); the desk's
+    // name sits top-left over it; the form is a solid card anchored bottom-left.
+    // Phones: the photo band with the name, the card below. Photo: Pexels 7418804.
+    <main id="content" data-bg="admin" className="relative isolate grid min-h-dvh bg-[#082217]">
+      <div className="absolute inset-x-0 top-0 -z-10 h-[34vh] min-h-52 overflow-hidden lg:inset-0 lg:h-auto">
         <div data-login-photo aria-hidden="true" className="m-photo pointer-events-none absolute inset-0">
           <picture>
             <source media="(max-width: 639px)" srcSet="/admin/bg/login-portrait.webp" />
@@ -243,24 +239,29 @@ export function AdminSignIn() {
         <div
           data-login-scrim
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(8_34_23/0.35)_0%,rgb(8_34_23/0.2)_50%,rgb(6_26_18/0.7)_100%)]"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(8_34_23/0.55)_0%,rgb(8_34_23/0.15)_40%,rgb(6_26_18/0.85)_100%)] lg:bg-[linear-gradient(90deg,rgb(6_26_18/0.88)_0%,rgb(8_34_23/0.35)_45%,rgb(8_34_23/0.05)_100%)]"
         />
-        <ThemeSwitch />
       </div>
-      <div
-        data-card
-        className="relative -mt-6 flex flex-col gap-7 rounded-t-[1.75rem] bg-ad-surface px-6 pt-9 pb-8 sm:px-12 lg:mt-0 lg:min-h-dvh lg:rounded-none lg:px-12 lg:py-12"
-      >
-        <div className="w-fit">
-          <div className="grid h-12 place-content-center rounded-2xl bg-ad-bar px-5 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]">
-            <Image src="/admin/logo/openow-logo-dark.png" alt="Openow" width={148} height={32} className="h-6 w-auto" priority />
+      <ThemeSwitch />
+      <div className="grid grid-rows-[auto_1fr] gap-6 px-4 pt-6 pb-6 sm:px-8 lg:grid-rows-[1fr_auto] lg:items-end lg:gap-10 lg:px-14 lg:py-12">
+        <p className="font-[family-name:var(--font-display)] flex h-[calc(34vh-3rem)] min-h-40 items-end pb-2 lg:block lg:pb-0 text-[2rem] leading-none font-extrabold tracking-tight text-white sm:text-[2.5rem] lg:h-auto lg:self-start lg:text-[3.5rem]">
+          The Openow desk
+        </p>
+        <div
+          data-card
+          className="grid w-full gap-6 rounded-[1.5rem] border border-ad-line bg-ad-surface p-6 shadow-[0_30px_80px_-30px_rgb(0_0_0/0.6)] sm:p-9 lg:max-w-[28rem]"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="grid h-11 place-content-center rounded-xl bg-ad-bar px-4 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]">
+              <Image src="/admin/logo/openow-logo-dark.png" alt="Openow" width={148} height={32} className="h-5 w-auto" priority />
+            </div>
+            <p className="flex items-center gap-1.5 text-sm text-ad-muted">
+              <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-ad-amber" />
+              For Openow staff.
+            </p>
           </div>
-        </div>
-        <div className="grid w-full max-w-[24rem] gap-7 lg:my-auto">
-          <div className="grid gap-2">
-            <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight sm:text-[2.25rem]">
-              {step ? "Enter your authenticator code" : "Sign in to the desk"}
-            </h1>
+          <div className="grid gap-1.5">
+            <h1 className="text-[1.75rem] leading-tight font-extrabold tracking-tight">{step ? "Enter your authenticator code" : "Sign in to the desk"}</h1>
             <p className="text-ad-muted">{step ? "The code changes every 30 seconds." : "Use your Openow staff number and password."}</p>
           </div>
           {params.get("why") === "idle" && !step && (
@@ -270,10 +271,6 @@ export function AdminSignIn() {
           )}
           {step ? <CodeStep step={step} next={next} /> : <PasswordStep onDone={setStep} />}
         </div>
-        <p className="mt-auto flex items-center gap-2 text-sm text-ad-muted">
-          <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-ad-amber" />
-          For Openow staff.
-        </p>
       </div>
     </main>
   );

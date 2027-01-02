@@ -64,17 +64,18 @@ describe("admin sign-in (UI4-1)", () => {
     expect(screen.getByLabelText("Password").getAttribute("type")).toBe("text");
   });
 
-  it("UI86-3: the form in a full-height panel beside the town photo, with the logo inside", () => {
+  it("UI87-4: the town photo fills the page; the desk's name top-left; the form card anchored bottom-left", () => {
     render();
-    expect(screen.queryByRole("region", { name: "The Openow desk" })).toBeNull();
     const main = screen.getByRole("main");
     expect(main.className).toMatch(/min-h-dvh/);
-    expect(main.className).toMatch(/lg:grid-cols-\[30rem_minmax\(0,1fr\)\]/);
+    expect(main.querySelector("[data-login-photo]")!.className).toContain("m-photo");
+    expect(within(main).getByText("The Openow desk")).toBeTruthy();
     const card = main.querySelector("[data-card]")!;
+    expect(card.className).toMatch(/lg:max-w-\[28rem\]/);
+    expect(card.parentElement!.className).toMatch(/lg:items-end/);
     expect(within(card as HTMLElement).getByRole("img", { name: "Openow" })).toBeTruthy();
     expect(within(card as HTMLElement).getByLabelText("Mobile number")).toBeTruthy();
-    expect(within(card as HTMLElement).getByText("For Openow staff.")).toBeTruthy();
-    expect(main.querySelector("[data-login-photo]")!.className).toContain("m-photo");
+    expect(within(card as HTMLElement).getByRole("heading", { level: 1, name: "Sign in to the desk" })).toBeTruthy();
   });
 
   it("UI45-3: a white page with a Light and Dark switch", async () => {
