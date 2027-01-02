@@ -9,11 +9,13 @@
  */
 import { Check } from "lucide-react";
 import Link from "next/link";
-import { type KeyboardEvent, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import { msg } from "@/i18n/core";
 import { useT } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/cn";
+
+import { setJoinRole } from "./joinRole";
 
 type Way = { verb: string; who: string; blurb: string; bullets: string[]; cta: string; href: string; picture: string; focus: string };
 
@@ -60,6 +62,10 @@ const WAYS: Way[] = [
 export function JoinScreen() {
   const t = useT();
   const [chosen, setChosen] = useState(0);
+  // UI96: the header's Sign in follows the open door.
+  useEffect(() => {
+    setJoinRole(chosen);
+  }, [chosen]);
   const radios = useRef<(HTMLButtonElement | null)[]>([]);
 
   const onKey = (event: KeyboardEvent) => {

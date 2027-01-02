@@ -37,6 +37,8 @@ export const entry: Record<string, string> = {
   // Sign-in frame
   "Run your shop on Openow.": "Patakbuhin ang tindahan mo sa Openow.",
   "Sign in as": "Mag-sign in bilang",
+  "Slide right": "I-slide pakanan",
+  "Slide left": "I-slide pakaliwa",
   Messages: "Mga mensahe",
   // Sign in
   "Sign in or sign up": "Mag-sign in o mag-sign up",

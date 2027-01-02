@@ -82,11 +82,11 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
     arrived.current = step;
     const el = card.current;
     if (!el || still()) return tabs.current[next]?.click();
-    // UI94: the card flies off the way it was flicked, then the next role slides in.
-    el.style.transition = "transform 180ms cubic-bezier(0.4, 0, 1, 1), opacity 180ms";
-    el.style.transform = `translateX(${-step * 110}%) rotate(${-step * 8}deg)`;
+    // UI94 → UI96: the card slides out the way it was swiped, then the next role slides in.
+    el.style.transition = "transform 200ms cubic-bezier(0.4, 0, 1, 1), opacity 200ms";
+    el.style.transform = `translateX(${-step * 100}%)`;
     el.style.opacity = "0";
-    window.setTimeout(() => tabs.current[next]?.click(), 170);
+    window.setTimeout(() => tabs.current[next]?.click(), 190);
   };
 
   // A new role: slide in from the side the swipe came from (none on first load).
@@ -99,7 +99,7 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
       return;
     }
     el.style.transition = "none";
-    el.style.transform = `translateX(${step * 40}%) rotate(${step * 4}deg)`;
+    el.style.transform = `translateX(${step * 60}%)`;
     el.style.opacity = "0";
     void el.offsetWidth;
     el.style.transition = "transform 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms";
@@ -139,7 +139,7 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
     }
     if (still()) return;
     el.style.transition = "none";
-    el.style.transform = `translateX(${dx}px) rotate(${dx / 40}deg)`;
+    el.style.transform = `translateX(${dx}px)`;
   };
   const onUp = (event: PointerEvent) => {
     const from = drag.current;
@@ -162,6 +162,9 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
     if (event.key === "ArrowRight") go(1);
   };
   const { Icon } = WORLDS[world];
+  const at = ORDER.indexOf(world);
+  const prev = ORDER[(at + ORDER.length - 1) % ORDER.length];
+  const next = ORDER[(at + 1) % ORDER.length];
   const photo = PHOTOS[world];
   return (
     <div data-app="rider" data-world={world} className="flex min-h-dvh flex-col bg-canvas caret-brand selection:bg-brand-soft">
@@ -209,21 +212,18 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
               onAnimationEnd={() => setHint(false)}
               className="m-rise relative grid cursor-grab touch-pan-y gap-5 rounded-[1.75rem] bg-surface p-5 shadow-[0_24px_60px_-28px_rgb(11_42_29/0.45)] ring-1 ring-line select-none active:cursor-grabbing data-[hint]:animate-[swipe-hint_1.1s_ease-in-out] sm:p-7 [&_input]:select-text [&_input]:cursor-text"
             >
-              {/* UI95: the role's icon floats on the card's top-right corner. */}
-              <span
-                aria-hidden="true"
-                data-role-icon=""
-                className="absolute -top-6 right-5 grid size-14 place-items-center rounded-full bg-brand text-white shadow-[0_12px_28px_-10px_rgb(11_42_29/0.6)] ring-4 ring-surface sm:right-7"
-              >
-                <Icon className="size-6" strokeWidth={2.2} />
-              </span>
-              {/* Who is signing in, and where this card sits in the stack (the dots only show; swiping moves). */}
-              <div className="flex items-center gap-3 pr-16">
-                <p className="font-semibold text-brand">{t(WORLDS[world].tab)}</p>
-                <span aria-hidden="true" data-dots="" className="flex items-center gap-1.5">
-                  {ORDER.map((w) => (
-                    <span key={w} className={cn("h-1.5 rounded-full transition-all duration-300", w === world ? "w-5 bg-brand" : "w-1.5 bg-line")} />
-                  ))}
+              {/* UI96: who is signing in: the name and position dots on the left, the role's icon in the top-right corner. */}
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <p className="font-semibold text-brand">{t(WORLDS[world].tab)}</p>
+                  <span aria-hidden="true" data-dots="" className="flex items-center gap-1.5">
+                    {ORDER.map((w) => (
+                      <span key={w} className={cn("h-1.5 rounded-full transition-all duration-300", w === world ? "w-5 bg-brand" : "w-1.5 bg-line")} />
+                    ))}
+                  </span>
+                </div>
+                <span aria-hidden="true" data-role-icon="" className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
+                  <Icon className="size-5" />
                 </span>
               </div>
               {/* Screen readers and keyboards switch here; on screen, swiping does. */}
@@ -248,6 +248,17 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
               <div className="[&_input[inputmode=tel]]:text-xl [&_input[inputmode=tel]]:font-semibold [&_input[inputmode=tel]]:tracking-wide">{children}</div>
               {aside}
             </div>
+          </div>
+          {/* UI96: how to move between roles (the swipe itself is the control; screen readers get the links above). */}
+          <div aria-hidden="true" data-swipe-help="" className="mt-7 flex items-start justify-between gap-4 px-2 text-[0.8125rem] text-muted lg:text-white/85">
+            <p className="grid gap-0.5">
+              <span>{t("Slide right")}</span>
+              <span className="font-semibold text-ink lg:text-white">{t(WORLDS[prev].tab)}</span>
+            </p>
+            <p className="grid gap-0.5 text-right">
+              <span>{t("Slide left")}</span>
+              <span className="font-semibold text-ink lg:text-white">{t(WORLDS[next].tab)}</span>
+            </p>
           </div>
         </Main>
       </div>

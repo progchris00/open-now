@@ -9,11 +9,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { SiteFooter } from "@/components/SiteFooter";
+import { useJoinSignIn } from "@/features/auth/joinRole";
 import { useT } from "@/i18n/I18nProvider";
 import { LanguageSwitch } from "@/i18n/LanguageSwitch";
 
 export default function JoinLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const t = useT();
+  const signIn = useJoinSignIn();
   if (usePathname() === "/join/rider") return children;
   return (
     <div data-join-stage="" className="flex min-h-dvh flex-col bg-white text-ink caret-brand selection:bg-brand-soft">
@@ -26,12 +28,12 @@ export default function JoinLayout({ children }: Readonly<{ children: React.Reac
           {/* eslint-disable-next-line @next/next/no-img-element -- a small static PNG, sized */}
           <img src="/admin/logo/openow-logo-light.png" alt="Openow" width={130} height={28} className="h-6 w-auto max-w-none sm:h-7" />
         </Link>
-        <div className="flex items-center gap-2 sm:gap-5">
+        <div className="flex items-center gap-1.5 sm:gap-5">
           <LanguageSwitch />
           <p className="text-[0.9375rem] text-muted">
             <span className="max-sm:sr-only">{t("Already on Openow?")} </span>
             <Link
-              href="/sign-in"
+              href={signIn}
               className="rounded-sm font-semibold whitespace-nowrap text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
             >
               {t("Sign in")}
