@@ -1,17 +1,19 @@
 /**
- * UI81: Openow's two typefaces, self-hosted by next/font (no browser request
- * goes to Google). Inter for text, labels and numbers; Poppins for headings.
+ * UI98: Openow's two typefaces, self-hosted by next/font (no browser request
+ * goes to Google). Figtree for text, labels and numbers (warm, very readable
+ * on phones); Instrument Sans for headings (crisp and editorial at bold
+ * weights). They replace Inter and Poppins (UI81), which read as two products.
  */
-import { Inter, Poppins } from "next/font/google";
+import { Figtree, Instrument_Sans } from "next/font/google";
 
-const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-body" });
+const figtree = Figtree({ subsets: ["latin"], display: "swap", variable: "--font-body" });
 
-const poppins = Poppins({
+const instrument = Instrument_Sans({
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+  weight: ["500", "600", "700"],
   display: "swap",
   variable: "--font-display",
 });
 
 /** Put on <html> so every area, portal and modal gets both. */
-export const fontVariables = `${inter.variable} ${poppins.variable}`;
+export const fontVariables = `${figtree.variable} ${instrument.variable}`;
