@@ -81,31 +81,31 @@ describe("Join Openow (UI51-1; UI88: three doors into one town)", () => {
   });
 });
 
-describe("UI88-2: Join's footer", () => {
-  it("a footer landmark: the logo and line, the ways in, the account links and the copyright", () => {
+describe("UI88-3: Join's footer, grouped by who you are (the delivery-app pattern)", () => {
+  it("a green band: the brand line, a column per audience with its start and sign-in, Openow, then the legal row", () => {
     render(
       <JoinLayout>
         <JoinScreen />
       </JoinLayout>,
     );
     const footer = screen.getByRole("contentinfo");
+    expect(footer.className).toContain("bg-[#176b46]");
     expect(within(footer).getByText("Order from the shops in your town.")).toBeTruthy();
-    const ways = within(footer).getByRole("navigation", { name: "Use Openow" });
-    expect(
-      within(ways)
-        .getAllByRole("link")
-        .map((a) => [a.textContent, a.getAttribute("href")]),
-    ).toEqual([
-      ["Order as a customer", "/sign-in?next=/"],
-      ["Sell as a shop", "/merchant"],
-      ["Deliver as a rider", "/join/rider"],
+    const col = (name: string) =>
+      within(within(footer).getByRole("navigation", { name })).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")]);
+    expect(col("For customers")).toEqual([
+      ["Start ordering", "/sign-in?next=/"],
+      ["Your orders", "/orders"],
     ]);
-    const account = within(footer).getByRole("navigation", { name: "Account" });
-    expect(
-      within(account)
-        .getAllByRole("link")
-        .map((a) => [a.textContent, a.getAttribute("href")]),
-    ).toEqual([
+    expect(col("For shops")).toEqual([
+      ["Open your shop", "/merchant"],
+      ["Shop sign-in", "/sign-in?next=/merchant"],
+    ]);
+    expect(col("For riders")).toEqual([
+      ["Start delivering", "/join/rider"],
+      ["Rider sign-in", "/sign-in?next=/rider"],
+    ]);
+    expect(col("Openow")).toEqual([
       ["Sign in", "/sign-in"],
       ["Privacy notice", "/privacy"],
     ]);
