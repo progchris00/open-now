@@ -13,7 +13,7 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     await page.goto("/sign-in");
 
-    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Continue to Openow" })).toBeVisible();
     expect(await axe(page)).toMatchObject({ violations: [] });
 
     // A fresh number each run, so the resend timer never blocks a rerun.
