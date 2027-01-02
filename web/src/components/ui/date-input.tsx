@@ -12,6 +12,8 @@ import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
+import { msg } from "@/i18n/core";
+import { useDateLocale, useT } from "@/i18n/I18nProvider";
 
 export type Tone = "admin" | "app";
 
@@ -59,9 +61,17 @@ const shown = (value: string) => {
   const [y, m, d] = value.split("-");
   return `${m}/${d}/${y}`;
 };
-export const longName = (value: string) =>
-  new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(toUTC(value));
-export const monthName = (value: string) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", year: "numeric" }).format(toUTC(value));
+export const longName = (value: string, lang = "en-US") =>
+  new Intl.DateTimeFormat(lang, { timeZone: "UTC", weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(toUTC(value));
+export const monthName = (value: string, lang = "en-US") =>
+  new Intl.DateTimeFormat(lang, { timeZone: "UTC", month: "long", year: "numeric" }).format(toUTC(value));
+
+/** I18N-2: Monday-first column heads ("Mo" in English; the language's short names otherwise). */
+export function weekdayHeads(lang = "en-US"): string[] {
+  if (lang === "en-US") return ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+  // 2024-01-01 was a Monday.
+  return Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(lang, { timeZone: "UTC", weekday: "short" }).format(new Date(Date.UTC(2024, 0, 1 + i))));
+}
 
 /** Monday-first weeks covering the month of `value`. */
 export function weeks(value: string): string[][] {
@@ -121,6 +131,8 @@ type DateInputProps = {
 
 export function DateInput({ id, value, onChange, min, max, required, tone = "app", className, rangeStart, rangeEnd, ...aria }: DateInputProps) {
   const t = TONES[tone];
+  const tr = useT();
+  const lang = useDateLocale();
   const [draft, setDraft] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [flip, setFlip] = useState(false);
@@ -205,7 +217,7 @@ export function DateInput({ id, value, onChange, min, max, required, tone = "app
         <button
           ref={toggle}
           type="button"
-          aria-label="Open calendar"
+          aria-label={tr("Open calendar")}
           aria-expanded={open}
           onClick={() => {
             setFocus(value || (max && today > max ? max : today));
@@ -223,7 +235,7 @@ export function DateInput({ id, value, onChange, min, max, required, tone = "app
       {open && (
         <div
           role="dialog"
-          aria-label="Choose a date"
+          aria-label={tr("Choose a date")}
           onKeyDown={(event) => {
             if (event.key !== "Escape") return;
             event.preventDefault();
@@ -239,27 +251,27 @@ export function DateInput({ id, value, onChange, min, max, required, tone = "app
           <div className="flex items-center justify-between">
             <button
               type="button"
-              aria-label="Previous month"
+              aria-label={tr("Previous month")}
               onClick={() => setFocus(addMonths(focus, -1))}
               className={cn("grid size-9 place-items-center rounded-full", t.hover)}
             >
               <ChevronLeft aria-hidden="true" className="size-5" />
             </button>
             <p aria-live="polite" className="font-bold">
-              {monthName(focus)}
+              {monthName(focus, lang)}
             </p>
             <button
               type="button"
-              aria-label="Next month"
+              aria-label={tr("Next month")}
               onClick={() => setFocus(addMonths(focus, 1))}
               className={cn("grid size-9 place-items-center rounded-full", t.hover)}
             >
               <ChevronRight aria-hidden="true" className="size-5" />
             </button>
           </div>
-          <div ref={grid} role="grid" aria-label={monthName(focus)} onKeyDown={onGridKey} className="grid gap-1">
+          <div ref={grid} role="grid" aria-label={monthName(focus, lang)} onKeyDown={onGridKey} className="grid gap-1">
             <div role="row" className="grid grid-cols-7 text-center text-xs font-semibold">
-              {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => (
+              {weekdayHeads(lang).map((d) => (
                 <span key={d} role="columnheader" className={t.muted}>
                   {d}
                 </span>
@@ -272,14 +284,14 @@ export function DateInput({ id, value, onChange, min, max, required, tone = "app
                   const selected = day === value;
                   const range = inRange(day);
                   return (
-                    <div key={day} role="gridcell" aria-selected={selected} aria-label={longName(day)}>
+                    <div key={day} role="gridcell" aria-selected={selected} aria-label={longName(day, lang)}>
                       <button
                         type="button"
                         data-day={day}
                         tabIndex={day === focus ? 0 : -1}
                         aria-disabled={!allowed(day) || undefined}
                         data-range={range}
-                        aria-label={longName(day)}
+                        aria-label={longName(day, lang)}
                         aria-current={day === today ? "date" : undefined}
                         onClick={() => pick(day)}
                         className={cn(
@@ -307,7 +319,7 @@ export function DateInput({ id, value, onChange, min, max, required, tone = "app
               disabled={!allowed(today)}
               className={cn("rounded-full px-3 py-1.5 text-sm font-semibold disabled:opacity-40", t.hover)}
             >
-              Today
+              {tr("Today")}
             </button>
             {!required && value && (
               <button
@@ -318,7 +330,7 @@ export function DateInput({ id, value, onChange, min, max, required, tone = "app
                 }}
                 className={cn("rounded-full px-3 py-1.5 text-sm font-semibold", t.hover)}
               >
-                Clear
+                {tr("Clear")}
               </button>
             )}
           </div>
@@ -330,11 +342,11 @@ export function DateInput({ id, value, onChange, min, max, required, tone = "app
 
 export type Preset = "today" | "yesterday" | "last7" | "month" | "lastMonth";
 export const PRESETS: { key: Preset; label: string }[] = [
-  { key: "today", label: "Today" },
-  { key: "yesterday", label: "Yesterday" },
-  { key: "last7", label: "Last 7 days" },
-  { key: "month", label: "This month" },
-  { key: "lastMonth", label: "Last month" },
+  { key: "today", label: msg("Today") },
+  { key: "yesterday", label: msg("Yesterday") },
+  { key: "last7", label: msg("Last 7 days") },
+  { key: "month", label: msg("This month") },
+  { key: "lastMonth", label: msg("Last month") },
 ];
 
 /** [from, to] for a preset, in Manila days. */
@@ -360,8 +372,9 @@ export function presetRange(preset: Preset, now = new Date()): [string, string] 
 /** Quick ranges beside a From/To pair. */
 export function DatePresets({ onPick, tone = "app", className }: { onPick: (range: [string, string]) => void; tone?: Tone; className?: string }) {
   const t = TONES[tone];
+  const tr = useT();
   return (
-    <div role="group" aria-label="Quick dates" className={cn("flex flex-wrap gap-1", className)}>
+    <div role="group" aria-label={tr("Quick dates")} className={cn("flex flex-wrap gap-1", className)}>
       {PRESETS.map((p) => (
         <button
           key={p.key}
@@ -369,7 +382,7 @@ export function DatePresets({ onPick, tone = "app", className }: { onPick: (rang
           onClick={() => onPick(presetRange(p.key))}
           className={cn("min-h-9 rounded-full border px-3 text-sm font-semibold", t.pop, t.hover)}
         >
-          {p.label}
+          {tr(p.label)}
         </button>
       ))}
     </div>

@@ -8,6 +8,7 @@
 import { useId, useRef } from "react";
 
 import { cn } from "@/lib/cn";
+import { useT } from "@/i18n/I18nProvider";
 
 type Props = {
   label: string;
@@ -25,6 +26,7 @@ type Props = {
 };
 
 export function OtpInput({ label, value, onChange, onComplete, invalid, disabled, length = 6, tone = "admin", center = false }: Props) {
+  const t = useT();
   const labelId = useId();
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
   const digits = Array.from({ length }, (_, i) => value[i] ?? "");
@@ -60,7 +62,8 @@ export function OtpInput({ label, value, onChange, onComplete, invalid, disabled
             ref={(element) => {
               boxes.current[index] = element;
             }}
-            aria-label={`Digit ${index + 1} of ${length}`}
+            aria-label={t("Digit {n} of {total}", { n: index + 1, total: length })}
+            data-otp-digit={index + 1}
             inputMode="numeric"
             autoComplete={index === 0 ? "one-time-code" : "off"}
             pattern="\d*"

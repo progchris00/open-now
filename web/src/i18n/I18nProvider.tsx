@@ -3,7 +3,7 @@
 /** I18N-1: the chosen language and its words. Nested providers add an area's words. */
 import { type ReactNode, createContext, useCallback, useContext, useMemo } from "react";
 
-import { type Locale, type Messages, type Vars, intlLocale, translate } from "./core";
+import { type Locale, type Messages, type Vars, dateLocale, intlLocale, translate } from "./core";
 
 const I18n = createContext<{ locale: Locale; messages: Messages }>({ locale: "en", messages: {} });
 
@@ -21,6 +21,11 @@ export function useLocale(): Locale {
 export function useT(): (text: string, vars?: Vars) => string {
   const { messages } = useContext(I18n);
   return useCallback((text: string, vars?: Vars) => translate(messages, text, vars), [messages]);
+}
+
+/** "fil-PH" or "en-US", for calendar month and day names. */
+export function useDateLocale(): string {
+  return dateLocale(useLocale());
 }
 
 /** "fil-PH" or "en-PH", for Intl dates and numbers. */

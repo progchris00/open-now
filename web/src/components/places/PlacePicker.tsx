@@ -12,6 +12,7 @@ import { useId, useState } from "react";
 import { useBarangays, useCities, usePlace, useProvinces } from "@/api/places";
 import { Select } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
+import { useT } from "@/i18n/I18nProvider";
 
 export type PickedPlace = { code: string; name: string; label: string };
 
@@ -35,6 +36,7 @@ type Props = {
 };
 
 export function PlacePicker({ value, onChange, error, required, className }: Props) {
+  const t = useT();
   const id = useId();
   const saved = usePlace(value);
   // What the person picked; until then, what the saved code says, then the last province used.
@@ -71,11 +73,11 @@ export function PlacePicker({ value, onChange, error, required, className }: Pro
   const label = "grid gap-1.5 text-sm font-bold";
   return (
     <fieldset className={cn("grid gap-3 sm:grid-cols-3", className)}>
-      <legend className="sr-only">Address area</legend>
+      <legend className="sr-only">{t("Address area")}</legend>
       <label className={label} htmlFor={`${id}-p`}>
-        Province
+        {t("Province")}
         <Select id={`${id}-p`} required={required} value={provinceCode} onChange={(e) => pickProvince(e.target.value)} disabled={provinces.isPending}>
-          <option value="">{provinces.isPending ? "Loading…" : "Choose province"}</option>
+          <option value="">{provinces.isPending ? t("Loading…") : t("Choose province")}</option>
           {provinces.data?.map((p) => (
             <option key={p.code} value={p.code}>
               {p.name}
@@ -84,9 +86,9 @@ export function PlacePicker({ value, onChange, error, required, className }: Pro
         </Select>
       </label>
       <label className={label} htmlFor={`${id}-c`}>
-        City / Municipality
+        {t("City / Municipality")}
         <Select id={`${id}-c`} required={required} value={cityCode} onChange={(e) => pickCity(e.target.value)} disabled={!provinceCode || cities.isPending}>
-          <option value="">{!provinceCode ? "Choose a province first" : cities.isPending ? "Loading…" : "Choose city or municipality"}</option>
+          <option value="">{!provinceCode ? t("Choose a province first") : cities.isPending ? t("Loading…") : t("Choose city or municipality")}</option>
           {cities.data?.map((c) => (
             <option key={c.code} value={c.code}>
               {c.name}
@@ -95,7 +97,7 @@ export function PlacePicker({ value, onChange, error, required, className }: Pro
         </Select>
       </label>
       <label className={label} htmlFor={`${id}-b`}>
-        Barangay
+        {t("Barangay")}
         <Select
           id={`${id}-b`}
           required={required}
@@ -105,7 +107,7 @@ export function PlacePicker({ value, onChange, error, required, className }: Pro
           onChange={(e) => pickBarangay(e.target.value)}
           disabled={!cityCode || barangays.isPending}
         >
-          <option value="">{!cityCode ? "Choose a city first" : barangays.isPending ? "Loading…" : "Choose barangay"}</option>
+          <option value="">{!cityCode ? t("Choose a city first") : barangays.isPending ? t("Loading…") : t("Choose barangay")}</option>
           {barangays.data?.map((b) => (
             <option key={b.code} value={b.code}>
               {b.name}
@@ -120,7 +122,7 @@ export function PlacePicker({ value, onChange, error, required, className }: Pro
       </label>
       {(provinces.isError || cities.isError || barangays.isError) && (
         <p role="alert" className="text-sm text-danger sm:col-span-3">
-          The list of places could not be loaded. Check your connection and try again.
+          {t("The list of places could not be loaded. Check your connection and try again.")}
         </p>
       )}
     </fieldset>

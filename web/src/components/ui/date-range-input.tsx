@@ -12,18 +12,19 @@ import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
 
-import { addDays, addMonths, longName, manilaToday, monthName, PRESETS, presetRange, TONES, type Tone, toUTC, weeks } from "./date-input";
+import { addDays, addMonths, longName, manilaToday, monthName, PRESETS, presetRange, TONES, type Tone, toUTC, weekdayHeads, weeks } from "./date-input";
+import { useDateLocale, useT } from "@/i18n/I18nProvider";
 
-const short = (value: string, year: boolean) =>
-  new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric", ...(year ? { year: "numeric" } : {}) }).format(toUTC(value));
+const short = (value: string, year: boolean, lang = "en-US") =>
+  new Intl.DateTimeFormat(lang, { timeZone: "UTC", month: "short", day: "numeric", ...(year ? { year: "numeric" } : {}) }).format(toUTC(value));
 
 /** "Dec 3 – Dec 9, 2026"; one day "Dec 3, 2026"; none "Any dates". */
-export function rangeLabel(from: string, to: string): string {
+export function rangeLabel(from: string, to: string, lang = "en-US"): string {
   if (!from && !to) return "Any dates";
   const a = from || to;
   const b = to || from;
-  if (a === b) return short(a, true);
-  return a.slice(0, 4) === b.slice(0, 4) ? `${short(a, false)} – ${short(b, true)}` : `${short(a, true)} – ${short(b, true)}`;
+  if (a === b) return short(a, true, lang);
+  return a.slice(0, 4) === b.slice(0, 4) ? `${short(a, false, lang)} – ${short(b, true, lang)}` : `${short(a, true, lang)} – ${short(b, true, lang)}`;
 }
 
 const daysBetween = (a: string, b: string) => Math.round((toUTC(b).getTime() - toUTC(a).getTime()) / 86_400_000) + 1;
@@ -45,6 +46,9 @@ type Props = {
 
 export function DateRangeInput({ from, to, onChange, labelledBy, id, min, max, maxDays, tone = "app", className }: Props) {
   const t = TONES[tone];
+  const tr = useT();
+  const lang = useDateLocale();
+  const label = (a: string, b: string) => (a || b ? rangeLabel(a, b, lang) : tr("Any dates"));
   const today = manilaToday();
   const [open, setOpen] = useState(false);
   const [start, setStart] = useState(from);
@@ -113,10 +117,10 @@ export function DateRangeInput({ from, to, onChange, labelledBy, id, min, max, m
   };
 
   const month = (anchor: string, extra: string) => (
-    <div role="grid" aria-label={monthName(anchor)} onKeyDown={onGridKey} className={cn("grid content-start gap-1", extra)}>
-      <p className="text-center font-bold">{monthName(anchor)}</p>
+    <div role="grid" aria-label={monthName(anchor, lang)} onKeyDown={onGridKey} className={cn("grid content-start gap-1", extra)}>
+      <p className="text-center font-bold">{monthName(anchor, lang)}</p>
       <div role="row" className="grid grid-cols-7 text-center text-xs font-semibold">
-        {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => (
+        {weekdayHeads(lang).map((d) => (
           <span key={d} role="columnheader" className={t.muted}>
             {d}
           </span>
@@ -136,7 +140,7 @@ export function DateRangeInput({ from, to, onChange, labelledBy, id, min, max, m
                   data-day={day}
                   data-range={range === "between" ? "between" : range ? "edge" : undefined}
                   tabIndex={day === focus ? 0 : -1}
-                  aria-label={longName(day)}
+                  aria-label={longName(day, lang)}
                   aria-disabled={!allowed(day) || undefined}
                   aria-current={day === today ? "date" : undefined}
                   onClick={() => click(day)}
@@ -177,7 +181,7 @@ export function DateRangeInput({ from, to, onChange, labelledBy, id, min, max, m
         )}
         data-soft-focus
       >
-        <span className={cn(!from && !to && t.muted)}>{rangeLabel(from, to)}</span>
+        <span className={cn(!from && !to && t.muted)}>{label(from, to)}</span>
         <CalendarRange aria-hidden="true" className="size-5 shrink-0" />
       </button>
       {open && (
@@ -187,7 +191,7 @@ export function DateRangeInput({ from, to, onChange, labelledBy, id, min, max, m
       {open && (
         <div
           role="dialog"
-          aria-label="Choose dates"
+          aria-label={tr("Choose dates")}
           onKeyDown={(event) => {
             if (event.key !== "Escape") return;
             event.preventDefault();
@@ -202,7 +206,7 @@ export function DateRangeInput({ from, to, onChange, labelledBy, id, min, max, m
             t.pop,
           )}
         >
-          <div role="group" aria-label="Quick dates" className="flex flex-wrap gap-1">
+          <div role="group" aria-label={tr("Quick dates")} className="flex flex-wrap gap-1">
             {PRESETS.map((p) => (
               <button
                 key={p.key}
@@ -215,14 +219,14 @@ export function DateRangeInput({ from, to, onChange, labelledBy, id, min, max, m
                 }}
                 className={cn("min-h-9 rounded-full border px-3 text-sm font-semibold", t.pop, t.hover)}
               >
-                {p.label}
+                {tr(p.label)}
               </button>
             ))}
           </div>
           <div className="relative">
             <button
               type="button"
-              aria-label="Previous month"
+              aria-label={tr("Previous month")}
               onClick={() => setFocus(addMonths(focus, -1))}
               className={cn("absolute top-0 left-0 grid size-8 place-items-center rounded-full", t.hover)}
             >
@@ -230,7 +234,7 @@ export function DateRangeInput({ from, to, onChange, labelledBy, id, min, max, m
             </button>
             <button
               type="button"
-              aria-label="Next month"
+              aria-label={tr("Next month")}
               onClick={() => setFocus(addMonths(focus, 1))}
               className={cn("absolute top-0 right-0 grid size-8 place-items-center rounded-full", t.hover)}
             >
@@ -242,7 +246,13 @@ export function DateRangeInput({ from, to, onChange, labelledBy, id, min, max, m
             </div>
           </div>
           <p aria-live="polite" className={cn("text-sm", tooLong ? "font-semibold text-ad-red" : t.muted)}>
-            {tooLong ? `Pick up to ${maxDays} days.` : !start ? "Pick the first day." : !end ? "Now pick the last day." : rangeLabel(start, end)}
+            {tooLong
+              ? tr("Pick up to {n} days.", { n: maxDays ?? 0 })
+              : !start
+                ? tr("Pick the first day.")
+                : !end
+                  ? tr("Now pick the last day.")
+                  : label(start, end)}
           </p>
           <div className="flex justify-between gap-2">
             <button
@@ -253,7 +263,7 @@ export function DateRangeInput({ from, to, onChange, labelledBy, id, min, max, m
               }}
               className={cn("rounded-full px-3 py-1.5 text-sm font-semibold", t.hover)}
             >
-              Clear
+              {tr("Clear")}
             </button>
             <button
               type="button"
@@ -264,7 +274,7 @@ export function DateRangeInput({ from, to, onChange, labelledBy, id, min, max, m
               }}
               className={cn("min-h-9 rounded-full px-4 text-sm font-semibold disabled:opacity-40", t.picked)}
             >
-              Apply
+              {tr("Apply")}
             </button>
           </div>
         </div>
