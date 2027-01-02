@@ -23,7 +23,7 @@ const shop = (id: number, status: string, extra = {}) => ({
 });
 const SHOPS = [shop(1, "pending"), shop(2, "pending", { has_id_photo: false }), shop(3, "approved"), shop(4, "paused")];
 const RIDERS = [
-  { id: 7, name: "Juan", area: 1, area_name: "Kalibo", status: "pending", has_license: true, has_selfie: true, orientation_done: true, mobile: "+639170000007" },
+  { id: 7, name: "Juan", area: 1, area_name: "Kalibo", status: "pending", has_license: true, has_selfie: true, orientation_done: true, mobile: "+639170000007", submitted_at: "2027-01-02T09:30:00+08:00" },
   { id: 8, name: "", area: 1, area_name: "Kalibo", status: "pending", has_license: false, has_selfie: true, orientation_done: false, mobile: "+639170000008" },
 ];
 let posts: { url: string; body: unknown }[] = [];
@@ -213,5 +213,13 @@ describe("reject an applicant (UI5-1)", () => {
     await user.click(within(dialog).getByRole("button", { name: "Reject rider" }));
     expect(await screen.findByText("Juan rejected")).toBeTruthy();
     expect(posts).toEqual([{ url: "rider-status-7", body: { status: "disabled", reason: "Rejected: Failed orientation" } }]);
+  });
+});
+
+describe("UI87-6: approvals show when a rider submitted", () => {
+  it("the rider detail says Submitted with the date", async () => {
+    nav.search = "tab=riders&open=rider-7";
+    render();
+    expect(await screen.findByText("Submitted, Jan 2")).toBeTruthy();
   });
 });

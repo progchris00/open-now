@@ -368,6 +368,12 @@ function RiderDetail({ rider, onDecided }: { rider: AdminRider; onDecided: () =>
           <h2 id={`rider-${rider.id}`} className="text-[24px] font-bold">
             {rider.name || "No name yet"}
           </h2>
+          {/* UI87-6: when the rider sent the finished sign-up. */}
+          {rider.submitted_at && (
+            <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-ad-raised px-2.5 py-0.5 text-sm font-semibold text-ad-ink">
+              Submitted, {new Date(rider.submitted_at).toLocaleDateString("en-PH", { timeZone: "Asia/Manila", month: "short", day: "numeric" })}
+            </p>
+          )}
           {/* UI78: an approved rider changed a document and is back in review. */}
           {rider.docs_changed_at && (
             <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-ad-amber-soft px-2.5 py-0.5 text-sm font-semibold text-ad-amber-ink">
