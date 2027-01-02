@@ -109,6 +109,7 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
 
   // The first visit only: the card nudges sideways once, so people learn it swipes.
   useEffect(() => {
+    if (window.matchMedia?.("(min-width: 1024px)").matches) return;
     try {
       if (localStorage.getItem("openow_swipe_hint")) return;
       localStorage.setItem("openow_swipe_hint", "1");
@@ -120,7 +121,9 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
   }, []);
 
   // UI91 → UI94: a swipe (finger or mouse) drags the card; let go past 72px and it changes role.
+  const desktop = () => typeof window !== "undefined" && window.matchMedia?.("(min-width: 1024px)").matches;
   const onDown = (event: PointerEvent) => {
+    if (desktop()) return; // UI100: swiping is for phones and tablets only
     const target = event.target as HTMLElement;
     if (target.closest("input, textarea, select, button, a, [role=dialog]")) return;
     drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, sideways: false };
@@ -198,8 +201,8 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
         <Main id={embedded ? undefined : "content"} className="relative z-10 mx-auto -mt-10 w-full max-w-[30rem] px-4 sm:-mt-16 lg:mt-0 lg:max-w-[32rem]">
           {/* UI94: a stack of cards: two paler ones peek out behind, so the card reads as swipeable. */}
           <div className="relative">
-            <div aria-hidden="true" className="absolute inset-x-9 -bottom-5 h-full rounded-[1.75rem] bg-[#c9e4d3] ring-1 ring-brand/15" />
-            <div aria-hidden="true" className="absolute inset-x-4 -bottom-2.5 h-full rounded-[1.75rem] bg-brand-soft ring-1 ring-brand/15" />
+            <div aria-hidden="true" className="absolute inset-x-9 -bottom-5 h-full lg:hidden rounded-[1.75rem] bg-[#c9e4d3] ring-1 ring-brand/15" />
+            <div aria-hidden="true" className="absolute inset-x-4 -bottom-2.5 h-full lg:hidden rounded-[1.75rem] bg-brand-soft ring-1 ring-brand/15" />
             <div
               ref={card}
               data-card=""
@@ -210,7 +213,7 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
               onPointerCancel={onCancel}
               onKeyDown={onKey}
               onAnimationEnd={() => setHint(false)}
-              className="m-rise relative grid cursor-grab touch-pan-y gap-5 rounded-[1.75rem] bg-surface p-5 shadow-[0_24px_60px_-28px_rgb(11_42_29/0.45)] ring-1 ring-line select-none active:cursor-grabbing data-[hint]:animate-[swipe-hint_1.1s_ease-in-out] sm:p-7 [&_input]:select-text [&_input]:cursor-text"
+              className="m-rise relative grid cursor-grab touch-pan-y lg:cursor-auto lg:select-text gap-5 rounded-[1.75rem] bg-surface p-5 shadow-[0_24px_60px_-28px_rgb(11_42_29/0.45)] ring-1 ring-line select-none active:cursor-grabbing data-[hint]:animate-[swipe-hint_1.1s_ease-in-out] sm:p-7 [&_input]:select-text [&_input]:cursor-text"
             >
               {/* UI95/UI97: the role's icon floats on the card's top-right corner. */}
               <span
@@ -221,10 +224,10 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
                 <Icon className="size-6" strokeWidth={2.2} />
               </span>
               {/* Who is signing in, where this card sits in the stack, and (UI97, inside the card so it is seen) which role each slide brings. */}
-              <div className="grid gap-2 pr-16">
+              <div className="grid gap-2 pr-16 lg:hidden">
                 <div className="flex items-center gap-3">
                   <p className="font-semibold text-brand">{t(WORLDS[world].tab)}</p>
-                  <span aria-hidden="true" data-dots="" className="flex items-center gap-1.5">
+                  <span aria-hidden="true" data-dots="" className="flex items-center gap-1.5 lg:hidden">
                     {ORDER.map((w) => (
                       <span key={w} className={cn("h-1.5 rounded-full transition-all duration-300", w === world ? "w-5 bg-brand" : "w-1.5 bg-line")} />
                     ))}
@@ -234,7 +237,7 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
               <div
                 aria-hidden="true"
                 data-swipe-help=""
-                className="-mt-2 flex items-start justify-between gap-3 rounded-xl bg-canvas px-3 py-2 text-[0.75rem] leading-snug text-muted sm:text-[0.8125rem]"
+                className="lg:hidden -mt-2 flex items-start justify-between gap-3 rounded-xl bg-canvas px-3 py-2 text-[0.75rem] leading-snug text-muted sm:text-[0.8125rem]"
               >
                 <span className="grid">
                   {t("Slide right")}
@@ -246,7 +249,11 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
                 </span>
               </div>
               {/* Screen readers and keyboards switch here; on screen, swiping does. */}
-              <nav aria-label={t("Sign in as")} className="sr-only focus-within:not-sr-only focus-within:flex focus-within:gap-3 focus-within:text-sm">
+              {/* UI100: phones swipe; on desktop these are plain visible tabs (the swipe is off there). */}
+              <nav
+                aria-label={t("Sign in as")}
+                className="sr-only max-lg:focus-within:not-sr-only max-lg:focus-within:flex max-lg:focus-within:gap-3 max-lg:focus-within:text-sm lg:not-sr-only lg:mt-5 lg:grid lg:grid-cols-3 lg:gap-1 lg:rounded-2xl lg:bg-canvas lg:p-1"
+              >
                 {ORDER.map((w) => (
                   <Link
                     key={w}
@@ -257,7 +264,10 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
                     replace
                     aria-current={w === world ? "page" : undefined}
                     data-role-tab={w}
-                    className="font-semibold text-brand underline"
+                    className={cn(
+                      "font-semibold text-brand underline lg:grid lg:min-h-11 lg:place-items-center lg:rounded-xl lg:text-[0.875rem] lg:no-underline lg:transition-colors",
+                      w === world ? "lg:bg-surface lg:shadow-sm lg:ring-1 lg:ring-line" : "lg:text-muted lg:hover:text-ink",
+                    )}
                   >
                     {t(WORLDS[w].tab)}
                   </Link>
