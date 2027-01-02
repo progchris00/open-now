@@ -36,9 +36,10 @@ export const entry: Record<string, string> = {
   "Pay cash on delivery, or online.": "Magbayad ng cash pagdating, o online.",
   // Sign-in frame
   "Run your shop on Openow.": "Patakbuhin ang tindahan mo sa Openow.",
-  "Signing in as a customer?": "Magsa-sign in bilang customer?",
-  "Signing in as a shop?": "Magsa-sign in bilang tindahan?",
-  "Signing in as a rider?": "Magsa-sign in bilang rider?",
+  "Sign in as": "Mag-sign in bilang",
+  "Sign in as a customer": "Mag-sign in bilang customer",
+  "Sign in as a shop": "Mag-sign in bilang tindahan",
+  "Sign in as a rider": "Mag-sign in bilang rider",
   "Other ways to sign in": "Ibang paraan ng pag-sign in",
   Messages: "Mga mensahe",
   // Sign in
