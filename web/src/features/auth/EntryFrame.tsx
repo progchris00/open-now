@@ -8,7 +8,8 @@
  * UI87 two-column split with its text-message stage.
  */
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Bike, ChevronRight, type LucideIcon, ShoppingBag, Store } from "lucide-react";
+import { type PointerEvent, type ReactNode, useRef } from "react";
 
 import { SiteFooter } from "@/components/SiteFooter";
 import { msg } from "@/i18n/core";
@@ -34,11 +35,32 @@ export function formatTo(raw: string): string {
   return ["+63", ...groups].join(" ");
 }
 
-const WORLDS: Record<World, { line: string; other: string; href: string }> = {
-  customer: { line: msg("Order from the shops in your town."), other: msg("Signing in as a customer?"), href: "/sign-in?next=/" },
-  merchant: { line: msg("Run your shop on Openow."), other: msg("Signing in as a shop?"), href: "/sign-in?next=/merchant" },
-  rider: { line: msg("Deliver in your town, on your own time."), other: msg("Signing in as a rider?"), href: "/sign-in?next=/rider" },
+const WORLDS: Record<World, { line: string; other: string; href: string; tab: string; Icon: LucideIcon }> = {
+  customer: {
+    line: msg("Order from the shops in your town."),
+    other: msg("Sign in as a customer"),
+    href: "/sign-in?next=/",
+    tab: msg("Customer"),
+    Icon: ShoppingBag,
+  },
+  merchant: {
+    line: msg("Run your shop on Openow."),
+    other: msg("Sign in as a shop"),
+    href: "/sign-in?next=/merchant",
+    tab: msg("Shop"),
+    Icon: Store,
+  },
+  rider: {
+    line: msg("Deliver in your town, on your own time."),
+    other: msg("Sign in as a rider"),
+    href: "/sign-in?next=/rider",
+    tab: msg("Rider"),
+    Icon: Bike,
+  },
 };
+
+/** UI91: the tab order (and the swipe order): customer, rider, shop. */
+const ORDER: World[] = ["customer", "rider", "merchant"];
 
 /** UI90: the edited, text-free photos (public/bg), cropped to keep the person in the band. */
 const PHOTOS: Record<World, { src: string; crop: string }> = {
@@ -51,7 +73,24 @@ const PHOTOS: Record<World, { src: string; crop: string }> = {
 export function EntryFrame({ world, children, aside, embedded = false }: { world: World; children: ReactNode; aside?: ReactNode; embedded?: boolean }) {
   const t = useT();
   const Main = embedded ? "div" : "main";
-  const others = (Object.keys(WORLDS) as World[]).filter((w) => w !== world);
+  const tabs = useRef<Partial<Record<World, HTMLAnchorElement | null>>>({});
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const others = ORDER.filter((w) => w !== world);
+  // UI91: a sideways swipe on the card moves to the next role (left) or the previous (right).
+  const onDown = (event: PointerEvent) => {
+    const target = event.target as HTMLElement;
+    start.current = event.pointerType === "mouse" || target.closest("input, textarea, select, button, a") ? null : { x: event.clientX, y: event.clientY };
+  };
+  const onUp = (event: PointerEvent) => {
+    const from = start.current;
+    start.current = null;
+    if (!from) return;
+    const dx = event.clientX - from.x;
+    if (Math.abs(dx) < 56 || Math.abs(event.clientY - from.y) > Math.abs(dx) * 0.6) return;
+    const at = ORDER.indexOf(world);
+    const next = ORDER[(at + Math.sign(-dx) + ORDER.length) % ORDER.length];
+    tabs.current[next]?.click();
+  };
   const photo = PHOTOS[world];
   return (
     <div data-app="rider" data-world={world} className="flex min-h-dvh flex-col bg-canvas caret-brand selection:bg-brand-soft">
@@ -79,16 +118,61 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
       </header>
 
       <Main id={embedded ? undefined : "content"} className="relative z-10 mx-auto -mt-10 w-full max-w-[30rem] px-4 sm:-mt-16 lg:-mt-24">
-        <div data-card="" className="m-rise grid gap-6 rounded-[1.75rem] bg-surface p-6 shadow-[0_24px_60px_-28px_rgb(11_42_29/0.45)] ring-1 ring-line sm:p-8">
+        <div
+          data-card=""
+          onPointerDown={onDown}
+          onPointerUp={onUp}
+          onPointerCancel={() => (start.current = null)}
+          className="m-rise grid touch-pan-y gap-6 rounded-[1.75rem] bg-surface p-6 shadow-[0_24px_60px_-28px_rgb(11_42_29/0.45)] ring-1 ring-line sm:p-8"
+        >
+          {/* UI91: who is signing in, as tabs with an icon; swipe the card sideways to switch. */}
+          <nav aria-label={t("Sign in as")} className="-mx-2 -mt-2 grid grid-cols-3 gap-1 rounded-2xl bg-canvas p-1 sm:-mx-3 sm:-mt-3">
+            {ORDER.map((w) => {
+              const { Icon } = WORLDS[w];
+              const current = w === world;
+              return (
+                <Link
+                  key={w}
+                  ref={(el) => {
+                    tabs.current[w] = el;
+                  }}
+                  href={WORLDS[w].href}
+                  replace
+                  aria-current={current ? "page" : undefined}
+                  data-role-tab={w}
+                  className={cn(
+                    "grid min-h-14 place-items-center gap-0.5 rounded-xl px-1 py-2 text-[0.8125rem] font-semibold transition-colors duration-150",
+                    current ? "bg-surface text-brand shadow-sm ring-1 ring-line" : "text-muted hover:text-ink",
+                  )}
+                >
+                  <Icon aria-hidden="true" className="size-5" strokeWidth={current ? 2.4 : 2} />
+                  {t(WORLDS[w].tab)}
+                </Link>
+              );
+            })}
+          </nav>
           {/* The number field reads larger here; the form itself is unchanged. */}
           <div className="[&_input[inputmode=tel]]:text-xl [&_input[inputmode=tel]]:font-semibold [&_input[inputmode=tel]]:tracking-wide">{children}</div>
           {aside}
-          <nav aria-label={t("Other ways to sign in")} className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-4 text-sm text-muted">
-            {others.map((w) => (
-              <Link key={w} href={WORLDS[w].href} className="font-semibold text-ink underline-offset-4 hover:underline">
-                {t(WORLDS[w].other)}
-              </Link>
-            ))}
+          {/* UI91: the other two roles as icon rows (the tabs above switch too). */}
+          <nav aria-label={t("Other ways to sign in")} className="grid gap-2 border-t border-line pt-4">
+            {others.map((w) => {
+              const { Icon } = WORLDS[w];
+              return (
+                <Link
+                  key={w}
+                  href={WORLDS[w].href}
+                  replace
+                  className="flex min-h-12 items-center gap-3 rounded-xl px-2 text-[0.9375rem] font-semibold text-ink transition-colors duration-150 hover:bg-canvas"
+                >
+                  <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
+                    <Icon className="size-[1.125rem]" />
+                  </span>
+                  <span className="flex-1">{t(WORLDS[w].other)}</span>
+                  <ChevronRight aria-hidden="true" className="size-4 text-muted" />
+                </Link>
+              );
+            })}
           </nav>
         </div>
       </Main>
