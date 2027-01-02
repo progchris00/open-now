@@ -22,3 +22,15 @@ describe("UI96 Join's Sign in opens the role of the open door", () => {
     expect(signIn()).toBe("/sign-in?next=/rider");
   });
 });
+
+describe("Join door names never break mid-word (Mag-deliver)", () => {
+  it("the closed doors' verbs and the open door's heading stay on one line", () => {
+    render(
+      <JoinLayout>
+        <JoinScreen />
+      </JoinLayout>,
+    );
+    for (const verb of document.querySelectorAll("[data-door-verb]")) expect(verb.className).toContain("whitespace-nowrap");
+    expect(screen.getByRole("heading", { level: 2 }).className).toContain("whitespace-nowrap");
+  });
+});

@@ -125,7 +125,7 @@ export function JoinScreen() {
                   on ? "cursor-default" : "cursor-pointer",
                 )}
               />
-              <div className="pointer-events-none relative flex h-full flex-col justify-end p-5 sm:p-7 lg:p-9">
+              <div className="pointer-events-none relative flex h-full flex-col justify-end p-5 sm:p-7 md:p-4 lg:p-9">
                 {on ? (
                   <div data-door-copy="" className="grid max-w-[34rem] gap-4">
                     <p className="flex items-center gap-2 text-[0.9375rem] text-white/80">
@@ -133,7 +133,7 @@ export function JoinScreen() {
                       {t(way.who)[0].toUpperCase() + t(way.who).slice(1)}
                     </p>
                     <div className="grid gap-2">
-                      <h2 className="font-[family-name:var(--font-display)] text-[clamp(2.5rem,5vw,4rem)] leading-[0.95] font-extrabold tracking-[-0.03em] text-white">
+                      <h2 className="font-[family-name:var(--font-display)] text-[clamp(2.5rem,5vw,4rem)] leading-[0.95] font-extrabold tracking-[-0.03em] whitespace-nowrap text-white">
                         {t(way.verb)}
                       </h2>
                       <p className="text-[1.0625rem] text-white/85 sm:text-[1.1875rem]">{t(way.blurb)}</p>
@@ -155,7 +155,10 @@ export function JoinScreen() {
                   </div>
                 ) : (
                   <div aria-hidden="true" className="grid gap-0.5">
-                    <span className="font-[family-name:var(--font-display)] text-[1.625rem] leading-none font-extrabold tracking-[-0.02em] text-white md:text-[2rem]">
+                    <span
+                      data-door-verb=""
+                      className="font-[family-name:var(--font-display)] text-[1.5rem] leading-none font-extrabold tracking-[-0.02em] whitespace-nowrap text-white md:text-[clamp(1rem,1.9vw,2rem)]"
+                    >
                       {t(way.verb)}
                     </span>
                     <span className="text-sm text-white/75">{t(way.who)}</span>
