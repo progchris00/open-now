@@ -41,8 +41,11 @@ export const entry: Record<string, string> = {
   "Slide left": "I-slide pakaliwa",
   Messages: "Mga mensahe",
   // Sign in
-  "Sign in or sign up": "Mag-sign in o mag-sign up",
-  "We text a 6-digit code to your number. No password to remember.": "Magte-text kami ng 6-digit code sa number mo. Walang password na tatandaan.",
+  "Continue to Openow": "Tuloy sa Openow",
+  "Continue as a rider": "Tuloy bilang rider",
+  "Continue to your shop": "Tuloy sa tindahan mo",
+  "Enter your mobile number. If you're new, we'll create your account for you.":
+    "Ilagay ang mobile number mo. Kung bago ka, gagawa kami ng account para sa 'yo.",
   "New here?": "Bago ka rito?",
   "Join Openow": "Sumali sa Openow",
   "By continuing you agree to our {link}.": "Sa pagpapatuloy, sumasang-ayon ka sa aming {link}.",
