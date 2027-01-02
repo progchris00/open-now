@@ -31,3 +31,12 @@ describe("UI84-1 motion and shape tokens", () => {
     }
   });
 });
+
+describe("UI84 fix: entrances leave no transform behind", () => {
+  it("no m-* animation keeps its end state (a kept transform traps fixed docks)", () => {
+    const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
+    const block = css.slice(css.indexOf("===== UI84 motion: start"), css.indexOf("===== UI84 motion: end"));
+    expect(block).not.toMatch(/animation:\s*m-[a-z-]+[^;]*\bboth\b/);
+    expect(block).not.toMatch(/animation:\s*m-[a-z-]+[^;]*\bforwards\b/);
+  });
+});
