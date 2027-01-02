@@ -17,8 +17,10 @@ describe("UI63 sign-in stands on its own (UI87-1: the entry frame)", () => {
     expect(container.textContent).not.toContain("Kalibo");
   });
 
-  it("sign in or sign up; join as a button; join footer too", () => {
+  it("sign in or sign up; join as one line (UI93); join footer too", () => {
     const s = src("features/auth/SignInScreen.tsx");
+    expect(s).not.toContain("You stay signed in on this phone");
+    expect(s).toContain('t("By continuing you agree to our {link}.")');
     expect(s).toContain("Sign in or sign up");
     expect(s).toContain('href="/join"');
     expect(src("app/join/layout.tsx")).toContain("<SiteFooter />");

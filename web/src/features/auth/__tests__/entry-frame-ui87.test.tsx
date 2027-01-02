@@ -33,19 +33,19 @@ describe("UI87-1 entry frame (UI90: the stage is gone)", () => {
     expect(formatTo("")).toBe("+63");
   });
 
-  it("each world has its own line and a switch to the other two", () => {
+  it("each world has its own line; the role tabs switch (UI93: no second list at the bottom)", () => {
     render(
       <EntryFrame world="rider">
         <Fake />
       </EntryFrame>,
     );
     expect(screen.getAllByText("Deliver in your town, on your own time.").length).toBeGreaterThan(0);
-    const other = screen.getByRole("navigation", { name: "Other ways to sign in" });
+    expect(screen.queryByRole("navigation", { name: "Other ways to sign in" })).toBeNull();
     expect(
-      within(other)
+      within(screen.getByRole("navigation", { name: "Sign in as" }))
         .getAllByRole("link")
         .map((a) => a.getAttribute("href")),
-    ).toEqual(["/sign-in?next=/", "/sign-in?next=/merchant"]);
+    ).toEqual(["/sign-in?next=/", "/sign-in?next=/rider", "/sign-in?next=/merchant"]);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
