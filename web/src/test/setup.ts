@@ -49,5 +49,5 @@ vi.mock("next/font/google", () => {
     variable: options.variable ? `var-${options.variable.slice(2)}` : "",
     style: { fontFamily: name },
   });
-  return { Inter: font("inter"), Poppins: font("poppins"), Plus_Jakarta_Sans: font("jakarta") };
+  return { Inter: font("inter"), Poppins: font("poppins"), Plus_Jakarta_Sans: font("jakarta"), Figtree: font("figtree"), Instrument_Sans: font("instrument") };
 });
