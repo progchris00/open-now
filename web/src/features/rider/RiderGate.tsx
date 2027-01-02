@@ -113,66 +113,71 @@ function SignUp() {
   // UI15-3: where the rider lives (optional), from the PSGC list.
   const [home, setHome] = useState<string | null>(null);
   return (
-    <div className="relative isolate mx-auto grid w-full max-w-xl gap-5">
-      <Hero title="Deliver with Openow">
-        <p className="mt-1.5 max-w-sm text-night-muted">Your town, your hours. Sign up in four short steps.</p>
-        <ul aria-label="Why ride with Openow" className="mt-5 flex flex-wrap gap-2">
-          {PERKS.map(([Icon, text]) => (
-            <li key={text} className="inline-flex items-center gap-2 rounded-full border border-night-line bg-white/5 px-3 py-1.5 text-sm font-semibold">
-              <Icon aria-hidden="true" className="size-4 shrink-0 text-sodium" />
-              {text}
-            </li>
-          ))}
-        </ul>
-      </Hero>
-      <Progress done={0} />
-      <form
-        id="rider-signup"
-        className="grid gap-5 rounded-card border border-line bg-surface p-5 sm:p-6"
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (area && name.trim()) signUp.mutate({ area: Number(area), name: name.trim(), ...(home ? { place: home } : {}) });
-        }}
-      >
-        <h2 className="text-lg font-bold">Your details</h2>
-        <Field label="Your full name" hint="Customers see this name when you bring their order.">
-          <Input required autoComplete="name" className="h-13 text-[1.0625rem]" value={name} onChange={(event) => setName(event.target.value)} />
-        </Field>
-        <Field label="Town you will deliver in">
-          <Select required className="h-13 text-[1.0625rem]" value={area} onChange={(event) => setArea(event.target.value)}>
-            <option value="">Choose…</option>
-            {areas.data?.map((item) => (
-              <option key={item.id} value={String(item.id)}>
-                {item.name}
-              </option>
+    // UI86-4: desktop, the hero and progress in a sticky left column, the work on the right.
+    <div className="relative isolate mx-auto grid w-full max-w-xl gap-5 lg:max-w-5xl lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <div data-signup-intro="" className="grid gap-5 lg:sticky lg:top-24">
+        <Hero title="Deliver with Openow">
+          <p className="mt-1.5 max-w-sm text-night-muted">Your town, your hours. Sign up in four short steps.</p>
+          <ul aria-label="Why ride with Openow" className="mt-5 flex flex-wrap gap-2">
+            {PERKS.map(([Icon, text]) => (
+              <li key={text} className="inline-flex items-center gap-2 rounded-full border border-night-line bg-white/5 px-3 py-1.5 text-sm font-semibold">
+                <Icon aria-hidden="true" className="size-4 shrink-0 text-sodium" />
+                {text}
+              </li>
             ))}
-          </Select>
-        </Field>
-        <div className="grid gap-1.5">
-          <p className="font-bold">
-            Where you live <span className="font-normal text-muted">(optional)</span>
-          </p>
-          <PlacePicker value={home} onChange={(picked) => setHome(picked?.code ?? null)} />
-        </div>
-        {/* UI68: a rider account already exists for this number (e.g. another tab). */}
-        {signUp.error instanceof ApiError && (signUp.error.body as { code?: string } | null)?.code === "already_a_rider" ? (
-          <AlreadyRedirect />
-        ) : (
-          signUp.isError && (
-            <p role="alert" className="text-danger">
-              {errorMessage(signUp.error, "Signing up failed. Try again.")}
+          </ul>
+        </Hero>
+        <Progress done={0} />
+      </div>
+      <div className="grid gap-5">
+        <form
+          id="rider-signup"
+          className="grid gap-5 rounded-card border border-line bg-surface p-5 sm:p-6"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (area && name.trim()) signUp.mutate({ area: Number(area), name: name.trim(), ...(home ? { place: home } : {}) });
+          }}
+        >
+          <h2 className="text-lg font-bold">Your details</h2>
+          <Field label="Your full name" hint="Customers see this name when you bring their order.">
+            <Input required autoComplete="name" className="h-13 text-[1.0625rem]" value={name} onChange={(event) => setName(event.target.value)} />
+          </Field>
+          <Field label="Town you will deliver in">
+            <Select required className="h-13 text-[1.0625rem]" value={area} onChange={(event) => setArea(event.target.value)}>
+              <option value="">Choose…</option>
+              {areas.data?.map((item) => (
+                <option key={item.id} value={String(item.id)}>
+                  {item.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <div className="grid gap-1.5">
+            <p className="font-bold">
+              Where you live <span className="font-normal text-muted">(optional)</span>
             </p>
-          )
-        )}
-      </form>
-      {/* In thumb reach on phones (above the tab bar); in the flow on wider screens. */}
-      <ActionDock>
-        <div data-sticky-cta="" className="grid">
-          <Button type="submit" form="rider-signup" size="lg" className="min-h-14 w-full text-lg" disabled={signUp.isPending}>
-            Sign up as a rider
-          </Button>
-        </div>
-      </ActionDock>
+            <PlacePicker value={home} onChange={(picked) => setHome(picked?.code ?? null)} />
+          </div>
+          {/* UI68: a rider account already exists for this number (e.g. another tab). */}
+          {signUp.error instanceof ApiError && (signUp.error.body as { code?: string } | null)?.code === "already_a_rider" ? (
+            <AlreadyRedirect />
+          ) : (
+            signUp.isError && (
+              <p role="alert" className="text-danger">
+                {errorMessage(signUp.error, "Signing up failed. Try again.")}
+              </p>
+            )
+          )}
+        </form>
+        {/* In thumb reach on phones (above the tab bar); in the flow on wider screens. */}
+        <ActionDock>
+          <div data-sticky-cta="" className="grid">
+            <Button type="submit" form="rider-signup" size="lg" className="min-h-14 w-full text-lg" disabled={signUp.isPending}>
+              Sign up as a rider
+            </Button>
+          </div>
+        </ActionDock>
+      </div>
     </div>
   );
 }
@@ -232,53 +237,58 @@ function Checklist({ rider }: { rider: Rider }) {
   const orientation = useOrientationDone();
   const done = 1 + Number(rider.has_license) + Number(rider.has_selfie) + Number(rider.orientation_done);
   return (
-    <div className="relative isolate mx-auto grid w-full max-w-xl gap-5">
-      {/* UI78: an approved rider who changed a document is back in review. */}
-      <Hero title={rider.docs_changed_at ? "Openow is checking your documents" : "Rider sign-up"}>
-        <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-sodium px-3 py-1.5 text-sm font-bold text-on-sodium">
-          <Clock aria-hidden="true" className="size-4" />
-          Waiting for approval
-        </p>
-        <p className="mt-2 max-w-sm text-night-muted">
-          {rider.docs_changed_at
-            ? "Your documents changed, so you can't take deliveries until Openow approves them. We will text you."
-            : "Finish the steps below; we will text you when you're approved."}
-        </p>
-      </Hero>
-      <Progress done={done} />
-      <ol aria-label="Your steps" className="grid gap-3">
-        <StepRow title="Your details" done doneText={rider.name ? `${rider.name}, ${rider.area_name ?? ""}`.replace(/, $/, "") : undefined} />
-        <StepRow title="Driver's license photo" done={rider.has_license} doneText="Driver's license received.">
-          <PhotoStep kind="license" label="Driver's license" />
-        </StepRow>
-        <StepRow title="Selfie" done={rider.has_selfie} doneText="Selfie received.">
-          <PhotoStep kind="selfie" label="Selfie" />
-        </StepRow>
-        <StepRow title="Orientation video" done={rider.orientation_done} doneText="Orientation done.">
-          <div className="grid gap-3">
-            <a
-              className="inline-flex items-center gap-2 font-semibold text-brand underline underline-offset-2"
-              href={rider.orientation_url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <PlayCircle aria-hidden="true" className="size-5" />
-              Watch the orientation video
-            </a>
-            <Button variant="secondary" size="lg" disabled={orientation.isPending} onClick={() => orientation.mutate(undefined)}>
-              I watched the video
-            </Button>
-          </div>
-        </StepRow>
-      </ol>
-      {(rider.has_license || rider.has_selfie) && (
-        <section aria-labelledby="checklist-docs" className="grid gap-2">
-          <h2 id="checklist-docs" className="px-1 text-sm font-bold text-muted">
-            Received documents
-          </h2>
-          <DocumentManager rider={rider} receivedOnly />
-        </section>
-      )}
+    // UI86-4: desktop, the hero and progress in a sticky left column, the work on the right.
+    <div className="relative isolate mx-auto grid w-full max-w-xl gap-5 lg:max-w-5xl lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <div data-signup-intro="" className="grid gap-5 lg:sticky lg:top-24">
+        {/* UI78: an approved rider who changed a document is back in review. */}
+        <Hero title={rider.docs_changed_at ? "Openow is checking your documents" : "Rider sign-up"}>
+          <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-sodium px-3 py-1.5 text-sm font-bold text-on-sodium">
+            <Clock aria-hidden="true" className="size-4" />
+            Waiting for approval
+          </p>
+          <p className="mt-2 max-w-sm text-night-muted">
+            {rider.docs_changed_at
+              ? "Your documents changed, so you can't take deliveries until Openow approves them. We will text you."
+              : "Finish the steps below; we will text you when you're approved."}
+          </p>
+        </Hero>
+        <Progress done={done} />
+      </div>
+      <div className="grid gap-5">
+        <ol aria-label="Your steps" className="grid gap-3">
+          <StepRow title="Your details" done doneText={rider.name ? `${rider.name}, ${rider.area_name ?? ""}`.replace(/, $/, "") : undefined} />
+          <StepRow title="Driver's license photo" done={rider.has_license} doneText="Driver's license received.">
+            <PhotoStep kind="license" label="Driver's license" />
+          </StepRow>
+          <StepRow title="Selfie" done={rider.has_selfie} doneText="Selfie received.">
+            <PhotoStep kind="selfie" label="Selfie" />
+          </StepRow>
+          <StepRow title="Orientation video" done={rider.orientation_done} doneText="Orientation done.">
+            <div className="grid gap-3">
+              <a
+                className="inline-flex items-center gap-2 font-semibold text-brand underline underline-offset-2"
+                href={rider.orientation_url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <PlayCircle aria-hidden="true" className="size-5" />
+                Watch the orientation video
+              </a>
+              <Button variant="secondary" size="lg" disabled={orientation.isPending} onClick={() => orientation.mutate(undefined)}>
+                I watched the video
+              </Button>
+            </div>
+          </StepRow>
+        </ol>
+        {(rider.has_license || rider.has_selfie) && (
+          <section aria-labelledby="checklist-docs" className="grid gap-2">
+            <h2 id="checklist-docs" className="px-1 text-sm font-bold text-muted">
+              Received documents
+            </h2>
+            <DocumentManager rider={rider} receivedOnly />
+          </section>
+        )}
+      </div>
     </div>
   );
 }
