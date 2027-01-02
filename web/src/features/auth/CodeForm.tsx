@@ -44,8 +44,7 @@ function useCountdown(deadline: number | null): number {
   const [left, setLeft] = useState(0);
   useEffect(() => {
     if (deadline === null) return;
-    const tick = () =>
-      setLeft(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+    const tick = () => setLeft(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
     tick();
     const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
@@ -86,11 +85,7 @@ export function CodeForm({ onSignedIn }: CodeFormProps) {
 
   if (mobile === null) {
     return (
-      <form
-        noValidate
-        className="grid gap-4"
-        onSubmit={phoneForm.handleSubmit(({ mobile: number }) => send(withZero(number)))}
-      >
+      <form noValidate className="grid gap-4" onSubmit={phoneForm.handleSubmit(({ mobile: number }) => send(withZero(number)))}>
         <div className="grid gap-1.5">
           <label htmlFor={phoneId} className="font-semibold">
             Mobile number
@@ -174,12 +169,7 @@ export function CodeForm({ onSignedIn }: CodeFormProps) {
         >
           Change number
         </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={left > 0 || requestCode.isPending}
-          onClick={() => send(mobile)}
-        >
+        <Button variant="ghost" size="sm" disabled={left > 0 || requestCode.isPending} onClick={() => send(mobile)}>
           {left > 0 ? `Resend code in ${left}s` : "Resend code"}
         </Button>
       </div>
