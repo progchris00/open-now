@@ -37,6 +37,7 @@ from .services import (
     save_photo,
     set_rider_status,
     sign_up,
+    submit_sign_up,
 )
 
 STATUS_FOR = {
@@ -80,8 +81,9 @@ class RiderSerializer(serializers.ModelSerializer):
             "orientation_url",
             "cash_alert",
             "docs_changed_at",
+            "submitted_at",
         ]
-        read_only_fields = ["docs_changed_at"]
+        read_only_fields = ["docs_changed_at", "submitted_at"]
 
     def get_cash_alert(self, rider) -> str:
         from decimal import Decimal
@@ -418,6 +420,24 @@ class OrientationView(APIView):
         return Response(
             RiderSerializer(finish_orientation(own_rider(request.user))).data
         )
+
+
+class SubmitView(APIView):
+    """UI87-5: send the finished sign-up to Openow for review."""
+
+    permission_classes = [IsRider]
+
+    @extend_schema(
+        operation_id="submitRiderSignUp",
+        request=None,
+        responses={200: RiderSerializer},
+    )
+    def post(self, request):
+        try:
+            rider = submit_sign_up(own_rider(request.user))
+        except RiderError as error:
+            return refused(error)
+        return Response(RiderSerializer(rider).data)
 
 
 class OnlineView(APIView):

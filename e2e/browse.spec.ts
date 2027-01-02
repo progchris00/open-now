@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import { axe } from "./tests/axe";
 import { expect, test } from "@playwright/test";
 
 
@@ -12,7 +12,7 @@ for (const viewport of [
     await page.goto("/");
 
     await expect(page.getByRole("heading", { name: "Where are you?" })).toBeVisible();
-    expect(await new AxeBuilder({ page }).analyze()).toMatchObject({ violations: [] });
+    expect(await axe(page)).toMatchObject({ violations: [] });
 
     await page.getByRole("button", { name: /Kalibo/ }).click();
     await expect(page.getByRole("heading", { name: "Shops in Kalibo" })).toBeVisible();
@@ -28,6 +28,6 @@ for (const viewport of [
 
     await page.reload();
     await expect(page.getByRole("heading", { name: "Shops in Kalibo" })).toBeVisible();
-    expect(await new AxeBuilder({ page }).analyze()).toMatchObject({ violations: [] });
+    expect(await axe(page)).toMatchObject({ violations: [] });
   });
 }

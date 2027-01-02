@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import { axe } from "./tests/axe";
 import { expect, test } from "@playwright/test";
 
 
@@ -36,7 +36,7 @@ for (const viewport of [
       expect(mapBox.width).toBeGreaterThan(viewport.width >= 1280 ? 560 : 300);
     }
 
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await axe(page);
     expect(results.violations).toEqual([]);
   });
 }

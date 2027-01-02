@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import { axe } from "./tests/axe";
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 
 import { seed, signIn } from "./tests/seed";
@@ -109,7 +109,7 @@ test("every screen is accessible and responsive at 390, 768 and 1440 px (admin a
       const broken = page.getByRole("heading", { name: /Something went wrong|Page not found/ });
       if (await broken.count()) problems.push(`${where}: shows "${await broken.first().textContent()}"`);
 
-      const results = await new AxeBuilder({ page }).analyze();
+      const results = await axe(page);
       for (const violation of results.violations) {
         if (violation.impact === "serious" || violation.impact === "critical") {
           problems.push(`${where}: ${violation.id} (${violation.nodes.length})`);

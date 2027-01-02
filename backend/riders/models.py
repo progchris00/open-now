@@ -62,6 +62,8 @@ class Rider(models.Model):
     approved_at = models.DateTimeField(null=True, blank=True)
     # UI78: an approved rider changed a document; back in review until approved.
     docs_changed_at = models.DateTimeField(null=True, blank=True)
+    # UI87-5: the rider reviewed their sign-up and sent it to Openow.
+    submitted_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["created_at", "pk"]

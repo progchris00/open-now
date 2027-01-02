@@ -4327,6 +4327,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rider/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description UI87-5: send the finished sign-up to Openow for review. */
+        post: operations["submitRiderSignUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/rider/task": {
         parameters: {
             query?: never;
@@ -4692,6 +4709,8 @@ export interface components {
             readonly cash_alert: string;
             /** Format: date-time */
             readonly docs_changed_at: string | null;
+            /** Format: date-time */
+            readonly submitted_at: string | null;
             readonly mobile: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -4719,6 +4738,8 @@ export interface components {
             readonly cash_alert: string;
             /** Format: date-time */
             readonly docs_changed_at: string | null;
+            /** Format: date-time */
+            readonly submitted_at: string | null;
             readonly mobile: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -4754,6 +4775,8 @@ export interface components {
             readonly cash_alert: string;
             /** Format: date-time */
             readonly docs_changed_at: string | null;
+            /** Format: date-time */
+            readonly submitted_at: string | null;
             readonly mobile: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -7356,6 +7379,8 @@ export interface components {
             readonly cash_alert: string;
             /** Format: date-time */
             readonly docs_changed_at: string | null;
+            /** Format: date-time */
+            readonly submitted_at: string | null;
         };
         RiderBody: {
             body: string;
@@ -7406,6 +7431,8 @@ export interface components {
             readonly cash_alert: string;
             /** Format: date-time */
             readonly docs_changed_at: string | null;
+            /** Format: date-time */
+            readonly submitted_at: string | null;
             readonly status_reason: string;
             /** Format: date-time */
             paused_until?: string | null;
@@ -16502,6 +16529,25 @@ export interface operations {
         };
         responses: {
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rider"];
+                };
+            };
+        };
+    };
+    submitRiderSignUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

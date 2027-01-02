@@ -15,5 +15,8 @@ export default defineConfig({
     baseURL:
       process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:8080",
     trace: process.env.CI ? "on-first-retry" : "retain-on-failure",
+    // UI87-5: axe reads the settled page, not one caught mid-entrance (reduced
+    // motion makes view transitions and admin motion instant, others a short fade).
+    contextOptions: { reducedMotion: "reduce" },
   },
 });
