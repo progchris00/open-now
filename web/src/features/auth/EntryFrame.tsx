@@ -209,14 +209,17 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
               onAnimationEnd={() => setHint(false)}
               className="m-rise relative grid cursor-grab touch-pan-y gap-5 rounded-[1.75rem] bg-surface p-5 shadow-[0_24px_60px_-28px_rgb(11_42_29/0.45)] ring-1 ring-line select-none active:cursor-grabbing data-[hint]:animate-[swipe-hint_1.1s_ease-in-out] sm:p-7 [&_input]:select-text [&_input]:cursor-text"
             >
+              {/* UI95: the role's icon floats on the card's top-right corner. */}
+              <span
+                aria-hidden="true"
+                data-role-icon=""
+                className="absolute -top-6 right-5 grid size-14 place-items-center rounded-full bg-brand text-white shadow-[0_12px_28px_-10px_rgb(11_42_29/0.6)] ring-4 ring-surface sm:right-7"
+              >
+                <Icon className="size-6" strokeWidth={2.2} />
+              </span>
               {/* Who is signing in, and where this card sits in the stack (the dots only show; swiping moves). */}
-              <div className="flex items-center justify-between gap-3">
-                <p className="flex items-center gap-2.5 font-semibold text-brand">
-                  <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-brand-soft">
-                    <Icon className="size-[1.125rem]" />
-                  </span>
-                  {t(WORLDS[world].tab)}
-                </p>
+              <div className="flex items-center gap-3 pr-16">
+                <p className="font-semibold text-brand">{t(WORLDS[world].tab)}</p>
                 <span aria-hidden="true" data-dots="" className="flex items-center gap-1.5">
                   {ORDER.map((w) => (
                     <span key={w} className={cn("h-1.5 rounded-full transition-all duration-300", w === world ? "w-5 bg-brand" : "w-1.5 bg-line")} />
