@@ -31,3 +31,14 @@ describe("UI85 Ride: the map inside the cards", () => {
     expect(src).toMatch(/lg:grid-cols-\[minmax\(0,1fr\)_22rem\]/);
   });
 });
+
+describe("UI85-2 a bigger map on phones", () => {
+  it("both map frames are 18rem tall on phones (was 12rem)", () => {
+    const ride = readFileSync(join(__dirname, "..", "RiderRide.tsx"), "utf8");
+    const finding = readFileSync(join(__dirname, "..", "Finding.tsx"), "utf8");
+    for (const src of [ride, finding]) {
+      expect(src).toMatch(/empty:hidden h-72 sm:h-80 lg:h-80|h-72[^"]*empty:hidden/);
+      expect(src).not.toMatch(/map[^\n]*h-48/);
+    }
+  });
+});
