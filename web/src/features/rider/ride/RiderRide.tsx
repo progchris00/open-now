@@ -70,27 +70,16 @@ function Today({ alert }: { alert: number }) {
 }
 
 /**
- * UI84-3: map-first. Phones: the area map on top and the cards rising over it
- * as a sheet that scrolls with the page (no drag to learn, no scroll trap).
- * Desktop: the map on the left and the cards in a 26rem panel. Without map
- * tiles the map slot stays empty and the cards fill the page.
+ * UI85: Ride in two columns on desktop (the work on the left; Today and the
+ * Go online / Go offline dock beside it, sticky) and one column on phones.
+ * The map lives inside the cards: in the green card when online, under the
+ * cash card when offline. No transformed wrapper: it would trap the dock.
  */
-function RideLayout({ map, children }: { map: ReactNode; children: ReactNode }) {
+function RideColumns({ main, side }: { main: ReactNode; side: ReactNode }) {
   return (
-    <div className="mx-auto grid w-full max-w-[80rem] grid-cols-[minmax(0,1fr)] lg:gap-6 lg:has-[[data-ride-map]:not(:empty)]:grid-cols-[minmax(0,1fr)_26rem]">
-      <div
-        data-ride-map=""
-        className="-mx-4 -mt-4 h-[38dvh] min-h-56 overflow-hidden empty:hidden lg:sticky lg:top-24 lg:mx-0 lg:mt-0 lg:h-[calc(100dvh-8rem)] lg:rounded-card lg:ring-1 lg:ring-line"
-      >
-        {map}
-      </div>
-      <div className="m-sheet relative z-10 grid grid-cols-[minmax(0,1fr)] content-start gap-5 [[data-ride-map]:not(:empty)+&]:-mx-4 [[data-ride-map]:not(:empty)+&]:-mt-6 [[data-ride-map]:not(:empty)+&]:rounded-t-dock [[data-ride-map]:not(:empty)+&]:bg-canvas [[data-ride-map]:not(:empty)+&]:px-4 [[data-ride-map]:not(:empty)+&]:pt-3 lg:[[data-ride-map]:not(:empty)+&]:m-0 lg:[[data-ride-map]:not(:empty)+&]:rounded-none lg:[[data-ride-map]:not(:empty)+&]:bg-transparent lg:[[data-ride-map]:not(:empty)+&]:p-0">
-        <span
-          aria-hidden="true"
-          className="mx-auto hidden h-1.5 w-10 rounded-full bg-line [[data-ride-map]:not(:empty)+*>&]:block lg:[[data-ride-map]:not(:empty)+*>&]:hidden"
-        />
-        {children}
-      </div>
+    <div className="mx-auto grid w-full max-w-[72rem] grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5">{main}</div>
+      <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5 lg:sticky lg:top-24">{side}</div>
     </div>
   );
 }
@@ -128,89 +117,114 @@ export function RiderRide() {
       // Private mode: nothing stored.
     }
     return (
-      <RideLayout map={<RideMap areaId={me.data.area} position={null} online={false} />}>
-        <header className="grid gap-1.5 pt-1">
-          <Greeting name={me.data.name} />
-          <h1 className="text-readout">You&apos;re offline</h1>
-          <p className="text-[1.0625rem] text-muted">Go online to get delivery offers near you.</p>
-        </header>
-        <form
-          id="go-online"
-          className="grid gap-4 rounded-card bg-surface p-5"
-          onSubmit={(event) => {
-            event.preventDefault();
-            goOnline.mutate((Number(cash) || 0).toFixed(2));
-          }}
-        >
-          <Field label="Cash you have now" hint="Offers only show orders you can pay the shop for with this cash.">
-            <Input
-              inputMode="decimal"
-              required
-              placeholder="0.00"
-              className="r-num h-16 text-[1.625rem] font-extrabold"
-              value={cash}
-              onChange={(e) => setCash(e.target.value)}
-            />
-          </Field>
-          {goOnline.isError && (
-            <p role="alert" className="font-semibold text-danger">
-              {errorMessage(goOnline.error, "You could not go online. Try again.")}
-            </p>
-          )}
-        </form>
-        <ActionDock>
-          <Button type="submit" form="go-online" size="lg" className="min-h-16 rounded-dock text-lg" disabled={goOnline.isPending}>
-            Go online
-          </Button>
-        </ActionDock>
-        <Today alert={alert} />
-      </RideLayout>
+      <RideColumns
+        main={
+          <>
+            <header className="grid gap-1.5 pt-1">
+              <Greeting name={me.data.name} />
+              <h1 className="text-readout">You&apos;re offline</h1>
+              <p className="text-[1.0625rem] text-muted">Go online to get delivery offers near you.</p>
+            </header>
+            <form
+              id="go-online"
+              className="grid gap-4 rounded-card bg-surface p-5"
+              onSubmit={(event) => {
+                event.preventDefault();
+                goOnline.mutate((Number(cash) || 0).toFixed(2));
+              }}
+            >
+              <Field label="Cash you have now" hint="Offers only show orders you can pay the shop for with this cash.">
+                <Input
+                  inputMode="decimal"
+                  required
+                  placeholder="0.00"
+                  className="r-num h-16 text-[1.625rem] font-extrabold"
+                  value={cash}
+                  onChange={(e) => setCash(e.target.value)}
+                />
+              </Field>
+              {goOnline.isError && (
+                <p role="alert" className="font-semibold text-danger">
+                  {errorMessage(goOnline.error, "You could not go online. Try again.")}
+                </p>
+              )}
+            </form>
+            <div data-ride-map="" className="h-48 overflow-hidden rounded-card ring-1 ring-line empty:hidden sm:h-56 lg:h-72">
+              <RideMap areaId={me.data.area} position={null} online={false} />
+            </div>
+          </>
+        }
+        side={
+          <>
+            <Today alert={alert} />
+            <ActionDock>
+              <Button type="submit" form="go-online" size="lg" className="min-h-16 rounded-dock text-lg" disabled={goOnline.isPending}>
+                Go online
+              </Button>
+            </ActionDock>
+          </>
+        }
+      />
     );
   }
 
   return (
-    <RideLayout map={<RideMap areaId={me.data.area} position={sharing.position} online />}>
-      {delivered && (
-        <p role="status" className="flex items-center gap-3 rounded-card bg-brand-soft p-4 font-bold text-brand-strong">
-          <CircleCheck aria-hidden="true" className="size-6 shrink-0" />
-          {`Delivered. You earned ${formatPeso(delivered)}.`}
-        </p>
-      )}
-      <div className="pt-1">
-        <Greeting name={me.data.name} />
-      </div>
-      <Finding area={me.data.area_name} cash={me.data.cash_on_hand} locationOff={sharing.denied} online={online} />
-      <Today alert={alert} />
-      {sharing.denied && (
-        <Banner
-          tone="amber"
-          title="Location is off for Openow"
-          action={
-            <details className="group">
-              <summary className="cursor-pointer list-none underline underline-offset-2">How to turn it on</summary>
-              <ol className="mt-2 list-decimal space-y-1 pl-5 font-normal">
-                <li>Tap the lock or tune icon beside the web address.</li>
-                <li>Open Site settings, then Location, and choose Allow.</li>
-                <li>Also check that your phone&apos;s Location is on, then reload Openow.</li>
-              </ol>
-            </details>
-          }
-        >
-          Turn it on to get nearby orders.
-        </Banner>
-      )}
-      <ActionDock>
-        <SavedTaps steps={queued} />
-        <Button
-          variant="secondary"
-          size="lg"
-          className="min-h-16 rounded-dock text-lg"
-          disabled={goOffline.isPending}
-          onClick={() => goOffline.mutate(undefined)}
-        >
-          Go offline
-        </Button>
-      </ActionDock>
-    </RideLayout>
+    <RideColumns
+      main={
+        <>
+          {delivered && (
+            <p role="status" className="flex items-center gap-3 rounded-card bg-brand-soft p-4 font-bold text-brand-strong">
+              <CircleCheck aria-hidden="true" className="size-6 shrink-0" />
+              {`Delivered. You earned ${formatPeso(delivered)}.`}
+            </p>
+          )}
+          <div className="pt-1">
+            <Greeting name={me.data.name} />
+          </div>
+          <Finding
+            area={me.data.area_name}
+            cash={me.data.cash_on_hand}
+            locationOff={sharing.denied}
+            online={online}
+            map={<RideMap areaId={me.data.area} position={sharing.position} online />}
+          />
+          {sharing.denied && (
+            <Banner
+              tone="amber"
+              title="Location is off for Openow"
+              action={
+                <details className="group">
+                  <summary className="cursor-pointer list-none underline underline-offset-2">How to turn it on</summary>
+                  <ol className="mt-2 list-decimal space-y-1 pl-5 font-normal">
+                    <li>Tap the lock or tune icon beside the web address.</li>
+                    <li>Open Site settings, then Location, and choose Allow.</li>
+                    <li>Also check that your phone&apos;s Location is on, then reload Openow.</li>
+                  </ol>
+                </details>
+              }
+            >
+              Turn it on to get nearby orders.
+            </Banner>
+          )}
+        </>
+      }
+      side={
+        <>
+          <Today alert={alert} />
+          <ActionDock>
+            <SavedTaps steps={queued} />
+            <Button
+              variant="secondary"
+              size="lg"
+              className="min-h-16 rounded-dock text-lg"
+              disabled={goOffline.isPending}
+              onClick={() => goOffline.mutate(undefined)}
+            >
+              Go offline
+            </Button>
+          </ActionDock>
+        </>
+      }
+    />
   );
 }
