@@ -9,7 +9,7 @@ describe("route states", () => {
   it("renders the route loading state", () => {
     render(<Loading />);
 
-    expect(screen.getByRole("status").textContent).toContain("Loading OpenNow");
+    expect(screen.getByRole("status").textContent).toContain("Loading…");
   });
 
   it("resets the route error state", () => {

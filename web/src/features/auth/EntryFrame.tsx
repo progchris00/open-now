@@ -11,7 +11,7 @@
  *
  * The code form (CodeForm.tsx) is not this file's: it is read only through
  * input events on the "Mobile number" field and the appearance of the code
- * boxes ("Digit 1 of 6"), and styled only from here.
+ * boxes ([data-otp-digit]), and styled only from here.
  */
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -59,7 +59,8 @@ export function EntryFrame({ world, children, aside, embedded = false }: { world
   useEffect(() => {
     const root = form.current;
     if (!root) return;
-    const check = () => setSent(!!root.querySelector('[aria-label="Digit 1 of 6"]'));
+    // I18N-2: by attribute, not the (translated) label.
+    const check = () => setSent(!!root.querySelector("[data-otp-digit]"));
     check();
     const watch = new MutationObserver(check);
     watch.observe(root, { childList: true, subtree: true });

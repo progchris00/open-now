@@ -14,6 +14,7 @@ import { cn } from "@/lib/cn";
 
 import { Button } from "./button";
 import { Dialog } from "./dialog";
+import { useT } from "@/i18n/I18nProvider";
 
 export type ViewedDocument = { src: string; label: string };
 
@@ -28,6 +29,7 @@ type DocumentViewerProps = {
 };
 
 export function DocumentViewer({ documents, onOpen, thumbClassName, compare }: DocumentViewerProps) {
+  const t = useT();
   const [comparing, setComparing] = useState(false);
   const compareButton = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState<number | null>(null);
@@ -47,7 +49,7 @@ export function DocumentViewer({ documents, onOpen, thumbClassName, compare }: D
         <button
           key={doc.src}
           type="button"
-          aria-label={`Open ${doc.label}`}
+          aria-label={t("Open {name}", { name: doc.label })}
           onClick={() => {
             show(index);
             onOpen?.(index);
@@ -61,12 +63,12 @@ export function DocumentViewer({ documents, onOpen, thumbClassName, compare }: D
       ))}
       {compare && documents.length > 1 && (
         <Button ref={compareButton} variant="secondary" size="sm" className="col-span-full w-fit" onClick={() => setComparing(true)}>
-          Compare side by side
+          {t("Compare side by side")}
         </Button>
       )}
       {comparing && (
         <Dialog
-          title="Compare documents"
+          title={t("Compare documents")}
           onClose={() => {
             setComparing(false);
             compareButton.current?.focus();
@@ -103,13 +105,13 @@ export function DocumentViewer({ documents, onOpen, thumbClassName, compare }: D
             </div>
             <div className="flex flex-wrap gap-2">
               <Button variant="secondary" size="sm" disabled={zoom === 0} onClick={() => setZoom(zoom - 1)}>
-                Zoom out
+                {t("Zoom out")}
               </Button>
               <Button variant="secondary" size="sm" disabled={zoom === ZOOM.length - 1} onClick={() => setZoom(zoom + 1)}>
-                Zoom in
+                {t("Zoom in")}
               </Button>
               <Button variant="secondary" size="sm" onClick={() => setTurn((turn + 1) % TURN.length)}>
-                Rotate
+                {t("Rotate")}
               </Button>
               {documents.length > 1 && (
                 <>
@@ -118,14 +120,14 @@ export function DocumentViewer({ documents, onOpen, thumbClassName, compare }: D
                     size="sm"
                     onClick={() => show((open - 1 + documents.length) % documents.length)}
                   >
-                    Previous document
+                    {t("Previous document")}
                   </Button>
                   <Button
                     variant="secondary"
                     size="sm"
                     onClick={() => show((open + 1) % documents.length)}
                   >
-                    Next document
+                    {t("Next document")}
                   </Button>
                 </>
               )}

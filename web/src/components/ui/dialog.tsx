@@ -10,6 +10,7 @@ import { type ReactNode, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/cn";
+import { useT } from "@/i18n/I18nProvider";
 
 type DialogProps = {
   title: string;
@@ -19,6 +20,7 @@ type DialogProps = {
 };
 
 export function Dialog({ title, onClose, children, className }: DialogProps) {
+  const t = useT();
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
 
@@ -43,7 +45,7 @@ export function Dialog({ title, onClose, children, className }: DialogProps) {
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center">
       <button
         type="button"
-        aria-label="Close"
+        aria-label={t("Close")}
         tabIndex={-1}
         onClick={onClose}
         className="absolute inset-0 bg-scrim/40"
@@ -65,8 +67,8 @@ export function Dialog({ title, onClose, children, className }: DialogProps) {
         {/* UI80: an X icon, not the word; the name stays "Close". */}
         <button
           type="button"
-          aria-label="Close"
-          title="Close"
+          aria-label={t("Close")}
+          title={t("Close")}
           onClick={onClose}
           className="absolute top-3 right-3 grid size-11 place-items-center rounded-full text-muted hover:bg-canvas hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand pointer-coarse:size-12"
         >

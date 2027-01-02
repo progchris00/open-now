@@ -41,5 +41,8 @@ export function pickLocale(cookie: string | undefined): Locale {
   return cookie === "en" ? "en" : "fil";
 }
 
+/** Calendar names: English keeps today's US wording ("December 3, 2026"); Tagalog uses fil-PH. */
+export const dateLocale = (locale: Locale): string => (locale === "fil" ? "fil-PH" : "en-US");
+
 /** Dates and numbers in the chosen language, Philippine style. */
 export const intlLocale = (locale: Locale): string => (locale === "fil" ? "fil-PH" : "en-PH");

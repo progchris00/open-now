@@ -11,6 +11,8 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 
 import { manilaToday, TONES, type Tone } from "./date-input";
+import { msg } from "@/i18n/core";
+import { useDateLocale, useT } from "@/i18n/I18nProvider";
 
 const NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -33,7 +35,10 @@ export function parseMonth(text: string): string | null {
   return `${y}-${pad(m)}`;
 }
 
-export const monthLabel = (value: string) => (value ? `${NAMES[Number(value.slice(5, 7)) - 1]} ${value.slice(0, 4)}` : "");
+export const monthLabel = (value: string, lang = "en-US") => (value ? `${monthOnly(Number(value.slice(5, 7)) - 1, lang)} ${value.slice(0, 4)}` : "");
+/** I18N-2: "November" in English; the language's month name otherwise. */
+const monthOnly = (index: number, lang = "en-US") =>
+  lang === "en-US" ? NAMES[index] : new Intl.DateTimeFormat(lang, { timeZone: "UTC", month: "long" }).format(new Date(Date.UTC(2024, index, 1)));
 const thisMonth = () => manilaToday().slice(0, 7);
 const shiftMonth = (value: string, by: number) => {
   const total = Number(value.slice(0, 4)) * 12 + Number(value.slice(5, 7)) - 1 + by;
@@ -52,6 +57,8 @@ type Props = {
 
 export function MonthInput({ id, value, onChange, min, max, tone = "app", className }: Props) {
   const t = TONES[tone];
+  const tr = useT();
+  const lang = useDateLocale();
   const [draft, setDraft] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [year, setYear] = useState(Number((value || thisMonth()).slice(0, 4)));
@@ -89,8 +96,8 @@ export function MonthInput({ id, value, onChange, min, max, tone = "app", classN
   };
   const current = thisMonth();
   const presets: [string, string][] = [
-    ["This month", current],
-    ["Last month", shiftMonth(current, -1)],
+    [msg("This month"), current],
+    [msg("Last month"), shiftMonth(current, -1)],
   ];
 
   return (
@@ -109,7 +116,7 @@ export function MonthInput({ id, value, onChange, min, max, tone = "app", classN
           type="text"
           placeholder="MM/YYYY"
           autoComplete="off"
-          value={draft ?? monthLabel(value)}
+          value={draft ?? monthLabel(value, lang)}
           onChange={(event) => {
             setDraft(event.target.value);
             const parsed = parseMonth(event.target.value);
@@ -121,7 +128,7 @@ export function MonthInput({ id, value, onChange, min, max, tone = "app", classN
         <button
           ref={toggle}
           type="button"
-          aria-label="Open month picker"
+          aria-label={tr("Open month picker")}
           aria-expanded={open}
           onClick={() => {
             setYear(Number((value || current).slice(0, 4)));
@@ -136,7 +143,7 @@ export function MonthInput({ id, value, onChange, min, max, tone = "app", classN
         <div
           ref={dialog}
           role="dialog"
-          aria-label="Choose a month"
+          aria-label={tr("Choose a month")}
           onKeyDown={(event) => {
             if (event.key !== "Escape") return;
             event.preventDefault();
@@ -151,7 +158,7 @@ export function MonthInput({ id, value, onChange, min, max, tone = "app", classN
           <div className="flex items-center justify-between">
             <button
               type="button"
-              aria-label="Previous year"
+              aria-label={tr("Previous year")}
               onClick={() => setYear(year - 1)}
               className={cn("grid size-9 place-items-center rounded-full", t.hover)}
             >
@@ -162,14 +169,14 @@ export function MonthInput({ id, value, onChange, min, max, tone = "app", classN
             </p>
             <button
               type="button"
-              aria-label="Next year"
+              aria-label={tr("Next year")}
               onClick={() => setYear(year + 1)}
               className={cn("grid size-9 place-items-center rounded-full", t.hover)}
             >
               <ChevronRight aria-hidden="true" className="size-5" />
             </button>
           </div>
-          <div role="grid" aria-label={`Months of ${year}`} className="grid gap-1">
+          <div role="grid" aria-label={tr("Months of {year}", { year })} className="grid gap-1">
             {[0, 1, 2, 3].map((row) => (
               <div key={row} role="row" className="grid grid-cols-3 gap-1">
                 {[0, 1, 2].map((col) => {
@@ -191,7 +198,7 @@ export function MonthInput({ id, value, onChange, min, max, tone = "app", classN
                           picked && t.picked,
                         )}
                       >
-                        {NAMES[index]} <span className="sr-only">{year}</span>
+                        {monthOnly(index, lang)} <span className="sr-only">{year}</span>
                       </button>
                     </div>
                   );
@@ -208,7 +215,7 @@ export function MonthInput({ id, value, onChange, min, max, tone = "app", classN
                 onClick={() => pick(m)}
                 className={cn("rounded-full px-3 py-1.5 text-sm font-semibold disabled:opacity-40", t.hover)}
               >
-                {label}
+                {tr(label)}
               </button>
             ))}
           </div>

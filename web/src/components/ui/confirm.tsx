@@ -26,6 +26,8 @@ import {
 
 import { Button } from "./button";
 import { Input, Textarea } from "./field";
+import { msg } from "@/i18n/core";
+import { useT } from "@/i18n/I18nProvider";
 
 export type ConfirmOptions = {
   title: string;
@@ -51,10 +53,11 @@ type ContextValue = {
 const ConfirmContext = createContext<ContextValue | null>(null);
 
 export const UNDO_MS = 5_000;
-const OTHER = "Other";
+const OTHER = msg("Other");
 const MIN_OTHER = 5;
 
 function ConfirmDialog({ pending, onDone }: { pending: Pending; onDone: (r: ConfirmResult) => void }) {
+  const t = useT();
   const titleId = useId();
   const reasonId = useId();
   const typeId = useId();
@@ -87,7 +90,7 @@ function ConfirmDialog({ pending, onDone }: { pending: Pending; onDone: (r: Conf
     <div className="fixed inset-0 z-60 flex items-end justify-center md:items-center">
       <button
         type="button"
-        aria-label="Close"
+        aria-label={t("Close")}
         tabIndex={-1}
         onClick={() => onDone({ ok: false })}
         className="absolute inset-0 bg-scrim/40"
@@ -104,7 +107,7 @@ function ConfirmDialog({ pending, onDone }: { pending: Pending; onDone: (r: Conf
         {pending.body && <div className="text-muted">{pending.body}</div>}
         {needsReason && (
           <fieldset className="grid gap-2">
-            <legend className="mb-1 font-bold">Why?</legend>
+            <legend className="mb-1 font-bold">{t("Why?")}</legend>
             <div className="flex flex-wrap gap-2">
               {pending.reasons!.map((item) => (
                 <label
@@ -118,13 +121,13 @@ function ConfirmDialog({ pending, onDone }: { pending: Pending; onDone: (r: Conf
                     onChange={() => setChoice(item)}
                     className="accent-brand"
                   />
-                  {item}
+                  {t(item)}
                 </label>
               ))}
             </div>
             {choice === OTHER && (
               <label htmlFor={reasonId} className="grid gap-1">
-                <span className="text-sm font-bold">Reason</span>
+                <span className="text-sm font-bold">{t("Reason")}</span>
                 <Textarea id={reasonId} rows={2} maxLength={300} value={text} onChange={(e) => setText(e.target.value)} />
               </label>
             )}
@@ -132,13 +135,13 @@ function ConfirmDialog({ pending, onDone }: { pending: Pending; onDone: (r: Conf
         )}
         {pending.typeToConfirm && (
           <label htmlFor={typeId} className="grid gap-1">
-            <span className="text-sm font-bold">Type {pending.typeToConfirm} to confirm</span>
+            <span className="text-sm font-bold">{t("Type {word} to confirm", { word: pending.typeToConfirm })}</span>
             <Input id={typeId} autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} />
           </label>
         )}
         <div className="flex flex-col-reverse gap-2 md:flex-row md:justify-end">
           <Button ref={cancel} variant="secondary" onClick={() => onDone({ ok: false })}>
-            {pending.cancelLabel ?? "Cancel"}
+            {pending.cancelLabel ?? t("Cancel")}
           </Button>
           <Button
             variant={pending.danger ? "danger" : "primary"}
@@ -154,6 +157,7 @@ function ConfirmDialog({ pending, onDone }: { pending: Pending; onDone: (r: Conf
 }
 
 export function ConfirmProvider({ children }: { children: ReactNode }) {
+  const t = useT();
   const [pending, setPending] = useState<Pending | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
 
@@ -199,7 +203,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                 setToast(null);
               }}
             >
-              Undo
+              {t("Undo")}
             </button>
           </div>
         )}

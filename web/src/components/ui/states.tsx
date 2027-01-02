@@ -1,10 +1,15 @@
+"use client";
+
 import type { ReactNode } from "react";
 
 import { Button } from "./button";
+import { useT } from "@/i18n/I18nProvider";
 
 /** UI3-11: `skeleton` shows placeholder bars where the content will land
  * (the label is still read out); without it, the label alone. */
-export function LoadingState({ label = "Loading…", skeleton = false }: { label?: string; skeleton?: boolean }) {
+export function LoadingState({ label: given, skeleton = false }: { label?: string; skeleton?: boolean }) {
+  const t = useT();
+  const label = given ?? t("Loading…");
   if (skeleton) {
     return (
       <div role="status" aria-busy="true" aria-label={label} className="grid gap-3 py-2">
@@ -48,12 +53,13 @@ export function ErrorState({
   message: string;
   onRetry?: () => void;
 }) {
+  const t = useT();
   return (
     <div className="grid justify-items-center gap-3 py-8 text-danger" role="alert">
       <p>{message}</p>
       {onRetry && (
         <Button variant="dark" onClick={onRetry}>
-          Try again
+          {t("Try again")}
         </Button>
       )}
     </div>

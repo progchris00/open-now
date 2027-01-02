@@ -20,13 +20,14 @@ export const viewport: Viewport = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  // I18N-1: English or Tagalog (the cookie, else the browser); only that dictionary is sent.
+  // I18N-1b: Tagalog unless the cookie says English; only that dictionary is sent.
   const locale = await getLocale();
   return (
     <html lang={locale} className={fontVariables}>
       <body>
-        <PageTitle />
         <Providers locale={locale} messages={messagesFor(locale)}>
+          {/* I18N-2: inside the provider, so the tab name is in the chosen language. */}
+          <PageTitle />
           {children}
         </Providers>
         <Hydrated />

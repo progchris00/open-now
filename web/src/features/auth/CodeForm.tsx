@@ -15,15 +15,17 @@ import { Button } from "@/components/ui/button";
 import { OtpInput } from "@/admin/ui/otp";
 
 import { isPhMobile } from "./phone";
+import { msg, richText } from "@/i18n/core";
+import { useT } from "@/i18n/I18nProvider";
 
 const phoneSchema = z.object({
   mobile: z.string().refine((raw) => isPhMobile(withZero(raw)), {
-    message: "Enter a Philippine mobile number, like 0917 123 4567.",
+    message: msg("Enter a Philippine mobile number, like 0917 123 4567."),
   }),
 });
 
 const codeSchema = z.object({
-  code: z.string().regex(/^\d{6}$/, "Enter the 6 digits from the text."),
+  code: z.string().regex(/^\d{6}$/, msg("Enter the 6 digits from the text.")),
 });
 
 /** UI38-2: the field shows +63, so "917 123 4567" and "0917 123 4567" both work. */
@@ -55,6 +57,7 @@ function useCountdown(deadline: number | null): number {
 type CodeFormProps = { onSignedIn: (account: Account) => void };
 
 export function CodeForm({ onSignedIn }: CodeFormProps) {
+  const t = useT();
   const [mobile, setMobile] = useState<string | null>(null);
   const [resendAt, setResendAt] = useState<number | null>(null);
   const requestCode = useRequestCode();
@@ -88,7 +91,7 @@ export function CodeForm({ onSignedIn }: CodeFormProps) {
       <form noValidate className="grid gap-4" onSubmit={phoneForm.handleSubmit(({ mobile: number }) => send(withZero(number)))}>
         <div className="grid gap-1.5">
           <label htmlFor={phoneId} className="font-semibold">
-            Mobile number
+            {t("Mobile number")}
           </label>
           <div className="flex min-h-13 items-center overflow-hidden rounded-control border border-field bg-surface focus-within:border-brand focus-within:ring-3 focus-within:ring-focus/40">
             <span aria-hidden="true" className="r-num self-stretch border-r border-line bg-canvas px-3 text-lg leading-[3.25rem] font-semibold text-muted">
@@ -107,17 +110,17 @@ export function CodeForm({ onSignedIn }: CodeFormProps) {
           </div>
           {phoneForm.formState.errors.mobile && (
             <span id={`${phoneId}-error`} role="alert" className="text-sm text-danger">
-              {phoneForm.formState.errors.mobile.message}
+              {t(phoneForm.formState.errors.mobile.message ?? "")}
             </span>
           )}
         </div>
         {requestCode.isError && (
           <p role="alert" className="text-danger">
-            {errorMessage(requestCode.error, "The code could not be sent. Try again.")}
+            {t(errorMessage(requestCode.error, msg("The code could not be sent. Try again.")))}
           </p>
         )}
         <Button type="submit" size="lg" disabled={requestCode.isPending}>
-          {requestCode.isPending ? "Sending…" : "Send code"}
+          {requestCode.isPending ? t("Sending…") : t("Send code")}
         </Button>
       </form>
     );
@@ -133,11 +136,11 @@ export function CodeForm({ onSignedIn }: CodeFormProps) {
       }}
     >
       <p className="text-muted">
-        We texted a code to <span className="r-num font-semibold text-ink">{spaced(mobile)}</span>.
+        {richText(t("We texted a code to {number}."), { number: <span className="r-num font-semibold text-ink">{spaced(mobile)}</span> })}
       </p>
       <OtpInput
         tone="app"
-        label="6-digit code"
+        label={t("6-digit code")}
         value={code}
         invalid={Boolean(codeError) || verify.isError}
         disabled={verify.isPending}
@@ -147,16 +150,16 @@ export function CodeForm({ onSignedIn }: CodeFormProps) {
       />
       {codeError && (
         <span role="alert" className="text-sm text-danger">
-          {codeError}
+          {t(codeError)}
         </span>
       )}
       {verify.isError && (
         <p role="alert" className="text-danger">
-          {errorMessage(verify.error, "Signing in failed. Try again.")}
+          {t(errorMessage(verify.error, msg("Signing in failed. Try again.")))}
         </p>
       )}
       <Button type="submit" size="lg" disabled={verify.isPending}>
-        {verify.isPending ? "Checking…" : "Sign in"}
+        {verify.isPending ? t("Checking…") : t("Sign in")}
       </Button>
       <div className="flex justify-between gap-2">
         <Button
@@ -167,10 +170,10 @@ export function CodeForm({ onSignedIn }: CodeFormProps) {
             setCode("");
           }}
         >
-          Change number
+          {t("Change number")}
         </Button>
         <Button variant="ghost" size="sm" disabled={left > 0 || requestCode.isPending} onClick={() => send(mobile)}>
-          {left > 0 ? `Resend code in ${left}s` : "Resend code"}
+          {left > 0 ? t("Resend code in {n}s", { n: left }) : t("Resend code")}
         </Button>
       </div>
     </form>
