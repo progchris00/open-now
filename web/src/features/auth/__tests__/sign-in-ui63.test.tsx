@@ -12,7 +12,8 @@ describe("UI63 sign-in like the delivery apps", () => {
   it("a green canvas with the photo behind and the sign-in sheet; footer 2027", () => {
     const { container } = render(<SignInFrame>form</SignInFrame>);
     const photo = container.querySelector("[data-signin-photo]");
-    expect(photo?.getAttribute("aria-hidden")).toBe("true");
+    // UI86-1: the panel holds the logo link now; the photo itself is decorative.
+    expect(photo?.querySelector("img")?.getAttribute("alt")).toBe("");
     expect(container.querySelector("[data-signin-sheet]")).toBeTruthy();
     expect(screen.getAllByRole("img", { name: "Openow" })).toHaveLength(1);
     expect(screen.queryByRole("navigation")).toBeNull();

@@ -1,12 +1,17 @@
+"use client";
+
 /**
  * UI51-1 / UI52-1: Join stands on its own like sign-in (no app navigation), on
  * a blurred photo of a sari-sari store and its rider (taken from Openow's own
  * photos, blurred so no sign can be read) under a deep green wash.
+ * UI86-1: the rider sign-up (/join/rider) brings its own split frame.
  */
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 
 export default function JoinLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  if (usePathname() === "/join/rider") return children;
   return (
     <div data-app="rider" className={`relative isolate flex min-h-dvh flex-col bg-[#0b2e1f]!`}>
       {/* A solid deep green under the photo, so text stays readable before (or without) the image. */}
