@@ -64,16 +64,17 @@ describe("admin sign-in (UI4-1)", () => {
     expect(screen.getByLabelText("Password").getAttribute("type")).toBe("text");
   });
 
-  it("UI45-2: one wide card, centred on the ink screen, with the logo inside", () => {
+  it("UI86-3: the form in a full-height panel beside the town photo, with the logo inside", () => {
     render();
     expect(screen.queryByRole("region", { name: "The Openow desk" })).toBeNull();
     const main = screen.getByRole("main");
-    expect(main.className).toMatch(/place-items-center/);
     expect(main.className).toMatch(/min-h-dvh/);
+    expect(main.className).toMatch(/lg:grid-cols-\[30rem_minmax\(0,1fr\)\]/);
     const card = main.querySelector("[data-card]")!;
-    expect(card.className).toMatch(/max-w-\[34rem\]/);
     expect(within(card as HTMLElement).getByRole("img", { name: "Openow" })).toBeTruthy();
     expect(within(card as HTMLElement).getByLabelText("Mobile number")).toBeTruthy();
+    expect(within(card as HTMLElement).getByText("For Openow staff.")).toBeTruthy();
+    expect(main.querySelector("[data-login-photo]")!.className).toContain("m-photo");
   });
 
   it("UI45-3: a white page with a Light and Dark switch", async () => {
