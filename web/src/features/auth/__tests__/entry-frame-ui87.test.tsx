@@ -14,7 +14,7 @@ function Fake({ sent = false }: { sent?: boolean }) {
       <h1>Sign in or sign up</h1>
       <label htmlFor="m">Mobile number</label>
       <input id="m" inputMode="tel" />
-      {sent && <input aria-label="Digit 1 of 6" />}
+      {sent && <input aria-label="Digit 1 of 6" data-otp-digit="1" />}
     </div>
   );
 }
