@@ -75,8 +75,40 @@ describe("Join Openow (UI51-1; UI88: three doors into one town)", () => {
         <JoinScreen />
       </JoinLayout>,
     );
-    expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/sign-in");
+    expect(within(screen.getByRole("banner")).getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/sign-in");
     expect(screen.getByAltText("Openow").getAttribute("src")).toBe("/admin/logo/openow-logo-dark.png");
     expect(document.querySelector("[data-join-stage]")!.className).toContain("bg-[#0b2a1d]");
+  });
+});
+
+describe("UI88-2: Join's footer", () => {
+  it("a footer landmark: the logo and line, the ways in, the account links and the copyright", () => {
+    render(
+      <JoinLayout>
+        <JoinScreen />
+      </JoinLayout>,
+    );
+    const footer = screen.getByRole("contentinfo");
+    expect(within(footer).getByText("Order from the shops in your town.")).toBeTruthy();
+    const ways = within(footer).getByRole("navigation", { name: "Use Openow" });
+    expect(
+      within(ways)
+        .getAllByRole("link")
+        .map((a) => [a.textContent, a.getAttribute("href")]),
+    ).toEqual([
+      ["Order as a customer", "/sign-in?next=/"],
+      ["Sell as a shop", "/merchant"],
+      ["Deliver as a rider", "/join/rider"],
+    ]);
+    const account = within(footer).getByRole("navigation", { name: "Account" });
+    expect(
+      within(account)
+        .getAllByRole("link")
+        .map((a) => [a.textContent, a.getAttribute("href")]),
+    ).toEqual([
+      ["Sign in", "/sign-in"],
+      ["Privacy notice", "/privacy"],
+    ]);
+    expect(footer.textContent).toContain("© Openow 2027");
   });
 });
