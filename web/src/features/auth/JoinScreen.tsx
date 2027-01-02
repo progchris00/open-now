@@ -73,10 +73,10 @@ export function JoinScreen() {
   return (
     <div className="grid w-full max-w-[84rem] content-start gap-7 sm:gap-9">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
-        <h1 className="max-w-[13ch] font-[family-name:var(--font-display)] text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.98] font-extrabold tracking-[-0.03em] text-balance text-white">
+        <h1 className="max-w-[13ch] font-[family-name:var(--font-display)] text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.98] font-extrabold tracking-[-0.03em] text-balance text-ink">
           {t("How will you use Openow?")}
         </h1>
-        <p className="text-[1.0625rem] text-white/75 sm:pb-2">{t("You only need your mobile number.")}</p>
+        <p className="text-[1.0625rem] text-muted sm:pb-2">{t("You only need your mobile number.")}</p>
       </div>
 
       <div role="radiogroup" aria-label={t("I want to")} data-doors="" data-open={chosen} onKeyDown={onKey} className="m-stagger grid gap-3">
