@@ -96,10 +96,13 @@ describe("UI88-3: Join's footer, grouped by who you are (the delivery-app patter
     expect(footer.className).not.toMatch(/rounded/);
     expect(within(footer).getByText("Order from the shops in your town.")).toBeTruthy();
     const col = (name: string) =>
-      within(within(footer).getByRole("navigation", { name })).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")]);
+      within(within(footer).getByRole("navigation", { name }))
+        .getAllByRole("link")
+        .map((a) => [a.textContent, a.getAttribute("href")]);
     expect(col("For customers")).toEqual([
       ["Start ordering", "/"],
       ["Your orders", "/orders"],
+      ["Help centre", "/help"],
     ]);
     expect(col("For shops")).toEqual([
       ["Open your shop", "/merchant"],
@@ -110,9 +113,13 @@ describe("UI88-3: Join's footer, grouped by who you are (the delivery-app patter
       ["Rider sign-in", "/sign-in?next=/rider"],
     ]);
     expect(col("Openow")).toEqual([
+      ["About Openow", "/about"],
+      ["Contact us", "/contact"],
       ["Sign in", "/sign-in"],
-      ["Privacy notice", "/privacy"],
     ]);
+    // UI102: the legal row and the social links.
+    const legal = within(within(footer).getByRole("navigation", { name: "Legal" })).getAllByRole("link");
+    expect(legal.map((a) => a.getAttribute("href"))).toEqual(["/terms", "/privacy"]);
     expect(footer.textContent).toContain("© Openow 2027");
   });
 });
